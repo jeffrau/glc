@@ -285,10 +285,28 @@ cell. Exact series require exact agreement of projected coefficients.
 Automatic spin rotations in rational calculations use signed permutation
 matrices. Other rational orthogonal matrices can be supplied explicitly.
 
-The solver checks for a previously evaluated symmetry image before computing
-a graph key. Compare `clusters_reused` with `r["classical"]["cache_hits"]`
-and `evaluated_weights`. Turning on symmetry can save graph comparisons even
-when graph equivalence already finds the same finite weights.
+When the verified operations form a closed group of distinct maps on
+the interactions, GLC grows one representative per spatial orbit. It checks
+closure up to a common cell translation. A stabilizer can leave a cluster
+unchanged, so the number of distinct embeddings can be smaller than the
+group size. The scalar calculation uses that number. The spatial calculation
+reconstructs each distinct placement with its original probe labels and
+cell displacement before evaluating Fourier phases. Both calculations
+subtract every occurrence of each connected subcluster.
+
+To check a result, set `limits={"thermal_orbits": False}`. This grows all
+translation classes and checks for a previously evaluated symmetry image
+at the grouping step. GLC also uses this path for incomplete sets of
+operations. Specify `symmetry=False` to disable spatial reuse entirely.
+Each pass makes its own decision because the probes can restrict different
+symmetries. The same rules apply to all supported classical spin dimensions.
+
+With multiple workers, GLC prepares graph keys and symmetry lookups in
+bounded batches and records cache entries in the original serial order.
+This also speeds up graph classification when symmetry is off. Set
+`limits={"thermal_parallel_prepare": False}` to do this step serially.
+`parallel_enumeration` controls the earlier growth step separately.
+`thermal_graphs=False` disables topological graph reuse.
 
 ## Check cost and scope
 
@@ -321,6 +339,25 @@ Inspect `r["classical"]` for the selected kernel, embeddings, effective
 fields, projected links, support counts by size, graph evaluations,
 cache hits and estimated workspace. `r["phase_seconds"]` reports elapsed
 time by phase. `r["classical"]["worker_seconds"]` sums work across threads.
+
+Inspect the reduction for the example above.
+
+```python
+result = uniform if glc.has_spglib else r
+info = result["classical"]
+print(result["cluster_count"], info["stored_supports"], info["evaluated_weights"])
+print(info["orbit_enumeration"], info["grouping_workers"])
+```
+
+`cluster_count` and `supports_by_size` count all translation classes,
+including the images reconstructed by symmetry. `stored_supports` counts
+retained representatives. `evaluated_weights` counts the remaining finite
+calculations after graph reuse. For the separate equal-time pass the same
+diagnostics appear under `r["static_calculation"]["classical"]`, with
+`marked_supports` giving the expanded count. The `max_clusters` limit and
+the progress callback refer to the stored inventory during growth, including
+intermediate supports needed to place the probes. Very small batches and
+tight workspace budgets can use one grouping worker.
 
 Use `limits` with `max_clusters`, `kernel_cache_bytes`,
 `max_support_workspace_bytes` and `max_local_workspace_bytes`. The support

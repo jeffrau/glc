@@ -120,9 +120,9 @@ json solve(const json &input, const Settings &cfg, PreparedSpins<T> &m, const Se
     auto stats = linked(
         cfg, m, ring, shared, std::move(progress), {},
         [&](const Cluster &c, Space &space) { return engine.finite(c, space); },
-        [&](const Cluster &, const Row<T> &w, Space &) {
+        [&](const Cluster &, const Row<T> &w, Space &, std::size_t copies) {
             for (std::size_t t = 0; t < sum.size(); ++t)
-                accumulate<T>(sum[t], err[t], w[t]);
+                accumulate<T>(sum[t], err[t], w[t] * copies);
         });
     for (std::size_t t = 0; t < sum.size(); ++t)
         sum[t] += err[t];

@@ -1,4 +1,5 @@
 #include "symmetry_internal.hpp"
+#include "cluster_geometry.hpp"
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -342,29 +343,67 @@ void restrict_to_local_probes(SymmetryInfo &info, const std::vector<Prepared> &p
         return false;
     });
 }
+std::size_t symmetry_detail::closed_term_group_size(const SymmetryInfo &group, int dim) {
+    auto key = [&](const PermutationSymmetry &x, const PermutationSymmetry &y) {
+        std::vector<int> k;
+        for (int i = 0; i < dim; ++i) {
+            Cell e{};
+            e[i] = 1;
+            auto d = symmetry_detail::rotate(x.rotation, symmetry_detail::rotate(y.rotation, e));
+            k.insert(k.end(), d.begin(), d.end());
+        }
+        Cell shift{};
+        for (int i = 0; i < int(y.term_map.size()); ++i) {
+            auto j = y.term_map[i];
+            k.push_back(x.term_map[j]);
+            auto s = symmetry_detail::rotate(x.rotation, y.term_shift[i]) + x.term_shift[j];
+            if (!i)
+                shift = s;
+            for (int v : s - shift)
+                k.push_back(v);
+        }
+        return k;
+    };
+    std::set<std::vector<int>> keys;
+    for (auto &x : group.operations)
+        keys.insert(key(x, group.operations.front()));
+    for (auto &x : group.operations)
+        for (auto &y : group.operations)
+            if (!keys.contains(key(x, y)))
+                return 0;
+    return keys.size();
+}
+
 Cluster transform_cluster(const PermutationSymmetry &op, const Cluster &cluster) {
     Cluster mapped;
+    mapped.reserve(cluster.size());
     for (auto instance : cluster)
         mapped.push_back(
             {op.term_map[instance.term],
              symmetry_detail::rotate(op.rotation, instance.origin) + op.term_shift[instance.term]});
     return mapped;
 }
-SymmetryCanonical canonicalize_symmetry(const Prepared &p, const Cluster &cluster,
-                                        const SymmetryInfo &info) {
+template <class Geometry>
+static SymmetryCanonical orbit_minimum(const Geometry &p, const Cluster &cluster,
+                                       const SymmetryInfo &info) {
     SymmetryCanonical best{cluster, 0, {}};
     for (std::size_t i = 1; i < info.operations.size(); ++i) {
         const auto &op = info.operations[i];
-        Cluster mapped;
-        for (auto instance : cluster)
-            mapped.push_back(
-                {op.term_map[instance.term], symmetry_detail::rotate(op.rotation, instance.origin) +
-                                                 op.term_shift[instance.term]});
-        auto canonical = canonicalize(p, std::move(mapped));
+        auto canonical = canonicalize(p, transform_cluster(op, cluster));
         if (canonical.terms < best.cluster)
             best = {std::move(canonical.terms), i, canonical.shift};
     }
     return best;
+}
+SymmetryCanonical canonicalize_symmetry(const Prepared &p, const Cluster &cluster,
+                                        const SymmetryInfo &info) {
+    return orbit_minimum(p, cluster, info);
+}
+Cluster support_representative(const SupportGeometry &p, Cluster c, const SymmetryInfo *orbits) {
+    auto translated = canonicalize(p, std::move(c));
+    if (!orbits)
+        return std::move(translated.terms);
+    return orbit_minimum(p, translated.terms, *orbits).cluster;
 }
 Site transform_site(const PermutationSymmetry &op, Site site) {
     return {symmetry_detail::rotate(op.rotation, site.cell) + op.basis_shift.at(site.basis),

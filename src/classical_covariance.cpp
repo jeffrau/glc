@@ -206,7 +206,7 @@ StaticResult evaluate(const json &model, const Settings &cfg, Progress progress,
     for (auto &r : means_error)
         std::fill(r.begin(), r.end(), Complex{});
     decltype(out.covariance) errors;
-    auto assemble = [&](const Cluster &c, const Values &weight, Space &support) {
+    auto assemble = [&](const Cluster &c, const Values &weight, Space &support, std::size_t) {
         const thermal_detail::Placement placement(c, first, thermal_detail::marker_count(c, first));
         auto i = markers.at(placement.left).component, j = markers.at(placement.right).component;
         if (placement.coincident)
@@ -242,6 +242,9 @@ StaticResult evaluate(const json &model, const Settings &cfg, Progress progress,
     out.graph_hits = m.info["cache_hits"].get<std::size_t>();
     out.max_workspace = m.info["worker_bytes_estimate"].get<std::size_t>();
     diagnostics = {{"marked_supports", stats.clusters},
+                   {"stored_supports", m.info["stored_supports"]},
+                   {"orbit_enumeration", m.info["orbit_enumeration"]},
+                   {"grouping_workers", m.info["grouping_workers"]},
                    {"nonzero_marker_types", markers.size()},
                    {"supports_by_size", m.info["supports_by_size"]},
                    {"max_worker_table_rows", m.info["max_worker_table_rows"]},

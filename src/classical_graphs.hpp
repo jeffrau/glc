@@ -1,4 +1,5 @@
 #pragma once
+#include "classical_grouping.hpp"
 #include "classical_xy.hpp"
 #include "json_values.hpp"
 #include "local_subsets.hpp"
@@ -378,10 +379,21 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
         return thermal_detail::allowed_markers(c, marker_start, cfg.order) &&
                (!limits.selection_rules || markers.minimum(m.geo, c, marker_start) <= cfg.order);
     };
+    const SymmetryInfo *orbits = m.orbits ? &m.group : nullptr;
+    // An orbit must respect every growth filter. The verified site and
+    // support maps preserve incidence and marker channels. Also check the
+    // parity used by the marked lower bound, including mixed polynomials.
+    if (orbits && markers.legs && limits.selection_rules) {
+        for (const auto &op : m.group.operations)
+            for (int j = 0; j < int(markers.parity.size()); ++j)
+                if (markers.parity[j] !=
+                    markers.parity.at(op.term_map[marker_start + j] - marker_start))
+                    orbits = nullptr;
+    }
     std::vector<Cluster> clusters;
     try {
-        clusters =
-            enumerate_supports(m.geo, depth, limits, progress, allowed, stats, markers.legs != 0);
+        clusters = enumerate_supports(m.geo, depth, limits, progress, allowed, stats,
+                                      markers.legs != 0, orbits);
         if (markers.legs)
             std::erase_if(clusters, [&](const Cluster &c) { return c.back().term < marker_start; });
     } catch (const std::runtime_error &e) {
@@ -392,44 +404,8 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
     support.keep(clusters.size(), bytes, "support inventory");
     auto enumeration = seconds(start);
     start = Clock::now();
-    std::map<Cluster, std::size_t> index;
-    std::vector<std::size_t> reps;
-    std::size_t hits = 0, cache_bytes = 0, reused = 0;
-    std::map<GraphKey, std::size_t> cache;
-    for (std::size_t i = 0; i < clusters.size(); ++i) {
-        auto &c = clusters[i];
-        auto rep = reps.size();
-        // Use only invariant scalar weights. Even for a marked covariance the
-        // placement and Fourier centers below belong to the original cluster.
-        for (const auto &op : m.operations) {
-            auto image = canonicalize(m.geo, transform_cluster(op, c)).terms;
-            auto it = index.find(image);
-            if (it != index.end()) {
-                rep = it->second;
-                ++reused;
-                break;
-            }
-        }
-        if (rep == reps.size() && limits.thermal_graphs && limits.kernel_cache_bytes) {
-            auto key = colors.key(c);
-            auto it = cache.find(key);
-            if (it != cache.end()) {
-                rep = it->second;
-                ++hits;
-            } else {
-                auto size = 128 + key.size() * sizeof(int);
-                if (size <= limits.kernel_cache_bytes - cache_bytes &&
-                    size <= support.limit - support.used) {
-                    cache_bytes += size;
-                    support.keep(1, size, "graph cache");
-                    cache.emplace(std::move(key), rep);
-                }
-            }
-        }
-        if (rep == reps.size())
-            reps.push_back(i);
-        index.emplace(c, rep);
-    }
+    const Groups groups(clusters, depth, colors, limits, support, markers.legs != 0, orbits);
+    const auto &reps = groups.reps;
     auto grouping = seconds(start);
     start = Clock::now();
     support.keep(reps.size(), sizeof(Row<T>) + length * sizeof(T), "linked weights");
@@ -438,7 +414,6 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
     std::vector<double> finite_seconds(reps.size()), subtract_seconds(reps.size());
     std::vector<Real> forbidden(reps.size());
     const auto scratch = (shared.limit - shared.used) / limits.threads;
-    const auto &previous = index;
     std::exception_ptr failure;
     std::atomic<bool> failed = false;
     for (std::size_t first = 0; first < reps.size();) {
@@ -482,8 +457,8 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
                 for (auto &child : children) {
                     if (marks && thermal_detail::marker_count(child, marker_start) != marks)
                         continue;
-                    const auto &w =
-                        weights[previous.at(canonicalize(m.geo, std::move(child)).terms)];
+                    auto key = support_representative(m.geo, std::move(child), orbits);
+                    const auto &w = weights[groups.owner[groups.locate(key)]];
                     for (std::size_t j = 0; j < z.size(); ++j) {
                         accumulate<T>(z[j], correction[j], -w[j]);
                         if constexpr (std::is_same_v<T, Real>)
@@ -534,13 +509,41 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
     }
     auto contraction = seconds(start);
     start = Clock::now();
-    for (auto &c : clusters)
-        assemble(c, weights[index.at(c)], support);
-    const auto assembly = seconds(start);
     std::vector<std::size_t> counts(depth);
-    for (const auto &c : clusters)
-        ++counts[c.size() - 1];
+    for (std::size_t i = 0; i < clusters.size(); ++i) {
+        const auto &c = clusters[i];
+        const auto &w = weights[groups.owner[i]];
+        if (orbits && markers.legs) {
+            // The weight is invariant, but each translated placement has its
+            // own endpoints and displacement. Deduplicate full supports, not
+            // just marker pairs: distinct embeddings can share a placement.
+            std::set<Cluster> images;
+            std::size_t temporary = 0;
+            for (const auto &op : orbits->operations) {
+                auto image = canonicalize(m.geo, transform_cluster(op, c)).terms;
+                if (images.contains(image))
+                    continue;
+                const auto bytes = 128 + image.size() * sizeof(Instance);
+                support.keep(1, bytes, "static orbit images");
+                temporary += bytes;
+                images.insert(std::move(image));
+            }
+            for (const auto &image : images)
+                assemble(image, w, support, 1);
+            counts[c.size() - 1] += images.size();
+            support.used -= temporary;
+        } else {
+            auto copies = orbits ? groups.multiplicity[i] : 1;
+            assemble(c, w, support, copies);
+            counts[c.size() - 1] += copies;
+        }
+    }
+    const auto assembly = seconds(start);
+    auto expanded = std::accumulate(counts.begin(), counts.end(), std::size_t{});
     m.info["supports_by_size"] = counts;
+    m.info["stored_supports"] = clusters.size();
+    m.info["orbit_enumeration"] = bool(orbits);
+    m.info["grouping_workers"] = groups.workers;
     m.info["max_prepared_table_rows"] = shared.largest_table;
     m.info["max_worker_table_rows"] =
         table_sizes.empty() ? 0 : *std::max_element(table_sizes.begin(), table_sizes.end());
@@ -549,16 +552,16 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
         {"contraction", std::accumulate(finite_seconds.begin(), finite_seconds.end(), 0.)},
         {"subtraction", std::accumulate(subtract_seconds.begin(), subtract_seconds.end(), 0.)}};
     if (m.info.contains("symmetry"))
-        m.info["symmetry"]["clusters_reused"] = reused;
-    m.info["cache_hits"] = hits;
-    m.info["cache_bytes"] = cache_bytes;
+        m.info["symmetry"]["clusters_reused"] = groups.reused + expanded - clusters.size();
+    m.info["cache_hits"] = groups.hits;
+    m.info["cache_bytes"] = groups.cache_bytes;
     m.info["evaluated_weights"] = reps.size();
     m.info["shared_bytes_estimate"] = shared.peak;
     m.info["support_bytes_estimate"] = support.peak;
     m.info["worker_bytes_estimate"] =
         peaks.empty() ? 0 : *std::max_element(peaks.begin(), peaks.end());
     return {stats,
-            clusters.size(),
+            expanded,
             forbidden.empty() ? 0 : *std::max_element(forbidden.begin(), forbidden.end()),
             {{"coloring", prep},
              {"enumeration", enumeration},

@@ -335,10 +335,13 @@ void symmetry_plan(const json &model, const Settings &cfg, PreparedSpins<T> &m, 
     report["probe_policy"] = "invariant";
     if (inspect)
         report["operations"] = std::move(actions);
-    // The identity gives no reuse. Every remaining map is verified
-    // independently, so grouping needs neither closure nor a spin lift.
-    info.operations.erase(info.operations.begin());
-    m.operations = std::move(info.operations);
+    // Independently verified maps are enough for post-enumeration reuse.
+    // Counting stabilizers requires a closed group of distinct term maps.
+    // Different permutations of unused sites can induce the same map.
+    m.orbits =
+        cfg.limits.thermal_orbits && info.operations.size() > 1 &&
+        symmetry_detail::closed_term_group_size(info, geo.dimension) == info.operations.size();
+    m.group = std::move(info);
 }
 
 template void symmetry_plan(const json &, const Settings &, PreparedSpins<Real> &, bool,

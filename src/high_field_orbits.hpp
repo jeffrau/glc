@@ -58,47 +58,12 @@ class HighFieldOrbits {
     }
 
   public:
-    // The combined spin/spatial planner checks closure. For the original
-    // fixed-spin inference path also check the induced action on terms,
-    // modulo a common translation, before reducing a growth frontier.
-    static bool closed(const SymmetryInfo &group, int dim) {
-        if (group.operations.front().action)
-            return true;
-        auto key = [&](const PermutationSymmetry &x, const PermutationSymmetry &y) {
-            std::vector<int> k;
-            for (int i = 0; i < dim; ++i) {
-                Cell e{};
-                e[i] = 1;
-                auto d =
-                    symmetry_detail::rotate(x.rotation, symmetry_detail::rotate(y.rotation, e));
-                k.insert(k.end(), d.begin(), d.end());
-            }
-            Cell shift{};
-            for (int i = 0; i < int(y.term_map.size()); ++i) {
-                auto j = y.term_map[i];
-                k.push_back(x.term_map[j]);
-                auto s = symmetry_detail::rotate(x.rotation, y.term_shift[i]) + x.term_shift[j];
-                if (!i)
-                    shift = s;
-                for (int v : s - shift)
-                    k.push_back(v);
-            }
-            return k;
-        };
-        std::set<std::vector<int>> keys;
-        for (auto &x : group.operations)
-            keys.insert(key(x, group.operations.front()));
-        for (auto &x : group.operations)
-            for (auto &y : group.operations)
-                if (!keys.contains(key(x, y)))
-                    return false;
-        return true;
-    }
-
     static std::optional<HighFieldOrbits> plan(const Prepared &p, const SymmetryInfo &group,
                                                const Limits &limits, std::size_t probes) {
         if (!limits.high_field_orbits || p.ising || limits.site_clusters ||
-            group.operations.size() < 2 || !closed(group, p.model->dimension))
+            group.operations.size() < 2 ||
+            (!group.operations.front().action &&
+             !symmetry_detail::closed_term_group_size(group, p.model->dimension)))
             return {};
         HighFieldOrbits out;
         for (const auto &op : group.operations) {

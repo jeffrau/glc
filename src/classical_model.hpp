@@ -319,7 +319,8 @@ struct Settings {
         auto l = input.value("limits", json::object());
         keys(l, {"threads", "max_clusters", "kernel_cache_bytes", "max_local_workspace_bytes",
                  "max_support_workspace_bytes", "selection_rules", "thermal_graphs",
-                 "parallel_enumeration", "classical_reference", "xy_currents"});
+                 "parallel_enumeration", "thermal_orbits", "thermal_parallel_prepare",
+                 "classical_reference", "xy_currents"});
         auto set = [&](auto &v, const char *k) {
             if (l.contains(k))
                 v = natural(l.at(k), std::numeric_limits<std::decay_t<decltype(v)>>::max(), k);
@@ -336,6 +337,8 @@ struct Settings {
         limits.selection_rules = l.value("selection_rules", true);
         limits.thermal_graphs = l.value("thermal_graphs", true);
         limits.parallel_enumeration = l.value("parallel_enumeration", true);
+        limits.thermal_orbits = l.value("thermal_orbits", true);
+        limits.thermal_parallel_prepare = l.value("thermal_parallel_prepare", true);
         reference = l.value("classical_reference", false);
         xy_currents = l.value("xy_currents", true);
     }
@@ -347,7 +350,8 @@ template <class T> struct PreparedSpins {
     std::vector<Local<T>> sites;
     std::vector<Link<T>> links;
     SupportGeometry geo;
-    std::vector<PermutationSymmetry> operations;
+    SymmetryInfo group;
+    bool orbits = false;
     json info;
     using Key = std::tuple<int, int, Cell>;
     struct Target {

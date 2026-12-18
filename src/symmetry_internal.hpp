@@ -134,6 +134,10 @@ std::vector<SymmetryGenerator> spin_space_candidates(const Input &, const Model 
 Candidate make_action(const Input &, const Model &, const SymmetryGenerator &, const Limits &,
                       bool identity = false, RotationCache *cache = nullptr);
 Cell rotate(const IntegerRotation &, Cell);
+// The first operation is the identity. Identify actions modulo a common
+// cell translation, since all supports are already translation reduced.
+// Return the number of distinct induced maps, or zero if not closed.
+std::size_t closed_term_group_size(const SymmetryInfo &, int dimension);
 std::vector<SymmetryGenerator> discover(const Model &, Real);
 Matrix spin_rotation(int, const Tensor &, bool, Real);
 Matrix product(const Matrix &, const Matrix &);

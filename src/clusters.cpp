@@ -387,14 +387,17 @@ std::vector<Cluster> enumerate_clusters(const Prepared &p, std::size_t order, co
 
 std::vector<Cluster> enumerate_supports(const SupportGeometry &p, std::size_t order,
                                         const Limits &limits, Progress progress,
-                                        ClusterFilter accept, EnumerationStats &stats, bool marked) {
+                                        ClusterFilter accept, EnumerationStats &stats, bool marked,
+                                        const SymmetryInfo *orbits) {
     if (!order || order > (marked ? 34u : 32u) || limits.threads < 1 || limits.threads > 256)
         throw std::invalid_argument("invalid classical enumeration order or thread count");
 #ifndef GLC_HAVE_OPENMP
     if (limits.threads > 1)
         throw std::invalid_argument("this build has no OpenMP support");
 #endif
-    auto representative = [&](Cluster c) { return translated(p, std::move(c)).terms; };
+    auto representative = [&](Cluster c) {
+        return support_representative(p, std::move(c), orbits);
+    };
     std::set<Cluster> current;
     for (std::size_t i = 0; i < p.terms.size(); ++i) {
         auto c = representative({{int(i), {}}});
