@@ -138,7 +138,7 @@
 <tr>
 <td><a href="pairs.html#select-one-family-directly">Isolated pair family</a></td>
 <td><code>calc.add_isolated_pair(bare_energy=e, momenta=[q])</code></td>
-<td><code>r["isolated_pair"]["momenta"]</code> and the series keys it references</td>
+<td><code>r.isolated_pair_series()</code> for poles and family weights</td>
 </tr>
 <tr>
 <td><a href="correlations.html#integrated-neutron-weight">Magnetic neutron weights</a></td>
@@ -150,6 +150,7 @@
 <p>Here <code>q</code> is one momentum in reciprocal lattice units. <code>[q]</code> is a list of momenta. <code>delta</code> translates the <strong>second</strong> endpoint in integer cells. Names in <code>r.observable_names</code> refer to source operators. Equal-time and dynamical probes have their own names. Reusing a name across these families is allowed. Request each family whose data you need.</p>
 <p>For a single ordered moment, an expectation suffices. A susceptibility needs the response of the state to a source. A structure factor needs products at different positions, and a resolved spectrum also needs transition amplitudes and excitation energies. If you only need a gap, request <code>add_excitations()</code> alone. See <a href="correlations.html#cost-of-reading-a-result">cost of reading a result</a> before adding probes or evaluating a new spectrum.</p>
 <h2 id="which-expansions-support-it">Which expansions support it?</h2>
+<p>For <a href="classical.html#read-thermodynamics-and-responses">classical spins</a>, use <code>glc.high_temperature</code> with spin, moment, onsite polynomial or bond probes. Floating calculations support multiple sources and spatial covariances. Rational calculations support one source. The table below covers quantum models.</p>
 <p>The <a href="frequency-moments.html">infinite-temperature frequency moments</a> use a separate calculation for spin, matrix and grouped sites. The <a href="ground-moments.html">experimental ground-state moments</a> take a floating Ising, high-field or local-product calculation without other measurements. The table covers the general floating expansion routes. Use interaction clusters for the broadest choice of zero-temperature measurements. Restrictions below depend on the reference, the operators and the algorithm.</p>
 <div class="table-wrap"><table>
 <thead>

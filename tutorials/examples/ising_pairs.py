@@ -20,6 +20,6 @@ def configuration(order=4):
 if __name__ == "__main__":
     result = glc.run(configuration())
     for p in result.pair_bound_series([[0], [.173], [.5]], mesh=32):
-        pole, = p["shells"][0]["poles"]
-        print(p["q"], "pair energy", pole["energy"])
-        print("bond weight", [c[0][0][0] for c in pole["tensor"]])
+        pole, = p.bound_states
+        print(p["q"], "pair energy", list(pole.energy.coefficients))
+        print("bond weight", list(pole.weight("B").coefficients))
