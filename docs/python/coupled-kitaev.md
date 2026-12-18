@@ -1,6 +1,6 @@
 # When the upper magnon enters the continuum
 
-[Experimental method](experimental.md) · [Short example](../../python/examples/coupled_kitaev_111.py) · [Reproduce the figures](../../scripts/check_coupled_kitaev.py)
+[Experimental method](experimental.md) · [Short example](../../examples/python/coupled_kitaev_111.py) · [Reproduce the figures](../../scripts/check_coupled_kitaev.py)
 
 The spin-$1/2$ honeycomb Heisenberg–Kitaev model in a [111] field
 has a particularly useful test at the pure ferromagnetic Kitaev point.
@@ -117,7 +117,7 @@ From the root of a checkout with the experimental build on the Python
 path, run
 
 ```sh
-python python/examples/coupled_kitaev_111.py --order 6 --threads 16
+python examples/python/coupled_kitaev_111.py --order 6 --threads 16
 python scripts/check_coupled_kitaev.py build/field-study --threads 16 --checks
 ```
 

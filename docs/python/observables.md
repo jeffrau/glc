@@ -178,9 +178,12 @@ The first two calls make one operator. The Cartesian helpers return a
 mapping of three operators, named `Sx`, `Sy`, `Sz` or `Mx`, `My`, `Mz`
 by default. Weights default to one. Give one scalar per spin in basis
 order or a mapping covering the physical handles. For different axes on
-different sites, use `glc.onsite`. Supply one Hermitian matrix per original
-vertex, in site order or keyed by handle. In the example, `tilted` measures
-$S_a^z+S_b^x$ in the descending $m_z$ basis.
+different sites, use `glc.onsite`. Supply one operator per original
+vertex, in site order or keyed by handle. Each entry can be a Hermitian
+matrix or, for a physical spin, a [spin polynomial](hamiltonians.md#build-onsite-spin-polynomials).
+For example, after `sx, sy, sz = glc.spin_components()`, the probe
+`glc.onsite({a: sz, b: sx})` measures $S_a^z+S_b^x$. The following example
+writes the same probe using explicit spin-half matrices.
 
 ```python
 sz = [[0.5, 0], [0, -0.5]]

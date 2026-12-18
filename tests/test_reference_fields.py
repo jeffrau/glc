@@ -9,7 +9,7 @@ import pytest
 import glc
 
 
-example = Path(__file__).resolve().parents[1] / "python/examples/reference_fields.py"
+example = Path(__file__).resolve().parents[1] / "examples/python/reference_fields.py"
 honeycomb = runpy.run_path(str(example))["calculation"]
 z = [0, 0, 1]
 

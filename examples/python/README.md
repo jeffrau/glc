@@ -14,9 +14,9 @@ After [installing GLC](../../docs/python/getting-started.md#install-and-check-th
 run these commands from the repository root. Choose a fresh output path.
 
 ```sh
-python python/examples/heisenberg_square.py --order 4
-python python/examples/tfim_chain_dynamics.py --order 4 --save dynamics.json
-python python/examples/saved_spectrum.py dynamics.json
+python examples/python/heisenberg_square.py --order 4
+python examples/python/tfim_chain_dynamics.py --order 4 --save dynamics.json
+python examples/python/saved_spectrum.py dynamics.json
 ```
 
 The third command reads the previous result and evaluates a new path.

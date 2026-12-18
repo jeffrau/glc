@@ -7,6 +7,7 @@
 #include "thermal_leaf_bound.hpp"
 #include "thermal_path.hpp"
 #include "thermal_product.hpp"
+#include "thermal_spin_flip.hpp"
 #include "thermal_sum.hpp"
 #include "thermal_timing.hpp"
 #include "workspace.hpp"
@@ -54,7 +55,7 @@ std::size_t pair_index(std::size_t i, std::size_t j, std::size_t n) {
 // contraction because each coefficient of a Hermitian power is Hermitian.
 void field_moments(const Sparse &h, const Sparse &q, Series &z, std::vector<Series> &dz,
                    TraceCorrection<> &ez, std::vector<TraceCorrection<>> &edz,
-                   const std::vector<Real> &scale, bool half) {
+                   const std::vector<Real> &scale, bool half, bool odd_source) {
     const auto order = z.order();
     const auto degree = dz.size();
     std::vector<Matrix> x(degree + 1), y(degree + 1);
@@ -74,14 +75,15 @@ void field_moments(const Sparse &h, const Sparse &q, Series &z, std::vector<Seri
             } else {
                 y[j].noalias() = q * x[j - 1];
             }
-            if (!half)
+            if (!half && !(odd_source && j % 2))
                 add(k, j, checked_real(y[j].trace(), "thermal field trace"));
         }
         if (half) {
             auto contract = [&](std::size_t n, const auto &right, std::size_t right_degree) {
                 for (std::size_t i = 0; i <= top; ++i)
                     for (std::size_t j = 0; j <= std::min(degree - i, right_degree); ++j)
-                        add(n, i + j, std::real(y[i].cwiseProduct(right[j].conjugate()).sum()));
+                        if (!(odd_source && (i + j) % 2))
+                            add(n, i + j, std::real(y[i].cwiseProduct(right[j].conjugate()).sum()));
             };
             contract(2 * k - 1, x, k - 1);
             if (2 * k <= order)
@@ -97,7 +99,8 @@ void field_moments(const Sparse &h, const Sparse &q, Series &z, std::vector<Seri
 // Only first derivative matrices are needed, irrespective of pair count.
 void moments(const Sparse &h, const std::vector<std::pair<std::size_t, Sparse>> &ops,
              std::size_t channels, Series &z, std::vector<Series> &dz, TraceCorrection<> &ez,
-             std::vector<TraceCorrection<>> &edz, const std::vector<Real> &scale, bool half) {
+             std::vector<TraceCorrection<>> &edz, const std::vector<Real> &scale, bool half,
+             const std::vector<bool> &skip) {
     const int d = h.rows();
     const std::size_t order = z.order();
     Matrix p = Matrix::Identity(d, d);
@@ -131,12 +134,15 @@ void moments(const Sparse &h, const std::vector<std::pair<std::size_t, Sparse>> 
                 b[i].noalias() = q * p;
             else if (k == 0)
                 b[i] = q;
-            edz[a].add(
-                dz[a].c, n,
-                n * scale[n] *
-                    (half ? product(b[i], p) : checked_real(b[i].trace(), "thermal source")));
+            if (!skip[a])
+                edz[a].add(
+                    dz[a].c, n,
+                    n * scale[n] *
+                        (half ? product(b[i], p) : checked_real(b[i].trace(), "thermal source")));
             for (std::size_t j = i; j < ops.size(); ++j) {
-                auto index = pair_index(a, ops[j].first, channels);
+                const auto index = pair_index(a, ops[j].first, channels);
+                if (skip[index])
+                    continue;
                 const Real trace = half ? 2 * product(b[i], deriv[j]) : trace_product(q, deriv[j]);
                 edz[index].add(dz[index].c, n, n * scale[n] * trace);
             }
@@ -161,9 +167,12 @@ void moments(const Sparse &h, const std::vector<std::pair<std::size_t, Sparse>> 
             for (std::size_t i = 0; i < ops.size(); ++i) {
                 auto &[a, q] = ops[i];
                 Matrix right = q * next;
-                edz[a].add(dz[a].c, n + 1, (n + 1) * scale[n + 1] * product(b[i], next));
+                if (!skip[a])
+                    edz[a].add(dz[a].c, n + 1, (n + 1) * scale[n + 1] * product(b[i], next));
                 for (std::size_t j = i; j < ops.size(); ++j) {
                     const auto index = pair_index(a, ops[j].first, channels);
+                    if (skip[index])
+                        continue;
                     edz[index].add(dz[index].c, n + 1,
                                    (n + 1) * scale[n + 1] *
                                        (product(b[i], advanced[j]) + product(right, deriv[j])));
@@ -175,7 +184,106 @@ void moments(const Sparse &h, const std::vector<std::pair<std::size_t, Sparse>> 
         deriv.swap(advanced);
     }
 }
+
+// Signs are calculated for the original operators, never the witness
+// matrices used by the graph enumerator.
+template<class Signs>
+void mark_zeros(std::vector<bool> &skip, const Batch &batch, const std::vector<Signs> &q) {
+    if (batch.field_order > 2) {
+        if (q.front().is_odd())
+            for (std::size_t k = 0; k < skip.size(); k += 2)
+                skip[k] = true;
+        return;
+    }
+    for (std::size_t i = 0; i < q.size(); ++i) {
+        if (q[i].is_odd())
+            skip[i] = true;
+        for (std::size_t j = i; j < q.size(); ++j)
+            if (q[i].odd_product(q[j]))
+                skip[pair_index(i, j, q.size())] = true;
+    }
+}
 } // namespace
+
+TracePlan::TracePlan(const Prepared &p, const Batch *batch, const Limits &limits)
+    : automatic(p, (limits.thermal_exact_zeros && (batch || p.has_observable)) ||
+                       (!batch && limits.sector_blocks && limits.thermal_spin_flip),
+                !batch && p.has_observable),
+      split(!batch && limits.sector_blocks && limits.thermal_spin_flip),
+      zeros(limits.thermal_exact_zeros && (batch || p.has_observable)),
+      forbidden(batch ? batch->count() : 1) {
+    if (!zeros)
+        return;
+    if (!batch) {
+        forbidden[0] = automatic.all().is_odd();
+        return;
+    }
+    std::vector<ThermalParity> q(batch->names.size(), automatic.all());
+    sources.resize(p.terms.size());
+    for (std::size_t t = 0; t < p.terms.size(); ++t)
+        for (const auto &[id, op] : batch->sources[t]) {
+            auto sign = automatic.signs(p.terms[t], op);
+            sources[t].emplace_back(id, sign);
+            q[id] &= sign;
+        }
+    mark_zeros(forbidden, *batch, q);
+    // If every source has a definite sign under both maps on the whole
+    // model, any further subset-only zeros concern absent operators.
+    if (std::all_of(q.begin(), q.end(), [](ThermalParity x) {
+            return (x.reversal.even || x.reversal.odd) && (x.time.even || x.time.odd);
+        }))
+        sources.clear();
+}
+
+void TracePlan::consider(const Prepared &p, const Batch *batch, const SymmetryAction &action) {
+    // Spatial verification uses tolerances. Recheck every term exactly
+    // before ruling out even a very small response. Only keep identities
+    // that hold on every subset, independently of graph labelling.
+    auto u = TraceAction::exact(action);
+    if (!u)
+        return;
+    std::vector<TraceSigns> q(batch ? batch->names.size() : 1);
+    for (std::size_t t = 0; t < p.terms.size(); ++t) {
+        const auto &term = p.terms[t];
+        if (!u->signs(term, term.h).even)
+            return;
+        if (batch) {
+            for (const auto &[id, op] : batch->sources[t])
+                q[id] &= u->signs(term, op);
+        } else
+            q[0] &= u->signs(term, term.q);
+    }
+    if (batch)
+        mark_zeros(forbidden, *batch, q);
+    else if (q[0].is_odd())
+        forbidden[0] = true;
+}
+
+TracePlan::Scalar TracePlan::scalar(const Cluster &c) const {
+    const auto all = automatic.all();
+    bool odd = !forbidden.empty() && forbidden.front();
+    bool even = split && all.reversal.even;
+    // A globally odd probe may vanish on this support. In that case
+    // the Hamiltonian alone can still admit the even block reduction.
+    if ((split && !even) || (zeros && !odd && !(all.reversal.even && all.time.even))) {
+        const auto sign = automatic.selected(c);
+        odd |= zeros && sign.is_odd();
+        even |= split && sign.reversal.even;
+    }
+    return {odd, even};
+}
+
+std::vector<bool> TracePlan::derivatives(const Batch &batch, const Cluster &c) const {
+    auto skip = forbidden;
+    if (!sources.empty()) {
+        std::vector<ThermalParity> q(batch.names.size(), automatic.selected(c));
+        for (auto i : c)
+            for (auto [id, sign] : sources[i.term])
+                q[id] &= sign;
+        mark_zeros(skip, batch, q);
+    }
+    return skip;
+}
 
 // Both endpoint assignments contribute to a mixed derivative. A repeated
 // channel occurs only once in this product, but differentiating s_i^2 gives 2.
@@ -208,7 +316,8 @@ std::optional<std::vector<Series>> path(const Prepared &p, const Batch &batch, c
     return result;
 }
 
-Trace trace(const Prepared &p, const Batch &batch, const Cluster &c, const Basis &basis,
+Trace trace(const Prepared &p, const Batch &batch, const TracePlan &rules,
+            const Cluster &c, const Basis &basis,
             std::size_t order, const Limits &limits, WorkTimer &timer) {
     using Entries = std::vector<Eigen::Triplet<Complex>>;
     const auto n = batch.names.size();
@@ -241,6 +350,9 @@ Trace trace(const Prepared &p, const Batch &batch, const Cluster &c, const Basis
     TraceCorrection<> ez(order, limits.thermal_compensated_sums && limits.sector_blocks);
     std::vector<TraceCorrection<>> edz(dz.size(), ez);
     std::size_t largest = 0, peak = 0;
+    // Skip scalar contractions only. Even a forbidden trace may require
+    // nonzero matrix recurrences to obtain subsequent field powers.
+    const auto skip = rules.derivatives(batch, c);
     auto blocks = trace_blocks(h, ops, limits.sector_blocks, [&](const Sparse &block, const Operators &local) {
         auto size = std::size_t(block.rows());
         largest = std::max(largest, size);
@@ -252,9 +364,9 @@ Trace trace(const Prepared &p, const Batch &batch, const Cluster &c, const Basis
         peak = std::max(peak, bytes);
         if (higher)
             field_moments(block, local.front().second, z, dz, ez, edz, scale,
-                          limits.thermal_half_powers);
+                          limits.thermal_half_powers, skip.front());
         else
-            moments(block, local, n, z, dz, ez, edz, scale, limits.thermal_half_powers);
+            moments(block, local, n, z, dz, ez, edz, scale, limits.thermal_half_powers, skip);
     });
     // First sum the traces of *all* sectors, then differentiate log Z.
     ez.finish(z.c);
@@ -282,12 +394,19 @@ Trace trace(const Prepared &p, const Batch &batch, const Cluster &c, const Basis
     return {logarithm(z), std::move(dz), largest, blocks, peak};
 }
 
-SymmetryInfo plan(const Prepared &p, const Batch &batch, const Limits &limits) {
+SymmetryInfo plan(const Prepared &p, const Batch *sources, TracePlan &rules, const Limits &limits) {
+    if (!sources && !symmetry_detail::enabled(limits))
+        return symmetry_detail::spin_plan(p, limits, "thermal", false);
     Limits l = limits;
     if (!l.symmetry)
         l.symmetry = std::make_shared<SymmetryRequest>();
     symmetry_detail::Input in(p);
     in.thermal = true;
+    if (rules.zeros && !l.symmetry->inspect_only)
+        in.internal = [&](const SymmetryAction &u) { rules.consider(p, sources, u); };
+    if (!sources)
+        return symmetry_detail::verify(in, l, "thermal");
+    const auto &batch = *sources;
     in.local = batch.local;
     if (in.local)
         in.interactions = int(in.local->terms.size());

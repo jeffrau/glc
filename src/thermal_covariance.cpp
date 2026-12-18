@@ -7,6 +7,7 @@
 #include "thermal_leaf_bound.hpp"
 #include "thermal_path.hpp"
 #include "thermal_product.hpp"
+#include "thermal_spin_flip.hpp"
 #include "thermal_sum.hpp"
 #include "workspace.hpp"
 #include <utility>
@@ -27,6 +28,7 @@ using Rows = std::vector<Row>;
 struct Root {
     std::vector<int> components;
     std::vector<Matrix> matrices;
+    std::vector<ThermalParity> signs;
 };
 
 struct Weight {
@@ -81,7 +83,8 @@ Complex adjacent(const Sparse &a, const Sparse &b, const Matrix &p) {
 // Sum normalized traces across sectors *before* the power-series division.
 // In particular the denominator and both means refer to the entire cluster.
 void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left, std::size_t right,
-             bool same, std::size_t order, const Limits &limits) {
+             bool same, std::size_t order, const Limits &limits,
+             const std::vector<ThermalParity> &parity) {
     Series z(order);
     std::vector<Series> means(ops.size(), Series(order));
     const bool compensate = limits.thermal_compensated_sums && limits.sector_blocks;
@@ -97,15 +100,18 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
         for (std::size_t n = 0; n <= order; ++n) {
             ez.add(z.c, n, scale * checked_real(p.trace(), "thermal covariance trace"));
             for (const auto &[i, a] : local) {
-                Complex value = 0;
-                for (int k = 0; k < a.outerSize(); ++k)
-                    for (Sparse::InnerIterator x(a, k); x; ++x)
-                        value += x.value() * p(k, x.row());
-                em[i].add(means[i].c, n, scale * checked_real(value, "thermal component mean"));
+                if (!parity[i].is_odd()) {
+                    Complex value = 0;
+                    for (int k = 0; k < a.outerSize(); ++k)
+                        for (Sparse::InnerIterator x(a, k); x; ++x)
+                            value += x.value() * p(k, x.row());
+                    em[i].add(means[i].c, n, scale * checked_real(value, "thermal component mean"));
+                }
                 if (i >= left)
                     continue;
                 for (const auto &[j, b] : local) {
-                    if (j < (same ? i : left))
+                    if (j < (same ? i : left) ||
+                        parity[i].reversal.odd_product(parity[j].reversal))
                         continue;
                     const auto index = i * right + j - (same ? 0 : left);
                     ep[index].add(w.pairs[index], n, scale * adjacent(a, b, p));
@@ -204,7 +210,7 @@ struct EqualTime {
         return std::count_if(c.begin(), c.end(), [&](Instance x) { return x.term >= first; });
     }
 
-    Weight solve(const Cluster &c, std::size_t count) const {
+    Weight solve(const Cluster &c, std::size_t count, const ThermalReversal &rules) const {
         const auto &a = roots[c[c.size() - count].term - first];
         const auto &b = roots[c.back().term - first];
         const auto left = a.components.size(), right = b.components.size();
@@ -235,18 +241,24 @@ struct EqualTime {
         Cluster terms(c.begin(), c.end() - count);
         Sparse h = -sparse_cluster_operator(p, terms, basis);
         Operators ops;
+        std::vector<ThermalParity> parity;
+        const auto allowed = rules.selected(terms);
         for (auto t = c.size() - count; t < c.size(); ++t) {
             auto sites = p.terms[c[t].term].sites;
             for (auto &s : sites)
                 s.cell = s.cell + c[t].origin;
-            for (const auto &matrix : roots[c[t].term - first].matrices) {
+            const auto &root = roots[c[t].term - first];
+            for (std::size_t j = 0; j < root.matrices.size(); ++j) {
+                const auto &matrix = root.matrices[j];
+                parity.push_back(allowed);
+                parity.back() &= root.signs[j];
                 std::vector<Eigen::Triplet<Complex>> entries;
                 add_embedded(entries, basis, sites, matrix);
                 auto &op = ops.emplace_back(ops.size(), Sparse(basis.size, basis.size)).second;
                 op.setFromTriplets(entries.begin(), entries.end());
             }
         }
-        moments(w, h, ops, left, right, count == 1, order, limits);
+        moments(w, h, ops, left, right, count == 1, order, limits, parity);
         return w;
     }
 
@@ -279,6 +291,10 @@ struct EqualTime {
     StaticResult run(Progress progress) {
         if (limits.symmetry && limits.symmetry->inspect_only)
             return std::move(out);
+        const ThermalReversal rules(p, limits.thermal_exact_zeros);
+        for (std::size_t i = 0; i < roots.size(); ++i)
+            for (const auto &q : roots[i].matrices)
+                roots[i].signs.push_back(rules.signs(p.terms[first + i], q));
         // Count H insertions in beta, allowing two additional zero-cost roots.
         std::vector<bool> flags(p.terms.size());
         std::fill(flags.begin() + first, flags.end(), true);
@@ -339,7 +355,7 @@ struct EqualTime {
                             continue;
                     }
                     auto &w = job.value;
-                    w = solve(c, count);
+                    w = solve(c, count, rules);
                     if (!w.states)
                         continue;
                     const auto terms = c.size() - count;

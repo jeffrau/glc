@@ -51,7 +51,7 @@ def main():
     parser.add_argument("--order", type=int, default=6)
     parser.add_argument("--twice-spin", type=int, default=4)
     parser.add_argument("--threads", type=int, default=16)
-    parser.add_argument("--output", type=Path, default=ROOT / "benchmarks/probe-support.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "benchmarks/validation/probe-support.json")
     args = parser.parse_args()
     if args.repeat < 1 or args.twice_spin < 2 or not sys.platform.startswith("linux"):
         parser.error("Use a positive repeat count and spin >= 1 on Linux")

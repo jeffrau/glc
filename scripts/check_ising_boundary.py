@@ -182,7 +182,7 @@ def main():
     parser.add_argument("--fourth", action="store_true", help="Include a longer fourth-order run")
     parser.add_argument("--stress", action="store_true",
                         help="Repeat three mixed cells to second order including full probe controls")
-    parser.add_argument("--output", type=Path, default=ROOT / "benchmarks/ising-boundary")
+    parser.add_argument("--output", type=Path, default=ROOT / "benchmarks/validation/ising-boundary")
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error("repeat must be positive")

@@ -12,7 +12,7 @@ import glc
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = Path(os.environ.get("GLC_TEST_BINARY", ROOT / "build/on/glc"))
-examples = runpy.run_path(str(ROOT / "python/examples/particle_grading.py"))
+examples = runpy.run_path(str(ROOT / "examples/python/particle_grading.py"))
 axial, rhombic = examples["axial"], examples["rhombic"]
 
 

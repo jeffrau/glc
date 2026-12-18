@@ -8,7 +8,7 @@ import warnings
 import glc
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "python/examples"))
+sys.path.insert(0, str(ROOT / "examples/python"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from particle_grading import axial, rhombic
 
@@ -366,7 +366,7 @@ def main():
                    random_cells=explicit_cells(), chain=connected_chain(),
                    rotated_chain=rotated_chain())
     results["axial"]["input"]["limits"]["threads"] = 4 if glc.has_openmp else 1
-    path = ROOT / "benchmarks/particle-grading"
+    path = ROOT / "benchmarks/validation/particle-grading"
     path.with_suffix(".json").write_text(json.dumps(results, indent=2, allow_nan=False)+"\n")
     plot(results, path)
     print("Axial", results["axial"]["errors"])

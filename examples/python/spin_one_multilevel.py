@@ -1,8 +1,6 @@
-"""tfim_square_sites.
-Exact high-field mapping: +x reference and SzSz bonds give zero bond diagonal.
-The site backend therefore has the same H0 and V as the high-field expansion.
+"""Spin-one anisotropic dimer with two local excitation levels.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/tfim_square_sites.json.
+Full Hamiltonian and parameters: examples/native/spin_one_multilevel.json.
 """
 import argparse
 import glc
@@ -11,7 +9,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--order", type=int, default=4)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("tfim_square_sites")
+config = glc.load_example("spin_one_multilevel")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:

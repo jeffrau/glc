@@ -1,6 +1,6 @@
-"""Square Heisenberg-compass FM: J=-1 K=-1, moment +x.
+"""Spin-one square Heisenberg-compass FM at theta/pi=0.25, moment +x.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/heisenberg_compass_square.json.
+Full Hamiltonian and parameters: examples/native/heisenberg_compass_square_spin_one.json.
 """
 import argparse
 import glc
@@ -9,7 +9,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--order", type=int, default=4)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("heisenberg_compass_square")
+config = glc.load_example("heisenberg_compass_square_spin_one")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:

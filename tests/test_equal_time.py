@@ -9,7 +9,7 @@ import pytest
 import glc
 
 root = Path(__file__).resolve().parents[1]
-xxz = runpy.run_path(str(root/"python/examples/equal_time.py"))["xxz"]
+xxz = runpy.run_path(str(root/"examples/python/equal_time.py"))["xxz"]
 
 
 def coeff(row):

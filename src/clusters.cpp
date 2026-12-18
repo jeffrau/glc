@@ -1,4 +1,5 @@
 #include "support_workspace.hpp"
+#include "site_order.hpp"
 #include "thermal_bridge.hpp"
 #include "glc/clusters.hpp"
 #include "exact_zero.hpp"
@@ -225,11 +226,16 @@ std::vector<Cluster> enumerate_clusters(const Prepared &p, std::size_t order, co
     // change the separate spin-half site-mask and zero-temperature limits.
     // Hilbert-space and cluster inventory limits still apply before kernels.
     const std::size_t maximum_order = !zero_temperature ? (options.thermal_markers ? 34 : 32)
-                                                       : limits.site_clusters ? 23 : 20;
-    if (order > maximum_order)
+                                                       : limits.site_clusters ? max_induced_sites : 20;
+    if (order > maximum_order) {
+        if (zero_temperature && limits.site_clusters)
+            throw std::invalid_argument("induced-site expansion requires screening " +
+                                        std::to_string(order) + " sites, exceeding the limit of " +
+                                        std::to_string(max_induced_sites));
         throw std::invalid_argument("cluster enumerator order limit: thermal32, "
-                                    "zero-temperature interaction20, induced-site23; "
+                                    "zero-temperature interaction20; "
                                     "computational limits usually intervene earlier");
+    }
     // Local trace tests depend only on the prepared term, not its embedding.
     // Compute them once instead of rebuilding tiny partial-trace matrices for
     // every candidate support and every endpoint.

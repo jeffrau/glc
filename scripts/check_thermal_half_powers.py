@@ -63,7 +63,7 @@ def cases():
         yield "complex_chain_onsite_%d"%n,base(n,(1,1),True,"onsite"),False
         yield "mixed_chain_bond_%d"%n,base(n,(1,2),True,"bond"),False
     for n in [7,8]:
-        c=json.loads((ROOT/"examples/heisenberg_chain.json").read_text())
+        c=json.loads((ROOT/"examples/native/heisenberg_chain.json").read_text())
         c["expansion"]["order"]=n;c["limits"]={"max_states":2048,"max_clusters":200000,"threads":1,"kernel_cache_bytes":67108864}
         c["symmetry"]={"enabled":False}
         yield "real_heisenberg_scalar_sectors_%d"%n,copy.deepcopy(c),False

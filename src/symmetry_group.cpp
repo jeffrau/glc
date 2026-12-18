@@ -222,6 +222,12 @@ SymmetryInfo verify(Input &in, const Limits &l, const std::string &name) {
                 }
         }
         info.hamiltonian_actions = group.elements.size();
+        if (in.internal) {
+            const auto identity = key(group.elements.front().op, m.dimension);
+            for (std::size_t i = 1; i < group.elements.size(); ++i)
+                if (key(group.elements[i].op, m.dimension) == identity)
+                    in.internal(group.elements[i].action);
+        }
         complete_sources(in, group.elements, l, info);
         std::set<int> valid;
         for (int i = 0; i < int(group.elements.size()); ++i) {

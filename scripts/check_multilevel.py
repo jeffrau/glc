@@ -41,7 +41,7 @@ def main():
                 assert abs(coefficients[0]-weight)<1e-12, (levels,probe)
                 assert all(abs(c)<1e-12 for c in coefficients[1:])
         # Exercise the documented coupled, two-sublattice example as well.
-        run = subprocess.run([str(args.binary.resolve()), 'run', str(ROOT/'examples/spin_one_multilevel.json')],
+        run = subprocess.run([str(args.binary.resolve()), 'run', str(ROOT/'examples/native/spin_one_multilevel.json')],
                              capture_output=True, text=True, check=True)
         result = json.loads(run.stdout)
         assert len(result['excitation_flavors']) == 4

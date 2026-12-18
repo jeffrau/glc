@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import _native
 from .model import Block, Model, _site_spins, _twice_spin, _order
+from .polynomial import spin_components
 from .geometry import unit_cell, neighbours, neighbour_classes
 from .hamiltonian import model, spin_site, local_space, block, supercell
 from .wrapping import cylinder
@@ -39,7 +40,7 @@ spin_multipoles = _native.spin_multipoles
 Pade = _native.Pade
 DifferentialApproximant = _native.DifferentialApproximant
 EntropyContinuation = _native.EntropyContinuation
-__all__ = ["magnetic_moments", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_openmp", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
+__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_openmp", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
            "pade", "dlog_pade", "pade_table", "pade_analysis", "pade_residue", "differential_approximant", "ida_table",
            "load_example", "native_input", "example_names", "has_spglib", "__version__",
            "entropy_energy_series", "entropy_regularizer", "entropy_pade", "EntropyContinuation"]

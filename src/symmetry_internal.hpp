@@ -28,6 +28,36 @@ struct Source {
     int marker = -1;
     bool scalar = false, staggered = false;
 };
+// A product action with one exact nonzero per column. Restrict phases
+// to fourth roots of unity: applying the action then needs only index
+// permutations, conjugation and sign changes, with no tolerance.
+struct TraceSigns {
+    bool even = true, odd = true;
+    TraceSigns &operator&=(TraceSigns b) {
+        even &= b.even;
+        odd &= b.odd;
+        return *this;
+    }
+    bool is_odd() const { return odd; }
+    bool odd_product(TraceSigns b) const {
+        return (even && b.odd) || (odd && b.even);
+    }
+};
+class TraceAction {
+    struct Image {
+        int index;
+        Complex phase;
+    };
+    bool anti;
+    std::vector<std::vector<Image>> sites;
+    explicit TraceAction(bool conjugate) : anti(conjugate) {}
+
+  public:
+    static TraceAction reversal(const Prepared &, bool anti);
+    static std::optional<TraceAction> exact(const SymmetryAction &);
+    TraceSigns signs(const Term &, const Matrix &) const;
+};
+
 struct Candidate;
 struct Input {
     const Prepared &graph;
@@ -37,6 +67,9 @@ struct Input {
     std::vector<std::vector<int>> levels;
     std::vector<Source> sources;
     std::function<void(Source &, const Source &, const Candidate &, bool)> append;
+    // Before source filtering, internal actions can also constrain traces
+    // of observables that change sign. They need not preserve a source.
+    std::function<void(const SymmetryAction &)> internal;
     Cell parity{};
     explicit Input(const Prepared &p) : graph(p) {}
 };

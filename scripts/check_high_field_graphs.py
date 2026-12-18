@@ -9,10 +9,10 @@ def cases():
                        ('kitaev_111_ground',7),('anisotropic_chain',5),
                        ('tfim_chain_dynamics',5),('kitaev_111_dynamics',4),
                        ('neel_square',4)]:
-        cfg=json.loads((ROOT/'examples'/f'{name}.json').read_text())
+        cfg=json.loads((ROOT/'examples/native'/f'{name}.json').read_text())
         cfg['expansion']['order']=order
         yield name,cfg,name!='neel_square'
-    original=json.loads((ROOT/'examples/anisotropic_chain.json').read_text())
+    original=json.loads((ROOT/'examples/native/anisotropic_chain.json').read_text())
     for spin in (1,2,3):
         cfg=copy.deepcopy(original);cfg['model']['sites'][0]['twice_spin']=spin
         cfg['expansion'].update(order=4,excitations=False)

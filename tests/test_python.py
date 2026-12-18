@@ -543,7 +543,7 @@ def test_two_particle_complex_cell():
 
 def test_ising_pair_bound_series(tmp_path):
     import runpy
-    configuration = runpy.run_path(str(ROOT/"python/examples/ising_pairs.py"))["configuration"]
+    configuration = runpy.run_path(str(ROOT/"examples/python/ising_pairs.py"))["configuration"]
     c = configuration()
     r = glc.run(c)
     p = tmp_path/"ising.json"
@@ -593,7 +593,7 @@ def test_ising_pair_bound_series(tmp_path):
 
 def test_ising_pair_compact_budget():
     import runpy
-    configuration = runpy.run_path(str(ROOT/"python/examples/ising_pairs.py"))["configuration"]
+    configuration = runpy.run_path(str(ROOT/"examples/python/ising_pairs.py"))["configuration"]
     c = configuration(4)
     # The largest probe support has ten spin halves, hence 1+10+45 rows.
     r = glc.run(dict(c, limits=dict(max_states=56)))

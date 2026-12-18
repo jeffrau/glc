@@ -161,7 +161,7 @@ def excitations(threads):
     assert exact(p)["hopping"] == r["hopping"]
 
     p = json.loads(
-        (Path(__file__).resolve().parents[1] / "examples/neel_square_sites.json").read_text()
+        (Path(__file__).resolve().parents[1] / "examples/native/neel_square_sites.json").read_text()
     )
     p["expansion"]["order"] = 6
     p["limits"] = {"threads": threads}
@@ -185,7 +185,7 @@ def excitations(threads):
 
 
 def square(threads):
-    path = Path(__file__).resolve().parents[1] / "examples/neel_square_sites.json"
+    path = Path(__file__).resolve().parents[1] / "examples/native/neel_square_sites.json"
     p = json.loads(path.read_text())
     e = p["expansion"]
     for field in ("excitations", "evaluate_at", "momenta"):

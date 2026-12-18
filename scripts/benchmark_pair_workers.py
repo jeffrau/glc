@@ -10,13 +10,13 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "python" / "examples"))
+sys.path.insert(0, str(ROOT / "examples/python"))
 import glc
 from higher_spin_pairs import configuration
 
 
 def models():
-    honey = json.loads((ROOT / "examples" / "kitaev_111.json").read_text())
+    honey = json.loads((ROOT / "examples/native" / "kitaev_111.json").read_text())
     honey["symmetry"]["enabled"] = False
     honey["expansion"].update(order=6, two_particle=True, evaluate_at=.2)
     yield "Honeycomb, Hamiltonian", copy.deepcopy(honey)
@@ -76,7 +76,7 @@ def main():
     parser.add_argument("--binary", type=Path, default=ROOT / "build/on/glc")
     parser.add_argument("--baseline", type=Path, help="Optional pre-parallel serial CLI")
     parser.add_argument("--repeat", type=int, default=3)
-    parser.add_argument("--output", type=Path, default=ROOT / "benchmarks/pair-workers.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "benchmarks/performance/pair-workers.json")
     args = parser.parse_args()
     if args.repeat < 1 or not sys.platform.startswith("linux"):
         parser.error("Use a positive repeat count on Linux")

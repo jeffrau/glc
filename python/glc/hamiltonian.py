@@ -175,8 +175,17 @@ class model:
         self._physical(a)["field"] = deepcopy(field)
 
     def set_onsite(self, a, h):
-        """Set the onsite Hamiltonian in the spin basis ordered by decreasing m_z."""
+        """Set a spin polynomial or a Hermitian matrix in descending m_z order."""
         self._physical(a)["onsite"] = deepcopy(h)
+
+    def get_onsite(self, a):
+        """Return the original polynomial, a copy of the matrix or None, excluding fields."""
+        if isinstance(a, _atom):
+            site, index = self._endpoint(a)
+            data = self._check(site)["spins"][index]
+        else:
+            data = self._physical(a)
+        return deepcopy(data.get("onsite"))
 
     def _endpoint(self, a):
         if isinstance(a, _atom):

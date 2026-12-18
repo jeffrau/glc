@@ -1,15 +1,15 @@
-"""Two-sublattice anisotropic chain.
-Quick interface example: order 3; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/anisotropic_chain.json.
+"""Kitaev [111] with spin and bond response.
+Quick interface example: order 4; use --order to request a longer series.
+Full Hamiltonian and parameters: examples/native/kitaev_111_bond_dynamics.json.
 """
 import argparse
 import glc
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--order", type=int, default=3)
+parser.add_argument("--order", type=int, default=4)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("anisotropic_chain")
+config = glc.load_example("kitaev_111_bond_dynamics")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:

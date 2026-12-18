@@ -118,8 +118,9 @@ Each setter replaces the corresponding property on the model.
   local field is 1 along $z$. It is not added to the uniform 2.
   The vector multiplying $-\mathbf S$ is $\mu_B g^{\mathsf T}\mathbf B$.
   The entry $g_{xz}=0.4$ therefore has no effect for this field direction.
-- `m.set_onsite(b, h)` takes a Hermitian matrix of size $2S_b+1$ in
-  descending $m_z$ order. The example gives $U_b=-0.25(S_b^z)^2$.
+- `m.set_onsite(b, h)` takes a [spin polynomial](#build-onsite-spin-polynomials)
+  or a Hermitian matrix of size $2S_b+1$ in descending $m_z$ order.
+  The example gives $U_b=-0.25(S_b^z)^2$.
   The Zeeman term is included separately.
 
 ### Assign the exchanges
@@ -175,6 +176,77 @@ constant term by 1.5. Both spins point along $+z$, so the first-order
 exchange energy is $(0.3+0.1)(1/2)(1)=0.2$. The transverse exchanges
 annihilate the fully polarized state. This explains the vanishing second
 order for these parameters.
+
+### Build onsite spin polynomials
+
+Use `glc.spin_components()` to write a single-ion Hamiltonian once and
+apply it to sites of different spin. Here the last term is sixth order.
+
+```python
+sx, sy, sz = glc.spin_components()
+D, E, K = -0.25, 0.04, 0.01
+anisotropy = D*sz**2 + E*(sx**2 - sy**2) + K*sx**2*sy**2*sz**2
+
+ions = glc.model()
+ion = ions.add_spin(1.5, onsite=anisotropy)
+other = ions.add_spin(1, position=[0.5])
+ions.set_onsite(other, anisotropy)
+assert ions.get_onsite(ion) == anisotropy
+h32 = anisotropy.matrix(spin=1.5)
+assert len(h32) == 4
+```
+
+The components are commuting variables for **one spin**. Use real
+coefficients, `+`, `-`, `*`, division by a nonzero scalar and nonnegative
+integer powers. The constant term multiplies the identity. The polynomial
+retains the original coefficients, even when two expressions give the
+same quantum matrix. For example, `sx**2` and `sz**2` both give $I/4$ at
+spin $1/2$, but distinguish the $x$ and $z$ axes.
+
+For a quantum calculation GLC averages **all distinct orderings of each
+complete monomial**. For example, `sx**2 * sy` gives
+
+$$
+\frac{S_x^2 S_y + S_x S_y S_x + S_y S_x^2}{3}.
+$$
+
+At spin $1/2$ this gives $S_y/12$. Grouping the factors differently in
+Python leaves the result unchanged. Real coefficients give a Hermitian
+matrix in descending $m_z$ order. If the order of the factors matters,
+supply the desired Hermitian matrix directly. The existing dense onsite
+limit is $S\le 50$. For rational calculations,
+use integer, `Fraction` or `Decimal` coefficients. The existing spin and
+matrix restrictions still apply. With exact coefficients, real matrix entries
+that are exactly integral are written as integers in the request. Floating
+coefficients keep floating-point values, even when they round to integers.
+
+Use linear combinations for local axes. The following expression describes
+an easy axis along $(3,4,0)/5$. Evaluating it on a vector uses its actual
+components, with no normalization or spin-length factor.
+
+```python
+u = (3*sx + 4*sy)/5
+easy_axis = -u**2
+assert easy_axis([3, 4, 0]) == -25
+assert easy_axis.evaluate([-4, 3, 0]) == 0
+assert 25 * easy_axis.terms[(1, 1, 0)] == -24
+
+px, py = glc.spin_components(2)
+planar = px**4 + py**4
+assert planar([1, 2]) == 17
+```
+
+`glc.spin_components(n)` supports any positive number of real components
+for polynomial arithmetic and evaluation. Only three components $(x,y,z)$
+can be converted to a quantum matrix. `p.dimension` gives the number of
+components and `p.terms` returns a dictionary from exponent tuples to
+coefficients. These operations do not run a classical expansion.
+
+`m.get_onsite(a)` returns the original polynomial, a copy of a supplied
+matrix or `None`. It excludes the Zeeman term. This also works for a
+constituent of a placed block. A calculation request and exported JSON
+contain the resolved matrices. Keep the model if you need to recover
+the polynomial. A matrix by itself has no unique classical interpretation.
 
 ### Construct higher-rank onsite operators
 

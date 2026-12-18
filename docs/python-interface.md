@@ -6,7 +6,7 @@ you need. The Python package runs the native solver in the same process.
 
 **[Install and run the first example](python/getting-started.md)** ·
 [API index](python/api.md) · [Keyword index](python/api.md#keyword-index) ·
-[Example scripts](../python/examples/README.md)
+[Example scripts](../examples/python/README.md)
 
 | Start here | What you can do |
 |---|---|
@@ -94,7 +94,7 @@ dynamical probe amplitudes.
 `glc.high_field` can start from [independent vector fields](python/references.md#physical-and-independent-fields).
 Supply one nonzero vector per site in energy units. Physical fields
 and magnetic tensors still enter the physical Hamiltonian. The
-[honeycomb example](../python/examples/reference_fields.py) includes pair intensities.
+[honeycomb example](../examples/python/reference_fields.py) includes pair intensities.
 
 Energy alone with independent fields uses the induced-site expansion
 by default. For a control use `algorithm="clusters"` or disable the
@@ -237,12 +237,12 @@ contains the row flavor, column flavor and column cell minus row cell.
 Inspect [local grading](python/sectors.md#how-spin-grading-works) and
 the [pair basis](python/results.md#pair-interaction-and-source-records).
 A high-field spin of at least one can host a normalized local double.
-The [higher-spin example](../python/examples/higher_spin_pairs.py)
+The [higher-spin example](../examples/python/higher_spin_pairs.py)
 uses a local probe of this transition.
 
 ## Runnable examples and validation
 
-Use the [example catalogue](../python/examples/README.md) for short
+Use the [example catalogue](../examples/python/README.md) for short
 scripts and the [tests](../tests/) for expected coefficients and saved-result comparisons.
 
 ### CLI coverage in Python

@@ -11,6 +11,7 @@
 #include "pair_target.hpp"
 #include "particle_grading.hpp"
 #include "site_measurements.hpp"
+#include "site_order.hpp"
 #include "static_json.hpp"
 #include "symmetry_internal.hpp"
 #include "symmetry_json.hpp"
@@ -1973,7 +1974,10 @@ json coupled_spectrum_json(const json &saved, const json &momenta, Real lambda,
 
 json band_branches_json(const json &saved,const json &momenta,const json &direction,int order) {
     int known=saved_index(saved.at("computed_order"));
-    if(saved.contains("coefficient_encoding") || !momenta.is_array() || momenta.empty() || order < -1 || order>known || known<0 || known>32)
+    // Onsite hopping through N uses floor((N+2)/2) active sites.
+    const int max_order = saved.value("site_onsite_bound", false)
+                              ? int(2 * max_induced_sites - 1) : 32;
+    if(saved.contains("coefficient_encoding") || !momenta.is_array() || momenta.empty() || order < -1 || order>known || known<0 || known>max_order)
         throw std::invalid_argument("band series requires numerical hopping, momenta and a valid order");
     if(order<0)order=known;
     auto model = saved.contains("local_schema") ? local_geometry(saved) :

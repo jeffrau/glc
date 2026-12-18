@@ -13,7 +13,7 @@ AXES = glc.magnetic_moments()
 
 
 def test_builder_example_matches_direct_sources():
-    example = Path(__file__).resolve().parents[1] / "python/examples/thermal_response.py"
+    example = Path(__file__).resolve().parents[1] / "examples/python/thermal_response.py"
     calculation = runpy.run_path(str(example))["calculation"]
     model = glc.load_example("anisotropic_chain")["model"]
     sources = AXES + [

@@ -170,7 +170,7 @@ def test_examples_inherit_limits(monkeypatch):
     for name in ("heisenberg_square_spin_one", "kitaev_111_bond_dynamics", "neel_square_sites"):
         cfg = glc.load_example(name)
         assert "max_states" not in cfg["limits"]
-    examples = ROOT / "python/examples"
+    examples = ROOT / "examples/python"
     cfg = runpy.run_path(str(examples / "thermal_response.py"))["request"]()
     assert "max_states" not in cfg.get("limits", {})
 

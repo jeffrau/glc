@@ -15,7 +15,7 @@ import numpy as np
 import glc
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "python/examples"))
+sys.path.insert(0, str(ROOT / "examples/python"))
 from coupled_kitaev_111 import calculation
 
 

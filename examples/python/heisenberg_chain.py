@@ -1,15 +1,15 @@
-"""Anisotropic rare-earth pyrochlore, Oitmaa et al. 2013 parameters (kelvin).
-Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/pyrochlore_anisotropic.json.
+"""Heisenberg chain.
+Quick interface example: order 6; use --order to request a longer series.
+Full Hamiltonian and parameters: examples/native/heisenberg_chain.json.
 """
 import argparse
 import glc
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--order", type=int, default=4)
+parser.add_argument("--order", type=int, default=6)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("pyrochlore_anisotropic")
+config = glc.load_example("heisenberg_chain")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:

@@ -1,6 +1,6 @@
-"""Kitaev [111] with local spin dynamical probes.
+"""Square Heisenberg-compass FM: J=-1 K=-1, moment +x.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/kitaev_111_dynamics.json.
+Full Hamiltonian and parameters: examples/native/heisenberg_compass_square.json.
 """
 import argparse
 import glc
@@ -9,7 +9,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--order", type=int, default=4)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("kitaev_111_dynamics")
+config = glc.load_example("heisenberg_compass_square")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:

@@ -1,6 +1,6 @@
-"""Spin-one square-lattice Heisenberg antiferromagnet.
+"""Square Neel antiferromagnet, two-site magnetic cell.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/heisenberg_square_spin_one.json.
+Full Hamiltonian and parameters: examples/native/neel_square.json.
 """
 import argparse
 import glc
@@ -9,15 +9,18 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--order", type=int, default=4)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("heisenberg_square_spin_one")
+config = glc.load_example("neel_square")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:
     series = result.series(name)
     if name.endswith("_per_site"):
         print(name, "known order", series.order, "coefficients", series.coefficients)
-beta = 0.2  # inverse temperature in the input energy units
-print("e(beta=0.2) =", result.energy(beta))
-print("C/kB(beta=0.2) =", result.heat_capacity()(beta))
+# These are truncated-series values at small lambda, not extrapolated gaps.
+points = config["expansion"].get("momenta", [[0, 0, 0]])
+for point in result.spectrum(points, at=0.2):
+    print("q =", point["q"], "energies(lambda=0.2) =", point["energies"])
+    for probe in point.get("probes", []):
+        print(probe["name"], "one-particle band weights =", probe["band_weights"])
 if args.save:
     result.save(args.save)

@@ -7,6 +7,7 @@
 #include "reference_diagonal.hpp"
 #include "thermal_leaf_bound.hpp"
 #include "thermal_product.hpp"
+#include "thermal_response.hpp"
 #include "thermal_spin_flip.hpp"
 #include "thermal_sum.hpp"
 #include <Eigen/Eigenvalues>
@@ -581,7 +582,14 @@ static void thermal_spin_reversal() {
             for (int j = 0; j < n; ++j)
                 h(i, j) = hermitian(i, j) + hermitian(n - 1 - i, n - 1 - j);
         Sparse sparse = h.sparseView();
-        near(thermal_reversal_invariant(sparse), 1, 0, "exact centrosymmetric guard");
+        Model model;
+        model.atoms.resize(1);
+        model.atoms[0].twice_spin = n - 1;
+        Prepared p;
+        p.model = &model;
+        Term term{-1, {{{}, 0}}, h, h};
+        auto reversal = symmetry_detail::TraceAction::reversal(p, false);
+        near(reversal.signs(term, h).even, 1, 0, "exact centrosymmetric guard");
         auto blocks = thermal_reversal_blocks(sparse);
         for (int sign = 0; sign < 2; ++sign) {
             const int reduced = (n + (sign == 0 ? 1 : 0)) / 2;
@@ -633,13 +641,67 @@ static void thermal_spin_reversal() {
     const Real tiny = std::sqrt(std::numeric_limits<Real>::denorm_min()) / 4;
     if (tiny != 0) {
         Matrix tiny_odd = tiny * spin[2];
-        near(thermal_reversal_invariant(tiny_odd), 0, 0,
-             "underflowed squared norm cannot hide odd probe");
-        Sparse sparse_odd = exact_sparse(tiny_odd);
-        near(thermal_reversal_invariant(sparse_odd), 0, 0,
-             "sparse reversal guard retains tiny odd probe");
+        auto p = prepare_high_temperature(onsite, odd);
+        auto reversal = symmetry_detail::TraceAction::reversal(p, false);
+        auto signs = reversal.signs(p.terms.front(), tiny_odd);
+        near(signs.even, 0, 0, "underflowed squared norm cannot hide odd probe");
+        near(signs.odd, 1, 0, "finite entries determine the source sign");
     }
 }
+static void thermal_trace_plan() {
+    // A longitudinal field on B breaks both candidates. A cluster omitting
+    // that term still obeys R. A source-free bond also allows block reuse.
+    Model m;
+    m.atoms.resize(2);
+    m.atoms[0].field = Vec3::UnitX();
+    m.atoms[1].field = std::ldexp(1.L, -90) * Vec3::UnitZ();
+    m.bonds.push_back({0, 1, {}, Tensor::Identity()});
+    auto p = prepare_high_temperature(m, spin_observable(m, Vec3::UnitZ()));
+    Limits limits;
+    thermal_detail::TracePlan plan(p, nullptr, limits);
+    const Cluster bond{{2}}, a{{0}, {2}}, both{{0}, {1}, {2}};
+    near(plan.scalar(bond).split_blocks, 1, 0, "absent source retains block splitting");
+    near(plan.scalar(a).odd_trace, 1, 0, "unbroken subset has odd trace");
+    near(plan.scalar(a).split_blocks, 0, 0, "odd source couples opposite blocks");
+    near(plan.scalar(both).odd_trace, 0, 0, "tiny field forbids trace shortcut");
+    near(plan.scalar(both).split_blocks, 0, 0, "tiny field forbids block splitting");
+    // Changing the input after preparation must not affect the stored plan.
+    p.terms[1].h.setZero();
+    near(plan.scalar(both).odd_trace, 0, 0, "signs belong to the prepared model");
+    thermal_detail::TracePlan unbroken(p, nullptr, limits);
+    near(unbroken.forbidden.front(), 1, 0, "whole-model zero at preparation");
+    near(unbroken.scalar(bond).split_blocks, 1, 0, "globally odd, absent on bond");
+
+    // Use the existing dense action as an independent reference for
+    // permutations with complex phases on unequal dimensions.
+    SymmetryAction u;
+    u.frame = {Matrix::Zero(2, 2), Matrix::Identity(3, 3)};
+    u.frame[0](0, 1) = Complex(0, 1);
+    u.frame[0](1, 0) = Complex(0, -1);
+    u.frame[1](1, 1) = -1;
+    const auto &term = p.terms[2];
+    Matrix seed(6, 6);
+    for (int j = 0; j < 6; ++j)
+        for (int i = 0; i < 6; ++i)
+            seed(i, j) = Complex(i + j, i - j);
+    for (bool anti : {false, true}) {
+        u.anti = anti;
+        if (anti)
+            u.frame[0] = Matrix::Identity(2, 2);
+        const auto action = symmetry_detail::TraceAction::exact(u).value();
+        auto image = symmetry_detail::operate(seed, term.sites, u);
+        const auto even = action.signs(term, seed + image);
+        const auto odd = action.signs(term, seed - image);
+        near(even.even && !even.odd, 1, 0, "exact action on even operator");
+        near(odd.odd && !odd.even, 1, 0, "exact action on odd operator");
+        const auto mixed = action.signs(term, seed);
+        near(mixed.even || mixed.odd, 0, 0, "mixed operator is unclassified");
+    }
+    u.frame[0](1, 0) = std::ldexp(1.L, -90);
+    near(symmetry_detail::TraceAction::exact(u).has_value(), 0, 0,
+         "near permutation is not an exact certificate");
+}
+
 static void thermal_known_weight_prefixes() {
     Model path;
     path.atoms.resize(3);
@@ -2638,6 +2700,7 @@ int main() {
               Test{"thermal underflow zero guards", thermal_underflow_zero_guards},
               Test{"thermal bicyclic weight", thermal_bicyclic_weight},
               Test{"thermal spin reversal", thermal_spin_reversal},
+              Test{"thermal trace plan", thermal_trace_plan},
               Test{"thermal known weight prefixes", thermal_known_weight_prefixes},
               Test{"thermal scalar sources", thermal_scalar_source},
               Test{"shared cluster enumeration", shared_enumeration},

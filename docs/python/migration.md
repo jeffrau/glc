@@ -220,8 +220,8 @@ physical spin unless `per="cell"` is requested. Use the latter for a raw
 local basis without a physical spin count.
 
 See the operator definitions and trace algorithm,
-the [spin and bond example](../../python/examples/thermal_response.py) and the
-[composite ladder example](../../python/examples/local_thermal_response.py).
+the [spin and bond example](../../examples/python/thermal_response.py) and the
+[composite ladder example](../../examples/python/local_thermal_response.py).
 
 The corresponding direct input uses a list of source records.
 Check the order of sources as well as the mixed response.
@@ -284,5 +284,5 @@ exact series before fitting. The CLI flags `--no-pruning` and `--no-cache`
 correspond to `selection_rules=False` and `kernel_cache_bytes=0` in the
 input's `limits` dictionary.
 
-See the [example catalogue](../../python/examples/README.md) for scripts
+See the [example catalogue](../../examples/python/README.md) for scripts
 which build a model, load a packaged input or analyze a saved result.

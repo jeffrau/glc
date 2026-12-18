@@ -1,6 +1,6 @@
 # Coupled one- and two-particle spectra
 
-[Python guide](../python-interface.md) · [Ordinary pair spectra](pairs.md) · [Runnable chain](../../python/examples/coupled.py)
+[Python guide](../python-interface.md) · [Ordinary pair spectra](pairs.md) · [Runnable chain](../../examples/python/coupled.py)
 
 For integrated moments over all excited states, see
 [zero-temperature frequency moments](ground-moments.md).
@@ -63,14 +63,14 @@ $g/2=0.025$. The third-order coefficient is $-3g^3/32$. At zero momentum
 the two endpoint amplitudes add. At first order the single energy is
 $1.4$ and the pair continuum extends from $1.2$ to $2.8$ at $\lambda=1$.
 
-The [longer example](../../python/examples/coupled.py) uses equivalent
+The [longer example](../../examples/python/coupled.py) uses equivalent
 two-level matrices on the local-product route. It keeps the cancellation
 inside each bond. Both pair probes create the same adjacent pair on the
 exact polarized vacuum. From the repository root with the experimental
 build on your Python path, run
 
 ```sh
-python python/examples/coupled.py --order 8 --threads 4 --cutoff 384 --eta 0.006 --save chain.json --plot spectrum.png
+python examples/python/coupled.py --order 8 --threads 4 --cutoff 384 --eta 0.006 --save chain.json --plot spectrum.png
 ```
 
 Plotting requires Matplotlib. Omit `--plot` to run without it. With this

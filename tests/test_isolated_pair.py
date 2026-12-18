@@ -8,7 +8,7 @@ import runpy
 import pytest
 import glc
 
-EXAMPLES = Path(__file__).resolve().parents[1] / "python/examples"
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples/python"
 neel = runpy.run_path(str(EXAMPLES / "isolated_neel.py"))["configuration"]
 chain = runpy.run_path(str(EXAMPLES / "ising_pairs.py"))["configuration"]
 graded = runpy.run_path(str(EXAMPLES / "particle_grading.py"))

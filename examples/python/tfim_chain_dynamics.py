@@ -1,6 +1,6 @@
-"""Spin-one anisotropic dimer with two local excitation levels.
+"""TFIM chain with local spin dynamical probes.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/spin_one_multilevel.json.
+Full Hamiltonian and parameters: examples/native/tfim_chain_dynamics.json.
 """
 import argparse
 import glc
@@ -9,7 +9,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--order", type=int, default=4)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("spin_one_multilevel")
+config = glc.load_example("tfim_chain_dynamics")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:

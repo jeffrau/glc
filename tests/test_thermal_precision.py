@@ -115,3 +115,180 @@ def test_spin_half_against_exact_and_mixed_backends():
             for which in ("expectation", "susceptibility"):
                 target = getattr(exact, which)("z").coefficients[:order]
                 close(getattr(r, which)("z").coefficients, map(float, target))
+
+
+@pytest.mark.parametrize("delta, last_chi", [
+    (5.5, -3956585466930343780258642246749997 / 3519742167407627247550464000),
+    (16, -25634879721647904398869433277271808899 / 13426750821714886656000),
+])
+def test_unscaled_alternating_chain(delta, last_chi):
+    # The rational kernel gives the displayed [beta^19] chi and M=0.
+    # With large exchanges, a spurious first derivative used to trip the
+    # linked-weight guard before the physical susceptibility was returned.
+    cell = glc.unit_cell([1])
+    a, b = cell.add_site([0]), cell.add_site([.5])
+    m = glc.model(cell, spin=.5)
+    m.add_exchange(a, b, [0], 1 + delta)
+    m.add_exchange(b, a, [1], 1 - delta)
+    calc = glc.high_temperature(m, order=20, symmetry=glc.has_spglib)
+    calc.add_observable("z", glc.spin(Z))
+    r = calc.run(threads=THREADS)
+    assert r.expectation("z").coefficients == (0.,) * 20
+    chi = r.susceptibility("z").coefficients
+    assert chi[:3] == (0., .25, -.125)
+    assert chi[-1] == pytest.approx(last_chi, rel=1e-12)
+    assert r["forbidden_weight_relative_residual"] <= 1e-9
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+@pytest.mark.parametrize("field_order", [2, 5])
+def test_tiny_symmetry_breaking_terms_survive(backend, field_order):
+    def response(field, direction):
+        m = glc.model(field=field)
+        m.add_spin(.5)
+        c = glc.high_temperature(m, order=6, backend=backend, field_order=field_order)
+        c.add_observable("q", glc.spin(direction))
+        return c.run()
+
+    # The linear and cubic responses of a single spin follow from log cosh.
+    # Use equality here, since even a tiny absolute tolerance could hide zero.
+    h = 2.**-100
+    r = response([0, 0, h], Z)
+    assert r.expectation("q").coefficients[1] == h / 4
+    if field_order > 2:
+        assert r.field_derivative("q", 3).coefficients[4] == -h / 8
+    # Large transverse field, probe with a tiny even component.
+    assert response([2, 0, 0], [h, 0, 1]).expectation("q").coefficients[1] == h / 2
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+@pytest.mark.parametrize("half", [False, True])
+def test_mixed_dimension_thermal_parity(backend, half):
+    # A complex exchange, two different local dimensions, no conserved Sz.
+    # R leaves x even and y,z odd. Time reversal makes all three odd.
+    m = glc.model()
+    a, b = m.add_spin(1), m.add_spin(.5)
+    m.add_exchange(a, b, [0], [[1.25, 0, 0], [0, 1.75, -.25], [0, .75, 2.25]])
+    probes = dict(x=glc.spin([1, 0, 0]), z=glc.spin(Z), mix=glc.spin([1, 0, 1]),
+                  xx=glc.bond_operator([m.cell.bond(a, b, [0])],
+                                       [[1, 0, 0], [0, 0, 0], [0, 0, 0]]))
+
+    def solve(enabled, higher):
+        limits = dict(thermal_half_powers=half, thermal_exact_zeros=enabled)
+        if backend == "spin":
+            limits.update(thermal_path_weights=False, thermal_graphs=False,
+                          sector_blocks=half, thermal_spin_flip=False)
+        else:
+            limits.update(split_components=half, local_graphs=False)
+        c = glc.high_temperature(m, order=8, backend=backend,
+                                 field_order=5 if higher else 2, limits=limits)
+        if higher:
+            c.add_observable("mix", probes["mix"])
+        else:
+            c.add_observable(probes)
+            c.add_covariances(momenta=[[0]])
+        return c.run()
+
+    r, raw = solve(True, False), solve(False, False)
+    for name in ("x", "z", "mix"):
+        assert r.expectation(name).coefficients == (0.,) * 8
+        assert r.susceptibility(name, "xx").coefficients == (0.,) * 8
+    assert r.expectation("xx").coefficients[1] != 0
+    assert r.covariance("x", "z").coefficients == (0j,) * 9
+    assert r.susceptibility("mix", "x").coefficients[1] != 0
+    for i, j in product(probes, repeat=2):
+        close(r.susceptibility(i, j).coefficients, raw.susceptibility(i, j).coefficients)
+        close(r.covariance(i, j).coefficients, raw.covariance(i, j).coefficients)
+    r, raw = solve(True, True), solve(False, True)
+    for k in (1, 3, 5):
+        assert r.field_derivative("mix", k).coefficients == (0.,) * 9
+    for k in (2, 4):
+        actual = r.field_derivative("mix", k).coefficients
+        assert actual[k] != 0
+        close(actual, raw.field_derivative("mix", k).coefficients)
+
+
+def test_antiunitary_preserves_imaginary_ordered_covariance():
+    # Both operators are even under ordinary reversal, but have opposite
+    # signs under T. Tr(A B exp(-beta H)) = 2i (exp(-beta) - 1).
+    m = glc.model()
+    site = m.add_local([[1, 0, 0], [0, 0, 0], [0, 0, 1]], {
+        "A": [[0, 1, 0], [1, 0, 1], [0, 1, 0]],
+        "B": [[0, -1j, 0], [1j, 0, 1j], [0, -1j, 0]],
+    }, physical_spins=1)
+    c = glc.high_temperature(m, order=6)
+    c.add_observable({op: glc.operator(site, op) for op in ("A", "B")})
+    r = c.run()
+    assert r.susceptibility("A", "B").coefficients == (0.,) * 6
+    assert r.covariance("A", "B").coefficients[1] == -2j / 3
+    assert r.covariance("B", "A").coefficients[1] == 2j / 3
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+def test_small_longitudinal_field_on_exchange_chain(backend):
+    h = 2.**-42
+    m = glc.model(field=[0, 0, h])
+    a = m.add_spin(.5)
+    m.add_exchange(a, a, [1], 1.)
+    calc = glc.high_temperature(m, order=5, backend=backend)
+    calc.add_observable("z", glc.spin(Z))
+    r = calc.run()
+    assert r.expectation("z").coefficients[:3] == (0., h / 4, -h / 8)
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+@pytest.mark.parametrize("epsilon", [0., 2.**-42])
+def test_explicit_internal_action_before_source_filter(backend, epsilon):
+    # Swap the first two levels with the last two. Neither default
+    # reversal preserves H. The custom action preserves H for epsilon=0
+    # and negates Q, so it cannot be used for scalar graph reuse.
+    def diag(values):
+        return [[v if i == j else 0 for j in range(len(values))]
+                for i, v in enumerate(values)]
+
+    swap = [[0, 0, 1, 0], [0, 0, 0, 1], [1, 0, 0, 0], [0, 1, 0, 0]]
+    action = dict(enabled=True, action="explicit", generators=[
+        dict(rotation=diag([1]*3), local=[dict(U=swap)])])
+    h = diag([-3 + epsilon, 2, -3, 2])
+    q = diag([1, 1.25, -1, -1.25])
+    even = diag([1, 0, 1, 0])
+    m = glc.model()
+    if backend == "spin":
+        a = m.add_spin(1.5, onsite=h)
+        odd_probe, even_probe = glc.onsite({a: q}), glc.onsite({a: even})
+    else:
+        a = m.add_local(h, {"q": q, "e": even}, physical_spins=1)
+        odd_probe, even_probe = glc.operator(a, "q"), glc.operator(a, "e")
+
+    def run(symmetry, mode):
+        calc = glc.high_temperature(m, order=8, symmetry=symmetry,
+                                    field_order=4 if mode == "higher" else 2,
+                                    limits=dict(thermal_compensated_sums=False))
+        calc.add_observable("q", odd_probe)
+        if mode == "mixed":
+            calc.add_observable("e", even_probe)
+        return calc.run()
+
+    for mode in ("single", "mixed", "higher"):
+        r = run(action, mode)
+        control = run(False, mode)
+        # Within the spatial acceptance tolerance, but a physically
+        # nonzero first derivative must survive the exact check.
+        if epsilon:
+            assert r.expectation("q").coefficients[1] == -epsilon / 4
+        else:
+            assert r.expectation("q").coefficients == (0.,)*8
+        close(r.expectation("q").coefficients, control.expectation("q").coefficients)
+        close(r.susceptibility("q").coefficients, control.susceptibility("q").coefficients)
+        assert r.susceptibility("q").coefficients[1] == 41 / 32
+        if mode == "mixed":
+            assert r.expectation("e").coefficients[0] == .5
+            if not epsilon:
+                assert r.susceptibility("q", "e").coefficients == (0.,)*8
+            close(r.susceptibility("q", "e").coefficients,
+                  control.susceptibility("q", "e").coefficients)
+        if mode == "higher":
+            if not epsilon:
+                assert r.field_derivative("q", 3).coefficients == (0.,)*9
+            close(r.field_derivative("q", 4).coefficients,
+                  control.field_derivative("q", 4).coefficients)

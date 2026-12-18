@@ -628,6 +628,11 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
     if (vacuum && (ising ? limits.automatic_ising_sites
                          : !reference.fields.empty() && limits.automatic_reference_field_sites))
         limits.site_clusters = true;
+    // Reject impossible orders before allocating series or forming n + 1.
+    // Even an onsite perturbation needs floor(n/2) sites in the vacuum bound.
+    if (limits.site_clusters && order / 2 > max_induced_sites)
+        throw std::invalid_argument("onsite support exceeds the induced-site limit of " +
+                                    std::to_string(max_induced_sites));
     const bool auxiliary = reference.has_auxiliary_field();
     if (auxiliary && (!limits.site_clusters || multiple_levels || !probes.empty() ||
                       (!q.enabled && (!q.onsite.empty() || !q.bonds.empty()))))

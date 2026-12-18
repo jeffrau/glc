@@ -182,7 +182,7 @@ The [Python guide](docs/python-interface.md)
 covers site coordinates, exchange tensors, observables and saving results.
 Use the [Python API index](docs/python/api.md) to look up a method or keyword,
 the [input guide](docs/python/migration.md) for native files and the
-[example catalogue](python/examples/) for other models.
+[example catalogue](examples/python/) for other models.
 
 ## C++ library
 
@@ -240,13 +240,13 @@ using the same JSON inputs as the command line can link `glc_json` and call
 
 ## Command line
 
-Build the executable and run a [JSON model](examples/heisenberg_square.json)
+Build the executable and run a [JSON model](examples/native/heisenberg_square.json)
 from the repository root.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target glc
-./build/glc run examples/heisenberg_square.json --order 4 --no-symmetry > square.json
+./build/glc run examples/native/heisenberg_square.json --order 4 --no-symmetry > square.json
 ```
 
 The result contains the coefficients, their normalization and the known

@@ -8,7 +8,7 @@ from math import prod
 
 from .geometry import _image, _add, _sub, _vec, _dot
 from .hamiltonian import _atom, _exchange, _selection
-from .model import _plain, _real, _tensor, _twice_spin
+from .model import _onsite_matrix, _plain, _real, _tensor, _twice_spin
 
 
 @dataclass(frozen=True)
@@ -45,7 +45,7 @@ def cartesian_moments(*, weights=None, prefix="M"):
 
 
 def onsite(matrices):
-    """One Hermitian matrix per original vertex."""
+    """One Hermitian matrix per original vertex, or a polynomial on a physical spin."""
     return _probe("onsite", (matrices,))
 
 
@@ -338,6 +338,8 @@ class _layout:
             return self._bond_probe(op, sign)
         if op.kind == "onsite":
             matrices = _ordered(op.args[0], self.m._spaces)
+            matrices = [_onsite_matrix(h, site)
+                        for h, site in zip(matrices, self.m._spaces.values())]
             if self.grouped:
                 def negate(v):
                     if hasattr(v, "tolist"):

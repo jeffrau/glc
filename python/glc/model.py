@@ -9,11 +9,22 @@ from fractions import Fraction
 from math import isfinite
 from numbers import Integral, Real
 
+from .polynomial import _polynomial
+
 
 def _order(value, name="order"):
     if isinstance(value, bool) or not isinstance(value, Integral) or value < 0:
         raise ValueError(f"{name} must be a nonnegative integer")
     return int(value)
+
+
+def _onsite_matrix(value, site):
+    """Resolve symbolic inputs only at the boundary to a matrix request."""
+    if not isinstance(value, _polynomial):
+        return value
+    if site.get("kind", "spin") != "spin" or "spin" not in site:
+        raise ValueError("a spin polynomial requires a physical site with an explicit spin")
+    return value._matrix(site["spin"], request=True)
 
 
 def _plain(x):
@@ -24,6 +35,8 @@ def _plain(x):
     if isinstance(x, (list, tuple)):
         return [_plain(v) for v in x]
     if isinstance(x, dict):
+        if isinstance(x.get("onsite"), _polynomial):
+            x = dict(x, onsite=_onsite_matrix(x["onsite"], x))
         return {k: _plain(v) for k, v in x.items()}
     return x
 
@@ -113,10 +126,14 @@ def _site_spins(config, *, native):
                 doubled = _twice_spin(data.pop("spin"), f"{path}.spin")
             else:
                 doubled = _native_spin(data.pop("twice_spin"), f"{path}.twice_spin")
+            data["spin"] = _physical_spin(doubled)
+            if native and isinstance(data.get("onsite"), _polynomial):
+                data["onsite"] = _plain(_onsite_matrix(data["onsite"], data))
             if native:
+                del data["spin"]
                 data["twice_spin"] = doubled
-            else:
-                data["spin"] = _physical_spin(doubled)
+        elif native and isinstance(data.get("onsite"), _polynomial):
+            raise ValueError(f"{path}.onsite needs an explicit spin")
         if native and data.get("kind", "spin") == "spin" and isinstance(
                 data.get("g"), (Real, Decimal, str)):
             data["g"] = _tensor(data["g"])

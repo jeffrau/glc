@@ -1,4 +1,5 @@
 """Site-count pruning for centered onsite perturbations."""
+from fractions import Fraction
 from math import sqrt
 
 import pytest
@@ -165,6 +166,124 @@ def test_diagonal_exchange_in_reference_field_is_a_perturbation():
     m, a = chain()
     c = glc.high_field(m, reference_fields=[[0, 0, 1.5]], order=4, algorithm="sites")
     assert not c.run()["site_onsite_bound"]
+
+
+@pytest.mark.parametrize("graphs", [False, True])
+def test_onsite_interacting_gap_through_24(graphs):
+    # Two coupled spins in a uniform tilted field. Relative to the bare
+    # vacuum the singlet stays at 2. The symmetric block has diagonal
+    # (0, 2, 3) and nearest off-diagonals -lambda/sqrt(2).
+    m = glc.model(field=[1, 0, 1.5])
+    a, b = m.add_spin(.5), m.add_spin(.5, [.5])
+    m.add_exchange(a, b, [0], zz(-1))
+    calc = glc.ising(m, order=24, axes=[Z, Z], algorithm="sites", limits={"site_graphs": graphs})
+    calc.add_excitations()
+    r = calc.run(threads=1)
+    assert r["site_onsite_bound"] and r["site_support_limit"] == 13
+
+    # Solve E(E-2)(E-3) = lambda^2 (E-3/2) recursively in exact fractions.
+    def root(bare):
+        e = [Fraction(bare)]
+        slope = 3*bare**2 - 10*bare + 6
+        for n in range(1, 13):
+            rhs = e[n-1] - (Fraction(3, 2) if n == 1 else 0)
+            square = sum(e[i]*e[n-i] for i in range(1, n))
+            cube = sum(e[i]*e[j]*e[n-i-j] for i in range(1, n) for j in range(1, n-i))
+            e.append((rhs - (3*bare-5)*square - cube) / slope)
+        return [float(e[i//2]) if i % 2 == 0 else 0.0 for i in range(25)]
+
+    vacuum, symmetric = root(0), root(2)
+    diagonal = r.hopping[0, 0, (0, 0, 0)]
+    hopping = r.hopping[0, 1, (0, 0, 0)]
+    for n, (e0, e1) in enumerate(zip(vacuum, symmetric)):
+        singlet = 2 if n == 0 else 0
+        assert r.energy.coefficients[n] == pytest.approx((e0 - (1.75 if n == 0 else 0))/2,
+                                                         abs=2e-14, rel=0)
+        assert diagonal[n] == pytest.approx((e1 + singlet)/2 - e0, abs=2e-14, rel=0)
+        assert hopping[n] == pytest.approx((e1 - singlet)/2, abs=2e-14, rel=0)
+
+
+@pytest.mark.parametrize("spin", [.5, 1.5])
+def test_onsite_capacity_and_saved_bands(spin, tmp_path):
+    # One spin has gap sqrt(1 + lambda^2) and E0 = -S times that gap.
+    m = glc.model(field=[1, 0, 1])
+    m.add_spin(spin)
+
+    def solve(order, excited):
+        c = glc.ising(m, order=order, axes=[Z], algorithm="sites")
+        if excited:
+            c.add_excitations()
+        return c.run(threads=1)
+
+    expected = [0.0] * 48
+    expected[0] = 1.0
+    for n in range(2, 48, 2):
+        expected[n] = expected[n-2] * (3-n) / n
+    ground = solve(47, False)
+    pole = solve(45, True)
+    assert ground["site_support_limit"] == pole["site_support_limit"] == 23
+    assert ground.energy.coefficients == pytest.approx([-spin*x for x in expected], abs=2e-14, rel=0)
+    path = tmp_path / "pole.json"
+    pole.save(path)
+    loaded = glc.Result.load(path)
+    branch, = loaded.band_branches([[0]])[0]["branches"]
+    assert branch["energy"] == pytest.approx(expected[:46], abs=2e-14, rel=0)
+    assert loaded.band_series([0]).coefficients == pytest.approx(expected[:46], abs=2e-14, rel=0)
+    for n, excited in [(46, True), (48, False), (10**9, True)]:
+        with pytest.raises(ValueError, match="induced-site"):
+            solve(n, excited)
+
+
+@pytest.mark.parametrize("graphs", [False, True])
+def test_high_order_keeps_unrestricted_reference_screen(graphs):
+    # A reversed domain costs 1-r/20. Sizes through 12 are stable, but
+    # the unrestricted order-24 screen must catch the degeneracy at r=20.
+    m = glc.model(field=[.25, 0, -.05])
+    a = m.add_spin(.5)
+    m.add_exchange(a, a, [1], zz(-1))
+    c = glc.ising(m, axes=[Z], order=24, algorithm="sites",
+                  limits=dict(site_graphs=graphs, max_clusters=2))
+    with pytest.raises(ValueError, match="screening 24 sites"):
+        c.run()
+
+    m, _ = chain(long_field=0)
+    c = glc.ising(m, axes=[Z], order=24, algorithm="sites",
+                  limits=dict(site_graphs=graphs, max_clusters=2))
+    c.add_excitations()
+    with pytest.raises(ValueError, match="screening 25 sites"):
+        c.run()
+
+
+@pytest.mark.parametrize("limits", [{"reference_certificate": False}, {"selection_rules": False},
+                                    {"site_charge_pruning": False}, {}])
+def test_order_24_requires_both_onsite_and_certificate(limits):
+    m = glc.model(field=[.25, 0, 1])
+    a = m.add_spin(.5)
+    j = zz(-.5)
+    if not limits:
+        j[0][0] = 1e-12  # Even a small exchange in V needs the general site count.
+    m.add_exchange(a, a, [1], j)
+    c = glc.ising(m, axes=[Z], order=24, algorithm="sites", limits=dict(limits, max_clusters=2))
+    c.add_excitations()
+    with pytest.raises(ValueError, match="screening 25 sites"):
+        c.run()
+
+
+def test_order_24_reference_field_and_transverse_expectation():
+    # Both splits give H = -Sz - lambda Sx. The onsite operator can
+    # supply one end of a return path, and <Sx> = -dE/dlambda.
+    m = glc.model(field=[1, 0, 1])
+    m.add_spin(.5)
+    pure = glc.high_field(m, order=24, algorithm="sites", reference_fields=[Z]).run()
+    c = glc.ising(m, axes=[Z], order=24, algorithm="sites")
+    c.add_observable("x", glc.spin(X))
+    measured = c.run()
+    assert pure["site_support_limit"] == 12
+    assert measured["site_support_limit"] == 13
+    assert pure.energy.coefficients == pytest.approx(measured.energy.coefficients, abs=2e-14, rel=0)
+    expected = [-i * x for i, x in enumerate(pure.energy.coefficients)][1:]
+    assert measured.expectation("x").coefficients[:-1] == pytest.approx(expected, abs=2e-14, rel=0)
+    assert abs(expected[-1]) > .08
 
 
 def test_linear_counterterm_without_active_sites():

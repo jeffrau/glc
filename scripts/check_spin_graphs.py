@@ -14,7 +14,7 @@ B = dict(kind="bond", bond_indices=[0, 1], tensor=[[1, 0, 0], [0, -1, 0], [0, 0,
 
 
 def example(name, n):
-    c = json.loads((ROOT / "examples" / f"{name}.json").read_text())
+    c = json.loads((ROOT / "examples/native" / f"{name}.json").read_text())
     c["expansion"]["order"] = n
     c["symmetry"] = dict(enabled=False)
     c.setdefault("limits", {}).update(max_states=4096, selection_rules=False)

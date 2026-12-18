@@ -1,6 +1,6 @@
 # 6. Python API reference
 
-[Python guide](../python-interface.md) · [Saved results](results.md) · [Native input](migration.md) · [Example catalogue](../../python/examples/README.md)
+[Python guide](../python-interface.md) · [Saved results](results.md) · [Native input](migration.md) · [Example catalogue](../../examples/python/README.md)
 
 Use `import glc`. Each entry leads to
 the corresponding reference or worked calculation. For measurement
@@ -101,6 +101,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.run`](migration.md#edit-and-export-an-input) | Solve from a dictionary or input path, optionally overriding options. |
 | [`glc.Series`](accuracy.md#arithmetic-with-a-known-order) | Build a floating Taylor series with a known truncation order. |
 | [`glc.spin`](observables.md#spin-and-magnetic-moment) | Project spins onto a vector with optional weights. |
+| [`glc.spin_components`](hamiltonians.md#build-onsite-spin-polynomials) | Build real spin polynomials with fully symmetrized quantum matrices. |
 | [`glc.spin_multipoles`](performance.md#inspect-an-onsite-anisotropy) | Decompose an onsite operator by irreducible rank and component. |
 | [`glc.spin_site`](hamiltonians.md#mix-a-spin-with-a-three-level-site) | Specify one physical spin and its local tensors. |
 | [`glc.spin_tensor`](hamiltonians.md#construct-higher-rank-onsite-operators) | Construct a normalized irreducible tensor for a physical spin. |
@@ -151,6 +152,8 @@ m.add_local(h0, operators, position=(0,), *, v=None, offsets=None, physical_spin
 m.set_g(a, g)
 m.set_field(a, field)
 m.set_onsite(a, h)
+m.get_onsite(a)
+glc.spin_components(n=3)
 glc.spin_tensor(*, spin, rank, q)
 block.add_spin(spin, position=None, *, g=None, onsite=None, field=None)
 block.add_exchange(left, right, j, *, part='h0')
@@ -287,7 +290,7 @@ have their own references.
 | `dimension`, `coordinates`, `label` | [Periodic axes, position convention and species](hamiltonians.md#the-cell-fixes-the-translation-convention). The default position convention is Cartesian. |
 | `shell`, `tolerance`, `symmetry_tolerance` | [Neighbor shells](hamiltonians.md#choose-bonds-by-displacement-or-distance) start at one. Distance grouping and spatial discovery use separate tolerances. |
 | `spin`, `sites`, `name` | [Populate a cell](hamiltonians.md#spins-fields-and-anisotropy) using spins or a complete site specification. The model name labels the result. |
-| `field`, `g`, `mu_b`, `onsite` | [Physical Zeeman coupling and onsite matrix](hamiltonians.md#check-the-field-convention-before-a-longer-run). A local field overrides the uniform field. |
+| `field`, `g`, `mu_b`, `onsite` | [Physical Zeeman coupling and onsite matrix](hamiltonians.md#check-the-field-convention-before-a-longer-run) or [spin polynomial](hamiltonians.md#build-onsite-spin-polynomials). A local field overrides the uniform field. |
 | `rank`, `q` | [Tensor indices](hamiltonians.md#construct-higher-rank-onsite-operators) for `spin_tensor`. Here `q` is a component index. |
 | `h0`, `v`, `offsets`, `physical_spins` | [Local matrices](hamiltonians.md#finite-matrix-spaces), weak term, operator positions and an optional count for per-spin normalization. |
 | `j`, `coefficient`, `part` | [Exchange or product strength](#interaction-overloads) and internal block assignment `"h0"` or `"v"`. |

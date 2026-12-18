@@ -1,30 +1,69 @@
 #pragma once
-#include "glc/model.hpp"
+#include "symmetry_internal.hpp"
 #include <array>
 #include <cmath>
-#include <type_traits>
 
 namespace glc {
-// Reversing every local magnetic quantum number complements each mixed-radix
-// digit. In the full tensor-product basis this is i -> dimension-1-i.
-// Require exact commutation for BOTH H and Q, without a norm tolerance.
-template<class Operator>
-bool thermal_reversal_invariant(const Operator &op) {
-    const int dimension = op.rows();
-    if (op.cols() != dimension) return false;
-    if constexpr (std::is_same_v<std::decay_t<Operator>, Sparse>) {
-        for (int col = 0; col < op.outerSize(); ++col)
-            for (Sparse::InnerIterator entry(op, col); entry; ++entry)
-                if (entry.value() != op.coeff(dimension - 1 - entry.row(),
-                                             dimension - 1 - entry.col())) return false;
-    } else {
-        for (int col = 0; col < dimension; ++col)
-            for (int row = 0; row < dimension; ++row)
-                if (op(row, col) != op(dimension - 1 - row, dimension - 1 - col))
-                    return false;
+using symmetry_detail::TraceAction;
+using symmetry_detail::TraceSigns;
+
+// One small record per selected support. An invariant H term admits
+// both source signs, a symmetry-breaking term admits neither.
+struct ThermalParity {
+    TraceSigns reversal, time;
+    ThermalParity &operator&=(ThermalParity b) {
+        reversal &= b.reversal;
+        time &= b.time;
+        return *this;
     }
-    return true;
-}
+    bool is_odd() const { return reversal.odd || time.odd; }
+    bool odd_product(ThermalParity b) const {
+        return reversal.odd_product(b.reversal) || time.odd_product(b.time);
+    }
+};
+
+// Prepare both automatic actions once, independently of spatial orbits.
+// Keeping the local signs also covers clusters that omit a symmetry-breaking
+// term, or use just one component of a mixed source.
+class ThermalReversal {
+    std::optional<TraceAction> reverse_, time_;
+    std::vector<ThermalParity> terms_;
+    ThermalParity all_;
+
+  public:
+    ThermalReversal(const Prepared &p, bool enabled, bool scalar = false) {
+        if (!enabled) {
+            all_ = {{false, false}, {false, false}};
+            return;
+        }
+        reverse_ = TraceAction::reversal(p, false);
+        time_ = TraceAction::reversal(p, true);
+        for (const auto &term : p.terms) {
+            auto q = signs(term, term.h);
+            q.reversal.odd = q.reversal.even;
+            q.time.odd = q.time.even;
+            if (scalar)
+                q &= signs(term, term.q);
+            terms_.push_back(q);
+            all_ &= q;
+        }
+    }
+    ThermalParity signs(const Term &term, const Matrix &q) const {
+        if (!reverse_)
+            return {{false, false}, {false, false}};
+        return {reverse_->signs(term, q), time_->signs(term, q)};
+    }
+    ThermalParity all() const { return all_; }
+    ThermalParity selected(const Cluster &c) const {
+        if (terms_.empty() || (all_.reversal.even && all_.reversal.odd &&
+                               all_.time.even && all_.time.odd))
+            return all_;
+        ThermalParity result;
+        for (auto i : c)
+            result &= terms_[i.term];
+        return result;
+    }
+};
 
 // Preconditions: a sorted invariant component is mapped to itself by the
 // global reversal, and op commutes with that reversal exactly. Its local

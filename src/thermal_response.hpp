@@ -1,5 +1,6 @@
 #pragma once
 #include "glc/local_clusters.hpp"
+#include "thermal_spin_flip.hpp"
 #include <map>
 
 namespace glc::thermal_detail {
@@ -18,6 +19,21 @@ struct Batch {
         return names.size() + names.size() * (names.size() + 1) / 2;
     }
 };
+// Immutable during cluster enumeration and evaluation. The scalar route
+// needs only two flags; the batch route uses derivative indices.
+struct TracePlan {
+    ThermalReversal automatic;
+    bool split, zeros;
+    std::vector<std::vector<std::pair<std::size_t, ThermalParity>>> sources;
+    std::vector<bool> forbidden;
+    TracePlan(const Prepared &, const Batch *, const Limits &);
+    void consider(const Prepared &, const Batch *, const SymmetryAction &);
+    struct Scalar {
+        bool odd_trace, split_blocks;
+    };
+    Scalar scalar(const Cluster &) const;
+    std::vector<bool> derivatives(const Batch &, const Cluster &) const;
+};
 struct Trace {
     Series log_z;
     std::vector<Series> derivatives;
@@ -26,9 +42,9 @@ struct Trace {
 std::optional<std::vector<Series>> path(const Prepared &, const Batch &, const Cluster &,
                                         std::size_t, bool);
 class WorkTimer;
-Trace trace(const Prepared &, const Batch &, const Cluster &, const Basis &, std::size_t,
-            const Limits &, WorkTimer &);
+Trace trace(const Prepared &, const Batch &, const TracePlan &, const Cluster &, const Basis &,
+            std::size_t, const Limits &, WorkTimer &);
 ThermalResult expand(const Prepared &, const Batch *, std::size_t, Limits, Progress);
-SymmetryInfo plan(const Prepared &, const Batch &, const Limits &);
+SymmetryInfo plan(const Prepared &, const Batch *, TracePlan &, const Limits &);
 ThermalResult local_response(const CompiledModel &, const LocalRequest &, std::size_t, Progress);
 } // namespace glc::thermal_detail

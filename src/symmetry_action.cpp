@@ -3,6 +3,87 @@
 #include <Eigen/Geometry>
 #include <numeric>
 namespace glc::symmetry_detail {
+// Magnetic digit reversal, with the additional (-1)^k and conjugation
+// for spin time reversal. In a general local space these are candidates
+// only: all operator entries are checked in the actual working basis.
+TraceAction TraceAction::reversal(const Prepared &p, bool anti) {
+    TraceAction u(anti);
+    for (const auto &atom : p.model->atoms) {
+        auto &map = u.sites.emplace_back();
+        for (int k = 0; k <= atom.twice_spin; ++k)
+            map.push_back({atom.twice_spin - k, anti && k % 2 ? -1.L : 1.L});
+    }
+    return u;
+}
+
+std::optional<TraceAction> TraceAction::exact(const SymmetryAction &u) {
+    TraceAction out(u.anti);
+    for (const auto &w : u.frame) {
+        if (w.cols() != w.rows())
+            return {};
+        auto &map = out.sites.emplace_back();
+        std::vector<bool> used(w.rows());
+        for (int j = 0; j < w.cols(); ++j) {
+            for (int i = 0; i < w.rows(); ++i) {
+                const auto z = w(i, j);
+                if (z == Complex{})
+                    continue;
+                if (used[i] || int(map.size()) != j ||
+                    (z != 1.L && z != -1.L && z != Complex(0, 1) && z != Complex(0, -1)))
+                    return {};
+                used[i] = true;
+                map.push_back({i, z});
+            }
+            if (int(map.size()) != j + 1)
+                return {};
+        }
+    }
+    return out;
+}
+
+TraceSigns TraceAction::signs(const Term &term, const Matrix &op) const {
+    // Follow the embedding convention: the first site's digit varies fastest.
+    if (!op.size())
+        return {};
+    Eigen::Index size = 1;
+    for (auto s : term.sites) {
+        const auto d = Eigen::Index(sites.at(s.basis).size());
+        if (!d || size > op.rows() / d)
+            throw std::logic_error("invalid trace action dimensions");
+        size *= d;
+    }
+    if (size != op.rows() || size != op.cols())
+        throw std::logic_error("trace action and operator dimensions differ");
+    std::vector<Image> map;
+    map.reserve(size);
+    for (int k = 0; k < op.rows(); ++k) {
+        Image image{0, 1};
+        int stride = 1;
+        for (auto s : term.sites) {
+            const auto &local = sites.at(s.basis);
+            const auto &v = local[(k / stride) % local.size()];
+            image.index += stride * v.index;
+            image.phase *= v.phase;
+            stride *= int(local.size());
+        }
+        map.push_back(image);
+    }
+    TraceSigns result;
+    for (int j = 0; j < op.cols(); ++j)
+        for (int i = 0; i < op.rows(); ++i) {
+            const auto a = op(i, j);
+            if (a == Complex{})
+                continue; // the map is bijective
+            const auto b = op(map[i].index, map[j].index);
+            const auto x = map[i].phase * std::conj(map[j].phase) * conjugate(a, anti);
+            result.even &= x == b;
+            result.odd &= x == -b;
+            if (!result.even && !result.odd)
+                return result;
+        }
+    return result;
+}
+
 Cell rotate(const IntegerRotation &r, Cell a) {
     Cell b{};
     for (int i = 0; i < 3; ++i) {

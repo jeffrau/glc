@@ -631,7 +631,7 @@ def test_plaquette_with_off_center_origin():
 
 
 def test_glide_triplet_and_pair_splittings():
-    path = Path(__file__).resolve().parents[1]/"python/examples/symmetry_ladder.py"
+    path = Path(__file__).resolve().parents[1]/"examples/python/symmetry_ladder.py"
     cfg = runpy.run_path(str(path))["ladder"]()
     info = glc.symmetry(cfg)
     for d in info["operations"][1]["sector"]:
@@ -684,7 +684,7 @@ def test_sixth_order_thermal_dimers():
 # Spin-space inference uses physical moments from the compiled model.
 # Reuse the runnable examples so their geometry stays under test.
 spin_examples = runpy.run_path(
-    str(Path(__file__).resolve().parents[1]/"python/examples/spin_space.py"))
+    str(Path(__file__).resolve().parents[1]/"examples/python/spin_space.py"))
 frame = spin_examples["frame"]
 rotated_kitaev = spin_examples["rotated_kitaev"]
 triangular = spin_examples["triangular"]
@@ -1054,7 +1054,7 @@ def test_singlet_block_oblique_exchange():
     assert a["symmetry"]["passes"]["static"]["clusters_reused"]
 
 staggered_onsite = runpy.run_path(
-    str(Path(__file__).resolve().parents[1]/"python/examples/onsite_symmetry.py"))["staggered"]
+    str(Path(__file__).resolve().parents[1]/"examples/python/onsite_symmetry.py"))["staggered"]
 
 
 def generators(t):

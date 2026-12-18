@@ -118,9 +118,12 @@ SiteOrder site_order(const Prepared &p, const Limits &limits, std::size_t order,
         if (term.sites.size() != 1 && (term.h.array() != Complex{}).any())
             return bound;
     bound.onsite = true;
-    if (limits.reference_certificate && bound.limit && bound.limit <= 23 &&
+    // Only the reduced support must fit the enumerator. The energy bound
+    // must still cover every size up to the original, unrestricted support.
+    const auto reduced = bound.sites(order, external_changes);
+    if (limits.reference_certificate && bound.limit && reduced <= max_induced_sites &&
         separated(p, bound.limit, excitations))
-        bound.limit = bound.sites(order, external_changes);
+        bound.limit = reduced;
     return bound;
 }
 } // namespace glc

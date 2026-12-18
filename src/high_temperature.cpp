@@ -140,11 +140,11 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         });
         return std::size_t(sources) > field_order ? std::numeric_limits<std::size_t>::max() : c.size();
     };
+    TracePlan trace_plan(p, batch, limits);
     SymmetryInfo symmetry;
     SymmetryStats symmetry_stats;
     if (limits.use_symmetry) {
-        symmetry = batch ? plan(p, *batch, limits)
-                         : symmetry_detail::spin_plan(p, limits, "thermal", false);
+        symmetry = plan(p, batch, trace_plan, limits);
         symmetry_stats.candidates = symmetry.candidates;
         symmetry_stats.operations = symmetry.operations.size();
     }
@@ -208,17 +208,15 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         total.c[0] += std::log(Real(a.twice_spin + 1));
     KernelCache<ThermalWeight> cache(limits.kernel_cache_bytes);
     ThermalGraphModel graph_model(p, batch ? &batch->sources : nullptr);
-    auto kernel = [&](const Basis &basis, const auto &hamiltonian, const auto &source) {
+    auto kernel = [&](const Basis &basis, const auto &hamiltonian, const auto &source,
+                      bool odd_trace, bool reversal) {
         KernelKey key;
         if (!batch && cache.enabled() && !limits.thermal_graphs) {
-            key = kernel_key({}, hamiltonian, source);
+            key = kernel_key({Real(odd_trace), Real(reversal)}, hamiltonian, source);
             if (auto saved = cache.find(key))
                 return *saved;
         }
         const int dimension = basis.size;
-        const bool reversal = limits.sector_blocks && limits.thermal_spin_flip &&
-                              thermal_reversal_invariant(hamiltonian) &&
-                              thermal_reversal_invariant(source);
         bool flip_reused = false, flip_split = false;
         std::size_t kernel_largest_block = 0;
         std::vector<int> parent(dimension);
@@ -250,6 +248,8 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         std::map<int, std::vector<int>> components;
         for (int i = 0; i < dimension; ++i)
             components[root(i)].push_back(i);
+        // An odd source can connect opposite sectors. Skip only the first
+        // derivative of the full trace, retaining every second-order term.
         Series z0(order, 1), z1(order), z2(order);
         const bool compensate = limits.thermal_compensated_sums && components.size() > 1;
         TraceCorrection<> e0(order, compensate), e1(order, compensate), e2(order, compensate);
@@ -307,7 +307,8 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                     // A=cI in this sector. Multiply by exp(-beta*s*c).
                     const Real c = checked_real(scalar, "scalar thermal source");
                     for (std::size_t n = 1; n <= order; ++n) {
-                        e1.add(z1.c, n, -c * sector_z.c[n - 1]);
+                        if (!odd_trace)
+                            e1.add(z1.c, n, -c * sector_z.c[n - 1]);
                         if (n >= 2)
                             e2.add(z2.c, n, (c * c / 2) * sector_z.c[n - 2]);
                     }
@@ -364,11 +365,12 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                             checked_real(trace_pair(previous, current), "odd half-power trace") / trace_dimension;
                         e0.add(z0.c, odd, sector_z.c[odd]);
                         if (general_source) {
-                            e1.add(z1.c, odd,
-                                   factor[odd] * odd *
-                                       checked_real(trace_pair(source_previous, previous),
-                                                    "odd half-power source trace") /
-                                       trace_dimension);
+                            if (!odd_trace)
+                                e1.add(z1.c, odd,
+                                       factor[odd] * odd *
+                                           checked_real(trace_pair(source_previous, previous),
+                                                        "odd half-power source trace") /
+                                           trace_dimension);
                             e2.add(z2.c, odd,
                                    factor[odd] * odd *
                                        std::real(trace_pair(source_previous, derivative_previous)) /
@@ -379,11 +381,12 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                             sector_z.c[even] = factor[even] * current.squaredNorm() / trace_dimension;
                             e0.add(z0.c, even, sector_z.c[even]);
                             if (general_source) {
-                                e1.add(z1.c, even,
-                                       factor[even] * even *
-                                           checked_real(trace_pair(source_previous, current),
-                                                        "even half-power source trace") /
-                                           trace_dimension);
+                                if (!odd_trace)
+                                    e1.add(z1.c, even,
+                                           factor[even] * even *
+                                               checked_real(trace_pair(source_previous, current),
+                                                            "even half-power source trace") /
+                                               trace_dimension);
                                 // P_(k-1) is no longer needed. Reuse its buffer
                                 // for F_k, then the old A P_(k-1) buffer for A P_k.
                                 if (k == 1)
@@ -428,9 +431,10 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                         // Cyclicity: Tr[(H+sA)^n]_{s}=n Tr[A H^(n-1)],
                         // and its s^2 coefficient is n/2 Tr[A first_(n-1)].
                         // This retains noncommuting response without a second matrix.
-                        e1.add(z1.c, n,
-                               factor * n * checked_real(trace_product(a, power), "source trace") /
-                                   trace_dimension);
+                        if (!odd_trace)
+                            e1.add(z1.c, n,
+                                   factor * n * checked_real(trace_product(a, power), "source trace") /
+                                       trace_dimension);
                         e2.add(z2.c, n,
                                factor * (Real(n) / 2) *
                                    checked_real(trace_product(a, first), "second source trace") /
@@ -574,16 +578,18 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         if (batch && (batch->local || std::any_of(c.begin(), c.end(), [&](Instance i) {
                 return !batch->sources[i.term].empty();
             }))) {
-            auto values = thermal_detail::trace(p, *batch, c, basis, order, limits, timer);
+            auto values =
+                thermal_detail::trace(p, *batch, trace_plan, c, basis, order, limits, timer);
             w.l0 = std::move(values.log_z);
             w.derivatives = std::move(values.derivatives);
             w.largest_block = values.largest_block;
             w.components = values.components;
             w.workspace = values.workspace;
         } else {
+            const auto [odd_trace, reversal] = trace_plan.scalar(c);
             auto evaluate = [&](const auto &h, const auto &q) {
                 timer.next(&Work::trace);
-                return kernel(basis, h, q);
+                return kernel(basis, h, q, odd_trace, reversal);
             };
             // cluster_operator itself materializes a full matrix, before
             // kernel() can inspect any symmetry sectors. Include both inputs,

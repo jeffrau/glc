@@ -16,7 +16,7 @@ def test_honeycomb_interference_in_the_high_field_limit(k):
     import runpy
 
     root = Path(__file__).resolve().parents[1]
-    example = runpy.run_path(str(root / "python/examples/coupled_kitaev_111.py"))
+    example = runpy.run_path(str(root / "examples/python/coupled_kitaev_111.py"))
     calc = example["calculation"](1, k=k, shift=0)
     native = glc.native_input(calc.request())["model"]
     assert native["sites"] == glc.native_input(glc.load_example("kitaev_111"))["model"]["sites"]

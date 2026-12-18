@@ -226,6 +226,17 @@ up to rounding. To check a calculation, compare the overlapping powers at
 two consecutive orders. A second check adds a constant times the identity
 to each onsite Hamiltonian. Only the linear coefficient of $\log Z$ changes.
 
+GLC checks for symmetry-forced zeros when it prepares the Hamiltonian
+and probes. For example, time reversal can force every odd field
+derivative of the free energy to vanish while leaving the susceptibility
+finite. GLC checks the local matrices exactly, so a tiny field that breaks
+the symmetry still contributes. For means and field derivatives, a
+site-preserving symmetry supplied through `symmetry=` can also establish
+zeros when its matrix permutes basis states with phases $1,-1,i,-i$.
+An operation that exchanges sites cannot by itself prove a zero on
+each cluster. The automatic reversal checks also apply to ordered
+covariances, which can retain a purely imaginary part under time reversal.
+
 Floating spin and local calculations compensate trace sums and clear
 coefficients that cannot occur on a selected graph. Both are automatic.
 To isolate roundoff, repeat a small calculation with

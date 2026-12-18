@@ -285,7 +285,7 @@ def test_bond_derivative_matches_energy():
     # With A=V the inserted field shifts lambda. This tests repeated and
     # distinct translated supports in the same linked subtraction.
     cfg = json.loads((Path(__file__).resolve().parents[1] /
-                      "examples/tfim_chain.json").read_text())
+                      "examples/native/tfim_chain.json").read_text())
     cfg["expansion"].update(order=6,excitations=False)
     cfg.pop("observable")
     e = glc.run(cfg).series("energy_per_site").coefficients

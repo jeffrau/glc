@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def cases():
     eligible={'tfim_square','tfim_chain','kitaev_111','kitaev_111_ground','tfim_chain_dynamics','kitaev_111_dynamics'}
     for name,cfg,_ in prior_cases():yield name,cfg,name in eligible
-    cfg=json.loads((ROOT/'examples/spin_one_multilevel.json').read_text())
+    cfg=json.loads((ROOT/'examples/native/spin_one_multilevel.json').read_text())
     cfg['expansion']['order']=3;cfg['model']['field']=[0,0,0]
     cfg['model']['sites'][0]['onsite']=[[0,[0,.125],0],[[0,-.125],1,.25],[0,.25,3]]
     cfg['model']['sites'][1]['onsite']=[[.25,.125,0],[.125,1.5,[0,.125]],[0,[0,-.125],3.5]]

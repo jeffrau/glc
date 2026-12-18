@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.24.0 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.24.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -65,7 +65,7 @@ if(GLC_BUILD_PYTHON)
     get_filename_component(name "${source}" NAME)
     configure_file("${source}" "${CMAKE_BINARY_DIR}/python/glc/${name}" COPYONLY)
   endforeach()
-  file(GLOB GLC_EXAMPLE_INPUTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/examples/*.json")
+  file(GLOB GLC_EXAMPLE_INPUTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/examples/native/*.json")
   foreach(source IN LISTS GLC_EXAMPLE_INPUTS)
     get_filename_component(name "${source}" NAME)
     configure_file("${source}" "${CMAKE_BINARY_DIR}/python/glc/examples/${name}" COPYONLY)
@@ -122,8 +122,8 @@ if(BUILD_TESTING)
   target_link_libraries(glc_symmetry_tests PRIVATE glc_core)
   add_test(NAME symmetry_algebra COMMAND glc_symmetry_tests)
   if(SPGLIB_FOUND AND GLC_WITH_SPGLIB)
-    add_test(NAME cli_symmetry_report COMMAND glc symmetry ${CMAKE_CURRENT_SOURCE_DIR}/examples/neel_square.json)
-    add_test(NAME cli_neel_fourth_order COMMAND glc run ${CMAKE_CURRENT_SOURCE_DIR}/examples/neel_square.json --order 4)
+    add_test(NAME cli_symmetry_report COMMAND glc symmetry ${CMAKE_CURRENT_SOURCE_DIR}/examples/native/neel_square.json)
+    add_test(NAME cli_neel_fourth_order COMMAND glc run ${CMAKE_CURRENT_SOURCE_DIR}/examples/native/neel_square.json --order 4)
   endif()
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(GLC_BUILD_PYTHON AND Python3_Interpreter_FOUND)
@@ -161,7 +161,8 @@ if(BUILD_TESTING)
       add_test(NAME spin_api COMMAND ${CMAKE_COMMAND} -E env
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
-        ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spin_api.py)
+        ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spin_api.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spin_polynomial.py)
       add_test(NAME thermal_response COMMAND ${CMAKE_COMMAND} -E env
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
@@ -219,8 +220,8 @@ if(BUILD_TESTING)
     add_test(NAME multilevel_cli COMMAND ${Python3_EXECUTABLE}
       ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_multilevel.py --binary $<TARGET_FILE:glc>)
   endif()
-  add_test(NAME cli_high_temperature COMMAND glc run ${CMAKE_CURRENT_SOURCE_DIR}/examples/heisenberg_square.json --no-symmetry)
-  add_test(NAME cli_anisotropic COMMAND glc run ${CMAKE_CURRENT_SOURCE_DIR}/examples/anisotropic_chain.json)
+  add_test(NAME cli_high_temperature COMMAND glc run ${CMAKE_CURRENT_SOURCE_DIR}/examples/native/heisenberg_square.json --no-symmetry)
+  add_test(NAME cli_anisotropic COMMAND glc run ${CMAKE_CURRENT_SOURCE_DIR}/examples/native/anisotropic_chain.json)
   add_test(NAME cli_pade COMMAND glc pade ${CMAKE_CURRENT_SOURCE_DIR}/tests/geometric.json 0 1 --at 0.25)
   add_test(NAME cli_pade_table COMMAND glc pade-table ${CMAKE_CURRENT_SOURCE_DIR}/tests/geometric.json --at 0.25)
 endif()

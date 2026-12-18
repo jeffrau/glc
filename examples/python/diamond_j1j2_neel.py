@@ -1,15 +1,15 @@
-"""tfim_chain.
-Quick interface example: order 6; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/tfim_chain_ordered.json.
+"""Spin-half diamond J1-J2 Neel antiferromagnet, J2/J1=0.1.
+Quick interface example: order 4; use --order to request a longer series.
+Full Hamiltonian and parameters: examples/native/diamond_j1j2_neel.json.
 """
 import argparse
 import glc
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--order", type=int, default=6)
+parser.add_argument("--order", type=int, default=4)
 parser.add_argument("--save", help="write the complete result as JSON")
 args = parser.parse_args()
-config = glc.load_example("tfim_chain_ordered")
+config = glc.load_example("diamond_j1j2_neel")
 result = glc.run(config, order=args.order)
 print(result)
 for name in result.series_names:
