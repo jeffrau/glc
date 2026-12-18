@@ -20,11 +20,11 @@ def main():
     momenta = [[0], [.173], [.5]]
     for point in result.pair_bound_series(momenta, mesh=64):
         print("q", point["q"], point["status"], "radii", point["cutoff_history"])
+        for pole in point.poles:
+            weight = pole.weight("Q")
+            print(pole.status, "energy", list(pole.energy.coefficients))
+            print("weight through", weight.order, list(weight.coefficients))
         for shell in point["shells"]:
-            for pole in shell["poles"]:
-                print(pole["status"], "energy", pole["energy"])
-                print("weight through", pole["tensor_order"],
-                      [t[0][0][0] for t in pole["tensor"]])
             for candidate in shell["rejected"]:
                 print("unresolved", candidate["reason"])
 

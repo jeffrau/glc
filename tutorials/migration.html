@@ -298,6 +298,37 @@
 </tbody>
 </table></div>
 <p>Use <code>r.series_names</code> to find the series stored in a result.</p>
+<h3 id="reading-saved-pair-data">Reading saved pair data</h3>
+<p>For a full calculation, use <code>r = glc.Result.load("result.json")</code> and the <a href="api.html#pair-results">pair result methods</a>. If the file contains several full calculations, pass each decoded result dictionary to <code>glc.Result</code>. Both routes reuse the saved expansion.</p>
+<p>If you saved just one momentum record, choose the class by the method that produced it. Here <code>record</code> is the decoded JSON dictionary.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Original method</th>
+<th>Restore one point</th>
+<th>Read a named probe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pair_spectrum</code></td>
+<td><code>point = glc.pairs.PairSpectrum(record)</code></td>
+<td><code>point.total_weight(name)</code> or <code>level.weight(name)</code> for a member of <code>point.levels</code></td>
+</tr>
+<tr>
+<td><code>pair_bound_series</code></td>
+<td><code>point = glc.pairs.PairBoundSeries(record)</code></td>
+<td><code>pole.weight(name).coefficients</code> for a member of <code>point.poles</code></td>
+</tr>
+<tr>
+<td><code>pair_weight_series</code></td>
+<td><code>point = glc.pairs.PairWeightSeries(record)</code></td>
+<td><code>point.total_weight(name).coefficients</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose <code>name</code> from <code>point.probes</code>. A directly selected family needs the parent result for its series and probe names. Read it with <code>r.isolated_pair_series()</code>.</p>
+<p>The dictionary fields remain available for complex cross-channel tensors, individual box energies and convergence checks. For a resolved multiplet, <code>level.weight(name)</code> already sums all its members.</p>
 <h3 id="internal-exchange-in-both-parts-of-a-block">Internal exchange in both parts of a block</h3>
 <p>For a native request with the same pair in <code>internal_bonds</code> and <code>weak_bonds</code>, first orient both matrices the same way. Transpose the second matrix if its endpoints are reversed. Pass their sum to <code>m.add_exchange</code> once and select the reference part with <a href="references.html#split-the-exchange-on-one-bond"><code>reference_exchanges={term: J0}</code></a>. For a reusable <code>glc.block</code>, pass the two matrices separately with <code>part="h0"</code> and <code>part="v"</code>. Both approaches preserve the original expansion about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>.</p>
 <h2 id="cli-coverage-in-python">CLI coverage in Python</h2>

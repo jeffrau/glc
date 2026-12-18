@@ -23,13 +23,11 @@ if __name__ == "__main__":
     for name in ("static_structure", "one_particle_weight", "two_particle_weight"):
         print(name, r.series(name + "_q0_probe0").coefficients)
     point, = r.pair_weight_series(q)
-    print("Pair weight through order", point["known_order"],
-          [t[0][0][0] for t in point["total_tensor_series"]])
+    total = point.total_weight("sz")
+    print("Pair weight through order", total.order, list(total.coefficients))
     for parity in ("odd", "even"):
-        point = r.pair_bound_series(q, mesh=64, relative_parity=parity,
-                                    flavor_exchange="antisymmetric")[0]
-        for shell in point["shells"]:
-            for pole in shell["poles"]:
-                if pole["status"] == "bound":
-                    print(parity, "separation, energy", pole["energy"])
-                    print("Sz weight per spin", [t[0][0][0] for t in pole["tensor"]])
+        point, = r.pair_bound_series(q, mesh=64, relative_parity=parity,
+                                     flavor_exchange="antisymmetric")
+        for pole in point.bound_states:
+            print(parity, "separation, energy", list(pole.energy.coefficients))
+            print("Sz weight per spin", list(pole.weight("sz").coefficients))

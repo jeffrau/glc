@@ -64,7 +64,7 @@
 </tr>
 <tr>
 <td>A method on a completed calculation</td>
-<td><a href="#results">Results</a> · <a href="results.html#pair-interaction-and-source-records">Pair data</a></td>
+<td><a href="#results">Results</a> · <a href="#pair-results">Pair results</a> · <a href="results.html#pair-interaction-and-source-records">Real-space pair data</a></td>
 </tr>
 <tr>
 <td>A mathematical operation</td>
@@ -483,6 +483,18 @@
 <td>Save equal-time data for named thermal sources.</td>
 </tr>
 <tr>
+<td><a href="response.html#selecting-means-and-responses"><code>calc.add_expectation</code></a></td>
+<td>Request just the mean of one or more thermal operators.</td>
+</tr>
+<tr>
+<td><a href="response.html#selecting-means-and-responses"><code>calc.add_susceptibility</code></a></td>
+<td>Add one diagonal or mixed response by name.</td>
+</tr>
+<tr>
+<td><a href="frequency-moments.html#thermal-series"><code>calc.add_frequency_moments</code></a></td>
+<td>Expand chosen spectral moments through the full thermal order. Read with <code>frequency_moment</code> and <code>frequency_moment_at</code>.</td>
+</tr>
+<tr>
 <td><a href="response.html#ordered-products"><code>calc.add_static_structure_factor</code></a></td>
 <td>Choose explicit equal-time probes and optional pairs and momenta.</td>
 </tr>
@@ -591,6 +603,42 @@
 </tr>
 </tbody>
 </table></div>
+<h3 id="pair-results">Pair results</h3>
+<p>Each method returns a list of dictionaries, one per momentum in input order. The classes below live in <code>glc.pairs</code>. Each point has a <code>probes</code> tuple of names. Request dynamical probes before running to obtain weights and intensities. Pass a name from that tuple to a weight or spectrum method. Weights are per spin and include the whole degenerate group once.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method on <code>r</code></th>
+<th>Point type</th>
+<th>What to read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="pairs.html#resolve-the-continuum"><code>pair_spectrum(momenta, cutoff=R, at=x)</code></a></td>
+<td><code>PairSpectrum</code></td>
+<td><code>point.levels</code> contains <code>PairLevel</code> groups. Each has a numerical <code>energy</code>, <code>status</code>, <code>multiplicity</code>, <code>candidates</code> and, with probes, <code>weight(name)</code>.</td>
+</tr>
+<tr>
+<td><a href="pairs.html#extract-the-formal-pole-series"><code>pair_bound_series(momenta)</code></a></td>
+<td><code>PairBoundSeries</code></td>
+<td><code>point.poles</code> contains <code>PairPole</code> multiplets. Read <code>pole.energy</code> and <code>pole.weight(name)</code> as separate <code>glc.Series</code> objects with their own <code>order</code>.</td>
+</tr>
+<tr>
+<td><a href="pairs.html#what-glc-stores"><code>pair_weight_series(momenta)</code></a></td>
+<td><code>PairWeightSeries</code></td>
+<td><code>point.total_weight(name)</code> gives a <code>glc.Series</code> for the entire retained pair sector.</td>
+</tr>
+<tr>
+<td><a href="pairs.html#select-one-family-directly"><code>isolated_pair_series()</code></a></td>
+<td><code>IsolatedPairSeries</code></td>
+<td>At the saved momenta, <code>point.poles</code> gives the individual multiplets and <code>point.total_weight(name)</code> gives the selected family's summed series.</td>
+</tr>
+</tbody>
+</table></div>
+<p>On a spectrum or pole series, <code>point.bound_states</code> selects the poles below the continuum. <code>point.poles</code> also includes antibound and in-gap poles. The series labels refer to small positive coupling.</p>
+<p>For a <code>PairSpectrum</code>, <code>point.total_weight(name)</code> includes every group. <code>point.continuum_weight(name)</code> excludes all isolated poles and <code>point.unresolved</code>. Both work without a frequency grid. To obtain intensities, pass <code>frequencies</code> and <code>eta</code> to <code>pair_spectrum</code>, then call <code>point.spectrum(name)</code> or <code>point.spectrum(name, scattering_only=True)</code>.</p>
+<p>See <a href="migration.html#reading-saved-pair-data">reading saved pair data</a> for the original tensor records and standalone JSON points.</p>
 <h2 id="coefficient-types">Coefficient types</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -831,6 +879,10 @@
 <tr>
 <td><code>frequencies</code>, <code>eta</code></td>
 <td><a href="pairs.html#from-levels-to-a-structure-factor">Frequency grid and broadening</a> in energy units.</td>
+</tr>
+<tr>
+<td><code>scattering_only</code></td>
+<td>On <code>PairSpectrum.spectrum</code>, broaden only the <a href="pairs.html#from-levels-to-a-structure-factor">continuum groups</a>.</td>
 </tr>
 <tr>
 <td><code>name</code>, <code>normalization</code>, <code>variable</code></td>

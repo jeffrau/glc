@@ -1,7 +1,6 @@
 """High-field spin-S pair series with general exchange and optional local probe."""
 from fractions import Fraction
 import argparse
-from pathlib import Path
 import time
 
 import glc
@@ -36,7 +35,7 @@ def main():
     parser.add_argument("--order", type=int, default=6)
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--full", action="store_true", help="exhaustive small-cluster check")
-    parser.add_argument("--save", type=Path)
+    parser.add_argument("--save")
     args = parser.parse_args()
     try:
         cfg = configuration(spin=args.spin, order=args.order, probe=args.probe)
@@ -51,11 +50,10 @@ def main():
         result.save(args.save)
     for point in result.pair_bound_series([[0], [.25], [.5]], mesh=128):
         print("q", point["q"], point["status"])
-        for shell in point["shells"]:
-            for pole in shell["poles"]:
-                print(pole["status"], pole["energy"])
-                if args.probe:
-                    print("Residue", [t[0][0][0] for t in pole["tensor"]])
+        for pole in point.poles:
+            print(pole.status, list(pole.energy.coefficients))
+            if args.probe:
+                print("Residue", list(pole.weight("Q").coefficients))
 
 
 if __name__ == "__main__":

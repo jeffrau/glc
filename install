@@ -1,0 +1,67 @@
+#!/bin/sh
+# Install the Python interface in the checkout's own virtual environment.
+set -eu
+
+usage() {
+    echo 'Usage: ./install [--full | --quad | --gmp]'
+    echo 'The default build uses floating point. --full adds both quad precision and GMP.'
+}
+
+quad=OFF
+exact=OFF
+if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi
+case ${1-} in
+    '') ;;
+    --full) quad=ON; exact=ON ;;
+    --quad) quad=ON ;;
+    --gmp) exact=ON ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+if [ ! -f pyproject.toml ] || [ ! -f python/glc/__init__.py ]; then
+    echo 'Run this command from the glc source directory.' >&2
+    exit 1
+fi
+
+prerequisites() {
+    echo 'Check the build prerequisites for your system:' >&2
+    if command -v pacman >/dev/null; then
+        echo 'sudo pacman -S --needed base-devel cmake ninja python python-pip eigen boost nlohmann-json gmp' >&2
+    elif command -v apt >/dev/null; then
+        echo 'sudo apt install build-essential cmake ninja-build python3-dev python3-venv libeigen3-dev libboost-dev nlohmann-json3-dev libgmp-dev' >&2
+    elif command -v brew >/dev/null; then
+        echo 'brew install python cmake ninja eigen boost nlohmann-json gmp' >&2
+    fi
+    echo 'https://jeffrau.ca/glc/tutorials/getting-started.html#install-and-check-the-package' >&2
+}
+
+if [ ! -e .venv ]; then
+    python3 -m venv .venv || { prerequisites; exit 1; }
+elif [ ! -f .venv/pyvenv.cfg ] || [ ! -x .venv/bin/python ]; then
+    echo 'The existing .venv is not a usable Python environment. Left it unchanged.' >&2
+    exit 1
+fi
+
+echo "Building GLC in .venv (quad $quad, GMP $exact)"
+if ! .venv/bin/python -I -m pip install . \
+        -Ccmake.define.GLC_WITH_QUAD="$quad" \
+        -Ccmake.define.GLC_WITH_EXACT="$exact"; then
+    prerequisites
+    if [ "$quad" = ON ]; then
+        echo 'Quad requires C++23 std::float128_t support. For GMP alone use ./install --gmp.' >&2
+    fi
+    exit 1
+fi
+
+.venv/bin/python -I - "$quad" "$exact" <<'PY'
+import sys
+import glc
+
+print("Quad", glc.has_quad, "GMP", glc.has_exact)
+if sys.argv[1] == "ON" and not glc.has_quad:
+    sys.exit("Quad precision was requested but is unavailable.")
+if sys.argv[2] == "ON" and not glc.has_exact:
+    sys.exit("GMP was requested but is unavailable.")
+PY
+echo 'To use GLC in your shell, run . .venv/bin/activate'

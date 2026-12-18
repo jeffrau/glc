@@ -19,7 +19,7 @@ if __name__ == "__main__":
     for group in one["degenerate_groups"]:
         print("One-particle pole", group["bands"], "zz weight", group["summed_tensor"][2][2][0])
     grid = [1.65, 1.75, 1.85, 1.95]
-    two = result.pair_spectrum([[.5, 0]], at=.2, cutoff=5, mesh=32,
-                               frequencies=grid, eta=.02)[0]["response"]
-    for w, tensor in zip(grid, two["structure_factor"]):
-        print("Two-particle response", w, tensor[2][2][0])
+    two, = result.pair_spectrum([[.5, 0]], at=.2, cutoff=5, mesh=32,
+                                frequencies=grid, eta=.02)
+    for w, intensity in zip(grid, two.spectrum("Sz")):
+        print("Two-particle response", w, intensity)

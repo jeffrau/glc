@@ -117,6 +117,35 @@
 <p>The first four searches require spglib. For supported actions, <code>antiunitary=True</code> also permits antiunitary operations. It is incompatible with <code>"fixed"</code>. For the square lattice above the fixed, axial and spin-space searches give 8, 2 and 8 verified operations respectively. A spatial quarter turn preserves the bonds if we keep the spin axes fixed. Rotating the spins with the lattice would replace <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>x</mi></msup><msup><mi>S</mi><mi>x</mi></msup></mrow><annotation encoding="application/x-tex">S^x S^x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span></span></span></span></span></span></span></span> by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>y</mi></msup><msup><mi>S</mi><mi>y</mi></msup></mrow><annotation encoding="application/x-tex">S^y S^y</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span></span></span></span></span></span></span></span>. This explains why the choice of action matters.</p>
 <p>Inspect <code>group["operations"]</code>, including <code>rotation</code>, <code>basis_map</code> and <code>basis_shift</code>. A map can permute sites and move them to different cells. The <code>rejected</code> dictionary counts failure reasons, such as <code>exchange_tensor</code> or <code>onsite_or_field</code>. A lower-dimensional system can reject a rotation that mixes a periodic direction with a nonperiodic one. Several internal actions can induce the same lattice map, so the counts need not sum to the number of distinct maps.</p>
 <p>For calculations with separate passes, inspect <code>passes</code> when present. A symmetry can mix probe components. GLC can compute additional components internally and transform the requested tensor. See automatic completion for the cost and restrictions. General local matrices can use explicit generators.</p>
+<h3 id="high-field-bond-clusters">High-field bond clusters</h3>
+<p>With <code>symmetry=True</code>, the floating and quad spin solvers can grow one representative of each spatial orbit of interaction clusters. In this mode <code>max_clusters</code> and the progress callback count representatives. Check <code>result["cluster_limit_counts"]</code> for the unit in use.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>What it counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cluster_count</code></td>
+<td>All placements up to translations, before final selection</td>
+</tr>
+<tr>
+<td><code>cluster_orbits</code></td>
+<td>Stored representatives, or zero when orbit growth is inactive</td>
+</tr>
+<tr>
+<td><code>clusters_pruned</code></td>
+<td>Translated placements removed by the final selection rule</td>
+</tr>
+<tr>
+<td><code>cluster_orbits_pruned</code></td>
+<td>Representatives removed by that rule when high-field orbit growth is active</td>
+</tr>
+</tbody>
+</table></div>
+<p>The calculation restores the physical displacements and spin actions before assembling the one-particle spectrum. To measure the cost of storing all translated placements while still reusing symmetry-related solves, set <code>limits={"high_field_orbits": False}</code>. For a control without spatial reduction use <code>symmetry=False</code>. Topological graph reuse is independent of both settings. The subtraction and memory notes describe the applicability checks.</p>
 <h3 id="compare-all-hopping-coefficients">Compare all hopping coefficients</h3>
 <p>In a common flavor basis and gauge, compare every displacement and power. A symmetry error can vanish at one high-symmetry momentum. Treat an absent entry of a computed sparse hopping table as zero.</p>
 <pre class="python"><code><span class="k">def</span><span class="w"> </span><span class="nf">hopping_difference</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">):</span>
