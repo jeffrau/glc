@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Electric-field driven flat bands in the distorted sawtooth chain via the Katsura-Nagaosa-Balatsky mechanism · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" >Tutorials</a>
+      <a href="../inventory.html" aria-current="page">Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../inventory.html?q=DHF190">Verification inventory</a> / DHF190</div>
+  <h1>Electric-field driven flat bands in the distorted sawtooth chain via the Katsura-Nagaosa-Balatsky mechanism</h1>
+  <p>Vadim Ohanyan, Lusik Amiraghyan, Michael Sekania, Marcus Kollar</p>
+  <p class="pub">arXiv:2512.00900 (2025)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1515/zna-2025-0381">DOI</a><a href="https://arxiv.org/abs/2512.00900v1">arXiv</a>
+  </div>
+<section class="coverage">
+  <h2>What was checked</h2>
+  <table>
+    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Electric field on a distorted sawtooth lattice
+<small>Eqs. (2.12) and (3.13)</small>        </th>
+        <td>28 values</td>
+        <td>0</td>
+      </tr>
+    </tbody>
+  </table>
+    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
+  </p>
+
+</section>
+  <section class="report-code">
+    <h2>Python scripts</h2>
+    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. Each calculation writes <code>result.json</code> and replaces any previous file of that name.</p>
+
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">25 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF190/reproduce.py"><code><span class="sd">"""Electric field on a distorted sawtooth lattice. Momenta in reciprocal cells."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sin</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">q</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">]]</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">phi</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"base"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"side"</span><span class="p">,</span> <span class="n">pi</span><span class="o">/</span><span class="mi">6</span><span class="p">)]:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">])</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">])</span>
+    <span class="c1"># Different angles on the two sides enter the electric coupling.</span>
+    <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">dm</span> <span class="ow">in</span> <span class="p">[</span>
+        <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.5</span><span class="o">*</span><span class="n">sin</span><span class="p">(</span><span class="n">phi</span><span class="p">)),</span>
+        <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="n">sin</span><span class="p">(</span><span class="n">phi</span> <span class="o">-</span> <span class="n">pi</span><span class="o">/</span><span class="mi">6</span><span class="p">)),</span>
+        <span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">sin</span><span class="p">(</span><span class="n">phi</span> <span class="o">+</span> <span class="n">pi</span><span class="o">/</span><span class="mi">3</span><span class="p">)),</span>
+    <span class="p">]:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">v</span><span class="p">,</span> <span class="p">[</span><span class="n">shift</span><span class="p">],</span> <span class="p">[[</span><span class="n">j</span><span class="p">,</span> <span class="n">dm</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">dm</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">j</span><span class="p">]])</span>
+
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_field</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">band_branches</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">37 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF190/compare.py"><code><span class="sd">"""Eqs. (2.12), (3.13). Distorted sawtooth bands in units of J₁ at B = 6."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fsum</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">momenta</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">]]</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">points</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">momenta</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
+        <span class="n">require</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"q"</span><span class="p">]</span> <span class="o">==</span> <span class="n">q</span><span class="p">,</span> <span class="s2">"Momentum"</span><span class="p">)</span>
+        <span class="n">levels</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">branch</span> <span class="ow">in</span> <span class="n">point</span><span class="p">[</span><span class="s2">"branches"</span><span class="p">]:</span>
+            <span class="n">energy</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"One flip"</span><span class="p">)</span>
+            <span class="n">close</span><span class="p">(</span><span class="n">energy</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Closed one-flip sector"</span><span class="p">)</span>
+            <span class="c1"># Sum at λ = 1. Count each degenerate state before sorting.</span>
+            <span class="n">levels</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">fsum</span><span class="p">(</span><span class="n">energy</span><span class="p">)]</span> <span class="o">*</span> <span class="n">branch</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">levels</span><span class="p">)):</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"q</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">_branch</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">level</span>
+
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">28</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF190/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF190/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF190/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF190/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF190/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

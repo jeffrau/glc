@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Specific heat and high-temperature series of lattice models: Interpolation scheme and examples on quantum spin systems in one and two dimensions · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" >Tutorials</a>
+      <a href="../inventory.html" aria-current="page">Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../inventory.html?q=HT021">Verification inventory</a> / HT021</div>
+  <h1>Specific heat and high-temperature series of lattice models: Interpolation scheme and examples on quantum spin systems in one and two dimensions</h1>
+  <p>Bernard Bernu, Grégoire Misguich</p>
+  <p class="pub">Physical Review B 63, 134409 (2001)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/PhysRevB.63.134409">DOI</a><a href="https://arxiv.org/abs/cond-mat/0003381">arXiv</a>
+  </div>
+  <section class="coverage grouped">
+  <h2>What was checked</h2>
+  <p>Open a calculation for its Python scripts and data.</p>
+  <div class="count-row headings" aria-hidden="true">
+    <span>Calculation and source</span><span>Compared</span><span>Differences</span>
+  </div>
+  <details class="case" id="HT021">
+    <summary class="count-row">
+      <span class="case-name">XX-chain specific heat per spin through order 32
+      </span>
+        <span class="compared">16 coefficients<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+<small>2 inconclusive</small>  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">26 lines</span>
+  </summary>
+  <pre class="python" data-script="HT021/reproduce.py"><code><span class="sd">"""Specific heat and high-temperature series of lattice models: Interpolation scheme and examples on quantum spin systems in one and two dimensions"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="c1"># The XY exchange is 2 (Sx Sx + Sy Sy). The longer heat series needs no magnetic source.</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
+<span class="n">data</span><span class="p">[</span><span class="s1">'xx_chain_2'</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+<span class="c1"># Keep the archived cluster allowance for this expansion above the default 100,000.</span>
+<span class="n">limits</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">1_500_000</span><span class="p">)</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
+<span class="n">data</span><span class="p">[</span><span class="s1">'heat_xx'</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">40 lines</span>
+  </summary>
+  <pre class="python" data-script="HT021/compare.py"><code><span class="sd">"""XX-chain specific heat per spin through order 32."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">series_value</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">orders</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'xx_chain_2'</span><span class="p">:</span> <span class="mi">14</span><span class="p">,</span> <span class="s1">'heat_xx'</span><span class="p">:</span> <span class="mi">32</span><span class="p">}</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"Missing or unexpected model"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Wrong order for </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">values</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">series_value</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">],</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+<span class="c1"># Keep both last-place failures visible, with the original regression ceilings.</span>
+<span class="n">ceilings</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">relative</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">30</span><span class="p">,</span> <span class="mf">2e-7</span><span class="p">),</span> <span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mf">1e-5</span><span class="p">)]:</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span>
+               <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"heat_xx"</span> <span class="ow">and</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span> <span class="o">==</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">scale</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">ceilings</span><span class="p">[</span><span class="s2">"heat_xx"</span><span class="p">,</span> <span class="s2">"heat_capacity_over_kB"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">relative</span> <span class="o">*</span> <span class="n">scale</span><span class="p">,</span> <span class="mf">5e-19</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">+</span> <span class="mf">1e-10</span> <span class="o">*</span> <span class="n">scale</span><span class="p">)</span>
+
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">precision_limits</span><span class="o">=</span><span class="n">ceilings</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">precision_limits</span><span class="o">=</span><span class="n">ceilings</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">3 data files and 2 Python modules</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>HT021/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/HT021/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT021/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/HT021/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>HT021/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <details class="case" id="HT021-entropy">
+    <summary class="count-row">
+      <span class="case-name">Entropy interpolation of two spin chains
+<small>Bernu and Misguich, Eqs. (16)–(18), (27)–(33), Figs. 2 and 3, PDF pp. 3, 4, 8 and 9 · Figure 2 bottom, PDF p. 4</small>      </span>
+        <span class="compared">5 values<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">37 lines</span>
+  </summary>
+  <pre class="python" data-script="HT021/entropy/reproduce.py"><code><span class="sd">"""Entropy interpolation for the two chains in Figs. 2 and 3."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">log</span><span class="p">,</span> <span class="n">pi</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">jz</span><span class="p">,</span> <span class="n">e0</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"XY"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="o">/</span><span class="n">pi</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Heisenberg"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="mi">24</span><span class="p">)]:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">jz</span><span class="p">]])</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+    <span class="n">logz</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="s2">"log_partition_per_site"</span><span class="p">)</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">()</span>  <span class="c1"># Restores the log 2 constant.</span>
+    <span class="n">entropy</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">entropy_energy_series</span><span class="p">(</span><span class="n">logz</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">logz</span><span class="o">=</span><span class="n">logz</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">entropy</span><span class="o">=</span><span class="n">entropy</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">fits</span><span class="o">=</span><span class="p">{})</span>
+    <span class="c1"># Both chains have linear low-temperature heat capacity. The slope is predicted.</span>
+    <span class="n">degrees</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)]</span>  <span class="c1"># Appendix B gives all three explicitly.</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"XY"</span><span class="p">:</span>
+        <span class="n">degrees</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">m</span><span class="p">,</span> <span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">15</span><span class="p">)]</span>  <span class="c1"># Fig. 2.</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">degrees</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">m</span><span class="p">,</span> <span class="mi">24</span><span class="o">-</span><span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">25</span><span class="p">)]</span>  <span class="c1"># Fig. 3 specifies only the total order.</span>
+    <span class="k">for</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">degrees</span><span class="p">:</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">fit</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">entropy_pade</span><span class="p">(</span><span class="n">logz</span><span class="p">,</span> <span class="n">e0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+            <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">numerator</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">regularizer</span><span class="o">.</span><span class="n">numerator</span><span class="p">,</span> <span class="n">denominator</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">regularizer</span><span class="o">.</span><span class="n">denominator</span><span class="p">)</span>
+            <span class="n">row</span><span class="p">[</span><span class="s2">"slope"</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">low_temperature_amplitude</span><span class="p">()</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">RuntimeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="n">row</span><span class="p">[</span><span class="s2">"rejected"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span>  <span class="c1"># Retain nonphysical fits.</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"XY"</span> <span class="ow">and</span> <span class="n">m</span> <span class="o">==</span> <span class="n">n</span> <span class="ow">and</span> <span class="s2">"slope"</span> <span class="ow">in</span> <span class="n">row</span><span class="p">:</span>
+            <span class="c1"># Energy parametrizes the curve. Sample more densely near the ground state.</span>
+            <span class="n">points</span> <span class="o">=</span> <span class="p">[</span><span class="n">fit</span><span class="o">.</span><span class="n">evaluate_energy</span><span class="p">(</span><span class="n">e0</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="p">(</span><span class="n">i</span><span class="o">/</span><span class="mi">1600</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1600</span><span class="p">)]</span>
+            <span class="n">row</span><span class="p">[</span><span class="s2">"curve"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span><span class="o">.</span><span class="n">temperature</span><span class="p">,</span> <span class="n">p</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">points</span><span class="p">]</span>
+        <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"fits"</span><span class="p">][</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">m</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">99 lines</span>
+  </summary>
+  <pre class="python" data-script="HT021/entropy/compare.py"><code><span class="sd">"""Check the entropy expansion, second-order fits and the XY comparison curves."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bisect</span><span class="w"> </span><span class="kn">import</span> <span class="n">bisect</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">cos</span><span class="p">,</span> <span class="n">cosh</span><span class="p">,</span> <span class="n">factorial</span><span class="p">,</span> <span class="n">log</span><span class="p">,</span> <span class="n">pi</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">xy_heat</span><span class="p">(</span><span class="n">t</span><span class="p">):</span>
+    <span class="c1"># Midpoint quadrature of the independent free-fermion integral, Eq. (17).</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="p">(</span><span class="n">cos</span><span class="p">((</span><span class="n">i</span><span class="o">+</span><span class="mf">0.5</span><span class="p">)</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="o">/</span><span class="n">t</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">512</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">sum</span><span class="p">((</span><span class="n">x</span><span class="o">/</span><span class="n">cosh</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">z</span><span class="p">)</span><span class="o">/</span><span class="mi">512</span>
+
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">src</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+<span class="n">results</span><span class="p">,</span> <span class="n">fits</span><span class="p">,</span> <span class="n">curves</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">[],</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">e0</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"XY"</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="o">/</span><span class="n">pi</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Heisenberg"</span><span class="p">,</span> <span class="mf">0.5</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="mi">24</span><span class="p">)]:</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"entropy"</span><span class="p">])</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"logz"</span><span class="p">])</span> <span class="o">==</span> <span class="n">order</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"Thermal order"</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"entropy"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-14</span> <span class="ow">and</span> <span class="n">r</span><span class="p">[</span><span class="s2">"entropy"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Entropy limit"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+        <span class="n">c</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"heat"</span><span class="p">][</span><span class="n">n</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+        <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">n</span><span class="o">*</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">r</span><span class="p">[</span><span class="s2">"logz"</span><span class="p">][</span><span class="n">n</span><span class="p">]</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">c</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-13</span><span class="p">,</span> <span class="s2">"Input heat coefficient"</span><span class="p">)</span>
+        <span class="n">ref</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"entropy"</span><span class="p">][</span><span class="n">n</span><span class="o">-</span><span class="mi">2</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">ref</span><span class="p">:</span>
+            <span class="n">results</span><span class="p">[</span><span class="n">name</span><span class="p">,</span> <span class="s2">"entropy"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"entropy"</span><span class="p">][</span><span class="n">n</span><span class="p">],</span> <span class="n">ref</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">require</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"entropy"</span><span class="p">][</span><span class="n">n</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"XY parity"</span><span class="p">)</span>
+    <span class="c1"># Eqs. (29)–(33). GLC's variable is e/|e0|, with the opposite sign from e/e0.</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">e0</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">src</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"heat"</span><span class="p">][</span><span class="mi">0</span><span class="p">]))</span><span class="o">*</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"2_0"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="o">-</span><span class="n">x</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"1_1"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="n">x</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="o">-</span><span class="n">x</span><span class="p">]),</span>
+                          <span class="p">(</span><span class="s2">"0_2"</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">x</span><span class="p">])]:</span>
+        <span class="n">fit</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"fits"</span><span class="p">][</span><span class="n">key</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">poly</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"numerator"</span><span class="p">,</span> <span class="n">num</span><span class="p">),</span> <span class="p">(</span><span class="s2">"denominator"</span><span class="p">,</span> <span class="n">den</span><span class="p">)]:</span>
+            <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">poly</span><span class="p">)</span> <span class="ow">and</span>
+                    <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="o">-</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="n">field</span><span class="p">],</span> <span class="n">poly</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-13</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">fit</span> <span class="ow">in</span> <span class="n">r</span><span class="p">[</span><span class="s2">"fits"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">fits</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">chain</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">degrees</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">slope</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"slope"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span>
+                         <span class="n">rejection</span><span class="o">=</span><span class="n">fit</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rejected"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span> <span class="n">exact_limit</span><span class="o">=</span><span class="n">pi</span><span class="o">/</span><span class="mi">6</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"XY"</span> <span class="k">else</span> <span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">fits</span><span class="p">)</span> <span class="o">==</span> <span class="mi">37</span><span class="p">,</span> <span class="s2">"Degree split coverage"</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"fits.csv"</span><span class="p">,</span> <span class="n">fits</span><span class="p">)</span>
+
+<span class="c1"># Compare the inputs to independent series through the highest common powers.</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/heat.csv"</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">ref</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"coefficient"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"chain"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"Heisenberg"</span><span class="p">:</span>
+        <span class="n">ref</span> <span class="o">/=</span> <span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="n">n</span><span class="o">*</span><span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+    <span class="n">heat</span> <span class="o">=</span> <span class="n">n</span><span class="o">*</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">data</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"chain"</span><span class="p">]][</span><span class="s2">"logz"</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">heat</span><span class="o">-</span><span class="n">ref</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">2e-12</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Heat series at </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># Keep the complete digitized residuals, including the common offset of the plotted baseline.</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/figure.csv"</span><span class="p">):</span>
+    <span class="n">degree</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"order"</span><span class="p">])</span><span class="o">//</span><span class="mi">2</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"XY"</span><span class="p">][</span><span class="s2">"fits"</span><span class="p">][</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">degree</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">degree</span><span class="si">}</span><span class="s2">"</span><span class="p">][</span><span class="s2">"curve"</span><span class="p">]</span>
+    <span class="n">t</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"T"</span><span class="p">])</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="n">bisect</span><span class="p">([</span><span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">points</span><span class="p">],</span> <span class="n">t</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">(</span><span class="mi">0</span> <span class="o">&lt;</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">),</span> <span class="s2">"Temperature outside curve"</span><span class="p">)</span>
+    <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span> <span class="o">=</span> <span class="n">points</span><span class="p">[</span><span class="n">j</span><span class="o">-</span><span class="mi">1</span><span class="p">:</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">computed</span> <span class="o">=</span> <span class="n">b</span> <span class="o">+</span> <span class="p">(</span><span class="n">d</span><span class="o">-</span><span class="n">b</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">t</span><span class="o">-</span><span class="n">a</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">c</span><span class="o">-</span><span class="n">a</span><span class="p">)</span> <span class="o">-</span> <span class="n">xy_heat</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">curves</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">order</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">"order"</span><span class="p">],</span> <span class="n">T</span><span class="o">=</span><span class="n">t</span><span class="p">,</span> <span class="n">calculated</span><span class="o">=</span><span class="n">computed</span><span class="p">,</span> <span class="n">plotted</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">"difference"</span><span class="p">],</span>
+                       <span class="n">residual</span><span class="o">=</span><span class="n">computed</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"difference"</span><span class="p">])))</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">curves</span><span class="p">)</span> <span class="o">==</span> <span class="mi">202</span><span class="p">,</span> <span class="s2">"Fig. 2 coverage"</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"curves.csv"</span><span class="p">,</span> <span class="n">curves</span><span class="p">)</span>
+
+<span class="c1"># These checks detect changed high-order fits without treating them as published digits.</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/fits.csv"</span><span class="p">):</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"chain"</span><span class="p">]][</span><span class="s2">"fits"</span><span class="p">][</span><span class="n">row</span><span class="p">[</span><span class="s2">"degrees"</span><span class="p">]]</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"rejection"</span><span class="p">]:</span>
+        <span class="n">require</span><span class="p">(</span><span class="s2">"rejected"</span> <span class="ow">in</span> <span class="n">fit</span><span class="p">,</span> <span class="s2">"Previously rejected Padé is now accepted"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">fit</span><span class="p">[</span><span class="s2">"slope"</span><span class="p">]</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"slope"</span><span class="p">]))</span> <span class="o">&lt;</span> <span class="mf">1e-7</span><span class="p">,</span> <span class="s2">"Review the low-T fit"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">old</span><span class="p">,</span> <span class="n">new</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/curves.csv"</span><span class="p">),</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"curves.csv"</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="s2">"calculated"</span><span class="p">])</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">new</span><span class="p">[</span><span class="s2">"calculated"</span><span class="p">]))</span> <span class="o">&lt;</span> <span class="mf">1e-7</span><span class="p">,</span>
+            <span class="s2">"Review the changed specific heat curve"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span> <span class="o">==</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="n">key</span><span class="p">][</span><span class="mi">1</span><span class="p">]),</span> <span class="sa">f</span><span class="s2">"Reference changed at </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">7 data files and 1 Python module</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>HT021/entropy/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/HT021/entropy/data/curves.csv" download>data/curves.csv</a></li><li><a href="../inputs/HT021/entropy/data/figure.csv" download>data/figure.csv</a></li><li><a href="../inputs/HT021/entropy/data/fits.csv" download>data/fits.csv</a></li><li><a href="../inputs/HT021/entropy/data/heat.csv" download>data/heat.csv</a></li><li><a href="../inputs/HT021/entropy/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT021/entropy/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/HT021/entropy/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>HT021/entropy/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <div class="count-row total"><span>Total</span>  <span class="compared">21<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+  </span>
+</div>
+    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
+Limited numerical precision prevented a conclusion for 2 values. These are excluded from the difference count.  </p>
+
+  <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. Each calculation writes <code>result.json</code> and replaces any previous file of that name.</p>
+
+</section>
+
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

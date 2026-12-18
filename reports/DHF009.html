@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Linked-cluster expansions for quantum magnets on the hypercubic lattice · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" >Tutorials</a>
+      <a href="../inventory.html" aria-current="page">Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../inventory.html?q=DHF009">Verification inventory</a> / DHF009</div>
+  <h1>Linked-cluster expansions for quantum magnets on the hypercubic lattice</h1>
+  <p>K. Coester, D. G. Joshi, M. Vojta, K. P. Schmidt</p>
+  <p class="pub">Phys. Rev. B 94, 125109 (2016)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/PhysRevB.94.125109">DOI</a><a href="https://arxiv.org/abs/1605.05848">arXiv</a>
+  </div>
+  <section class="coverage grouped">
+  <h2>What was checked</h2>
+  <p>Open a calculation for its Python scripts and data.</p>
+  <div class="count-row headings" aria-hidden="true">
+    <span>Calculation and source</span><span>Compared</span><span>Differences</span>
+  </div>
+  <details class="case" id="DHF009">
+    <summary class="count-row">
+      <span class="case-name">Linked-cluster expansions on hypercubic lattices
+<small>Eqs. 3, 11, 15; d=2</small>      </span>
+        <span class="compared">12 coefficients<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">19 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/reproduce.py"><code><span class="sd">"""Square transverse-field Ising model, Eqs. (3), (11) and (15) at d = 2."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># σˣ = 2Sˣ.</span>
+<span class="n">j</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">]]</span>  <span class="c1"># −σᶻσᶻ = −4 SᶻSᶻ.</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="n">j</span><span class="p">)</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_field</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"mx"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>  <span class="c1"># Along the polarizing field.</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">(</span><span class="n">momenta</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">evaluate_at</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">data</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span>
+            <span class="n">gap</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">band_series</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>  <span class="c1"># Single flip at Γ.</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">31 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/compare.py"><code><span class="sd">"""Eqs. (3), (11) and (15) for the square lattice.</span>
+<span class="sd">The paper uses energy per spin in h and a gap in 2h.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">energy</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"energy"</span><span class="p">)</span>
+<span class="n">gap</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"gap"</span><span class="p">],</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"gap"</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"tfim_square"</span><span class="p">,</span> <span class="s2">"energy"</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span> <span class="n">energy</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">2</span><span class="p">)}</span>
+<span class="c1"># The original fixture stops at six. The ising subfolder checks through nine.</span>
+<span class="n">values</span><span class="o">.</span><span class="n">update</span><span class="p">({(</span><span class="s2">"tfim_square"</span><span class="p">,</span> <span class="s2">"gap/2h"</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span> <span class="n">gap</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)})</span>
+
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF009/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF009/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF009/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF009/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF009/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <details class="case" id="DHF009-cubic">
+    <summary class="count-row">
+      <span class="case-name">Simple cubic Heisenberg dimers
+<small>Eq. 10 · pp. 125109-3 and 125109-4</small>      </span>
+        <span class="compared">9 values<span class="count-label"> compared</span></span>
+  <span class="differences">2<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">25 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/cubic/reproduce.py"><code><span class="sd">"""Coester et al., coupled dimers on the simple cubic lattice. J = 1."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="c1"># Each vertex contains a strong dimer. Keep the two layers as distinct spins in one block.</span>
+<span class="n">dimer</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">block</span><span class="p">()</span>
+<span class="n">top</span><span class="p">,</span> <span class="n">bottom</span> <span class="o">=</span> <span class="n">dimer</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">dimer</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">dimer</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">dimer</span><span class="p">)</span>
+<span class="c1"># Orient the cubic links along +x, +y and +z.</span>
+<span class="n">edges</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">spin</span> <span class="ow">in</span> <span class="p">(</span><span class="n">site</span><span class="p">[</span><span class="n">top</span><span class="p">],</span> <span class="n">site</span><span class="p">[</span><span class="n">bottom</span><span class="p">]):</span>
+    <span class="k">for</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">spin</span><span class="p">,</span> <span class="n">edge</span><span class="o">.</span><span class="n">reversed</span><span class="p">()</span><span class="o">.</span><span class="n">shift</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># Count supports before bridge pruning. Order nine exceeds 600,000 in 3D.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">4_000_000</span><span class="p">))</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">energy_per_cell</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span>
+                   <span class="n">clusters</span><span class="o">=</span><span class="n">r</span><span class="p">[</span><span class="s2">"cluster_count"</span><span class="p">]),</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">49 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/cubic/compare.py"><code><span class="sd">"""Simple cubic Heisenberg dimers."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">dimension_series</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+
+<span class="n">e</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"Energy per dimer"</span><span class="p">)</span>
+<span class="n">polynomials</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/polynomials.csv"</span><span class="p">)</span>
+<span class="n">values</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">dimension_series</span><span class="p">({(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span> <span class="n">e</span><span class="p">},</span> <span class="n">polynomials</span><span class="p">,</span> <span class="n">references</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"series.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+
+<span class="n">printed</span> <span class="o">=</span> <span class="p">{</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]):</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span><span class="p">}</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/controls.csv"</span><span class="p">):</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">point</span><span class="p">,</span> <span class="n">edge</span><span class="p">,</span> <span class="n">face</span><span class="p">,</span> <span class="n">cube</span><span class="p">,</span> <span class="n">ring6</span><span class="p">,</span> <span class="n">ring8</span><span class="p">,</span> <span class="n">e1</span><span class="p">,</span> <span class="n">e2</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"point"</span><span class="p">,</span> <span class="s2">"edge"</span><span class="p">,</span> <span class="s2">"face"</span><span class="p">,</span> <span class="s2">"cube"</span><span class="p">,</span> <span class="s2">"ring6"</span><span class="p">,</span> <span class="s2">"ring8"</span><span class="p">,</span> <span class="s2">"bulk1"</span><span class="p">,</span> <span class="s2">"bulk2"</span><span class="p">))</span>
+    <span class="c1"># A vacuum contribution touching three axes fits one unit cube through order 7.</span>
+    <span class="n">open_box</span> <span class="o">=</span> <span class="n">cube</span> <span class="o">-</span> <span class="mi">6</span><span class="o">*</span><span class="n">face</span> <span class="o">+</span> <span class="mi">12</span><span class="o">*</span><span class="n">edge</span> <span class="o">-</span> <span class="mi">8</span><span class="o">*</span><span class="n">point</span>
+    <span class="n">three_axes</span> <span class="o">=</span> <span class="n">e</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">-</span> <span class="mi">3</span><span class="o">*</span><span class="n">e2</span> <span class="o">+</span> <span class="mi">3</span><span class="o">*</span><span class="n">e1</span> <span class="o">-</span> <span class="n">point</span>
+    <span class="n">close</span><span class="p">(</span><span class="n">open_box</span><span class="p">,</span> <span class="n">three_axes</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Open cube versus bulk at order </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="c1"># Subtract local contributions using an eight-rung ladder with no winding at n &lt;= 7.</span>
+    <span class="n">loop</span> <span class="o">=</span> <span class="n">ring6</span> <span class="o">-</span> <span class="mi">6</span><span class="o">*</span><span class="n">ring8</span><span class="o">/</span><span class="mi">8</span>
+    <span class="n">close</span><span class="p">(</span><span class="n">ring8</span><span class="o">/</span><span class="mi">8</span><span class="p">,</span> <span class="n">e1</span><span class="p">,</span> <span class="s2">"Eight-rung ring versus infinite ladder"</span><span class="p">)</span>
+    <span class="n">diff</span> <span class="o">=</span> <span class="n">printed</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="n">e</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">power</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">bulk_three_axes</span><span class="o">=</span><span class="n">three_axes</span><span class="p">,</span> <span class="n">open_cube</span><span class="o">=</span><span class="n">open_box</span><span class="p">,</span>
+                     <span class="n">printed_three_axes</span><span class="o">=</span><span class="n">three_axes</span><span class="o">+</span><span class="n">diff</span><span class="p">,</span> <span class="n">printed_minus_bulk</span><span class="o">=</span><span class="n">diff</span><span class="p">,</span>
+                     <span class="n">ring_weight</span><span class="o">=</span><span class="n">loop</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="n">diff</span><span class="o">/</span><span class="n">loop</span> <span class="k">if</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span> <span class="k">else</span> <span class="s2">""</span><span class="p">))</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">==</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"Expected box checks through order seven"</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"cube.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">5 data files and 2 Python modules</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF009/cubic/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF009/cubic/data/controls.csv" download>data/controls.csv</a></li><li><a href="../inputs/DHF009/cubic/data/polynomials.csv" download>data/polynomials.csv</a></li><li><a href="../inputs/DHF009/cubic/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF009/cubic/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF009/cubic/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF009/cubic/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <details class="case" id="DHF009-dimers">
+    <summary class="count-row">
+      <span class="case-name">Ladder and square bilayer through ninth order
+<small>Eqs. 10, 14 · pp. 125109-3 and 125109-4</small>      </span>
+        <span class="compared">38 values<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">26 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/dimers/reproduce.py"><code><span class="sd">"""Coester et al., Eqs. (1), (10) and (14). Coupled Heisenberg dimers at J = 1."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="p">[[</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">)]</span>
+    <span class="c1"># A separate layer coordinate lets GLC recognize the lattice symmetries.</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">3</span><span class="p">],</span> <span class="n">dimension</span><span class="o">=</span><span class="n">d</span><span class="p">)</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]),</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">d</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Each dimer starts in a singlet.</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">spin</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">spin</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Equal intralayer couplings K.</span>
+
+    <span class="c1"># Store nonzero amplitudes to keep the ninth-order triplet waves small.</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">wave_storage</span><span class="o">=</span><span class="s2">"sparse"</span><span class="p">)</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+    <span class="c1"># The gap is at the antiferromagnetic wavevector (π,...,π).</span>
+    <span class="n">band</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">band_branches</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">]</span><span class="o">*</span><span class="n">d</span><span class="p">])[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"branches"</span><span class="p">]</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">energy_per_cell</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">triplet</span><span class="o">=</span><span class="n">band</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">46 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/dimers/compare.py"><code><span class="sd">"""Ladder and square bilayer through ninth order.</span>
+<span class="sd">Eqs. (10) and (14), d = 1 and 2.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">dimension_series</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">triplet</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
+    <span class="p">(</span><span class="n">branch</span><span class="p">,)</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"triplet"</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span>
+        <span class="n">branch</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">branch</span><span class="p">[</span><span class="s2">"splitting_order"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"The three triplet components should stay degenerate"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">vector</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="n">order</span><span class="p">,</span> <span class="s2">"Triplet gap"</span><span class="p">)</span>
+
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">d</span><span class="p">)]</span>
+    <span class="n">series</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="n">d</span><span class="p">]</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"Energy per dimer"</span><span class="p">)</span>
+    <span class="n">series</span><span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="n">d</span><span class="p">]</span> <span class="o">=</span> <span class="n">triplet</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+
+<span class="n">polynomials</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/polynomials.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">values</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">dimension_series</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">polynomials</span><span class="p">,</span> <span class="n">references</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"series.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">38</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">4 data files and 2 Python modules</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF009/dimers/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF009/dimers/data/polynomials.csv" download>data/polynomials.csv</a></li><li><a href="../inputs/DHF009/dimers/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF009/dimers/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF009/dimers/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF009/dimers/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <details class="case" id="DHF009-ising">
+    <summary class="count-row">
+      <span class="case-name">Transverse-field Ising model in one to three dimensions
+<small>Eqs. 11, 15 · pp. 125109-3 and 125109-4</small>      </span>
+        <span class="compared">33 values<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">21 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/ising/reproduce.py"><code><span class="sd">"""Coester et al., Eqs. (3), (11) and (15). Ferromagnetic transverse Ising model."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="p">[[</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">d</span><span class="p">)]</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">steps</span><span class="p">)</span>
+    <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">d</span><span class="p">)</span>
+    <span class="c1"># Pauli spins at h = 1. The transverse field is 2 Sx and each bond is -4 Sz Sz.</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">4</span><span class="p">]])</span>
+    <span class="c1"># The cubic lattice already has 499,454 clusters at order eight.</span>
+    <span class="n">limits</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">4_000_000</span><span class="p">)</span> <span class="k">if</span> <span class="n">d</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="p">{}</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_field</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">band_series</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">d</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">37 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/ising/compare.py"><code><span class="sd">"""Transverse-field Ising model in one to three dimensions.</span>
+<span class="sd">Eqs. (11) and (15), d = 1, 2 and 3.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">dimension_series</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">d</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">equation</span><span class="p">,</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">11</span><span class="p">,</span> <span class="s2">"energy"</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="s2">"gap"</span><span class="p">)]:</span>
+        <span class="c1"># Both equations divide the physical energy by 2h. Here h = 1.</span>
+        <span class="n">series</span><span class="p">[</span><span class="n">equation</span><span class="p">,</span> <span class="n">d</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">x</span> <span class="o">/</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">vector</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="mi">9</span><span class="p">,</span> <span class="n">key</span><span class="p">)]</span>
+
+<span class="n">polynomials</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/polynomials.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">values</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">dimension_series</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">polynomials</span><span class="p">,</span> <span class="n">references</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"series.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">33</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">4 data files and 2 Python modules</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF009/ising/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF009/ising/data/polynomials.csv" download>data/polynomials.csv</a></li><li><a href="../inputs/DHF009/ising/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF009/ising/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF009/ising/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF009/ising/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <details class="case" id="DHF009-triplet">
+    <summary class="count-row">
+      <span class="case-name">Triplet gap on the simple cubic dimer lattice
+<small>Eq. 14 · pp. 125109-3 and 125109-4</small>      </span>
+        <span class="compared">9 values<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">24 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/triplet/reproduce.py"><code><span class="sd">"""Coester et al., coupled dimers on the simple cubic lattice. J = 1."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">steps</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">steps</span><span class="p">)</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]),</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># Two layers at each cube vertex.</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">spin</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">spin</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># Storing only nonzero amplitudes reduces memory for the triplet.</span>
+<span class="c1"># Order eight exceeds 600,000 supports before pruning on the cubic lattice.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">wave_storage</span><span class="o">=</span><span class="s2">"sparse"</span><span class="p">,</span>
+                         <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">2_000_000</span><span class="p">))</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
+<span class="n">band</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">band_branches</span><span class="p">([[</span><span class="mf">0.5</span><span class="p">]</span><span class="o">*</span><span class="mi">3</span><span class="p">])[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"branches"</span><span class="p">]</span>  <span class="c1"># Antiferromagnetic gap.</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">energy</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">energy_per_cell</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">triplet</span><span class="o">=</span><span class="n">band</span><span class="p">,</span>
+                   <span class="n">clusters</span><span class="o">=</span><span class="n">r</span><span class="p">[</span><span class="s2">"cluster_count"</span><span class="p">]),</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">42 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF009/triplet/compare.py"><code><span class="sd">"""Triplet gap on the simple cubic dimer lattice.</span>
+<span class="sd">Eq. (14), d = 3.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">dimension_series</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">triplet</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
+    <span class="p">(</span><span class="n">branch</span><span class="p">,)</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"triplet"</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span>
+        <span class="n">branch</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">branch</span><span class="p">[</span><span class="s2">"splitting_order"</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"The three triplet components should stay degenerate"</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">vector</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="n">order</span><span class="p">,</span> <span class="s2">"Triplet gap"</span><span class="p">)</span>
+
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span> <span class="n">triplet</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">8</span><span class="p">)}</span>
+
+<span class="n">polynomials</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/polynomials.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">values</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="n">dimension_series</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">polynomials</span><span class="p">,</span> <span class="n">references</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"series.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">9</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">4 data files and 2 Python modules</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF009/triplet/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF009/triplet/data/polynomials.csv" download>data/polynomials.csv</a></li><li><a href="../inputs/DHF009/triplet/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF009/triplet/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF009/triplet/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF009/triplet/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <div class="count-row total"><span>Total</span>  <span class="compared">101<span class="count-label"> compared</span></span>
+  <span class="differences">2<span class="count-label"> differences</span>
+  </span>
+</div>
+    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
+  </p>
+
+  <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. Each calculation writes <code>result.json</code> and replaces any previous file of that name.</p>
+
+</section>
+
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

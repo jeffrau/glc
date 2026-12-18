@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Two-particle bound states and one-particle structure factor in a Heisenberg bilayer system · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" >Tutorials</a>
+      <a href="../inventory.html" aria-current="page">Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../inventory.html?q=DHF052">Verification inventory</a> / DHF052</div>
+  <h1>Two-particle bound states and one-particle structure factor in a Heisenberg bilayer system</h1>
+  <p>A. Collins, C. J. Hamer</p>
+  <p class="pub">Phys. Rev. B 78, 054419 (2008); arXiv:0806.0694</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/PhysRevB.78.054419">DOI</a><a href="https://arxiv.org/abs/0806.0694">arXiv</a>
+  </div>
+<section class="coverage">
+  <h2>What was checked</h2>
+  <table>
+    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Square bilayer transverse structure factors
+<small>Table I, PDF p. 10</small>        </th>
+        <td>40 coefficients</td>
+        <td>16</td>
+      </tr>
+    </tbody>
+  </table>
+    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
+  </p>
+
+</section>
+  <section class="report-code">
+    <h2>Python scripts</h2>
+    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. Each calculation writes <code>result.json</code> and replaces any previous file of that name.</p>
+
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">59 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF052/reproduce.py"><code><span class="sd">"""Collins and Hamer, Table I. One-triplet and total transverse weights."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">q</span> <span class="o">=</span> <span class="p">[[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span>  <span class="c1"># In-plane (π,π) and (0,0) in reciprocal cells.</span>
+<span class="n">points</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">q</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">bilayer</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">full</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">):</span>
+    <span class="c1"># Half a cell between layers gives a minus sign at qz = 1. The x control uses no offsets.</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">full</span> <span class="k">else</span> <span class="mi">2</span><span class="p">],</span>
+                         <span class="n">dimension</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">coordinates</span><span class="o">=</span><span class="s2">"fractional"</span><span class="p">)</span>
+    <span class="n">z</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">full</span> <span class="k">else</span> <span class="mf">0.25</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">z</span><span class="p">]),</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">z</span><span class="p">])</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]):</span>
+        <span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="c1"># Retain the rung centre as the origin of both Fourier amplitudes.</span>
+    <span class="k">return</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]],</span> <span class="n">block_origins</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+
+
+<span class="c1"># The triplet response reached 1,915,271 rooted clusters, above the 100,000 default.</span>
+<span class="c1"># Group up to 4,096 clusters so equivalent finite problems can share a kernel.</span>
+<span class="n">limits</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">3_000_000</span><span class="p">,</span> <span class="n">worker_batch_size</span><span class="o">=</span><span class="mi">4096</span><span class="p">)</span>
+<span class="n">probe</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"odd"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])}</span>
+<span class="c1"># Sparse waves and a 14 GiB workspace accommodated the archived 12-worker triplet run.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">bilayer</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">wave_storage</span><span class="o">=</span><span class="s2">"sparse"</span><span class="p">,</span>
+               <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="n">max_local_workspace_bytes</span><span class="o">=</span><span class="mi">14</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">(</span><span class="n">momenta</span><span class="o">=</span><span class="n">points</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_dynamical_structure_factor</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+<span class="n">one</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+
+<span class="c1"># The static pass uses the same enumeration allowance and shares 25,137 solves over 16 workers.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">bilayer</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="n">momenta</span><span class="o">=</span><span class="n">points</span><span class="p">)</span>
+<span class="n">total</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+
+<span class="c1"># Repeat with opposite layer weights at qz = 0, no graph reuse and a different worker count.</span>
+<span class="n">odd</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"odd"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])}</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">bilayer</span><span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">limits</span><span class="p">,</span> <span class="n">local_graphs</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">(</span><span class="n">odd</span><span class="p">,</span> <span class="n">momenta</span><span class="o">=</span><span class="n">q</span><span class="p">)</span>
+<span class="n">control</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+
+<span class="c1"># A smaller four-worker x control disables pruning and reuse through the first discrepancy.</span>
+<span class="n">x</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"odd"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])}</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">bilayer</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">full</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">local_graphs</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compact_states</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">selection_rules</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">(</span><span class="n">momenta</span><span class="o">=</span><span class="n">q</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_dynamical_structure_factor</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">momenta</span><span class="o">=</span><span class="n">q</span><span class="p">)</span>
+<span class="n">full</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">one</span><span class="o">=</span><span class="n">one</span><span class="p">[</span><span class="s2">"series"</span><span class="p">],</span> <span class="n">total</span><span class="o">=</span><span class="n">total</span><span class="p">[</span><span class="s2">"series"</span><span class="p">],</span> <span class="n">control</span><span class="o">=</span><span class="n">control</span><span class="p">[</span><span class="s2">"series"</span><span class="p">],</span>
+            <span class="n">full</span><span class="o">=</span><span class="n">full</span><span class="p">[</span><span class="s2">"series"</span><span class="p">],</span> <span class="n">static_structure</span><span class="o">=</span><span class="n">total</span><span class="p">[</span><span class="s2">"static_structure"</span><span class="p">])</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">110 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF052/compare.py"><code><span class="sd">"""Transverse weights at (π, π) and (0, 0) through order nine.</span>
+<span class="sd">Compare Table I literally, then diagnose the same-rung shift separately.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span>
+                            <span class="n">write_csv</span><span class="p">)</span>
+
+<span class="n">MOMENTA</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"pi"</span><span class="p">,</span> <span class="s2">"zero"</span><span class="p">)</span>
+<span class="n">MODEL</span> <span class="o">=</span> <span class="s2">"heisenberg_bilayer"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">rung_diagnostics</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Test the local sum rule. Leave all Table I comparisons untouched."""</span>
+    <span class="n">energy</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">total</span><span class="p">[</span><span class="s2">"total"</span><span class="p">][</span><span class="s2">"energy_per_site"</span><span class="p">][</span><span class="s2">"coefficients"</span><span class="p">],</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"Energy"</span><span class="p">)</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/rung-energy.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">published</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)[</span><span class="s2">"data"</span><span class="p">]</span>
+    <span class="n">static</span> <span class="o">=</span> <span class="n">total</span><span class="p">[</span><span class="s2">"static_structure"</span><span class="p">]</span>
+    <span class="c1"># In the singlet, the connected spin correlations are the full ones.</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">static</span><span class="p">[</span><span class="s2">"means"</span><span class="p">])</span> <span class="o">!=</span> <span class="mi">2</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
+        <span class="nb">len</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">])</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">energy</span><span class="p">)</span>
+        <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="nb">complex</span><span class="p">(</span><span class="o">*</span><span class="n">z</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-11</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">m</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">static</span><span class="p">[</span><span class="s2">"means"</span><span class="p">]</span>
+    <span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"DHF052 expected two zero spin means"</span><span class="p">)</span>
+    <span class="n">local</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">static</span><span class="p">[</span><span class="s2">"covariance"</span><span class="p">]</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"delta"</span><span class="p">])]</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="p">{(</span><span class="n">p</span><span class="p">[</span><span class="s2">"a"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"b"</span><span class="p">]):</span> <span class="p">[</span><span class="nb">complex</span><span class="p">(</span><span class="o">*</span><span class="n">z</span><span class="p">)</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">p</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">]]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">local</span><span class="p">}</span>
+    <span class="k">if</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">local</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">4</span> <span class="ow">or</span> <span class="nb">set</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span> <span class="o">!=</span> <span class="p">{(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)}</span>
+            <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">energy</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">pairs</span><span class="o">.</span><span class="n">values</span><span class="p">())):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Incomplete DHF052 same-rung correlations"</span><span class="p">)</span>
+
+    <span class="n">report</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">energy</span><span class="p">):</span>
+        <span class="n">printed</span> <span class="o">=</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">published</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">abs</span><span class="p">(</span><span class="n">e</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">printed</span><span class="p">))</span> <span class="o">&lt;=</span> <span class="mf">.5</span> <span class="o">*</span> <span class="mi">10</span><span class="o">**</span><span class="n">printed</span><span class="o">.</span><span class="n">as_tuple</span><span class="p">()</span><span class="o">.</span><span class="n">exponent</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DHF052 energy disagrees with DHF004 at </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="c1"># Differentiate the ground-state energy with respect to J2 at fixed J1.</span>
+        <span class="c1"># Each rung contains two physical spins, and zz is 1/3 of the dot product.</span>
+        <span class="n">zz</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">n</span><span class="p">)</span><span class="o">*</span><span class="n">e</span><span class="o">/</span><span class="mi">3</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">pairs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">expected</span> <span class="o">=</span> <span class="mf">.25</span><span class="o">*</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="k">if</span> <span class="n">a</span> <span class="o">==</span> <span class="n">b</span> <span class="k">else</span> <span class="n">zz</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">abs</span><span class="p">(</span><span class="n">series</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">-</span> <span class="n">expected</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-11</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DHF052 local sum rule failed for spins </span><span class="si">{</span><span class="n">a</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">b</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="c1"># The transverse factor 2 cancels the division by two spins per cell.</span>
+        <span class="n">same</span> <span class="o">=</span> <span class="p">(</span><span class="n">pairs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">][</span><span class="n">n</span><span class="p">]</span> <span class="o">+</span> <span class="n">pairs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">][</span><span class="n">n</span><span class="p">])</span><span class="o">.</span><span class="n">real</span>
+        <span class="n">partner</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="n">pairs</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">][</span><span class="n">n</span><span class="p">]</span> <span class="o">+</span> <span class="n">pairs</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">][</span><span class="n">n</span><span class="p">])</span><span class="o">.</span><span class="n">real</span>
+        <span class="n">hf</span> <span class="o">=</span> <span class="mf">.5</span><span class="o">*</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="mi">2</span><span class="o">*</span><span class="n">zz</span>
+        <span class="n">hf_print</span> <span class="o">=</span> <span class="mf">.5</span><span class="o">*</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">4</span><span class="o">*</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="nb">float</span><span class="p">(</span><span class="n">printed</span><span class="p">)</span><span class="o">/</span><span class="mi">3</span>
+        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">MOMENTA</span><span class="p">:</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="n">MODEL</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"total_</span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">n</span>
+            <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">4</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">actual</span> <span class="o">-</span> <span class="n">values</span><span class="p">[</span><span class="n">MODEL</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"one_</span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">n</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mf">1e-11</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"DHF052 unexpected multiparticle weight at </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="c1"># Diagnostic only. The second-order pi entry suggests keeping 1/8</span>
+            <span class="c1"># of the nonconstant rung term. Test this on both complete columns.</span>
+            <span class="n">shift</span> <span class="o">=</span> <span class="n">references</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">-</span> <span class="n">actual</span>
+            <span class="n">prediction</span> <span class="o">=</span> <span class="o">-</span><span class="mi">7</span><span class="o">/</span><span class="mi">8</span> <span class="o">*</span> <span class="p">(</span><span class="n">hf</span> <span class="o">-</span> <span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">))</span>
+            <span class="n">report</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">power</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="n">q</span><span class="p">,</span> <span class="n">same_spin</span><span class="o">=</span><span class="n">same</span><span class="p">,</span> <span class="n">rung_partner</span><span class="o">=</span><span class="n">partner</span><span class="p">,</span>
+                               <span class="n">local_direct</span><span class="o">=</span><span class="n">same</span><span class="o">+</span><span class="n">partner</span><span class="p">,</span> <span class="n">local_energy</span><span class="o">=</span><span class="n">hf</span><span class="p">,</span> <span class="n">local_DHF004</span><span class="o">=</span><span class="n">hf_print</span><span class="p">,</span>
+                               <span class="n">other_rungs</span><span class="o">=</span><span class="n">actual</span><span class="o">-</span><span class="n">same</span><span class="o">-</span><span class="n">partner</span><span class="p">,</span> <span class="n">engine</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span>
+                               <span class="n">published</span><span class="o">=</span><span class="n">references</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="n">published_minus_engine</span><span class="o">=</span><span class="n">shift</span><span class="p">,</span>
+                               <span class="n">predicted_shift</span><span class="o">=</span><span class="n">prediction</span><span class="p">,</span> <span class="n">unexplained</span><span class="o">=</span><span class="n">shift</span><span class="o">-</span><span class="n">prediction</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">report</span>
+
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">values</span><span class="p">,</span> <span class="n">controls</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">MOMENTA</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">channel</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"one"</span><span class="p">,</span> <span class="s2">"one_particle_weight"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"total"</span><span class="p">,</span> <span class="s2">"static_structure"</span><span class="p">)):</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">channel</span><span class="si">}</span><span class="s2">_q</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">_probe0"</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">transverse</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
+            <span class="n">s</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">run</span><span class="p">][</span><span class="n">name</span><span class="p">]</span>
+            <span class="n">require</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"known_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Incomplete </span><span class="si">{</span><span class="n">run</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="c1"># Isotropy gives S⁺⁻ = 2 Sᶻᶻ. The engine has already divided by spin count.</span>
+            <span class="k">return</span> <span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">vector</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">],</span> <span class="n">order</span><span class="p">,</span> <span class="n">name</span><span class="p">)]</span>
+
+        <span class="n">main</span> <span class="o">=</span> <span class="n">transverse</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="mi">9</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">transverse</span><span class="p">(</span><span class="s2">"full"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)):</span>
+            <span class="n">close</span><span class="p">(</span><span class="n">main</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">x</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Full basis at </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">, order </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"total"</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">transverse</span><span class="p">(</span><span class="s2">"control"</span><span class="p">,</span> <span class="mi">9</span><span class="p">)):</span>
+                <span class="n">close</span><span class="p">(</span><span class="n">main</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">x</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Layer difference at </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">, order </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">controls</span><span class="p">[</span><span class="n">MODEL</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"total_</span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">main</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">MODEL</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">ref</span> <span class="o">=</span> <span class="p">{(</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])):</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+       <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span><span class="p">}</span>
+<span class="n">diagnostic</span> <span class="o">=</span> <span class="n">rung_diagnostics</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">ref</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison-rung.csv"</span><span class="p">,</span> <span class="n">diagnostic</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Largest unexplained shift"</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"unexplained"</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">diagnostic</span><span class="p">))</span>
+
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF052/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF052/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF052/data/rung-energy.json" download>data/rung-energy.json</a></li><li><a href="../inputs/DHF052/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF052/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF052/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

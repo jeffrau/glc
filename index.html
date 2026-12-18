@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>General Linked Cluster Expansions for Quantum Magnets · GLC</title>
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html" aria-label="GLC home"><img src="assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="tutorials.html" >Tutorials</a>
+      <a href="inventory.html" >Verification inventory</a>
+      <a href="literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap home">
+<section class="hero">
+  <div>
+    <h1><span class="initial">G</span>eneral <span class="initial">L</span>inked <span class="initial">C</span>luster <span class="subtitle">Expansions for Quantum Magnets</span></h1>
+    <p>GLC computes perturbative series for quantum magnets in the thermodynamic limit. Use the C++20 library, Python interface or command-line tool.</p>
+    <div class="actions">
+      <a class="primary" href="tutorials/getting-started.html">First calculation</a>
+      <a class="button" href="inventory.html">Search the literature</a>
+    </div>
+  </div>
+  <figure>
+    <img src="assets/glc-lattices.svg" width="1020" height="420" alt="GLC drawn as a tree of 34 sites with 23 nearest-neighbour bonds, 10 diagonal bonds and three red probe sites.">
+    <figcaption>A 33rd-order bond cluster for the square-lattice <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">J_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>–<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">J_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0962em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> Heisenberg model.</figcaption>
+  </figure>
+</section>
+<aside class="ai-notice" id="about" aria-label="About the project and use of AI">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.4 4a1.85 1.85 0 0 1 3.2 0l8.3 14.3a1.85 1.85 0 0 1-1.6 2.8H3.7a1.85 1.85 0 0 1-1.6-2.8Z"/>
+    <path d="M12 9v5m0 3v.1"/>
+  </svg>
+  <p><strong>Generative AI wrote the code for GLC and carried out the <a href="inventory.html">comparisons with published results</a>.</strong> I directed the development and verification process. I did not implement GLC, and I do not understand the code well enough to vouch for its correctness. Please verify results independently before relying on them in your research.</p>
+</aside>
+<section class="block">
+  <h2>Choose an expansion</h2>
+  <p>Expand in inverse temperature <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mo stretchy="false">(</mo><msub><mi>k</mi><mi>B</mi></msub><mi>T</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\beta=1/(k_B T)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0315em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mclose">)</span></span></span></span> or, at zero temperature, in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span></span></span></span> about a <a href="tutorials/references.html#compare-three-ground-state-expansions">reference Hamiltonian</a> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">H_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>H</mi><mn>0</mn></msub><mo>+</mo><mi>λ</mi><mo stretchy="false">(</mo><mi>H</mi><mo>−</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(\lambda)=H_0+\lambda(H-H_0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mopen">(</span><span class="mord mathnormal">λ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">λ</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>.</p>
+  <div class="methods">
+    <a class="method" href="tutorials/references.html#high-temperature-expansion">
+<svg class="diagram" viewBox="0 0 196 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+  <path stroke="#ccc" d="M26 10H170M26 42H170M26 74H170M34 4V80M66 4V80M98 4V80M130 4V80M162 4V80"/>
+  <path stroke-width="4" d="M66 10V42H130V74M98 42V10"/>
+  <circle cx="34" cy="10" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="34" cy="42" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="34" cy="74" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="66" cy="10" r="5" stroke="none" fill="currentColor"/>
+  <circle cx="66" cy="42" r="5" stroke="none" fill="currentColor"/>
+  <circle cx="66" cy="74" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="98" cy="10" r="5" stroke="none" fill="currentColor"/>
+  <circle cx="98" cy="42" r="5" stroke="none" fill="#e41a1c"/>
+  <circle cx="98" cy="74" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="130" cy="10" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="130" cy="42" r="5" stroke="none" fill="currentColor"/>
+  <circle cx="130" cy="74" r="5" stroke="none" fill="currentColor"/>
+  <circle cx="162" cy="10" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="162" cy="42" r="5" stroke="none" fill="#bbb"/>
+  <circle cx="162" cy="74" r="5" stroke="none" fill="#bbb"/>
+</svg>      <h3>High temperature</h3>
+      <p>At infinite temperature, all states have equal weight. Expand the Boltzmann operator <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mi>H</mi></mrow></msup></mrow><annotation encoding="application/x-tex">e^{-\beta H}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.0528em;">β</span><span class="mord mathnormal mtight" style="margin-right:0.0813em;">H</span></span></span></span></span></span></span></span></span></span></span></span> about <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\beta=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> using the full Hamiltonian.</p>
+      <code>glc.high_temperature</code>
+    </a>
+    <a class="method" href="tutorials/references.html#ising-expansion">
+<svg class="diagram" viewBox="0 0 196 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+  <path stroke="#aaa" d="M14 42H182"/>
+  <g transform="translate(26 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+  <g transform="translate(62 42) scale(1 -1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+  <g transform="translate(98 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="#e41a1c"/>
+  </g>
+  <g transform="translate(134 42) scale(1 -1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+  <g transform="translate(170 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+</svg>      <h3>Ising</h3>
+      <p>Choose a spin axis at each site. Take the diagonal part of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi></mrow><annotation encoding="application/x-tex">H</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span></span> in that basis as <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">H_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and expand in the off-diagonal terms.</p>
+      <code>glc.ising</code>
+    </a>
+    <a class="method" href="tutorials/references.html#high-field-expansion">
+<svg class="diagram" viewBox="0 0 196 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+  <path stroke="#aaa" d="M14 42H182"/>
+  <g transform="translate(26 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+  <g transform="translate(62 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+  <g transform="translate(98 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="#e41a1c"/>
+  </g>
+  <g transform="translate(134 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+  <g transform="translate(170 42) scale(1 1)" stroke-width="3.5">
+    <path d="M0 26V-26M-7 -18L0 -27L7 -18" stroke-linejoin="round"/>
+    <circle r="6" stroke="none" fill="currentColor"/>
+  </g>
+  <path stroke="#aaa" stroke-dasharray="3 4" d="M8 64V18M44 64V18M80 64V18M116 64V18M152 64V18M188 64V18"/>
+</svg>      <h3>High field</h3>
+      <p>Start from independent spins. Use the physical onsite terms or a set of reference fields for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">H_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and treat exchange perturbatively.</p>
+      <code>glc.high_field</code>
+    </a>
+    <a class="method" href="tutorials/references.html#local-product-expansion">
+<svg class="diagram" viewBox="0 0 196 84" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+  <path stroke="#aaa" stroke-dasharray="4 4" d="M4 42H192"/>
+  <g transform="translate(34 42)">
+    <rect x="-26" y="-16" width="52" height="32" rx="16" stroke="#ccc" fill="white"/>
+    <path d="M-13 0H13" stroke-width="4"/>
+    <g fill="currentColor" stroke="none"><circle cx="-13" r="6"/><circle cx="13" r="6"/></g>
+  </g>
+  <g transform="translate(98 42)">
+    <rect x="-26" y="-16" width="52" height="32" rx="16" stroke="#ccc" fill="white"/>
+    <path d="M-13 0H13" stroke-width="4"/>
+    <g fill="#e41a1c" stroke="none"><circle cx="-13" r="6"/><circle cx="13" r="6"/></g>
+  </g>
+  <g transform="translate(162 42)">
+    <rect x="-26" y="-16" width="52" height="32" rx="16" stroke="#ccc" fill="white"/>
+    <path d="M-13 0H13" stroke-width="4"/>
+    <g fill="currentColor" stroke="none"><circle cx="-13" r="6"/><circle cx="13" r="6"/></g>
+  </g>
+</svg>      <h3>Local product</h3>
+      <p>Start from the product of the unique ground states of isolated dimers, plaquettes or other units. Expand in the couplings between them.</p>
+      <code>glc.local_product</code>
+    </a>
+  </div>
+</section>
+<section class="block">
+  <h2>Supported calculations</h2>
+  <dl class="measurements">
+    <dt>All four expansions</dt>
+    <dd>Energy, magnetization, bond order, <a href="tutorials/response.html">static susceptibility</a> and <a href="tutorials/correlations.html">equal-time correlations</a>.</dd>
+    <dt>High temperature</dt>
+    <dd>Log partition function, entropy, heat capacity and <a href="tutorials/response.html#higher-field-derivatives">higher field derivatives</a>.</dd>
+    <dt>Ising, high field and local product</dt>
+    <dd>Excitation energies and spectral weights for <a href="tutorials/excitations.html">one-particle modes</a>, <a href="tutorials/pairs.html">bound states and scattering continua</a>.</dd>
+  </dl>
+  <a class="text-link" href="tutorials/observables.html#which-expansions-support-it">See which measurements each expansion supports</a>
+</section>
+<section class="block split">
+  <div>
+    <h2>A square antiferromagnet</h2>
+    <p>For a spin-½ Heisenberg model with nearest-neighbour exchange <i>J</i> = 1, compute the heat capacity and uniform susceptibility per spin.</p>
+    <p>At each order only finitely many connected clusters contribute. GLC subtracts the contribution of each subcluster and sums the remaining weights over lattice embeddings.</p>
+    <p>The result is a list of Taylor coefficients. Save it, change the temperature or <a href="tutorials/extrapolation.html">compare extrapolations</a> without repeating the expansion.</p>
+    <a class="text-link" href="tutorials/getting-started.html#a-square-antiferromagnet-at-high-temperature">Read the worked example</a>
+  </div>
+  <pre class="python"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"mz"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">cv</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">()</span>
+<span class="n">chi</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"mz"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">cv</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>   <span class="c1"># (0.0, 0.0, 0.375, 0.1875, -0.1640625)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">chi</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>  <span class="c1"># (0.0, 0.25, -0.25, 0.125)</span></code></pre>
+</section>
+<section class="block">
+  <h2>Verification and scope</h2>
+  <p>The <a href="inventory.html">verification inventory</a> indexes 701 publications. It records comparisons for selected calculations from 697 of them. Start with the <a href="literature.html">selected literature</a> for examples of the original methods and models.</p>
+  <a class="text-link" href="tutorials/accuracy.html">Assess accuracy and convergence</a>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="index.html#about">About the project</a>
+    <a href="tutorials/examples.html">Python examples</a>
+    <a href="tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

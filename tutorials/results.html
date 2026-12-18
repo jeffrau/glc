@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reading and reusing results · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" aria-current="page">Tutorials</a>
+      <a href="../inventory.html" >Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap tutorials">
+<div class="manual">
+  <aside>
+    <a class="back" href="../tutorials.html">All tutorials</a>
+    <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Chapter sections">
+<a href="#save-the-physical-site-map">Save the physical site map</a><a href="#the-result-mapping">The result mapping</a><a href="#hopping-and-dynamical-tensors">Hopping and dynamical tensors</a><a href="#pair-interaction-and-source-records">Pair interaction and source records</a><a href="#exact-records">Exact records</a>      </nav>
+    </details>
+  </aside>
+  <article class="prose"><h1 id="reading-and-reusing-results">Reading and reusing results</h1>
+<p><a href="guide.html">Python guide</a> · <a href="api.html">API index</a> · <a href="migration.html">Requests and native input</a></p>
+<p>Use <code>glc.Result.load(path)</code> to read a completed calculation. If you already have a result file, start with <code>r.describe()</code> and <code>r.series_names</code>. The first reports the measurements and sectors available. The second gives every key accepted by <code>r.series(name)</code>. Both read metadata only.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Data to keep</th>
+<th>Work after loading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Evaluate a heat capacity or fit an energy</td>
+<td>Named series, variable, units and known order</td>
+<td>Evaluate the polynomial or construct a fit.</td>
+</tr>
+<tr>
+<td>Evaluate a new one-particle path</td>
+<td>Hopping table, flavor list and cell geometry</td>
+<td>Fourier transform, then solve for branches or diagonalize at a chosen coupling.</td>
+</tr>
+<tr>
+<td>Combine polarizations</td>
+<td>Complex transition amplitudes and source positions</td>
+<td>Combine amplitudes before squaring. Individual intensities lose the interference terms.</td>
+</tr>
+<tr>
+<td>Resolve a scattering continuum</td>
+<td>Full pair interaction and hopping, plus pair amplitudes for weights</td>
+<td>Solve the relative motion for the new path, radius and frequency grid.</td>
+</tr>
+<tr>
+<td>Recover equal-time correlations</td>
+<td>Saved static data for the required probes and pairs</td>
+<td>Contract the stored coefficients. A source susceptibility alone is insufficient.</td>
+</tr>
+<tr>
+<td>Change the Hamiltonian, add a missing probe or raise the order</td>
+<td>The input and any original grouping instructions</td>
+<td>Run a new expansion.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A live thermal result can <a href="response.html#when-does-a-query-start-a-calculation">start another calculation</a> when a covariance is first requested. A loaded result only uses the saved measurements. Request <code>calc.add_covariances()</code> before solving to keep the full named equal-time data. Additional analysis calls return their own objects. Calling <code>r.save</code> afterwards does not append new momentum paths, fit tables or spectra to the original expansion.</p>
+<h2 id="save-the-physical-site-map">Save the physical site map</h2>
+<p>Run the examples on this page in sequence in an empty directory. Take a spin-half chain with antiferromagnetic intradimer exchange 1 and interdimer exchange <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mi>λ</mi></mrow><annotation encoding="application/x-tex">0.2\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">0.2</span><span class="mord mathnormal">λ</span></span></span></span>. At order zero each dimer has singlet energy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-3/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">3/4</span></span></span></span> and a triplet gap of 1. We request equal-time and dynamical <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>z</mi></msup></mrow><annotation encoding="application/x-tex">S^z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span></span></span></span></span></span></span></span> measurements through third order.</p>
+<pre class="python"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">]),</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mf">0.5</span><span class="p">])</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mf">0.2</span><span class="p">)</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]])</span>
+<span class="n">sz</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])}</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">(</span><span class="n">sz</span><span class="p">,</span> <span class="n">momenta</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">]])</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_dynamical_structure_factor</span><span class="p">(</span><span class="n">sz</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">result</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"dimers.json"</span><span class="p">)</span></code></pre>
+<p>The grouped calculation produces <strong>two files</strong>. Copy or rename them together. For <code>data/run.json</code> the companion must be <code>data/run.json.sites.json</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dimers.json</code></td>
+<td>Native result, including the compiled input, numerical coefficients, operator data and run metadata.</td>
+</tr>
+<tr>
+<td><code>dimers.json.sites.json</code></td>
+<td>Original cell, block origins, physical sites, images, constituent and exchange assignments, format and model digest.</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="python"><code><span class="n">r</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"dimers.json"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">series_names</span><span class="p">)</span>
+<span class="n">entry</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">site_map</span><span class="p">()[</span><span class="s2">"sites"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"block"</span><span class="p">],</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"constituent"</span><span class="p">],</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"image"</span><span class="p">])</span>
+<span class="n">corr</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">physical_correlation</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">corr</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></code></pre>
+<p>Original site 1 belongs to block 0 as constituent 1 with image <code>[0, 0, 0]</code>. The physical correlation starts at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-1/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">1/4</span></span></span></span>. Use original site indices after loading. Live site handles belong to one model. For a translated block the <code>image</code> entry records the constituent's cell shift. <code>physical_correlation</code> handles that shift. A <a href="correlations.html#real-space-pairs">component index</a> in the compiled problem can mean something different.</p>
+<p>Each row in <code>site_map()["exchanges"]</code> gives the physical endpoints, shift and compiled <code>target</code>. For an internal exchange the target lists the part, block and index within that part. A <a href="references.html#split-the-exchange-on-one-bond">split exchange</a> with two nonzero contributions has <code>target</code> for the reference and <code>weak_target</code> for the perturbation.</p>
+<p><code>calc.run()</code> attaches this map for <code>blocks=</code>. Running <code>glc.run(calc.request())</code> directly only supplies the native request. A missing companion leaves the compiled spectrum available, but <code>site_map()</code> then raises <code>ValueError</code>. Loading checks the companion's format and model digest. The digest identifies the compiled model only. Keep the original pair of files even when two runs share a Hamiltonian. Saving an ungrouped result to a path with an existing companion fails to prevent a stale association.</p>
+<h2 id="the-result-mapping">The result mapping</h2>
+<pre class="text"><code><span class="n">r</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
+<span class="n">r</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+<span class="n">r</span><span class="o">.</span><span class="n">site_map</span><span class="p">()</span>
+<span class="n">r</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+<span class="n">r</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+<span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></code></pre>
+<p><code>r</code> implements the Python mapping interface. Check optional keys with <code>"hopping" in r</code> or <code>r.get("dynamics")</code>. Treat the nested records as read-only. <code>to_dict()</code> makes a deep copy of the main result. It excludes the companion and live handles. To rerun an archived calculation, extract the <code>input</code> field from that copy. Check the recorded options before overriding anything.</p>
+<pre class="python"><code><span class="n">data</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+<span class="n">raw</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"series"</span><span class="p">][</span><span class="s2">"energy_per_site"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"backend"</span><span class="p">],</span> <span class="n">data</span><span class="p">[</span><span class="s2">"computed_order"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">"variable"</span><span class="p">],</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"normalization"</span><span class="p">],</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"known_order"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">energy_per_cell</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">coefficients_hex</span><span class="p">[</span><span class="s2">"energy_per_site"</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span></code></pre>
+<p>Additional fields depend on the backend and options. In particular, an absent sector does not mean a measured zero.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key or property</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input</code></td>
+<td>Native input, including effective overrides. Native spin records use <code>twice_spin</code>.</td>
+</tr>
+<tr>
+<td><code>backend</code>, <code>algorithm</code>, <code>worker_threads</code></td>
+<td>Actual solver and execution choices. See <a href="performance.html#read-the-timings">timing and worker counts</a>.</td>
+</tr>
+<tr>
+<td><code>computed_order</code>, <code>r.order</code></td>
+<td>Overall expansion order. Read each series' own <code>known_order</code> or <code>s.order</code> before combining it with another.</td>
+</tr>
+<tr>
+<td><code>series[name]</code></td>
+<td>Coefficients from power 0 through <code>known_order</code>, inclusive. Use <code>variable</code> and <code>normalization</code>. These are ordinary Taylor coefficients.</td>
+</tr>
+<tr>
+<td><code>r.energy</code>, <code>r.energy_per_cell</code></td>
+<td>Here the constants are <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">-3/8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">3/8</span></span></span></span> per physical spin and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-3/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">3/4</span></span></span></span> per cell. Use per-cell quantities when a local basis has no physical spin count.</td>
+</tr>
+<tr>
+<td><code>r.coefficients_hex</code></td>
+<td>Map of named floating series to hexadecimal strings. <code>s.coefficients_hex</code> reads one tuple. This preserves the serialized values and cannot recover precision already lost in serialization.</td>
+</tr>
+<tr>
+<td><code>static_structure</code></td>
+<td>Channels, components and saved equal-time information. The ordered pair and the displacement matter. See <a href="correlations.html#basis-phases">basis phases</a>.</td>
+</tr>
+<tr>
+<td><code>local_frames</code>, <code>excitation_flavors</code></td>
+<td>For local calculations, identify the retained levels on each block. Each flavor record gives <code>index</code>, <code>site_index</code> and <code>local_level</code>. A triplet on one block has three flavors.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For saved results, inspect the fields actually present. In particular, a saved energy series cannot reconstruct a discarded hopping table.</p>
+<h2 id="hopping-and-dynamical-tensors">Hopping and dynamical tensors</h2>
+<pre class="python"><code><span class="n">hops</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">hopping</span>
+<span class="n">onsite</span> <span class="o">=</span> <span class="n">hops</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">onsite</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">point</span><span class="p">,</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">spectrum</span><span class="p">([[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">at</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">group</span><span class="p">,</span> <span class="o">=</span> <span class="n">point</span><span class="p">[</span><span class="s2">"degenerate_groups"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"q"</span><span class="p">],</span> <span class="n">point</span><span class="p">[</span><span class="s2">"energies"</span><span class="p">],</span> <span class="n">group</span><span class="p">[</span><span class="s2">"bands"</span><span class="p">])</span>
+<span class="n">weight</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="o">*</span><span class="n">group</span><span class="p">[</span><span class="s2">"summed_tensor"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">weight</span><span class="p">)</span></code></pre>
+<p>A hopping key <code>(a, b, delta)</code> means <strong>row flavor, column flavor, column cell minus row cell</strong>. The displacement is a triple of integers, including zeros on unused axes. The value is a tuple of coefficients starting at power zero. The JSON list uses fields <code>a</code>, <code>b</code>, <code>delta</code> and <code>coefficients</code>. Python decodes numerical entries as complex numbers. Absent entries of a computed sparse table are zero through the known order.</p>
+<p>The query uses <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in reciprocal cell units and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>. The two spins are half a cell apart, so the source projects onto their difference. The three equal energies have total weight <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> per spin. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> the same singlet gives zero weight. Reciprocal translations can change the source even when the band energies agree.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Axes and interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>r["bands"][i]</code></td>
+<td>Initial evaluation at momentum index <code>i</code>. The saved <code>lambda</code> is independent of a later <code>at=</code>.</td>
+</tr>
+<tr>
+<td><code>r["dynamics"]["probes"][i]</code></td>
+<td>Named components with positions and sparse transition amplitudes. In a transition, <code>a</code> is the excitation flavor and <code>b</code> indexes the source component.</td>
+</tr>
+<tr>
+<td><code>point["band_tensors"][b][i][j]</code></td>
+<td>Evaluated band <code>b</code> and ordered probe indices <code>i,j</code>. Decode the final <code>[real, imag]</code> pair with <code>complex(*value)</code>.</td>
+</tr>
+<tr>
+<td><code>group["summed_tensor"][i][j]</code></td>
+<td>Sum over the group's band indices. This remains meaningful under a basis rotation within a degenerate multiplet.</td>
+</tr>
+<tr>
+<td><code>point["total_tensor_series"][n][i][j]</code></td>
+<td>Coefficient of power <code>n</code> in the integrated one-particle tensor. The leading axis is power here, in contrast to the band axis above.</td>
+</tr>
+<tr>
+<td><code>point["probes"][i]["total_weight_series"]</code></td>
+<td>Scalar record for a diagonal intensity with its own <code>known_order</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tensor fields require saved probes. For formal energies use <code>r.band_branches(momenta)</code>. At a <a href="excitations.html#slopes-curvatures-and-crossings">folded band crossing</a> a single <code>branches</code> entry can have <code>multiplicity=2</code>, <code>derivative_status="unresolved_crossing"</code> and no <code>slope</code>. Preserve the missing derivative in an export.</p>
+<h2 id="pair-interaction-and-source-records">Pair interaction and source records</h2>
+<p>For a compact example take the <a href="pairs.html#a-chain-with-an-exact-bound-state">polarized XXZ chain</a>. The Ising reference gives energy 3 to one flip, 6 to two distant flips and 5 to adjacent flips. Use a bond source that creates an adjacent pair with amplitude <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span>.</p>
+<pre class="python"><code><span class="n">chain</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+<span class="n">site</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">bond</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">bond</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">bond</span><span class="p">,</span> <span class="p">[[</span><span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="n">probe</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">(</span><span class="n">bond</span><span class="p">,</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pair_request</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">{</span><span class="n">site</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]},</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"clusters"</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+
+<span class="n">pairs</span> <span class="o">=</span> <span class="n">pair_request</span><span class="p">()</span>
+<span class="n">pairs</span><span class="o">.</span><span class="n">add_two_particle</span><span class="p">()</span>
+<span class="n">pairs</span><span class="o">.</span><span class="n">add_dynamical_structure_factor</span><span class="p">({</span><span class="s2">"D"</span><span class="p">:</span> <span class="n">probe</span><span class="p">})</span>
+<span class="n">full</span> <span class="o">=</span> <span class="n">pairs</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">pair</span> <span class="o">=</span> <span class="n">full</span><span class="o">.</span><span class="n">two_particle</span>
+<span class="n">adjacent</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">zero</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">v</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">interaction</span><span class="p">[</span><span class="n">adjacent</span><span class="p">,</span> <span class="n">adjacent</span><span class="p">,</span> <span class="n">zero</span><span class="p">]</span>
+<span class="n">amplitude</span> <span class="o">=</span> <span class="n">pair</span><span class="o">.</span><span class="n">transitions</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">adjacent</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">zero</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pair</span><span class="o">.</span><span class="n">order</span><span class="p">,</span> <span class="n">pair</span><span class="o">.</span><span class="n">probes</span><span class="p">,</span> <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">amplitude</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></code></pre>
+<p>Here <code>pair</code> is a <code>glc.TwoParticle</code>. Its interaction starts at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>. The one-particle motion has already been subtracted.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pair.pair_types</code></td>
+<td>Unordered types <code>(a, b, relative)</code> with the second flavor's cell relative to the first. A local double, when allowed, uses zero separation on the same flavor.</td>
+</tr>
+<tr>
+<td><code>pair.flavor_blocks</code></td>
+<td>Owning block or site for each flavor. Two triplet flavors on the same dimer cannot both occupy it.</td>
+</tr>
+<tr>
+<td><code>pair.interaction[row, column, delta]</code></td>
+<td>Two pair types and the column anchor minus the row anchor. Native JSON uses integer indices into <code>pair_types</code>.</td>
+</tr>
+<tr>
+<td><code>pair.probes</code>, <code>pair.transitions[i]</code></td>
+<td>Names and one sparse mapping per probe. A key has the target pair type, source component index and displacement. Component 1 here is the bond following the single site component.</td>
+</tr>
+<tr>
+<td><code>pair.order</code></td>
+<td>Last known power in the interaction and transition tuples. Missing keys in each computed table vanish through this power.</td>
+</tr>
+<tr>
+<td><code>pair.double_occupancy</code>, <code>pair.particle_grading</code>, <code>pair.grading_warning</code></td>
+<td>Availability of local doubles, saved site frames and any warning about an explicit grading. See <a href="sectors.html#how-spin-grading-works">sector definitions</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="full-sector-or-isolated-pole">Full sector or isolated pole</h3>
+<pre class="python"><code><span class="n">at_zero</span><span class="p">,</span> <span class="o">=</span> <span class="n">full</span><span class="o">.</span><span class="n">pair_bound_series</span><span class="p">([[</span><span class="mi">0</span><span class="p">]])</span>
+<span class="n">shell</span><span class="p">,</span> <span class="o">=</span> <span class="n">at_zero</span><span class="p">[</span><span class="s2">"shells"</span><span class="p">]</span>
+<span class="n">pole</span><span class="p">,</span> <span class="o">=</span> <span class="n">shell</span><span class="p">[</span><span class="s2">"poles"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">shell</span><span class="p">[</span><span class="s2">"continuum"</span><span class="p">],</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"status"</span><span class="p">],</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">pole</span><span class="p">[</span><span class="s2">"tensor_order"</span><span class="p">],</span> <span class="nb">complex</span><span class="p">(</span><span class="o">*</span><span class="n">pole</span><span class="p">[</span><span class="s2">"tensor"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]))</span>
+
+<span class="n">selected</span> <span class="o">=</span> <span class="n">pair_request</span><span class="p">()</span>
+<span class="n">selected</span><span class="o">.</span><span class="n">add_isolated_pair</span><span class="p">(</span><span class="n">bare_energy</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">momenta</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">]])</span>
+<span class="n">selected</span><span class="o">.</span><span class="n">add_dynamical_structure_factor</span><span class="p">({</span><span class="s2">"D"</span><span class="p">:</span> <span class="n">probe</span><span class="p">})</span>
+<span class="n">direct</span> <span class="o">=</span> <span class="n">selected</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">family</span><span class="p">,</span> <span class="o">=</span> <span class="n">direct</span><span class="p">[</span><span class="s2">"isolated_pair"</span><span class="p">][</span><span class="s2">"momenta"</span><span class="p">]</span>
+<span class="n">line</span><span class="p">,</span> <span class="o">=</span> <span class="n">family</span><span class="p">[</span><span class="s2">"poles"</span><span class="p">]</span>
+<span class="n">energy</span> <span class="o">=</span> <span class="n">direct</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="n">line</span><span class="p">[</span><span class="s2">"series_key"</span><span class="p">])</span>
+<span class="n">total</span> <span class="o">=</span> <span class="n">direct</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="n">family</span><span class="p">[</span><span class="s2">"weight_series_keys"</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">total</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span></code></pre>
+<p>The single shell and single pole are specific to this example. In general iterate over every shell and inspect <code>rejected</code> alongside <code>poles</code>. The shell's continuum <code>[[6, 6]]</code> describes the leading splitting problem. The <a href="pairs.html#resolve-the-continuum">finite-coupling continuum</a> acquires a width. Here the bound pole has <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mn>5</mn><mo>−</mo><msup><mi>λ</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">E=5-\lambda^2/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/4</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><mn>4</mn><mo>−</mo><msup><mi>λ</mi><mn>2</mn></msup><mi mathvariant="normal">/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">W=1/4-\lambda^2/16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">λ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord">/16</span></span></span></span> through fourth order. Read <code>tensor_order</code> separately from the pole energy order.</p>
+<p>An isolated request returns <code>direct.two_particle is None</code>. Use the saved <code>series_key</code> for each energy and <code>weight_series_keys</code> for the whole family's probe weights. Weights of distinct lines reside in their individual tensors. A new momentum requires a new isolated calculation. The full pair result instead supports new paths and relative-motion solves.</p>
+<h2 id="exact-records">Exact records</h2>
+<pre class="python"><code><span class="k">if</span> <span class="n">glc</span><span class="o">.</span><span class="n">has_exact</span><span class="p">:</span>
+    <span class="n">cfg</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">load_example</span><span class="p">(</span><span class="s2">"heisenberg_square"</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
+    <span class="n">exact</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">exact</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"square-exact.json"</span><span class="p">)</span>
+    <span class="n">restored</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"square-exact.json"</span><span class="p">)</span>
+    <span class="n">logz</span> <span class="o">=</span> <span class="n">restored</span><span class="o">.</span><span class="n">log_partition</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="n">restored</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">logz</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="n">logz</span><span class="o">.</span><span class="n">log_offset</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">logz</span><span class="o">.</span><span class="n">to_numeric</span><span class="p">()</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></code></pre>
+<p><code>Result.load</code> recognizes exact results with <code>arithmetic="rational"</code> and <code>coefficient_encoding="reduced_fraction"</code>. An existing exact result can be read without GMP. Computing one needs <code>glc.has_exact</code>. The JSON coefficients are strings. <code>ExactResult.series(name)</code> returns an <code>ExactSeries</code> of <code>Fraction</code> values. For this spin-half example the rational constant of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">\log Z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span></span></span></span> per site is zero and <code>log_offset</code> is <code>(2, 1)</code>, meaning <strong>add</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\log 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span></span></span></span>. The second-order coefficient is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi mathvariant="normal">/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">3/16</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/16</span></span></span></span>. <code>to_numeric()</code> adds the offset and rounds to a <code>Series</code>. Use <a href="accuracy.html#check-the-coefficients-exactly">exact arithmetic</a> until a numerical operation is needed.</p>
+<p>For rational Ising excitations, <code>hopping</code> keeps rational coefficients. <code>band_series</code> requires a scalar band and supported rational phase cosines. <code>band_branches</code> and <code>spectrum</code> evaluate numerically after conversion. The exact spectrum call has no <code>probes=</code> option.</p>
+<p>Next, <a href="migration.html">translate an existing calculation</a> or look up <a href="api.html">a method and its keywords</a>.</p>
+</article>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

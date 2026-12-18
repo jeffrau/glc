@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Python examples · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" aria-current="page">Tutorials</a>
+      <a href="../inventory.html" >Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap tutorials">
+<div class="manual">
+  <aside>
+    <a class="back" href="../tutorials.html">All tutorials</a>
+    <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Chapter sections">
+<a href="#choosing-a-calculation">Choosing a calculation</a><a href="#model-scripts">Model scripts</a><a href="#spin-and-lattice-symmetries">Spin and lattice symmetries</a><a href="#composite-sites-and-operator-products">Composite sites and operator products</a><a href="#analysis-and-parameter-sweeps">Analysis and parameter sweeps</a>      </nav>
+    </details>
+  </aside>
+  <article class="prose"><h1 id="python-examples">Python examples</h1>
+<p><a href="guide.html">Python guide</a> · <a href="api.html">API index</a> · <a href="migration.html">Native input</a></p>
+<p>Start with the <a download="heisenberg_square.py" href="examples/heisenberg_square.py">square magnet</a> for a neighbor shell, the <a download="neel_square_sites.py" href="examples/neel_square_sites.py">Néel reference</a> for an excitation spectrum or the <a download="custom_unit_cell.py" href="examples/custom_unit_cell.py">mixed-spin cell</a> for exchange tensors and local fields. The <a download="local_ladder.py" href="examples/local_ladder.py">ladder</a> and <a download="alternating_triplets.py" href="examples/alternating_triplets.py">alternating chain</a> group physical spins at expansion time. The <a download="local_matrices.py" href="examples/local_matrices.py">matrix example</a> uses complex hopping without specifying a spin.</p>
+<p>After <a href="getting-started.html#install-and-check-the-package">installing GLC</a>, run these commands from the repository root. Choose a fresh output path.</p>
+<pre class="sh"><code>python<span class="w"> </span>python/examples/heisenberg_square.py<span class="w"> </span>--order<span class="w"> </span><span class="m">4</span>
+python<span class="w"> </span>python/examples/tfim_chain_dynamics.py<span class="w"> </span>--order<span class="w"> </span><span class="m">4</span><span class="w"> </span>--save<span class="w"> </span>dynamics.json
+python<span class="w"> </span>python/examples/saved_spectrum.py<span class="w"> </span>dynamics.json</code></pre>
+<p>The third command reads the previous result and evaluates a new path. For a different input, keep the <a href="results.html#save-the-physical-site-map">site map</a> with a grouped result. Some build a Hamiltonian and some use <code>glc.load_example</code> to read an editable request from the installed package. The <a href="migration.html#edit-and-export-an-input">input guide</a> shows how to modify that request and export it for the CLI.</p>
+<p>The <a download="coupled.py" href="examples/coupled.py">experimental coupled example</a> needs a build with <a href="experimental.html">glc.experimental</a>. It evaluates a joint one- and two-particle Hamiltonian through order eight. The <a download="coupled_kitaev_111.py" href="examples/coupled_kitaev_111.py">Kitaev field scan</a> uses the same experimental solver for the <a href="coupled-kitaev.html">honeycomb comparison</a>.</p>
+<h2 id="choosing-a-calculation">Choosing a calculation</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Script</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How do I mix uniform moments, a staggered spin and bond order?</td>
+<td><a download="thermal_response.py" href="examples/thermal_response.py">Thermal response matrix</a></td>
+</tr>
+<tr>
+<td>Is the static susceptibility the equal-time variance?</td>
+<td><a download="thermal_covariance.py" href="examples/thermal_covariance.py">Ordered covariances through fourth order</a></td>
+</tr>
+<tr>
+<td>How do I get real-space correlations, a second-moment length or magnetic scattering?</td>
+<td><a download="measurement_analysis.py" href="examples/measurement_analysis.py">Reuse Cartesian channels</a></td>
+</tr>
+<tr>
+<td>How do I measure longitudinal and transverse correlations separately?</td>
+<td><a download="equal_time.py" href="examples/equal_time.py">XXZ equal-time pairs</a></td>
+</tr>
+<tr>
+<td>How do I select only one family of bound states?</td>
+<td><a download="isolated_neel.py" href="examples/isolated_neel.py">Isolated Néel pairs</a></td>
+</tr>
+<tr>
+<td>How do I assign one or two deviations on a higher spin?</td>
+<td><a download="particle_grading.py" href="examples/particle_grading.py">Automatic and explicit grading</a></td>
+</tr>
+<tr>
+<td>How do I keep fractions through a calculation?</td>
+<td><a download="exact_series.py" href="examples/exact_series.py">Néel series through order six and XX heat capacity through order 32</a>, requires GMP. The order-32 trace is a larger calculation.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="model-scripts">Model scripts</h2>
+<p>The table gives the default requested order. Individual observables can have different <a href="observables.html#normalization-and-known-order">known orders</a>. Scripts in the table accept <code>--order N</code> and <code>--save result.json</code> unless marked <strong>fixed</strong>. The last column flags spatial discovery enabled by the script or its input. A dash means the example runs without spglib. For input parameters see the script or the corresponding packaged model.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Calculation</th>
+<th style="text-align: right;">Order</th>
+<th>Requires spglib</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a download="thermal_response.py" href="examples/thermal_response.py">thermal_response.py</a></td>
+<td>high_temperature, full magnetic tensor and spin–bond responses</td>
+<td style="text-align: right;">6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="local_thermal_response.py" href="examples/local_thermal_response.py">local_thermal_response.py</a></td>
+<td>high_temperature, uniform and rung-staggered moments</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="anisotropic_chain.py" href="examples/anisotropic_chain.py">anisotropic_chain.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">3</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="diamond_heisenberg_neel.py" href="examples/diamond_heisenberg_neel.py">diamond_heisenberg_neel.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="diamond_heisenberg_thermal.py" href="examples/diamond_heisenberg_thermal.py">diamond_heisenberg_thermal.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="diamond_j1j2_neel.py" href="examples/diamond_j1j2_neel.py">diamond_j1j2_neel.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="heisenberg_chain.py" href="examples/heisenberg_chain.py">heisenberg_chain.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="heisenberg_compass_square.py" href="examples/heisenberg_compass_square.py">heisenberg_compass_square.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="heisenberg_compass_square_ground.py" href="examples/heisenberg_compass_square_ground.py">heisenberg_compass_square_ground.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="heisenberg_compass_square_spin_one.py" href="examples/heisenberg_compass_square_spin_one.py">heisenberg_compass_square_spin_one.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="heisenberg_kitaev_honeycomb.py" href="examples/heisenberg_kitaev_honeycomb.py">heisenberg_kitaev_honeycomb.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="heisenberg_square.py" href="examples/heisenberg_square.py">heisenberg_square.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="heisenberg_square_spin_one.py" href="examples/heisenberg_square_spin_one.py">heisenberg_square_spin_one.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="j1j2_square.py" href="examples/j1j2_square.py">j1j2_square.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="kitaev_111.py" href="examples/kitaev_111.py">kitaev_111.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="kitaev_111_pair_response.py" href="examples/kitaev_111_pair_response.py">kitaev_111_pair_response.py</a></td>
+<td>high_field, Kitaev pair weights at Gamma, M and K</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="kitaev_111_bond_dynamics.py" href="examples/kitaev_111_bond_dynamics.py">kitaev_111_bond_dynamics.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="kitaev_111_dynamics.py" href="examples/kitaev_111_dynamics.py">kitaev_111_dynamics.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="kitaev_111_ground.py" href="examples/kitaev_111_ground.py">kitaev_111_ground.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="neel_square.py" href="examples/neel_square.py">neel_square.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="neel_square_sites.py" href="examples/neel_square_sites.py">neel_square_sites.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="pyrochlore_anisotropic.py" href="examples/pyrochlore_anisotropic.py">pyrochlore_anisotropic.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="spin_one_multilevel.py" href="examples/spin_one_multilevel.py">spin_one_multilevel.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="tfim_chain.py" href="examples/tfim_chain.py">tfim_chain.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="pair_response.py" href="examples/pair_response.py">pair_response.py</a></td>
+<td>high_field, two-particle transverse Ising structure factor</td>
+<td style="text-align: right;">6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="ising_pairs.py" href="examples/ising_pairs.py">ising_pairs.py</a></td>
+<td>Ising-reference bound energy and bond spectral weight</td>
+<td style="text-align: right;">4 <strong>fixed</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="higher_spin_pairs.py" href="examples/higher_spin_pairs.py">higher_spin_pairs.py</a></td>
+<td>high_field, arbitrary spin with optional local pair probe</td>
+<td style="text-align: right;">6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="pair_bound_series.py" href="examples/pair_bound_series.py">pair_bound_series.py</a></td>
+<td>high_field, anisotropic pole energy and residue series</td>
+<td style="text-align: right;">6 <strong>fixed</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="pair_spectrum.py" href="examples/pair_spectrum.py">pair_spectrum.py</a></td>
+<td>high_field, XXZ bound pair and continuum</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="reference_fields.py" href="examples/reference_fields.py">reference_fields.py</a></td>
+<td>high_field, staggered reference fields and honeycomb XXZ pair response</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="two_particle.py" href="examples/two_particle.py">two_particle.py</a></td>
+<td>high_field, pair interaction</td>
+<td style="text-align: right;">6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="tfim_chain_bond_dynamics.py" href="examples/tfim_chain_bond_dynamics.py">tfim_chain_bond_dynamics.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="tfim_chain_dynamics.py" href="examples/tfim_chain_dynamics.py">tfim_chain_dynamics.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="tfim_chain_high_temperature.py" href="examples/tfim_chain_high_temperature.py">tfim_chain_high_temperature.py</a></td>
+<td>high_temperature</td>
+<td style="text-align: right;">6</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a download="tfim_chain_ordered.py" href="examples/tfim_chain_ordered.py">tfim_chain_ordered.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">6</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="tfim_square.py" href="examples/tfim_square.py">tfim_square.py</a></td>
+<td>high_field</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="tfim_square_sites.py" href="examples/tfim_square_sites.py">tfim_square_sites.py</a></td>
+<td>equivalent high-field via sites</td>
+<td style="text-align: right;">4</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><a download="tfim_square_ordered.py" href="examples/tfim_square_ordered.py">tfim_square_ordered.py</a></td>
+<td>ising</td>
+<td style="text-align: right;">4</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>The square model in <a download="tfim_square_sites.py" href="examples/tfim_square_sites.py">tfim_square_sites.py</a> uses the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>+</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">+x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord mathnormal">x</span></span></span></span> reference. Its <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>z</mi></msup><msup><mi>S</mi><mi>z</mi></msup></mrow><annotation encoding="application/x-tex">S^z S^z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span></span></span></span></span></span></span></span> exchange has zero diagonal in that basis, so the site calculation and high-field expansion agree. This equivalence depends on the Hamiltonian and the chosen reference.</p>
+<h2 id="spin-and-lattice-symmetries">Spin and lattice symmetries</h2>
+<p><a download="symmetry_explicit.py" href="examples/symmetry_explicit.py">Explicit generators</a> work without spglib. The <a download="symmetry_ladder.py" href="examples/symmetry_ladder.py">ladder</a> also uses explicit generators and needs NumPy. The following scripts require spglib.</p>
+<ul>
+<li><a download="onsite_symmetry.py" href="examples/onsite_symmetry.py">Onsite tensors</a> uses NumPy to check higher-rank terms.</li>
+<li><a download="symmetry_structure_factor.py" href="examples/symmetry_structure_factor.py">Structure factors</a> uses covariant probes for both one- and two-particle responses.</li>
+<li><a download="spin_space.py" href="examples/spin_space.py">Spin-space symmetry</a> uses NumPy to infer spin rotations for the triangular antiferromagnet. Its <code>rotated_kitaev()</code> and <code>square_exchange()</code> functions construct further anisotropic examples.</li>
+</ul>
+<p>See <a href="performance.html#check-the-symmetry-action">symmetry actions</a> for the tests that precede reuse of a cluster.</p>
+<h2 id="composite-sites-and-operator-products">Composite sites and operator products</h2>
+<p>These examples construct their own models in Python. See the local-system guide for conventions and limits.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Calculation</th>
+<th>Order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a download="local_ladder.py" href="examples/local_ladder.py">local_ladder.py</a></td>
+<td>Strong rungs, crossed legs and interference</td>
+<td>4</td>
+</tr>
+<tr>
+<td><a download="local_bilayer.py" href="examples/local_bilayer.py">local_bilayer.py</a></td>
+<td>Spin-one gap, velocity and staggered field</td>
+<td>4</td>
+</tr>
+<tr>
+<td><a download="alternating_triplets.py" href="examples/alternating_triplets.py">alternating_triplets.py</a></td>
+<td>Full and exclusive weights and two bound poles</td>
+<td>4, pole weights 5 and 6</td>
+</tr>
+<tr>
+<td><a download="local_matrices.py" href="examples/local_matrices.py">local_matrices.py</a></td>
+<td>Complex hopping and thermal trace</td>
+<td>3 and 4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="analysis-and-parameter-sweeps">Analysis and parameter sweeps</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Script</th>
+<th>Purpose</th>
+<th>Requirements or controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a download="saved_spectrum.py" href="examples/saved_spectrum.py">saved_spectrum.py</a></td>
+<td>Evaluate another momentum path using saved hopping and amplitudes.</td>
+<td>Optional result path.</td>
+</tr>
+<tr>
+<td><a download="compass_angle_sweep.py" href="examples/compass_angle_sweep.py">compass_angle_sweep.py</a></td>
+<td>Sweep the spin-one ferromagnetic Heisenberg-compass couplings.</td>
+<td>spglib, two workers, <code>--order</code> and <code>--points</code>.</td>
+</tr>
+<tr>
+<td><a download="extrapolation.py" href="examples/extrapolation.py">extrapolation.py</a></td>
+<td>Compare Padé, Dlog-Padé and differential approximants.</td>
+<td>spglib for the packaged model.</td>
+</tr>
+<tr>
+<td><a download="entropy_exact.py" href="examples/entropy_exact.py">entropy_exact.py</a></td>
+<td>Check entropy continuation against an analytic gapless example.</td>
+<td>Explicit low-temperature inputs.</td>
+</tr>
+<tr>
+<td><a download="entropy_spin_one.py" href="examples/entropy_spin_one.py">entropy_spin_one.py</a></td>
+<td>Use an independent ground energy and assumed <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">T^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> heat capacity.</td>
+<td>Two workers, <code>--order</code> defaults to 8. Inspect rejected fits.</td>
+</tr>
+<tr>
+<td><a download="xx_chain_high_temperature.py" href="examples/xx_chain_high_temperature.py">xx_chain_high_temperature.py</a></td>
+<td>Compute spin-half XX coefficients.</td>
+<td>spglib, <code>--order</code> defaults to 8.</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Deconfinement transition and bound states in frustrated Heisenberg chains: Regimes of forced and spontaneous dimerization · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" >Tutorials</a>
+      <a href="../inventory.html" aria-current="page">Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../inventory.html?q=DHF097">Verification inventory</a> / DHF097</div>
+  <h1>Deconfinement transition and bound states in frustrated Heisenberg chains: Regimes of forced and spontaneous dimerization</h1>
+  <p>Weihong Zheng, Chris J. Hamer, Rajiv R. P. Singh, Simon Trebst, Hartmut Monien</p>
+  <p class="pub">Phys. Rev. B 63, 144411 (2001)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/PhysRevB.63.144411">DOI</a><a href="https://arxiv.org/abs/cond-mat/0010243">arXiv</a>
+  </div>
+  <section class="coverage grouped">
+  <h2>What was checked</h2>
+  <p>Open a calculation for its Python scripts and data.</p>
+  <div class="count-row headings" aria-hidden="true">
+    <span>Calculation and source</span><span>Compared</span><span>Differences</span>
+  </div>
+  <details class="case" id="DHF097">
+    <summary class="count-row">
+      <span class="case-name">Two-triplet levels in dimerized chains
+<small>Zheng et al., cond-mat/0010243v2, Tables I and II, pp. 19–20</small><small>12 sampled points, 3 outside tolerance</small>      </span>
+        <span class="compared">196 coefficients<span class="count-label"> compared</span></span>
+  <span class="differences">0<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">77 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF097/reproduce.py"><code><span class="sd">"""Zheng et al., Tables I–II, Eq. (11) and Fig. 5. Energies in J(1+δ)."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="c1"># Use the dimer cell as the origin for both spins, as in the archived hopping convention.</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">]),</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">chain</span><span class="p">(</span><span class="n">y</span><span class="p">):</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># The strong dimer sets the energy unit.</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Weak bond λ.</span>
+    <span class="k">if</span> <span class="n">y</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">y</span><span class="p">)</span>  <span class="c1"># Second neighbour yλ.</span>
+    <span class="k">return</span> <span class="n">model</span>
+
+
+<span class="n">alternating</span> <span class="o">=</span> <span class="n">chain</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">disorder</span> <span class="o">=</span> <span class="n">chain</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># Both second-neighbor bonds have strength λ/2.</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+
+<span class="c1"># Tables I and II. Sparse wave amplitudes limit memory at order eleven.</span>
+<span class="c1"># Leave headroom above the archived 6.59 GiB alternating-chain workspace estimate.</span>
+<span class="n">limits</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_local_workspace_bytes</span><span class="o">=</span><span class="mi">16</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"alternating"</span><span class="p">,</span> <span class="n">alternating</span><span class="p">),</span> <span class="p">(</span><span class="s2">"disorder"</span><span class="p">,</span> <span class="n">disorder</span><span class="p">)):</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">wave_storage</span><span class="o">=</span><span class="s2">"sparse"</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_two_particle</span><span class="p">()</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+    <span class="c1"># A cell spans two spins. At k = π/2 (q = 1/2), branches 1 and 2</span>
+    <span class="c1"># have odd and even separation. At k = 0 allow both separations.</span>
+    <span class="n">sectors</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.5</span><span class="p">,</span> <span class="s2">"odd"</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="s2">"even"</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"disorder"</span><span class="p">:</span>
+        <span class="n">sectors</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="n">levels</span><span class="p">,</span> <span class="n">bands</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">radius</span><span class="p">,</span> <span class="n">mesh</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">72</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="p">(</span><span class="mi">96</span><span class="p">,</span> <span class="mi">96</span><span class="p">)):</span>  <span class="c1"># Check pair tails and continuum resolution.</span>
+        <span class="n">bands</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">band_branches</span><span class="p">([[</span><span class="n">j</span><span class="o">/</span><span class="n">mesh</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mesh</span><span class="p">)]))</span>
+        <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">parity</span> <span class="ow">in</span> <span class="n">sectors</span><span class="p">:</span>
+            <span class="c1"># The even states on the alternating chain have longer tails.</span>
+            <span class="n">cutoff</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">radius</span> <span class="k">if</span> <span class="n">parity</span> <span class="o">==</span> <span class="s2">"even"</span> <span class="ow">and</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"alternating"</span> <span class="k">else</span> <span class="n">radius</span>
+            <span class="k">for</span> <span class="n">exchange</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"symmetric"</span><span class="p">,</span> <span class="s2">"antisymmetric"</span><span class="p">):</span>  <span class="c1"># S,Q versus T.</span>
+                <span class="n">point</span><span class="p">,</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">pair_bound_series</span><span class="p">([[</span><span class="n">q</span><span class="p">]],</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">cutoff</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
+                                                  <span class="n">relative_parity</span><span class="o">=</span><span class="n">parity</span><span class="p">,</span> <span class="n">flavor_exchange</span><span class="o">=</span><span class="n">exchange</span><span class="p">)</span>
+                <span class="n">levels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">point</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">levels</span><span class="o">=</span><span class="n">levels</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="n">bands</span><span class="p">)</span>
+
+<span class="c1"># The one-triplet calculation reaches higher orders than the pair expansion.</span>
+<span class="n">order</span> <span class="o">=</span> <span class="mi">13</span>  <span class="c1"># Set to 14 for two extra continuum coefficients.</span>
+<span class="c1"># Use sparse waves to reduce memory for the higher-order one-triplet bands.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">disorder</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">wave_storage</span><span class="o">=</span><span class="s2">"sparse"</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"edge_order"</span><span class="p">]</span> <span class="o">=</span> <span class="n">order</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"edges"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">band_branches</span><span class="p">([[</span><span class="n">j</span><span class="o">/</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)])</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">96</span><span class="p">)]</span>
+
+<span class="c1"># Eq. (11) has four harmonics. A fifth point tests the interpolation.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">alternating</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_two_particle</span><span class="p">()</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="c1"># Repeat at 88 and 100 cells with different samples to test the fitted harmonics.</span>
+<span class="n">grids</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">88</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.9375</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.8125</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.75</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.875</span><span class="p">]),</span>
+         <span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.984375</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.90625</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.796875</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.71875</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.96875</span><span class="p">])]</span>
+<span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">radius</span><span class="p">,</span> <span class="n">cosines</span> <span class="ow">in</span> <span class="n">grids</span><span class="p">:</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="p">[[</span><span class="n">math</span><span class="o">.</span><span class="n">acos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">tau</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">cosines</span><span class="p">]</span>  <span class="c1"># q in reciprocal cells.</span>
+    <span class="c1"># Keep the continuum mesh at 64 while varying the separation cutoff.</span>
+    <span class="n">levels</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">pair_bound_series</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="n">radius</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">flavor_exchange</span><span class="o">=</span><span class="n">sign</span><span class="p">)</span>
+              <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"T1"</span><span class="p">,</span> <span class="s2">"antisymmetric"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Q1"</span><span class="p">,</span> <span class="s2">"symmetric"</span><span class="p">))}</span>
+    <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">cosines</span><span class="o">=</span><span class="n">cosines</span><span class="p">,</span> <span class="n">levels</span><span class="o">=</span><span class="n">levels</span><span class="p">))</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"dispersion"</span><span class="p">]</span> <span class="o">=</span> <span class="n">samples</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">213 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF097/compare.py"><code><span class="sd">"""Tables I–II, Eq. (11) and Fig. 5. Energies in units of J(1+δ)."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span> <span class="k">as</span> <span class="n">F</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span>
+                            <span class="n">write_csv</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">monomials</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">triplets</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">band</span><span class="p">,</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">branch</span><span class="p">,</span> <span class="o">=</span> <span class="n">band</span><span class="p">[</span><span class="s2">"branches"</span><span class="p">]</span>
+        <span class="n">require</span><span class="p">(</span><span class="n">band</span><span class="p">[</span><span class="s2">"q"</span><span class="p">][:</span><span class="nb">len</span><span class="p">(</span><span class="n">q</span><span class="p">)]</span> <span class="o">==</span> <span class="n">q</span> <span class="ow">and</span> <span class="n">band</span><span class="p">[</span><span class="s2">"known_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span>
+                <span class="ow">and</span> <span class="n">branch</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Incomplete triplet at </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">xs</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Triplet at </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">close</span><span class="p">(</span><span class="n">xs</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Isolated triplet"</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">edges</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">disorder</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Two free triplets at symmetry-related stationary momenta in dimer-cell units."""</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span>
+    <span class="n">half</span><span class="p">,</span> <span class="n">quarter</span> <span class="o">=</span> <span class="n">size</span><span class="o">//</span><span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="o">//</span><span class="mi">4</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">edge</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">sign</span><span class="p">,</span> <span class="n">split</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">pair</span><span class="p">(</span><span class="n">j</span><span class="p">):</span>
+            <span class="k">return</span> <span class="p">[</span><span class="n">a</span><span class="o">+</span><span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bands</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">bands</span><span class="p">[(</span><span class="n">total</span><span class="o">-</span><span class="n">j</span><span class="p">)</span> <span class="o">%</span> <span class="n">size</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
+        <span class="n">xs</span> <span class="o">=</span> <span class="n">pair</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="c1"># The first dispersing power must select this extremum on the entire mesh.</span>
+        <span class="n">grid</span> <span class="o">=</span> <span class="p">[</span><span class="n">pair</span><span class="p">(</span><span class="n">j</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">split</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">:</span>
+                <span class="n">close</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">xs</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="s2">"continuum below splitting"</span><span class="p">)</span>
+        <span class="n">differences</span> <span class="o">=</span> <span class="p">[</span><span class="n">sign</span><span class="o">*</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">split</span><span class="p">]</span><span class="o">-</span><span class="n">xs</span><span class="p">[</span><span class="n">split</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">min</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span> <span class="o">&lt;</span> <span class="o">-</span><span class="mf">1e-12</span> <span class="ow">or</span> <span class="nb">max</span><span class="p">(</span><span class="n">differences</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-6</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Continuum edge or splitting changed"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">xs</span>
+
+    <span class="k">if</span> <span class="n">disorder</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Cl_0</span><span class="o">=</span><span class="n">edge</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">Cl_half</span><span class="o">=</span><span class="n">edge</span><span class="p">(</span><span class="n">half</span><span class="p">,</span> <span class="n">quarter</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">Cl</span><span class="o">=</span><span class="n">edge</span><span class="p">(</span><span class="n">half</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">Cu</span><span class="o">=</span><span class="n">edge</span><span class="p">(</span><span class="n">half</span><span class="p">,</span> <span class="n">quarter</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">harmonics</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Change basis from powers of cos(q) to cos(jq) through j=3."""</span>
+    <span class="n">poly</span> <span class="o">=</span> <span class="n">monomials</span><span class="p">(</span><span class="n">nodes</span><span class="p">[:</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">],</span> <span class="n">values</span><span class="p">[:</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">close</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">*</span><span class="n">x</span><span class="o">**</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">poly</span><span class="p">)),</span> <span class="n">y</span><span class="p">,</span> <span class="s2">"dispersion interpolation"</span><span class="p">)</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span> <span class="o">=</span> <span class="n">poly</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="mi">3</span><span class="o">-</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">float</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">c</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">b</span><span class="o">+</span><span class="mi">3</span><span class="o">*</span><span class="n">d</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">c</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">d</span><span class="o">/</span><span class="mi">4</span><span class="p">)))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">isolated</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"resolved"</span> <span class="ow">and</span> <span class="n">point</span><span class="p">[</span><span class="s2">"order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Unresolved </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">shell</span><span class="p">,</span> <span class="o">=</span> <span class="n">point</span><span class="p">[</span><span class="s2">"shells"</span><span class="p">]</span>
+    <span class="n">mult</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"S"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"Q"</span><span class="p">:</span> <span class="mi">5</span><span class="p">}[</span><span class="n">label</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+    <span class="n">pole</span><span class="p">,</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">shell</span><span class="p">[</span><span class="s2">"poles"</span><span class="p">]</span> <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">]</span> <span class="o">==</span> <span class="n">mult</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">pole</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"antibound"</span> <span class="k">if</span> <span class="n">mult</span> <span class="o">==</span> <span class="mi">5</span> <span class="k">else</span> <span class="s2">"bound"</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"splitting_order"</span><span class="p">]</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">label</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="ow">and</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"isolation"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+            <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"cutoff_error"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="p">(</span><span class="mf">1e-12</span> <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="mf">1e-10</span><span class="p">)</span>
+            <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"leakage"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="p">(</span><span class="mf">1e-9</span> <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">else</span> <span class="mf">1e-10</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"Unstable </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">vector</span><span class="p">(</span><span class="n">pole</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="n">order</span><span class="p">,</span> <span class="n">label</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pole</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">table</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">disorder</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">records</span><span class="p">):</span>
+    <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">radius</span> <span class="o">=</span> <span class="p">{</span><span class="mi">64</span><span class="p">:</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">96</span><span class="p">:</span> <span class="mi">96</span><span class="p">}[</span><span class="n">mesh</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">run</span><span class="p">[</span><span class="s2">"levels"</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">p</span><span class="p">[</span><span class="s2">"mesh"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">mesh</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">q</span><span class="p">,</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"q"</span><span class="p">]</span>
+        <span class="n">parity</span><span class="p">,</span> <span class="n">sign</span> <span class="o">=</span> <span class="n">p</span><span class="p">[</span><span class="s2">"relative_parity"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"flavor_exchange"</span><span class="p">]</span>
+        <span class="n">require</span><span class="p">((</span><span class="n">q</span><span class="p">,</span> <span class="n">parity</span><span class="p">)</span> <span class="ow">in</span> <span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]</span> <span class="k">if</span> <span class="n">disorder</span> <span class="k">else</span> <span class="p">[])</span> <span class="o">+</span> <span class="p">[(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
+                <span class="ow">and</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="s2">"Unexpected pair sector"</span><span class="p">)</span>
+        <span class="n">require</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">radius</span> <span class="k">if</span> <span class="n">parity</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">disorder</span> <span class="k">else</span> <span class="n">radius</span><span class="p">),</span>
+                <span class="s2">"Pair cutoff changed"</span><span class="p">)</span>
+        <span class="n">suffix</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"_0"</span> <span class="k">if</span> <span class="n">q</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"_half"</span><span class="p">)</span> <span class="k">if</span> <span class="n">disorder</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="k">for</span> <span class="n">spin</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"T"</span> <span class="k">if</span> <span class="n">sign</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"S"</span> <span class="k">if</span> <span class="n">disorder</span> <span class="k">else</span> <span class="s2">"SQ"</span><span class="p">):</span>
+            <span class="n">label</span> <span class="o">=</span> <span class="n">spin</span> <span class="o">+</span> <span class="p">(</span><span class="s2">"2"</span> <span class="k">if</span> <span class="n">parity</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"1"</span><span class="p">)</span> <span class="o">+</span> <span class="n">suffix</span>
+            <span class="n">require</span><span class="p">(</span><span class="n">label</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">values</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Duplicate </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">pole</span> <span class="o">=</span> <span class="n">isolated</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span>
+            <span class="n">records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">branch</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="n">parity</span><span class="p">,</span> <span class="n">exchange</span><span class="o">=</span><span class="n">sign</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="n">mesh</span><span class="p">,</span>
+                                <span class="n">cutoff</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">],</span> <span class="n">multiplicity</span><span class="o">=</span><span class="n">pole</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">],</span>
+                                <span class="n">isolation</span><span class="o">=</span><span class="n">pole</span><span class="p">[</span><span class="s2">"isolation"</span><span class="p">],</span> <span class="n">cutoff_error</span><span class="o">=</span><span class="n">pole</span><span class="p">[</span><span class="s2">"cutoff_error"</span><span class="p">],</span>
+                                <span class="n">leakage</span><span class="o">=</span><span class="n">pole</span><span class="p">[</span><span class="s2">"leakage"</span><span class="p">]))</span>
+    <span class="k">if</span> <span class="n">disorder</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"S1_half"</span><span class="p">)):</span>
+            <span class="n">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)[</span><span class="n">n</span><span class="p">]</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Exact S₁ = 2 − λ"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">values</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dispersion</span><span class="p">(</span><span class="n">sample</span><span class="p">,</span> <span class="n">cutoff</span><span class="p">):</span>
+    <span class="n">nodes</span> <span class="o">=</span> <span class="n">sample</span><span class="p">[</span><span class="s2">"cosines"</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">nodes</span><span class="p">))</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"Missing dispersion momentum"</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"T1"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Q1"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)):</span>
+        <span class="n">energies</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">point</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">sample</span><span class="p">[</span><span class="s2">"levels"</span><span class="p">][</span><span class="n">name</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="n">require</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"q"</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="n">math</span><span class="o">.</span><span class="n">acos</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">/</span><span class="n">math</span><span class="o">.</span><span class="n">tau</span><span class="p">]</span> <span class="ow">and</span> <span class="n">point</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">]</span> <span class="o">==</span> <span class="n">cutoff</span>
+                    <span class="ow">and</span> <span class="n">point</span><span class="p">[</span><span class="s2">"flavor_exchange"</span><span class="p">]</span> <span class="o">==</span> <span class="n">sign</span> <span class="ow">and</span> <span class="n">point</span><span class="p">[</span><span class="s2">"mesh"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">64</span><span class="p">,</span> <span class="s2">"Wrong Eq. (11) grid"</span><span class="p">)</span>
+            <span class="n">energies</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">isolated</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="mi">3</span><span class="p">)[</span><span class="s2">"energy"</span><span class="p">])</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">energies</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
+            <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">harmonics</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">n</span><span class="p">)):</span>
+                <span class="k">if</span> <span class="n">j</span> <span class="o">&lt;=</span> <span class="n">n</span><span class="p">:</span>
+                    <span class="n">out</span><span class="p">[</span><span class="s2">"chain_bound"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_cos</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">close</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Spurious harmonic"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">extract</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">records</span><span class="p">):</span>
+    <span class="n">mesh</span> <span class="o">=</span> <span class="p">(</span><span class="mi">64</span><span class="p">,</span> <span class="mi">96</span><span class="p">)[</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="p">[[</span><span class="n">i</span><span class="o">/</span><span class="n">mesh</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">mesh</span><span class="p">)]</span>
+    <span class="n">terms</span> <span class="o">=</span> <span class="n">dispersion</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"dispersion"</span><span class="p">][</span><span class="n">index</span><span class="p">],</span> <span class="p">(</span><span class="mi">88</span><span class="p">,</span> <span class="mi">100</span><span class="p">)[</span><span class="n">index</span><span class="p">])</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"alternating"</span><span class="p">,</span> <span class="s2">"disorder"</span><span class="p">):</span>
+        <span class="n">disorder</span> <span class="o">=</span> <span class="n">model</span> <span class="o">==</span> <span class="s2">"disorder"</span>
+        <span class="n">run</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">]</span>
+        <span class="n">levels</span> <span class="o">=</span> <span class="n">table</span><span class="p">(</span><span class="n">run</span><span class="p">,</span> <span class="n">disorder</span><span class="p">,</span> <span class="n">mesh</span><span class="p">,</span> <span class="n">records</span><span class="p">)</span>
+        <span class="n">bands</span> <span class="o">=</span> <span class="n">triplets</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"bands"</span><span class="p">][</span><span class="n">index</span><span class="p">],</span> <span class="n">points</span><span class="p">,</span> <span class="mi">11</span><span class="p">)</span>
+        <span class="n">levels</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">edges</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">disorder</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">disorder</span><span class="p">:</span>
+            <span class="n">long</span> <span class="o">=</span> <span class="n">triplets</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"edges"</span><span class="p">][</span><span class="n">index</span><span class="p">],</span> <span class="n">points</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">grid</span> <span class="ow">in</span> <span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">long</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">[</span><span class="n">mesh</span><span class="o">//</span><span class="mi">2</span><span class="p">][</span><span class="mi">1</span><span class="p">:]:</span>
+                    <span class="n">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Flat one-triplet energy"</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">xs</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">(</span><span class="n">long</span><span class="p">,</span> <span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">levels</span><span class="p">[</span><span class="n">label</span><span class="p">]):</span>
+                    <span class="n">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">xs</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="s2">"Continuum overlap"</span><span class="p">)</span>
+                <span class="n">levels</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">xs</span><span class="p">[:</span><span class="mi">14</span><span class="p">]</span>
+                <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">14</span><span class="p">:</span>
+                    <span class="n">extra</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">xs</span><span class="p">[</span><span class="mi">14</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">xs</span> <span class="ow">in</span> <span class="n">levels</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># Table I's singlets end at power 7. Empty cells carry no grade.</span>
+            <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">xs</span><span class="p">[:</span><span class="mi">8</span><span class="p">]</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"S1"</span><span class="p">,</span> <span class="s2">"S2"</span><span class="p">)</span> <span class="k">else</span> <span class="n">xs</span><span class="p">):</span>
+                <span class="n">terms</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
+    <span class="k">return</span> <span class="n">terms</span><span class="p">,</span> <span class="n">extra</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">figure</span><span class="p">(</span><span class="n">terms</span><span class="p">):</span>
+    <span class="n">report</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/endpoints.csv"</span><span class="p">):</span>
+        <span class="n">name</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"branch"</span><span class="p">]</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"i"</span><span class="p">])</span><span class="o">/</span><span class="mi">200</span>
+        <span class="n">start</span><span class="p">,</span> <span class="n">last</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">name</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="mi">7</span> <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"S"</span><span class="p">)</span> <span class="k">else</span> <span class="mi">11</span>
+        <span class="c1"># Restore J rather than the strong bond and divide by the leading power.</span>
+        <span class="n">raw</span> <span class="o">=</span> <span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="mi">1</span><span class="o">+</span><span class="n">x</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">((</span><span class="n">terms</span><span class="p">[</span><span class="s2">"alternating"</span><span class="p">,</span> <span class="s2">"Cl"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">-</span> <span class="n">terms</span><span class="p">[</span><span class="s2">"alternating"</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">n</span><span class="p">])</span>
+                                   <span class="o">*</span> <span class="n">x</span><span class="o">**</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="n">start</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span><span class="p">,</span> <span class="n">last</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span>
+        <span class="n">ref</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"half_width"</span><span class="p">])</span>
+        <span class="n">scaled</span> <span class="o">=</span> <span class="n">raw</span> <span class="o">*</span> <span class="p">(</span><span class="mi">10</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"S2"</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">report</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"DHF097"</span><span class="p">,</span> <span class="o">**</span><span class="n">row</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">last</span><span class="p">,</span> <span class="n">raw</span><span class="o">=</span><span class="n">raw</span><span class="p">,</span> <span class="n">raw_inside</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">raw</span><span class="o">-</span><span class="n">ref</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">width</span><span class="p">,</span>
+                           <span class="n">scale_test</span><span class="o">=</span><span class="n">scaled</span><span class="p">,</span> <span class="n">scale_inside</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">scaled</span><span class="o">-</span><span class="n">ref</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">width</span><span class="p">))</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="p">)</span> <span class="o">==</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"Incomplete figure"</span><span class="p">)</span>
+    <span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison-figure.csv"</span><span class="p">,</span> <span class="n">report</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">new</span><span class="p">,</span> <span class="n">old</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"figure.csv"</span><span class="p">),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">new</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">float</span><span class="p">):</span>
+                <span class="n">close</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="n">key</span><span class="p">]),</span> <span class="n">key</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">require</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="n">old</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="sa">f</span><span class="s2">"Figure changed at </span><span class="si">{</span><span class="n">new</span><span class="p">[</span><span class="s1">'branch'</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">new</span><span class="p">[</span><span class="s1">'i'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"raw_inside"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">report</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Fig. 5 literal agreement </span><span class="si">{</span><span class="n">hits</span><span class="si">}</span><span class="s2">/12. The ×10 S₂ test is diagnostic only."</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">hits</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compare</span><span class="p">(</span><span class="n">result</span><span class="p">):</span>
+    <span class="n">records</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"edge_order"</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">order</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">),</span> <span class="s2">"Unexpected continuum order"</span><span class="p">)</span>
+    <span class="n">main</span><span class="p">,</span> <span class="n">extra</span> <span class="o">=</span> <span class="n">extract</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">records</span><span class="p">)</span>
+    <span class="n">control</span><span class="p">,</span> <span class="n">other</span> <span class="o">=</span> <span class="n">extract</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">records</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">main</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">control</span><span class="p">[</span><span class="n">k</span><span class="p">],</span> <span class="n">k</span><span class="p">)</span>
+    <span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison-poles.csv"</span><span class="p">,</span> <span class="n">records</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">14</span><span class="p">:</span>
+        <span class="n">report</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/order14.csv"</span><span class="p">):</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">ref</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">extra</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">other</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">name</span><span class="p">)</span>
+            <span class="n">delta</span> <span class="o">=</span> <span class="n">x</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+            <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">ref</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">]),</span> <span class="sa">f</span><span class="s2">"Extra edge changed at </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">report</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="o">**</span><span class="n">ref</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">))</span>
+        <span class="n">require</span><span class="p">(</span><span class="ow">not</span> <span class="n">extra</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">report</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"Missing order-14 edges"</span><span class="p">)</span>
+        <span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison-order14.csv"</span><span class="p">,</span> <span class="n">report</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Two order-14 edge checks matched separately."</span><span class="p">)</span>
+    <span class="n">figure</span><span class="p">(</span><span class="n">main</span><span class="p">)</span>
+
+    <span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+    <span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+    <span class="n">check_coverage</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">196</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">control</span><span class="p">)</span>
+
+    <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+        <span class="n">actual</span> <span class="o">=</span> <span class="n">main</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">F</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+        <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+        <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+        <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+        <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+    <span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">control</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+    <span class="n">compare</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">6 data files and 2 Python modules</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF097/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF097/data/endpoints.csv" download>data/endpoints.csv</a></li><li><a href="../inputs/DHF097/data/order14.csv" download>data/order14.csv</a></li><li><a href="../inputs/DHF097/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF097/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF097/coefficients.csv" download>coefficients.csv</a></li><li><a href="../inputs/DHF097/figure.csv" download>figure.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF097/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <details class="case" id="DHF097-continuum">
+    <summary class="count-row">
+      <span class="case-name">Disorder-line continuum, Table II
+<small>Zheng et al., cond-mat/0010243v2, Tables I and II, pp. 19–20</small>      </span>
+        <span class="compared">10 values<span class="count-label"> compared</span></span>
+  <span class="differences">5<span class="count-label"> differences</span>
+  </span>
+
+    </summary>
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">20 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF097/continuum/reproduce.py"><code><span class="sd">"""Table II. The disorder line has a next-nearest exchange of λ/2."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">]),</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span>
+
+<span class="c1"># The free continuum uses one-triplet energies. Sparse waves keep order 19 manageable.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">wave_storage</span><span class="o">=</span><span class="s2">"sparse"</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">67 lines</span>
+  </summary>
+  <pre class="python" data-script="DHF097/continuum/compare.py"><code><span class="sd">"""Two independent free-triplet edge readings for Table II, in dimer-cell momenta."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">triplets</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">edges</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="n">bands</span> <span class="o">=</span> <span class="n">triplets</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="p">[[</span><span class="n">i</span><span class="o">/</span><span class="n">size</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)])</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">obs</span><span class="p">,</span> <span class="n">total</span><span class="p">,</span> <span class="n">split</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"Cl_0"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Cl_half"</span><span class="p">,</span> <span class="n">size</span><span class="o">//</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]:</span>
+        <span class="c1"># q = Q/2 is stationary by exchange. Check it is a minimum at first splitting.</span>
+        <span class="n">xs</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">bands</span><span class="p">[</span><span class="n">total</span><span class="o">//</span><span class="mi">2</span><span class="p">]]</span>
+        <span class="n">gap</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">bands</span><span class="p">):</span>
+            <span class="n">b</span> <span class="o">=</span> <span class="n">bands</span><span class="p">[(</span><span class="n">total</span><span class="o">-</span><span class="n">i</span><span class="p">)</span> <span class="o">%</span> <span class="n">size</span><span class="p">]</span>
+            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">split</span><span class="p">):</span>
+                <span class="n">close</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">+</span><span class="n">b</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="n">xs</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="s2">"flat before splitting"</span><span class="p">)</span>
+            <span class="n">gap</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">split</span><span class="p">]</span><span class="o">+</span><span class="n">b</span><span class="p">[</span><span class="n">split</span><span class="p">]</span><span class="o">-</span><span class="n">xs</span><span class="p">[</span><span class="n">split</span><span class="p">])</span>
+        <span class="n">require</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="o">-</span><span class="mf">1e-12</span> <span class="ow">and</span> <span class="nb">max</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">,</span> <span class="s2">"edge selection changed"</span><span class="p">)</span>
+        <span class="n">out</span><span class="p">[</span><span class="n">obs</span><span class="p">]</span> <span class="o">=</span> <span class="n">xs</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">require</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">19</span><span class="p">,</span> <span class="s2">"Expected the full disorder-line series"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vector</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"series"</span><span class="p">][</span><span class="s2">"energy_per_site"</span><span class="p">][</span><span class="s2">"coefficients"</span><span class="p">],</span> <span class="mi">19</span><span class="p">,</span> <span class="s2">"energy"</span><span class="p">)):</span>
+    <span class="n">close</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="o">-</span><span class="mi">3</span><span class="o">/</span><span class="mi">8</span><span class="p">,</span> <span class="s2">"exact dimer ground state"</span><span class="p">)</span>
+<span class="n">main</span><span class="p">,</span> <span class="n">check</span> <span class="o">=</span> <span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">64</span><span class="p">),</span> <span class="n">edges</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="mi">96</span><span class="p">)</span>
+<span class="n">values</span><span class="p">,</span> <span class="n">controls</span><span class="p">,</span> <span class="n">sums</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">{},</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">obs</span><span class="p">,</span> <span class="n">xs</span> <span class="ow">in</span> <span class="n">main</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="c1"># At q=0 and q=1/4, the cosine transform uses only 0 and ±1.</span>
+    <span class="n">phase</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,)</span> <span class="k">if</span> <span class="n">obs</span> <span class="o">==</span> <span class="s2">"Cl_0"</span> <span class="k">else</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">xs</span><span class="p">):</span>
+        <span class="n">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">check</span><span class="p">[</span><span class="n">obs</span><span class="p">][</span><span class="n">n</span><span class="p">],</span> <span class="s2">"mesh refinement"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">flavor</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
+            <span class="n">terms</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"hopping"</span><span class="p">]:</span>
+                <span class="k">if</span> <span class="n">h</span><span class="p">[</span><span class="s2">"a"</span><span class="p">]</span> <span class="o">==</span> <span class="n">h</span><span class="p">[</span><span class="s2">"b"</span><span class="p">]</span> <span class="o">==</span> <span class="n">flavor</span><span class="p">:</span>
+                    <span class="n">re</span><span class="p">,</span> <span class="n">im</span> <span class="o">=</span> <span class="n">h</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
+                    <span class="n">close</span><span class="p">(</span><span class="n">im</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"imaginary hopping"</span><span class="p">)</span>
+                    <span class="n">terms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">re</span> <span class="o">*</span> <span class="n">phase</span><span class="p">[</span><span class="n">h</span><span class="p">[</span><span class="s2">"delta"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">phase</span><span class="p">)])</span>
+            <span class="n">y</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span>
+            <span class="n">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="s2">"real-space sum"</span><span class="p">)</span>
+            <span class="n">sums</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">observable</span><span class="o">=</span><span class="n">obs</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">flavor</span><span class="o">=</span><span class="n">flavor</span><span class="p">,</span> <span class="n">edge</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">direct</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+                             <span class="n">difference</span><span class="o">=</span><span class="n">x</span><span class="o">-</span><span class="n">y</span><span class="p">,</span> <span class="n">absolute_sum</span><span class="o">=</span><span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">abs</span><span class="p">,</span> <span class="n">terms</span><span class="p">))))</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"disorder"</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+        <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="n">controls</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"edge-checks.csv"</span><span class="p">,</span> <span class="n">sums</span><span class="p">)</span>
+
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">)</span>
+
+<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">3 data files and 2 Python modules</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>DHF097/continuum/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/DHF097/continuum/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF097/continuum/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Archived calculation</h3>
+    <ul>
+<li><a href="../inputs/DHF097/continuum/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF097/continuum/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </details>
+  <div class="count-row total"><span>Total</span>  <span class="compared">206<span class="count-label"> compared</span></span>
+  <span class="differences">5<span class="count-label"> differences</span>
+  </span>
+</div>
+    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
+Sampled figure points are counted separately.The totals exclude 30 repeat checks.  </p>
+
+  <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. Each calculation writes <code>result.json</code> and replaces any previous file of that name.</p>
+
+</section>
+
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GLC Python guide · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" aria-current="page">Tutorials</a>
+      <a href="../inventory.html" >Verification inventory</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap tutorials">
+<div class="manual">
+  <aside>
+    <a class="back" href="../tutorials.html">All tutorials</a>
+    <details open>
+      <summary>On this page</summary>
+      <nav aria-label="Chapter sections">
+<a href="#find-a-measurement-or-analyze-a-result">Find a measurement or analyze a result</a><a href="#build-a-hamiltonian-and-choose-an-expansion">Build a Hamiltonian and choose an expansion</a><a href="#physical-spin-in-python">Physical spin in Python</a><a href="#calculate-and-preserve-a-series">Calculate and preserve a series</a><a href="#spin-and-magnetic-moment-observables">Spin and magnetic moment observables</a><a href="#thermal-response-matrix">Thermal response matrix</a><a href="#thermal-variances-and-ordered-covariances">Thermal variances and ordered covariances</a><a href="#combining-saved-operators">Combining saved operators</a><a href="#real-space-correlations">Real-space correlations</a><a href="#second-moment-correlation-length">Second-moment correlation length</a><a href="#magnetic-neutron-weights">Magnetic neutron weights</a><a href="#local-systems">Local systems</a><a href="#build-a-general-model">Build a general model</a><a href="#extrapolate-and-inspect-failures">Extrapolate and inspect failures</a><a href="#reuse-hopping-and-response-amplitudes">Reuse hopping and response amplitudes</a><a href="#mixed-spin-pair-spectra">Mixed-spin pair spectra</a><a href="#runnable-examples-and-validation">Runnable examples and validation</a><a href="#entropy-continuation">Entropy continuation</a>      </nav>
+    </details>
+  </aside>
+  <article class="prose"><h1 id="glc-python-guide">GLC Python guide</h1>
+<p>GLC calculates linked-cluster series for quantum lattice models. Define the Hamiltonian once, choose an expansion and request the measurements you need. The Python package runs the native solver in the same process.</p>
+<p><strong><a href="getting-started.html">Install and run the first example</a></strong> · <a href="api.html">API index</a> · <a href="api.html#keyword-index">Keyword index</a> · <a href="examples.html">Example scripts</a></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Start here</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="getting-started.html">First calculations</a></td>
+<td>Install GLC, check the Curie term of a square antiferromagnet and calculate the triplet dispersion of a dimerized chain.</td>
+</tr>
+<tr>
+<td><a href="hamiltonians.html">Building Hamiltonians</a></td>
+<td>Set up a unit cell, assign exchange tensors, specify local fields, combine spin and matrix sites and <a href="hamiltonians.html#infinite-cylinders">wrap a layer into a cylinder</a>.</td>
+</tr>
+<tr>
+<td><a href="references.html">Choosing a reference</a></td>
+<td>Compare three expansions of one chain, translate a dimer across the cell boundary and select an algorithm.</td>
+</tr>
+<tr>
+<td><a href="observables.html">Choosing and measuring observables</a></td>
+<td>Look up a request and its result, check which expansions support it and choose a normalization.</td>
+</tr>
+<tr>
+<td><a href="response.html">Response functions</a></td>
+<td>Compare susceptibility with fluctuations, compute <a href="response.html#higher-field-derivatives">higher field derivatives</a> and calculate ground-state energy derivatives.</td>
+</tr>
+<tr>
+<td><a href="frequency-moments.html">Frequency moments</a></td>
+<td>Calculate infinite-temperature spin or local operator moments in real and momentum space.</td>
+</tr>
+<tr>
+<td><a href="renyi.html">Rényi entropy</a></td>
+<td>Calculate ground-state entanglement per interface, edge or corner in <code>glc.experimental</code>.</td>
+</tr>
+<tr>
+<td><a href="ground-moments.html">Ground-state frequency moments</a></td>
+<td>Choose frequency powers independently of the Hamiltonian expansion order in <code>glc.experimental</code>.</td>
+</tr>
+<tr>
+<td><a href="correlations.html">Equal-time correlations</a></td>
+<td>Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions.</td>
+</tr>
+<tr>
+<td><a href="excitations.html">Excitations and scattering</a></td>
+<td>Calculate band series, handle crossings and recombine dynamical probes along a new path.</td>
+</tr>
+<tr>
+<td><a href="pairs.html">Bound states and continua</a></td>
+<td>Compare two routes to the same pair pole and check a broadened spectrum against the infinite-chain solution.</td>
+</tr>
+<tr>
+<td><a href="sectors.html">Particle sectors</a></td>
+<td>Select local multiplets, check higher-spin grading and resolve two-triplet channels on a dimerized chain.</td>
+</tr>
+<tr>
+<td><a href="accuracy.html">Accuracy and computational cost</a></td>
+<td>Check rational coefficients, propagate known orders and continue the entropy of an XX chain.</td>
+</tr>
+<tr>
+<td><a href="extrapolation.html">Extrapolation and singularities</a></td>
+<td>Compare Padé and integrated differential approximants, inspect Dlog residues and diagnose ambiguous poles.</td>
+</tr>
+<tr>
+<td><a href="performance.html">Planning a run</a></td>
+<td>Check symmetry against a control, measure growth through ninth order and diagnose workspace failures.</td>
+</tr>
+<tr>
+<td><a href="api.html">Python API reference</a></td>
+<td>Look up a public name, object method or keyword.</td>
+</tr>
+<tr>
+<td><a href="results.html">Reading and reusing results</a></td>
+<td>Decode saved series, site maps, spectral tensors, pole weights and exact coefficients.</td>
+</tr>
+<tr>
+<td><a href="migration.html">Requests and native input</a></td>
+<td>Edit an input, translate a block or probe definition and check the resulting coefficients.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="find-a-measurement-or-analyze-a-result">Find a measurement or analyze a result</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Measure thermodynamic quantities</td>
+<td><a href="observables.html#normalization-and-known-order">Normalization and known order</a>, <a href="observables.html#spin-and-magnetic-moment">spin and moment</a>, <a href="response.html#one-spin-in-a-field">thermal susceptibility</a>, <a href="observables.html#bond-order-and-exchange-energy">bond order</a></td>
+</tr>
+<tr>
+<td>Measure the ground state</td>
+<td><a href="observables.html#ordered-moment-in-an-ising-expansion">Ordered moment</a>, <a href="observables.html#operators-on-general-local-spaces">general local operators</a>, <a href="response.html#ground-state-derivatives">energy derivatives</a></td>
+</tr>
+<tr>
+<td>Calculate equal-time correlations</td>
+<td><a href="response.html#ordered-products">Ordered covariances</a>, <a href="correlations.html#real-space-pairs">real space</a>, <a href="correlations.html#second-moment-length">correlation lengths</a>, <a href="correlations.html#integrated-neutron-weight">integrated neutron weight</a></td>
+</tr>
+<tr>
+<td>Compute spectra and intensities</td>
+<td><a href="excitations.html#formal-series-or-evaluated-energies">Dispersion series</a>, <a href="excitations.html#dynamical-structure-factor">dynamical structure factor</a>, <a href="pairs.html#which-calculation-do-i-need">pair spectra</a>, <a href="correlations.html#integrated-neutron-weight">neutron scattering</a></td>
+</tr>
+<tr>
+<td>Work with a saved result</td>
+<td><a href="results.html">Inspect orders and save</a>, <a href="getting-started.html#save-once-and-change-the-momentum">change momenta after reload</a>, <a href="#combining-saved-operators">combine operators</a></td>
+</tr>
+<tr>
+<td>Assess accuracy or cost</td>
+<td><a href="accuracy.html#check-the-coefficients-exactly">Rational arithmetic</a>, <a href="accuracy.html#entropy-continuation">entropy continuation</a>, <a href="extrapolation.html">extrapolation</a>, <a href="performance.html#check-the-symmetry-action">symmetries</a>, <a href="performance.html#estimate-one-more-order">timing estimates</a>, <a href="#state-and-workspace-limits">workspace limits</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="build-a-hamiltonian-and-choose-an-expansion">Build a Hamiltonian and choose an expansion</h2>
+<p>The <a href="getting-started.html#one-alternating-chain-two-expansions">alternating chain</a> shows how to use one physical model for a thermal trace and a zero-temperature dimer expansion. The following notes link to the corresponding calculations and reference entries.</p>
+<h3 id="cell-and-exchange-conventions">Cell and exchange conventions</h3>
+<p>Use primitive vectors as rows and Cartesian positions by default. Bond shifts are integer cell translations. For a reversed link, transpose the exchange tensor. See <a href="hamiltonians.html#the-cell-fixes-the-translation-convention">geometry</a> and <a href="api.html#interaction-overloads">interaction overloads</a>.</p>
+<h3 id="bond-observables">Bond observables</h3>
+<p>Use <code>bond_energy</code> to include the couplings or <code>bond_operator</code> for independent tensors. An ordered <code>tensors=</code> list can assign a different operator to every link. See <a href="observables.html#bond-order-and-exchange-energy">bond order</a>.</p>
+<h3 id="reference-systems-and-measurements">Reference systems and measurements</h3>
+<p>Compare the <a href="references.html#which-constructor-fits-the-model">four expansions</a> with the <a href="observables.html#which-expansions-support-it">measurement support table</a>. Each calculation takes a snapshot of its model. Inspect <code>calc.describe()</code> before running.</p>
+<h3 id="auxiliary-longitudinal-ising-field">Auxiliary longitudinal Ising field</h3>
+<p>A <a href="references.html#ising-axes-and-a-longitudinal-shift">longitudinal shift</a> keeps the diagonal exchange in the reference. A signed strength in energy units applies along each existing axis. Use a scalar, a sequence in basis order or a complete site mapping. The shift cancels at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>.</p>
+<p>For ordinary runs a nonzero shift supports floating Ising <code>sites</code> energy, one <a href="observables.html#transverse-observables-with-an-auxiliary-field">onsite or bond expectation</a> and default one-particle excitations. With a shift, <code>site_level_bound</code> requires energy alone. Off-diagonal observables use the full product basis on the retained clusters. Explicit level lists, static and dynamical responses, pairs, other algorithms and rational arithmetic are rejected. All-zero strengths preserve the ordinary defaults. Inspect <code>r["auxiliary_field"]</code>, <code>r["decomposition"]</code> and <code>r["physical_lambda"]</code> for an active shift.</p>
+<p><a href="experimental.html#ising-references-and-auxiliary-fields">Experimental coupled spectra</a> also accept an auxiliary field. This separate route uses interaction clusters to compute the joint one- and two-particle Hamiltonian and dynamical probe amplitudes.</p>
+<h3 id="independent-reference-fields">Independent reference fields</h3>
+<p><code>glc.high_field</code> can start from <a href="references.html#physical-and-independent-fields">independent vector fields</a>. Supply one nonzero vector per site in energy units. Physical fields and magnetic tensors still enter the physical Hamiltonian. The <a download="reference_fields.py" href="examples/reference_fields.py">honeycomb example</a> includes pair intensities.</p>
+<p>Energy alone with independent fields uses the induced-site expansion by default. For a control use <code>algorithm="clusters"</code> or disable the local-level reduction with <code>limits={"site_level_bound": False}</code>. High field with physical onsite references, observables, responses or excitations requires interaction clusters.</p>
+<h3 id="matrix-and-mixed-sites">Matrix and mixed sites</h3>
+<p>Use <a href="hamiltonians.html#finite-matrix-spaces">named operators</a> for finite local systems. A <a href="hamiltonians.html#mix-a-spin-with-a-three-level-site">mixed cell</a> can also contain physical spins. Use per-cell quantities if a local space has no physical spin count.</p>
+<h2 id="physical-spin-in-python">Physical spin in Python</h2>
+<p>Write <code>spin=0.5</code>, <code>spin=1</code> or <code>spin=Fraction(3, 2)</code>. Use the keyword <code>spin=</code> on <code>spin_tensor</code>. The <a href="migration.html#physical-spin-and-tensor-conventions">input guide</a> explains doubled spins in native files.</p>
+<p>Spins must be positive multiples of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>S</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2S+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> representable as a native index. Full spin matrices require <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≤</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">S\leq50</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">50</span></span></span></span>. Larger spins can use certified compact site calculations for qualifying Ising and independent-field energies and explicitly bounded Ising hopping. If certification fails above that range, the solver stops before allocating full matrices.</p>
+<h3 id="saving-an-input-for-the-cli">Saving an input for the CLI</h3>
+<p>Use <code>glc.native_input(calc.request())</code> to <a href="migration.html#edit-and-export-an-input">export a JSON-ready input</a>. Use <code>r.save(path)</code> for a completed calculation.</p>
+<h2 id="calculate-and-preserve-a-series">Calculate and preserve a series</h2>
+<p><a href="results.html">Read a result</a> with <code>glc.Result.load(path)</code>. Keep the accompanying <code>.sites.json</code> for grouped physical sites. Read <code>s.order</code> on each series. Thermal source derivatives lose a power relative to the requested expansion order.</p>
+<h3 id="state-and-workspace-limits">State and workspace limits</h3>
+<p>Omit <code>max_states</code> for no state-count cap. Memory, integer indexing and cluster limits still apply. See <a href="performance.html#diagnose-a-stopped-calculation">diagnosing a stopped calculation</a> and <a href="performance.html#how-workspace-estimates-work">how workspace estimates work</a>. A smaller worker team can leave more memory for an individual solve.</p>
+<h2 id="spin-and-magnetic-moment-observables">Spin and magnetic moment observables</h2>
+<p><code>glc.spin(d)</code> uses the supplied vector directly. <code>glc.moment(d)</code> includes the local magnetic tensor and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\mu_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. See the <a href="observables.html#spin-and-magnetic-moment">field derivative check</a>.</p>
+<h2 id="thermal-response-matrix">Thermal response matrix</h2>
+<p>The <a href="migration.html#thermal-response-matrix">anisotropic chain</a> combines three physical moments and a staggered spin. Pass a list of names to <code>susceptibility_tensor</code> to select a submatrix.</p>
+<h2 id="thermal-variances-and-ordered-covariances">Thermal variances and ordered covariances</h2>
+<p>A susceptibility is a source derivative. For the connected equal-time product <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">⟨</mo><msup><mi>A</mi><mo>†</mo></msup><mi>B</mi><msub><mo stretchy="false">⟩</mo><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">\langle A^\dagger B\rangle_c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0991em;vertical-align:-0.25em;"></span><span class="mopen">⟨</span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">†</span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose"><span class="mclose">⟩</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> use <a href="response.html#ordered-products">ordered covariances</a>. <a href="response.html#when-does-a-query-start-a-calculation">Save the measurements</a> before loading the result in another session.</p>
+<h2 id="combining-saved-operators">Combining saved operators</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Saved data</th>
+<th>Allowed combination</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="observables.html#source-names-and-combinations">Named sources</a></td>
+<td>Real sums of whole sources. Both arguments enter the susceptibility. Use exact weights for rational results.</td>
+</tr>
+<tr>
+<td><a href="response.html#ordered-products">Equal-time probes</a></td>
+<td>Complex coefficients with conjugation on the first argument. Use <code>(name, site)</code> to select a spin or moment within a channel.</td>
+</tr>
+<tr>
+<td><a href="excitations.html#dynamical-structure-factor">Dynamical probes</a></td>
+<td>Supply <code>probes=</code> with new combinations of saved amplitudes. Their phases matter for interference.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="real-space-correlations">Real-space correlations</h2>
+<p><a href="correlations.html#real-space-pairs">Select a pair and a translation</a> with original sites or compiled components. Only the connected part vanishes outside the computed support. Use the Fourier queries to retain <a href="correlations.html#basis-phases">basis offsets</a>.</p>
+<h2 id="second-moment-correlation-length">Second-moment correlation length</h2>
+<p><a href="correlations.html#second-moment-length">Calculate the squared length</a> as a series near a peak. Evaluate before taking the square root.</p>
+<h2 id="magnetic-neutron-weights">Magnetic neutron weights</h2>
+<p>Compare the <a href="correlations.html#integrated-neutron-weight">integrated equal-time weight</a> with <a href="excitations.html#degenerate-lines-and-neutron-weights">one-particle lines</a> and a <a href="sectors.html#resolved-neutron-intensity">resolved pair spectrum</a>.</p>
+<h2 id="local-systems">Local systems</h2>
+<p>For local-product resonance checks GLC automatically tries commuting charges and, on eligible isotropic blocks, total spin. See the <a href="sectors.html#when-a-symmetry-protects-a-pair">four-spin tube</a> and <a href="sectors.html#distinguishing-two-singlets-from-a-triplet">singlet plaquette</a> examples.</p>
+<p>Group physical spins into <a href="references.html#dimers-across-a-cell-boundary">translated dimers</a> or <a href="references.html#a-reusable-block-template">reusable blocks</a>. Local selection rules act independently of lattice symmetry. Compare with <code>limits={"selection_rules": False}</code> to turn off the associated pruning.</p>
+<h2 id="build-a-general-model">Build a general model</h2>
+<p>Start with <a href="api.html#hamiltonians"><code>glc.model</code></a> for a new system. For an existing <code>glc.Model</code> or <code>glc.Block</code> calculation, follow the <a href="migration.html#from-block-requests-to-physical-sites">side-by-side dimer comparison</a>.</p>
+<h2 id="extrapolate-and-inspect-failures">Extrapolate and inspect failures</h2>
+<p>The <a href="extrapolation.html#screen-a-table-before-quoting-a-value">XX chain</a> shows why a finite fitted value can be unusable even for exact input coefficients.</p>
+<h3 id="selecting-poles-and-comparing-orders">Selecting poles and comparing orders</h3>
+<p>Check <a href="extrapolation.html#near-cancellation">nearby zeros</a> and <a href="extrapolation.html#compare-degrees-and-orders">agreement between degrees and orders</a>. Several stable candidates can remain.</p>
+<h3 id="pole-residues-and-differential-approximant-tables">Pole residues and differential approximant tables</h3>
+<p>Check <a href="extrapolation.html#leading-powers-and-residues">Dlog residue signs</a> and compare with <a href="extrapolation.html#integrated-differential-approximants">integrated differential approximants</a>.</p>
+<h2 id="reuse-hopping-and-response-amplitudes">Reuse hopping and response amplitudes</h2>
+<p>A <a href="results.html#hopping-and-dynamical-tensors">saved result</a> supports new momentum paths. Distinguish <a href="excitations.html#formal-series-or-evaluated-energies">formal branch coefficients from evaluated energies</a>.</p>
+<h3 id="real-space-hopping">Real-space hopping</h3>
+<p>A <a href="excitations.html#reading-a-hopping-coefficient">hopping key</a> contains the row flavor, column flavor and column cell minus row cell.</p>
+<h2 id="mixed-spin-pair-spectra">Mixed-spin pair spectra</h2>
+<p>Inspect <a href="sectors.html#how-spin-grading-works">local grading</a> and the <a href="results.html#pair-interaction-and-source-records">pair basis</a>. A high-field spin of at least one can host a normalized local double. The <a download="higher_spin_pairs.py" href="examples/higher_spin_pairs.py">higher-spin example</a> uses a local probe of this transition.</p>
+<h2 id="runnable-examples-and-validation">Runnable examples and validation</h2>
+<p>Use the <a href="examples.html">example catalogue</a> for short scripts and the manual checks for expected coefficients, API signatures and saved-result comparisons.</p>
+<h3 id="cli-coverage-in-python">CLI coverage in Python</h3>
+<p>The <a href="migration.html#cli-coverage-in-python">command lookup</a> maps CLI commands to Python methods for running expansions, analyzing spectra and fitting series.</p>
+<h2 id="entropy-continuation">Entropy continuation</h2>
+<p>The <a href="accuracy.html#entropy-continuation">worked entropy calculation</a> requires a ground energy and a low-temperature exponent. It checks the predicted heat capacity and the asymptotic amplitude independently.</p>
+</article>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>
