@@ -335,8 +335,8 @@ charges = manual.run(threads=1)["local_frames"][0]["internal_charges"]
 print(charges["cycle"][:4])  # [0, 2, 2, 2] modulo four
 ```
 
-Use `internal_symmetry="off"` for the earlier full-space control.
-The unadapted tube then stops at the resonance check. A physical
+With `internal_symmetry="off"`, the solver uses the full space
+and stops at the resonance check for this tube. A physical
 change to just one straight exchange also breaks the protection.
 When a conserved label is shared, the solver checks connectivity on
 the full product. A reachable degeneracy still stops the calculation.

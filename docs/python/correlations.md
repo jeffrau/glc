@@ -362,7 +362,7 @@ print(measured["thermal_response"]["finite_traces"])
 print(measured["static_calculation"]["finite_solves"])
 ```
 
-This run recorded 13 finite traces in the thermal response and 38
+GLC reports 13 finite traces in the thermal response and 38
 finite solves in the equal-time pass. The work per solve varies with
 the support and the operators. The ratio of these counts does not give
 the ratio of wall times.

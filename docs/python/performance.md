@@ -39,7 +39,7 @@ print(control["cluster_count"], control["largest_cluster_states"])
 print(control.band_series([0, 0]).coefficients[:3])
 ```
 
-At order five this run recorded 268 clusters, a largest state count
+At order five GLC reports 268 clusters, a largest state count
 of 64 and a zone-center series beginning $(3,-1,-1/12)$. The
 progress callback receives pairs of integers. Here the first is the
 number of interaction terms in a support and the second counts
@@ -393,7 +393,7 @@ requested sector can be continued at all.
 ## How workspace estimates work
 
 An explicit `max_states` must be a positive integer no greater than
-`INT_MAX`. To remove an old limit, delete the key. Compact local and
+`INT_MAX`. To remove the limit, delete the key. Compact local and
 pair solvers count discovered states before final filtering. With a
 product index, every basis configuration can require an address even
 if only a handful of amplitudes are nonzero. A compact tuple map can

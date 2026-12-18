@@ -208,9 +208,9 @@ The example keeps the packaged chain's field and distinct local $g$ matrices.
 Order six gives $\log Z$, entropy and heat capacity through $\beta^6$,
 and energy, expectations and susceptibilities through $\beta^5$.
 Use `glc.cartesian_moments(weights={a: 1, b: 0}, prefix="A")` to select the
-first spin. All names in a request must be unique. For compatibility,
-`glc.magnetic_moments()` returns a list of dictionaries for the
-`observables` key of a direct request.
+first spin. All names in a request must be unique.
+For a direct request, `glc.magnetic_moments()` returns a list of
+dictionaries for the `observables` key.
 
 By default, `susceptibility_tensor()` includes every source in request order,
 including any bond operators. Pass a sequence of names to select a submatrix.
