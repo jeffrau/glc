@@ -16,8 +16,8 @@ if __name__ == "__main__":
     result = calculation()
     print("Reused supports", result["symmetry"]["passes"]["pair"]["clusters_reused"])
     one = result.spectrum([[.5, 0]], at=.2)[0]
-    for group in one["degenerate_groups"]:
-        print("One-particle pole", group["bands"], "zz weight", group["summed_tensor"][2][2][0])
+    for level in one.levels:
+        print("One-particle pole", list(level.bands), "zz weight", level.weight("Sz"))
     grid = [1.65, 1.75, 1.85, 1.95]
     two, = result.pair_spectrum([[.5, 0]], at=.2, cutoff=5, mesh=32,
                                 frequencies=grid, eta=.02)

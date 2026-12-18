@@ -15,10 +15,12 @@ def ladder(y=0.4):
 if __name__ == "__main__":
     m = ladder()
     calc = glc.local_product(m, order=4, blocks=[m.cell.sites], block_origins=[[0, 0]])
-    calc.add_excitations(levels="lowest_multiplet", momenta=[[0, 0], [0.5, 1]])
-    calc.add_dynamical_structure_factor({"sz": glc.spin([0, 0, 1])})
+    momenta = [[0, 0], [0.5, 1]]
+    calc.add_excitations(levels="lowest_multiplet", momenta=momenta)
+    calc.add_dynamical_structure_factor({"sz": glc.spin("z")})
     result = calc.run()
-    print("Energy per physical spin", result.series("energy_per_site").coefficients)
+    print("Energy per physical spin", result.energy.coefficients)
     print("Triplet energies at pi, lambda=0.2", result.spectrum([[0.5]], at=0.2)[0]["energies"])
-    for point in result["dynamics"]["momenta"]:
-        print("q", point["q"], "one-triplet Sz weight", point["probes"][0]["total_weight_series"]["coefficients"])
+    for q in momenta:
+        weight = result.one_particle_weight("sz", momentum=q)
+        print("q", q, "one-triplet Sz weight", list(weight.coefficients))

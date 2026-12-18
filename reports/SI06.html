@@ -57,6 +57,7 @@
 
     <div class="calculation">
   <p>This calculation requires a GLC build with <code>glc.spin_components()</code> for single-ion operators.</p>
+  <p>This comparison requires the <a href="../tutorials/pairs.html">pair results API</a> in <code>glc.pairs</code>.</p>
 <details class="script" open>
   <summary>
     <span>Reproduction</span>
@@ -101,11 +102,12 @@
   <summary>
     <span>Comparison</span>
     <code>compare.py</code>
-    <span class="lines">104 lines</span>
+    <span class="lines">105 lines</span>
   </summary>
   <pre class="python" data-script="SI06/compare.py"><code><span class="sd">"""Test independent terms at J/D=0.4 and repeat the comparison across Fig. 2."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
 
 
@@ -144,20 +146,20 @@
     <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="nb">float</span><span class="p">):</span>
         <span class="n">run</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">label</span><span class="p">]</span>
         <span class="n">j</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">run</span><span class="p">[</span><span class="s2">"longitudinal"</span><span class="p">]</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"longitudinal"</span><span class="p">])</span>
         <span class="n">pair</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"isolated_pair"</span><span class="p">]</span>
         <span class="n">require</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="n">pair</span><span class="p">[</span><span class="s2">"known_order"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"Order"</span><span class="p">)</span>
         <span class="n">require</span><span class="p">([(</span><span class="n">s</span><span class="p">[</span><span class="s2">"a"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"b"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"relative"</span><span class="p">])</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">pair</span><span class="p">[</span><span class="s2">"pair_types"</span><span class="p">]]</span>
                 <span class="o">==</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])],</span> <span class="s2">"Expected onsite reversals"</span><span class="p">)</span>
-        <span class="n">e</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"series"</span><span class="p">][</span><span class="s2">"energy_per_site"</span><span class="p">][</span><span class="s2">"coefficients"</span><span class="p">]</span>
+        <span class="n">e</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span>
         <span class="n">t</span><span class="p">,</span> <span class="n">l</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">tr</span><span class="p">,</span> <span class="n">lr</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">run</span><span class="p">[</span><span class="s2">"transverse"</span><span class="p">],</span> <span class="n">pair</span><span class="p">[</span><span class="s2">"momenta"</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">point</span><span class="p">,</span> <span class="n">tr</span><span class="p">,</span> <span class="n">lr</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">run</span><span class="p">[</span><span class="s2">"transverse"</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">isolated_pair_series</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
             <span class="n">require</span><span class="p">(</span><span class="n">point</span> <span class="o">==</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"q"</span><span class="p">]</span> <span class="o">==</span> <span class="n">lr</span><span class="p">[</span><span class="s2">"q"</span><span class="p">],</span> <span class="s2">"Momentum"</span><span class="p">)</span>
             <span class="n">branch</span><span class="p">,</span> <span class="o">=</span> <span class="n">tr</span><span class="p">[</span><span class="s2">"branches"</span><span class="p">]</span>
-            <span class="n">pole</span><span class="p">,</span> <span class="o">=</span> <span class="n">lr</span><span class="p">[</span><span class="s2">"poles"</span><span class="p">]</span>
-            <span class="n">require</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">]</span> <span class="o">==</span> <span class="n">pole</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"Spin doublet"</span><span class="p">)</span>
+            <span class="n">pole</span><span class="p">,</span> <span class="o">=</span> <span class="n">lr</span><span class="o">.</span><span class="n">poles</span>
+            <span class="n">require</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">]</span> <span class="o">==</span> <span class="n">pole</span><span class="o">.</span><span class="n">multiplicity</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"Spin doublet"</span><span class="p">)</span>
             <span class="n">t</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">])</span>
-            <span class="n">l</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pole</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">])</span>
+            <span class="n">l</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">pole</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">series</span> <span class="ow">in</span> <span class="p">[</span><span class="n">e</span><span class="p">,</span> <span class="o">*</span><span class="n">t</span><span class="p">,</span> <span class="o">*</span><span class="n">l</span><span class="p">]:</span>
             <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span><span class="p">,</span> <span class="s2">"Missing order"</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]:</span>

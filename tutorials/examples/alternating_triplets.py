@@ -12,7 +12,7 @@ def alternating_chain():
 
 
 if __name__ == "__main__":
-    probes = {"sz": glc.spin([0, 0, 1])}
+    probes = {"sz": glc.spin("z")}
     q = [[.5]]
     m = alternating_chain()
     calc = glc.local_product(m, blocks=[m.cell.sites], order=4)
@@ -20,8 +20,9 @@ if __name__ == "__main__":
     calc.add_dynamical_structure_factor(probes)
     calc.add_static_structure_factor(probes, momenta=q)
     r = calc.run()
-    for name in ("static_structure", "one_particle_weight", "two_particle_weight"):
-        print(name, r.series(name + "_q0_probe0").coefficients)
+    print("static_structure", r.series("static_structure_q0_probe0").coefficients)
+    print("one_particle_weight", r.one_particle_weight("sz", momentum=q[0]).coefficients)
+    print("two_particle_weight", r.series("two_particle_weight_q0_probe0").coefficients)
     point, = r.pair_weight_series(q)
     total = point.total_weight("sz")
     print("Pair weight through order", total.order, list(total.coefficients))

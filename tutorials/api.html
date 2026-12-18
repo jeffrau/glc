@@ -330,7 +330,7 @@
 </tr>
 <tr>
 <td><a href="observables.html#spin-and-magnetic-moment"><code>glc.spin</code></a></td>
-<td>Project spins onto a vector with optional weights.</td>
+<td>Project onto a Cartesian axis or vector, optionally with <code>site=</code> or <code>weights=</code>.</td>
 </tr>
 <tr>
 <td><a href="hamiltonians.html#build-onsite-spin-polynomials"><code>glc.spin_components</code></a></td>
@@ -566,6 +566,10 @@
 <td><a href="observables.html#source-names-and-combinations">Source derivatives</a></td>
 </tr>
 <tr>
+<td><code>static_response(per="site")</code></td>
+<td><a href="response.html#ground-state-derivatives">Ground-state energy derivatives, susceptibility and stiffness</a></td>
+</tr>
+<tr>
 <td><code>frequency_moments</code>, <code>frequency_correlation</code></td>
 <td><a href="frequency-moments.html#what-is-returned">Momentum and real-space frequency moments</a></td>
 </tr>
@@ -582,7 +586,7 @@
 <td><a href="correlations.html#second-moment-length">Second moments around a chosen momentum</a></td>
 </tr>
 <tr>
-<td><code>hopping</code>, <code>band_series</code>, <code>band_branches</code>, <code>spectrum</code></td>
+<td><code>hopping</code>, <code>band_series</code>, <code>branches</code>, <code>band_branches</code>, <code>spectrum</code>, <code>one_particle_weight</code></td>
 <td><a href="excitations.html">Dispersion, crossings and intensities</a></td>
 </tr>
 <tr>
@@ -603,6 +607,8 @@
 </tr>
 </tbody>
 </table></div>
+<h3 id="one-particle-results">One-particle results</h3>
+<p>Use <code>r.branches(q, direction=u)</code> for the formal branches at one momentum. Read each branch's <code>energy</code>, <code>multiplicity</code>, <code>slope</code> and <code>curvature</code>. For a saved integrated series use <code>r.one_particle_weight(name, momentum=q)</code>. With <code>point, = r.spectrum([q], at=x)</code>, iterate <code>point.levels</code> for numerical energies and <code>level.weight(name)</code> summed over <code>level.bands</code>. Use <code>point.total_weight(name)</code> for the evaluated total and <code>point.total_weight_series(name)</code> for its series. See <a href="excitations.html#degenerate-lines-and-neutron-weights">degenerate lines</a>.</p>
 <h3 id="pair-results">Pair results</h3>
 <p>Each method returns a list of dictionaries, one per momentum in input order. The classes below live in <code>glc.pairs</code>. Each point has a <code>probes</code> tuple of names. Request dynamical probes before running to obtain weights and intensities. Pass a name from that tuple to a weight or spectrum method. Weights are per spin and include the whole degenerate group once.</p>
 <div class="table-wrap"><table>
@@ -658,7 +664,7 @@
 </tr>
 <tr>
 <td><code>glc.ExactSeries</code></td>
-<td>Read <code>coefficients</code> and <code>log_offset</code>. Call <code>to_numeric()</code> explicitly to fit or evaluate a <a href="results.html#exact-records">rational result</a>.</td>
+<td>Read <code>coefficients</code> as fractions, <code>coefficients_text</code> as reduced strings and <code>log_offset</code> separately. Call <code>to_numeric()</code> to fit or evaluate a <a href="results.html#exact-records">rational result</a>.</td>
 </tr>
 </tbody>
 </table></div>
@@ -802,8 +808,8 @@
 <td><a href="performance.html#establish-a-control-calculation">Requested workers and callback</a> on <code>run</code>.</td>
 </tr>
 <tr>
-<td><code>weights</code>, <code>prefix</code>, <code>direction</code></td>
-<td><a href="observables.html#spin-and-magnetic-moment">Projection vector, site weights and Cartesian channel names</a>. A spin projection retains its magnitude.</td>
+<td><code>site</code>, <code>weights</code>, <code>prefix</code>, <code>direction</code></td>
+<td><a href="observables.html#spin-and-magnetic-moment">Select one spin or give all spin weights</a>. Use a Cartesian axis or a vector. A spin projection retains its magnitude.</td>
 </tr>
 <tr>
 <td><code>tensor</code>, <code>tensors</code></td>

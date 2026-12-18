@@ -12,7 +12,7 @@ m.add_exchange(a, b, [0], [[1, 0.2, 0], [-0.2, 0.8, 0.1], [0, 0.1, 1.2]])
 m.add_exchange(b, a, [1], [[0.7, 0, 0.1], [0, 0.6, 0], [0.1, 0, 0.9]])
 
 calc = glc.high_temperature(m, order=4)
-calc.add_observable("mz", glc.moment([0, 0, 1]))
+calc.add_observable("mz", glc.moment("z"))
 result = calc.run()
 for name in ("energy_per_site", "observable_per_site", "susceptibility_per_site"):
     s = result.series(name)

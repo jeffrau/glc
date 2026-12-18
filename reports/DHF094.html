@@ -57,6 +57,7 @@
     <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
 
     <div class="calculation">
+  <p>This comparison requires the <a href="../tutorials/pairs.html">pair results API</a> in <code>glc.pairs</code>.</p>
 <details class="script" open>
   <summary>
     <span>Reproduction</span>
@@ -92,7 +93,7 @@
   <summary>
     <span>Comparison</span>
     <code>compare.py</code>
-    <span class="lines">65 lines</span>
+    <span class="lines">64 lines</span>
   </summary>
   <pre class="python" data-script="DHF094/compare.py"><code><span class="sd">"""Figure 1 shape and Eq. (3) two-triplet amplitude controls."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -105,21 +106,20 @@
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 <span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
 
-<span class="n">weights</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">pair_weight_series</span><span class="p">([[</span><span class="mi">0</span><span class="p">]])[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">terms</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[</span><span class="s2">"total_tensor_series"</span><span class="p">]</span>
-<span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span>
+<span class="n">weights</span><span class="p">,</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">pair_weight_series</span><span class="p">([[</span><span class="mi">0</span><span class="p">]])</span>
+<span class="n">series</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">weights</span><span class="o">.</span><span class="n">total_weight</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"leg"</span><span class="p">,</span> <span class="s2">"rung"</span><span class="p">)}</span>
+<span class="n">n</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="s2">"leg"</span><span class="p">]</span><span class="o">.</span><span class="n">order</span>
 <span class="n">require</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">"Wrong known order"</span><span class="p">)</span>
-<span class="n">leg</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">]</span>
-<span class="n">rung</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">terms</span><span class="p">]</span>
+<span class="n">leg</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="s2">"leg"</span><span class="p">]</span><span class="o">.</span><span class="n">coefficients</span>
+<span class="n">rung</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="s2">"rung"</span><span class="p">]</span><span class="o">.</span><span class="n">coefficients</span>
 <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">leg</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="mi">3</span><span class="o">/</span><span class="mi">8</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="s2">"Two isolated rung singlets"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">terms</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">weights</span><span class="p">[</span><span class="s2">"total_tensor_series"</span><span class="p">]):</span>
     <span class="c1"># R_rung |0&gt; = -x R_leg |0&gt; after projecting out the elastic line.</span>
     <span class="n">cross</span> <span class="o">=</span> <span class="o">-</span><span class="n">leg</span><span class="p">[</span><span class="n">k</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">k</span> <span class="k">else</span> <span class="mi">0</span>
     <span class="n">square</span> <span class="o">=</span> <span class="n">leg</span><span class="p">[</span><span class="n">k</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">0</span>
     <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">rung</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">-</span><span class="n">square</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]):</span>
         <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="nb">complex</span><span class="p">(</span><span class="o">*</span><span class="n">b</span><span class="p">)</span><span class="o">-</span><span class="n">cross</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">,</span> <span class="n">k</span><span class="p">)</span>
-<span class="n">series</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"leg"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">leg</span><span class="p">),</span> <span class="s2">"rung"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rung</span><span class="p">)}</span>
 <span class="n">rows</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
 <span class="k">for</span> <span class="n">pt</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/figure.csv"</span><span class="p">):</span>
     <span class="n">tag</span> <span class="o">=</span> <span class="n">pt</span><span class="p">[</span><span class="s2">"curve"</span><span class="p">]</span>

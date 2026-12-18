@@ -16,7 +16,7 @@ m.add_exchange(glc.neighbours(cell), 1)
 calc = glc.ising(m, axes=[[0, 0, 1], [0, 0, -1]], order=args.order, algorithm="sites",
                  symmetry=glc.has_spglib,
                  limits=dict(max_clusters=5_500_000, kernel_cache_bytes=512 << 20))
-calc.add_observable("ms", glc.spin([0, 0, 1], weights={a: 1, b: -1}))
+calc.add_observable("ms", glc.spin("z", weights={a: 1, b: -1}))
 points = [[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0]]
 calc.add_excitations(momenta=points, evaluate_at=0.2)
 result = calc.run(threads=6 if glc.has_openmp else 1)
