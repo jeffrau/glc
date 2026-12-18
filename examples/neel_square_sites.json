@@ -1,0 +1,203 @@
+{
+  "model": {
+    "name": "Square Neel antiferromagnet, two-site magnetic cell",
+    "dimension": 2,
+    "lattice": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "sites": [
+      {
+        "twice_spin": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "twice_spin": 1,
+        "position": [
+          0.5,
+          0.5,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "delta": [
+          0,
+          0,
+          0
+        ],
+        "J": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "delta": [
+          -1,
+          -1,
+          0
+        ],
+        "J": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "delta": [
+          0,
+          -1,
+          0
+        ],
+        "J": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      },
+      {
+        "a": 0,
+        "b": 1,
+        "delta": [
+          -1,
+          0,
+          0
+        ],
+        "J": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "kind": "ising",
+    "reference_axes": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        -1
+      ]
+    ],
+    "order": 12,
+    "excitations": true,
+    "evaluate_at": 0.2,
+    "momenta": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0.5,
+        0.5,
+        0
+      ],
+      [
+        0.5,
+        0,
+        0
+      ]
+    ],
+    "algorithm": "sites"
+  },
+  "observable": {
+    "kind": "spin",
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "weights": [
+      1,
+      -1
+    ]
+  },
+  "symmetry": {
+    "enabled": true
+  },
+  "limits": {
+    "max_clusters": 5500000,
+    "kernel_cache_bytes": 536870912,
+    "threads": 6
+  }
+}

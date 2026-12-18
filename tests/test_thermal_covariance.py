@@ -1,0 +1,225 @@
+"""Ordered thermal traces, independent finite rings and public result access."""
+from copy import deepcopy
+from itertools import product
+
+import pytest
+import glc
+
+X, Y, Z = ([1, 0, 0], [0, 1, 0], [0, 0, 1])
+AXES = dict(x=glc.spin(X), y=glc.spin(Y), z=glc.spin(Z))
+J = [[.4, .1, .07], [-.16, -.23, .12], [.06, -.08, .55]]
+B = [[0., .7, .07], [-.2, .13, .12], [.06, -.08, .35]]
+FIELD = [.16, -.18, .33]
+
+
+def one_spin():
+    cell = glc.unit_cell([1])
+    cell.add_site([0])
+    return glc.model(cell, spin=.5, field=[0, 0, 2])
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+def test_ordered_commutator_lazy_and_saved(backend, tmp_path, monkeypatch):
+    calc = glc.high_temperature(one_spin(), order=6, backend=backend)
+    for name, op in AXES.items():
+        calc.add_observable(name, op)
+    r = calc.run()
+    assert "static_structure" not in r
+    path = tmp_path / "thermal.json"
+    r.save(path)
+    with pytest.raises(ValueError, match="saved"):
+        glc.Result.load(path).variance("x")
+    with pytest.raises(KeyError):
+        r.covariance("x", "typo")
+    assert "static_structure" not in r
+    xy = r.covariance("x", "y")
+    assert xy.order == 6 and xy.variable == "beta"
+    # For H=-2 Sz, <Sx Sy> = i tanh(beta)/4. The two signs must survive.
+    assert xy.coefficients == pytest.approx([0, .25j, 0, -1j/12, 0, 1j/30, 0])
+    assert xy.truncate(3)(.1) == pytest.approx(1j*(.025-.001/12))
+    assert xy.real.coefficients == (0.,)*7
+    assert xy.imag.coefficients[1] == .25
+    assert r.variance("z").coefficients == pytest.approx([.25, 0, -.25, 0, 1/6, 0, -17/180])
+    assert r.variance("x").coefficients == pytest.approx([.25]+[0]*6)
+    assert r.susceptibility("x").coefficients[3] == pytest.approx(-1/12)
+    assert r.susceptibility("z").coefficients[1:] == pytest.approx(r.variance("z").coefficients[:5])
+    calc.add_covariances(pairs=[dict(a=0, b=1, delta=[0])])
+    eager = calc.run()
+    assert eager.correlation(0, 1) == xy.coefficients
+    assert eager.correlation(2, 2) == pytest.approx([.25]+[0]*6)
+    # No extra solver work on cached or archived results, even for a new q.
+    monkeypatch.setattr(glc._native, "thermal_covariance_json", lambda *a: pytest.fail("rerun"))
+    r.save(path)
+    for result in (r, eager, glc.Result.load(path)):
+        assert result.covariance("y", "x", momentum=[.125]).coefficients == pytest.approx(
+            [v.conjugate() for v in xy.coefficients])
+        assert result.variance("z").coefficients == r.variance("z").coefficients
+        assert result.series("static_structure_q0_probe2").variable == "beta"
+
+
+def test_uniform_single_observable_and_zero_probe():
+    calc = glc.high_temperature(one_spin(), order=3)
+    calc.add_observable("z", glc.spin(Z))
+    assert calc.run().variance("z").coefficients == pytest.approx([.25, 0, -.25, 0])
+    calc.add_static_structure_factor({"zero": glc.spin([0, 0, 0])}, momenta=[])
+    r = calc.run()
+    assert r.variance("zero").coefficients == (0.,)*4
+    with pytest.raises(KeyError):
+        r.variance("z")
+
+
+def test_ring_trace_all_powers():
+    # At order three a connected cluster with two bond probes has at most
+    # five edges, so a six-site periodic ring has no winding contributions.
+    np = pytest.importorskip("numpy")
+    length, order = 6, 3
+    cell = glc.unit_cell([1])
+    a = cell.add_site([0])
+    link = cell.bond(a, a, [1])
+    m = glc.model(cell, spin=.5, field=FIELD)
+    m.add_exchange(link, J)
+    probes = dict(x=glc.spin(X), y=glc.spin(Y), B=glc.bond_operator([link], B))
+    calc = glc.high_temperature(m, order=order)
+    calc.add_static_structure_factor(probes, momenta=[[0], [1/3]])
+    r = calc.run(threads=2 if glc.has_openmp else 1)
+
+    spin = np.array([[[0, 1], [1, 0]], [[0, -1j], [1j, 0]], [[1, 0], [0, -1]]])/2
+    def embed(site, op):
+        return np.kron(np.eye(2**(length-1-site)), np.kron(op, np.eye(2**site)))
+    ops = [[embed(i, s) for s in spin] for i in range(length)]
+    def bond(i, t):
+        return sum(t[j][k]*ops[i][j] @ ops[(i+1) % length][k] for j, k in product(range(3), repeat=2))
+    h = sum(bond(i, J) - sum(f*s for f, s in zip(FIELD, ops[i])) for i in range(length))
+    powers = [np.eye(len(h))]
+    for n in range(1, order+1):
+        powers.append(-h @ powers[-1] / n)
+    z = np.array([np.trace(p) for p in powers])
+
+    def mean(a):
+        row = np.array([np.trace(a @ p) for p in powers])
+        for n in range(order+1):
+            row[n] = (row[n] - sum(z[k]*row[n-k] for k in range(1, n+1))) / z[0]
+        return row
+
+    for q in (0, 1/3, -1/3):
+        phase = np.exp(2j*np.pi*q)
+        # Probe centers are the actual lattice site and the oriented bond midpoint.
+        fourier = [sum(phase**i*s[j] for i, s in enumerate(ops)) for j in (0, 1)]
+        fourier.append(sum(phase**i * np.exp(1j*np.pi*q) * bond(i, B) for i in range(length)))
+        for (x, a), (y, b) in product(zip(probes, fourier), repeat=2):
+            expected = (mean(a.conj().T @ b) -
+                        np.convolve(mean(a).conj(), mean(b))[:order+1]) / length
+            assert r.covariance(x, y, momentum=[q]).coefficients == pytest.approx(expected, abs=1e-12)
+
+
+def test_bulk_sum_vs_one_cell_and_graph_reuse():
+    # For the commuting Ising chain <Sz0 SzR> = (-tanh(beta/4))^R / 4.
+    cell = glc.unit_cell([1, 0], [0, 1])
+    a = cell.add_site([0, 0])
+    m = glc.model(cell, spin=.5)
+    m.add_exchange(a, a, [1, 0], [[0]*3, [0]*3, Z])
+    calc = glc.high_temperature(m, order=5)
+    calc.add_static_structure_factor({"z": glc.spin(Z)})
+    r = calc.run()
+    assert r.variance("z").coefficients == pytest.approx([.25, -1/8, 1/32, -1/192, 1/1536, -1/15360])
+    assert r.physical_correlation("z", a, a, [5, 0])[-1] == pytest.approx(-1/4096)
+    assert r.physical_correlation("z", a, a, [0, 0]) == pytest.approx([.25]+[0]*5)
+    # Add a second axis to force graph reuse across embeddings with different phases.
+    m.add_exchange(a, a, [0, 1], [[0]*3, [0]*3, Z])
+    calc = glc.high_temperature(m, order=4, limits=dict(worker_batch_size=1))
+    calc.add_static_structure_factor(AXES, momenta=[[.2, -.125]])
+    fast = calc.run()
+    assert fast["static_calculation"]["graph_hits"] > 0
+    cfg = calc.request()
+    cfg["limits"] = dict(thermal_graphs=False, selection_rules=False, sector_blocks=False,
+                         thermal_path_weights=False, thermal_defer_sources=False)
+    full = glc.run(cfg, threads=3 if glc.has_openmp else 1)
+    for x, y in product(AXES, repeat=2):
+        for q in ([0], [.2, -.125], [.25, -.3]):
+            assert fast.covariance(x, y, momentum=q).coefficients == pytest.approx(
+                full.covariance(x, y, momentum=q).coefficients, abs=1e-13)
+
+
+def test_spin_one_nonlinear_and_grouped_cell():
+    cell = glc.unit_cell([1])
+    a, b = cell.add_site([0]), cell.add_site([.4])
+    m = glc.model(cell, spin={a: 1, b: .5}, field=FIELD)
+    link = cell.bond(a, b, [0])
+    m.add_exchange(link, J)
+    q = glc.onsite([[[1, 0, 0], [0, 0, 0], [0, 0, 1]], [[0, 0], [0, 0]]])
+    probes = dict(rank2=q, z=glc.spin(Z), M=glc.moment(X), B=glc.bond_operator([link], B))
+    calc = glc.high_temperature(m, order=5)
+    for name, op in probes.items():
+        calc.add_observable(name, op)
+    ordinary = calc.run()
+    grouped = glc.Block()
+    s = grouped.add_spin(1)
+    u = grouped.add_spin(.5, position=[.4])
+    grouped.add_exchange(s, u, J=J)
+    block_model = glc.Model(field=FIELD)
+    block_model.add_site(grouped)
+    qs = [dict(name="rank2", kind="components", components=[
+        dict(a=0, constituent=0, matrix=[[1,0,0],[0,0,0],[0,0,1]])]),
+        dict(name="z", kind="spin", direction=Z), dict(name="M", kind="moment", direction=X),
+        dict(name="B", kind="components", components=[
+            dict(a=0, b=0, delta=[0], left="S0."+"xyz"[i], right="S1."+"xyz"[j],
+                 coefficient=B[i][j]) for i, j in product(range(3), repeat=2)])]
+    cfg = block_model.request(kind="high_temperature", order=5,
+                              static_structure=dict(probes=qs, momenta=[[.33]]))
+    local = glc.run(cfg)
+    assert ordinary.variance("rank2").coefficients[0] == pytest.approx(1/9)
+    for x, y in product(probes, repeat=2):
+        for momentum in ([0], [.33]):
+            v = ordinary.covariance(x, y, per="cell", momentum=momentum)
+            assert v.coefficients == pytest.approx(local.covariance(
+                x, y, per="cell", momentum=momentum).coefficients, abs=2e-13)
+            assert v.coefficients == pytest.approx([2*t for t in ordinary.covariance(
+                x, y, momentum=momentum).coefficients])
+
+
+def test_general_local_products_and_disconnected_terms():
+    cell = glc.unit_cell([1])
+    a = cell.add_site([0])
+    m = glc.model(cell, sites={a: glc.local_space([[0,0],[0,1]], {
+        "X": [[0,1],[1,0]], "Y": [[0,-1j],[1j,0]], "I": [[1,0],[0,1]]})})
+    link = cell.bond(a, a, [1])
+    xy = glc.product(link, "X", "Y")
+    reverse = glc.product(link.reversed(), "Y", "X")
+    calc = glc.high_temperature(m, order=5)
+    for name, op in dict(xy=xy, rev=reverse, I=glc.operator(a, "I"),
+                         both=glc.components([xy, reverse])).items():
+        calc.add_observable(name, op)
+    r = calc.run()
+    with pytest.raises(ValueError, match="physical spin"):
+        r.variance("xy")
+    assert r.variance("both", per="cell").coefficients == pytest.approx([4]+[0]*5)
+    assert r.covariance("I", "both", per="cell").coefficients == pytest.approx([0]*6)
+    assert r.covariance("xy", "rev", momentum=[.3], per="cell").coefficients == pytest.approx([1]+[0]*5)
+    assert r.correlation(2, 2, [99]) == pytest.approx([1]+[0]*5)
+
+
+def test_budget_validation_and_exact_rejection():
+    m = one_spin()
+    calc = glc.high_temperature(m, order=4)
+    with pytest.raises(ValueError):
+        calc.add_covariances()
+    calc.add_static_structure_factor(AXES)
+    with pytest.raises(ValueError):
+        calc.add_covariances()
+    cfg = calc.request()
+    for key, limit in (("max_local_workspace_bytes", 100), ("max_support_workspace_bytes", 1),
+                       ("max_states", 1), ("max_clusters", 1)):
+        with pytest.raises((RuntimeError, ValueError), match=key):
+            glc.run(dict(cfg, limits={key: limit}))
+    exact = glc.high_temperature(m, order=3, arithmetic="rational")
+    exact.add_observable("x", AXES["x"])
+    with pytest.raises(ValueError):
+        exact.add_covariances()
+    with pytest.raises(ValueError):
+        exact.add_static_structure_factor(AXES)
+    duplicate = deepcopy(cfg)
+    duplicate["static_structure"]["probes"][1]["name"] = "x"
+    with pytest.raises(ValueError, match="unique"):
+        glc.run(duplicate)
+    with pytest.raises(ValueError):
+        glc.run(dict(cfg, static_response=dict(A={"kind": "spin"})))

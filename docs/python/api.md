@@ -1,0 +1,342 @@
+# 6. Python API reference
+
+[Python guide](../python-interface.md) · [Saved results](results.md) · [Native input](migration.md) · [Example catalogue](../../python/examples/README.md)
+
+Use `import glc`. Each entry leads to
+the corresponding reference or worked calculation. For measurement
+restrictions, see [which expansions support each observable](observables.md#which-expansions-support-it).
+
+| Looking for | Go to |
+|---|---|
+| A function, type or build flag | [Module index](#module-index) |
+| An argument or option | [Keyword index](#keyword-index) |
+| A geometry or model method | [Cells and links](#cells-and-links) · [Hamiltonians](#hamiltonians) |
+| A measurement to request | [Calculations](#calculations) |
+| A method on a completed calculation | [Results](#results) · [Pair data](results.md#pair-interaction-and-source-records) |
+| A mathematical operation | [Coefficient types](#coefficient-types) · [Fit objects](#fit-objects) |
+| A direct builder or a CLI command | [Direct builders](migration.md#translating-individual-calls) · [CLI equivalents](migration.md#cli-coverage-in-python) |
+
+For [spatial Rényi entropy](renyi.md), use
+`glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))`.
+It returns a `glc.experimental.RenyiResult` with `series`, `save` and `load`.
+
+For [experimental zero-temperature frequency moments](ground-moments.md), use
+`glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)`.
+It returns a `glc.experimental.GroundMomentsResult` with `frequency_moment`,
+`frequency_moment_at`, `save` and `load`.
+
+The [experimental coupled calculation](experimental.md) has a separate
+entry point, `glc.experimental.coupled(calc, *, threads=None, progress=None)`.
+It returns a `glc.experimental.CoupledResult` with the joint Hamiltonian,
+conversion amplitudes and a `spectrum` method. Its API and saved format may change.
+
+In signatures, arguments after a bare `*` must be passed by name.
+The names `cell`, `m`, `calc`, `r` and `s` below are ordinary Python
+variables. This example creates all five. A spin half in a unit
+field has an excitation energy of 1 at every momentum.
+
+```python
+import glc
+
+cell = glc.unit_cell([1])
+a = cell.add_site([0])
+m = glc.model(cell, spin=0.5, field=[0, 0, 1])
+calc = glc.high_field(m, order=2)
+calc.add_excitations()
+r = calc.run(threads=1)
+s = r.band_series([0])
+print(s.coefficients)                 # (1.0, 0.0, 0.0)
+```
+
+## Module index
+
+| Public name | Purpose |
+|---|---|
+| [`glc.block`](references.md#a-reusable-block-template) | Make a reusable spin block with strong and weak internal exchanges. |
+| [`glc.Block`](migration.md#from-block-requests-to-physical-sites) | Block template for explicit requests. |
+| [`glc.bond_energy`](observables.md#bond-order-and-exchange-energy) | Measure the exchange terms, including their couplings. |
+| [`glc.bond_operator`](observables.md#bond-order-and-exchange-energy) | Specify one tensor or a separate tensor per oriented bond. |
+| [`glc.cartesian_moments`](migration.md#thermal-response-matrix) | Build a named mapping of the three magnetic moment components. |
+| [`glc.cartesian_spins`](correlations.md#real-space-pairs) | Build a named mapping of the three Cartesian spin components. |
+| [`glc.ComplexSeries`](#coefficient-types) | Represent complex coefficients and evaluate real and imaginary parts separately. |
+| [`glc.components`](observables.md#operators-on-general-local-spaces) | Combine named local and product terms into one probe. |
+| [`glc.cylinder`](hamiltonians.md#infinite-cylinders) | Wrap a layer, keeping translation along the cylinder axis. |
+| [`glc.differential_approximant`](extrapolation.md#integrated-differential-approximants) | Fit an inhomogeneous first-order differential equation. |
+| [`glc.DifferentialApproximant`](#fit-objects) | Inspect the equation, its singularities and its numerical solution. |
+| [`glc.dlog_pade`](extrapolation.md#locate-a-zero-with-dlog-padé) | Fit the logarithmic derivative and estimate an exponent. |
+| [`glc.entropy_energy_series`](accuracy.md#entropy-continuation) | Re-expand the entropy in energy from the log partition function. |
+| [`glc.entropy_pade`](accuracy.md#compare-at-fixed-temperature) | Fit the regularizer and obtain a parametric thermodynamic curve. |
+| [`glc.entropy_regularizer`](accuracy.md#entropy-continuation) | Form the regularized series for a given ground energy and exponent. |
+| [`glc.EntropyContinuation`](#fit-objects) | Evaluate thermodynamic quantities as functions of the energy. |
+| [`glc.ExactResult`](results.md#exact-records) | Read rational series, exact hopping and their metadata. |
+| [`glc.ExactSeries`](results.md#exact-records) | Keep fractions and an optional logarithmic constant until conversion. |
+| [`glc.example_names`](migration.md#edit-and-export-an-input) | List the installed input configurations. |
+| [`glc.frequency_moments`](frequency-moments.md) | Compute ordered moments of the spectrum at infinite temperature. |
+| [`glc.has_exact`](getting-started.md#install-and-check-the-package) | Check whether GMP rational calculations are available. |
+| [`glc.has_openmp`](performance.md#read-the-timings) | Check whether the extension supports worker teams. |
+| [`glc.has_spglib`](performance.md#check-the-symmetry-action) | Check whether spatial symmetry discovery is available. |
+| [`glc.high_field`](references.md#high-field-expansion) | Expand about physical onsite terms or independent reference fields. |
+| [`glc.high_temperature`](references.md#high-temperature-expansion) | Compute thermal traces in powers of inverse temperature. |
+| [`glc.ida_table`](extrapolation.md#integrated-differential-approximants) | Compare several differential approximants at a point. |
+| [`glc.ising`](references.md#ising-expansion) | Expand about the diagonal Hamiltonian in chosen spin frames. |
+| [`glc.load_example`](migration.md#edit-and-export-an-input) | Read a packaged input into an editable Python dictionary. |
+| [`glc.local_product`](references.md#local-product-expansion) | Expand about independent finite systems, optionally grouping physical spins. |
+| [`glc.local_space`](hamiltonians.md#finite-matrix-spaces) | Specify local matrices, named operators and offsets. |
+| [`glc.magnetic_moments`](migration.md#thermal-response-matrix) | Obtain the list of source records for a direct request. |
+| [`glc.model`](#hamiltonians) | Build the physical Hamiltonian independently of the expansion. |
+| [`glc.Model`](migration.md#translating-individual-calls) | Construct an explicit local request with fractional coordinates. |
+| [`glc.moment`](observables.md#spin-and-magnetic-moment) | Project the magnetic moment, including local g tensors and the magnetic factor. |
+| [`glc.native_input`](migration.md#edit-and-export-an-input) | Convert a complete request into a JSON-ready native dictionary. |
+| [`glc.neighbour_classes`](hamiltonians.md#choose-bonds-by-displacement-or-distance) | Split a shell into spatial orbits with spglib. |
+| [`glc.neighbours`](hamiltonians.md#choose-bonds-by-displacement-or-distance) | List each link in a distance shell once per cell. |
+| [`glc.onsite`](observables.md#spin-and-magnetic-moment) | Supply onsite probe matrices in the physical basis. |
+| [`glc.operator`](observables.md#operators-on-general-local-spaces) | Select a named single-site operator. |
+| [`glc.pade`](extrapolation.md#fit-one-rational-function) | Construct a rational approximant of given degrees. |
+| [`glc.Pade`](#fit-objects) | Read a fitted rational function and diagnose its poles. |
+| [`glc.pade_analysis`](extrapolation.md#compare-degrees-and-orders) | Track poles across degrees and orders and check consensus. |
+| [`glc.pade_residue`](extrapolation.md#leading-powers-and-residues) | Evaluate the signed residue at a simple pole. |
+| [`glc.pade_table`](extrapolation.md#screen-a-table-before-quoting-a-value) | Inspect accepted and rejected fits and their evaluation flags. |
+| [`glc.product`](observables.md#operators-on-general-local-spaces) | Define a product of two named operators on an oriented link. |
+| [`glc.Result`](results.md#the-result-mapping) | Read, save and analyze a completed expansion. |
+| [`glc.run`](migration.md#edit-and-export-an-input) | Solve from a dictionary or input path, optionally overriding options. |
+| [`glc.Series`](accuracy.md#arithmetic-with-a-known-order) | Build a floating Taylor series with a known truncation order. |
+| [`glc.spin`](observables.md#spin-and-magnetic-moment) | Project spins onto a vector with optional weights. |
+| [`glc.spin_multipoles`](performance.md#inspect-an-onsite-anisotropy) | Decompose an onsite operator by irreducible rank and component. |
+| [`glc.spin_site`](hamiltonians.md#mix-a-spin-with-a-three-level-site) | Specify one physical spin and its local tensors. |
+| [`glc.spin_tensor`](hamiltonians.md#construct-higher-rank-onsite-operators) | Construct a normalized irreducible tensor for a physical spin. |
+| [`glc.supercell`](references.md#when-the-covering-has-a-larger-period) | Enlarge the translation cell and obtain an image lookup function. |
+| [`glc.symmetry`](performance.md#check-the-symmetry-action) | Inspect verified operations and rejected candidates for a request. |
+| [`glc.TwoParticle`](results.md#pair-interaction-and-source-records) | Read the irreducible pair interaction, transition amplitudes and grades. |
+| [`glc.unit_cell`](#cells-and-links) | Define primitive vectors, dimension, coordinates and basis sites. |
+
+## Cells and links
+
+[Constructor signatures](hamiltonians.md#constructor-signatures) · [Coordinates](hamiltonians.md#the-cell-fixes-the-translation-convention) · [Shells](hamiltonians.md#choose-bonds-by-displacement-or-distance)
+
+```text
+cell.add_site(position, *, label=None)
+cell.bond(a, b, shift)
+cell.fractional(position)
+cell.cartesian(fractional)
+cell.reciprocal_vector(momentum)
+site.at(shift)
+bond.reversed()
+```
+
+| Object | Fields and conventions |
+|---|---|
+| `cell` | `lattice` contains embedding vectors as rows. `dimension` counts periodic axes. `coordinates` selects the position input convention. `sites` retains insertion order. |
+| `site` | `index` is zero-based. `position` is stored in fractional coordinates. `label` distinguishes species for symmetry searches. Use handles from the same cell. |
+| `site.at(shift)` | A translated image with `site` and `shift`. This does not add a basis site. |
+| `bond` | The second site `b` is shifted relative to `a` by an integer `shift`. `vector` is Cartesian and `length` is its norm. `key` identifies the link in either orientation. |
+| Spatial orbit | `representative`, `members` and `length` describe equivalent links before couplings or a reference restrict the symmetry. |
+| `tube = glc.cylinder(m, axis=T, wrap=C)` | Use `tube.model` with any compatible calculation. Translate sites with `tube.locate`, tile data with `tube.repeat` and transform momenta with `tube.momentum`. |
+| `larger, image = glc.supercell(m, repeats)` | Call `image(site, shift)` with an original site and a translation inside the repeated cell to locate its image. |
+
+Positions use the selected convention on input. `cell.fractional`
+converts a position **from that convention**, so fractional inputs
+pass through unchanged. `cell.cartesian` always takes fractions.
+`reciprocal_vector` converts reciprocal lattice units to a Cartesian
+wavevector including $2\pi$. The lattice translations in a shift
+are always integers.
+
+## Hamiltonians
+
+[Spin models](hamiltonians.md#spins-fields-and-anisotropy) · [Matrix sites](hamiltonians.md#finite-matrix-spaces) · [Block templates](references.md#a-reusable-block-template)
+
+```text
+m.add_site(spec, position=(0,))
+m.add_spin(spin, position=(0,), *, g=None, onsite=None, field=None)
+m.add_local(h0, operators, position=(0,), *, v=None, offsets=None, physical_spins=None)
+m.set_g(a, g)
+m.set_field(a, field)
+m.set_onsite(a, h)
+glc.spin_tensor(*, spin, rank, q)
+block.add_spin(spin, position=None, *, g=None, onsite=None, field=None)
+block.add_exchange(left, right, j, *, part='h0')
+```
+
+With a populated `m.cell`, assign every site at construction. With
+an empty cell add sites through the model. `add_spin` and `add_local`
+return site handles. `add_site` accepts a spin or matrix specification
+or a block template. For the latter it returns a placement. Use
+`placement[constituent]` to select a physical spin for an exchange.
+Change single-site properties before making the calculation.
+
+### Interaction overloads
+
+| Form | Argument interpretation |
+|---|---|
+| `m.add_exchange(a, b, shift, j)` | Physical endpoints and the cell shift of `b`. |
+| `m.add_exchange(bond, j)` | One oriented link. Reversal transposes the tensor for the same physical interaction. |
+| `m.add_exchange(bonds, j)` | One shared scalar or tensor on a collection. Use a loop for link-dependent couplings. |
+| `m.add_product(a, left, b, right, shift, coefficient)` | Select named operators on two sites, with `b` translated by `shift`. |
+| `m.add_product(bonds, left, right, coefficient)` | Use one link or a collection, keeping the named factors in the supplied order. |
+
+The final argument can be positional or supplied as `j=` or
+`coefficient=`. The exchange is required. A product defaults to
+coefficient 1. An exchange returns one term handle for endpoints or
+one bond and a tuple for a collection, even a one-element collection.
+Keep those handles for `strong=`, `reference_exchanges=` or `glc.bond_energy`. The product
+method adds terms in place and returns `None`. For a measurement use
+`glc.product` to construct a probe. Include the adjoint of a
+non-Hermitian interaction when needed to make the Hamiltonian Hermitian.
+
+## Calculations
+
+All four [expansion constructors](references.md#which-constructor-fits-the-model)
+return a calculation with a snapshot of the model. Add measurements
+before `calc.run()`. Energy is automatic. Some requests imply additional
+[excitation sectors](excitations.md).
+
+| Method | Effect and result |
+|---|---|
+| [`calc.add_observable`](observables.md#source-names-and-combinations) | Accepts `(name, op)` or a mapping. Read expectations and thermal source derivatives. |
+| [`calc.add_static_response`](response.md#ground-state-derivatives) | Request an energy derivative at zero temperature. Read its named series. |
+| [`calc.add_covariances`](response.md#when-does-a-query-start-a-calculation) | Save equal-time data for named thermal sources. |
+| [`calc.add_static_structure_factor`](response.md#ordered-products) | Choose explicit equal-time probes and optional pairs and momenta. |
+| [`calc.add_excitations`](excitations.md#a-magnon-on-a-polarized-chain) | Retain one-particle hopping. |
+| [`calc.add_dynamical_structure_factor`](excitations.md#dynamical-structure-factor) | Retain transition amplitudes. Requests one particle if no sector was selected. |
+| [`calc.add_two_particle`](pairs.md#what-glc-stores) | Retain the one-particle sector and irreducible pair interaction. |
+| [`calc.add_isolated_pair`](pairs.md#select-one-family-directly) | Select one family by bare energy at specified momenta. |
+| [`calc.describe`](references.md#inspect-the-calculation-and-control-its-cost) | Return a readable plan. |
+| [`calc.request`](migration.md#edit-and-export-an-input) | Return an editable copy of the input. |
+| [`calc.site_map`](results.md#save-the-physical-site-map) | Inspect physical sites, images and compiled assignments. |
+| [`calc.run`](performance.md#establish-a-control-calculation) | Compute and return a `Result` or `ExactResult`. |
+
+## Results
+
+`r` is a [mapping over the saved data](results.md#the-result-mapping).
+The following names include properties as well as methods. Check
+`r.describe()` before requesting an optional quantity.
+
+```text
+r.heat_capacity(*, per='site')
+r.entropy(*, per='site')
+r.log_partition(*, per='site')
+```
+
+| Accessors on `r` | What to read |
+|---|---|
+| `describe()`, `series_names`, `series(name)`, `order`, `coefficients_hex` | [Metadata and known powers](results.md#the-result-mapping) |
+| `save(path)`, `glc.Result.load(path)`, `to_dict()`, `site_map()` | [Files and grouped spins](results.md#save-the-physical-site-map) |
+| `energy`, `energy_per_cell`, `heat_capacity()`, `entropy()`, `log_partition()` | [Thermal orders and units](observables.md#normalization-and-known-order) |
+| `field_derivative(name, order, *, per="site")` | [Higher field derivatives](response.md#higher-field-derivatives) |
+| `observable_names`, `expectation`, `susceptibility`, `susceptibility_tensor` | [Source derivatives](observables.md#source-names-and-combinations) |
+| `frequency_moments`, `frequency_correlation` | [Momentum and real-space frequency moments](frequency-moments.md#what-is-returned) |
+| `variance`, `covariance`, `covariance_tensor` | [Ordered connected products](response.md#ordered-products) |
+| `correlation`, `physical_correlation`, `connected_correlation`, `connected_correlations` | [Cell displacements and site selectors](correlations.md#real-space-pairs) |
+| `correlation_length_squared`, `correlation_length` | [Second moments around a chosen momentum](correlations.md#second-moment-length) |
+| `hopping`, `band_series`, `band_branches`, `spectrum` | [Dispersion, crossings and intensities](excitations.md) |
+| `two_particle`, `pair_weight_series` | [Pair basis and integrated weights](results.md#pair-interaction-and-source-records) |
+| `pair_bound_series`, `pair_spectrum` | [Pole coefficients](pairs.md#extract-the-formal-pole-series) and [finite-coupling spectrum](pairs.md#resolve-the-continuum) |
+| `neutron_intensity`, `neutron_spectrum` | [Integrated](correlations.md#integrated-neutron-weight) and [resolved](sectors.md#resolved-neutron-intensity) scattering |
+
+## Coefficient types
+
+| Type | Operations |
+|---|---|
+| `glc.Series` | `s(x)` or `s.evaluate(x)`, arithmetic, `truncate`, `derivative`, `integral`, `shifted`, `reciprocal`, `logarithm`, `power`, `compose`, `reversion`. See [known-order rules](accuracy.md#arithmetic-with-a-known-order). |
+| `glc.ComplexSeries` | Evaluate at real arguments, truncate or use `real` and `imag` as separate floating series. [Ordered correlations](response.md#ordered-products) can carry phases. |
+| `glc.ExactSeries` | Read `coefficients` and `log_offset`. Call `to_numeric()` explicitly to fit or evaluate a [rational result](results.md#exact-records). |
+
+All three carry `name`, `variable`, `normalization`, `order` and
+`coefficients`. A floating `Series` also provides `coefficients_hex`.
+
+```text
+glc.ComplexSeries(coefficients, *, variable='x', normalization='', name='')
+s.pade(numerator_order, denominator_order)
+s.dlog_pade(numerator_order, denominator_order)
+s.pade_table(**kwargs)
+s.pade_analysis(**kwargs)
+s.differential_approximant(p_order, q_order, r_order)
+s.ida_table(**kwargs)
+```
+
+The fit methods use the module function of the same name with `s`
+as the first argument. For example, `s.pade_table(at=1, max_degree=4)`
+and `glc.pade_table(s, at=1, max_degree=4)` give the same table.
+
+## Fit objects
+
+| Returned by | Diagnostics and evaluation |
+|---|---|
+| `pade` or `dlog_pade` | `Pade` exposes `numerator` and `denominator` in ascending order, their `numerator_hex` and `denominator_hex`, `is_dlog`, `origin_power`, `poles`, `zeros`, `near_cancellations` and `reciprocal_condition`. Use `evaluate(x)`, [`pole_diagnostics()` or `select_pole()`](extrapolation.md#when-two-positive-poles-survive). |
+| `differential_approximant` | `DifferentialApproximant` holds `p`, `q`, `r`, `initial`, `singularities` and `reciprocal_condition`. Call [`evaluate(x, relative_tolerance=1e-10, absolute_tolerance=1e-12)`](extrapolation.md#integrated-differential-approximants). |
+| `entropy_pade` | `EntropyContinuation` records `ground_energy`, `infinite_temperature_energy`, `infinite_temperature_entropy`, `alpha`, `entropy_power`, `energy_power`, `regularizer`, `regularizer_coefficients` and `regularizer_coefficients_hex`. See [`evaluate_energy(e)` and `low_temperature_amplitude()`](accuracy.md#compare-at-fixed-temperature). |
+
+In a [Padé table](extrapolation.md#screen-a-table-before-quoting-a-value)
+read `status` first. A rejected row carries `reason`. A successful fit
+can have a finite `value` at the requested `at` and still have
+`eligible=False`. Check `pole_between_origin_and_evaluation`. A
+[consensus across fits](extrapolation.md#compare-degrees-and-orders)
+is a separate diagnostic.
+
+## Keyword index
+
+This index groups keyword-only arguments by the choice they control.
+It includes positional arguments where the same name is often used
+as a keyword. Follow the linked entries for defaults, restrictions
+and worked examples. Options passed inside `limits` and `symmetry`
+have their own references.
+
+### Model and geometry
+
+| Keywords | Meaning |
+|---|---|
+| `dimension`, `coordinates`, `label` | [Periodic axes, position convention and species](hamiltonians.md#the-cell-fixes-the-translation-convention). The default position convention is Cartesian. |
+| `shell`, `tolerance`, `symmetry_tolerance` | [Neighbor shells](hamiltonians.md#choose-bonds-by-displacement-or-distance) start at one. Distance grouping and spatial discovery use separate tolerances. |
+| `spin`, `sites`, `name` | [Populate a cell](hamiltonians.md#spins-fields-and-anisotropy) using spins or a complete site specification. The model name labels the result. |
+| `field`, `g`, `mu_b`, `onsite` | [Physical Zeeman coupling and onsite matrix](hamiltonians.md#check-the-field-convention-before-a-longer-run). A local field overrides the uniform field. |
+| `rank`, `q` | [Tensor indices](hamiltonians.md#construct-higher-rank-onsite-operators) for `spin_tensor`. Here `q` is a component index. |
+| `h0`, `v`, `offsets`, `physical_spins` | [Local matrices](hamiltonians.md#finite-matrix-spaces), weak term, operator positions and an optional count for per-spin normalization. |
+| `j`, `coefficient`, `part` | [Exchange or product strength](#interaction-overloads) and internal block assignment `"h0"` or `"v"`. |
+| `lattice`, `observable`, `observables`, `static_response`, `static_structure` | [Explicit request fields](migration.md#translating-individual-calls) on the direct builders. |
+
+### Reference, measurement and execution
+
+| Keywords | Meaning |
+|---|---|
+| `algorithm`, `backend`, `arithmetic` | [Expansion and arithmetic choices](references.md#algorithm-and-arithmetic-choices). The thermal backend selects spin or general local calculations. |
+| `axis`, `wrap`, `tol` | [Cylinder translations and transverse momentum tolerance](hamiltonians.md#infinite-cylinders). |
+| `axes`, `auxiliary_field` | [Ising axes and optional signed longitudinal shift](references.md#ising-axes-and-a-longitudinal-shift). |
+| `field_order` | [Highest field derivative](response.md#higher-field-derivatives) in a thermal calculation. The default is two. |
+| `reference_fields` | [Independent vector fields](references.md#physical-and-independent-fields) in energy units in the high-field reference. |
+| `internal_symmetry`, `internal` | Verify charges, total spin or joint generators in a local-product calculation or inspect the available actions. |
+| `reference_exchanges` | [Split the exchange on one bond](references.md#split-the-exchange-on-one-bond) between the block reference and its perturbation. |
+| `blocks`, `strong`, `block_origins` | [Periodic partition](references.md#dimers-across-a-cell-boundary), internal exchanges in the reference and origins in cell coordinates. |
+| `order` | Highest requested power, or a smaller [analysis order](excitations.md#formal-series-or-evaluated-energies). Check individual known orders after derivatives. |
+| `symmetry` | Enable reduction or [choose an action](performance.md#check-the-symmetry-action) on the constructor. The `glc.run` override takes a Boolean. |
+| `limits`, `wave_storage` | [Workspace budgets](performance.md#diagnose-a-stopped-calculation) and [local wave storage](performance.md#local-state-spaces-and-wave-storage). |
+| `threads`, `progress` | [Requested workers and callback](performance.md#establish-a-control-calculation) on `run`. |
+| `weights`, `prefix`, `direction` | [Projection vector, site weights and Cartesian channel names](observables.md#spin-and-magnetic-moment). A spin projection retains its magnitude. |
+| `tensor`, `tensors` | [One shared or several ordered bond tensors](observables.md#bond-order-and-exchange-energy). Supply exactly one form. |
+| `kind`, `contact`, `a_power`, `b_power`, `wavevector` | [Energy derivatives](response.md#ground-state-derivatives), quadratic insertion, powers of the expansion parameter and modulation of the linear insertion. |
+| `levels`, `particle_grading` | [Excited levels](sectors.md#choose-the-local-states) or [local number assignments](sectors.md#how-spin-grading-works). A grading changes the physical sector. |
+| `bare_energy` | [Unperturbed excitation energy](pairs.md#select-one-family-directly) selecting an isolated pair family. |
+| `momenta`, `evaluate_at`, `pairs` | [Initial spectral evaluation](excitations.md#a-magnon-on-a-polarized-chain) or [static momenta and real-space pair selection](correlations.md#preselecting-pairs). |
+
+### Results and extrapolation
+
+| Keywords | Meaning |
+|---|---|
+| `delta` | [Translation of the second probe](ground-moments.md#calling-conventions) in unit cells. |
+| `planes`, `indices` | [Spatial cuts and integer Rényi indices](renyi.md#calling-conventions). |
+| `powers` | [Experimental zero-temperature frequency powers](ground-moments.md#calling-conventions) independent of the expansion order. |
+| `per`, `connected` | [Physical spin or cell normalization](observables.md#normalization-and-known-order) and [subtraction of disconnected products](correlations.md#real-space-pairs). |
+| `momentum`, `momenta`, `at` | One reciprocal coordinate vector or a list of them. `at` is the [evaluation point](excitations.md#formal-series-or-evaluated-energies) in the series variable. |
+| `direction` | [Band derivative](excitations.md#slopes-curvatures-and-crossings) in reciprocal cell coordinates, [second moment](correlations.md#second-moment-length) in Cartesian space, or [neutron projection](correlations.md#integrated-neutron-weight) at zero wavevector. |
+| `components`, `form_factor`, `sector` | [Neutron channels, form factor and spectral sector](correlations.md#integrated-neutron-weight). |
+| `probes` | [Recombine saved transition amplitudes](excitations.md#dynamical-structure-factor) or provide native probes in a [direct request](migration.md#translating-individual-calls). |
+| `cutoff`, `fixed_cutoff`, `mesh`, `max_dimension`, `tolerance` | [Relative-coordinate radius, growth, continuum sampling, matrix size and pole checks](pairs.md#when-a-small-radius-misses-the-pole). The evaluated spectrum requires an explicit radius. |
+| `relative_parity`, `relative_axis`, `flavor_exchange` | [Symmetry channel](sectors.md#resolve-a-symmetry-channel) of the formal pair solve. |
+| `frequencies`, `eta` | [Frequency grid and broadening](pairs.md#from-levels-to-a-structure-factor) in energy units. |
+| `name`, `normalization`, `variable` | [Series labels](accuracy.md#arithmetic-with-a-known-order). Changing a label does not rescale a coefficient. |
+| `dlog`, `max_degree`, `min_order` | [Target function, degree cap and lowest input order](extrapolation.md#compare-degrees-and-orders). |
+| `positive`, `interval`, `residue_sign`, `exclude_defective` | [Physical filters and candidate exclusions](extrapolation.md#when-two-positive-poles-survive). The appropriate residue sign depends on the observable. |
+| `x_scale`, `f_scale`, `real_tolerance`, `cancellation_tolerance`, `residue_tolerance` | Pole diagnostics for real-axis tests, close zeros and small residues. |
+| `min_fits`, `min_orders`, `match_tolerance` | [Pole agreement](extrapolation.md#compare-degrees-and-orders) across approximants and input orders. |
+| `relative_tolerance`, `absolute_tolerance` | [Numerical integration accuracy](extrapolation.md#integrated-differential-approximants) for a differential fit. |
+| `ground_energy`, `alpha`, `regularization` | [Independent low-temperature information and regularization](accuracy.md#entropy-continuation) for entropy continuation. |
+
+Return to the [Python guide](../python-interface.md).

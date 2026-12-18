@@ -1,0 +1,266 @@
+# 1. First calculations with GLC
+
+[Python guide](../python-interface.md) · Next [Building Hamiltonians](hamiltonians.md)
+
+Compute the heat capacity and susceptibility of a square antiferromagnet,
+then use the same Python interface to find the triplet dispersion of an
+alternating chain. Both examples use spin $1/2$, zero applied field and
+fourth-order expansions. Run the Python blocks in order. They need only
+GLC and the Python standard library.
+
+## Install and check the package
+
+From the root of a GLC checkout, use Python 3.10 or later. The native
+extension needs a C++20 compiler, CMake 3.20 or later, Eigen 3, Boost
+headers and nlohmann/json. Install those system dependencies first.
+Pip obtains the Python build dependencies.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
+The distribution is called `general-linked-cluster`. Import it as `glc`.
+
+```python
+import glc
+
+print(glc.__file__)
+print("OpenMP", glc.has_openmp, "spglib", glc.has_spglib, "GMP", glc.has_exact)
+```
+
+The path tells you which installation you are using. All three optional
+features can be off for this chapter. OpenMP enables parallel workers and
+spglib enables automatic spatial symmetry detection. For rational arithmetic,
+install GMP with its C++ bindings and use
+`python -m pip install . -Ccmake.define.GLC_WITH_EXACT=ON`.
+
+## A square antiferromagnet at high temperature
+
+Take one spin per cell and nearest-neighbour exchange $J=1$. Measure
+energies in units of $J$, so the numerical value of $\beta J$ is the
+argument passed to each thermal series. Introduce a source $h$ in energy
+units to define the uniform spin susceptibility,
+
+$$
+H(h)=J\sum_{\langle i j\rangle}\mathbf S_i\cdot\mathbf S_j-h M_z,
+\qquad M_z=\sum_i S_i^z,\qquad
+\chi=\left.\frac{1}{N}\frac{\partial\langle M_z\rangle}{\partial h}\right|_{h=0}.
+$$
+
+The four neighbours of each site give two bonds per cell because each bond
+has two endpoints. `glc.neighbours` supplies one orientation of each bond.
+
+```python
+square = glc.unit_cell([1, 0], [0, 1])
+square.add_site([0, 0])
+links = glc.neighbours(square)
+print(len(links))                         # 2
+
+magnet = glc.model(square, spin=0.5)
+magnet.add_exchange(links, 1)
+
+sz = glc.spin([0, 0, 1])
+calc = glc.high_temperature(magnet, order=4)
+calc.add_observable("mz", sz)
+result = calc.run(threads=1)
+```
+
+`glc.spin` specifies the spin projection. Use `glc.moment` for a magnetic
+moment including the local $g$ tensor and $\mu_B$. The string `"mz"` is
+the name you give this measurement. GLC computes its response at zero
+source without taking differences between runs at small fields.
+
+### Read the coefficients
+
+```python
+cv = result.heat_capacity()
+chi = result.susceptibility("mz")
+print(cv.variable, cv.order, cv.coefficients)
+print(chi.variable, chi.order, chi.coefficients)
+print(result.energy.order, result.entropy().order)
+```
+
+The first two lines give
+
+```text
+beta 4 (0.0, 0.0, 0.375, 0.1875, -0.1640625)
+beta 3 (0.0, 0.25, -0.25, 0.125)
+```
+
+Each `Series` stores ordinary Taylor coefficients. Entry zero is the
+constant term. Entry $n$ multiplies $\beta^n$ with no additional factorial.
+The last known power is `series.order`. A missing higher power is unknown.
+
+| Quantity per spin | Call | Highest known power of $\beta$ |
+|---|---|---|
+| Log partition function | `result.log_partition()` | 4 |
+| Energy | `result.energy` | 3 |
+| Heat capacity in units of $k_B$ | `result.heat_capacity()` | 4 |
+| Entropy in units of $k_B$ | `result.entropy()` | 4 |
+| Spin susceptibility | `result.susceptibility("mz")` | 3 |
+
+These orders follow from the derivatives of $L=\ln Z/N$. The energy
+$-\partial_\beta L$ loses one power. The factor of $\beta^2$ in
+$C/(Nk_B)=\beta^2\partial_\beta^2 L$ restores both powers lost to
+differentiation. The susceptibility $\beta^{-1}\partial_h^2 L$ loses
+one power through the prefactor.
+
+Two coefficients are particularly easy to check. At infinite temperature
+$\langle (S^z)^2\rangle=1/4$, giving the Curie term $\beta/4$. A single
+bond has energies $-3/4$ and $1/4$ with multiplicities one and three.
+Its mean is zero and its mean square is $3/16$. Distinct bonds have zero
+covariance at infinite temperature, so two bonds per spin give
+$C/(Nk_B)=3\beta^2/8+\cdots$.
+
+### Evaluate the polynomial
+
+```python
+beta = 0.2
+print(cv(beta), chi(beta))              # 0.0162375, 0.041
+print(result.describe())
+```
+
+Calling a series evaluates its truncated polynomial. Here $k_B T=5J$.
+The last retained term alone cannot establish how far the series converges.
+`describe()` reads the saved metadata and reports the expansion, known
+orders, measurements and available analysis methods. Use
+`result.series_names` for the full list of stored keys.
+
+## One alternating chain, two expansions
+
+Let a cell of length one contain spins $a$ and $b$ at positions 0 and
+$1/2$. Set the strong exchange to 1 and the weak exchange to 0.3,
+
+$$
+H=\sum_R\left(\mathbf S_{Ra}\cdot\mathbf S_{Rb}
++0.3\,\mathbf S_{Rb}\cdot\mathbf S_{R+1,a}\right).
+$$
+
+The shift in `add_exchange` translates the second endpoint. Keep the
+handle returned for the strong exchange so we can measure its energy.
+
+```python
+chain = glc.unit_cell([1])
+a = chain.add_site([0])
+b = chain.add_site([0.5])
+m = glc.model(chain, spin=0.5)
+strong = m.add_exchange(a, b, [0], 1)
+weak = m.add_exchange(b, a, [1], 0.3)
+```
+
+### Uniform and staggered susceptibilities
+
+The high-temperature expansion traces over the full Hamiltonian.
+The two probes couple to $S_a^z+S_b^z$ and $S_a^z-S_b^z$ in every cell.
+
+```python
+hot = glc.high_temperature(m, order=4)
+hot.add_observable({
+    "uniform": sz,
+    "staggered": glc.spin([0, 0, 1], weights={a: 1, b: -1}),
+})
+thermal = hot.run(threads=1)
+uniform = thermal.susceptibility("uniform")
+staggered = thermal.susceptibility("staggered")
+print(uniform.coefficients[:3])         # (0.0, 0.25, -0.08125)
+print(staggered.coefficients[:3])       # (0.0, 0.25,  0.08125)
+print(thermal.susceptibility("uniform", per="cell").coefficients[1])  # 0.5
+```
+
+Both probes have the same Curie coefficient per spin. Antiferromagnetic
+exchange suppresses the uniform response and enhances the staggered one.
+A cell contains two spins, so the response per cell is twice as large.
+
+### Start from isolated dimers
+
+For the ground state, group $a$ and $b$ into one block. GLC diagonalizes
+the internal exchange to construct the local basis. The unperturbed
+ground state is a product of singlets. The perturbation connects dimers,
+
+$$
+H(\lambda)=H_0+\lambda V,\qquad
+H_0=\sum_R\mathbf S_{Ra}\cdot\mathbf S_{Rb},\qquad
+V=0.3\sum_R\mathbf S_{Rb}\cdot\mathbf S_{R+1,a}.
+$$
+
+The factor 0.3 is already in $V$. Evaluate at $\lambda=1$ for the physical
+chain. Evaluating at 0.3 would give a weak exchange of 0.09.
+
+```python
+cold = glc.local_product(m, blocks=[[a, b]], order=4)
+cold.add_observable("strong", glc.bond_energy(strong))
+cold.add_excitations(levels="lowest_multiplet")
+cold.add_static_structure_factor({"sz": sz})
+cold.add_dynamical_structure_factor({"sz": sz})
+print(cold.describe())
+ground = cold.run(threads=1)
+
+print(ground.energy.variable, ground.energy.order)  # lambda 4
+print(ground.energy.coefficients[0])               # -0.375 per spin
+print(ground.energy_per_cell.coefficients[0])      # -0.75 per dimer
+print(ground.expectation("strong", per="cell").coefficients[0])
+print(ground.physical_correlation("sz", a, b)[0])
+```
+
+At $\lambda=0$ the strong bond contributes the entire dimer energy,
+$-3/4$. Its three spin components contribute equally, so the last line
+gives $\langle S_a^z S_b^z\rangle=-1/4$. That call returns a tuple of
+complex coefficients. The static probe supplies the equal-time data.
+The dynamical probe supplies amplitudes for the excitation spectrum.
+For energies alone you can omit both structure factor requests.
+
+### Dispersion coefficients and energies
+
+Momentum is in reciprocal lattice units of the two-spin cell.
+The zone boundary $q=1/2$ corresponds to wavevector $\pi$ along the chain.
+
+```python
+edge = [[0.5]]
+branch, = ground.band_branches(edge)[0]["branches"]
+print(branch["multiplicity"], branch["energy"])
+print(ground.spectrum(edge, at=0)[0]["energies"])
+print(ground.spectrum(edge, at=1)[0]["energies"])
+```
+
+The triplet is threefold degenerate. The one branch has the fourth-order
+energy series, in units of the strong exchange,
+
+$$
+\Delta(1/2,\lambda)
+=1+0.15\lambda+0.01125\lambda^2-0.000084375\lambda^4+O(\lambda^5).
+$$
+
+`band_branches` computes the formal eigenvalue series from the hopping
+coefficients. `spectrum` evaluates the truncated hopping matrix at the
+specified $\lambda$ and diagonalizes it. At zero coupling the three
+energies are all 1. At physical coupling they are all 1.161165625.
+In a multiband system, diagonalizing a truncated matrix can generate
+higher powers than those known in a formal eigenvalue series.
+
+### Save once and change the momentum
+
+Run this block in a writable directory. It creates `chain.json` and
+`chain.json.sites.json`. Keep them together. The second file records how
+the original spins sit inside the blocks.
+
+```python
+ground.save("chain.json")
+loaded = glc.Result.load("chain.json")
+print(loaded.describe())
+print(loaded.physical_correlation("sz", 0, 1)[0])
+path = [[0], [0.25], [0.5]]
+points = loaded.spectrum(path, at=1)
+for point in points:
+    print(point["q"], point["energies"][0])
+```
+
+The saved result uses the original zero-based site indices 0 and 1 in
+place of the Python handles `a` and `b`. The correlation still starts at
+$-1/4$. The fourth-order energy at $q=0$ is 0.81698828125. Changing the
+path reuses the saved hopping and amplitudes without solving clusters
+again.
+
+Next, [build a Hamiltonian](hamiltonians.md) with bond-dependent exchange,
+local fields, higher spins or finite matrices, and [choose a reference](references.md).

@@ -1,0 +1,122 @@
+{
+  "model": {
+    "name": "Spin-one square Heisenberg-compass FM at theta/pi=0.25, moment +x",
+    "dimension": 2,
+    "sites": [
+      {
+        "twice_spin": 2,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 0,
+        "delta": [
+          1,
+          0,
+          0
+        ],
+        "J": [
+          [
+            -1.4142135623730951,
+            0,
+            0
+          ],
+          [
+            0,
+            -0.7071067811865476,
+            0
+          ],
+          [
+            0,
+            0,
+            -0.7071067811865476
+          ]
+        ]
+      },
+      {
+        "a": 0,
+        "b": 0,
+        "delta": [
+          0,
+          1,
+          0
+        ],
+        "J": [
+          [
+            -0.7071067811865476,
+            0,
+            0
+          ],
+          [
+            0,
+            -1.4142135623730951,
+            0
+          ],
+          [
+            0,
+            0,
+            -0.7071067811865476
+          ]
+        ]
+      }
+    ]
+  },
+  "expansion": {
+    "kind": "ising",
+    "order": 10,
+    "reference_axes": [
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "excitations": true,
+    "evaluate_at": 1,
+    "momenta": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0.5,
+        0,
+        0
+      ],
+      [
+        0.5,
+        0.5,
+        0
+      ],
+      [
+        0,
+        0.5,
+        0
+      ]
+    ],
+    "algorithm": "sites"
+  },
+  "symmetry": {
+    "enabled": true
+  },
+  "conventions": {
+    "J": -0.7071067811865476,
+    "K": -0.7071067811865476,
+    "theta_over_pi": 0.25,
+    "moment_direction": "+x",
+    "energy_unit": "sqrt(J^2+K^2)=1"
+  },
+  "limits": {
+    "max_clusters": 5000000,
+    "max_states": 177147,
+    "threads": 6,
+    "kernel_cache_bytes": 2147483648
+  }
+}

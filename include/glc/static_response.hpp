@@ -1,0 +1,48 @@
+#pragma once
+#include "glc/local_clusters.hpp"
+
+namespace glc {
+// H = H0 + lambda V + h lambda^a A + h^2 lambda^b B / 2.
+// Each derivative is a sum of translated Hermitian operators.
+template <class Probe> struct StaticRequest {
+    std::optional<Probe> A, B;
+    int a_power = 0, b_power = 0;
+    // Modulate A at its first endpoint by (-1)^(parity . cell).
+    Cell parity{};
+    std::vector<Probe> correlations;
+    Limits limits;
+    std::size_t workspace_bytes = Limits::default_workspace_bytes;
+};
+struct StaticComponent {
+    int channel;
+    std::string id;
+    Vec3 position;
+};
+struct StaticResult {
+    Series derivative, second_derivative;
+    std::vector<StaticComponent> components;
+    std::vector<std::string> channels;
+    std::vector<std::vector<Complex>> means; // One series per physical component.
+    std::map<HoppingKey, std::vector<Complex>> covariance;
+    int periodic_dimensions = 3;
+    // Ordered <Q_a(0)^dagger Q_b(delta)>, without a per-cell divisor.
+    std::vector<Complex> correlation(int a, int b, Cell delta = {}) const;
+    std::size_t clusters = 0, graph_hits = 0, max_states = 0, compact_solves = 0, max_workspace = 0;
+    std::size_t rejected_extensions = 0, removed_source_rows = 0;
+    std::size_t pruned_bridges = 0;
+    int workers = 1;
+    EnumerationStats enumeration;
+    // Cell totals. Normalize the tensor by the requested number of physical spins.
+    std::vector<Matrix> tensor(Vec3 momentum) const;
+};
+StaticResult static_response(const Model &, const Reference &, std::size_t,
+                             const StaticRequest<Observable> &, Progress = {});
+StaticResult static_response(const CompiledModel &, std::size_t, const StaticRequest<LocalProbe> &,
+                             Progress = {});
+// Equal-time ordered covariances and component means, through beta^order.
+// The compiled model must include h0 in the thermal interaction inventory.
+StaticResult thermal_covariance(const Model &, std::size_t, const StaticRequest<Observable> &,
+                                Progress = {});
+StaticResult thermal_covariance(const CompiledModel &, std::size_t, const StaticRequest<LocalProbe> &,
+                                Progress = {});
+} // namespace glc

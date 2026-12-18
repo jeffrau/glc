@@ -1,0 +1,388 @@
+"""Experimental effective Hamiltonians and ground-state measurements. Results and formats may change."""
+
+import json
+import math
+import warnings
+from collections.abc import Mapping
+from numbers import Integral, Real
+from pathlib import Path
+from types import MappingProxyType
+
+from . import (ComplexSeries, Result, Series, TwoParticle, _complex_coefficient, _dumps, _native, _order,
+               measurements, native_input)
+from .calculations import _calculation, _digest, _named
+
+
+_MOMENTS = "ground_frequency_moments"
+
+
+def frequency_moments(calculation, probes, *, powers, threads=None, progress=None):
+    """Full zero-temperature spectral moments as independent series in lambda.
+
+    Pass a floating ising, high_field or local_product calculation without
+    other measurements. Supply a mapping of named probes and a nonempty
+    sequence of distinct nonnegative powers. The calculation order is the
+    Taylor order, independent of the frequency powers. See ground-moments.md.
+    """
+    if not isinstance(calculation, _calculation):
+        raise TypeError("pass a high_field, ising or local_product calculation")
+    if calculation.exact or calculation.frequency or calculation.thermal:
+        raise ValueError("ground frequency moments require floating zero temperature")
+    if (calculation.obs or calculation.sectors or
+            set(calculation.options) - {"limits", "symmetry"}):
+        raise ValueError("use a calculation without other measurements for ground moments")
+    if calculation.options.get("symmetry", {}).get("enabled"):
+        raise ValueError("experimental ground moments support translations only")
+    if not isinstance(probes, Mapping) or not probes:
+        raise ValueError("provide a nonempty mapping of named probes")
+    if isinstance(powers, (str, bytes, Mapping)):
+        raise ValueError("provide a sequence of frequency powers")
+    requested = [_order(k, "frequency power") for k in powers]
+    if not requested or len(set(requested)) != len(requested):
+        raise ValueError("expected distinct nonnegative frequency powers")
+    cfg = calculation.request()
+    cfg["experimental"] = "ground_moments_v1"
+    cfg[_MOMENTS] = dict(powers=requested, probes=[
+        dict(calculation.layout.probe(q), name=_named(name)) for name, q in probes.items()])
+    if threads is not None:
+        if not _order(threads, "threads"):
+            raise ValueError("threads must be positive")
+        cfg.setdefault("limits", {})["threads"] = int(threads)
+    data = json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress))
+    if calculation.layout.grouped:
+        data["physical_site_map"] = calculation.site_map()
+    result = GroundMomentsResult(data)
+    result._physical_handles = tuple(calculation.layout.m._spaces)
+    return result
+
+
+class GroundMomentsResult(Mapping):
+    """Ordered full-spectrum moment series, with a connected zeroth power."""
+
+    def __init__(self, data):
+        if data.get("experimental") != "ground_moments_v1":
+            raise ValueError("expected an experimental ground frequency moment result")
+        self._data = dict(data)
+        self.order = _order(data["computed_order"])
+        self.powers = tuple(data["input"][_MOMENTS]["powers"])
+        section = data[_MOMENTS]
+        self.probes = tuple(section["channels"])
+        if (not self.powers or len(set(self.powers)) != len(self.powers) or
+                set(section["moments"]) != {str(_order(k)) for k in self.powers} or
+                self.probes != tuple(p["name"] for p in data["input"][_MOMENTS]["probes"])):
+            raise ValueError("inconsistent ground moment result")
+        size = len(section["components"])
+        if len(section["means"]) != (size if 0 in self.powers else 0):
+            raise ValueError("inconsistent ground moment means")
+
+        def check(row):
+            for key in ("coefficients", "residuals"):
+                if key == "residuals" and key not in row:
+                    continue
+                if len(row[key]) != self.order + 1:
+                    raise ValueError("invalid ground moment series length")
+                for z in row[key]:
+                    measurements._number(_complex_coefficient(z))
+
+        for mean in section["means"]:
+            check(mean)
+        for rows in section["moments"].values():
+            seen = set()
+            for row in rows:
+                a, b = (_order(row[k]) for k in ("a", "b"))
+                key = a, b, measurements._check_delta(self, row["delta"], True)
+                if a >= size or b >= size or key in seen:
+                    raise ValueError("invalid or repeated ground moment component pair")
+                seen.add(key)
+                check(row)
+        if "physical_site_map" in data:
+            self._site_map = data["physical_site_map"]
+            if self._site_map["model_sha256"] != _digest(data["input"]["model"]):
+                raise ValueError("inconsistent ground moment site map")
+
+    def __getitem__(self, key):
+        return self._data[key]
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self):
+        return len(self._data)
+
+    def save(self, path):
+        """Save all requested powers, translations, means and input."""
+        Path(path).write_text(_dumps(self._data) + "\n")
+
+    @classmethod
+    def load(cls, path):
+        """Reload without a new solve."""
+        return cls(json.loads(Path(path).read_text()))
+
+    def _rows(self, first, second, power, physical):
+        if _order(power, "frequency power") not in self.powers:
+            raise ValueError(f"frequency power {power} was not requested")
+        s = self[_MOMENTS]
+        left = measurements._components(self, first, section=_MOMENTS, physical=physical)
+        right = measurements._components(self, first if second is None else second,
+                                         section=_MOMENTS, physical=physical)
+        rows = s["moments"][str(power)]
+        # Accumulate both parts in fsum without first rounding the row back
+        # to double precision. This matters for nearly conserved probes.
+        def expanded():
+            for row in rows:
+                yield row
+                if "residuals" in row:
+                    yield dict(row, coefficients=row["residuals"])
+        return dict(s, covariance=expanded()), left, right
+
+    def frequency_moment(self, first, power, second=None, *, momentum=(0,), per="site"):
+        """Fourier sum as Series, or ComplexSeries for two explicit probes."""
+        s, left, right = self._rows(first, second, power, False)
+        q, divisor = measurements._vec(momentum), measurements._divisor(self, per)
+        rows = measurements._fourier_rows(s, left, right, q, 1)
+        values = measurements._moment_sum(rows, self.order)
+        series = measurements._series(self, [v/divisor for v in values], f"M{power}", per)
+        return measurements._real(series) if second is None else series
+
+    def frequency_moment_at(self, first, power, second=None, *, delta=(0,), connected=True):
+        """Ordered real-space ComplexSeries. Translate the second operator in cells."""
+        d = measurements._check_delta(self, delta, connected)
+        s, left, right = self._rows(first, second, power, True)
+        rows = ((v, w) for r, v, w in measurements._real_space_rows(s, left, right) if r == d)
+        values = measurements._moment_sum(rows, self.order)
+        if power == 0 and not connected:
+            def mean(weights):
+                return measurements._moment_sum(
+                    ((s["means"][i][key], w) for (i, _), w in weights.items()
+                     for key in ("coefficients", "residuals") if key in s["means"][i]),
+                    self.order)
+            a, b = mean(left), mean(right)
+            values = [z + sum(a[k].conjugate()*b[n-k] for k in range(n+1))
+                      for n, z in enumerate(values)]
+        return ComplexSeries(values, variable="lambda", name=f"M{power}",
+                             normalization="ordered pair without cell divisor")
+
+
+def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=None):
+    """Ground-state Rényi entropy per primitive cell along a spatial cut.
+
+    Each (normal, offset) uses a primitive integer reciprocal normal and
+    fractional lattice coordinates. The positive side has normal.r >= offset.
+    One plane gives the interface entropy. Two or three give the mean edge
+    or corner contribution after subtracting lower-codimension terms.
+    Request integer indices >= 2. The logarithm is natural. Spin blocks
+    must stay on one side of every translated cut.
+    """
+    if not isinstance(calculation, _calculation):
+        raise TypeError("pass a high_field, ising or local_product calculation")
+    if calculation.exact or calculation.frequency or calculation.thermal:
+        raise ValueError("Rényi entropy requires floating zero temperature")
+    if (calculation.obs or calculation.sectors or
+            set(calculation.options) - {"limits", "symmetry"}):
+        raise ValueError("use a calculation without other measurements")
+    if calculation.options.get("symmetry", {}).get("enabled"):
+        raise ValueError("experimental Rényi entropy supports translations only")
+    cfg = calculation.request()
+    cuts = []
+    for normal, offset in planes:
+        values = list(normal)
+        if len(values) != cfg["model"]["dimension"] or any(
+                isinstance(v, bool) or not isinstance(v, Integral) for v in values):
+            raise ValueError("expected an integer plane normal of lattice dimension")
+        if (isinstance(offset, bool) or not isinstance(offset, Real)
+                or not math.isfinite(offset)):
+            raise ValueError("expected a finite real cut offset")
+        cuts.append(dict(normal=list(map(int, values)), offset=float(offset)))
+    if not cuts:
+        raise ValueError("provide at least one cut plane")
+    wanted = [_order(i, "Rényi index") for i in indices]
+    if not wanted or min(wanted) < 2 or len(set(wanted)) != len(wanted):
+        raise ValueError("provide distinct integer Rényi indices >= 2")
+    cfg["experimental"] = "renyi_v1"
+    cfg["renyi_entropy"] = dict(planes=cuts, indices=wanted)
+    if threads is not None:
+        if not _order(threads, "threads"):
+            raise ValueError("threads must be positive")
+        cfg.setdefault("limits", {})["threads"] = int(threads)
+    data = json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress))
+    if calculation.layout.grouped:
+        data["physical_site_map"] = calculation.site_map()
+    return RenyiResult(data)
+
+
+class RenyiResult(Mapping):
+    """Series indexed by Rényi index, with the cut, normalization and solver counters."""
+
+    def __init__(self, data):
+        if data.get("experimental") != "renyi_v1":
+            raise ValueError("expected an experimental Rényi entropy result")
+        self._data = dict(data)
+        self.order = _order(data["computed_order"])
+        request = data["input"]["renyi_entropy"]
+        self.indices = tuple(_order(i) for i in request["indices"])
+        section = data["renyi_entropy"]
+        rows = section["coefficients"]
+        if (not self.indices or min(self.indices) < 2 or len(set(self.indices)) != len(self.indices)
+                or set(rows) != {str(i) for i in self.indices}
+                or section["codimension"] != len(request["planes"])
+                or not 1 <= section["codimension"] <= data["input"]["model"]["dimension"]):
+            raise ValueError("inconsistent Rényi request and result")
+        for row in rows.values():
+            if len(row) != self.order + 1 or not all(map(math.isfinite, row)):
+                raise ValueError("invalid Rényi coefficient or series length")
+        if ("physical_site_map" in data and
+                data["physical_site_map"]["model_sha256"] != _digest(data["input"]["model"])):
+            raise ValueError("inconsistent Rényi site map")
+
+    def series(self, index=2):
+        """Return the ordinary Taylor series in lambda for one requested index."""
+        if _order(index, "Rényi index") not in self.indices:
+            raise ValueError(f"Rényi index {index} was not requested")
+        s = self["renyi_entropy"]
+        return Series(s["coefficients"][str(index)], variable="lambda",
+                      name=f"renyi_{index}", normalization=s["normalization"])
+
+    def __getitem__(self, key):
+        return self._data[key]
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self):
+        return len(self._data)
+
+    def save(self, path):
+        """Save the input, cut geometry, coefficients and counters."""
+        Path(path).write_text(_dumps(self._data) + "\n")
+
+    @classmethod
+    def load(cls, path):
+        """Reload without a new solve."""
+        return cls(json.loads(Path(path).read_text()))
+
+
+def coupled(calculation, *, threads=None, progress=None):
+    """Run a joint one- and two-particle expansion on a product reference.
+
+    Pass a high_field, ising or local_product calculation. Ising uses the
+    full diagonal reference with an optional auxiliary_field counterterm.
+    Use interaction clusters and avoid cross-sector resonances. Configure levels
+    or grading with add_two_particle() and sources with
+    add_dynamical_structure_factor(). Supply momenta later to result.spectrum().
+    Only floating, translation-only interaction clusters are supported.
+    See docs/python/experimental.md for the assumptions and limitations.
+    """
+    if not isinstance(calculation, _calculation):
+        raise TypeError("pass a high_field, ising or local_product calculation")
+    cfg = calculation._request(coupled=True)
+    exp = cfg["expansion"]
+    if exp["kind"] not in ("high_field", "ising", "local_product") or exp.get("arithmetic") == "rational":
+        raise ValueError("coupled requires floating high_field, ising or local_product")
+    exp.update(two_particle=True, excitations=True)
+    if threads is not None:
+        if not _order(threads, "threads"):
+            raise ValueError("threads must be positive")
+        cfg.setdefault("limits", {})["threads"] = int(threads)
+    data = json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress, coupled=True))
+    if calculation.layout.grouped:
+        data["physical_site_map"] = calculation.site_map()
+    result = CoupledResult(data)
+    result._physical_handles = tuple(calculation.layout.m._spaces)
+    if result.grading_warning:
+        warnings.warn(result.grading_warning, UserWarning, stacklevel=2)
+    return result
+
+
+def _table(entries, rows, columns, order, *, conversion=False, hermitian=False):
+    table = {}
+    for e in entries:
+        i, j, delta = ((e["row"], e["single"], e["displacement"]) if conversion
+                       else (e["a"], e["b"], e["delta"]))
+        if (len(delta) != 3 or any(type(k) is not int for k in (i, j, *delta))
+                or not 0 <= i < len(rows) or not 0 <= j < columns):
+            raise ValueError("invalid coupled index")
+        key = rows[i], j, tuple(delta)
+        if key in table or len(e["coefficients"]) != order + 1:
+            raise ValueError("duplicate entry or wrong order in coupled table")
+        table[key] = tuple(map(_complex_coefficient, e["coefficients"]))
+    if hermitian:
+        for (a, b, d), c in table.items():
+            reverse = table.get((b, a, tuple(-x for x in d)))
+            if reverse is None or any(abs(x - y.conjugate()) > 1e-9 * (1 + abs(x))
+                                      for x, y in zip(c, reverse)):
+                raise ValueError("non-Hermitian coupled hopping")
+    return MappingProxyType(table)
+
+
+class CoupledResult(Mapping):
+    """Real-space joint kernels and source amplitudes, indexed by power from zero.
+
+    single_block is the one-to-one part of the joint Hamiltonian. Use
+    asymptotic_hopping only for the independent propagation of distant partners.
+    conversion[(pair, single, displacement)] is <pair|H_eff|single>, with
+    displacement equal to single cell minus pair anchor. The reverse block
+    is its Hermitian adjoint. interaction is the residual pair interaction.
+    """
+    def __init__(self, data):
+        if data.get("experimental") != "coupled_v1":
+            raise ValueError("expected a saved experimental coupled calculation")
+        self._data = dict(data)
+        pairs = TwoParticle(data, _coupled=True)
+        self.order, self.probes = pairs.order, pairs.probes
+        self.pair_types, self.interaction = pairs.pair_types, pairs.interaction
+        self.particle_grading, self.grading_warning = pairs.particle_grading, pairs.grading_warning
+        block = data["coupled"]
+        n = len(pairs.flavor_blocks)
+        self.single_block = _table(block["single_block"], range(n), n, self.order, hermitian=True)
+        self.asymptotic_hopping = _table(data["asymptotic_hopping"], range(n), n, self.order,
+                                         hermitian=True)
+        self.conversion = _table(block["conversion"], self.pair_types, n, self.order, conversion=True)
+        self.single_amplitudes = MappingProxyType({
+            p["name"]: _table(p["transition_amplitudes"], range(n), len(p["components"]), self.order)
+            for p in data.get("dynamics", {}).get("probes", [])})
+        self.pair_amplitudes = MappingProxyType(dict(zip(self.probes, pairs.transitions)))
+        if "physical_site_map" in data:
+            self._site_map = data["physical_site_map"]
+            if self._site_map["model_sha256"] != _digest(data["input"]["model"]):
+                raise ValueError("inconsistent coupled site map")
+
+    def __getitem__(self, key):
+        return self._data[key]
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self):
+        return len(self._data)
+
+    def series(self, name):
+        """Read a scalar ground-state series."""
+        return Result.series(self, name)
+
+    def save(self, path):
+        """Save all the kernels, probes and input in a single JSON file."""
+        Path(path).write_text(_dumps(self._data) + "\n")
+
+    @classmethod
+    def load(cls, path):
+        """Read an experimental result without solving the clusters again."""
+        return cls(json.loads(Path(path).read_text()))
+
+    def spectrum(self, momenta, *, cutoff, at=1.0, order=None, mesh=32, max_dimension=2048,
+                 frequencies=None, eta=None, probes=None):
+        """Evaluate and diagonalize the joint Hamiltonian at each fractional momentum.
+
+        cutoff is the open relative-coordinate radius. Vary it independently
+        of the series order. Supply frequencies and a positive Lorentzian
+        half width eta for a broadened tensor. This width is imposed externally.
+        probes can recombine the saved sources on both sectors coherently.
+        """
+        grid = [] if frequencies is None else list(frequencies)
+        if frequencies is not None or eta is not None:
+            if not grid or eta is None or not math.isfinite(eta) or eta <= 0:
+                raise ValueError("supply frequencies and a positive finite eta together")
+        data = measurements.response_data(self, probes, pair_key="coupled")
+        return json.loads(_native.coupled_spectrum_json(
+            _dumps(data), _dumps(momenta), float(at), -1 if order is None else _order(order),
+            _order(cutoff, "cutoff"), _order(mesh, "mesh"), _order(max_dimension, "max_dimension"),
+            grid, 0.0 if eta is None else float(eta)))

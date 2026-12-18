@@ -1,0 +1,508 @@
+"""Public calculations compile independently of solver execution."""
+from __future__ import annotations
+
+from collections.abc import Mapping
+from copy import deepcopy
+from decimal import Decimal
+from hashlib import sha256
+import json
+from math import isfinite
+from numbers import Real
+
+from .hamiltonian import model
+from .model import _plain, _twice_spin, _order
+from .operators import _layout, _ordered
+
+
+class _Omitted:
+    def __repr__(self):
+        return "..."
+
+
+_MISSING = _Omitted()
+
+
+def _named(name):
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("measurement names must be nonempty strings")
+    return name
+
+
+def _digest(value):
+    return sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                             allow_nan=False).encode()).hexdigest()
+
+
+class _calculation:
+    """A snapshot of one expansion. Add measurements, inspect describe() and call run()."""
+    def __init__(self, m, kind, *, order, axes=None, algorithm=None, arithmetic=None,
+                 symmetry=None, limits=None, backend=None, blocks=None, strong=None,
+                 block_origins=None, wave_storage=None, reference_exchanges=None):
+        if not isinstance(m, model) or not m._spaces:
+            raise ValueError("expected a populated glc.model")
+        self.kind = kind
+        self.thermal = kind == "high_temperature"
+        self.frequency = kind == "frequency_moments"
+        self.exact = arithmetic == "rational"
+        if arithmetic not in (None, "floating", "rational"):
+            raise ValueError("unknown arithmetic")
+        if algorithm not in (None, "clusters", "sites", "rectangles"):
+            raise ValueError("unknown expansion algorithm")
+        if backend not in (None, "spin", "local"):
+            raise ValueError("backend must be spin or local")
+        m = m._snapshot()
+        ordinary = not m._products and all(s["kind"] == "spin" for s in m._spaces.values())
+        local = kind == "local_product" or not ordinary or backend == "local"
+        if local and (kind in ("ising", "high_field") or backend == "spin"):
+            raise ValueError("this expansion requires ordinary spin sites and exchanges")
+        if (self.thermal or local) and algorithm not in (None, "clusters"):
+            raise ValueError("this expansion requires clusters")
+        if self.exact:
+            if local or kind == "high_field" or any(_twice_spin(s["spin"]) != 1
+                                                   for s in m._spaces.values()):
+                raise ValueError("rational expansions require ordinary spin-half Ising or thermal input")
+            if self.thermal and algorithm is not None:
+                raise ValueError("omit algorithm for rational thermal calculations")
+            if not self.thermal:
+                if algorithm not in (None, "sites"):
+                    raise ValueError("rational Ising requires sites")
+                algorithm = "sites"
+        self.layout = _layout(m, local, blocks, strong, block_origins, reference_exchanges)
+        self.exp = dict(kind=kind, order=_order(order))
+        if axes is not None:
+            self.exp["reference_axes"] = deepcopy(_ordered(axes, m._spaces))
+        if algorithm is not None:
+            self.exp["algorithm"] = algorithm
+        if arithmetic is not None:
+            self.exp["arithmetic"] = arithmetic
+        self.options = {}
+        if symmetry is not None:
+            if not isinstance(symmetry, (Mapping, bool)):
+                raise TypeError("symmetry must be Boolean or a mapping")
+            self.options["symmetry"] = (dict(enabled=symmetry) if isinstance(symmetry, bool)
+                                        else deepcopy(dict(symmetry)))
+        limits = deepcopy(dict(limits or {}))
+        if wave_storage is not None:
+            if {"sparse_waves", "wave_storage"} & limits.keys():
+                raise ValueError("set wave storage only once")
+            limits["wave_storage"] = wave_storage
+        if {"sparse_waves", "wave_storage"} & limits.keys():
+            if not local or self.thermal or limits.get("wave_storage", "auto") not in (
+                    "auto", "dense", "sparse") or {"sparse_waves", "wave_storage"} <= limits.keys():
+                raise ValueError("expected one local-product wave storage policy")
+        if limits:
+            self.options["limits"] = limits
+        self.obs = {}
+        self.sectors = set()
+
+    def _zero(self, *, exact=False):
+        if self.frequency or self.thermal or (self.exact and not exact):
+            raise ValueError("measurement not available in this expansion")
+
+    def add_observable(self, name, op=_MISSING):
+        """Attach an expectation and, at high temperature, its source response.
+
+        Supply (name, op) or a nonempty mapping of names to operators. Floating thermal
+        and frequency moment calculations support multiple sources. A mapping is
+        added in iteration order after all entries have passed validation.
+        """
+        if op is _MISSING:
+            if not isinstance(name, Mapping):
+                raise TypeError("expected (name, op) or a mapping of names to operators, "
+                                "such as glc.cartesian_moments()")
+            if not name:
+                raise ValueError("expected a nonempty observable mapping")
+            entries = name.items()
+        else:
+            entries = ((name, op),)
+        pending = {}
+        for label, probe in entries:
+            if _named(label) in self.obs or label in pending:
+                raise ValueError(f"duplicate observable name {label!r}")
+            if (self.obs or pending) and self.exp.get("field_order", 2) > 2:
+                raise ValueError("field_order above two requires a single thermal observable")
+            if (self.obs or pending) and (not (self.thermal or self.frequency) or self.exact):
+                raise ValueError("this expansion supports only one observable")
+            data = self.layout.probe(probe)
+            if self.exact and "tensors" in data:
+                raise ValueError("rational bond observables require one shared diagonal tensor")
+            pending[label] = dict(deepcopy(data), name=label)
+        self.obs.update(pending)
+
+    def _sector(self, kind, momenta, evaluate_at, **options):
+        self._zero(exact=kind == "one")
+        algo = self.exp.get("algorithm", "clusters")
+        if algo == "rectangles" or (kind == "pair" and algo != "clusters"):
+            raise ValueError("excitation sector incompatible with algorithm")
+        if kind in self.sectors or (self.sectors and "isolated" in self.sectors | {kind}):
+            raise ValueError("repeated or incompatible excitation sector")
+        levels = options.get("excitation_levels")
+        if isinstance(levels, str):
+            if levels == "lowest_multiplet" and not self.layout.local:
+                raise ValueError("lowest_multiplet requires local_product")
+            if levels not in ("lowest_multiplet", "all"):
+                raise ValueError("expected a level list, all or lowest_multiplet")
+        if kind != "isolated":
+            options["excitations"] = True
+        updates = dict(options, momenta=momenta, evaluate_at=evaluate_at)
+        updates = {k: _plain(v) for k, v in updates.items() if v is not None}
+        for k, v in updates.items():
+            if k in self.exp and v != self.exp[k]:
+                raise ValueError(f"inconsistent {k} across excitation sectors")
+        self.exp.update(deepcopy(updates))
+        self.sectors.add(kind)
+
+    def add_excitations(self, *, levels=None, momenta=None, evaluate_at=None):
+        """Request one-particle hopping for a zero-temperature expansion.
+
+        Select retained levels where supported. A local product defaults to
+        the lowest excited multiplet. Momenta in reciprocal lattice units
+        and evaluate_at set the initial evaluation. The result supports
+        band_branches() for formal series and spectrum() for evaluated energies.
+        """
+        if self.exact and levels is not None:
+            raise ValueError("rational excitations use the single spin flip")
+        self._sector("one", momenta, evaluate_at, excitation_levels=levels)
+
+    def add_two_particle(self, *, levels=None, momenta=None, evaluate_at=None, particle_grading=None):
+        """Request one-particle hopping and the full irreducible pair interaction.
+
+        Use floating interaction clusters. Add dynamical probes for weights.
+        The result supports pair_bound_series() and pair_spectrum(). Explicit
+        particle_grading is for high-field spin models and chooses the sector
+        being continued. See docs/python/sectors.md before assigning it.
+        """
+        if particle_grading is not None and self.kind != "high_field":
+            raise ValueError("particle_grading requires high_field")
+        self._sector("pair", momenta, evaluate_at, excitation_levels=levels,
+                     two_particle=True, particle_grading=particle_grading)
+
+    def add_isolated_pair(self, *, bare_energy, momenta, particle_grading=None):
+        """Continue a separated pair family at the specified bare excitation energy.
+
+        Supply a nonempty list of momenta in reciprocal lattice units. This
+        spin calculation excludes other sector requests. Read the poles from
+        result["isolated_pair"]["momenta"]. Use add_two_particle() instead
+        when you need the continuum or a new momentum path after loading.
+        """
+        if self.layout.local or (particle_grading is not None and self.kind != "high_field"):
+            raise ValueError("unsupported isolated pair reference")
+        if momenta is None or not len(momenta):
+            raise ValueError("isolated pairs require momenta")
+        self._sector("isolated", momenta, None, isolated_pair=dict(bare_energy=bare_energy),
+                     particle_grading=particle_grading)
+
+    def _probes(self, section, probes, **options):
+        if not (section == "static_structure" and self.thermal and not self.exact):
+            self._zero()
+        if section in self.options or not isinstance(probes, Mapping) or not probes:
+            raise ValueError("expected one nonempty mapping of named probes per measurement family, "
+                             "such as glc.cartesian_moments()")
+        values = [dict(self.layout.probe(op), name=_named(name)) for name, op in probes.items()]
+        self.options[section] = deepcopy(dict(probes=values,
+                                              **{k: v for k, v in options.items() if v is not None}))
+
+    def add_dynamical_structure_factor(self, probes):
+        """Save transition amplitudes for a mapping of probe names to operators.
+
+        Selects one-particle excitations when no sector was requested. With
+        add_two_particle() it includes pair amplitudes. Use the probes keyword
+        on spectrum() to recombine channels. Requires floating zero temperature.
+        """
+        self._probes("dynamics", probes)
+
+    def add_static_structure_factor(self, probes, *, momenta=None, pairs=None):
+        """Ordered, connected equal-time tensors of named operators."""
+        self._probes("static_structure", probes, momenta=momenta, pairs=pairs)
+
+    def add_covariances(self, *, momenta=None, pairs=None):
+        """Compute equal-time covariances of all named thermal observables during run()."""
+        if not self.thermal or self.exact or not self.obs:
+            raise ValueError("add_covariances requires named floating thermal observables")
+        if "static_structure" in self.options:
+            raise ValueError("equal-time measurements already requested")
+        self.options["static_structure"] = deepcopy(
+            {k: v for k, v in dict(momenta=momenta, pairs=pairs).items() if v is not None})
+
+    def add_static_response(self, op=None, *, kind="field", contact=None, wavevector=None,
+                            a_power=0, b_power=0):
+        """Request a zero-temperature energy derivative for a field, twist or general source.
+
+        Supply the linear insertion op, quadratic contact, or both. a_power
+        and b_power multiply the respective terms by lambda to power 0 or 1.
+        wavevector modulates the linear insertion. For kind='field' read
+        result.series("susceptibility_per_site"). For equal-time products
+        use add_static_structure_factor(). See docs/python/response.md.
+        """
+        self._zero()
+        if (kind not in ("field", "derivative", "twist") or "static_response" in self.options
+                or (op is None and contact is None) or (wavevector is not None and op is None)):
+            raise ValueError("invalid or repeated static response")
+        data = dict(kind=kind)
+        for key, source, power in (("A", op, a_power), ("B", contact, b_power)):
+            if power not in (0, 1) or (power and source is None):
+                raise ValueError("invalid static source power")
+            if source is not None:
+                data[key] = self.layout.probe(source, wavevector if key == "A" else None)
+                if power:
+                    data[key.lower()+"_power"] = power
+        if wavevector is not None:
+            data["wavevector"] = wavevector
+        self.options["static_response"] = deepcopy(data)
+
+    def request(self):
+        """An independent Python mapping, suitable for glc.run or glc.native_input."""
+        return self._request(coupled=False)
+
+    def _request(self, *, coupled):
+        exp = dict(self.exp)
+        if exp.get("field_order", 2) > 2 and len(self.obs) != 1:
+            raise ValueError("field_order above two requires a single thermal observable")
+        if "auxiliary_field" in exp and not coupled:
+            if exp.setdefault("algorithm", "sites") != "sites":
+                raise ValueError("auxiliary_field with clusters requires glc.experimental.coupled")
+            if (self.obs or self.sectors) and self.options.get("limits", {}).get("site_level_bound"):
+                raise ValueError("auxiliary_field with site_level_bound requires energy alone")
+            if (self.sectors - {"one"} or "excitation_levels" in exp or
+                    {"static_structure", "static_response", "dynamics"} & self.options.keys()):
+                raise ValueError("auxiliary_field supports energy, one observable "
+                                 "and ordinary one-particle excitations")
+        if "dynamics" in self.options and not self.sectors:
+            if exp.get("algorithm") == "rectangles":
+                raise ValueError("rectangles do not support dynamical probes")
+            exp["excitations"] = True
+        data = dict(model=self.layout.data, expansion=exp, **self.options)
+        if self.frequency:
+            if not self.obs:
+                raise ValueError("frequency moments require at least one named probe")
+            data["frequency_moments"] = dict(probes=list(self.obs.values()))
+            return _plain(data)
+        static = self.options.get("static_structure")
+        if static is not None and "probes" not in static:
+            data["static_structure"] = dict(static, probes=list(self.obs.values()))
+        if self.obs:
+            if self.thermal and (self.layout.local or len(self.obs) > 1):
+                data["observables"] = list(self.obs.values())
+            else:
+                data["observable"] = next(iter(self.obs.values()))
+        return _plain(data)
+
+    def site_map(self):
+        """Describe physical to compiled site, image and exchange assignments."""
+        import glc
+        data = self.layout.site_map()
+        data["model_sha256"] = _digest(glc.native_input(self.request())["model"])
+        return data
+
+    def describe(self):
+        """Return the reference split, assignments and requested sectors without solving."""
+        cfg = self.request()
+        backend = "local" if self.layout.local else "spin"
+        variable = "frequency power" if self.frequency else "beta" if self.thermal else "lambda"
+        lines = [f"{self.kind}   {backend}   order {self.exp['order']}   {variable}"]
+        if self.kind == "local_product":
+            lines.extend(["h0 = onsite terms and internal_bonds",
+                          "v = weak_bonds, weak onsite terms, external bonds and products"])
+        if "reference_fields" in self.exp:
+            lines.extend(["h0 = -sum_i reference_fields[i] . S_i (energy units)",
+                          "v = physical Hamiltonian - h0"])
+        if "auxiliary_field" in self.exp:
+            lines.extend([f"auxiliary_field = {self.exp['auxiliary_field']} (energy units)",
+                          "A = sum_i auxiliary_field[i] reference_axes[i] . S_i",
+                          "h0 = diagonal - A, v = off-diagonal + A"])
+        if "field_order" in self.exp:
+            lines.append(f"field derivatives of log Z through order {self.exp['field_order']}")
+        lines.extend(self.layout.describe())
+        lines.append("observables: " + ", ".join(self.obs))
+        sectors = set(self.sectors)
+        if "pair" in sectors or (not sectors and "dynamics" in cfg):
+            sectors.add("one")
+        lines.append("sectors: " + ", ".join(sorted(sectors)))
+        if self.layout.local and "one" in sectors:
+            lines.append("levels: " + str(self.exp.get("excitation_levels", "lowest_multiplet")))
+        for channel in ("dynamics", "static_structure"):
+            if channel in cfg:
+                lines.append(channel + ": " + ", ".join(p["name"] for p in cfg[channel]["probes"]))
+        rows = self.layout.sites
+        known = all(s.get("kind") != "local" or "physical_spins" in s for s in rows)
+        lines.append("normalization: per cell" + (" and per physical spin" if known else ""))
+        lines.append("requests: " + ", ".join(k for k in cfg if k not in ("model", "expansion")))
+        return "\n".join(lines)
+
+    def run(self, *, threads=None, progress=None):
+        """Compute the expansion and return a Result or ExactResult.
+
+        threads sets the requested worker count. progress(size, count)
+        receives enumeration updates. Grouped calculations retain their
+        original site map. Call result.save(path) to keep it on disk.
+        """
+        import glc
+        result = glc.run(self.request(), threads=threads, progress=progress)
+        if isinstance(result, glc.Result):
+            result._physical_handles = tuple(self.layout.m._spaces)
+            if self.layout.grouped:
+                result._site_map = self.site_map()
+        return result
+
+
+def frequency_moments(m, *, order, backend=None, blocks=None, block_origins=None, limits=None):
+    """Infinite-temperature spectral moments through the frequency power order.
+
+    Attach named probes with add_observable and call run(). Each order k is
+    a raw moment with [H, ...] applied k times. No expansion in beta or
+    excitation-sector selection is needed. Both onsite parts, internal
+    exchanges and translated products enter the physical Hamiltonian.
+    """
+    if blocks is not None:
+        if backend not in (None, "local"):
+            raise ValueError("grouping sites requires the local backend")
+        backend = "local"
+    return _calculation(m, "frequency_moments", order=order, backend=backend,
+                        blocks=blocks, block_origins=block_origins, limits=limits)
+
+
+def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None, symmetry=None,
+                     limits=None, backend=None):
+    """Return a calculation for the thermal trace through beta**order.
+
+    Use add_observable() for source derivatives through order-1 and
+    add_covariances() for ordered equal-time products through order.
+    For one observable Q, field_order=k also gives derivatives of log Z
+    through degree k in H-sQ at s=0, with the physical field held fixed.
+    Read these with result.field_derivative(name, k).
+    Call run() to compute the series. Matrix sites and blocks select the
+    local backend. Rational arithmetic requires supported spin-half inputs.
+    See docs/python/response.md for susceptibility versus covariance.
+    """
+    calc = _calculation(m, "high_temperature", order=order, algorithm=algorithm,
+                        arithmetic=arithmetic, symmetry=symmetry, limits=limits, backend=backend)
+    degree = _order(field_order, "field_order")
+    if degree != 2:
+        if degree < 2 or degree > calc.exp["order"]:
+            raise ValueError("require 2 <= field_order <= order")
+        calc.exp["field_order"] = degree
+    return calc
+
+
+def high_field(m, *, order, reference_fields=None, algorithm=None, symmetry=None, limits=None):
+    """Expand from physical onsite terms or independent effective spin fields.
+
+    Pass one nonzero three-vector per site in cell order, or a mapping
+    keyed by the original site handles. Each vector h has energy units
+    and contributes -h.S to H0 directly, without g or mu_b. The solver uses
+    H(lambda) = (1-lambda) H0 + lambda Hphysical. Equal field magnitudes
+    separate different total spin-deviation numbers at lambda=0.
+    Energy-only requests with reference_fields default to induced sites.
+    Set algorithm="clusters" for interaction clusters. Measurements and
+    excitation sectors continue to use the interaction algorithm.
+    Omit reference_fields to keep the full physical onsite terms in H0.
+    """
+    calc = _calculation(m, "high_field", order=order, algorithm=algorithm,
+                        symmetry=symmetry, limits=limits)
+    if reference_fields is not None:
+        if algorithm not in (None, "clusters", "sites"):
+            raise ValueError("reference_fields requires clusters or energy-only sites")
+        fields = []
+        for row in _ordered(reference_fields, m._spaces):
+            v = _plain(row)
+            error = "reference_fields needs a finite nonzero three-vector per site"
+            if (not isinstance(v, list) or len(v) != 3 or
+                    any(isinstance(x, bool) or not isinstance(x, (Real, Decimal)) for x in v)):
+                raise ValueError(error)
+            try:
+                field = [float(x) for x in v]
+            except (ValueError, OverflowError) as exc:
+                raise ValueError(error) from exc
+            if not any(field) or not all(map(isfinite, field)):
+                raise ValueError(error)
+            fields.append(field)
+        calc.exp["reference_fields"] = fields
+    return calc
+
+
+def ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=None,
+          symmetry=None, limits=None):
+    """Expand about the specified local spin directions.
+
+    Numerical energy-only calculations default to induced sites, including
+    mixed longitudinal/transverse exchanges. Use algorithm="clusters" for
+    interaction clusters. For a site calculation, limits={"site_level_bound":
+    False} keeps all physical spin levels and limits={"compact_states": False}
+    also disables the reachable-state reduction.
+
+    auxiliary_field is a real energy, a sequence in basis order, or a site
+    mapping. With A = sum_i t_i axes[i].S_i, H0 = Hdiag - A and V = Hoffdiag + A.
+    glc.experimental.coupled uses floating interaction clusters with this
+    split. For ordinary runs a nonzero shift selects sites for energy and
+    one expectation or one-particle excitations. Off-diagonal onsite and bond
+    expectations use the full site basis. Zero preserves the ordinary defaults.
+    """
+    if axes is None:
+        raise ValueError("Ising requires a reference axis for each spin")
+    calc = _calculation(m, "ising", order=order, axes=axes, algorithm=algorithm,
+                        arithmetic=arithmetic, symmetry=symmetry, limits=limits)
+    if auxiliary_field is None:
+        return calc
+    scalar = isinstance(auxiliary_field, (Real, Decimal))
+    error = "auxiliary_field needs a finite real energy or one per basis site"
+    try:
+        values = [auxiliary_field] if scalar else _ordered(auxiliary_field, m._spaces)
+        if any(isinstance(x, bool) or not isinstance(x, (Real, Decimal)) for x in values):
+            raise ValueError(error)
+        strengths = [float(x) for x in values]
+        if not all(map(isfinite, strengths)):
+            raise ValueError(error)
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise ValueError(error) from exc
+    if any(strengths):
+        if calc.exact or algorithm not in (None, "sites", "clusters"):
+            raise ValueError("auxiliary_field requires floating Ising sites or coupled clusters")
+        calc.exp["auxiliary_field"] = strengths[0] if scalar else strengths
+    return calc
+
+
+def local_product(m, *, order, blocks=None, strong=None, block_origins=None,
+                  symmetry=None, limits=None, wave_storage=None, algorithm=None,
+                  reference_exchanges=None, internal_symmetry=None):
+    """Return a calculation about the product of unique local ground states.
+
+    Use finite matrix sites, placed templates or a complete periodic
+    partition of physical spins in blocks. Internal exchanges enter H0
+    unless strong selects a subset. For a selected exchange handle t
+    with physical tensor J, reference_exchanges={t: J0} puts J0 in H0
+    and J-J0 in V. Use a scalar for isotropic J0 or a real 3 by 3
+    matrix in the orientation of t. The physical exchange is unchanged.
+    All interblock exchanges enter lambda V.
+    internal_symmetry defaults to "auto". For overlapping excitation
+    energies, try verified commuting charges and then total spin on
+    isotropic singlet blocks. Use "off" to disable these tests or "su2"
+    to require spin symmetry and skip charge discovery. Explicit
+    generators replace discovery. Add method="intertwiner" or
+    method="characters" to their mapping for joint unitary actions.
+    See docs/internal-symmetry.md.
+    Call add_excitations() to retain local levels and run() to solve.
+    See docs/python/references.md for translated blocks and level choices.
+    """
+    calc = _calculation(m, "local_product", order=order, blocks=blocks,
+                        strong=strong, block_origins=block_origins, symmetry=symmetry,
+                        limits=limits, wave_storage=wave_storage, algorithm=algorithm,
+                        reference_exchanges=reference_exchanges)
+    if internal_symmetry is not None:
+        spec = deepcopy(internal_symmetry)
+        if isinstance(spec, Mapping):
+            if (set(spec) - {"generators", "method"} or
+                    not isinstance(spec.get("generators"), (list, tuple))):
+                raise ValueError("internal_symmetry expects a list of generators")
+            for generator in spec["generators"]:
+                if not isinstance(generator, Mapping) or not isinstance(
+                        generator.get("local"), (list, tuple)):
+                    raise ValueError("each internal generator needs a local list")
+                for entry in generator["local"]:
+                    if isinstance(entry, dict) and "unitary" in entry:
+                        if "U" in entry:
+                            raise ValueError("specify one local action")
+                        entry["U"] = entry.pop("unitary")
+        elif not isinstance(spec, str) or spec not in ("off", "auto", "su2"):
+            raise ValueError("internal_symmetry expects auto, off, su2 or explicit generators")
+        calc.exp["internal_symmetry"] = _plain(spec)
+    return calc

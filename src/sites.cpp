@@ -1,0 +1,794 @@
+#include "support_workspace.hpp"
+#include "finite_kernels.hpp"
+#include "glc/timing.hpp"
+#include "linked_graphs.hpp"
+#include "reference_diagonal.hpp"
+#include "site_measurements.hpp"
+#include "site_pruning.hpp"
+#include "site_order.hpp"
+#include "symmetry_internal.hpp"
+#include <algorithm>
+#include <bit>
+#include <exception>
+#include <memory>
+#include <numeric>
+#include <optional>
+#include <unordered_map>
+#ifdef GLC_HAVE_OPENMP
+#include <omp.h>
+#endif
+
+namespace glc {
+namespace {
+// Exact numerical colors encode the entire family of finite-support operators:
+// H0 = sum_i local_energy_i(n_i) + sum_ij interaction_ij(n_i,n_j),
+// V - V00 = sum_i V_i + sum_ij V_ij, Q-Q00 = sum_i q_i + sum_ij reduced_q_ij.
+// Local energies and q_i include the frozen environment, independent of support.
+class GraphModel {
+    const Prepared &p_;
+    std::vector<int> vertices_, forward_, reverse_;
+    std::map<KernelKey, int> colors_;
+    int color(KernelKey key) {
+        auto [it, added] = colors_.emplace(std::move(key), colors_.size() + 1);
+        return it->second;
+    }
+    static Matrix reverse(const Matrix &a, int da, int db) {
+        Matrix out(a.rows(), a.cols());
+        for (int i = 0; i < a.rows(); ++i)
+            for (int j = 0; j < a.cols(); ++j)
+                out(i / da + db * (i % da), j / da + db * (j % da)) = a(i, j);
+        return out;
+    }
+
+  public:
+    explicit GraphModel(const Prepared &p) : p_(p) {
+        // H0 and the centered perturbation are independent. In particular a
+        // diagonal exchange belongs to V when H0 consists of local fields.
+        std::vector<const Matrix *> onsite(p.onsite.size()), bonds(p.bond_h.size());
+        for (const auto &t : p.terms) {
+            auto &slot = t.sites.size() == 1 ? onsite.at(t.sites.front().basis)
+                                             : bonds.at(t.model_bond);
+            if (slot)
+                throw std::logic_error("duplicate perturbation support after centering");
+            slot = &t.h;
+        }
+        for (std::size_t a = 0; a < p.model->atoms.size(); ++a) {
+            const int d = p.model->atoms[a].twice_spin + 1;
+            Basis one(*p.model, {{Cell{}, int(a)}}, d);
+            KernelKey key{Real(d)};
+            auto energies = reference_energies(p, one);
+            key.insert(key.end(), energies.begin(), energies.end());
+            append_matrix(key, onsite[a] ? *onsite[a] : Matrix::Zero(d, d));
+            if (p.has_observable) {
+                Matrix q = support_observable(p, one);
+                q -= q(0, 0) * Matrix::Identity(d, d);
+                append_matrix(key, q);
+            }
+            vertices_.push_back(color(std::move(key)));
+        }
+        for (std::size_t b = 0; b < p.model->bonds.size(); ++b) {
+            const auto &bond = p.model->bonds[b];
+            const int da = p.model->atoms[bond.a].twice_spin + 1;
+            const int db = p.model->atoms[bond.b].twice_spin + 1;
+            const Matrix &h = p.bond_h[b];
+            Matrix interaction = Matrix::Zero(da * db, da * db);
+            // Group the two endpoint contributions before subtraction. Their
+            // sum is invariant under exchanging equal sites, including in
+            // floating point; sequential subtraction can spuriously split colors.
+            if (p.ising)
+                for (int i = 0; i < da * db; ++i)
+                    interaction(i, i) =
+                        h(i, i) - (h(i % da, i % da) + h(da * (i / da), da * (i / da))) + h(0, 0);
+            const Matrix v = bonds[b] ? *bonds[b] : Matrix::Zero(da * db, da * db);
+            Matrix q = Matrix::Zero(da * db, da * db);
+            if (p.has_observable) {
+                q = p.q_bonds[b];
+                const Matrix original = q;
+                for (int i = 0; i < da * db; ++i)
+                    for (int j = 0; j < da * db; ++j) {
+                        Complex removed = 0;
+                        if ((i / da) == (j / da))
+                            removed += original(i % da, j % da);
+                        if ((i % da) == (j % da))
+                            removed += original(da * (i / da), da * (j / da));
+                        q(i, j) = original(i, j) - removed;
+                        if (i == j)
+                            q(i, j) += original(0, 0);
+                    }
+            }
+            if (interaction.isZero(0) && v.isZero(0) && q.isZero(0)) {
+                forward_.push_back(0);
+                reverse_.push_back(0);
+            } else {
+                KernelKey key{Real(da), Real(db)}, reversed{Real(db), Real(da)};
+                append_matrix(key, interaction);
+                append_matrix(key, v);
+                append_matrix(key, q);
+                append_matrix(reversed, reverse(interaction, da, db));
+                append_matrix(reversed, reverse(v, da, db));
+                append_matrix(reversed, reverse(q, da, db));
+                forward_.push_back(color(std::move(key)));
+                reverse_.push_back(color(std::move(reversed)));
+            }
+        }
+    }
+    Graph operator()(const std::vector<Site> &sites) const {
+        return induced_graph(*p_.model,sites,vertices_,forward_,reverse_);
+    }
+};
+// Returning paths use floor(N/2) steps from the retained sector. With
+// off-diagonal covariance each of the two vacuum legs can use N steps.
+// Construct the reachable set before assembling the finite matrices.
+struct RestrictedOperators {
+    std::vector<int> states;
+    std::vector<Real> diagonal;
+    Sparse perturbation, observable;
+    bool certified = false;
+};
+RestrictedOperators restricted_operators(const Prepared &p, const Cluster &active,
+                                         const Basis &basis, std::size_t order, bool excitations,
+                                         const Limits &limits, bool covariance, bool off_diagonal) {
+    struct Local {
+        int a, b, da, db, sa, sb;
+        std::vector<std::vector<std::pair<int, Complex>>> transitions;
+    };
+    std::vector<Local> terms;
+    for (auto instance : active) {
+        const auto &term = p.terms[instance.term];
+        const bool onsite = term.sites.size() == 1;
+        Site left = term.sites[0], right = onsite ? left : term.sites[1];
+        left.cell = left.cell + instance.origin;
+        right.cell = right.cell + instance.origin;
+        const int a = basis.index(left), b = basis.index(right);
+        // An onsite transition has a single dummy spectator level.
+        Local local{a, b, basis.dims[a], onsite ? 1 : basis.dims[b],
+                    basis.strides[a], basis.strides[b], {}};
+        local.transitions.resize(term.h.cols());
+        for (int col = 0; col < term.h.cols(); ++col)
+            for (int row = 0; row < term.h.rows(); ++row)
+                if (term.h(row, col) != Complex{})
+                    local.transitions[col].push_back(
+                        {(row % local.da - col % local.da) * local.sa +
+                             (row / local.da - col / local.da) * local.sb,
+                         term.h(row, col)});
+        terms.push_back(std::move(local));
+    }
+    // In a binary basis each occupancy mask already is a product state.
+    // The existing binary recurrence is cheaper there unless proof is required.
+    std::optional<ReferenceDiagonal> costs;
+    if (limits.reference_certificate && (!basis.binary || limits.require_site_certificate)) {
+        costs.emplace(p, basis);
+        if (!costs->certifies_sites(basis, excitations, p.full_ferromagnetic_twice_spin))
+            costs.reset();
+    }
+    if (!costs && limits.require_site_certificate)
+        throw SiteCertificateFailure(
+            "site reference certificate failed on " + std::to_string(basis.sites.size()) +
+            " sites: cannot prove " +
+            (excitations ? "vacuum stability and one-particle separation" : "vacuum stability") +
+            " from local energy bounds; full screening disabled by require_site_certificate");
+
+    // The index is a visited set during breadth-first traversal and becomes
+    // the compact row map after sorting. No product-sized arrays on success.
+    std::vector<int> dense;
+    std::unordered_map<int, int> sparse;
+    if (!costs) {
+        detail::check_support(basis.size, sizeof(int) + sizeof(Real), basis.support_bytes);
+        dense.assign(basis.size, -1);
+    }
+    auto lookup = [&](int state) {
+        if (!costs)
+            return dense[state];
+        auto it = sparse.find(state);
+        return it == sparse.end() ? -1 : it->second;
+    };
+    std::vector<int> queue;
+    auto visit = [&](int state) {
+        if (costs) {
+            if (!sparse.try_emplace(state, 0).second)
+                return;
+        } else {
+            if (dense[state] >= 0)
+                return;
+            dense[state] = 0;
+        }
+        // Charge only visited rows when the reference proof avoided the
+        // product-sized index. The map includes a node and a bucket per key.
+        detail::check_support(queue.size() + 1, sizeof(Real) + 2 * sizeof(int) +
+                              (costs ? 5 * sizeof(void *) : 0), basis.support_bytes);
+        queue.push_back(state);
+    };
+    visit(0);
+    if (excitations)
+        for (int state : basis.strides)
+            visit(state);
+    std::size_t head = 0;
+    // A transverse pair can close the path by changing two local states.
+    // Each leg separately originates at the vacuum and can have length N.
+    const auto distance = off_diagonal ? order : order / 2;
+    for (std::size_t depth = 0; depth < distance && head < queue.size(); ++depth) {
+        const std::size_t end = queue.size();
+        for (; head < end; ++head) {
+            const int state = queue[head];
+            for (const auto &term : terms) {
+                const int col =
+                    (state / term.sa) % term.da + term.da * ((state / term.sb) % term.db);
+                for (const auto &transition : term.transitions[col])
+                    visit(state + transition.first);
+            }
+        }
+    }
+    std::sort(queue.begin(), queue.end());
+    RestrictedOperators out;
+    out.certified = costs.has_value();
+    if (costs) {
+        out.diagonal = costs->values(basis, queue);
+    } else {
+        // Inconclusive bounds must preserve the exhaustive reference screen.
+        // A hidden resonance requires restoring the entire finite problem.
+        const auto full_diagonal = reference_energies(p, basis);
+        Real scale = 0;
+        for (Real energy : full_diagonal)
+            scale = std::max(scale, std::abs(energy));
+        bool restore_full = false;
+        for (int state = 1; state < basis.size && !restore_full; ++state) {
+            if (dense[state] >= 0)
+                continue;
+            const Real energy = full_diagonal[state];
+            if (energy <= 1e-14L * scale)
+                restore_full = true;
+            if (excitations)
+                for (int retained : basis.strides)
+                    if (std::abs(energy - full_diagonal[retained]) <=
+                        1e-13L * std::max(std::abs(energy), std::abs(full_diagonal[retained])))
+                        restore_full = true;
+        }
+        if (restore_full) {
+            queue.resize(basis.size);
+            std::iota(queue.begin(), queue.end(), 0);
+        }
+        out.diagonal.reserve(queue.size());
+        for (int state : queue)
+            out.diagonal.push_back(full_diagonal[state]);
+    }
+    for (std::size_t i = 0; i < queue.size(); ++i) {
+        if (costs)
+            sparse.at(queue[i]) = i;
+        else
+            dense[queue[i]] = i;
+    }
+    out.states = std::move(queue);
+    std::vector<Real> source;
+    if (p.has_observable && !covariance) {
+        source.resize(out.states.size());
+        for (std::size_t site = 0; site < basis.sites.size(); ++site) {
+            const auto &h = p.onsite[basis.sites[site].basis];
+            std::vector<Real> probe(h.rows());
+            for (int level = 0; level < h.rows(); ++level) {
+                probe[level] = checked_real(p.q_onsite[basis.sites[site].basis](level, level),
+                                            "restricted onsite observable");
+            }
+            for (std::size_t i = 0; i < out.states.size(); ++i) {
+                const int level = basis.digit(out.states[i], site);
+                source[i] += probe[level];
+            }
+        }
+        std::set<std::pair<std::size_t, Cell>> touching;
+        for (auto site : basis.sites)
+            for (std::size_t b = 0; b < p.model->bonds.size(); ++b) {
+                const auto &bond = p.model->bonds[b];
+                if (site.basis == bond.a)
+                    touching.emplace(b, site.cell);
+                if (site.basis == bond.b)
+                    touching.emplace(b, site.cell - bond.displacement);
+            }
+        for (const auto &[b, origin] : touching) {
+            const auto &bond = p.model->bonds[b];
+            const int a = basis.index({origin, bond.a});
+            const int c = basis.index({origin + bond.displacement, bond.b});
+            const int da = p.model->atoms[bond.a].twice_spin + 1;
+            const auto &h = p.bond_h[b];
+            std::vector<Real> probe(h.rows());
+            for (int local = 0; local < h.rows(); ++local) {
+                probe[local] =
+                    checked_real(p.q_bonds[b](local, local), "restricted bond observable");
+            }
+            for (std::size_t i = 0; i < out.states.size(); ++i) {
+                const int left = a < 0 ? 0 : basis.digit(out.states[i], a);
+                const int right = c < 0 ? 0 : basis.digit(out.states[i], c);
+                const int local = left + da * right;
+                source[i] += probe[local];
+            }
+        }
+    }
+    std::vector<Eigen::Triplet<Complex>> entries;
+    for (std::size_t i = 0; i < out.states.size(); ++i) {
+        const int state = out.states[i];
+        for (const auto &term : terms) {
+            const int col = (state / term.sa) % term.da + term.da * ((state / term.sb) % term.db);
+            for (auto [delta, value] : term.transitions[col]) {
+                const int row = lookup(state + delta);
+                if (row >= 0) {
+                    detail::check_triplet_growth(entries, basis.support_bytes);
+                    entries.emplace_back(row, i, value);
+                }
+            }
+        }
+    }
+    out.perturbation.resize(out.states.size(), out.states.size());
+    out.perturbation.setFromTriplets(entries.begin(), entries.end());
+    out.perturbation.prune(Complex{}, 0);
+    if (p.has_observable && !covariance) {
+        std::vector<Eigen::Triplet<Complex>> diagonal_source;
+        for (std::size_t i = 0; i < source.size(); ++i)
+            if (source[i] != 0)
+                diagonal_source.emplace_back(i, i, source[i]);
+        out.observable.resize(source.size(), source.size());
+        out.observable.setFromTriplets(diagonal_source.begin(), diagonal_source.end());
+    }
+    return out;
+}
+struct Weight {
+    Series energy, observable;
+    std::optional<Series> curvature;
+    Matrix means; // Rows are powers, columns are canonical vertices.
+    std::vector<Sparse> matrix;
+};
+struct Embedded {
+    std::shared_ptr<const Weight> weight;
+    std::vector<int> permutation;
+};
+struct Job {
+    std::vector<Site> sites;
+    Graph graph;
+    std::vector<int> permutation;
+    std::shared_ptr<Weight> weight;
+    std::map<std::string, double> seconds;
+    std::size_t largest = 0;
+    Real residual = 0;
+    std::exception_ptr error;
+    bool certified = false;
+    std::size_t workspace = 0;
+    int workers = 1;
+};
+struct Pending {
+    const Cluster *cluster;
+    std::vector<Site> sites;
+    CanonicalGraph canonical;
+    std::vector<int> permutation;
+    std::shared_ptr<const Weight> weight;
+};
+std::size_t weight_budget(int size, std::size_t order, bool excitations) {
+    std::size_t bytes = sizeof(Weight) + 2 * (order + 1) * sizeof(Real);
+    if (excitations) {
+        bytes += (order + 1) * (sizeof(Sparse) + (size + 1) * sizeof(int));
+        std::size_t nonzero_orders =
+            order + 1 - std::min(order + 1, std::size_t(std::max(1, size - 1)));
+        bytes += nonzero_orders * size * size * (sizeof(Complex) + sizeof(int));
+    }
+    return bytes;
+}
+} // namespace
+
+GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, std::size_t order,
+                                 const Limits &limits, bool excitations, bool observable_extra,
+                                 Progress progress, SiteMeasurements *measurement) {
+    const bool curvature = measurement && measurement->curvature;
+    const bool covariance = measurement && !curvature;
+    const bool matrix_weights = excitations || covariance;
+    const bool off_diagonal = covariance && observable_extra;
+    if (measurement && excitations)
+        throw std::logic_error("distinct finite kernels required for hopping and static probes");
+    if (curvature)
+        measurement->second = Series(order);
+    if (covariance) {
+        measurement->means.resize(p.q_onsite.size(), std::vector<Complex>(order + 1));
+        for (int i = 0; i < int(p.q_onsite.size()); ++i) {
+            const auto &op = p.q_onsite[i];
+            measurement->means[i][0] = op(0, 0);
+            Real var = op.col(0).tail(op.rows() - 1).squaredNorm();
+            if (var) {
+                auto &row = measurement->covariance[{i, i, {}}];
+                row.resize(order + 1);
+                row[0] = var;
+            }
+        }
+    }
+    auto started = Clock::now();
+    if (limits.require_site_certificate && observable_extra)
+        throw std::invalid_argument("require_site_certificate needs a diagonal observable");
+    GroundResult result;
+    result.used_sites = true;
+    const bool restrict_states = limits.compact_states && (!observable_extra || covariance);
+    result.compact_site_ground = restrict_states;
+    if (!p.bounded_frames.empty())
+        for (const auto &a : p.model->atoms)
+            result.indexed_levels.push_back(a.twice_spin);
+    result.energy = Series(order, p.background_energy);
+    result.expectation = Series(order, p.background_observable);
+    result.has_observable = p.has_observable;
+    const auto pass = curvature ? "site_curvature" : covariance ? "site_covariance" : "sites";
+    SymmetryInfo symmetry;
+    if (limits.use_symmetry) {
+        symmetry = symmetry_detail::spin_plan(p, limits, pass, excitations);
+        result.symmetry.candidates = symmetry.candidates;
+        result.symmetry.operations = symmetry.operations.size();
+        for (auto &op : symmetry.operations) {
+            op.term_map = op.basis_map;
+            op.term_shift = op.basis_shift;
+        }
+    }
+    const bool use_orbits =
+        limits.use_symmetry && limits.site_orbits && symmetry.operations.size() > 1;
+    Limits generation = limits;
+    generation.selection_rules = false;
+    auto filter = limits.selection_rules && limits.site_charge_pruning
+                      ? pair_creation_filter(p, order, excitations)
+                      : ClusterFilter{};
+    result.site_pair_creation_bound = bool(filter);
+    if (!filter && limits.selection_rules && limits.site_charge_pruning &&
+        limits.site_independent_set_pruning) {
+        filter = independent_set_filter(p, order, excitations);
+        result.site_independent_set_bound = bool(filter);
+    }
+    // Two field or correlation insertions change at most one site each. On an
+    // independent set they save at most two visits, including at odd orders.
+    // A color imbalance restriction for one-particle hopping does not follow.
+    if ((curvature || off_diagonal) && limits.selection_rules &&
+        limits.site_independent_set_pruning) {
+        auto plain = p;
+        plain.q_bonds.clear();
+        plain.q_onsite.clear();
+        filter = independent_set_filter(plain, order, true);
+        result.site_independent_set_bound = bool(filter);
+    }
+    const auto bound = site_order(p, limits, order, excitations || observable_extra ? 2 : 0,
+                                  excitations);
+    result.site_onsite_bound = bound.onsite;
+    result.site_support_limit = bound.limit;
+    auto clusters = enumerate_clusters(inventory, bound.limit,
+                                       generation, progress, true, excitations,
+                                       use_orbits ? &symmetry : nullptr, std::move(filter),
+                                       {.concurrent_filter = true, .stats = &result.enumeration});
+    result.clusters = use_orbits ? 0 : clusters.size();
+    result.cluster_orbits = use_orbits ? clusters.size() : 0;
+    result.phase_seconds["enumeration"] = seconds_since(started);
+    GraphModel graph_model(p);
+    std::map<Cluster, Embedded> weights;
+    std::unordered_map<GraphKey, std::shared_ptr<const Weight>, GraphHash> cache;
+    if (excitations)
+        for (std::size_t a = 0; a < p.model->atoms.size(); ++a) {
+            Basis one(*p.model, {{Cell{}, int(a)}}, limits);
+            auto &coeff = result.hopping[{int(a), int(a), {}}];
+            coeff.resize(order + 1);
+            coeff[0] = reference_energies(p, one)[1];
+        }
+    if (limits.threads < 1 || limits.threads > 256)
+        throw std::invalid_argument("threads must be in [1,256]");
+#ifndef GLC_HAVE_OPENMP
+    if (limits.threads > 1)
+        throw std::invalid_argument("this build has no OpenMP support");
+#endif
+    result.worker_threads = 1;
+    auto evaluate = [&](Job &job) {
+#ifdef GLC_HAVE_OPENMP
+        job.workers = omp_get_num_threads();
+#endif
+        const auto &sites = job.sites;
+        const auto &graph = job.graph;
+        const auto &permutation = job.permutation;
+        int size = sites.size();
+        ScopedTiming construction(job.seconds, "matrix_construction");
+        Basis basis(*p.model, sites, limits);
+        std::vector<Real> diagonal;
+        std::vector<int> restricted_states;
+        Cluster active;
+        for (std::size_t t = 0; t < p.terms.size(); ++t) {
+            const auto &term = p.terms[t];
+            for (auto site : sites)
+                if (site.basis == term.sites[0].basis) {
+                    Cell origin = site.cell - term.sites[0].cell;
+                    bool internal = true;
+                    for (auto endpoint : term.sites) {
+                        endpoint.cell = endpoint.cell + origin;
+                        if (basis.index(endpoint) < 0)
+                            internal = false;
+                    }
+                    if (internal)
+                        active.push_back({int(t), origin});
+                }
+        }
+        Sparse v, q;
+        if (restrict_states) {
+            auto operators = restricted_operators(p, active, basis, order, excitations, limits,
+                                                  covariance, off_diagonal);
+            job.certified = operators.certified;
+            restricted_states = std::move(operators.states);
+            diagonal = std::move(operators.diagonal);
+            v = std::move(operators.perturbation);
+            q = std::move(operators.observable);
+        } else {
+            diagonal = reference_energies(p, basis);
+            v = sparse_cluster_operator(p, active, basis);
+            if (p.has_observable && !covariance)
+                q = sparse_support_observable(p, basis);
+        }
+        if (measurement) {
+            const long double bytes =
+                (off_diagonal ? sizeof(int) * (diagonal.size() + (restrict_states ? basis.size : 0))
+                              : 0) +
+                sizeof(Complex) * (order + 1.L) *
+                    (diagonal.size() * 6.L + (covariance ? 3.L * size * size + 2.L * size : 0.L));
+            if (bytes > measurement->workspace_bytes)
+                throw std::length_error("static site workspace exceeds max_local_workspace_bytes");
+            job.workspace = std::size_t(bytes);
+        }
+        job.largest = std::max(job.largest, diagonal.size());
+        construction.stop();
+        auto w = job.weight;
+        if (curvature) {
+            w->energy = Series(order);
+            w->observable = Series(order);
+            w->curvature.emplace(order);
+            finite_curvature(diagonal, v, q, w->energy, w->observable, *w->curvature);
+        } else if (covariance) {
+            w->energy = Series(order);
+            w->observable = Series(order);
+        } else {
+            ScopedTiming ground_time(job.seconds, "ground_kernels");
+            auto ground =
+                finite_ground(diagonal, v, q, order, p.has_observable, limits.sector_blocks,
+                              basis.support_bytes);
+            w->energy = std::move(ground.first);
+            w->observable = std::move(ground.second);
+        }
+        std::vector<Matrix> matrix;
+        if (excitations) {
+            ScopedTiming excitation_time(job.seconds, "excitation_kernels");
+            matrix = restricted_states.empty()
+                         ? finite_hopping(basis, diagonal, v, w->energy, order, limits)
+                         : finite_hopping_restricted(basis, restricted_states, diagonal, v,
+                                                     w->energy, order, limits);
+        }
+        std::vector<Vector> means;
+        if (covariance) {
+            auto solve = off_diagonal ? finite_onsite_covariance : finite_diagonal_covariance;
+            matrix = solve(p, basis, restricted_states, diagonal, v, order, means);
+            w->means = Matrix::Zero(order + 1, size);
+        }
+        ScopedTiming subtraction(job.seconds, "subcluster_subtraction");
+        each_site_subset(sites, graph, [&](Cluster sub, const std::vector<Site> &subset) {
+            auto normalized = canonicalize(inventory, std::move(sub));
+            auto representative = use_orbits
+                                      ? canonicalize_symmetry(inventory, normalized.terms, symmetry)
+                                      : SymmetryCanonical{normalized.terms, 0, {}};
+            auto it = weights.find(representative.cluster);
+            if (it == weights.end())
+                return;
+            const auto &embedded = it->second;
+            const auto &sw = *embedded.weight;
+            w->energy = w->energy - sw.energy;
+            w->observable = w->observable - sw.observable;
+            if (curvature)
+                *w->curvature = *w->curvature - *sw.curvature;
+            if (matrix_weights) {
+                std::vector<int> mapping(subset.size());
+                auto representative_sites = cluster_sites(inventory, representative.cluster);
+                for (std::size_t i = 0; i < representative_sites.size(); ++i) {
+                    Site original = representative_sites[i];
+                    if (use_orbits)
+                        original =
+                            inverse_transform_site(symmetry.operations[representative.operation],
+                                                   original, representative.shift);
+                    original.cell = original.cell + normalized.shift;
+                    auto at = std::lower_bound(sites.begin(), sites.end(), original);
+                    if (at == sites.end() || *at != original)
+                        throw std::logic_error("symmetry-mapped subcluster site is missing");
+                    mapping[embedded.permutation[i]] = at - sites.begin();
+                }
+                if (covariance)
+                    for (std::size_t n = 1; n <= order; ++n)
+                        for (int j = 0; j < int(mapping.size()); ++j)
+                            means[n][mapping[j]] -= sw.means(n, j);
+                for (std::size_t n = 1; n <= order; ++n)
+                    for (int col = 0; col < sw.matrix[n].outerSize(); ++col)
+                        for (Sparse::InnerIterator entry(sw.matrix[n], col); entry; ++entry)
+                            matrix[n](mapping[entry.row()], mapping[entry.col()]) -=
+                                use_orbits ? symmetry_detail::transfer(
+                                                 symmetry.operations[representative.operation],
+                                                 sites[mapping[entry.row()]].basis,
+                                                 sites[mapping[entry.col()]].basis, entry.value(),
+                                                 true, covariance)
+                                           : entry.value();
+            }
+        });
+        subtraction.stop();
+        const Real tolerance = 1e-9L * (1 + v.norm());
+        auto forbid = [&](Real magnitude) {
+            job.residual = std::max(job.residual, magnitude);
+            if (magnitude > tolerance)
+                throw std::runtime_error("site-graph cancellation failed");
+        };
+        if (matrix_weights)
+            w->matrix.resize(order + 1);
+        for (std::size_t n = 0; n <= order; ++n) {
+            if (curvature && bound.sites(n, 2) < std::size_t(size)) {
+                forbid(std::abs(w->curvature->c[n]));
+                w->curvature->c[n] = 0;
+            }
+            if (bound.sites(n) < std::size_t(size)) {
+                forbid(std::abs(w->energy.c[n]));
+                w->energy.c[n] = 0;
+            }
+            if (bound.sites(n, observable_extra ? 2 : 0) < std::size_t(size)) {
+                forbid(std::abs(w->observable.c[n]));
+                w->observable.c[n] = 0;
+            }
+            if (covariance) {
+                if (bound.sites(n, off_diagonal ? 1 : 0) < std::size_t(size))
+                    forbid(means[n].norm());
+                else
+                    for (int j = 0; j < size; ++j)
+                        w->means(n, permutation[j]) = means[n][j];
+            }
+            if (matrix_weights) {
+                if (bound.sites(n, excitations || off_diagonal ? 2 : 0) < std::size_t(size)) {
+                    forbid(matrix[n].norm());
+                    matrix[n].setZero();
+                }
+                std::vector<Eigen::Triplet<Complex>> entries;
+                for (int i = 0; i < size; ++i)
+                    for (int j = 0; j < size; ++j)
+                        if (matrix[n](i, j) != Complex{})
+                            entries.emplace_back(permutation[i], permutation[j], matrix[n](i, j));
+                w->matrix[n].resize(size, size);
+                w->matrix[n].setFromTriplets(entries.begin(), entries.end());
+            }
+        }
+    };
+    if (limits.worker_batch_size > 65536)
+        throw std::invalid_argument("worker_batch_size must be <=65536 (zero selects automatic)");
+    const std::size_t batch_size = limits.worker_batch_size
+                                       ? limits.worker_batch_size
+                                       : std::size_t(std::max(16, 64 * limits.threads));
+    result.cluster_batch_limit = batch_size;
+    for (std::size_t begin = 0; begin < clusters.size();) {
+        std::size_t end = begin;
+        while (end < clusters.size() && end < begin + batch_size &&
+               clusters[end].size() == clusters[begin].size())
+            ++end;
+        std::vector<Job> jobs;
+        std::vector<Pending> pending;
+        for (std::size_t index = begin; index < end; ++index) {
+            const auto &c = clusters[index];
+            auto sites = cluster_sites(inventory, c);
+            const int size = sites.size();
+            ScopedTiming graph_time(result.phase_seconds, "graph_isomorphism");
+            auto graph = graph_model(sites);
+            auto canonical = canonical_graph(graph);
+            // permutation maps the geometric site's index into the canonical graph.
+            std::vector<int> permutation(size);
+            for (int i = 0; i < size; ++i)
+                permutation[canonical.order[i]] = i;
+            std::shared_ptr<const Weight> saved;
+            if (limits.kernel_cache_bytes) {
+                auto it = cache.find(canonical.key);
+                if (it != cache.end()) {
+                    saved = it->second;
+                    ++result.cache.hits;
+                } else
+                    ++result.cache.misses;
+            }
+            graph_time.stop();
+            if (!saved) {
+                auto w = std::make_shared<Weight>();
+                saved = w;
+                std::size_t bytes = canonical.key.capacity() * sizeof(int) +
+                                    weight_budget(size, order, matrix_weights) + 256 +
+                                    (curvature ? (order + 1) * sizeof(Real) : 0) +
+                                    (covariance ? size * (order + 1) * sizeof(Complex) : 0);
+                if (bytes <= limits.kernel_cache_bytes &&
+                    result.cache.bytes <= limits.kernel_cache_bytes - bytes) {
+                    cache.emplace(canonical.key, saved);
+                    result.cache.bytes += bytes;
+                    ++result.cache.entries;
+                }
+                jobs.push_back({sites, std::move(graph), permutation, std::move(w), {}, 0, 0, {}});
+            }
+            pending.push_back({&c, std::move(sites), std::move(canonical), std::move(permutation),
+                               std::move(saved)});
+        }
+        result.worker_batches += !jobs.empty();
+        result.largest_worker_batch = std::max(result.largest_worker_batch, jobs.size());
+        result.batched_kernels += jobs.size();
+        evaluate_jobs(jobs, limits, evaluate);
+        for (const auto &job : jobs) {
+            if (job.error)
+                std::rethrow_exception(job.error);
+            for (const auto &[phase, seconds] : job.seconds)
+                result.phase_seconds[phase] += seconds;
+            result.worker_threads = std::max(result.worker_threads, job.workers);
+            if (job.certified)
+                ++result.certified_reference_clusters;
+            else
+                ++result.full_reference_screens;
+            if (measurement)
+                measurement->largest_workspace=std::max(measurement->largest_workspace,job.workspace);
+            result.largest_cluster_states = std::max(result.largest_cluster_states, job.largest);
+            result.forbidden_weight_residual =
+                std::max(result.forbidden_weight_residual, job.residual);
+        }
+        // Publish completed weights and sum embeddings in enumeration order.
+        // All subtractions above read only strictly smaller, completed supports.
+        for (auto &item : pending) {
+            const auto &c = *item.cluster;
+            const auto &sites = item.sites;
+            const auto &canonical = item.canonical;
+            auto &permutation = item.permutation;
+            auto &saved = item.weight;
+            // Retain one representative in memory, but count each distinct
+            // translation embedding once, including its transformed hopping endpoints.
+            std::map<Cluster, std::pair<std::size_t, Cell>> images;
+            if (use_orbits) {
+                for (std::size_t op_index = 0; op_index < symmetry.operations.size(); ++op_index) {
+                    Cluster transformed;
+                    for (auto site : sites) {
+                        site = transform_site(symmetry.operations[op_index], site);
+                        transformed.push_back({site.basis, site.cell});
+                    }
+                    auto normalized = canonicalize(inventory, std::move(transformed));
+                    images.emplace(std::move(normalized.terms),
+                                   std::pair{op_index, normalized.shift});
+                }
+                result.clusters += images.size();
+                result.symmetry.clusters_reused += images.size() - 1;
+            } else
+                images.emplace(c, std::pair{std::size_t{0}, Cell{}});
+            for (const auto &[image, action] : images) {
+                (void)image;
+                result.energy = result.energy + saved->energy;
+                result.expectation = result.expectation + saved->observable;
+                if (curvature)
+                    measurement->second = measurement->second + *saved->curvature;
+                if (covariance)
+                    for (int i = 0; i < int(sites.size()); ++i) {
+                        Site site = sites[canonical.order[i]];
+                        if (use_orbits)
+                            site = transform_site(symmetry.operations[action.first], site);
+                        auto &dest = measurement->means[site.basis];
+                        for (std::size_t n = 1; n <= order; ++n)
+                            dest[n] += saved->means(n, i);
+                    }
+                if (matrix_weights)
+                    for (std::size_t n = 1; n <= order; ++n)
+                        for (int col = 0; col < saved->matrix[n].outerSize(); ++col)
+                            for (Sparse::InnerIterator entry(saved->matrix[n], col); entry;
+                                 ++entry) {
+                                auto a = sites[canonical.order[entry.row()]],
+                                     b = sites[canonical.order[entry.col()]];
+                                auto value = entry.value();
+                                if (use_orbits) {
+                                    value = symmetry_detail::transfer(
+                                        symmetry.operations[action.first], a.basis, b.basis, value,
+                                        false, covariance);
+                                    a = transform_site(symmetry.operations[action.first], a);
+                                    b = transform_site(symmetry.operations[action.first], b);
+                                }
+                                auto &coeff =
+                                    (covariance
+                                         ? measurement->covariance
+                                         : result.hopping)[{a.basis, b.basis, b.cell - a.cell}];
+                                if (coeff.empty())
+                                    coeff.resize(order + 1);
+                                coeff[n] += value;
+                            }
+            }
+            weights.emplace(c, Embedded{std::move(saved), std::move(permutation)});
+        }
+        begin = end;
+    }
+    symmetry_detail::reused(limits, pass, result.symmetry.clusters_reused);
+    result.phase_seconds["total"] = seconds_since(started);
+    return result;
+}
+} // namespace glc

@@ -1,0 +1,452 @@
+"""Linear combinations and spatial moments of saved, ordered response data."""
+from __future__ import annotations
+
+import cmath
+import math
+from collections.abc import Mapping
+from dataclasses import dataclass
+from numbers import Integral
+
+from .geometry import _add, _dot, _site, _sub, _unit, _vec, unit_cell
+from .model import _order
+
+_ZERO = (0, 0, 0)
+_AXES = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+
+
+def _number(x):
+    if isinstance(x, (bool, str, bytes)):
+        raise ValueError("expected a finite coefficient")
+    z = complex(x)
+    if not (math.isfinite(z.real) and math.isfinite(z.imag)):
+        raise ValueError("expected a finite coefficient")
+    return z
+
+
+def terms(op):
+    """A single saved selector or a flat linear combination of selectors."""
+    if not isinstance(op, Mapping):
+        return [(op, 1.)]
+    if not op:
+        raise ValueError("empty operator combination")
+    return [(k, _number(v)) for k, v in op.items()]
+
+
+def real_terms(op):
+    for key, z in terms(op):
+        if not isinstance(key, str) or z.imag:
+            raise ValueError("source combinations require named channels and real coefficients")
+        yield key, z.real
+
+
+def channel_index(names, name):
+    if name not in names:
+        raise KeyError(f"unknown response channel {name!r}")
+    if names.count(name) != 1:
+        raise ValueError(f"ambiguous response channel {name!r}")
+    return names.index(name)
+
+
+@dataclass(frozen=True)
+class _spin_index:
+    """Constituent number in compiled order, including translated blocks."""
+    index: int
+
+
+def physical_spin(result, site):
+    if isinstance(site, _spin_index):
+        return site.index, _ZERO
+    if isinstance(site, _site):
+        if site not in getattr(result, "_physical_handles", ()):
+            raise ValueError("use a site from this calculation or an original site index")
+        site = site.index
+    i = _order(site, "site")
+    model = result["input"]["model"]
+    if hasattr(result, "_site_map"):
+        rows = result._site_map["sites"]
+        if i >= len(rows) or rows[i]["spin_index"] is None:
+            raise ValueError("expected an original physical spin")
+        return rows[i]["spin_index"], tuple(rows[i]["image"])
+    if i >= len(model["sites"]) or model["sites"][i].get("kind", "spin") != "spin":
+        raise ValueError("a grouped result requires its original site map")
+    return sum(len(s.get("spins", [s])) for s in model["sites"][:i]), _ZERO
+
+
+def _selectors(result, op, section, names):
+    cfg = result["input"][section]["probes"]
+    default_kind = "components" if "local_schema" in result else "spin"
+    for key, weight in terms(op):
+        spin, shift = None, _ZERO
+        if isinstance(key, tuple) and len(key) == 2:
+            name, site = key
+            channel = channel_index(names, name)
+            if cfg[channel].get("kind", default_kind) not in ("spin", "moment"):
+                raise ValueError("site selection requires a spin or moment channel")
+            spin, shift = physical_spin(result, site)
+        elif isinstance(key, str):
+            channel = channel_index(names, key)
+        elif section in ("static_structure", "frequency_moments", "ground_frequency_moments"):
+            # A raw component index uses the compiled cell origin.
+            index = _order(key, "component")
+            if index >= len(result[section]["components"]):
+                raise ValueError("static pair component index out of range")
+            yield None, index, shift, weight
+            continue
+        else:
+            raise ValueError("expected a probe name or (name, site)")
+        yield channel, spin, shift, weight
+
+
+def _components(result, op, *, physical=False, section="static_structure"):
+    s = result[section]
+    weights = {}
+    images = {}
+    if physical and hasattr(result, "_site_map"):
+        images = {f"spin_{row['spin_index']}": tuple(row["image"])
+                  for row in result._site_map["sites"] if row["spin_index"] is not None}
+    for channel, spin, shift, factor in _selectors(result, op, section, s["channels"]):
+        if channel is None:
+            ids = [spin]
+        else:
+            ids = [k for k, row in enumerate(s["components"]) if row["channel"] == channel and
+                   (spin is None or row["id"] == f"spin_{spin}")]
+            if spin is not None and not ids:
+                # Ordinary spin inputs omit exactly zero projections, including
+                # sites masked by weights. They contribute zero in a linear sum.
+                if not any(row["channel"] == channel for row in s["components"]):
+                    continue
+                if not all(row["id"].startswith("spin_") for row in s["components"]
+                           if row["channel"] == channel):
+                    raise ValueError("physical spin is absent from this channel")
+        if physical and channel is not None and spin is None:
+            kind = result["input"][section]["probes"][channel].get("kind")
+            use_images = kind in ("spin", "moment")
+        else:
+            use_images = False
+        for i in ids:
+            origin = images.get(s["components"][i]["id"], shift) if use_images else shift
+            key = (i, origin) if physical else i
+            weights[key] = weights.get(key, 0.) + factor
+    return weights
+
+
+def _divisor(result, per):
+    if per not in ("cell", "site"):
+        raise ValueError("per must be 'site' or 'cell'")
+    if per == "cell":
+        return 1
+    if not result.get("sites_per_cell"):
+        raise ValueError("physical spin count is unspecified, use per='cell'")
+    return result["sites_per_cell"]
+
+
+def _ensure_static(result, ops, q):
+    if "static_structure" not in result:
+        for op in ops:
+            for key, _ in terms(op):
+                if isinstance(key, tuple) and len(key) == 2:
+                    key = key[0]
+                if not isinstance(key, str):
+                    raise ValueError("component indices require saved static_structure data")
+                if getattr(result, "_live_thermal", False):
+                    result._thermal_index(key)
+        result._ensure_equal_time(q)
+    return result["static_structure"]
+
+
+def _sum_rows(rows, n):
+    from . import _complex_coefficient
+    values = [0j] * (n + 1)
+    for row, weight in rows:
+        if len(row) != len(values):
+            raise ValueError("inconsistent covariance order")
+        for k, z in enumerate(row):
+            values[k] += weight * _complex_coefficient(z)
+    return values
+
+
+def _series(result, values, name, per):
+    from . import ComplexSeries
+    variable = "beta" if result["backend"] == "high_temperature" else "lambda"
+    return ComplexSeries(values, variable=variable, normalization=f"per {per}", name=name)
+
+
+def _real(series):
+    if any(abs(z.imag) > 1e-10 * (1 + abs(z)) for z in series.coefficients):
+        raise ValueError("non-real diagonal fluctuation")
+    return series.real
+
+
+def _cell(result):
+    m = result["input"]["model"]
+    return unit_cell(*m.get("lattice", _AXES), dimension=m.get("dimension", 1),
+                     coordinates="fractional")
+
+
+def _spatial_weight(cell, direction):
+    # Derivatives are with respect to physical wave number, not Miller indices.
+    if direction is not None:
+        axis = _unit(_vec(direction))
+        return lambda d: _dot(cell.cartesian(d), axis)**2
+    axes = []
+    for v in cell.lattice[:cell.dimension]:
+        for u in axes:
+            v = _sub(v, tuple(_dot(v, u)*x for x in u))
+        axes.append(_unit(v))
+
+    def mean_square(delta):
+        r = cell.cartesian(delta)
+        return sum(_dot(r, u)**2 for u in axes) / len(axes)
+    return mean_square
+
+
+def covariance(result, first, second, momentum, per, spatial=None):
+    divisor = _divisor(result, per)
+    q = _vec(momentum)
+    s = _ensure_static(result, [first, second], q)
+    if spatial is None and isinstance(first, str) and isinstance(second, str):
+        i, j = (channel_index(s["channels"], op) for op in (first, second))
+        for point in s["momenta"]:
+            if _vec(point["q"]) == q:
+                from . import _complex_coefficient
+                scale = (result.get("sites_per_cell") or 1) / divisor
+                values = [scale * _complex_coefficient(t[i][j]) for t in point["tensor_series"]]
+                if len(values) != result.order + 1:
+                    raise ValueError("inconsistent covariance order")
+                return _series(result, values, f"covariance({first},{second})", per)
+    left = _components(result, first)
+    right = _components(result, second)
+    rows = _fourier_rows(s, left, right, q, divisor, spatial)
+    return _series(result, _sum_rows(rows, result.order), "covariance", per)
+
+
+def _fourier_rows(s, left, right, q, divisor, spatial=None):
+    components = s["components"]
+    for row in s["covariance"]:
+        i, j = row["a"], row["b"]
+        weight = left.get(i, 0.).conjugate() * right.get(j, 0.)
+        if not weight:
+            continue
+        d = _add(row["delta"], _sub(components[j]["position"], components[i]["position"]))
+        phase = cmath.exp(2j * math.pi * math.remainder(_dot(q, d), 1.))
+        if spatial is not None:
+            weight *= spatial(d)
+        yield row["coefficients"], weight * phase / divisor
+
+
+def length_squared(result, op, momentum, direction):
+    from . import Series
+    q = _vec(momentum)
+    spatial = _spatial_weight(_cell(result), direction)
+    denominator = _real(covariance(result, op, op, q, "cell"))
+    numerator = _real(covariance(result, op, op, q, "cell", spatial))
+    # The connected structure factor can start above order zero at T=0.
+    # Cancel shared exact zeros and report only the remaining known order.
+    n = next((i for i, x in enumerate(denominator.coefficients) if x != 0), None)
+    if n is None or any(numerator.coefficients[:n]):
+        raise ValueError("vanishing structure factor, no regular correlation-length series")
+    ratio = numerator.shifted(-n) / (2 * denominator.shifted(-n))
+    return Series(ratio.coefficients, variable=denominator.variable,
+                  name="correlation_length_squared", normalization="squared lattice length units")
+
+
+def _real_space_rows(s, left, right):
+    # One component may appear both at its compiled origin and at a physical
+    # site displaced from the block origin. Keep these contributions distinct.
+    def by_component(weights):
+        groups = {}
+        for (i, shift), weight in weights.items():
+            groups.setdefault(i, []).append((shift, weight))
+        return groups
+
+    a, b = by_component(left), by_component(right)
+    for row in s["covariance"]:
+        for si, u in a.get(row["a"], ()):
+            for sj, v in b.get(row["b"], ()):
+                if row.get("known_order", len(row["coefficients"])-1) != len(row["coefficients"])-1:
+                    raise ValueError("invalid static series length")
+                yield _add(row["delta"], _sub(sj, si)), row["coefficients"], u.conjugate() * v
+
+
+def connected_correlations(result, first, second):
+    s = _ensure_static(result, [first, second], _ZERO)
+    left = _components(result, first, physical=True)
+    right = _components(result, second, physical=True)
+    by_delta = {}
+    for d, coeffs, w in _real_space_rows(s, left, right):
+        by_delta.setdefault(d, []).append((coeffs, w))
+    out = {}
+    for d, rows in sorted(by_delta.items()):
+        values = tuple(_sum_rows(rows, result.order))
+        if any(values):
+            out[d] = values
+    return out
+
+
+def _check_delta(result, delta, connected):
+    if type(connected) is not bool:
+        raise ValueError("connected must be Boolean")
+    d = tuple(delta)
+    if not 1 <= len(d) <= 3 or any(isinstance(i, bool) or not isinstance(i, Integral)
+                                   or not -(2**31) <= i < 2**31 for i in d):
+        raise ValueError("delta must contain one to three integer cell coordinates")
+    d += (0,) * (3-len(d))
+    if any(d[result["input"]["model"].get("dimension", 1):]):
+        raise ValueError("static pair outside periodic dimensions")
+    return d
+
+
+def _moment_sum(rows, order):
+    from . import _complex_coefficient
+    entries = [(v, w) for v, w in rows if w]
+    if any(len(v) != order+1 for v, _ in entries):
+        raise ValueError("inconsistent frequency moment order")
+
+    def add(k):
+        values = [w * _complex_coefficient(v[k]) for v, w in entries]
+        return complex(math.fsum(x.real for x in values), math.fsum(x.imag for x in values))
+    return tuple(add(k) for k in range(order+1))
+
+
+def frequency_moments(result, first, second, momentum, per):
+    s = result["frequency_moments"]
+    q, divisor = _vec(momentum), _divisor(result, per)
+    left = _components(result, first, section="frequency_moments")
+    right = _components(result, second, section="frequency_moments")
+    return _moment_sum(_fourier_rows(s, left, right, q, divisor), result.order)
+
+
+def frequency_correlation(result, first, second, delta, connected):
+    from . import _complex_coefficient
+    s = result["frequency_moments"]
+    d = _check_delta(result, delta, connected)
+    left = _components(result, first, section="frequency_moments", physical=True)
+    right = _components(result, second, section="frequency_moments", physical=True)
+    rows = ((v, w) for r, v, w in _real_space_rows(s, left, right) if r == d)
+    values = _moment_sum(rows, result.order)
+    if connected:
+        return values
+
+    def mean(weights):
+        return sum(w * _complex_coefficient(s["means"][i]) for (i, _), w in weights.items())
+
+    return (values[0] + mean(left).conjugate()*mean(right), *values[1:])
+
+
+def correlation(result, first, second, delta, connected):
+    from . import _native
+    d = _check_delta(result, delta, connected)
+    s = _ensure_static(result, [first, second], _ZERO)
+    left = _components(result, first, physical=True)
+    right = _components(result, second, physical=True)
+
+    if not connected and isinstance(first, Integral) and isinstance(second, Integral):
+        for row in s.get("correlations", ()):
+            if (row["a"], row["b"], tuple(row["delta"])) == (first, second, d):
+                if row.get("known_order", result.order) != result.order:
+                    raise ValueError("invalid static series length")
+                return tuple(_sum_rows([(row["coefficients"], 1)], result.order))
+
+    rows = ((coeffs, w) for delta, coeffs, w in _real_space_rows(s, left, right) if delta == d)
+    values = _sum_rows(rows, result.order)
+    if connected:
+        return tuple(values)
+    if "means" not in s:
+        raise ValueError("this result has no static component means")
+
+    def mean(weights):
+        def terms():
+            for (i, _), weight in weights.items():
+                row = s["means"][i]
+                if row.get("known_order", result.order) != result.order:
+                    raise ValueError("invalid static series length")
+                yield row["coefficients"], weight
+        return _sum_rows(terms(), result.order)
+    return tuple(_native.static_correlation(mean(left), mean(right), values))
+
+
+
+def _columns(result, op, names, saved, local):
+    """Collect factors before visiting the potentially large transition tables."""
+    coefficients = {}
+    for channel, spin, _, weight in _selectors(result, op, "dynamics", names):
+        columns = coefficients.setdefault(channel, {})
+        for k, c in enumerate(saved[channel]["components"]):
+            if spin is not None:
+                if local and c["id"] != f"spin_{spin}":
+                    continue
+                if not local and c.get("site_index") != spin:
+                    continue
+            columns[k] = columns.get(k, 0.) + weight
+    return coefficients
+
+
+def response_data(result, probes, *, include_pairs=True, pair_key="two_particle"):
+    """Form new transition amplitudes before diagonalization and pair interference."""
+    if probes is None:
+        return result._data
+    if not isinstance(probes, Mapping) or not probes or "dynamics" not in result:
+        raise ValueError("expected a nonempty probe mapping and saved dynamical amplitudes")
+    from . import _complex_coefficient
+    local = "local_schema" in result
+    saved = result["dynamics"]["probes"]
+    names = [p["name"] for p in saved]
+    pairs = result.get(pair_key, {}).get("probes") if include_pairs else None
+    if pairs is not None and [p["name"] for p in pairs] != names:
+        raise ValueError("inconsistent saved pair probes")
+    one, two = [], []
+    for label, op in probes.items():
+        if not isinstance(label, str) or not label.strip():
+            raise ValueError("each recombined probe needs a nonempty name")
+        # Spin inputs have a fixed site + bond column layout. Local columns
+        # carry individual centers and may differ even within a single block.
+        components = [] if local else saved[0]["components"]
+        tables = [{}, {}]
+        for channel, weights in _columns(result, op, names, saved, local).items():
+            source = saved[channel]
+            if source.get("known_order", result.order) != result.order:
+                raise ValueError("inconsistent saved transition order")
+            ids = {}
+            for k in weights:
+                c = source["components"][k]
+                if local:
+                    ids[k] = len(components)
+                    components.append(dict(c, index=len(components)))
+                else:
+                    if c != components[k]:
+                        raise ValueError("inconsistent spin response component positions")
+                    ids[k] = k
+            for t, item in enumerate((source, pairs[channel] if pairs else None)):
+                if item is None:
+                    continue
+                column, row, delta = (("component", "row", "displacement") if t
+                                      else ("b", "a", "delta"))
+                for entry in item["transition_amplitudes"]:
+                    k = entry[column]
+                    if not 0 <= k < len(source["components"]):
+                        raise ValueError("invalid saved transition component")
+                    if k not in ids or not weights[k]:
+                        continue
+                    weight = weights[k]
+                    key = (entry[row], ids[k], tuple(entry[delta]))
+                    if key not in tables[t]:
+                        tables[t][key] = dict(entry, **{column: ids[k]},
+                                              coefficients=[0j] * (result.order + 1))
+                    target = tables[t][key]["coefficients"]
+                    if len(entry["coefficients"]) != len(target):
+                        raise ValueError("inconsistent transition order")
+                    for n, z in enumerate(entry["coefficients"]):
+                        target[n] += weight * _complex_coefficient(z)
+        one.append(dict(name=label, components=components, known_order=result.order,
+                        transition_amplitudes=list(tables[0].values())))
+        if pairs:
+            two.append(dict(name=label, transition_amplitudes=list(tables[1].values())))
+    # These views are passed directly to the native spectral routines. The
+    # original amplitudes and archived input stay untouched.
+    data = dict(result._data, dynamics=dict(probes=one))
+    data.pop("static_structure", None)
+    if not include_pairs:
+        data.pop(pair_key, None)
+    if pairs:
+        data[pair_key] = dict(result[pair_key], probes=two)
+    return data

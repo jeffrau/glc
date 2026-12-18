@@ -1,0 +1,24 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "general-linked-cluster"
+version = "0.24.0"
+description = "Quantum-magnet linked-cluster series and extrapolation in modern C++"
+readme = "README.md"
+requires-python = ">=3.10"
+maintainers = [{name = "Jeff Rau"}]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "numpy"]
+plots = ["numpy", "matplotlib"]
+
+[tool.scikit-build]
+cmake.build-type = "Release"
+wheel.packages = ["python/glc"]
+build.tool-args = ["-j4"]
+
+[tool.scikit-build.cmake.define]
+GLC_BUILD_PYTHON = "ON"
+BUILD_TESTING = "OFF"
