@@ -1,19 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" color="#e6e6e6">
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" color="#f1f1f1">
   <title>Five-site clusters on a square lattice</title>
-  <desc>Each tree spans two lattice spacings along each axis. All placements use a twelve-pixel grid.</desc>
+  <desc>Five-site trees on a twelve-pixel grid in the margins of the 1100-pixel content area.</desc>
   <style>
-    /* The viewport changes which clusters are shown, never their scale. */
-    @media (max-width: 1200px) { .wide {display:none} }
-    @media (min-width: 1201px) { .compact {display:none} }
-    @media (min-width: 792px) { .phone {display:none} }
-    @media (max-width: 584px) { .tablet {display:none} }
-    /* Each outer band needs room for its widest cluster and its end sites. */
-    @media (max-width: 479px) { .w480 {display:none} }
-    @media (max-width: 623px) { .w624 {display:none} }
-    @media (max-width: 767px) { .w768 {display:none} }
-    @media (max-width: 911px) { .w912 {display:none} }
-    @media (max-width: 1055px) { .w1056 {display:none} }
-    @media (max-width: 1199px) { .w1200 {display:none} }
+    /* Show whole clusters only when the side margins have room. */
     @media (max-width: 1271px) { .w1272 {display:none} }
     @media (max-width: 1367px) { .w1368 {display:none} }
     @media (max-width: 1463px) { .w1464 {display:none} }
@@ -61,40 +50,6 @@
     <g id="g11"><path d="M-12 -12 -12 0 0 0 12 12 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="12"/><use href="#s" x="12" y="0"/></g>
     <g id="g12"><path d="M-12 -12 -12 0 0 12 0 0 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="0" y="12"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="0"/></g>
     <g id="g13"><path d="M-12 -12 0 0 -12 0 -12 12M0 0 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="-12" y="0"/><use href="#s" x="-12" y="12"/><use href="#s" x="12" y="0"/></g>
-    <g id="north">
-      <use href="#g13" transform="translate(-528 36)"/>
-      <use href="#g11" transform="translate(-468 48) rotate(180)"/>
-      <use href="#g8" transform="translate(-372 24) rotate(90)"/>
-      <use href="#g11" transform="translate(-300 60) rotate(270)"/>
-      <use href="#g2" transform="translate(-204 36) rotate(180)"/>
-      <use href="#g5" transform="translate(-132 48)"/>
-      <use href="#g8" transform="translate(-36 24) rotate(90)"/>
-      <use href="#g1" transform="translate(36 48) rotate(180)"/>
-      <use href="#g12" transform="translate(108 84) rotate(270)"/>
-      <use href="#g1" transform="translate(156 24) rotate(180)"/>
-      <use href="#g1" transform="translate(240 36) rotate(180)"/>
-      <use href="#g13" transform="translate(312 72)"/>
-      <use href="#g3" transform="translate(384 24) rotate(90)"/>
-      <use href="#g3" transform="translate(480 48) rotate(270)"/>
-      <use href="#g2" transform="translate(540 72) rotate(90)"/>
-    </g>
-    <g id="south">
-      <use href="#g9" transform="translate(-540 -48)"/>
-      <use href="#g9" transform="translate(-468 -24)"/>
-      <use href="#g3" transform="translate(-384 -48) rotate(270)"/>
-      <use href="#g12" transform="translate(-312 -24) rotate(270)"/>
-      <use href="#g3" transform="translate(-252 -48)"/>
-      <use href="#g12" transform="translate(-180 -24)"/>
-      <use href="#g10" transform="translate(-96 -60) rotate(90)"/>
-      <use href="#g10" transform="translate(-24 -36) rotate(270)"/>
-      <use href="#g12" transform="translate(72 -24) rotate(90)"/>
-      <use href="#g6" transform="translate(132 -72) rotate(90)"/>
-      <use href="#g11" transform="translate(204 -36) rotate(90)"/>
-      <use href="#g11" transform="translate(288 -72) rotate(90)"/>
-      <use href="#g4" transform="translate(360 -36) rotate(90)"/>
-      <use href="#g4" transform="translate(444 -60) rotate(90)"/>
-      <use href="#g5" transform="translate(528 -24) rotate(270)"/>
-    </g>
     <g id="sides">
       <use href="#g6" class="w4056" transform="translate(-1968 -180) rotate(270)"/>
       <use href="#g10" class="w4056" transform="translate(-1968 0) rotate(180)"/>
@@ -281,62 +236,8 @@
       <use href="#g0" class="w4056" transform="translate(1968 96) rotate(90)"/>
       <use href="#g7" class="w4056" transform="translate(1968 204) rotate(180)"/>
     </g>
-    <g id="compact-top">
-      <use href="#g9" class="w1200" transform="translate(-540 24)"/>
-      <use href="#g4" class="w1056" transform="translate(-456 36) rotate(270)"/>
-      <use href="#g5" class="w912" transform="translate(-384 24) rotate(90)"/>
-      <use href="#g3" class="w624" transform="translate(-288 24) rotate(180)"/>
-      <use href="#g6" class="w480" transform="translate(-216 24)"/>
-      <use href="#g7" transform="translate(-120 24) rotate(90)"/>
-      <use href="#g6" transform="translate(-48 36) rotate(180)"/>
-      <use href="#g4" transform="translate(36 24) rotate(180)"/>
-      <use href="#g9" transform="translate(108 36) rotate(270)"/>
-      <use href="#g2" class="w480" transform="translate(204 24) rotate(90)"/>
-      <use href="#g6" class="w624" transform="translate(288 36) rotate(180)"/>
-      <use href="#g1" class="w768" transform="translate(348 24) rotate(90)"/>
-      <use href="#g0" class="w912" transform="translate(420 36) rotate(270)"/>
-      <use href="#g2" class="w1200" transform="translate(516 24) rotate(90)"/>
-    </g>
-    <g id="compact-bottom">
-      <use href="#g0" class="w1200" transform="translate(-528 -24) rotate(270)"/>
-      <use href="#g3" class="w1056" transform="translate(-468 -36) rotate(90)"/>
-      <use href="#g8" class="w912" transform="translate(-372 -24) rotate(180)"/>
-      <use href="#g2" class="w768" transform="translate(-300 -36)"/>
-      <use href="#g6" class="w480" transform="translate(-204 -24) rotate(270)"/>
-      <use href="#g2" transform="translate(-108 -36) rotate(180)"/>
-      <use href="#g5" transform="translate(-24 -24) rotate(180)"/>
-      <use href="#g1" transform="translate(60 -36) rotate(270)"/>
-      <use href="#g6" transform="translate(132 -24) rotate(270)"/>
-      <use href="#g2" class="w480" transform="translate(192 -24)"/>
-      <use href="#g1" class="w624" transform="translate(276 -24) rotate(90)"/>
-      <use href="#g1" class="w768" transform="translate(360 -24) rotate(270)"/>
-      <use href="#g5" class="w1056" transform="translate(456 -36) rotate(270)"/>
-      <use href="#g2" class="w1200" transform="translate(528 -24)"/>
-    </g>
-    <g id="top-left">
-      <use href="#g6" transform="translate(24 108) rotate(270)"/>
-      <use href="#g9" transform="translate(24 192) rotate(90)"/>
-      <use href="#g4" class="tablet" transform="translate(84 144)"/>
-    </g>
-    <g id="top-right">
-      <use href="#g1" transform="translate(-24 96) rotate(90)"/>
-      <use href="#g7" transform="translate(-24 168) rotate(90)"/>
-      <use href="#g2" class="tablet" transform="translate(-84 108) rotate(180)"/>
-    </g>
   </defs>
   <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-    <g class="wide">
-      <use href="#north" x="50%"/>
-      <use href="#south" x="50%" y="100%"/>
-      <use href="#sides" x="50%" y="50%"/>
-    </g>
-    <g class="compact">
-      <use href="#compact-top" x="50%"/>
-      <use href="#compact-bottom" x="50%" y="100%"/>
-    </g>
-    <g class="phone">
-      <use href="#top-left"/>
-      <use href="#top-right" x="100%"/>
-    </g>
+    <use href="#sides" x="50%" y="50%"/>
   </g>
 </svg>
