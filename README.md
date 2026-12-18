@@ -2,7 +2,7 @@
 
 [Website](https://jeffrau.ca/glc/) · [Tutorials](https://jeffrau.ca/glc/tutorials.html) · [Verification inventory](https://jeffrau.ca/glc/inventory.html)
 
-> Generative AI wrote the code for GLC and carried out the comparisons with published results. I directed the development and verification process. I did not implement GLC, and I do not understand the code well enough to vouch for its correctness. Please verify results independently before relying on them in your research.
+> **Generative AI wrote the code for GLC and carried out the [comparisons with published results](https://jeffrau.ca/glc/inventory.html).** I directed the development and verification process. Based on this extensive testing, I believe GLC is correct, although I do not understand its internal workings well enough to independently assess the implementation. As with any scientific software, please verify the results you rely on in your research.
 
 GLC is a C++20 library with a Python interface for perturbative linked-cluster
 expansions of quantum magnets. It computes thermodynamic-limit series for
