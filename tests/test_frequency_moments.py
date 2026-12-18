@@ -60,6 +60,10 @@ def test_odd_cross_moments_and_polarization(spin):
     scale = spin*(spin+1)/3
     xy = [1j*scale*2**k if k%2 else 0 for k in range(8)]
     assert r.frequency_correlation("x", "y") == pytest.approx(xy, abs=1e-13)
+    for values in (r.frequency_correlation("x", "y"), r.frequency_moments("x", "y")):
+        assert isinstance(values, tuple)
+        assert values.real == pytest.approx([v.real for v in xy])
+        assert values.imag == pytest.approx([v.imag for v in xy])
     assert r.frequency_moments("y", "x") == pytest.approx([-v for v in xy])
     assert r.frequency_moments({"x":1, "y":1j}) == pytest.approx(
         [2*scale*(-2)**k for k in range(8)])

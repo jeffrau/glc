@@ -33,8 +33,8 @@ for every stored scalar key.
 | [Experimental ground-state frequency moments](ground-moments.md) | `r = glc.experimental.frequency_moments(calc, mapping, powers=[4])` | `r.frequency_moment(a, 4, momentum=q)`, `r.frequency_moment_at(a, 4, delta=d)` |
 | [Thermal susceptibility](response.md#one-spin-in-a-field) | `calc.add_observable(mapping)` | `r.susceptibility(a, b)` or `r.susceptibility_tensor()` |
 | [Higher field derivatives](response.md#higher-field-derivatives) | `glc.high_temperature(m, order=n, field_order=k)` and one `calc.add_observable(name, op)` | `r.field_derivative(name, k)` |
-| [Ground-state susceptibility](response.md#ground-state-derivatives) | `calc.add_static_response(op)` | `r.series("susceptibility_per_site")` |
-| Energy derivatives or twist stiffness | `calc.add_static_response(op, kind=..., contact=...)` | `r.series("energy_derivative_per_site")`, `r.series("energy_second_derivative_per_site")` or `r.series("stiffness_per_site")` |
+| [Ground-state susceptibility](response.md#ground-state-derivatives) | `calc.add_static_response(op)` | `r.static_response().susceptibility` |
+| Energy derivatives or twist stiffness | `calc.add_static_response(op, kind=..., contact=...)` | Read `energy_derivative`, `energy_second_derivative` or `stiffness` on `r.static_response()` |
 | [Variance and ordered covariance](response.md#ordered-products) of all named thermal sources | `calc.add_covariances()` | `r.variance(a)`, `r.covariance(a, b)` or `r.covariance_tensor()` |
 | [Connected structure factor](correlations.md#basis-phases) of explicit probes | `calc.add_static_structure_factor(probes)` | `r.variance(a, momentum=q)` or `r.covariance(a, b, momentum=q)` |
 | [Real-space correlations](correlations.md#real-space-pairs) | Either equal-time request above | `r.correlation(a, b, delta)`, `r.connected_correlation(a, b, delta)`, `r.connected_correlations(a, b)` or `r.physical_correlation(name, i, j, delta)` |
@@ -172,14 +172,27 @@ twice. A moment already includes the local magnetic factors. The spin
 projection is independent of $g$. Neither operator changes the reference.
 
 ```text
-glc.spin(direction, *, weights=None)
-glc.moment(direction, *, weights=None)
-glc.cartesian_spins(*, weights=None, prefix='S')
-glc.cartesian_moments(*, weights=None, prefix='M')
+glc.spin(direction, *, weights=None, site=None)
+glc.moment(direction, *, weights=None, site=None)
+glc.cartesian_spins(*, weights=None, prefix='S', site=None)
+glc.cartesian_moments(*, weights=None, prefix='M', site=None)
 glc.onsite(matrices)
 ```
 
-The first two calls make one operator. The Cartesian helpers return a
+In three dimensions `"x"`, `"y"` and `"z"` denote the Cartesian unit
+vectors. Use `site=` to select a physical spin in each translation cell.
+With the two sites above, `glc.spin("z", site=a)` gives the same request as
+`glc.spin([0, 0, 1], weights=[1, 0])`. For a placed block use a constituent
+such as `site=rung[left]`. Choose either `site` or `weights`. The per-spin
+normalization still counts all physical spins in the cell.
+
+```python
+local_z = glc.spin("z", site=a)
+pauli_z = glc.spin([0, 0, 2], site=a)
+staggered_moment = glc.moment("z", weights=[1, -1])
+```
+
+The first two calls in the signature list make one operator. The Cartesian helpers return a
 mapping of three operators, named `Sx`, `Sy`, `Sz` or `Mx`, `My`, `Mz`
 by default. Weights default to one. Give one scalar per spin in basis
 order or a mapping covering the physical handles. For different axes on

@@ -47,6 +47,56 @@ def channel_index(names, name):
     return names.index(name)
 
 
+class StaticResponse:
+    """Saved zero-temperature energy derivatives per physical spin or cell."""
+
+    def __init__(self, result, per):
+        if "static_response" not in result:
+            raise ValueError("no saved static response, request add_static_response() before running")
+        _divisor(result, per)
+        self.kind = result["static_response"]["kind"]
+        self.per = per
+        self._result = result
+
+    @property
+    def energy_derivative(self):
+        """First derivative with the sign of the requested linear insertion."""
+        return self._result.series(f"energy_derivative_per_{self.per}")
+
+    @property
+    def energy_second_derivative(self):
+        """Second derivative including any quadratic contact term."""
+        return self._result.series(f"energy_second_derivative_per_{self.per}")
+
+    @property
+    def susceptibility(self):
+        """Minus the second derivative for a field."""
+        if self.kind != "field":
+            raise ValueError("susceptibility requires a field response")
+        return self._result.series(f"susceptibility_per_{self.per}")
+
+    @property
+    def stiffness(self):
+        """Second derivative for a twist."""
+        if self.kind != "twist":
+            raise ValueError("stiffness requires a twist response")
+        return self._result.series(f"stiffness_per_{self.per}")
+
+
+class FrequencyMoments(tuple):
+    """Complex moments in power order, with explicit projections onto either part."""
+
+    @property
+    def real(self):
+        """Real parts in the original power order."""
+        return tuple(z.real for z in self)
+
+    @property
+    def imag(self):
+        """Imaginary parts in the original power order."""
+        return tuple(z.imag for z in self)
+
+
 @dataclass(frozen=True)
 class _spin_index:
     """Constituent number in compiled order, including translated blocks."""

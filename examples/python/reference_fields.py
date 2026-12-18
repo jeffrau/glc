@@ -13,7 +13,7 @@ def calculation(order=4, h=1.8):
     m.add_exchange(glc.neighbours(cell), [[.9, 0, 0], [0, .9, 0], [0, 0, 1.2]])
     calc = glc.high_field(m, order=order, reference_fields=[[0, 0, h], [0, 0, -h]])
     calc.add_two_particle(momenta=[])
-    calc.add_dynamical_structure_factor({"sz": glc.spin([0, 0, 1])})
+    calc.add_dynamical_structure_factor({"sz": glc.spin("z")})
     return calc
 
 

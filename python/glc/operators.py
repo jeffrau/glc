@@ -17,31 +17,44 @@ class _probe:
     args: tuple
 
 
-def spin(direction, *, weights=None):
-    """Projection on a common unnormalized axis, with optional scalar spin weights."""
-    return _probe("spin", (direction, weights))
+def _projection(kind, direction, weights, site):
+    if isinstance(direction, str):
+        if direction not in ("x", "y", "z"):
+            raise ValueError("expected 'x', 'y', 'z' or a direction vector")
+        direction = tuple(int(axis == direction) for axis in "xyz")
+    if site is not None and weights is not None:
+        raise ValueError("choose either site or weights")
+    return _probe(kind, (direction, weights, site))
 
 
-def moment(direction, *, weights=None):
-    """Projection of mu_b g S along the supplied direction."""
-    return _probe("moment", (direction, weights))
+def spin(direction, *, weights=None, site=None):
+    """Project spin along 'x', 'y', 'z' or an unnormalized vector.
+
+    By default sum all spins. Select one physical site or placed block
+    constituent with site=a, or give weights for every spin in the cell.
+    """
+    return _projection("spin", direction, weights, site)
 
 
-def _cartesian(probe, weights, prefix):
+def moment(direction, *, weights=None, site=None):
+    """Project mu_b g S along a Cartesian axis or vector. Select sites as in spin()."""
+    return _projection("moment", direction, weights, site)
+
+
+def _cartesian(probe, weights, prefix, site):
     if not isinstance(prefix, str):
         raise TypeError("expected a string prefix")
-    return {prefix + axis: probe(vector, weights=weights) for axis, vector in
-            zip("xyz", ((1, 0, 0), (0, 1, 0), (0, 0, 1)))}
+    return {prefix + axis: probe(axis, weights=weights, site=site) for axis in "xyz"}
 
 
-def cartesian_spins(*, weights=None, prefix="S"):
-    """Three named spin projections in model coordinates."""
-    return _cartesian(spin, weights, prefix)
+def cartesian_spins(*, weights=None, prefix="S", site=None):
+    """Three named spin projections, optionally restricted to one physical spin."""
+    return _cartesian(spin, weights, prefix, site)
 
 
-def cartesian_moments(*, weights=None, prefix="M"):
-    """Three named physical moment projections, including local g matrices and mu_b."""
-    return _cartesian(moment, weights, prefix)
+def cartesian_moments(*, weights=None, prefix="M", site=None):
+    """Three named moment projections with local g and mu_b, optionally on one spin."""
+    return _cartesian(moment, weights, prefix, site)
 
 
 def onsite(matrices):
@@ -120,7 +133,11 @@ def _dimension(data):
     return prod(_twice_spin(s["spin"])+1 for s in data.get("spins", [data]))
 
 
-def _ordered(values, sites):
+def _ordered(values, sites, site=None):
+    if site is not None:
+        if site not in sites:
+            raise ValueError("site must be a physical spin of this model")
+        return [int(a == site) for a in sites]
     if isinstance(values, Mapping):
         if set(values) != set(sites):
             raise ValueError("site mapping must cover the original sites exactly")
@@ -303,10 +320,10 @@ class _layout:
                                           right=f"S{r}.{j}", coefficient=value))
         return dict(kind="components", components=terms)
 
-    def _weights(self, weights, sign):
+    def _weights(self, weights, sign, site):
         if any(s["kind"] == "local" for s in self.m._spaces.values()):
             raise ValueError("use named component operators for a matrix or mixed cell")
-        if weights is None and all(sign(a) == 1 for a in self.m._spaces):
+        if weights is None and site is None and all(sign(a) == 1 for a in self.m._spaces):
             return {}
 
         def atoms(a):
@@ -314,7 +331,8 @@ class _layout:
                 return [_atom(a, i) for i in range(len(self.m._spaces[a]["spins"]))]
             return [a]
         order = [x for a in self.m._spaces for x in atoms(a)]
-        w = dict.fromkeys(order, 1) if weights is None else dict(zip(order, _ordered(weights, order)))
+        w = (dict.fromkeys(order, 1) if weights is None and site is None
+             else dict(zip(order, _ordered(weights, order, site))))
         return dict(weights=[_real(w[x]) * sign(item.site) for group in self.groups
                              for item in group for x in atoms(item.site)])
 
@@ -331,11 +349,11 @@ class _layout:
         if not isinstance(op, _probe):
             raise TypeError("expected a measurement operator")
         if op.kind in ("spin", "moment"):
-            direction, weights = op.args
+            direction, weights, site = op.args
             if len(direction) != 3:
                 raise ValueError("spin directions require three components")
             return dict(kind=op.kind, direction=list(map(_real, direction)),
-                        **self._weights(weights, sign))
+                        **self._weights(weights, sign, site))
         if op.kind in ("bond", "energy"):
             return self._bond_probe(op, sign)
         if op.kind == "onsite":

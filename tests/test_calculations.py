@@ -359,6 +359,46 @@ def test_mixed_matrix_products():
     assert calc.run().susceptibility("z", "x", per="cell").coefficients[2] == pytest.approx(-1/6)
 
 
+@pytest.mark.parametrize("classical", [False, True])
+def test_named_axis_and_site_request(classical):
+    m, a, b, *_ = chain()
+    if classical:
+        m = glc.as_classical(m)
+    direct = glc.high_temperature(m, order=2)
+    direct.add_observable(glc.cartesian_spins(site=b))
+    direct.add_observable(glc.cartesian_moments(site=a))
+    direct.add_observable("pauli", glc.spin([0, 0, 2], site=b))
+    explicit = glc.high_temperature(m, order=2)
+    for axis, vector in zip("xyz", [x, [0, 1, 0], z]):
+        explicit.add_observable("S" + axis, glc.spin(vector, weights=[0, 1]))
+    explicit.add_observable(glc.cartesian_moments(weights={a: 1, b: 0}))
+    explicit.add_observable("pauli", glc.spin([0, 0, 2], weights=[0, 1]))
+    assert json.dumps(glc.native_input(direct.request())) == json.dumps(glc.native_input(explicit.request()))
+    with pytest.raises(ValueError, match="site or weights"):
+        glc.spin("x", site=a, weights=[0, 1])
+    with pytest.raises(ValueError, match="direction"):
+        glc.moment("xy")
+    with pytest.raises(ValueError, match="site"):
+        direct.add_observable("foreign", glc.spin("z", site=chain()[1]))
+
+
+def test_project_on_translated_spin_and_placed_constituent():
+    m, a, b, *_ = chain()
+    block = glc.block()
+    left, right = block.add_spin(.5), block.add_spin(.5)
+    block.add_exchange(left, right, 1)
+    ladder = glc.model()
+    rung = ladder.add_site(block)
+    for model, site, options in [(ladder, rung[right], {}),
+                                 (m, b, dict(blocks=[[b.at([1]), a]]))]:
+        direct = glc.local_product(model, order=2, **options)
+        direct.add_static_response(glc.spin("z", site=site), wavevector=[.5])
+        explicit = glc.local_product(model, order=2, **options)
+        explicit.add_static_response(glc.spin(z, weights=[0, 1]), wavevector=[.5])
+        assert direct.request() == explicit.request()
+    assert direct.request()["static_response"]["A"]["weights"] == [-1, 0]
+
+
 def test_site_field_and_moment():
     cell = glc.unit_cell([1])
     a = cell.add_site([0])
@@ -392,10 +432,56 @@ def test_named_exact_and_float():
             assert result.expectation("ms").coefficients[0] == (0 if fn is glc.high_temperature else .5)
             if fn is glc.high_temperature:
                 assert result.susceptibility("ms").coefficients[1] == .25
+                if arithmetic == "rational":
+                    text = result.susceptibility("ms").coefficients_text
+                    assert list(text) == result["series"]["susceptibility_per_site"]["coefficients"]
             else:
                 assert result.hopping
             values.append(result.energy.coefficients)
         assert values[0] == pytest.approx(values[1])
+
+
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"])
+def test_named_spectrum_and_saved_weight(arithmetic, tmp_path, monkeypatch):
+    if arithmetic == "quad" and not glc.has_quad:
+        pytest.skip("quad disabled")
+    m, a, b, *_ = chain()
+    calc = glc.local_product(m, blocks=[[a, b]], order=2, arithmetic=arithmetic)
+    calc.add_excitations(momenta=[[0], [1]])
+    calc.add_dynamical_structure_factor({"uniform": glc.spin("z"), "left": glc.spin("x", site=a)})
+    path = tmp_path / "weights.json"
+    calc.run(threads=1).save(path)
+    r = glc.Result.load(path)
+    point, = r.spectrum([[1]], at=0)
+    assert point.probes == ("uniform", "left")
+    level, = point.levels
+    assert level.bands == (0, 1, 2) and level.multiplicity == 3
+    assert level.energy == pytest.approx(1)
+    assert level.weight("uniform") == pytest.approx(.5)
+    assert level.weight("left") == pytest.approx(.125)
+    assert point.total_weight("left") == level.weight("left")
+    assert json.loads(json.dumps(point)) == point
+    with pytest.raises(KeyError):
+        level.weight("missing")
+    new, = r.spectrum([[0]], probes={"difference": {"left": 2}}, order=1)
+    assert new.total_weight_series("difference").order == 1
+    assert new.total_weight_series("difference").coefficients[0] == pytest.approx(.5)
+    band, = r.branches([0], direction=[1], order=1)
+    assert band.multiplicity == 3 and band.energy.order == 1
+    assert band.curvature.coefficients == tuple(band["curvature"])
+    assert band.slope.coefficients == tuple(band["slope"])
+    monkeypatch.setattr(glc._native, "spectrum_json", lambda *a: pytest.fail("diagonalized again"))
+    monkeypatch.setattr(glc._quad, "call", lambda *a, **kw: pytest.fail("ran again"))
+    saved = r.one_particle_weight("left", momentum=[1, 0])
+    assert saved.coefficients == r.series("one_particle_weight_q1_probe1").coefficients
+    assert saved.coefficients == point.total_weight_series("left").coefficients
+    if arithmetic == "quad":
+        assert saved.coefficients_decimal == point.total_weight_series("left").coefficients_decimal
+        assert band.energy.coefficients_decimal[0] == pytest.approx(1)
+    with pytest.raises(ValueError, match="no saved weight"):
+        r.one_particle_weight("left", momentum=[.25])
+    with pytest.raises(KeyError):
+        r.one_particle_weight("unknown", momentum=[1])
 
 
 def test_spectral_modes(tmp_path):

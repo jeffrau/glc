@@ -250,7 +250,7 @@ mapping the keys supply those names.
 | `r.series("entropy_over_kB_per_site")` | `r.entropy()` |
 | `r.series("log_partition_per_site")` | `r.log_partition()` |
 | A named thermal source or derivative | `r.expectation("z")`, `r.susceptibility("z")`, `r.susceptibility("x", "z")` |
-| A zero-temperature static field derivative | Keep `r.series("susceptibility_per_site")`. The named susceptibility methods require thermal sources. |
+| A zero-temperature static field derivative | Use `r.static_response().susceptibility` or the original `r.series("susceptibility_per_site")`. The named `r.susceptibility(name)` method requires a thermal source. |
 | `bond_indices` and `tensors` on an existing physical source | [`glc.bond_operator(bonds, tensors=...)`](observables.md#bond-order-and-exchange-energy) in the supplied link order. |
 | Reading `r["hopping"]` records by hand | [`r.hopping[row, column, delta]`](results.md#hopping-and-dynamical-tensors) |
 

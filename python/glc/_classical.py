@@ -171,10 +171,10 @@ class _classical_layout:
         if not isinstance(op, _probe):
             raise TypeError("expected a measurement operator")
         if op.kind in ("spin", "moment"):
-            d, weights = op.args
+            d, weights, site = op.args
             result = dict(kind=op.kind, direction=_vector(d, self.d))
-            if weights is not None:
-                result["weights"] = [_real(w) for w in _ordered(weights, self.m._spaces)]
+            if weights is not None or site is not None:
+                result["weights"] = [_real(w) for w in _ordered(weights, self.m._spaces, site)]
             return result
         if op.kind == "onsite":
             return dict(kind="onsite", polynomials=[_record(p, self.d) for p in

@@ -19,12 +19,12 @@ def ladder():
     calc = glc.local_product(m, order=3, symmetry=dict(
         enabled=True, action="explicit", generators=[glide], require_reduction=True))
     calc.add_two_particle(momenta=[[.17, 0, .33]])
-    calc.add_dynamical_structure_factor({"spin": glc.spin([0, 0, 1])})
+    calc.add_dynamical_structure_factor({"spin": glc.spin("z")})
     return calc.request()
 
 
 if __name__ == "__main__":
     result = glc.run(ladder())
     for point in result.spectrum([[.17, 0, z] for z in [0, .5, 1]], at=.2):
-        group, = point["degenerate_groups"]
-        print(point["q"], group["summed_tensor"][0][0][0])
+        level, = point.levels
+        print(point["q"], level.weight("spin"))

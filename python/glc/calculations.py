@@ -294,7 +294,7 @@ class _calculation:
         Supply the linear insertion op, quadratic contact, or both. a_power
         and b_power multiply the respective terms by lambda to power 0 or 1.
         wavevector modulates the linear insertion. For kind='field' read
-        result.series("susceptibility_per_site"). For equal-time products
+        result.static_response().susceptibility. For equal-time products
         use add_static_structure_factor(). See docs/python/response.md.
         """
         self._zero()

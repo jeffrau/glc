@@ -23,11 +23,7 @@ def calculation(order, k=-1, shift=1):
         bond = cell.bond(sites[b["a"]], sites[b["b"]], b["delta"][:2])
         m.add_exchange(bond, [[2*k*j for j in row] for row in b["J"]])
     calc = glc.high_field(m, order=order, reference_fields=[axis, axis] if shift else None)
-    calc.add_dynamical_structure_factor({
-        "x": glc.spin([1, 0, 0]),
-        "y": glc.spin([0, 1, 0]),
-        "z": glc.spin([0, 0, 1]),
-    })
+    calc.add_dynamical_structure_factor(glc.cartesian_spins(prefix=""))
     return calc
 
 

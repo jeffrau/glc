@@ -11,7 +11,7 @@ saved operators after the calculation.
 | Goal | Request before `run()` | Read from the result |
 |---|---|---|
 | Series for a single band | `add_excitations()` | `band_series(q)` for one retained flavor |
-| Multiple branches or momentum derivatives | `add_excitations(levels=...)` | `band_branches([q], direction=u)` |
+| Multiple branches or momentum derivatives | `add_excitations(levels=...)` | `branches(q, direction=u)` |
 | Energies at a chosen coupling | `add_excitations()` | `spectrum([q], at=x)` |
 | One-particle dynamical structure factor | `add_dynamical_structure_factor(probes)` | `spectrum([q])` or `neutron_spectrum([q])` |
 | [Interacting pair spectrum](pairs.md) | `add_two_particle()` | `pair_bound_series([q])` for pole coefficients, `pair_spectrum([q], cutoff=R)` at finite coupling |
@@ -65,7 +65,9 @@ before calling it the gap.
 calc.add_excitations(*, levels=None, momenta=None, evaluate_at=None)
 calc.add_dynamical_structure_factor(probes)
 r.band_series(momentum)
+r.branches(momentum, *, direction=None, order=None)
 r.band_branches(momenta, *, direction=None, order=None)
+r.one_particle_weight(probe, *, momentum)
 r.spectrum(momenta, *, at=1.0, order=None, probes=None)
 ```
 
@@ -153,17 +155,27 @@ $$
 
 ### Formal series or evaluated energies?
 
+At one momentum, unpack the branches in order. Each branch has a
+`multiplicity` and an `energy` series. Its `slope` and `curvature` are
+series when the directional derivatives are resolved. Both are `None`
+without a direction or at an unresolved crossing.
+
 ```python
-origin, quarter = r.band_branches([[0], [0.25]], direction=[1])
-lower, upper = origin["branches"]
-print(lower["energy"])       # [3, 0, -0.5, 0, 0.125]
-print(upper["energy"])       # [5, 0,  0.5, 0, -0.125]
-print(lower["curvature"])
+lower, upper = r.branches([0], direction=[1])
+print(lower.energy.coefficients)
+print(lower.curvature.coefficients)
+taylor = lower.energy
+```
+
+For a list of momenta, `band_branches` gives the full records including
+the splitting order and derivative status.
+
+```python
+quarter, = r.band_branches([[0.25]], direction=[1])
 print(quarter["branches"][0]["slope"])
 
 path = [[i / 8] for i in range(9)]
 points = r.spectrum(path, at=1, order=4)
-taylor = glc.Series(lower["energy"], variable="lambda")
 print(taylor(1), points[0]["energies"][0])   # 2.625, 2.585786...
 ```
 
@@ -252,6 +264,21 @@ Combining amplitudes preserves the interference term between $x$ and
 $y$. Adding the two diagonal intensities would give the same answer
 for both circular polarizations.
 
+Read an integrated series at a saved momentum directly by probe name.
+The coordinates must match one saved point, with trailing zeros optional.
+GLC does not fold momenta across reciprocal lattice vectors because the
+basis phases can change. This lookup uses the saved coefficients directly.
+
+```python
+weight = r.one_particle_weight("Sx", momentum=[0])
+print(weight.coefficients)
+```
+
+At a new momentum use `point, = r.spectrum([q], at=x)`.
+`point.total_weight_series("Sx")` returns the integrated Taylor series.
+`point.total_weight("Sx")` sums the evaluated line intensities at $x$.
+The original dictionary entries remain available for tensor work.
+
 | Field in a point from `spectrum` | How to read it |
 |---|---|
 | `energies[n]` | Excitation energy at the requested coupling, sorted by energy at each momentum. |
@@ -274,9 +301,11 @@ of that choice.
 
 ```python
 edge_point, = uniform.spectrum([[0.5]])
+level, = edge_point.levels
+print(level.energy, level.multiplicity, level.weight("Sx"))  # 3, 2, 0.25
+
+# For an off-diagonal response, read the complex tensor in probe order.
 group, = edge_point["degenerate_groups"]
-print(group["bands"])                  # [0, 1]
-print(group["summed_tensor"][0][0])    # [0.25, 0]
 print(group["summed_tensor"][0][1])    # [0, 0.25]
 
 magnetic, = r.neutron_spectrum([[0]], direction=[1, 0, 0])

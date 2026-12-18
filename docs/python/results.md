@@ -264,6 +264,7 @@ if glc.has_exact:
     exact.save("square-exact.json")
     restored = glc.Result.load("square-exact.json")
     logz = restored.log_partition()
+    print(logz.coefficients_text)  # Reduced fractions ready for json.dump
     print(type(restored).__name__, logz.coefficients, logz.log_offset)
     print(logz.to_numeric().coefficients[0])
 ```
@@ -272,7 +273,9 @@ if glc.has_exact:
 and `coefficient_encoding="reduced_fraction"`. An existing exact result
 can be read without GMP. Computing one needs `glc.has_exact`. The JSON
 coefficients are strings. `ExactResult.series(name)` returns an
-`ExactSeries` of `Fraction` values. For this spin-half example the
+`ExactSeries` of `Fraction` values. Use `coefficients_text` to write just
+the coefficients as reduced strings, including trailing zeros. The
+additive `log_offset` stays separate. For this spin-half example the
 rational constant of $\log Z$ per site is zero and `log_offset`
 is `(2, 1)`, meaning **add** $\log 2$. The second-order coefficient
 is $3/16$. `to_numeric()` adds the offset and rounds to a `Series`.

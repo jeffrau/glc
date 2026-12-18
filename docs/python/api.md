@@ -113,7 +113,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.Result`](results.md#the-result-mapping) | Read, save and analyze a completed expansion. |
 | [`glc.run`](migration.md#edit-and-export-an-input) | Solve from a dictionary or input path, optionally overriding options. |
 | [`glc.Series`](accuracy.md#arithmetic-with-a-known-order) | Build a floating Taylor series with a known truncation order. |
-| [`glc.spin`](observables.md#spin-and-magnetic-moment) | Project spins onto a vector with optional weights. |
+| [`glc.spin`](observables.md#spin-and-magnetic-moment) | Project onto a Cartesian axis or vector, optionally with `site=` or `weights=`. |
 | [`glc.spin_components`](hamiltonians.md#build-onsite-spin-polynomials) | Build real spin polynomials with fully symmetrized quantum matrices. |
 | [`glc.spin_multipoles`](performance.md#inspect-an-onsite-anisotropy) | Decompose an onsite operator by irreducible rank and component. |
 | [`glc.spin_site`](hamiltonians.md#mix-a-spin-with-a-three-level-site) | Specify one physical spin and its local tensors. |
@@ -242,15 +242,27 @@ r.log_partition(*, per='site')
 | `energy`, `energy_per_cell`, `heat_capacity()`, `entropy()`, `log_partition()` | [Thermal orders and units](observables.md#normalization-and-known-order) |
 | `field_derivative(name, order, *, per="site")` | [Higher field derivatives](response.md#higher-field-derivatives) |
 | `observable_names`, `expectation`, `susceptibility`, `susceptibility_tensor` | [Source derivatives](observables.md#source-names-and-combinations) |
+| `static_response(per="site")` | [Ground-state energy derivatives, susceptibility and stiffness](response.md#ground-state-derivatives) |
 | `frequency_moments`, `frequency_correlation` | [Momentum and real-space frequency moments](frequency-moments.md#what-is-returned) |
 | `variance`, `covariance`, `covariance_tensor` | [Ordered connected products](response.md#ordered-products) |
 | `correlation`, `physical_correlation`, `connected_correlation`, `connected_correlations` | [Cell displacements and site selectors](correlations.md#real-space-pairs) |
 | `correlation_length_squared`, `correlation_length` | [Second moments around a chosen momentum](correlations.md#second-moment-length) |
-| `hopping`, `band_series`, `band_branches`, `spectrum` | [Dispersion, crossings and intensities](excitations.md) |
+| `hopping`, `band_series`, `branches`, `band_branches`, `spectrum`, `one_particle_weight` | [Dispersion, crossings and intensities](excitations.md) |
 | `two_particle`, `pair_weight_series` | [Pair basis and integrated weights](results.md#pair-interaction-and-source-records) |
 | `isolated_pair_series` | [Poles and weights within a directly selected family](pairs.md#select-one-family-directly) |
 | `pair_bound_series`, `pair_spectrum` | [Pole coefficients](pairs.md#extract-the-formal-pole-series) and [finite-coupling spectrum](pairs.md#resolve-the-continuum) |
 | `neutron_intensity`, `neutron_spectrum` | [Integrated](correlations.md#integrated-neutron-weight) and [resolved](sectors.md#resolved-neutron-intensity) scattering |
+
+### One-particle results
+
+Use `r.branches(q, direction=u)` for the formal branches at one momentum.
+Read each branch's `energy`, `multiplicity`, `slope` and `curvature`.
+For a saved integrated series use `r.one_particle_weight(name, momentum=q)`.
+With `point, = r.spectrum([q], at=x)`, iterate `point.levels` for numerical
+energies and `level.weight(name)` summed over `level.bands`. Use
+`point.total_weight(name)` for the evaluated total and
+`point.total_weight_series(name)` for its series. See
+[degenerate lines](excitations.md#degenerate-lines-and-neutron-weights).
 
 ### Pair results
 
@@ -286,7 +298,7 @@ the original tensor records and standalone JSON points.
 |---|---|
 | `glc.Series` | `s(x)` or `s.evaluate(x)`, arithmetic, `truncate`, `derivative`, `integral`, `shifted`, `reciprocal`, `logarithm`, `power`, `compose`, `reversion`. See [known-order rules](accuracy.md#arithmetic-with-a-known-order). |
 | `glc.ComplexSeries` | Evaluate at real arguments, truncate or use `real` and `imag` as separate floating series. [Ordered correlations](response.md#ordered-products) can carry phases. |
-| `glc.ExactSeries` | Read `coefficients` and `log_offset`. Call `to_numeric()` explicitly to fit or evaluate a [rational result](results.md#exact-records). |
+| `glc.ExactSeries` | Read `coefficients` as fractions, `coefficients_text` as reduced strings and `log_offset` separately. Call `to_numeric()` to fit or evaluate a [rational result](results.md#exact-records). |
 
 All three carry `name`, `variable`, `normalization`, `order` and
 `coefficients`. A floating `Series` also provides `coefficients_hex`. Read the full precision of a saved quad series with [`coefficients_decimal`](accuracy.md#quadruple-precision).
@@ -358,7 +370,7 @@ have their own references.
 | `symmetry` | Enable reduction or [choose an action](performance.md#check-the-symmetry-action) on the constructor. The `glc.run` override takes a Boolean. |
 | `limits`, `wave_storage` | [Workspace budgets](performance.md#diagnose-a-stopped-calculation) and [local wave storage](performance.md#local-state-spaces-and-wave-storage). |
 | `threads`, `progress` | [Requested workers and callback](performance.md#establish-a-control-calculation) on `run`. |
-| `weights`, `prefix`, `direction` | [Projection vector, site weights and Cartesian channel names](observables.md#spin-and-magnetic-moment). A spin projection retains its magnitude. |
+| `site`, `weights`, `prefix`, `direction` | [Select one spin or give all spin weights](observables.md#spin-and-magnetic-moment). Use a Cartesian axis or a vector. A spin projection retains its magnitude. |
 | `tensor`, `tensors` | [One shared or several ordered bond tensors](observables.md#bond-order-and-exchange-energy). Supply exactly one form. |
 | `kind`, `contact`, `a_power`, `b_power`, `wavevector` | [Energy derivatives](response.md#ground-state-derivatives), quadratic insertion, powers of the expansion parameter and modulation of the linear insertion. |
 | `levels`, `particle_grading` | [Excited levels](sectors.md#choose-the-local-states) or [local number assignments](sectors.md#how-spin-grading-works). A grading changes the physical sector. |

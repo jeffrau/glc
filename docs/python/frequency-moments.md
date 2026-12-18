@@ -78,10 +78,10 @@ calc.add_observable("z", glc.spin([0, 0, 2]))
 r = calc.run()
 
 onsite = r.frequency_correlation("z")
-neighbour = r.frequency_correlation("z", "z", [1])
+neighbour = r.frequency_correlation("z", delta=[1])
 uniform = r.frequency_moments("z", momentum=[0])
 zone_edge = r.frequency_moments("z", momentum=[0.5])
-print(onsite[::2])
+print(onsite.real[::2])
 assert onsite[16] == 5522663076
 assert neighbour[2] == -2
 assert uniform == (1,) + (0,)*16
@@ -126,6 +126,9 @@ r.frequency_moments(first, second=None, *, momentum=(0,), per='site')
 - `order` is the highest frequency power. The tuple includes powers
   zero through `order`. A single calculation stores all translations with
   a nonzero connected contribution through that order.
+- Both methods return complex values. Use `.real` or `.imag` to select
+  one part at every power. For example, `onsite.real[::2]` selects the
+  real parts at even powers. Cross moments can have imaginary odd powers.
 - Attach probes with `calc.add_observable(name, op)` or a mapping. Omitting
   `second` repeats the first probe. A name sums the components in a cell.
   Select one physical spin with `("z", a)` or use a component index from

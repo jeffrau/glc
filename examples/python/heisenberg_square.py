@@ -14,7 +14,7 @@ cell.add_site([0, 0])
 m = glc.model(cell, spin=0.5)
 m.add_exchange(glc.neighbours(cell), 1)
 calc = glc.high_temperature(m, order=args.order, symmetry=glc.has_spglib)
-calc.add_observable("mz", glc.spin([0, 0, 1]))
+calc.add_observable("mz", glc.spin("z"))
 result = calc.run()
 print(result)
 for name in result.series_names:

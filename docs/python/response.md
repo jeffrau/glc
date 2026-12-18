@@ -307,6 +307,7 @@ $$
 
 ```text
 calc.add_static_response(op=None, *, kind='field', contact=None, wavevector=None, a_power=0, b_power=0)
+r.static_response(*, per='site')
 ```
 
 `op` specifies $A$ and `contact` specifies $B$. Supply at least one.
@@ -326,9 +327,14 @@ unchanged. GLC does not infer the contact term from $A$.
 | `"field"` | Both derivatives and `susceptibility_per_site` | $\chi=-E''/N_s$ |
 | `"twist"` | Both derivatives and `stiffness_per_site` | $\rho=E''/N_s$ |
 
-Replace `_per_site` with `_per_cell` to use the translation cell. Attach
-one static response per calculation. Read these results with `series(key)`.
-The named `susceptibility` method is for thermal source channels.
+Attach one static response per calculation. Read it with
+`s = r.static_response()` per physical spin or `s = r.static_response(per="cell")`
+per translation cell. Both `s.energy_derivative` and
+`s.energy_second_derivative` are series. The source kind `s.kind` determines
+whether `s.susceptibility` (field) or `s.stiffness` (twist) is available.
+Each accessor reads the stored series with its original sign and order.
+The keys above remain available through `r.series(key)`, with `_per_cell`
+for cell totals. Use `r.susceptibility(name)` for thermal source channels.
 
 ### A field and a rotation of the same spin
 
@@ -340,12 +346,12 @@ temperature. A longitudinal field gives $E'(0)=-1/2$.
 transverse = glc.high_field(spin, order=3)
 transverse.add_static_response(glc.spin([-1, 0, 0]))
 field_result = transverse.run(threads=1)
-chi_zero = field_result.series("susceptibility_per_site")
+chi_zero = field_result.static_response().susceptibility
 print(chi_zero.coefficients)                # (0.25, 0, 0, 0)
 
 longitudinal = glc.high_field(spin, order=3)
 longitudinal.add_static_response(glc.spin([0, 0, -1]), kind="derivative")
-slope = longitudinal.run(threads=1).series("energy_derivative_per_site")
+slope = longitudinal.run(threads=1).static_response().energy_derivative
 print(slope.coefficients[0])                # -0.5
 ```
 
@@ -364,7 +370,7 @@ Both $A=-2S^x$ and $B=2S^z$ carry one power of $\lambda$.
 rotation = glc.high_field(spin, order=3)
 rotation.add_static_response(glc.spin([-2, 0, 0]), kind="twist",
                              contact=glc.spin([0, 0, 2]), a_power=1, b_power=1)
-curvature = rotation.run(threads=1).series("stiffness_per_site")
+curvature = rotation.run(threads=1).static_response().stiffness
 print(curvature.coefficients)               # (0, 1, -1, 0)
 ```
 
@@ -393,7 +399,7 @@ m.add_exchange(b, a, [1], 0.2)
 dimers = glc.local_product(m, blocks=[[a, b]], order=3)
 dimers.add_static_response(glc.spin([0, 0, 1], weights=[1, -1]), wavevector=[0.5])
 response = dimers.run(threads=1)
-chi_dimer = response.series("susceptibility_per_site")
+chi_dimer = response.static_response().susceptibility
 print(chi_dimer.coefficients)               # (1, -0.2, 0.015, -0.0005)
 ```
 

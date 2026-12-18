@@ -125,6 +125,13 @@ Each setter replaces the corresponding property on the model.
 
 ### Assign the exchanges
 
+For a diagonal exchange, NumPy users can pass `np.diag([Jx, Jy, Jz])`
+directly to `add_exchange`. The entries follow the model's $x,y,z$ axes.
+NumPy promotes a mixture of integers and floats to floats. To preserve
+the original scalar types and integer zeros in a saved request, use
+`np.diag(np.array([Jx, Jy, Jz], dtype=object))`. A scalar still gives
+isotropic exchange. The following tensor includes off-diagonal terms.
+
 ```python
 j = [[0.2, 0.05, 0], [-0.05, 0.2, 0], [0, 0, 0.3]]
 first = m.add_exchange(inside, j)

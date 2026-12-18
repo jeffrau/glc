@@ -172,6 +172,15 @@ def test_band_branches_and_curvature(tmp_path):
     assert [b["splitting_order"] for b in split["branches"]] == [2,2]
     assert crossing["branches"][0]["multiplicity"] == 2
     assert crossing["branches"][0]["derivative_status"] == "unresolved_crossing"
+    branch, = glc.Result(data).branches([.25], direction=[1])
+    assert branch.multiplicity == 2 and branch.slope is None and branch.curvature is None
+    point, = glc.Result(data).spectrum([[.25]])
+    level, = point.levels
+    assert level.multiplicity == 2
+    with pytest.raises(ValueError, match="add_dynamical"):
+        level.weight("z")
+    with pytest.raises(ValueError, match="add_dynamical"):
+        point.total_weight_series("z")
 
 
 def test_formal_band_checks_before_fourier_cancellation():
@@ -199,12 +208,25 @@ def test_field_derivatives_and_ordered_product():
                        static_structure=dict(probes=[x,y,identity], momenta=[[0]]))
         out = glc.run(request)
         assert out.series("susceptibility_per_site").coefficients == pytest.approx([.25,0,0,0])
+        response = out.static_response()
+        assert response.kind == "field"
+        assert response.susceptibility.coefficients == out.series("susceptibility_per_site").coefficients
+        assert response.energy_second_derivative.coefficients[0] == pytest.approx(-.25)
+        assert out.static_response(per="cell").energy_derivative.name == "energy_derivative_per_cell"
+        with pytest.raises(ValueError, match="twist"):
+            _ = response.stiffness
+        with pytest.raises(ValueError, match="per"):
+            out.static_response(per="bond")
         tensor = out["static_structure"]["momenta"][0]["tensor_series"][0]
         assert tensor[0][1] == pytest.approx([0,.25])
         assert tensor[1][0] == pytest.approx([0,-.25])
         assert out.series("static_structure_q0_probe2").coefficients == pytest.approx([0]*4)
         request["static_response"] = dict(kind="twist", A=x, a_power=1, B=identity, b_power=1)
-        assert glc.run(request).series("stiffness_per_site").coefficients == pytest.approx([0,1,-.25,0])
+        twist = glc.run(request)
+        assert twist.series("stiffness_per_site").coefficients == pytest.approx([0,1,-.25,0])
+        assert twist.static_response().stiffness.coefficients == twist.series("stiffness_per_site").coefficients
+        with pytest.raises(ValueError, match="field"):
+            _ = twist.static_response().susceptibility
         request["static_response"] = dict(B=identity)
         assert glc.run(request).series("energy_second_derivative_per_site").coefficients == pytest.approx([1,0,0,0])
 

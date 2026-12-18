@@ -31,6 +31,13 @@ def model():
     }
 
 
+def test_coefficients_text_large_exact_values():
+    raw = ["0", "-1/3", "1" + "0"*5000, "0"]
+    series = glc.ExactSeries("x", dict(variable="beta", normalization="per cell",
+                                      known_order=3, coefficients=raw))
+    assert json.dumps(series.coefficients_text) == json.dumps(raw)
+
+
 def test_load_without_solver(tmp_path):
     path = tmp_path / "exact.json"
     data = {
@@ -270,6 +277,9 @@ def test_exact_hopping(tmp_path):
     assert band.coefficients[4] == F(-43, 432)
     formal, = copy.band_branches([q], direction=[F(1,2),0,0])[0]["branches"]
     assert formal["multiplicity"] == 2
+    branch, = copy.branches(q, direction=[F(1,2),0,0])
+    assert branch == formal and branch.multiplicity == 2
+    assert copy.spectrum([q], at=.5)[0].levels[0].multiplicity == 2
     assert formal["energy"] == pytest.approx([float(c) for c in band.coefficients])
     assert formal["slope"] == pytest.approx([0]*7, abs=1e-12)
     assert list(map(str, band.coefficients)) == copy["bands"][1]["series"]["coefficients"]

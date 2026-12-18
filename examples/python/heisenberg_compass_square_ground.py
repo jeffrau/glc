@@ -16,6 +16,6 @@ for name in result.series_names:
     series = result.series(name)
     if name.endswith("_per_site"):
         print(name, "known order", series.order, "coefficients", series.coefficients)
-print("e(lambda=0.2) =", result.series("energy_per_site")(0.2))
+print("e(lambda=0.2) =", result.energy(0.2))
 if args.save:
     result.save(args.save)

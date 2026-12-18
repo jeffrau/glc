@@ -21,7 +21,7 @@ import warnings
 from numbers import Integral, Real
 from pathlib import Path
 
-from . import _native, _quad, pairs
+from . import _native, _quad, pairs, particles
 from .model import Block, Model, _site_spins, _twice_spin, _order
 from .polynomial import spin_components
 from ._classical import (classical_spin, classical_ising, classical_planar, classical_heisenberg,
@@ -292,6 +292,13 @@ class Series:
         self.variable = variable
         self.normalization = normalization
         self.name = name
+
+    @classmethod
+    def _from_entry(cls, entry, name):
+        if entry["known_order"] != len(entry["coefficients"]) - 1:
+            raise ValueError("saved series order and coefficient count disagree")
+        return cls(entry["coefficients"], variable=entry["variable"],
+                   normalization=entry["normalization"], name=name)
 
     @classmethod
     def _from_native(cls, native, source=None, *, variable=None, normalization="", name=""):
@@ -860,6 +867,7 @@ class Result(_measure._moment_series, Mapping):
             lines.append("unnamed observable: use series()")
         if "static_response" in cfg:
             lines.append("static response: " + cfg["static_response"].get("kind", "field"))
+            methods.append("static_response")
         if "static_structure" in data:
             lines.append("equal-time channels: " + ", ".join(data["static_structure"]["channels"]))
             methods.extend(("variance", "covariance", "correlation", "connected_correlations"))
@@ -869,7 +877,7 @@ class Result(_measure._moment_series, Mapping):
             if flavors:
                 label += f" ({flavors} flavor{'s' if flavors > 1 else ''})"
             lines.append(label)
-            methods.extend(("spectrum", "band_branches"))
+            methods.extend(("spectrum", "band_branches", "branches"))
             if flavors == 1:
                 methods.append("band_series")
             elif arithmetic == "rational":
@@ -885,6 +893,8 @@ class Result(_measure._moment_series, Mapping):
             if probes:
                 label += " probes: " + ", ".join(probes)
             lines.append(label)
+            if section == "dynamics" and info.get("momenta"):
+                methods.append("one_particle_weight")
             if section == "two_particle":
                 methods.extend(("pair_spectrum", "pair_bound_series"))
                 if probes:
@@ -918,11 +928,7 @@ class Result(_measure._moment_series, Mapping):
         """Read a named Series with its variable, normalization and own known order."""
         if "coefficient_encoding" in self._data or self._data.get("arithmetic") == "rational":
             raise ValueError("use ExactResult for encoded coefficients")
-        entry = self._data["series"][name]
-        if entry["known_order"] != len(entry["coefficients"]) - 1:
-            raise ValueError("saved series order and coefficient count disagree")
-        return Series(entry["coefficients"], variable=entry["variable"],
-                      normalization=entry["normalization"], name=name)
+        return Series._from_entry(self._data["series"][name], name)
 
     @property
     def energy(self):
@@ -1045,25 +1051,37 @@ class Result(_measure._moment_series, Mapping):
             raise ValueError("expected named thermal observables")
         return tuple(tuple(self.susceptibility(a, b, per=per) for b in names) for a in names)
 
+    def static_response(self, *, per="site"):
+        """Read the saved zero-temperature response per physical spin or per='cell'.
+
+        Use energy_derivative and energy_second_derivative for any source,
+        susceptibility for a field and stiffness for a twist. Each returns
+        a Series through the saved order. For thermal sources use susceptibility().
+        """
+        return _measure.StaticResponse(self, per)
+
     def frequency_moments(self, first, second=None, *, momentum=(0,), per="site"):
         """Connected infinite-temperature Fourier moments M[0] through M[order].
 
         Use a probe name, (name, site), component index or linear combination.
         The first argument is conjugated. The default uses the same probe
         on both sides. Choose per="cell" for matrix sites without spin counts.
+        The complex tuple has .real and .imag projections in power order.
         """
-        return _measure.frequency_moments(self, first, first if second is None else second,
-                                          momentum, per)
+        values = _measure.frequency_moments(self, first, first if second is None else second,
+                                            momentum, per)
+        return _measure.FrequencyMoments(values)
 
     def frequency_correlation(self, first, second=None, delta=(0,), *, connected=False):
         """Real-space <A(0)^dagger ad_H^k B(delta)> at infinite temperature.
 
-        Returns a tuple indexed by frequency power. Named probes sum their
+        Returns a complex tuple with .real and .imag projections. Named probes sum their
         components in each cell. Select individual sites with (name, site).
         Only M[0] changes when the product of the means is subtracted.
         """
-        return _measure.frequency_correlation(self, first, first if second is None else second,
-                                             delta, connected)
+        values = _measure.frequency_correlation(self, first, first if second is None else second,
+                                               delta, connected)
+        return _measure.FrequencyMoments(values)
 
     def _ensure_equal_time(self, momentum):
         if "static_structure" not in self._data:
@@ -1235,20 +1253,33 @@ class Result(_measure._moment_series, Mapping):
         """Transverse magnetic weights by degenerate energy group, with optional pair broadening."""
         return _neutron.spectrum(self, momenta, components, form_factor, direction, per, sector, options)
 
+    def one_particle_weight(self, probe, *, momentum):
+        """Read the integrated Series for a named probe at one saved reciprocal momentum.
+
+        Uses the stored series key without diagonalization. For a new momentum
+        use spectrum([q])[0].total_weight_series(probe).
+        """
+        return particles.saved_weight(self, probe, momentum)
+
     def spectrum(self, momenta, *, at=1.0, order=None, probes=None):
         """Evaluate saved hopping and response amplitudes at new momenta.
 
         Optional probes maps output labels to combinations of saved amplitudes.
         Momenta are lists in reciprocal lattice coordinates. This evaluates
         truncated series, not extrapolated gaps. Multiband energies are found
-        by diagonalizing the truncated Bloch matrix. Degenerate-band summed
-        response tensors are basis independent; individual weights are not.
+        by diagonalizing the truncated Bloch matrix. For each point, iterate
+        point.levels and read level.energy, level.bands and level.weight(name).
+        Weights sum degenerate bands once. Use point.total_weight(name) at
+        this coupling or point.total_weight_series(name) for the Taylor series.
+        The original tensors remain accessible by dictionary key.
         """
         top = -1 if order is None else _order(order)
         data = _measure.response_data(self, probes, include_pairs=False)
         if _quad.requested(data):
-            return _quad.call("spectrum", data, momenta=momenta, at=at, order=top)
-        return json.loads(_native.spectrum_json(_dumps(data), _dumps(momenta), at, top))
+            points = _quad.call("spectrum", data, momenta=momenta, at=at, order=top)
+        else:
+            points = json.loads(_native.spectrum_json(_dumps(data), _dumps(momenta), at, top))
+        return [particles.Spectrum(point) for point in points]
 
     def isolated_pair_series(self):
         """Directly selected poles at the saved momenta, in request order.
@@ -1370,6 +1401,16 @@ class Result(_measure._moment_series, Mapping):
                 _order(max_dimension, "max_dimension"), grid, 0.0 if eta is None else float(eta)))
         return [pairs.PairSpectrum(point) for point in points]
 
+    def branches(self, momentum, *, direction=None, order=None):
+        """Return all formal branches at one momentum, with multiplicity and energy Series.
+
+        Supply direction for slope and curvature Series along q + t direction.
+        Both are None at unresolved crossings. As in band_branches(), rational
+        hopping is rounded for numerical diagonalization.
+        """
+        point, = self.band_branches([momentum], direction=direction, order=order)
+        return tuple(particles.Branch(branch) for branch in point["branches"])
+
     def band_branches(self, momenta, *, direction=None, order=None):
         """Formal energies grouped by multiplicity and optional q+t*direction derivatives.
 
@@ -1412,6 +1453,11 @@ def _canonical(text):
 
 
 
+def _fraction_text(v):
+    # Decimal avoids the Python decimal string length cap for very large integers.
+    return str(Decimal(v.numerator)) + (f"/{Decimal(v.denominator)}" if v.denominator != 1 else "")
+
+
 class ExactSeries:
     """Rational Taylor coefficients with an optional exact additive log constant."""
     def __init__(self, name, entry):
@@ -1429,6 +1475,11 @@ class ExactSeries:
             if arg.denominator != 1 or arg <= 0:
                 raise ValueError("expected a positive integer logarithm argument")
             self.log_offset = (int(arg), _canonical(offset["multiplier"]))
+
+    @property
+    def coefficients_text(self):
+        """JSON-ready reduced fraction strings through the known order, excluding log_offset."""
+        return tuple(map(_fraction_text, self.coefficients))
 
     def to_numeric(self):
         """Explicitly round to Python floats, including the logarithmic constant."""
@@ -1558,13 +1609,9 @@ class ExactResult(Result):
                 diag[a][j] += v * cosine[phase.denominator]
         if any(v != diag[0] for v in diag):
             raise ValueError("distinct bands require numerical spectrum()")
-        # Decimal avoids the Python decimal string length cap for very large integers.
         return ExactSeries("dispersion", {
             "variable": "lambda", "known_order": self.order, "normalization": "excitation energy",
-            "coefficients": [
-                str(Decimal(v.numerator)) + (f"/{Decimal(v.denominator)}" if v.denominator != 1 else "")
-                for v in diag[0]
-            ],
+            "coefficients": list(map(_fraction_text, diag[0])),
         })
 
     def _numeric_hopping(self):
@@ -1591,7 +1638,8 @@ class ExactResult(Result):
         payload = self._numeric_hopping()
         points = [[float(x) for x in q] for q in momenta]
         top = -1 if order is None else _order(order)
-        return json.loads(_native.spectrum_json(_dumps(payload), _dumps(points), float(at), top))
+        records = json.loads(_native.spectrum_json(_dumps(payload), _dumps(points), float(at), top))
+        return [particles.Spectrum(point) for point in records]
 
 
 def _result(data):

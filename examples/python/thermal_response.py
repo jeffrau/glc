@@ -16,7 +16,7 @@ def calculation(order=6):
     # M = sum_i mu_B g_i S_i, Lz = S_A^z - S_B^z, B = S_A dot S_B in each cell.
     calc.add_observable({
         **glc.cartesian_moments(),
-        "Lz": glc.spin([0, 0, 1], weights={a: 1, b: -1}),
+        "Lz": glc.spin("z", weights={a: 1, b: -1}),
         "B": glc.bond_operator(link, 1),
     })
     return calc
