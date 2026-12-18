@@ -98,6 +98,8 @@ class _calculation:
         if limits:
             self.options["limits"] = limits
         self.obs = {}
+        self._means = set()
+        self._pairs = []
         self.sectors = set()
 
     def _zero(self, *, exact=False):
@@ -133,6 +135,36 @@ class _calculation:
                 raise ValueError("rational bond observables require one shared diagonal tensor")
             pending[label] = dict(deepcopy(data), name=label)
         self.obs.update(pending)
+
+    def add_expectation(self, name, op=_MISSING):
+        """Register a thermal mean without requesting its susceptibility.
+
+        Accepts (name, op) or a mapping of names to operators. Use
+        add_susceptibility(first, second) for individual response pairs.
+        Sources registered by add_observable keep all their mutual responses.
+        Requires floating high_temperature with field_order=2.
+        """
+        if not self.thermal or self.exact or self.exp.get("field_order", 2) != 2:
+            raise ValueError("add_expectation requires floating high_temperature and field_order=2")
+        before = set(self.obs)
+        self.add_observable(name, op)
+        self._means.update(self.obs.keys() - before)
+
+    def add_susceptibility(self, first, second=None):
+        """Add one static response between registered thermal sources.
+
+        Omit second for the diagonal. Each unordered pair is needed once.
+        At least one name must come from add_expectation.
+        """
+        second = first if second is None else second
+        for key in (first, second):
+            if _named(key) not in self.obs:
+                raise ValueError(f"register thermal source {key!r} before its susceptibility")
+        if first not in self._means and second not in self._means:
+            raise ValueError("use add_expectation for selective thermal responses")
+        if (first, second) in self._pairs or (second, first) in self._pairs:
+            raise ValueError("duplicate susceptibility pair")
+        self._pairs.append((first, second))
 
     def _sector(self, kind, momenta, evaluate_at, **options):
         self._zero(exact=kind == "one")
@@ -172,10 +204,14 @@ class _calculation:
     def add_two_particle(self, *, levels=None, momenta=None, evaluate_at=None, particle_grading=None):
         """Request one-particle hopping and the full irreducible pair interaction.
 
-        Use floating interaction clusters. Add dynamical probes for weights.
-        The result supports pair_bound_series() and pair_spectrum(). Explicit
-        particle_grading is for high-field spin models and chooses the sector
-        being continued. See docs/python/sectors.md before assigning it.
+        Use floating interaction clusters. On the saved result, call
+        pair_bound_series(momenta) for pole series or pair_spectrum(momenta,
+        cutoff=...) for levels at a given coupling. To obtain weights, add
+        named probes with add_dynamical_structure_factor() before running.
+        pair_weight_series(momenta) then gives the integrated pair weights.
+
+        Explicit particle_grading selects the sector to continue in a
+        high-field spin model. See docs/python/sectors.md before assigning it.
         """
         if particle_grading is not None and self.kind != "high_field":
             raise ValueError("particle_grading requires high_field")
@@ -186,9 +222,11 @@ class _calculation:
         """Continue a separated pair family at the specified bare excitation energy.
 
         Supply a nonempty list of momenta in reciprocal lattice units. This
-        spin calculation excludes other sector requests. Read the poles from
-        result["isolated_pair"]["momenta"]. Use add_two_particle() instead
-        when you need the continuum or a new momentum path after loading.
+        spin calculation excludes other sector requests. Each point in
+        result.isolated_pair_series() has poles and bound_states. With
+        dynamical probes, pole.weight(name) gives one multiplet's series
+        and point.total_weight(name) gives the whole family's series.
+        Use add_two_particle() for the continuum or a new momentum path.
         """
         if self.layout.local or (particle_grading is not None and self.kind != "high_field"):
             raise ValueError("unsupported isolated pair reference")
@@ -198,7 +236,8 @@ class _calculation:
                      particle_grading=particle_grading)
 
     def _probes(self, section, probes, **options):
-        if not (section == "static_structure" and self.thermal and not self.exact):
+        if not (section in ("static_structure", "thermal_frequency_moments") and
+                self.thermal and not self.exact):
             self._zero()
         if section in self.options or not isinstance(probes, Mapping) or not probes:
             raise ValueError("expected one nonempty mapping of named probes per measurement family, "
@@ -219,6 +258,25 @@ class _calculation:
     def add_static_structure_factor(self, probes, *, momenta=None, pairs=None):
         """Ordered, connected equal-time tensors of named operators."""
         self._probes("static_structure", probes, momenta=momenta, pairs=pairs)
+
+    def add_frequency_moments(self, probes, *, powers):
+        """Expand selected raw frequency moments of named probes in beta.
+
+        For floating quantum high_temperature calculations, including local
+        systems. Each power k returns the ordered <A† ad_H^k B> series through
+        the requested thermal order. Power zero is connected. Read with
+        result.frequency_moment() or result.frequency_moment_at().
+        """
+        if not self.thermal or self.exact or self.classical:
+            raise ValueError("thermal frequency moments require floating quantum high_temperature")
+        if isinstance(powers, (str, bytes, Mapping)):
+            raise ValueError("provide a sequence of frequency powers")
+        ks = [_order(k, "frequency power") for k in powers]
+        if not ks or len(set(ks)) != len(ks):
+            raise ValueError("expected distinct nonnegative frequency powers")
+        if max(ks) + self.exp["order"] > 32:
+            raise ValueError("thermal order plus frequency power exceeds 32")
+        self._probes("thermal_frequency_moments", probes, powers=ks)
 
     def add_covariances(self, *, momenta=None, pairs=None):
         """Compute equal-time covariances of all named thermal observables during run()."""
@@ -286,7 +344,11 @@ class _calculation:
         if static is not None and "probes" not in static:
             data["static_structure"] = dict(static, probes=list(self.obs.values()))
         if self.obs:
-            if self.thermal and (self.layout.local or len(self.obs) > 1):
+            if self._means:
+                full = [name for name in self.obs if name not in self._means]
+                data["susceptibilities"] = [(a, b) for i, a in enumerate(full) for b in full[i:]]
+                data["susceptibilities"].extend(self._pairs)
+            if self.thermal and (self._means or self.layout.local or len(self.obs) > 1):
                 data["observables"] = list(self.obs.values())
             else:
                 data["observable"] = next(iter(self.obs.values()))
@@ -325,13 +387,16 @@ class _calculation:
             lines.append(f"field derivatives of log Z through order {self.exp['field_order']}")
         lines.extend(self.layout.describe())
         lines.append("observables: " + ", ".join(self.obs))
+        if self._means:
+            pairs = ", ".join(f"({a}, {b})" for a, b in cfg["susceptibilities"])
+            lines.append("susceptibilities: " + (pairs or "none"))
         sectors = set(self.sectors)
         if "pair" in sectors or (not sectors and "dynamics" in cfg):
             sectors.add("one")
         lines.append("sectors: " + ", ".join(sorted(sectors)))
         if self.layout.local and "one" in sectors:
             lines.append("levels: " + str(self.exp.get("excitation_levels", "lowest_multiplet")))
-        for channel in ("dynamics", "static_structure"):
+        for channel in ("dynamics", "static_structure", "thermal_frequency_moments"):
             if channel in cfg:
                 lines.append(channel + ": " + ", ".join(p["name"] for p in cfg[channel]["probes"]))
         rows = self.layout.sites
@@ -381,6 +446,9 @@ def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None
 
     Use add_observable() for source derivatives through order-1 and
     add_covariances() for ordered equal-time products through order.
+    Use add_expectation() with optional add_susceptibility() to select
+    responses. Use add_frequency_moments() to expand quantum spectral
+    moments through the full thermal order.
     For one observable Q, field_order=k also gives derivatives of log Z
     through degree k in H-sQ at s=0, with the physical field held fixed.
     Read these with result.field_derivative(name, k).

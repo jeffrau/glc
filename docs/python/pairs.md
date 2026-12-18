@@ -1,6 +1,6 @@
 # Bound states and the scattering continuum
 
-[Python guide](../python-interface.md) · [Excitations](excitations.md) · [Particle sectors](sectors.md)
+[Python guide](../python-interface.md) · [Pair API](api.md#pair-results) · [Excitations](excitations.md) · [Particle sectors](sectors.md)
 
 How much of a pair excitation appears as a sharp line? For the chain
 below, a bond operator at zero momentum creates a bound state with
@@ -26,7 +26,8 @@ cluster calculation.
 | Starting point | Python route | What it gives |
 |---|---|---|
 | You want the continuum, several pair states or the freedom to change momentum later. | `calc.add_two_particle()` | Real-space hopping, irreducible pair interactions and optional transition amplitudes. |
-| You have those data and want the Taylor coefficients of isolated poles. | `r.pair_bound_series([q])` | Formal energies and, with probes, exclusive weight tensors. The poles may first separate at positive order. |
+| You have saved pair amplitudes and want the integrated weight series. | `r.pair_weight_series([q])` | `point.total_weight(name)` through the last known power of the full pair weight. |
+| You have a full pair calculation and want the Taylor coefficients of isolated poles. | `r.pair_bound_series([q])` | Formal energies and, with probes, exclusive weight tensors. The poles may first separate at positive order. |
 | You have those data and want the spectrum at a chosen coupling. | `r.pair_spectrum([q], cutoff=R, at=x)` | Continuum estimates, discrete levels and optional intensities. |
 | You only need one family separated in the reference Hamiltonian. | `calc.add_isolated_pair(bare_energy=e, momenta=[q])` | Direct pole series and optional weights at the requested momenta. This is a separate cluster expansion. |
 
@@ -58,7 +59,9 @@ $D_j=S_j^x S_{j+1}^x-S_j^y S_{j+1}^y$
 creates an adjacent pair with amplitude $1/2$. Its Fourier transform
 uses the bond midpoint. A single spin operator cannot create a pair
 from this vacuum because the Hamiltonian conserves total $S^z$.
-The example therefore measures a bond structure factor.
+The example therefore measures a bond structure factor. In the code,
+`"D"` is the name we give this bond probe. Use the same name when
+reading its weights.
 
 ```python
 import glc
@@ -209,7 +212,8 @@ The forced radius 3 gives `no_resolved_pole` with reason
 reaches separation five, since $u_r\propto t^{r-1}$. Automatic growth
 tries radii 3, 4 and 6 here and recovers the pole. Check the final
 `comparison_cutoff`, `cutoff_error` and `leakage`. The last two are
-reported on the accepted pole. These checks reuse the saved expansion.
+stored in each raw pole dictionary under `grown["shells"]`. These
+checks reuse the saved expansion.
 
 `max_dimension` limits the number of rows before projection. A minimum
 radius or required operator support that cannot fit raises an error.
@@ -357,7 +361,9 @@ tensors, group indices and sum-rule check are in `point["response"]`.
 If you saved an individual spectrum point as JSON, use
 `glc.pairs.PairSpectrum(record)` on its decoded dictionary to recover
 the same accessors. For a full calculation, use `glc.Result.load`
-and call `pair_spectrum` at the momenta of interest.
+and call `pair_spectrum` at the momenta of interest. See the
+[pair API reference](api.md#pair-results) for every point type and the
+[guide to saved data](migration.md#reading-saved-pair-data) for series records.
 
 The sum of the unbroadened group tensors should reproduce `total_tensor`.
 `sum_rule_residual` checks this identity within the retained sector.

@@ -188,7 +188,7 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
     m_z basis and has eigenvalues 0 through 2S. See docs/particle-grading.md.
     For a finite family selected by its unperturbed energy set
     expansion.isolated_pair = {"bare_energy": E} and supply expansion.momenta.
-    Result["isolated_pair"]["momenta"] contains grouped poles and probe tensors.
+    Use result.isolated_pair_series() to read its grouped poles and weights.
     Overrides are saved in the result's ``input`` so a
     calculation remains reproducible. ``progress(size, count)`` is optional;
     counts describe enumerated cluster classes (Hilbert states for rectangles).
@@ -772,7 +772,7 @@ class ComplexSeries:
                              normalization=self.normalization, name=self.name)
 
 
-class Result(Mapping):
+class Result(_measure._moment_series, Mapping):
     """The complete, serializable C++ result with named-series conveniences."""
     def __init__(self, data):
         self._data = dict(data)
@@ -838,6 +838,9 @@ class Result(Mapping):
                             ("entropy_over_kB", "entropy"), ("log_partition", "log_partition")):
             if any(f"{key}_per_{per}" in data["series"] for per in ("cell", "site")):
                 methods.append(method)
+        if "thermal_frequency_moments" in data:
+            lines.append("frequency powers in beta series: " + ", ".join(map(str, self._moment_powers())))
+            methods.extend(("frequency_moment", "frequency_moment_at"))
         if "frequency_moments" in data:
             lines.append("frequency probes: " + ", ".join(data["frequency_moments"]["channels"]))
             methods.extend(("frequency_moments", "frequency_correlation"))
@@ -845,7 +848,11 @@ class Result(Mapping):
             lines.append("observables: " + ", ".join(self.observable_names))
             methods.append("expectation")
             if kind == "high_temperature":
-                methods.append("susceptibility")
+                selected = data.get("thermal_response", {}).get("selected_susceptibilities")
+                if selected is not None:
+                    lines.append(f"selected susceptibilities: {len(selected)}")
+                if selected is None or selected:
+                    methods.append("susceptibility")
                 if ("static_structure" not in data and arithmetic != "rational"
                         and getattr(self, "_live_thermal", False)):
                     lines.append("equal-time data absent (covariance would run an extra calculation)")
@@ -996,7 +1003,15 @@ class Result(Mapping):
             if self._data["input"]["expansion"]["kind"] != "high_temperature":
                 raise ValueError("susceptibility requires a thermal source")
             return self._thermal_series("susceptibility", per)
-        return self._thermal_series(self["thermal_response"]["susceptibility_keys"][i][j], per)
+        response = self["thermal_response"]
+        if "selected_susceptibilities" in response:
+            if i > j:
+                i, j = j, i
+            for a, b, key in response["selected_susceptibilities"]:
+                if (a, b) == (i, j):
+                    return self._thermal_series(key, per)
+            raise ValueError(f"susceptibility of {first!r} and {second or first!r} was not requested")
+        return self._thermal_series(response["susceptibility_keys"][i][j], per)
 
     def field_derivative(self, name, order, *, per="site"):
         """Return d^order log Z(H-sQ)/ds^order at s=0, including the factorial.
@@ -1238,8 +1253,11 @@ class Result(Mapping):
     def isolated_pair_series(self):
         """Directly selected poles at the saved momenta, in request order.
 
-        Each point has poles and bound_states with energy and weight(probe)
-        series. Its total_weight(probe) sums the entire selected family.
+        Return a list of glc.pairs.IsolatedPairSeries points from an
+        add_isolated_pair calculation. Each point has poles and bound_states.
+        Each pole has an energy Series. With dynamical probes, pole.weight(name)
+        gives the multiplet's Series and point.total_weight(name) gives the
+        entire selected family's Series. No new momentum solve is performed.
         """
         if "isolated_pair" not in self:
             raise ValueError("isolated_pair_series requires an add_isolated_pair calculation")
@@ -1249,10 +1267,14 @@ class Result(Mapping):
     def pair_weight_series(self, momenta, *, probes=None):
         """Return the integrated pair tensors at the highest guaranteed common order.
 
+        Return one glc.pairs.PairWeightSeries dictionary per momentum, in
+        input order. Use point.probes for the names and point.total_weight(name)
+        for the per-spin Series over the full retained pair sector. The
+        complex tensor coefficients remain in point["total_tensor_series"].
+
         If the saved real-space amplitudes are known through N and vanish
         below d, their tensor is fixed through N+d. This uses exact zeros
-        before Fourier transformation. Each point is a dictionary with
-        total_weight(probe) returning a Series. The saved run remains unchanged.
+        before Fourier transformation. Read the resulting Series.order.
         """
         data = _measure.response_data(self, probes)
         if _quad.requested(data):
@@ -1264,16 +1286,20 @@ class Result(Mapping):
     def pair_bound_series(self, momenta, *, cutoff=None, fixed_cutoff=False, order=None, mesh=32, max_dimension=2048,
                           tolerance=1e-7, relative_parity=None, relative_axis=0,
                           flavor_exchange=None, probes=None):
-        """Expand isolated pair poles about zero exchange from saved coefficients.
+        """Expand isolated pair poles about zero coupling from saved coefficients.
 
-        Use point.bound_states for bound poles or point.poles for all
-        accepted poles. Each has an energy Series and weight(probe) Series.
-        Each momentum has a list of bare-energy shells. Each shell reports
-        continuum intervals at the splitting order, accepted poles and rejected
-        candidates. Pole energy and per-spin probe tensor coefficients start
-        at power zero. A multiplet carries its summed tensor. Check vector_order,
-        amplitude_order and tensor_order separately. The labels refer to small
-        positive lambda. An empty list leaves finite-coupling binding open.
+        Return one glc.pairs.PairBoundSeries dictionary per momentum, in
+        input order. Use point.bound_states for bound poles or point.poles
+        for all accepted poles. The labels refer to small positive lambda.
+        An empty tuple leaves finite-coupling binding open.
+
+        pole.energy and, with dynamical probes, pole.weight(name) are Series
+        starting at power zero. The weight sums the whole multiplet per spin.
+        Read each Series.order separately. The vector and amplitude orders
+        are available as pole.vector_order and pole.amplitude_order.
+        Each entry of point["shells"] retains its continuum intervals at
+        the splitting order, raw pole tensors and rejected candidates.
+
         The solver chooses a radius per momentum and grows it if the pole
         checks require more space. Pass cutoff as a starting minimum, or
         set fixed_cutoff=True with a radius to reproduce a fixed box.
@@ -1313,12 +1339,17 @@ class Result(Mapping):
         using an even mesh per direction. Only candidates separated from its
         enclosure after leakage and cutoff checks are classified as isolated.
         Results refer to the truncated Hamiltonian at the given coupling.
-        Each dictionary exposes levels, bound_states, poles and unresolved.
-        With probes, use level.weight(probe), point.total_weight(probe) or
-        point.continuum_weight(probe) without requesting a frequency grid.
-        Use point.spectrum(probe, scattering_only=True) for scattering alone.
-        Pass frequencies and a positive Lorentzian half width eta together to
-        also obtain the two-particle dynamical structure factor per spin.
+        Return one glc.pairs.PairSpectrum dictionary per momentum, in input
+        order. point.levels groups degenerate energies once. point.bound_states
+        selects groups below the continuum and point.poles includes all
+        resolved isolated groups. Inspect point.unresolved separately.
+
+        With named probes, level.weight(name), point.total_weight(name) and
+        point.continuum_weight(name) give integrated weights per spin without
+        a frequency grid. The continuum excludes all poles and unresolved
+        groups. Pass frequencies and a positive Lorentzian half width eta
+        together for point.spectrum(name). Set scattering_only=True on that
+        method to broaden only the continuum groups.
         """
         if self.two_particle is None:
             raise ValueError("pair_spectrum requires a two_particle calculation")

@@ -1,7 +1,6 @@
 """XXZ chain in a field. Compute bound pairs and continuum edges."""
 from fractions import Fraction
 import argparse
-from pathlib import Path
 
 import glc
 
@@ -10,7 +9,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--order", type=int, default=4)
     parser.add_argument("--cutoff", type=int, default=48)
-    parser.add_argument("--save", type=Path)
+    parser.add_argument("--save")
     args = parser.parse_args()
     cfg = {
         "model": {
@@ -30,8 +29,8 @@ def main():
     print("K/(2*pi)    lower edge    upper edge    bound energy")
     for p in result.pair_spectrum([[i/16] for i in range(9)], at=1, cutoff=args.cutoff):
         low, high = p["continuum"][0]
-        poles = [c["energy"] for c in p["candidates"] if c["status"] == "bound"]
-        energy = f"{poles[0]:.8f}" if poles else "unresolved"
+        bound = p.bound_states
+        energy = f"{bound[0].energy:.8f}" if bound else "unresolved"
         print(f"{p['q'][0]:.4f}      {low:.8f}    {high:.8f}    {energy}")
 
 

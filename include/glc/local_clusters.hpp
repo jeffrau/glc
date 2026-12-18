@@ -33,6 +33,7 @@ struct LocalRequest {
     bool coupled = false; // experimental centered one- and two-particle calculation
     InternalSymmetry internal_symmetry{InternalSymmetry::Mode::automatic, {}};
     std::size_t field_order = 2; // one thermal observable when greater than two
+    ThermalPairs thermal_pairs;
     WaveStorage storage_mode() const;
 };
 struct LocalResult : PairResult {

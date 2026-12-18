@@ -1,7 +1,14 @@
-"""Named diagonal responses for the native pair results at one momentum.
+"""Read pair energies and per-spin weights by probe name at one momentum.
 
-The momentum records remain JSON dictionaries. Grouping and series access
-are views of the current data and never add fields to saved results.
+Result.pair_spectrum returns PairSpectrum points with numerical PairLevel
+groups. Result.pair_bound_series and Result.isolated_pair_series return
+points with PairPole series. Result.pair_weight_series gives the integrated
+weight series over the full pair sector.
+
+The points retain dictionary access to the native records. For a single
+decoded JSON point, use PairSpectrum(record), PairBoundSeries(record) or
+PairWeightSeries(record) according to its source. For a directly selected
+family, use Result.isolated_pair_series() on the full saved result.
 """
 from dataclasses import dataclass, field
 import math
@@ -40,7 +47,13 @@ class PairWeightSeries(_SeriesPoint):
 
 
 class PairPole:
-    """One accepted formal pole, including the whole degenerate multiplet."""
+    """One accepted multiplet in a formal pair expansion.
+
+    energy is a glc.Series. status classifies the pole at small positive
+    coupling. multiplicity counts its states. vector_order and amplitude_order
+    describe the underlying expansion. Use weight(name).order for the
+    last known power of the residue.
+    """
 
     def __init__(self, pole, probes, energy):
         self.status = pole["status"]
@@ -52,7 +65,7 @@ class PairPole:
         self._probes = probes
 
     def weight(self, probe):
-        """Exclusive series through the pole's own tensor order."""
+        """Return a glc.Series for the named probe, summed over this multiplet per spin."""
         index = _probe_index(self._probes, probe)
         return _weight_series(self._pole["tensor"], index, self.energy.variable,
                               self._pole["tensor_order"])
@@ -80,7 +93,11 @@ class PairBoundSeries(_SeriesPoint):
 
 
 class IsolatedPairSeries(PairBoundSeries):
-    """A directly selected family, with both individual and summed weights."""
+    """A directly selected family at one saved momentum.
+
+    The parent Result supplies the probe names and the series referenced
+    by this point. Use result.isolated_pair_series() to read these points.
+    """
 
     def __init__(self, point, result):
         super().__init__(point)
@@ -88,22 +105,29 @@ class IsolatedPairSeries(PairBoundSeries):
 
     @property
     def probes(self):
+        """Names of the dynamical probes in the selected family."""
         return tuple(p["name"] for p in self._result["isolated_pair"].get("probes", ()))
 
     @property
     def poles(self):
+        """Return the family's PairPole objects in saved order."""
         return tuple(PairPole(p, self.probes, self._result.series(p["series_key"]))
                      for p in self["poles"])
 
     def total_weight(self, probe):
-        """Integrated weight of the selected family, including all splits."""
+        """Return the per-spin glc.Series summed over the whole selected family."""
         index = _probe_index(self.probes, probe)
         return self._result.series(self["weight_series_keys"][index])
 
 
 @dataclass(frozen=True)
 class PairLevel:
-    """An evaluated energy group and the exterior candidates it contains."""
+    """One energy group at a fixed coupling.
+
+    energy is the numerical group energy. multiplicity counts its states.
+    status is bound, antibound, in_gap, continuum or unresolved. candidates
+    holds the native exterior-level diagnostics for the group's members.
+    """
 
     energy: float
     multiplicity: int
@@ -133,7 +157,12 @@ def _groups_without_probes(energies):
 
 
 class PairSpectrum(dict):
-    """Open-box pair levels and named intensities at one momentum and coupling."""
+    """Open-box pair levels and named intensities at one momentum and coupling.
+
+    Use point["continuum"] for energy intervals and point.continuum_weight(name)
+    for the integrated scattering weight. The raw complex tensors and sum-rule
+    residual remain available in point["response"] when probes were supplied.
+    """
 
     @property
     def probes(self):
@@ -142,7 +171,7 @@ class PairSpectrum(dict):
 
     @property
     def levels(self):
-        """Group native box indices once, retaining all candidate diagnostics."""
+        """Return a tuple of PairLevel groups, counting each multiplet once."""
         by_index = {c["box_index"]: c for c in self["candidates"]}
         groups = (self["response"]["groups"] if "response" in self
                   else _groups_without_probes(self["box_energies"]))
@@ -192,7 +221,9 @@ class PairSpectrum(dict):
                 if g.status == "continuum"]
 
     def spectrum(self, probe, *, scattering_only=False):
-        """Intensities on the frequency grid supplied to pair_spectrum.
+        """Return a list of per-spin intensities in the supplied frequency order.
+
+        Pass frequencies and eta together to Result.pair_spectrum first.
 
         The total is the native structure factor. For scattering alone, sum
         only the selected groups to avoid cancelling a strong isolated line.

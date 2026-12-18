@@ -61,6 +61,9 @@ class TraceAction {
 struct Candidate;
 struct Input {
     const Prepared &graph;
+    // Optional physical vectors for spin-space candidate discovery without
+    // any quantum representation or finite-dimensional spin operators.
+    const std::vector<Vec3> *classical_fields = nullptr;
     const CompiledModel *local = nullptr;
     int interactions = -1;
     bool thermal = false, pairs = false;
@@ -123,6 +126,8 @@ Model geometry(const Input &);
 using RotationCache = std::map<std::tuple<int, bool, std::array<Real, 9>>, Matrix>;
 Candidate map_geometry(const Input &, const Model &, const SymmetryGenerator &, const Limits &,
                        bool identity = false);
+std::vector<SymmetryGenerator> candidates(const Input &, const Model &, const Limits &,
+                                          SymmetryInfo &);
 std::vector<SymmetryGenerator> spin_space_candidates(const Input &, const Model &, const Limits &,
                                                      const std::vector<SymmetryGenerator> &,
                                                      SymmetryInfo &);

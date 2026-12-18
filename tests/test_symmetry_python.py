@@ -150,6 +150,104 @@ def ordinary(cfg):
         b["delta"]=(b["delta"]+[0,0])[:3]
     return cfg
 
+def check_high_field_orbits(cfg, order, *, reuse=True):
+    """Compare orbit growth, post-enumeration reuse and no symmetries."""
+    reduced, direct = check(cfg, order, reuse=False)
+    if reuse:
+        assert reduced["symmetry"]["clusters_reused"] > 0
+    legacy = copy.deepcopy(cfg)
+    legacy.setdefault("limits", {})["high_field_orbits"] = False
+    expanded = glc.run(legacy, order=order, threads=WORKERS)
+    compare(reduced, expanded)
+    assert expanded["cluster_orbits"] == direct["cluster_orbits"] == 0
+    assert "shared_response_weights" not in direct
+    assert reduced["cluster_limit_counts"] == "orbit representatives"
+    assert "shared_response_weights" not in reduced
+    for key in ("cluster_count", "clusters_pruned"):
+        assert reduced[key] == expanded[key] == direct[key]
+    assert reduced["symmetry"]["clusters_reused"] == expanded["symmetry"]["clusters_reused"]
+    assert reduced["cluster_count"] - reduced["clusters_pruned"] == (
+        reduced["cluster_orbits"] - reduced["cluster_orbits_pruned"] +
+        reduced["symmetry"]["clusters_reused"])
+    assert reduced.get("topological_graphs") == expanded.get("topological_graphs")
+    if "dynamics" in reduced:
+        for other in (expanded, direct):
+            for x, y in zip(reduced["dynamics"]["momenta"], other["dynamics"]["momenta"],
+                            strict=True):
+                close(x["energies"], y["energies"])
+                if len(x["energies"]) == 1:
+                    close(x["band_tensors"], y["band_tensors"])
+    return reduced, expanded
+
+
+@automatic
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"] if glc.has_quad else ["floating"])
+def test_shared_response_with_permuted_sites(arithmetic):
+    cfg = glc.load_example("tfim_chain_dynamics")
+    cfg["model"]["dimension"] = 2
+    cfg["model"]["bonds"].append(dict(cfg["model"]["bonds"][0], delta=[0,1,0]))
+    cfg["expansion"].update(arithmetic=arithmetic, momenta=[[.13,.27],[-.19,.11]])
+    cfg["symmetry"] = dict(enabled=True)
+    cfg["limits"].update(worker_batch_size=2, kernel_cache_bytes=1024)
+    # Several successive cluster sizes must subtract images after their
+    # representative's finite solve has left the batch and the cache.
+    reduced, r = check_high_field_orbits(cfg, 5)
+    reused = r["symmetry"]["passes"]["ground"]["clusters_reused"]
+    assert r["shared_response_weights"] == reused > 20
+    if WORKERS > 1:
+        assert r["kernel_batching"]["nonempty_batches"] > 1
+        assert r["kernel_batching"]["largest_kernel_batch"] <= 2
+    assert reduced["cluster_orbits_pruned"] == reduced["clusters_pruned"] == 1
+    assert len(r["dynamics"]["probes"]) == 3
+    cfg["limits"]["kernel_cache_bytes"] = 0
+    cfg["limits"]["high_field_orbits"] = False
+    serial = glc.run(cfg, order=5, threads=1)
+    cfg["limits"]["high_field_orbits"] = True
+    orbit_serial = glc.run(cfg, order=5, threads=1)
+    for key in ("hopping", "bands", "series"):
+        assert reduced[key] == orbit_serial[key]
+    assert reduced["dynamics"] == dict(orbit_serial["dynamics"], worker_threads=WORKERS)
+    for key in ("hopping", "bands", "series"):
+        assert r[key] == serial[key]
+    assert r["dynamics"]["worker_threads"] == WORKERS
+    assert serial["dynamics"]["worker_threads"] == 1
+    assert r["dynamics"] == dict(serial["dynamics"], worker_threads=WORKERS)
+
+
+@pytest.mark.parametrize("anti", [False, True])
+def test_probe_action_prevents_sharing_even_when_hopping_matches(anti):
+    # The two exchanges are related by a quarter turn or an antiunitary
+    # interchange of x and y. The transformed hopping alone is identical.
+    m = glc.model(glc.unit_cell([1,0],[0,1]), field=[0,0,3])
+    a = m.add_spin(.5)
+    m.add_exchange(a,a,[1,0],[[1,0,0],[0,.375,0],[0,0,.15]])
+    m.add_exchange(a,a,[0,1],[[.375,0,0],[0,1,0],[0,0,.15]])
+    swap = [[0,1,0],[1,0,0],[0,0,1]]
+    spin = swap if anti else [[0,-1,0],[1,0,0],[0,0,1]]
+    sym = dict(enabled=True, action="explicit", antiunitary=anti, probes="covariant",
+               generators=[dict(rotation=swap, spin=spin, antiunitary=anti)])
+    c = glc.high_field(m, order=4, symmetry=sym)
+    c.add_excitations(momenta=[[.13,.27]], evaluate_at=.15)
+    _, hops = check_high_field_orbits(c.request(), 4)
+    assert hops["shared_response_weights"] == hops["symmetry"]["clusters_reused"] > 0
+    c.add_dynamical_structure_factor({"x":glc.spin([1,0,0])})
+    _, r = check_high_field_orbits(c.request(), 4)
+    assert r["symmetry"]["passes"]["ground"]["added_probe_components"] == 1
+    assert r.get("shared_response_weights", 0) < r["symmetry"]["clusters_reused"]
+    compare_table(hops["hopping"], r["hopping"])
+
+
+def test_antiunitary_response_uses_both_storage_paths():
+    cfg = ordinary(exchange_xy())
+    cfg["symmetry"]["probes"] = "covariant"
+    cfg["dynamics"] = dict(probes=[dict(kind="spin", name=name, direction=v)
+                                   for name, v in zip("xyz", np.eye(3))])
+    _, r = check_high_field_orbits(cfg, 4)
+    # Complex hopping on a single link changes under conjugation. Larger
+    # weights also include exactly invariant matrices that can be shared.
+    assert 0 < r["shared_response_weights"] < r["symmetry"]["clusters_reused"]
+
+
 @pytest.mark.parametrize("spin",[.5,1,1.5,2])
 def test_antiunitary_only(spin):
     cfg=exchange_xy(spin)
@@ -1248,3 +1346,103 @@ def test_rotated_cubic_frame_with_supplied_generator():
                                             translation=[.5,0,0],spin=r.tolist())])
     assert any(op["basis_map"] == [1,0] for op in glc.symmetry(cfg)["operations"])
     check(cfg,2)
+
+
+def test_bond_orbits_half_cell_and_counterterm():
+    # Translation by half a cell moves only one basis site across the boundary.
+    # The nonsymmetric tensor also distinguishes the two orientations.
+    m = glc.model(glc.unit_cell([1]), field=[.1, 0, 2.5])
+    a, b = m.add_spin(.5, position=[0]), m.add_spin(.5, position=[.5])
+    j = [[.22,.13,0],[-.13,.18,.06],[0,.06,.1]]
+    m.add_exchange(a, b, [0], j)
+    m.add_exchange(b, a, [1], j)
+    g = dict(rotation=np.eye(3, dtype=int), translation=[.5,0,0])
+    sym = dict(enabled=True, action="explicit", generators=[g], require_reduction=True)
+    c = glc.high_field(m, reference_fields=[[0,0,3]]*2, symmetry=sym, order=4)
+    c.add_excitations(momenta=[[.137],[-.281]], evaluate_at=.2)
+    c.add_dynamical_structure_factor(glc.cartesian_spins())
+    cfg = c.request()
+    cfg.setdefault("limits", {})["selection_rules"] = False
+    reduced, _ = check_high_field_orbits(cfg, 4)
+    assert reduced["cluster_orbits"] * 2 == reduced["cluster_count"]
+
+
+@automatic
+@pytest.mark.parametrize("dim,ops", [(2,8), (3,48)])
+def test_bond_orbits_stabilizers_and_limits(dim,ops):
+    cfg = glc.load_example("tfim_chain_dynamics")
+    cfg["model"]["dimension"] = dim
+    bond = cfg["model"]["bonds"][0]
+    cfg["model"]["bonds"] = [dict(bond, delta=v) for v in np.eye(3, dtype=int).tolist()[:dim]]
+    cfg["symmetry"] = dict(enabled=True)
+    cfg["expansion"]["momenta"] = [[.123,-.271,.213][:dim]]
+    r, _ = check_high_field_orbits(cfg, 4)
+    assert r["symmetry"]["verified_operations"] == ops
+    assert r["cluster_orbits"] < r["cluster_count"] < ops * r["cluster_orbits"]
+    # A single undirected bond has many operations fixing it.
+    first = glc.run(cfg, order=1)
+    assert first["cluster_count"] == dim and first["cluster_orbits"] == 1
+    cfg["limits"]["max_clusters"] = r["cluster_orbits"]
+    events = []
+    limited = glc.run(cfg, order=4, progress=lambda n,k: events.append((n,k)))
+    assert sum(k for n,k in events) == r["cluster_orbits"]
+    compare(limited, r)
+    with pytest.raises(RuntimeError, match="max_clusters"):
+        glc.run(cfg, order=4, symmetry=False)
+    cfg["limits"]["max_clusters"] -= 1
+    with pytest.raises(RuntimeError, match="max_clusters"):
+        glc.run(cfg, order=4)
+    cfg["limits"].update(max_clusters=100000, max_states=2)
+    with pytest.raises(RuntimeError, match="max_states"):
+        glc.run(cfg, order=4)
+
+
+@automatic
+def test_high_field_bond_observable_connects_separate_components():
+    cfg = glc.load_example("tfim_chain_dynamics")
+    cfg["model"]["dimension"] = 2
+    cfg["model"]["bonds"].append(dict(cfg["model"]["bonds"][0], delta=[0,1,0]))
+    cfg["model"]["field"] = [2, 0, .25]
+    cfg["symmetry"] = dict(enabled=True)
+    cfg["observable"] = dict(kind="bond", bond_indices=[0,1],
+                             tensor=np.diag([0,0,1]).tolist())
+    cfg.pop("dynamics")
+    cfg["expansion"] = dict(kind="high_field", excitations=False, order=3)
+    cfg["limits"].update(selection_rules=False)
+    check_high_field_orbits(cfg, 3)
+
+
+@automatic
+def test_high_field_reduced_symmetry_and_asymmetric_control():
+    cfg = glc.load_example("tfim_chain_dynamics")
+    cfg["model"]["dimension"] = 2
+    cfg["model"]["bonds"].append(dict(cfg["model"]["bonds"][0], delta=[0,1,0],
+                                      J=np.diag([0,0,-2]).tolist()))
+    cfg["symmetry"] = dict(enabled=True)
+    cfg["expansion"]["momenta"] = [[.137,-.193]]
+    reduced, _ = check_high_field_orbits(cfg, 4)
+    assert reduced["symmetry"]["verified_operations"] == 4
+    # Two inequivalent, directional exchanges remove both reflections.
+    for i,bond in enumerate(cfg["model"]["bonds"]):
+        bond["J"][1][2] = .125*(i+1)
+    plain, _ = check(cfg, 3, reuse=False)
+    assert plain["symmetry"]["verified_operations"] == 1
+    assert plain["cluster_orbits"] == 0 and plain["cluster_limit_counts"] == "translation classes"
+
+
+@automatic
+def test_high_field_chain_stabilizer_and_no_symmetry():
+    # Reflection stabilizes every nearest-neighbour interval. The three probe
+    # channels still have to be counted exactly once at each displacement.
+    cfg = glc.load_example("tfim_chain_dynamics")
+    cfg["symmetry"] = dict(enabled=True)
+    cfg["expansion"].update(order=7, momenta=[[.173], [-.311]])
+    reduced, _ = check_high_field_orbits(cfg, 7, reuse=False)
+    assert reduced["cluster_count"] == reduced["cluster_orbits"] == 7
+    assert reduced["symmetry"]["clusters_reused"] == 0
+    cfg["symmetry"]["enabled"] = False
+    a = glc.run(cfg, threads=1)
+    cfg["limits"]["high_field_orbits"] = False
+    b = glc.run(cfg, threads=1)
+    for key in ("series", "hopping", "dynamics", "bands", "cluster_orbits", "cluster_count"):
+        assert a[key] == b[key]

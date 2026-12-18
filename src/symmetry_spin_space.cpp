@@ -108,6 +108,10 @@ Texture ordinary(const Input &in, Real tol) {
     for (int a = 0; a < int(p.model->atoms.size()); ++a) {
         data.start.push_back(a);
         auto &s = data.spins.emplace_back(a, 0);
+        if (in.classical_fields) {
+            s.field = in.classical_fields->at(a);
+            continue;
+        }
         if (p.bounded_frames.empty() && p.model->atoms[a].onsite.size())
             s.onsite = anisotropy(p.model->atoms[a].onsite, tol);
         for (int k = 0; k < 3; ++k) {

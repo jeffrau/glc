@@ -606,6 +606,8 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
                             request.pairs || !request.levels.levels.empty()))
         throw std::invalid_argument(
             "use observables for thermal expectations and static susceptibilities");
+    if (request.thermal_pairs && request.thermal_observables.empty())
+        throw std::invalid_argument("selected susceptibilities require thermal sources");
     if (request.field_order != 2 && (!request.thermal || request.thermal_observables.size() != 1))
         throw std::invalid_argument("field_order requires a single thermal observable");
     if (!request.thermal && !request.thermal_observables.empty())

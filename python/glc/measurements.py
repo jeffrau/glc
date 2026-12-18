@@ -85,7 +85,8 @@ def _selectors(result, op, section, names):
             spin, shift = physical_spin(result, site)
         elif isinstance(key, str):
             channel = channel_index(names, key)
-        elif section in ("static_structure", "frequency_moments", "ground_frequency_moments"):
+        elif section in ("static_structure", "frequency_moments", "ground_frequency_moments",
+                         "thermal_frequency_moments"):
             # A raw component index uses the compiled cell origin.
             index = _order(key, "component")
             if index >= len(result[section]["components"]):
@@ -220,7 +221,7 @@ def covariance(result, first, second, momentum, per, spatial=None):
     return _series(result, _sum_rows(rows, result.order), "covariance", per)
 
 
-def _fourier_rows(s, left, right, q, divisor, spatial=None):
+def _fourier_rows(s, left, right, q, divisor, spatial=None, *, exact_quarters=False):
     components = s["components"]
     for row in s["covariance"]:
         i, j = row["a"], row["b"]
@@ -228,7 +229,12 @@ def _fourier_rows(s, left, right, q, divisor, spatial=None):
         if not weight:
             continue
         d = _add(row["delta"], _sub(components[j]["position"], components[i]["position"]))
-        phase = cmath.exp(2j * math.pi * math.remainder(_dot(q, d), 1.))
+        turns = math.remainder(_dot(q, d), 1.)
+        # Avoid an inexact sine at a real sign. Never snap nearby wavevectors.
+        if exact_quarters and (4 * turns).is_integer():
+            phase = (1, 1j, -1, -1j)[int(4 * turns) % 4]
+        else:
+            phase = cmath.exp(2j * math.pi * turns)
         if spatial is not None:
             weight *= spatial(d)
         yield row["coefficients"], weight * phase / divisor
@@ -296,11 +302,15 @@ def _check_delta(result, delta, connected):
     return d
 
 
-def _moment_sum(rows, order):
+def _moment_sum(rows, order, *, quad=False, divisor=1):
     from . import _complex_coefficient
     entries = [(v, w) for v, w in rows if w]
     if any(len(v) != order+1 for v, _ in entries):
         raise ValueError("inconsistent frequency moment order")
+
+    if quad:
+        from ._quad import weighted_moments
+        return weighted_moments(entries, order, divisor)
 
     def add(k):
         values = [w * _complex_coefficient(v[k]) for v, w in entries]
@@ -308,12 +318,70 @@ def _moment_sum(rows, order):
     return tuple(add(k) for k in range(order+1))
 
 
+class _moment_series:
+    """Shared Fourier, real-space and component algebra for series of moments."""
+    _moment_section = "thermal_frequency_moments"
+    _moment_variable = "beta"
+
+    def _moment_powers(self):
+        if self._moment_section not in self:
+            raise ValueError("no moment series saved, request add_frequency_moments()")
+        return self["input"][self._moment_section]["powers"]
+
+    def _rows(self, first, second, power, physical):
+        if _order(power, "frequency power") not in self._moment_powers():
+            raise ValueError(f"frequency power {power} was not requested")
+        s = self[self._moment_section]
+        left = _components(self, first, section=self._moment_section, physical=physical)
+        right = _components(self, first if second is None else second,
+                                         section=self._moment_section, physical=physical)
+        rows = s["moments"][str(int(power))]
+        # Accumulate both parts in fsum without first rounding the row back
+        # to double precision. This matters for nearly conserved probes.
+        def expanded():
+            for row in rows:
+                yield row
+                if "residuals" in row:
+                    yield dict(row, coefficients=row["residuals"])
+        return dict(s, covariance=expanded()), left, right
+
+    def frequency_moment(self, first, power, second=None, *, momentum=(0,), per="site"):
+        """Fourier sum as Series, or ComplexSeries for two explicit probes."""
+        s, left, right = self._rows(first, second, power, False)
+        q, divisor = _vec(momentum), _divisor(self, per)
+        rows = _fourier_rows(s, left, right, q, 1)
+        values = _moment_sum(rows, self.order)
+        series = _series(self, [v/divisor for v in values], f"M{power}", per)
+        return _real(series) if second is None else series
+
+    def frequency_moment_at(self, first, power, second=None, *, delta=(0,), connected=True):
+        """Ordered real-space ComplexSeries. Translate the second operator in cells."""
+        from . import ComplexSeries
+        d = _check_delta(self, delta, connected)
+        s, left, right = self._rows(first, second, power, True)
+        rows = ((v, w) for r, v, w in _real_space_rows(s, left, right) if r == d)
+        values = _moment_sum(rows, self.order)
+        if power == 0 and not connected:
+            def mean(weights):
+                return _moment_sum(
+                    ((s["means"][i][key], w) for (i, _), w in weights.items()
+                     for key in ("coefficients", "residuals") if key in s["means"][i]),
+                    self.order)
+            a, b = mean(left), mean(right)
+            values = [z + sum(a[k].conjugate()*b[n-k] for k in range(n+1))
+                      for n, z in enumerate(values)]
+        return ComplexSeries(values, variable=self._moment_variable, name=f"M{power}",
+                             normalization="ordered pair without cell divisor")
+
+
 def frequency_moments(result, first, second, momentum, per):
     s = result["frequency_moments"]
     q, divisor = _vec(momentum), _divisor(result, per)
     left = _components(result, first, section="frequency_moments")
     right = _components(result, second, section="frequency_moments")
-    return _moment_sum(_fourier_rows(s, left, right, q, divisor), result.order)
+    quad = result.get("arithmetic") == "quad"
+    rows = _fourier_rows(s, left, right, q, 1 if quad else divisor, exact_quarters=quad)
+    return _moment_sum(rows, result.order, quad=quad, divisor=divisor)
 
 
 def frequency_correlation(result, first, second, delta, connected):
@@ -323,7 +391,7 @@ def frequency_correlation(result, first, second, delta, connected):
     left = _components(result, first, section="frequency_moments", physical=True)
     right = _components(result, second, section="frequency_moments", physical=True)
     rows = ((v, w) for r, v, w in _real_space_rows(s, left, right) if r == d)
-    values = _moment_sum(rows, result.order)
+    values = _moment_sum(rows, result.order, quad=result.get("arithmetic") == "quad")
     if connected:
         return values
 

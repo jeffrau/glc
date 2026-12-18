@@ -85,13 +85,20 @@ def cauchy(evaluate, bound, order, *, samples=128):
     return values
 
 
-def verify(model, sites, signs, rows, operator, other, q, order):
+def verify(model, sites, signs, rows, operator, other, q, order, *, symmetry=None):
     # Complete the reference before asking GLC for any result.
     expected = cauchy(*finite_samples(rows, sites, signs), order)
-    calc = glc.high_temperature(model, order=order, field_order=4)
+    calc = glc.high_temperature(model, order=order, field_order=4, symmetry=symmetry,
+                                limits={"thermal_graphs": False} if symmetry else None)
     calc.add_observable("M", operator)
     calc.add_static_structure_factor({"A": operator, "B": other}, momenta=[[0], [q]])
     r = calc.run(threads=1)
+    if symmetry:
+        for name in ("thermal", "static_structure"):
+            info = r["symmetry"]["passes"][name]
+            assert info["verified_operations"] == 2
+            assert info["clusters_reused"] > 0
+        assert r["classical"]["cache_hits"] == 0
     actual = dict(log_z=r.log_partition(), energy=r.energy, moment=r.expectation("M"),
                   variance=r.variance("A"), susceptibility=r.susceptibility("M"),
                   fourth=r.field_derivative("M", 4), covariance=r.covariance("A", "B", momentum=[q]))
@@ -164,6 +171,39 @@ def test_continuous_dimer():
     assert abs(expected["covariance", 4].imag) > 1e-9
 
 
+@pytest.mark.parametrize("reduce", [False, True])
+def test_mixed_symmetry_quadrature(reduce):
+    # Reflection exchanges two different local Ising axes and swaps the
+    # components of a planar spin. Neither operation alone is a symmetry.
+    # Compare both solver paths directly with 4 sign pairs x 12 angles.
+    x, y, z = glc.spin_components()
+    model = glc.model()
+    p = model.add_spin(glc.classical_planar(), [.5], field=[.04,.04,0], onsite=x*y/10)
+    a = model.add_spin(glc.classical_ising(axis=[1,0,0]), [.25], field=[.08,0,0])
+    b = model.add_spin(glc.classical_ising(axis=[0,1,0]), [.75], field=[0,.08,0])
+    model.add_exchange(p, a, [0], [[.17,0,0],[-.04,0,0],[0,0,0]])
+    model.add_exchange(p, b, [0], [[0,-.04,0],[0,.17,0],[0,0,0]])
+    model.add_exchange(a, b, [0], [[0,.085,0],[0,0,0],[0,0,0]])
+    reflection = dict(rotation=[[-1,0,0],[0,1,0],[0,0,1]], spin=[[0,1,0],[1,0,0],[0,0,1]])
+    sym = dict(enabled=True, action="explicit", generators=[reflection])
+    q = .625
+    phase = cmath.exp(1j*math.tau*q/4)
+
+    def states():
+        # The highest Fourier harmonic at beta^4 is 2*4 + 2 = 10.
+        for j, left, right in product(range(12), (-1,1), (-1,1)):
+            u, v = math.cos(math.tau*j/12), math.sin(math.tau*j/12)
+            h = (.17*(u*left+v*right) - .04*(v*left+u*right) + .085*left*right
+                 + u*v/10 - .04*(u+v) - .08*(left+right))
+            ends = left/phase + right*phase
+            yield (1, h, u+v+left+right, u+v+ends, ends)
+
+    expected = verify(model, 3, 2, states(), glc.spin([1,1,0]),
+                      glc.spin([1,1,0], weights=[0,1,1]), q, 4,
+                      symmetry=sym if reduce else False)
+    assert abs(expected["covariance", 4]) > 1e-6
+
+
 def test_contour_guards():
     evaluate, bound = finite_samples([(1, -1, 1, 1, 1), (1, 1, -1, -1, -1)], 1, 1)
     with pytest.raises(ValueError, match="zero-free"):
@@ -172,3 +212,28 @@ def test_contour_guards():
         cauchy(evaluate, bound, 4, samples=8)
     with pytest.raises(ArithmeticError, match="unresolved"):
         cauchy(evaluate, bound, 4, samples=12)
+
+
+def test_xy_triangle_currents_and_static_insertions():
+    # Seven equally spaced angles integrate every vertex up to degree six.
+    # The explicit finite sum supplies a simultaneous check of the two kernels.
+    m = glc.model()
+    angles = [(math.cos(j*math.tau/7), math.sin(j*math.tau/7)) for j in range(7)]
+    fields = [(.08, -.06), (0., .12), (-.11, .04)]
+    sites = [m.add_spin(glc.classical_spin(2), [i/3], field=[hx, hy, 0])
+             for i, (hx, hy) in enumerate(fields)]
+    links = [.12, -.09, -.13]
+    for i, j in enumerate(links):
+        m.add_exchange(sites[i], sites[(i+1)%3], [0], j)
+    q = .75
+    phases = [cmath.exp(1j*math.tau*q*i/3) for i in range(3)]
+
+    def states():
+        for s in product(angles, repeat=3):
+            h = sum(links[i]*(x*s[(i+1)%3][0]+y*s[(i+1)%3][1])
+                    - fields[i][0]*x - fields[i][1]*y for i, (x, y) in enumerate(s))
+            v = [.3*x-.2*y for x, y in s]
+            yield (1, h, sum(v), sum(p*t for p, t in zip(phases, v)),
+                   sum(p*y for p, (x, y) in zip(phases, s)))
+
+    verify(m, 3, 0, states(), glc.spin([.3, -.2, 0]), glc.spin([0, 1, 0]), q, 4)

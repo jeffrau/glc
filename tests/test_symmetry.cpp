@@ -1,4 +1,5 @@
 #include "../src/symmetry_internal.hpp"
+#include "../src/high_field_orbits.hpp"
 #include <iostream>
 #include <numbers>
 using namespace glc;
@@ -6,7 +7,49 @@ void check(bool condition, const char *what) {
     if (!condition)
         throw std::runtime_error(what);
 }
+void check_bond_orbits() {
+    Model m;
+    m.dimension = 2;
+    m.atoms.resize(1);
+    m.field[2] = 2;
+    Tensor j = Tensor::Zero();
+    j(0, 0) = 1;
+    m.bonds = {{0, 0, {1, 0, 0}, j}, {0, 0, {0, 1, 0}, j}};
+    auto p = prepare_zero_temperature(m, {}, {});
+    Limits l;
+    l.use_symmetry = true;
+    PermutationSymmetry id;
+    id.rotation = id.inverse = {Cell{1, 0, 0}, Cell{0, 1, 0}, Cell{0, 0, 1}};
+    id.basis_map = {0};
+    id.basis_shift = {{}};
+    id.term_map = {0, 1};
+    id.term_shift = {{}, {}};
+    auto swap = id;
+    swap.rotation = swap.inverse = {Cell{0, 1, 0}, Cell{1, 0, 0}, Cell{0, 0, 1}};
+    swap.term_map = {1, 0};
+    SymmetryInfo info;
+    info.operations = {id, swap};
+    auto plan = [&] { return glc::detail::HighFieldOrbits::plan(p, info, l, 0); };
+    auto orbits = plan();
+    check(bool(orbits), "closed exchange group");
+    auto count = [&](Cluster c) { return orbits->images(p, c, [](auto) {}); };
+    check(count({{0, {}}}) == 2, "two bond orientations");
+    check(count({{0, {}}, {1, {}}}) == 1, "fixed corner counted once");
+    // Within a tensor tolerance, two accepted bonds can still have different
+    // exact spin-flip masks. Never transport the pruning decision in that case.
+    p.terms[1].h(0, 0) = 1e-15L;
+    check(!plan(), "exact mask support required");
+    l.selection_rules = false;
+    check(bool(plan()), "disabled selection needs no mask test");
+    // A quarter turn and the identity alone cannot define an orbit.
+    auto &turn = info.operations.back();
+    turn.rotation = {Cell{0, -1, 0}, Cell{1, 0, 0}, Cell{0, 0, 1}};
+    turn.inverse = {Cell{0, 1, 0}, Cell{-1, 0, 0}, Cell{0, 0, 1}};
+    turn.term_shift[1] = {-1, 0, 0};
+    check(!plan(), "incomplete permutation group");
+}
 int main() {
+    check_bond_orbits();
     using namespace symmetry_detail;
     for (int t : {1, 2, 3, 4}) {
         Matrix time = spin_rotation(t, -Tensor::Identity(), true, 1e-13L);

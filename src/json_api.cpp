@@ -768,6 +768,7 @@ static json calculate(const json &input, int override_order, Progress progress,
     limits.sector_blocks = l.value("sector_blocks", true);
     limits.thermal_graphs = l.value("thermal_graphs", true);
     limits.high_field_graphs = l.value("high_field_graphs", true);
+    limits.high_field_orbits = l.value("high_field_orbits", true);
     limits.excitation_graphs = l.value("excitation_graphs", true);
     limits.pair_probe_pruning = l.value("pair_probe_pruning", true);
     limits.thermal_orbits = l.value("thermal_orbits", true);
@@ -840,9 +841,11 @@ static json calculate(const json &input, int override_order, Progress progress,
             });
         if (covariance_only)
             return out;
+        run_thermal_moments<Observable>(out, input, m, order, limits,
+            [&](const json &part) { return thermal_observable(part, m); }, progress);
         const bool multi = input.contains("observables");
         auto r = multi ? thermal_response(m, thermal_observables(input, m), order, limits, progress,
-                                          field_order)
+                                          field_order, thermal_pairs(input))
                        : high_temperature(m, q, order, limits, progress, field_order);
         if (field_order > 2) {
             limits.thermal_path_weights = false;
@@ -1084,6 +1087,8 @@ static json calculate(const json &input, int override_order, Progress progress,
             bound["full_multiplet_screen"] = true;
         }
         out["cluster_orbits"] = r.cluster_orbits;
+        if (r.cluster_orbits && !r.used_sites)
+            out["cluster_orbits_pruned"] = r.cluster_orbits_pruned;
         out["site_pair_creation_bound"] = r.site_pair_creation_bound;
         out["site_independent_set_bound"] = r.site_independent_set_bound;
         out["site_onsite_bound"] = r.site_onsite_bound;
@@ -1170,6 +1175,8 @@ static json calculate(const json &input, int override_order, Progress progress,
             out["symmetry"]["scope"] = "isolated pair Hamiltonian and rooted probes";
             out["symmetry"]["enabled"] = symmetry_detail::enabled(limits);
         }
+        if (r.shared_response_weights)
+            out["shared_response_weights"] = r.shared_response_weights;
         out["rooted_excitation_clusters"] = r.rooted_excitations ? r.response_clusters : 0;
         if (r.response_clusters && !pairs)
             out["symmetry"]["scope"] =
@@ -1518,8 +1525,15 @@ json internal_symmetry_json(const json &input) {
 }
 
 json symmetry_json(const json &input) {
-    if (input.at("model").contains("classical_schema"))
-        throw std::invalid_argument("classical calculations support translations only");
+    if (input.at("model").contains("classical_schema")) {
+        auto cfg = input;
+        cfg["symmetry"]["enabled"] = true;
+        auto report = classical_json(cfg, -1, {}, true).at("symmetry");
+        auto main = report;
+        main.erase("passes");
+        report["passes"]["thermal"] = std::move(main);
+        return report;
+    }
     const auto auxiliary = check_expansion_request(input);
     if (input.value("expansion", json::object()).value("arithmetic", "floating") != "floating")
         throw std::invalid_argument("use run for exact symmetry verification");

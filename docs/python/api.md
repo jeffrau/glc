@@ -12,7 +12,7 @@ restrictions, see [which expansions support each observable](observables.md#whic
 | An argument or option | [Keyword index](#keyword-index) |
 | A geometry or model method | [Cells and links](#cells-and-links) · [Hamiltonians](#hamiltonians) |
 | A measurement to request | [Calculations](#calculations) |
-| A method on a completed calculation | [Results](#results) · [Pair data](results.md#pair-interaction-and-source-records) |
+| A method on a completed calculation | [Results](#results) · [Pair results](#pair-results) · [Real-space pair data](results.md#pair-interaction-and-source-records) |
 | A mathematical operation | [Coefficient types](#coefficient-types) · [Fit objects](#fit-objects) |
 | A direct builder or a CLI command | [Direct builders](migration.md#translating-individual-calls) · [CLI equivalents](migration.md#cli-coverage-in-python) |
 
@@ -210,6 +210,9 @@ before `calc.run()`. Energy is automatic. Some requests imply additional
 | [`calc.add_observable`](observables.md#source-names-and-combinations) | Accepts `(name, op)` or a mapping. Read expectations and thermal source derivatives. |
 | [`calc.add_static_response`](response.md#ground-state-derivatives) | Request an energy derivative at zero temperature. Read its named series. |
 | [`calc.add_covariances`](response.md#when-does-a-query-start-a-calculation) | Save equal-time data for named thermal sources. |
+| [`calc.add_expectation`](response.md#selecting-means-and-responses) | Request just the mean of one or more thermal operators. |
+| [`calc.add_susceptibility`](response.md#selecting-means-and-responses) | Add one diagonal or mixed response by name. |
+| [`calc.add_frequency_moments`](frequency-moments.md#thermal-series) | Expand chosen spectral moments through the full thermal order. Read with `frequency_moment` and `frequency_moment_at`. |
 | [`calc.add_static_structure_factor`](response.md#ordered-products) | Choose explicit equal-time probes and optional pairs and momenta. |
 | [`calc.add_excitations`](excitations.md#a-magnon-on-a-polarized-chain) | Retain one-particle hopping. |
 | [`calc.add_dynamical_structure_factor`](excitations.md#dynamical-structure-factor) | Retain transition amplitudes. Requests one particle if no sector was selected. |
@@ -248,6 +251,34 @@ r.log_partition(*, per='site')
 | `isolated_pair_series` | [Poles and weights within a directly selected family](pairs.md#select-one-family-directly) |
 | `pair_bound_series`, `pair_spectrum` | [Pole coefficients](pairs.md#extract-the-formal-pole-series) and [finite-coupling spectrum](pairs.md#resolve-the-continuum) |
 | `neutron_intensity`, `neutron_spectrum` | [Integrated](correlations.md#integrated-neutron-weight) and [resolved](sectors.md#resolved-neutron-intensity) scattering |
+
+### Pair results
+
+Each method returns a list of dictionaries, one per momentum in input
+order. The classes below live in `glc.pairs`. Each point has a `probes`
+tuple of names. Request dynamical probes before running to obtain
+weights and intensities. Pass a name from that tuple to a weight or
+spectrum method. Weights are per spin and include the whole degenerate group once.
+
+| Method on `r` | Point type | What to read |
+|---|---|---|
+| [`pair_spectrum(momenta, cutoff=R, at=x)`](pairs.md#resolve-the-continuum) | `PairSpectrum` | `point.levels` contains `PairLevel` groups. Each has a numerical `energy`, `status`, `multiplicity`, `candidates` and, with probes, `weight(name)`. |
+| [`pair_bound_series(momenta)`](pairs.md#extract-the-formal-pole-series) | `PairBoundSeries` | `point.poles` contains `PairPole` multiplets. Read `pole.energy` and `pole.weight(name)` as separate `glc.Series` objects with their own `order`. |
+| [`pair_weight_series(momenta)`](pairs.md#what-glc-stores) | `PairWeightSeries` | `point.total_weight(name)` gives a `glc.Series` for the entire retained pair sector. |
+| [`isolated_pair_series()`](pairs.md#select-one-family-directly) | `IsolatedPairSeries` | At the saved momenta, `point.poles` gives the individual multiplets and `point.total_weight(name)` gives the selected family's summed series. |
+
+On a spectrum or pole series, `point.bound_states` selects the poles
+below the continuum. `point.poles` also includes antibound and in-gap
+poles. The series labels refer to small positive coupling.
+
+For a `PairSpectrum`, `point.total_weight(name)` includes every group.
+`point.continuum_weight(name)` excludes all isolated poles and
+`point.unresolved`. Both work without a frequency grid. To obtain
+intensities, pass `frequencies` and `eta` to `pair_spectrum`, then call
+`point.spectrum(name)` or `point.spectrum(name, scattering_only=True)`.
+
+See [reading saved pair data](migration.md#reading-saved-pair-data) for
+the original tensor records and standalone JSON points.
 
 ## Coefficient types
 
@@ -349,6 +380,7 @@ have their own references.
 | `cutoff`, `fixed_cutoff`, `mesh`, `max_dimension`, `tolerance` | [Relative-coordinate radius, growth, continuum sampling, matrix size and pole checks](pairs.md#when-a-small-radius-misses-the-pole). The evaluated spectrum requires an explicit radius. |
 | `relative_parity`, `relative_axis`, `flavor_exchange` | [Symmetry channel](sectors.md#resolve-a-symmetry-channel) of the formal pair solve. |
 | `frequencies`, `eta` | [Frequency grid and broadening](pairs.md#from-levels-to-a-structure-factor) in energy units. |
+| `scattering_only` | On `PairSpectrum.spectrum`, broaden only the [continuum groups](pairs.md#from-levels-to-a-structure-factor). |
 | `name`, `normalization`, `variable` | [Series labels](accuracy.md#arithmetic-with-a-known-order). Changing a label does not rescale a coefficient. |
 | `dlog`, `max_degree`, `min_order` | [Target function, degree cap and lowest input order](extrapolation.md#compare-degrees-and-orders). |
 | `positive`, `interval`, `residue_sign`, `exclude_defective` | [Physical filters and candidate exclusions](extrapolation.md#when-two-positive-poles-survive). The appropriate residue sign depends on the observable. |

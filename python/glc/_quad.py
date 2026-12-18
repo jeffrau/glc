@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from decimal import Decimal, localcontext
+from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 
 from . import _native
@@ -81,3 +81,31 @@ def save(data, *, indent=2):
     if requested(data):
         return dumps(data)
     return json.dumps(data, indent=indent, allow_nan=False)
+
+
+def weighted_moments(entries, order, divisor):
+    """Reduce saved binary128 complex pairs before the one Python complex cast."""
+    def number(x):
+        if isinstance(x, _Number):
+            value = Decimal(x.token)
+        elif type(x) in (float, int):
+            value = Decimal.from_float(x)
+        else:
+            raise ValueError("expected a finite [real, imaginary] pair")
+        if not value.is_finite():
+            raise ValueError("expected a finite [real, imaginary] pair")
+        return value
+
+    # Keep enough digits for products of solver tokens and binary64 weights.
+    with localcontext(Context(prec=80)):
+        real = [Decimal(0)] * (order + 1)
+        imag = real.copy()
+        for row, weight in entries:
+            a, b = number(weight.real), number(weight.imag)
+            for k, pair in enumerate(row):
+                if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                    raise ValueError("expected a finite [real, imaginary] pair")
+                x, y = map(number, pair)
+                real[k] += a*x - b*y
+                imag[k] += a*y + b*x
+        return tuple(complex(x/divisor, y/divisor) for x, y in zip(real, imag))

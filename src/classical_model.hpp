@@ -1,5 +1,6 @@
 #pragma once
 #include "classical.hpp"
+#include "glc/symmetry.hpp"
 #include "classical_series.hpp"
 #include "cluster_geometry.hpp"
 #include "thermal_json.hpp"
@@ -286,10 +287,12 @@ template <class T> void clean(Channels<T> &channels) {
 struct Settings {
     int order, degree;
     Limits limits;
-    bool reference = false;
+    bool reference = false, xy_currents = true;
+    json symmetry;
+    ThermalPairs selected;
     std::vector<json> probes;
     Settings(const json &input, int override_order) {
-        keys(input, {"model", "expansion", "limits", "symmetry", "observable", "observables",
+        keys(input, {"model", "expansion", "limits", "symmetry", "observable", "observables", "susceptibilities",
                      "static_structure"});
         auto &e = input.at("expansion");
         keys(e, {"kind", "order", "field_order", "algorithm", "arithmetic"});
@@ -297,6 +300,7 @@ struct Settings {
                     e.value("algorithm", "clusters") == "clusters",
                 "only high_temperature clusters are available");
         check_thermal_request(input);
+        selected = thermal_pairs(input);
         order = override_order >= 0 ? override_order : int(natural(e.at("order"), 32, "order"));
         degree = int(natural(e.value("field_order", json(2)), 32, "field_order"));
         require(2 <= degree && degree <= order && order <= 32,
@@ -310,16 +314,12 @@ struct Settings {
             auto name = q.at("name").get<std::string>();
             require(!name.empty() && names.insert(name).second, "missing or duplicate source name");
         }
-        if (input.contains("symmetry")) {
-            auto &s = input.at("symmetry");
-            keys(s, {"enabled"});
-            require(!s.value("enabled", true),
-                    "only translations and graph equivalence are supported");
-        }
+        symmetry = input.value("symmetry", json::object());
+        require(symmetry.is_object(), "symmetry must be an object");
         auto l = input.value("limits", json::object());
         keys(l, {"threads", "max_clusters", "kernel_cache_bytes", "max_local_workspace_bytes",
                  "max_support_workspace_bytes", "selection_rules", "thermal_graphs",
-                 "parallel_enumeration", "classical_reference"});
+                 "parallel_enumeration", "classical_reference", "xy_currents"});
         auto set = [&](auto &v, const char *k) {
             if (l.contains(k))
                 v = natural(l.at(k), std::numeric_limits<std::decay_t<decltype(v)>>::max(), k);
@@ -337,6 +337,7 @@ struct Settings {
         limits.thermal_graphs = l.value("thermal_graphs", true);
         limits.parallel_enumeration = l.value("parallel_enumeration", true);
         reference = l.value("classical_reference", false);
+        xy_currents = l.value("xy_currents", true);
     }
 };
 
@@ -346,6 +347,7 @@ template <class T> struct PreparedSpins {
     std::vector<Local<T>> sites;
     std::vector<Link<T>> links;
     SupportGeometry geo;
+    std::vector<PermutationSymmetry> operations;
     json info;
     using Key = std::tuple<int, int, Cell>;
     struct Target {
@@ -566,4 +568,13 @@ template <class T> struct PreparedSpins {
     }
 };
 
+struct Marker {
+    int component, channel;
+    std::vector<Site> sites;
+    Poly<Real> polynomial;
+};
+
+template <class T>
+void symmetry_plan(const json &, const Settings &, PreparedSpins<T> &, bool,
+                   const std::vector<Marker> &markers = {});
 } // namespace glc::classical

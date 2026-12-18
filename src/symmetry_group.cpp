@@ -108,6 +108,7 @@ std::vector<SymmetryGenerator> spatial_candidates(const Model &m, const Limits &
     }
     return sp;
 }
+} // namespace
 std::vector<SymmetryGenerator> candidates(const Input &in, const Model &m, const Limits &l,
                                           SymmetryInfo &info) {
     auto &r = *l.symmetry;
@@ -150,7 +151,6 @@ std::vector<SymmetryGenerator> candidates(const Input &in, const Model &m, const
     }
     return result;
 }
-} // namespace
 SymmetryInfo verify(Input &in, const Limits &l, const std::string &name) {
     auto start = std::chrono::steady_clock::now();
     auto &r = *l.symmetry;

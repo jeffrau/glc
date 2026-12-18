@@ -89,7 +89,7 @@ def test_square_controls(mode, n, p, log_z, reduced):
     check(r.heat_capacity(), [i*(i-1)*c for i, c in enumerate(log_z)])
     check(r.entropy(), [(1-i)*c for i, c in enumerate(log_z)])
     assert r["classical"]["cache_hits"] > 0
-    assert r["classical"]["kernel"] == ("scalar_ising" if n == 1 else "sphere_moments")
+    assert r["classical"]["kernel"] == {1: "scalar_ising", 2: "xy_currents", 3: "sphere_moments"}[n]
 
 
 @pytest.mark.parametrize("mode", arithmetic)
@@ -555,7 +555,7 @@ def test_invalid_frames(spec):
     lambda m: glc.frequency_moments(m, order=4),
     lambda m: glc.high_temperature(m, order=3, backend="spin"),
     lambda m: glc.high_temperature(m, order=3, backend="local"),
-    lambda m: glc.high_temperature(m, order=3, symmetry=True).run(),
+    lambda m: glc.high_temperature(m, order=3).add_frequency_moments({'z': glc.spin(Z)}, powers=[2]),
     lambda m: glc.high_temperature(m, order=3).add_covariances(),
     lambda m: glc.high_temperature(m, order=3).add_dynamical_structure_factor({"z": glc.spin(Z)}),
     lambda m: glc.high_temperature(m, order=3).add_observable("q", glc.onsite([[[1]]])),
@@ -758,3 +758,145 @@ def test_graph_and_workspace_diagnostics():
 def test_no_implicit_floating_fallback():
     with pytest.raises(ValueError, match="EXACT|GMP|rational"):
         glc.high_temperature(square(1), order=2, arithmetic="rational").run()
+
+
+@pytest.mark.parametrize("mode", arithmetic + (["quad"] if glc.has_quad else []))
+@pytest.mark.parametrize("source", ["field", "link", "no_source"])
+def test_xy_currents_triangle(mode, source):
+    # Both senses of winding around a frustrated loop, unequal bonds, sine
+    # and cosine components, constant shifts and odd field derivatives.
+    model = glc.model()
+    a = model.add_spin(glc.classical_spin(2), field=[1, -1, 0], onsite=3+x/2)
+    b = model.add_spin(glc.classical_spin(2), field=[-1, 2, 0])
+    c = model.add_spin(glc.classical_spin(2), field=[0, 1, 0])
+    ab = model.add_exchange(a, b, [0], 1)
+    model.add_exchange(c, b, [0], -2)
+    model.add_exchange(a, c, [0], -1)
+
+    def run(p=5, **limits):
+        calc = glc.high_temperature(model, order=p, arithmetic=mode,
+                                    field_order=2 if source == "no_source" else 4,
+                                    limits=limits)
+        if source == "field":
+            calc.add_observable("s", glc.onsite([1+x, y-2*x, x+y]))
+        elif source == "link":
+            calc.add_observable("s", glc.bond_operator(ab.bond.reversed(), -1))
+        result = calc.run(threads=1)
+        assert result["classical"]["kernel"] in calc.describe()
+        return result
+
+    fast = run()
+    assert fast["classical"]["kernel"] == "xy_currents"
+    cartesian = run(xy_currents=False)
+    assert cartesian["classical"]["kernel"] == "sphere_moments"
+    same(fast, cartesian)
+    direct = run(4, classical_reference=True, selection_rules=False, thermal_graphs=False)
+    assert direct["classical"]["kernel"] == "reference"
+    same(run(4), direct)
+
+
+@pytest.mark.parametrize("mode", ["floating"] + (["quad"] if glc.has_quad else []))
+@pytest.mark.parametrize("selected", [True, False])
+def test_xy_currents_mixed_and_selected(mode, selected):
+    m = glc.model(field=[.125, -.25, .5])
+    # The two local planes are different. The projected exchange is scalar.
+    a = m.add_spin(glc.classical_spin(2, embedding=[[1, 0], [0, 1], [0, 0]]))
+    b = m.add_spin(glc.classical_spin(2, embedding=[[0, 0], [1, 0], [0, 1]]))
+    j = [[0, 1, 0], [0, 0, 1], [0, 0, 0]]
+    link = m.add_exchange(a, b, [0], j)
+    m.add_exchange(b, a, [1], tuple(zip(*j)))
+
+    def run(enabled):
+        calc = glc.high_temperature(m, order=5, arithmetic=mode,
+                                    limits={"xy_currents": enabled})
+        probes = {"u": glc.spin([1, 2, 0], weights=[1, -1]), "v": glc.spin([0, 1, 2]),
+                  "e": glc.bond_energy(link)}
+        if selected:
+            calc.add_expectation(probes)
+            calc.add_susceptibility("u", "v")
+            calc.add_susceptibility("e", "u")
+        else:
+            calc.add_observable(probes)
+        return calc.run(threads=1)
+
+    fast = run(True)
+    assert fast["classical"]["kernel"] == "xy_currents"
+    same(fast, run(False))
+    assert any(fast.susceptibility("u", "v").coefficients)
+
+
+@pytest.mark.parametrize("kind", ["tensor", "link_probe", "onsite", "site_probe", "mixed"])
+def test_xy_currents_fallback(kind):
+    m = glc.model()
+    a = m.add_spin(glc.classical_spin(2), onsite=x*y if kind == "onsite" else None)
+    b = m.add_spin(glc.classical_spin(3 if kind == "mixed" else 2))
+    j = [[1, 1e-25, 0], [0, 1, 0], [0, 0, 1]]
+    link = m.add_exchange(a, b, [0], j if kind == "tensor" else 1)
+    calc = glc.high_temperature(m, order=4, limits={"xy_currents": True})
+    if kind == "link_probe":
+        calc.add_observable("B", glc.bond_operator(link.bond, j))
+    if kind == "site_probe":
+        calc.add_observable("Q", glc.onsite([x*y, y*y]))
+    assert calc.run()["classical"]["kernel"] == "sphere_moments"
+
+
+@exact
+def test_xy_chain_exact_transfer_integral():
+    # Independently expand u = I1(beta)/I0(beta), then use
+    # 2 chi/beta = (1+u)/(1-u). No connected graph calculation in the target.
+    n = 16
+    m = isolated(glc.classical_spin(2))
+    i, = m.cell.sites
+    m.add_exchange(i, i, [1], -1)
+    calc = glc.high_temperature(m, order=n, arithmetic="rational")
+    calc.add_observable("s", glc.spin(Y))
+    r = calc.run(threads=1)
+    z = [F(1, 4**(k//2)*math.factorial(k//2)**2) if k%2 == 0 else F(0)
+         for k in range(n+1)]
+    u, chi = [], []
+    for k in range(n):
+        u.append((k+1)*z[k+1] - sum(z[j]*u[k-j] for j in range(1, k+1)))
+        chi.append((int(k == 0)+u[k])/2 + sum(u[j]*chi[k-j] for j in range(1, k+1)))
+    check(r.energy, [-v for v in u])
+    check(r.susceptibility("s"), [0]+chi[:-1])
+
+
+@pytest.mark.parametrize("mode", arithmetic)
+def test_xy_currents_zero_exchange_and_static_control(mode):
+    # The scalar bond appears only in the measurement. Both a nonzero
+    # variance and its first power must survive the zero coupling.
+    m = glc.model()
+    a = m.add_spin(glc.classical_planar())
+    link = m.add_exchange(a, a, [1], 0)
+    calc = glc.high_temperature(m, order=4, arithmetic=mode)
+    calc.add_observable("b", glc.bond_operator(link.bond, 1))
+    if mode == "floating":
+        calc.add_static_structure_factor({"s": glc.spin(X)})
+    r = calc.run()
+    assert r["classical"]["kernel"] == "xy_currents"
+    check(r.susceptibility("b"), [0, F(1, 2), 0, 0])
+    if mode == "floating":
+        assert r["static_calculation"]["classical"]["marked_supports"] > 0
+        check(r.variance("s"), [F(1, 2), 0, 0, 0, 0])
+
+
+@pytest.mark.parametrize("seed", [37, 86, 101, 208])
+@exact
+def test_xy_currents_exact_inequivalent_sites(seed):
+    rng = random.Random(seed)
+    m = glc.model()
+    def weight():
+        return F(rng.randint(-4, 4), 3)
+    sites = [m.add_spin(glc.classical_spin(2), field=[weight(), weight(), 0])
+             for i in range(4)]
+    for i, j in ((0, 1), (1, 2), (2, 3), (3, 0), (0, 2)):
+        m.add_exchange(sites[i], sites[j], [0], weight())
+    source = glc.onsite([weight()*x + weight()*y for _ in sites])
+
+    def run(**limits):
+        c = glc.high_temperature(m, order=5, arithmetic="rational", limits=limits)
+        c.add_observable("s", source)
+        return c.run(threads=1)
+    fast = run()
+    assert fast["classical"]["kernel"] == "xy_currents"
+    same(fast, run(xy_currents=False, thermal_graphs=False, selection_rules=False))

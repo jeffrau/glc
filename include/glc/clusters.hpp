@@ -29,6 +29,8 @@ struct Limits {
     bool sector_blocks = true;
     bool thermal_graphs = true;
     bool high_field_graphs = true;
+    // Grow high-field interaction supports up to verified spatial symmetries.
+    bool high_field_orbits = true;
     bool reference_observable_identity = true;
     bool thermal_orbits = true;
     bool thermal_scalar_sources = true;

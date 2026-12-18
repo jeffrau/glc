@@ -13,7 +13,45 @@ struct Batch {
     const CompiledModel *local = nullptr;
     std::size_t workspace_bytes = 0;
     std::size_t field_order = 2;
+    using Pair = std::pair<std::size_t, std::size_t>;
+    std::optional<std::map<Pair, std::size_t>> selected;
+    void select(const ThermalPairs &pairs) {
+        if (!pairs)
+            return;
+        if (field_order != 2)
+            throw std::invalid_argument("selected susceptibilities require field_order=2");
+        selected.emplace();
+        for (auto [i, j] : *pairs) {
+            if (i > j)
+                std::swap(i, j);
+            if (j >= names.size() ||
+                !selected->emplace(Pair{i,j}, names.size() + selected->size()).second)
+                throw std::invalid_argument("invalid or duplicate thermal pair");
+        }
+    }
+    std::optional<std::size_t> pair(std::size_t i, std::size_t j) const {
+        if (i > j)
+            std::swap(i, j);
+        if (!selected)
+            return names.size() + i * (2 * names.size() - i + 1) / 2 + j - i;
+        auto it = selected->find({i,j});
+        if (it == selected->end())
+            return {};
+        return it->second;
+    }
+    template<class F> void each_pair(F f) const {
+        if (selected) {
+            for (auto &[key, index] : *selected)
+                f(key.first, key.second, index);
+        } else {
+            for (std::size_t i = 0; i < names.size(); ++i)
+                for (std::size_t j = i; j < names.size(); ++j)
+                    f(i, j, *pair(i, j));
+        }
+    }
     std::size_t count() const {
+        if (selected)
+            return names.size() + selected->size();
         if (field_order > 2)
             return field_order;
         return names.size() + names.size() * (names.size() + 1) / 2;

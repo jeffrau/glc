@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.26.0 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.27.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -25,7 +25,7 @@ set(glc_solver_sources
   src/coupled.cpp
 )
 set(glc_json_sources
-  src/classical.cpp src/classical_covariance.cpp src/json_api.cpp
+  src/classical.cpp src/classical_symmetry.cpp src/classical_covariance.cpp src/json_api.cpp
   src/local_json.cpp src/symmetry_json.cpp
 )
 add_library(glc_dependencies INTERFACE)
@@ -190,6 +190,7 @@ if(BUILD_TESTING)
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_classical.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_classical_covariance.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_classical_symmetry.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_classical_contour.py)
       add_test(NAME spin_api COMMAND ${CMAKE_COMMAND} -E env
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
@@ -201,6 +202,8 @@ if(BUILD_TESTING)
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_response.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_covariance.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_moments.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_selection.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_precision.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_bridges.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_field_derivatives.py

@@ -69,6 +69,47 @@ The first two lines agree through the common order. The susceptibility
 has no information about the fifth and sixth powers of the variance.
 Use `variance` or `covariance` directly for a structure factor.
 
+## Selecting means and responses
+
+`add_observable` on a thermal calculation requests every named mean and all
+mutual susceptibilities. If you need just the means, use `add_expectation`.
+To include one or two responses, request them by name before the run.
+
+```python
+import glc
+
+paramagnet = glc.model(field=[0, 0, 2])
+paramagnet.add_spin(0.5)
+selected = glc.high_temperature(paramagnet, order=6)
+selected.add_expectation(glc.cartesian_spins(prefix=""))
+selected.add_susceptibility("z")
+selected.add_susceptibility("x", "y")
+response = selected.run()
+assert response.expectation("z").coefficients[1] == 0.5
+assert response.susceptibility("z").coefficients[1] == 0.25
+assert response.susceptibility("y", "x").coefficients == (0,) * 6
+```
+
+```text
+calc.add_expectation(name, op=...)
+calc.add_susceptibility(first, second=None)
+```
+
+`add_expectation("z", op)` and a mapping of names both work. If you mix
+the two registration methods, all pairs of `add_observable` sources remain
+available. Pairs involving an `add_expectation` source must be requested
+explicitly. Ask for each unordered pair once. Querying an unsaved pair,
+including through a linear combination, raises an error. No extra
+susceptibility calculation runs when reading a result.
+
+This works for spin, matrix, block and classical high-temperature calculations
+with floating or quad arithmetic and the default `field_order=2`. The means
+and responses go through $\beta^{N-1}$ at thermal order $N$. Selection
+does not affect the requested [equal-time products](#ordered-products).
+A means-only run drops all second source derivatives. The quantum trace
+then needs no derivative matrices. A classical expansion drops the unused
+quadratic terms from the source polynomial.
+
 ## Higher field derivatives
 
 ```text

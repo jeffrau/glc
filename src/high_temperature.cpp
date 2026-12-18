@@ -120,6 +120,8 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         throw std::invalid_argument(
             "field_order requires 2 <= field_order <= order and a single source above two");
     const auto channels = batch ? batch->count() : 0;
+    const auto source_degree = batch && batch->selected && batch->selected->empty()
+                                   ? std::size_t{1} : field_order;
     const auto cache_bytes = (3 + channels) * (order + 1) * sizeof(Real);
     if (batch) {
         // Only the spin backend can use exchange path/cycle contractions.
@@ -133,12 +135,12 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         metadata = thermal_metadata(p);
     auto minimum = [&](const Cluster &c) {
         if (!batch || !batch->local)
-            return thermal_minimum_order(p, c, field_order);
+            return thermal_minimum_order(p, c, source_degree);
         // Generic block interactions need not be bilinear in a spin.
         const auto sources = std::count_if(c.begin(), c.end(), [&](Instance i) {
             return exact_zero(p.terms[i.term].h);
         });
-        return std::size_t(sources) > field_order ? std::numeric_limits<std::size_t>::max() : c.size();
+        return std::size_t(sources) > source_degree ? std::numeric_limits<std::size_t>::max() : c.size();
     };
     TracePlan trace_plan(p, batch, limits);
     SymmetryInfo symmetry;
@@ -156,7 +158,7 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
     EnumerationStats enumeration;
     auto clusters = enumerate_clusters(p, order, limits, progress, false, false,
                                        use_orbits ? &symmetry : nullptr, {},
-                                       {.stats = &enumeration, .field_order = field_order});
+                                       {.stats = &enumeration, .field_order = source_degree});
     const double enumeration_seconds = seconds_since(started);
     auto multiplicity = [&](const Cluster &c) -> std::size_t {
         if (!use_orbits)
@@ -956,11 +958,14 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                 responses[k] = (responses[k] + errors[k]).shifted(-1);
         }
         r.expectations.assign(responses.begin(), responses.begin() + size);
-        r.susceptibilities.resize(size, std::vector<Series>(size));
-        std::size_t k = size;
-        for (std::size_t i = 0; i < size; ++i)
-            for (std::size_t j = i; j < size; ++j)
-                r.susceptibilities[i][j] = r.susceptibilities[j][i] = responses[k++];
+        if (!batch->selected)
+            r.susceptibilities.resize(size, std::vector<Series>(size));
+        batch->each_pair([&](auto i, auto j, auto k) {
+            if (batch->selected)
+                r.selected_susceptibilities.emplace(std::make_pair(i,j), responses[k]);
+            else
+                r.susceptibilities[i][j] = r.susceptibilities[j][i] = responses[k];
+        });
     }
     if (profile) {
         for (const auto &w : work) {

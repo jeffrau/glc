@@ -57,8 +57,11 @@ def frequency_moments(calculation, probes, *, powers, threads=None, progress=Non
     return result
 
 
-class GroundMomentsResult(Mapping):
+class GroundMomentsResult(measurements._moment_series, Mapping):
     """Ordered full-spectrum moment series, with a connected zeroth power."""
+
+    _moment_section = _MOMENTS
+    _moment_variable = "lambda"
 
     def __init__(self, data):
         if data.get("experimental") != "ground_moments_v1":
@@ -118,51 +121,6 @@ class GroundMomentsResult(Mapping):
     def load(cls, path):
         """Reload without a new solve."""
         return cls(_quad.load_result(Path(path).read_text()))
-
-    def _rows(self, first, second, power, physical):
-        if _order(power, "frequency power") not in self.powers:
-            raise ValueError(f"frequency power {power} was not requested")
-        s = self[_MOMENTS]
-        left = measurements._components(self, first, section=_MOMENTS, physical=physical)
-        right = measurements._components(self, first if second is None else second,
-                                         section=_MOMENTS, physical=physical)
-        rows = s["moments"][str(power)]
-        # Accumulate both parts in fsum without first rounding the row back
-        # to double precision. This matters for nearly conserved probes.
-        def expanded():
-            for row in rows:
-                yield row
-                if "residuals" in row:
-                    yield dict(row, coefficients=row["residuals"])
-        return dict(s, covariance=expanded()), left, right
-
-    def frequency_moment(self, first, power, second=None, *, momentum=(0,), per="site"):
-        """Fourier sum as Series, or ComplexSeries for two explicit probes."""
-        s, left, right = self._rows(first, second, power, False)
-        q, divisor = measurements._vec(momentum), measurements._divisor(self, per)
-        rows = measurements._fourier_rows(s, left, right, q, 1)
-        values = measurements._moment_sum(rows, self.order)
-        series = measurements._series(self, [v/divisor for v in values], f"M{power}", per)
-        return measurements._real(series) if second is None else series
-
-    def frequency_moment_at(self, first, power, second=None, *, delta=(0,), connected=True):
-        """Ordered real-space ComplexSeries. Translate the second operator in cells."""
-        d = measurements._check_delta(self, delta, connected)
-        s, left, right = self._rows(first, second, power, True)
-        rows = ((v, w) for r, v, w in measurements._real_space_rows(s, left, right) if r == d)
-        values = measurements._moment_sum(rows, self.order)
-        if power == 0 and not connected:
-            def mean(weights):
-                return measurements._moment_sum(
-                    ((s["means"][i][key], w) for (i, _), w in weights.items()
-                     for key in ("coefficients", "residuals") if key in s["means"][i]),
-                    self.order)
-            a, b = mean(left), mean(right)
-            values = [z + sum(a[k].conjugate()*b[n-k] for k in range(n+1))
-                      for n, z in enumerate(values)]
-        return ComplexSeries(values, variable="lambda", name=f"M{power}",
-                             normalization="ordered pair without cell divisor")
-
 
 def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=None):
     """Ground-state Rényi entropy per primitive cell along a spatial cut.

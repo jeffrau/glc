@@ -12,12 +12,6 @@ using Support = Kernel::Support;
 using Edge = Support::Edge;
 using Values = Row<Real>;
 
-struct Marker {
-    int component;
-    std::vector<Site> sites;
-    Poly<Real> polynomial;
-};
-
 // Separate each translated sum into physical components before removing
 // source-only links. Keep constant means even for probes with no fluctuations.
 std::vector<Marker> split(const json &model, const Settings &cfg, PreparedSpins<Real> &m,
@@ -39,7 +33,7 @@ std::vector<Marker> split(const json &model, const Settings &cfg, PreparedSpins<
             f.erase(c);
         }
         if (!f.empty())
-            markers.push_back({index, std::move(sites), std::move(f)});
+            markers.push_back({index, channel, std::move(sites), std::move(f)});
     };
     for (int i = 0; i < int(cfg.probes.size()); ++i) {
         const auto &q = cfg.probes[i];
@@ -179,6 +173,9 @@ StaticResult evaluate(const json &model, const Settings &cfg, Progress progress,
     out.derivative = Series(cfg.order);
     auto markers = split(model, cfg, m, out, shared);
     diagnostics = {{"marked_supports", 0}, {"nonzero_marker_types", markers.size()}};
+    symmetry_plan(model, cfg, m, inspect, markers);
+    if (m.info.contains("symmetry"))
+        diagnostics["symmetry"] = m.info["symmetry"];
     if (inspect || markers.empty())
         return out;
     Kernel kernel(m, ring, shared, cfg.reference);
@@ -252,6 +249,8 @@ StaticResult evaluate(const json &model, const Settings &cfg, Progress progress,
                    {"shared_bytes_estimate", m.info["shared_bytes_estimate"]},
                    {"forbidden_weight_relative_residual", stats.residual},
                    {"phase_seconds", stats.phases}};
+    if (m.info.contains("symmetry"))
+        diagnostics["symmetry"] = m.info["symmetry"];
     return out;
 }
 } // namespace

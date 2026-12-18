@@ -76,8 +76,8 @@ follows a magnon across a band crossing and separates a
   equal-time covariances
   directly. For a probe $Q$ that does not commute with $H$, the static
   susceptibility generally differs from $\beta\,\mathrm{Var}(Q)$.
-- **[Frequency moments](docs/python/frequency-moments.md).** At infinite
-  temperature compute real-space and momentum-resolved spectral moments
+- **[Frequency moments](docs/python/frequency-moments.md).** Compute real-space and
+  momentum-resolved spectral moments as high-temperature series or directly at infinite temperature
   for spin, matrix and composite sites using nested commutators.
   The experimental [zero-temperature calculation](docs/python/ground-moments.md)
   returns a series in the Hamiltonian parameter for each requested power
@@ -104,24 +104,29 @@ follows a magnon across a band crossing and separates a
 
 ## Installation
 
-Build from the repository root. Both interfaces require a C++20 compiler,
-CMake 3.20 or newer, Eigen, Boost headers and nlohmann/json. The Python
-package requires Python 3.10 or newer. Pip installs the Python build
-dependencies, including pybind11 and scikit-build-core.
+Install the [system prerequisites](docs/python/getting-started.md#install-the-prerequisites)
+and run the following commands from the repository root. The installer
+creates or reuses `.venv` and checks that Python can load GLC.
 
 ```sh
-python -m pip install .
+./install
+. .venv/bin/activate
 ```
+
+For [quadruple precision](docs/python/accuracy.md#quadruple-precision)
+and [exact rational arithmetic](docs/python/accuracy.md#check-the-coefficients-exactly)
+in one build, use `./install --full` in place of `./install`. You can also
+use `./install --quad` or `./install --gmp` separately. Quad requires a
+C++23 toolchain with `std::float128_t` support. GMP needs its C++ bindings.
+
+The standard build requires a C++20 compiler, CMake 3.20 or newer, Eigen,
+Boost headers and nlohmann/json. Python users need Python 3.10 or newer.
+To install directly into an existing Python environment, run
+`python -m pip install .` from the repository root.
 
 OpenMP enables parallel cluster calculations. With spglib, GLC can infer
 spatial and spin symmetries and check them against
 the Hamiltonian and reference state. Both dependencies are optional.
-For rational arithmetic, install GMP with its C++
-bindings and build with `python -m pip install . -Ccmake.define.GLC_WITH_EXACT=ON`.
-
-For [quadruple precision](docs/python/accuracy.md#quadruple-precision), use a C++23
-toolchain with `std::float128_t` support and build with
-`python -m pip install . -Ccmake.define.GLC_WITH_QUAD=ON`.
 
 ## Python
 

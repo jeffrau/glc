@@ -5,40 +5,113 @@
 Compute the heat capacity and susceptibility of a square antiferromagnet,
 then use the same Python interface to find the triplet dispersion of an
 alternating chain. Both examples use spin $1/2$, zero applied field and
-fourth-order expansions. Run the Python blocks in order. They need only
-GLC and the Python standard library.
+fourth-order expansions. They need only GLC and the Python standard library.
 
 ## Install and check the package
 
-From the root of a GLC checkout, use Python 3.10 or later. The native
-extension needs a C++20 compiler, CMake 3.20 or later, Eigen 3, Boost
-headers and nlohmann/json. Install those system dependencies first.
-Pip obtains the Python build dependencies.
+If you already have the source code, go straight to the
+[standard build](#standard-build) or [quadruple precision and GMP](#quadruple-precision-and-gmp).
+
+### Install the prerequisites
+
+Choose the commands for your system. They include the GMP development
+headers so you can build either the standard or the full package.
+
+**Ubuntu or Debian**
 
 ```sh
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install .
+sudo apt update
+sudo apt install git build-essential cmake ninja-build \
+    python3-dev python3-venv libeigen3-dev libboost-dev \
+    nlohmann-json3-dev libgmp-dev
 ```
 
-The distribution is called `general-linked-cluster`. Import it as `glc`.
+**Arch Linux**
+
+```sh
+sudo pacman -S --needed git base-devel cmake ninja python python-pip \
+    eigen boost nlohmann-json gmp
+```
+
+**macOS** with the Xcode Command Line Tools and [Homebrew](https://brew.sh/)
+
+```sh
+brew install git python cmake ninja eigen boost nlohmann-json gmp
+```
+
+### Clone GLC
+
+Open a terminal in the directory where you want to keep the source code.
+
+```sh
+git clone https://github.com/jeffrau/glc.git
+cd glc
+```
+
+Choose **one** build below. The installer creates or reuses `.venv` in the
+checkout, builds the Python package and checks the result. If your checkout
+has no `install` file, [download the installer](../../install) into the
+`glc` directory and use `sh install` in place of `./install`.
+
+### Standard build
+
+This is enough for both examples on this page. It requires Python 3.10
+or later, a C++20 compiler and CMake 3.20 or later.
+
+```sh
+./install
+```
+
+### Quadruple precision and GMP
+
+This command works for a fresh installation or an existing standard build.
+
+```sh
+./install --full
+```
+
+Look for `Quad True GMP True`. For just one option, use `./install --quad`
+or `./install --gmp`. Quad requires a C++23 compiler and standard library
+with `std::float128_t` support. If the compiler fails that check, you can
+still use GMP alone.
+
+If you saved the [installer](../../install) in `~/Downloads`, run this
+from your `glc` directory instead.
+
+```sh
+sh ~/Downloads/install --full
+```
+
+If CMake reports `Could NOT find Boost`, install the development headers
+with `boost` on Arch or macOS, or `libboost-dev` on Ubuntu and Debian.
+The Arch package `boost-libs` contains only the runtime libraries.
+
+### Check the installation
+
+In the `glc` directory, activate the environment and start Python. Repeat
+these two commands when you open a new terminal.
+
+```sh
+. .venv/bin/activate
+python
+```
+
+Run the Python blocks in order in the same session. The package is called
+`general-linked-cluster` and you import it as `glc`.
+
 
 ```python
 import glc
 
-print(glc.__file__)
 print("OpenMP", glc.has_openmp, "spglib", glc.has_spglib, "GMP", glc.has_exact)
 print("Quadruple precision", glc.has_quad)
 ```
 
-The path tells you which installation you are using. All four optional
-features can be off for this chapter. OpenMP enables parallel workers and
-spglib enables automatic spatial symmetry detection. For rational arithmetic,
-install GMP with its C++ bindings and use
-`python -m pip install . -Ccmake.define.GLC_WITH_EXACT=ON`.
-
-For [quadruple precision](accuracy.md#quadruple-precision), use a C++23 toolchain
-with `std::float128_t` and add `-Ccmake.define.GLC_WITH_QUAD=ON`.
+OpenMP enables parallel workers and spglib enables automatic spatial
+symmetry detection. Select [quadruple precision](accuracy.md#quadruple-precision)
+with `arithmetic="quad"` or [exact rational arithmetic](accuracy.md#check-the-coefficients-exactly)
+with `arithmetic="rational"` in a supported calculation. The default
+arithmetic stays the same in every build.
 
 ## A square antiferromagnet at high temperature
 

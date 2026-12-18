@@ -3,6 +3,9 @@
 #include "glc/clusters.hpp"
 #include "glc/symmetry.hpp"
 namespace glc {
+// Zero-based unordered source indices. Omission means every pair, an
+// engaged empty vector asks for first derivatives alone.
+using ThermalPairs = std::optional<std::vector<std::pair<std::size_t, std::size_t>>>;
 struct ThermalResult {
     bool sparse_weights = false;
     std::size_t stored_cluster_weights = 0, omitted_zero_weights = 0;
@@ -29,6 +32,8 @@ struct ThermalResult {
     std::vector<Series> field_derivatives;
     std::vector<Series> expectations;
     std::vector<std::vector<Series>> susceptibilities;
+    // Selected requests leave the dense matrix empty.
+    std::map<std::pair<std::size_t, std::size_t>, Series> selected_susceptibilities;
     EnumerationStats enumeration;
     double enumeration_seconds = 0;
     // Opt-in thermal timings. Work sums elapsed intervals across workers.
@@ -36,7 +41,8 @@ struct ThermalResult {
 };
 // H(s) = H - sum_i s_i Q_i. The matrix is d<Q_i>/ds_j at s = 0.
 ThermalResult thermal_response(const Model &, const std::vector<Observable> &, std::size_t order,
-                               Limits = {}, Progress = {}, std::size_t field_order = 2);
+                               Limits = {}, Progress = {}, std::size_t field_order = 2,
+                               ThermalPairs = {});
 ThermalResult high_temperature(const Model &, const Observable &, std::size_t order, Limits = {},
                                Progress = {}, std::size_t field_order = 2);
 struct ExcitationSpace {
@@ -85,7 +91,7 @@ struct GroundResult {
     std::size_t response_clusters = 0; // placements, including distinct probe roots
     std::size_t response_solves = 0, response_shared_with_pairs = 0;
     std::size_t shared_pair_cache_hits = 0; // joint batches restored without a solve
-    std::size_t cluster_orbits = 0;
+    std::size_t cluster_orbits = 0, cluster_orbits_pruned = 0;
     bool site_pair_creation_bound = false;
     bool used_sites = false;
     bool compact_site_ground = false; // Ground-state basis used in the induced-site solve.
@@ -98,6 +104,8 @@ struct GroundResult {
     SymmetryStats symmetry;
     bool has_observable = false;
     EnumerationStats enumeration;
+    // Symmetry images retaining a representative's excitation matrices for subtraction.
+    std::size_t shared_response_weights = 0;
 };
 GroundResult zero_temperature(const Model &, const Observable &, const Reference &,
                               std::size_t order, Limits = {}, bool excitations = false,

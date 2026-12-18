@@ -28,17 +28,17 @@ if __name__ == "__main__":
     if args.save:
         result.save(args.save)
     q = [[.5, 0]]
-    weights = result.pair_weight_series(q)[0]
+    point, = result.pair_weight_series(q)
+    weights = point.total_weight("sz")
     print("Hamiltonian order", result.order, "at reference energy", args.h, "meV")
-    print("Integrated Szz pair weight through order", weights["known_order"])
-    print([t[0][0][0] for t in weights["total_tensor_series"]])
+    print("Integrated Szz pair weight through order", weights.order)
+    print(list(weights.coefficients))
     # A small relative-coordinate cutoff and a truncated series illustrate the API.
     grid = [2 + i/4 for i in range(13)]
-    point = result.pair_spectrum(q, at=1, cutoff=max(5, args.order), mesh=24,
-                                 frequencies=grid, eta=.1)[0]
+    point, = result.pair_spectrum(q, at=1, cutoff=max(5, args.order), mesh=24,
+                                  frequencies=grid, eta=.1)
     print("Continuum intervals (meV)", point["continuum"])
-    print("Bound energies (meV)", [p["energy"] for p in point["candidates"]
-                                   if p["status"] == "bound"])
+    print("Bound energies (meV)", [p.energy for p in point.bound_states])
     print("Energy (meV)    Szz pair response per spin (1/meV)")
-    for w, tensor in zip(grid, point["response"]["structure_factor"]):
-        print(f"{w:8.2f}        {tensor[0][0][0]:.9g}")
+    for w, intensity in zip(grid, point.spectrum("sz")):
+        print(f"{w:8.2f}        {intensity:.9g}")

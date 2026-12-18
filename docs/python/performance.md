@@ -136,6 +136,28 @@ automatic completion
 for the cost and restrictions. General local matrices can use
 explicit generators.
 
+### High-field bond clusters
+
+With `symmetry=True`, the floating and quad spin solvers can grow one
+representative of each spatial orbit of interaction clusters. In this
+mode `max_clusters` and the progress callback count representatives.
+Check `result["cluster_limit_counts"]` for the unit in use.
+
+| Result | What it counts |
+|---|---|
+| `cluster_count` | All placements up to translations, before final selection |
+| `cluster_orbits` | Stored representatives, or zero when orbit growth is inactive |
+| `clusters_pruned` | Translated placements removed by the final selection rule |
+| `cluster_orbits_pruned` | Representatives removed by that rule when high-field orbit growth is active |
+
+The calculation restores the physical displacements and spin actions
+before assembling the one-particle spectrum. To measure the cost of
+storing all translated placements while still reusing symmetry-related
+solves, set `limits={"high_field_orbits": False}`. For a control without
+spatial reduction use `symmetry=False`. Topological graph reuse is
+independent of both settings. The subtraction and memory notes
+describe the applicability checks.
+
 ### Compare all hopping coefficients
 
 In a common flavor basis and gauge, compare every displacement and

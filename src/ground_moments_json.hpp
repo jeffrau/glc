@@ -1,6 +1,6 @@
 #pragma once
 #include "ground_moments.hpp"
-#include "json_values.hpp"
+#include "moment_json.hpp"
 #include <set>
 
 namespace glc::experimental {
@@ -90,32 +90,15 @@ inline json moment_output(json out, GroundMoments result) {
         s["components"].push_back({{"channel", v.channel},
                                    {"id", v.id},
                                    {"position", {v.position[0], v.position[1], v.position[2]}}});
-    auto encode = [](const MomentRow &row) {
-        json values = json::array(), tails = json::array();
-        bool extra = false;
-        for (auto z : row) {
-            if (!std::isfinite(double(z.real())) || !std::isfinite(double(z.imag())))
-                throw std::overflow_error("ground moment outside JSON number range");
-            values.push_back(complex_number(z));
-            // Keep low parts separate until spatial sums are complete.
-            Complex tail = z - Complex(double(z.real()), double(z.imag()));
-            extra |= tail != Complex{};
-            tails.push_back(complex_number(tail));
-        }
-        json data = {{"coefficients", std::move(values)}};
-        if (extra)
-            data["residuals"] = std::move(tails);
-        return data;
-    };
     for (auto &mean : result.means)
-        s["means"].push_back(encode(mean));
+        s["means"].push_back(encode_moment_row(mean));
     for (auto &[power, table] : result.moments) {
         auto &rows = s["moments"][std::to_string(power)];
         rows = json::array();
         for (auto &[key, row] : table) {
             if (std::all_of(row.begin(), row.end(), [](Complex z) { return z == Complex{}; }))
                 continue;
-            auto item = encode(row);
+            auto item = encode_moment_row(row);
             item["a"] = key.a;
             item["b"] = key.b;
             item["delta"] = key.displacement;

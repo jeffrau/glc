@@ -243,14 +243,79 @@ observables can start this extra calculation. Save the result after the
 query if you need the correlations later. Loading a result never starts
 a solve. See [when a query starts a calculation](response.md#when-does-a-query-start-a-calculation).
 
+## Spatial and spin symmetries
+
+Pass `symmetry=True` for spatial operations that leave the ambient spin
+coordinates fixed. In three ambient dimensions, `action="axial"` ties the
+spin to the crystal axes. `signed_permutations` and `spin_space` search for
+combined spatial and spin actions. The latter uses the projected fields and
+exchanges to suggest rotations. Discovery can miss operations, especially
+when only a higher-degree anisotropy distinguishes directions. All these
+searches require spglib.
+
+```python
+import glc
+
+if glc.has_spglib:
+    cell = glc.unit_cell([1, 0], [0, 1])
+    cell.add_site([0, 0])
+    lattice = glc.model(cell, spin=glc.classical_ising())
+    lattice.add_exchange(glc.neighbours(cell), -1)
+    calc = glc.high_temperature(lattice, order=6, symmetry=True)
+    calc.add_observable("z", glc.spin([0, 0, 1]))
+    print(glc.symmetry(calc.request())["verified_operations"])
+    uniform = calc.run()
+    print(uniform["symmetry"]["clusters_reused"])
+```
+
+For any ambient dimension $D$, `action="explicit"` accepts lattice
+generators with a global $D\times D$ orthogonal `spin` matrix each.
+The spatial `rotation` uses three fractional coordinates including the
+inactive embedding axes. Supply generators in `symmetry` with `enabled=True`.
+Each generator is checked independently. Include additional products if you
+want the reducer to try those maps too. No spglib installation is needed.
+
+For each site the proposed operation must map its unit sphere, plane or
+axis onto that of the destination site. GLC substitutes the induced change
+of local variables into all projected polynomials, reversing tensor legs
+when needed. Source and equal-time passes retain only operations preserving
+each named probe. A rotation mixing two requested channels can therefore
+reduce reuse. Positions and Fourier phases are evaluated in the original
+cell. Exact series require exact agreement of projected coefficients.
+Automatic spin rotations in rational calculations use signed permutation
+matrices. Other rational orthogonal matrices can be supplied explicitly.
+
+The solver checks for a previously evaluated symmetry image before computing
+a graph key. Compare `clusters_reused` with `r["classical"]["cache_hits"]`
+and `evaluated_weights`. Turning on symmetry can save graph comparisons even
+when graph equivalence already finds the same finite weights.
+
 ## Check cost and scope
 
 The solver integrates monomials using independent unit-sphere moments,
 including the onsite potential and sources before contracting bonds.
 All-Ising models automatically use scalar sign parity, including in fields
 or with site-dependent axes. Translations and exact equivalence of
-colored graphs reduce the number of evaluations. Requesting point-group
-symmetry explicitly is unsupported.
+colored graphs reduce the number of evaluations. You can also request
+verified point-group reduction as described above.
+
+For planar spins GLC uses `xy_currents` for thermodynamics and uniform
+source derivatives when every projected exchange is a scalar times the
+two-dimensional identity. Strengths and signs can vary from bond to bond.
+Local fields, linear spin and moment probes, additive constants and scalar
+bond probes are supported. The check includes every source and uses exact
+equality in the chosen arithmetic. An anisotropic tensor, nonlinear onsite
+term or a mixture of spin dimensions selects the general moment calculation.
+The check is made in each site's intrinsic coordinates after projection.
+
+The planar calculation expands in Fourier harmonics of the angles. A bond
+transfers an integer harmonic from one site to the other. The uniform circle
+integral at each site keeps only zero net harmonic, including any contribution
+from a field or probe. At thermal order $p$ the largest possible harmonic is
+$p$, so this introduces no angular discretization or adjustable cutoff.
+To compare with the Cartesian calculation set `limits={"xy_currents": False}`.
+The separate calculation of spatial correlations and structure factors
+continues to integrate Cartesian monomials.
 
 Inspect `r["classical"]` for the selected kernel, embeddings, effective
 fields, projected links, support counts by size, graph evaluations,

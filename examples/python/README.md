@@ -10,6 +10,9 @@ tensors and local fields. The [ladder](local_ladder.py) and
 at expansion time. The [matrix example](local_matrices.py) uses
 complex hopping without specifying a spin.
 
+The [pair examples](../../docs/python/pairs.md) use `glc.pairs` to read
+bound-state energies and select weights by probe name.
+
 After [installing GLC](../../docs/python/getting-started.md#install-and-check-the-package),
 run these commands from the repository root. Choose a fresh output path.
 

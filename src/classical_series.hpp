@@ -1,5 +1,6 @@
 #pragma once
 #include "compensated_sum.hpp"
+#include "glc/expansions.hpp"
 #include <algorithm>
 #include <climits>
 #include <limits>
@@ -70,8 +71,16 @@ template <class T> void accumulate(T &sum, T &error, const T &x) {
 template <class T> struct SeriesRing {
     int order, count, degree, width;
     std::size_t length;
-    SeriesRing(int p, int s, int k, Space &space) : order(p), count(s), degree(k) {
-        std::size_t w = s <= 1 ? 1 + s * k : 1 + s + checked_product(s, s + 1) / 2;
+    std::optional<std::map<std::pair<int,int>,int>> selected;
+    SeriesRing(int p, int s, int k, Space &space, const ThermalPairs &pairs = {})
+        : order(p), count(s), degree(k) {
+        std::size_t w = pairs ? 1+s+pairs->size()
+                              : s <= 1 ? 1 + s * k : 1 + s + checked_product(s, s + 1) / 2;
+        if (pairs) {
+            selected.emplace();
+            for (auto [a,b] : *pairs)
+                selected->emplace(std::make_pair(a+1,b+1),s+1+selected->size());
+        }
         length = checked_product(w, p + 1);
         space.keep(length, 16 * sizeof(T), "source coefficients");
         require(length <= INT_MAX, "too many source coefficients");
@@ -88,12 +97,16 @@ template <class T> struct SeriesRing {
     int pair(int i, int j) const { // one-based source indices
         if (i > j)
             std::swap(i, j);
+        if (selected) {
+            auto it = selected->find({i,j});
+            return it == selected->end() ? -1 : it->second;
+        }
         return count + (j * (j - 1)) / 2 + i;
     }
     int combine(int i, int j) const {
         if (!i || !j)
             return i + j;
-        if (count == 1)
+        if (count == 1 && !selected)
             return i + j <= degree ? i + j : -1;
         return i <= count && j <= count ? pair(i, j) : -1;
     }
@@ -171,7 +184,7 @@ Row<T> &entry(Table<T> &table, const Powers &key, const SeriesRing<T> &ring, Spa
 
 // Reduce each sign coordinate modulo two during multiplication. On a sign
 // bond this produces cosh and -sinh directly, including field sources.
-template <class T>
+template <bool angular = false, class T>
 Table<T> exponential(const Channels<T> &f, const Powers &signs, const SeriesRing<T> &ring,
                      Space &space) {
     Table<T> out;
@@ -187,10 +200,19 @@ Table<T> exponential(const Channels<T> &f, const Powers &signs, const SeriesRing
                     if (c == 0)
                         continue;
                     Powers key(a);
-                    for (std::size_t j = 0; j < a.size(); ++j)
-                        key[j] = signs[j] ? (a[j] ^ b[j]) & 1 : add_power(a[j], b[j]);
-                    auto &to = entry(out, key, ring, space, "local/edge moments");
-                    ring.lift(to, from, i, c, n);
+                    if constexpr (angular) {
+                        // Unsigned addition represents signed currents modulo
+                        // 2^word. |m| <= order <= 32, so zero is unambiguous.
+                        key[0] += b[0];
+                        key[1] ^= b[1];
+                        auto &to = entry(out, key, ring, space, "XY harmonics");
+                        ring.lift(to, from, i, a[1] && b[1] ? -c : c, n);
+                    } else {
+                        for (std::size_t j = 0; j < a.size(); ++j)
+                            key[j] = signs[j] ? (a[j] ^ b[j]) & 1 : add_power(a[j], b[j]);
+                        auto &to = entry(out, key, ring, space, "local/edge moments");
+                        ring.lift(to, from, i, c, n);
+                    }
                     next.insert(key);
                 }
         }

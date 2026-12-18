@@ -244,11 +244,12 @@ general iterate over every shell and inspect `rejected` alongside
 `poles`. The shell's continuum `[[6, 6]]` describes the leading splitting
 problem. The [finite-coupling continuum](pairs.md#resolve-the-continuum)
 acquires a width. Here the bound pole has $E=5-\lambda^2/4$ and
-$W=1/4-\lambda^2/16$ through fourth order. Read `tensor_order`
-separately from the pole energy order.
+$W=1/4-\lambda^2/16$ through fourth order. Read `pole.weight("D").order` and
+`pole.energy.order` separately. The raw pole dictionary records the
+weight order as `tensor_order`.
 
 An isolated request returns `direct.two_particle is None`.
-`line.weight("D")` selects the line's own tensor. The low-level record
+`line.weight("D")` returns the weight series of that line alone. The low-level record
 `direct["isolated_pair"]["momenta"]` retains the `series_key` for each
 energy and `weight_series_keys` for the whole family's probe weights.
 A new momentum requires a new isolated calculation. The full pair

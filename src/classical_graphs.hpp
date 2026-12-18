@@ -1,5 +1,5 @@
 #pragma once
-#include "classical_model.hpp"
+#include "classical_xy.hpp"
 #include "json_values.hpp"
 #include "local_subsets.hpp"
 #include "thermal_insertions.hpp"
@@ -24,9 +24,17 @@ template <class T> struct Evaluator {
     std::vector<SiteMoments<T>> local;
     std::vector<Table<T>> bonds;
     std::vector<Row<T>> scalar_logs;
-    bool reference;
-    Evaluator(const PreparedSpins<T> &model, const SeriesRing<T> &ring, Space &space, bool test)
-        : m(model), r(ring), reference(test) {
+    bool reference, currents;
+    Evaluator(const PreparedSpins<T> &model, const SeriesRing<T> &ring, Space &space, bool test,
+              bool angular = false)
+        : m(model), r(ring), reference(test), currents(angular) {
+        if (currents) {
+            for (const auto &b : m.links)
+                bonds.push_back(xy_factor(b.terms, true, r, space, scalar_logs));
+            for (const auto &s : m.sites)
+                bonds.push_back(xy_factor(s.terms, false, r, space, scalar_logs));
+            return;
+        }
         for (auto &s : m.sites)
             local.emplace_back(s.n, s.terms, r, space);
         if (!reference)
@@ -131,14 +139,25 @@ template <class T> struct Evaluator {
         Support c(m, cluster);
         if (reference)
             return direct(c, space);
+        if (currents) {
+            // A local field or a linear source can absorb current. Insert its
+            // normalized Fourier series once, omitting trivial unit factors.
+            for (int i = 0; i < int(c.sites.size()); ++i) {
+                int id = int(m.links.size()) + c.sites[i].basis;
+                if (bonds[id].size() > 1)
+                    c.edges.push_back({id, i, -1});
+            }
+            return r.function(contract<true>(std::move(c), space), true);
+        }
         return r.function(contract(std::move(c), space), true);
     }
 
     // Contract ordinary Boltzmann factors and, optionally, one or two
     // explicitly inserted polynomials. A singleton factor has no second leg.
-    Row<T> contract(Support c, Space &space) const {
-        // A partial contraction is keyed by the accumulated component powers
-        // at still-open vertices. Close each vertex at its last incident edge.
+    template <bool angular = false> Row<T> contract(Support c, Space &space) const {
+        // Keep component powers or net currents at still-open vertices.
+        // The angular representation uses one extra bit for the factor i.
+        // Close each vertex at its last incident edge.
         std::vector<int> degree(c.sites.size()), left;
         for (auto e : c.edges) {
             ++degree[e.a];
@@ -148,7 +167,7 @@ template <class T> struct Evaluator {
         left = degree;
         std::vector<Table<T>> cache(c.sites.size());
         Table<T> table;
-        const Powers zero(c.offset.back());
+        const Powers zero(angular ? c.sites.size() + 1 : c.offset.back());
         const auto fixed = space.used;
         entry(table, zero, r, space, "initial contraction")[0] = 1;
         std::size_t cache_bytes = 0;
@@ -171,36 +190,55 @@ template <class T> struct Evaluator {
             std::size_t before = space.used, old_cache = cache_bytes;
             for (auto &[state, p] : table)
                 for (auto &[powers, q] : bonds[e.id]) {
+                    if constexpr (angular) {
+                        // Integrating a closed vertex keeps only net current
+                        // zero. Test this before the more expensive convolution.
+                        if ((!left[e.a] && state[e.a] + powers[0] != 0) ||
+                            (e.b >= 0 && !left[e.b] && state[e.b] != powers[0]))
+                            continue;
+                    }
                     auto v = r.multiply(p, q);
                     if (!nonzero(v))
                         continue;
                     auto key = state;
-                    int k = 0;
-                    for (int i : {e.a, e.b}) {
-                        if (i < 0)
-                            continue;
-                        const auto &l = local[c.sites[i].basis];
-                        for (int j = c.offset[i]; j < c.offset[i + 1]; ++j) {
-                            key[j] = add_power(key[j], powers[k++]);
-                            if (l.n == 1)
-                                key[j] &= 1;
-                        }
-                        if (!left[i]) {
-                            Powers a(key.begin() + c.offset[i], key.begin() + c.offset[i + 1]);
-                            auto it = cache[i].find(a);
-                            if (it == cache[i].end()) {
-                                auto moment = l.normalized(a, r);
-                                auto bytes = 128 + sizeof(unsigned) * a.size() + storage(moment);
-                                space.keep(1, bytes, "normalized moments");
-                                cache_bytes += bytes;
-                                it = cache[i].emplace(std::move(a), std::move(moment)).first;
+                    if constexpr (angular) {
+                        key[e.a] += powers[0];
+                        if (e.b >= 0)
+                            key[e.b] -= powers[0];
+                        if (key.back() && powers[1])
+                            for (auto &x : v)
+                                x = -x;
+                        key.back() ^= powers[1];
+                    } else {
+                        int k = 0;
+                        for (int i : {e.a, e.b}) {
+                            if (i < 0)
+                                continue;
+                            const auto &l = local[c.sites[i].basis];
+                            for (int j = c.offset[i]; j < c.offset[i + 1]; ++j) {
+                                key[j] = add_power(key[j], powers[k++]);
+                                if (l.n == 1)
+                                    key[j] &= 1;
                             }
-                            v = r.multiply(v, it->second);
-                            std::fill(key.begin() + c.offset[i], key.begin() + c.offset[i + 1], 0);
+                            if (!left[i]) {
+                                Powers a(key.begin() + c.offset[i], key.begin() + c.offset[i + 1]);
+                                auto it = cache[i].find(a);
+                                if (it == cache[i].end()) {
+                                    auto moment = l.normalized(a, r);
+                                    auto bytes =
+                                        128 + sizeof(unsigned) * a.size() + storage(moment);
+                                    space.keep(1, bytes, "normalized moments");
+                                    cache_bytes += bytes;
+                                    it = cache[i].emplace(std::move(a), std::move(moment)).first;
+                                }
+                                v = r.multiply(v, it->second);
+                                std::fill(key.begin() + c.offset[i], key.begin() + c.offset[i + 1],
+                                          0);
+                            }
                         }
+                        if (!nonzero(v))
+                            continue;
                     }
-                    if (!nonzero(v))
-                        continue;
                     auto &z = entry(next, key, r, space, "open powers");
                     if constexpr (std::is_same_v<T, Real>) {
                         auto &err = entry(errors, key, r, space, "contraction compensation");
@@ -356,12 +394,23 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
     start = Clock::now();
     std::map<Cluster, std::size_t> index;
     std::vector<std::size_t> reps;
-    std::size_t hits = 0, cache_bytes = 0;
+    std::size_t hits = 0, cache_bytes = 0, reused = 0;
     std::map<GraphKey, std::size_t> cache;
     for (std::size_t i = 0; i < clusters.size(); ++i) {
         auto &c = clusters[i];
         auto rep = reps.size();
-        if (limits.thermal_graphs && limits.kernel_cache_bytes) {
+        // Use only invariant scalar weights. Even for a marked covariance the
+        // placement and Fourier centers below belong to the original cluster.
+        for (const auto &op : m.operations) {
+            auto image = canonicalize(m.geo, transform_cluster(op, c)).terms;
+            auto it = index.find(image);
+            if (it != index.end()) {
+                rep = it->second;
+                ++reused;
+                break;
+            }
+        }
+        if (rep == reps.size() && limits.thermal_graphs && limits.kernel_cache_bytes) {
             auto key = colors.key(c);
             auto it = cache.find(key);
             if (it != cache.end()) {
@@ -499,6 +548,8 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
     m.info["worker_seconds"] = {
         {"contraction", std::accumulate(finite_seconds.begin(), finite_seconds.end(), 0.)},
         {"subtraction", std::accumulate(subtract_seconds.begin(), subtract_seconds.end(), 0.)}};
+    if (m.info.contains("symmetry"))
+        m.info["symmetry"]["clusters_reused"] = reused;
     m.info["cache_hits"] = hits;
     m.info["cache_bytes"] = cache_bytes;
     m.info["evaluated_weights"] = reps.size();

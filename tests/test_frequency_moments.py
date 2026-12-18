@@ -234,3 +234,32 @@ def test_cli_zero_order_and_override(tmp_path):
     path.write_text(json.dumps(glc.native_input(c.request())))
     doc = json.loads(subprocess.check_output([os.environ["GLC_TEST_BINARY"],"run",str(path),"--order","6"]))
     assert doc["frequency_moments"] == glc.run(c.request(),order=6)["frequency_moments"]
+
+
+@pytest.mark.skipif(not glc.has_quad, reason="requires GLC_WITH_QUAD")
+@pytest.mark.parametrize("epsilon", [0., 1.e-8])
+def test_frequency_reduction_before_narrowing(tmp_path, epsilon):
+    from fractions import Fraction as F
+
+    m = glc.model()
+    a = m.add_spin(1)
+    m.add_exchange(a, a, [1], [[2,0,0], [0,2,0], [0,0,2*(1+epsilon)]])
+    c = glc.frequency_moments(m, order=6, arithmetic="quad")
+    c.add_observable("x", glc.spin([1, 0, 0]))
+    r = c.run(threads=1)
+    r.save(tmp_path/"moments.json")
+    # Use the exact sum of the saved decimal rows as a reader oracle.
+    rows = r.to_decimal_dict()["frequency_moments"]["covariance"]
+    for turns in [0, .25, .5]:
+        parts = [(1j**(round(4*turns)*row["delta"][0]), row["coefficients"][6])
+                 for row in rows]
+        expected = complex(sum(F(w.real)*F(x)-F(w.imag)*F(y) for w,(x,y) in parts),
+                           sum(F(w.real)*F(y)+F(w.imag)*F(x) for w,(x,y) in parts))
+        if turns == 0:
+            if epsilon:
+                assert 6.e-13 < expected.real < 8.e-13
+            else:
+                assert abs(expected) < 1.e-25
+        for result in (r, glc.Result.load(tmp_path/"moments.json")):
+            assert result.frequency_moments("x", momentum=[turns])[6] == expected
+            assert result.frequency_moments({"x": 1+1j}, "x", momentum=[turns])[6] == (1-1j)*expected

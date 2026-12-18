@@ -256,6 +256,30 @@ mapping the keys supply those names.
 
 Use `r.series_names` to find the series stored in a result.
 
+### Reading saved pair data
+
+For a full calculation, use `r = glc.Result.load("result.json")` and
+the [pair result methods](api.md#pair-results). If the file contains
+several full calculations, pass each decoded result dictionary to
+`glc.Result`. Both routes reuse the saved expansion.
+
+If you saved just one momentum record, choose the class by the method
+that produced it. Here `record` is the decoded JSON dictionary.
+
+| Original method | Restore one point | Read a named probe |
+|---|---|---|
+| `pair_spectrum` | `point = glc.pairs.PairSpectrum(record)` | `point.total_weight(name)` or `level.weight(name)` for a member of `point.levels` |
+| `pair_bound_series` | `point = glc.pairs.PairBoundSeries(record)` | `pole.weight(name).coefficients` for a member of `point.poles` |
+| `pair_weight_series` | `point = glc.pairs.PairWeightSeries(record)` | `point.total_weight(name).coefficients` |
+
+Choose `name` from `point.probes`. A directly selected family needs
+the parent result for its series and probe names. Read it with
+`r.isolated_pair_series()`.
+
+The dictionary fields remain available for complex cross-channel
+tensors, individual box energies and convergence checks. For a resolved
+multiplet, `level.weight(name)` already sums all its members.
+
 ### Internal exchange in both parts of a block
 
 For a native request with the same pair in `internal_bonds` and

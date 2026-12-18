@@ -1,4 +1,4 @@
-# Infinite-temperature frequency moments
+# Frequency moments at high and infinite temperature
 
 [Python guide](../python-interface.md) · [Model and probe conventions](observables.md) · [Thermal response](response.md)
 
@@ -7,6 +7,63 @@ functions or moments of their spectra at $\beta=0$. The expansion variable is
 time. Use [high_temperature](references.md#high-temperature-expansion) for a series in
 inverse temperature. For a series in the Hamiltonian parameter at zero
 temperature, see [experimental ground-state moments](ground-moments.md).
+
+## Thermal series
+
+Use a normal high-temperature expansion and choose the frequency powers
+independently of the thermal order. For example, to compute the fourth
+moment through $\beta^4$ together with the first and zeroth moments,
+
+```python
+import glc
+
+single = glc.model()
+single.add_spin(0.5, field=[0, 0, 2])
+thermal = glc.high_temperature(single, order=4)
+thermal.add_frequency_moments({"x": glc.spin([1, 0, 0])}, powers=[0, 1, 4])
+result = thermal.run()
+fourth = result.frequency_moment("x", 4, momentum=[0])
+assert fourth.coefficients == (4, 0, 0, 0, 0)
+assert result.frequency_moment_at("x", 1).coefficients[:2] == (0j, 0.5+0j)
+```
+
+```text
+calc.add_frequency_moments(probes, *, powers)
+r.frequency_moment(first, power, second=None, *, momentum=(0,), per='site')
+r.frequency_moment_at(first, power, second=None, *, delta=(0,), connected=True)
+```
+
+Each coefficient multiplies an ordinary power of $\beta$. The moment at
+separation $R$ is
+
+$$
+M_k^{AB}(R)=\langle A_0^\dagger\,\mathrm{ad}_H^k(B_R)\rangle_\beta
+-\delta_{k0}\langle A_0^\dagger\rangle_\beta\langle B_R\rangle_\beta,
+\qquad \mathrm{ad}_H(B)=[H,B].
+$$
+
+An initial eigenstate $i$ and final state $j$ contribute the signed energy
+difference $(E_j-E_i)^k$ weighted by the population of $i$. Even a diagonal
+spectrum can have odd moments. In the example $M_1=\tfrac12\tanh\beta$.
+The powers are raw moments, with no division by intensity or factorial.
+Power zero is the ordered equal-time covariance. For a full real-space
+product pass `connected=False`. The second operator is translated by `delta`.
+
+Supply named Hermitian spin, moment, matrix or bond probes on ordinary spins
+or local systems. Combine channels using complex weights when reading the
+result. The Fourier phase is $+2\pi i\,q\cdot(R+r_B-r_A)$. A single
+Fourier probe returns a real `Series`. Mixed and real-space calls return
+`ComplexSeries`. Use `per="cell"` when no physical spin count is defined.
+Saving the result preserves the component pairs for new momenta.
+
+Each requested power runs a marked cluster calculation. A coefficient at
+$\beta^n$ uses $n+k$ Hamiltonian factors, plus the two probes. The combined
+order limit is 32. Dense finite traces and support growth usually limit the
+calculation much earlier. Request only the powers needed. Floating and
+quad quantum calculations are supported. For $\beta=0$ alone the dedicated
+infinite-temperature calculation below is substantially cheaper.
+[Tests](../../tests/test_thermal_moments.py) compare the thermal series to
+Boltzmann-weighted spectral sums on a seven-site ring and a three-level site.
 
 ## Spin autocorrelation and pair correlations
 

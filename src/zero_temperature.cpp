@@ -8,6 +8,8 @@
 #include "glc/timing.hpp"
 #include "ground_orders.hpp"
 #include "high_field_graph.hpp"
+#include "high_field_orbits.hpp"
+#include "local_subsets.hpp"
 #include "site_measurements.hpp"
 #include "site_order.hpp"
 #include "spin_graph.hpp"
@@ -24,6 +26,7 @@
 #include <numeric>
 #include <optional>
 #include <stdexcept>
+#include <variant>
 namespace glc {
 struct GroundWeight {
     Series energy, observable;
@@ -31,6 +34,117 @@ struct GroundWeight {
     std::vector<Site> sites;
     std::vector<Sparse> transitions;
 };
+namespace {
+// The subtraction table only inserts immutable map nodes. Each image refers
+// directly to an owning node, never to a batch, a cache entry or another image.
+// sites[i] is the image of the owner's i-th site, not the sorted site list.
+struct GroundImage {
+    const GroundWeight &owner;
+    std::vector<Site> sites;
+};
+using StoredWeight = std::variant<GroundWeight, GroundImage>;
+struct WeightView {
+    const GroundWeight &owner;
+    const std::vector<Site> &sites;
+};
+WeightView weight_view(const StoredWeight &entry) {
+    if (const auto *image = std::get_if<GroundImage>(&entry))
+        return {image->owner, image->sites};
+    const auto &owner = std::get<GroundWeight>(entry);
+    return {owner, owner.sites};
+}
+
+// Compare the assembled image, including every internal probe channel. A
+// channel occupies one block of site columns. No tolerance is appropriate:
+// even a small change must survive later subcluster subtraction.
+bool same_response(const std::vector<Sparse> &source, const std::vector<Sparse> &image,
+                   const std::vector<int> &mapping) {
+    if (source.size() != image.size() || mapping.empty())
+        return false;
+    const int sites = int(mapping.size());
+    for (std::size_t n = 1; n < source.size(); ++n) {
+        const auto &a = source[n], &b = image[n];
+        if (a.rows() != sites || b.rows() != sites || a.cols() != b.cols() ||
+            a.cols() % sites || a.nonZeros() != b.nonZeros())
+            return false;
+        for (int col = 0; col < a.outerSize(); ++col) {
+            const int target = col - col % sites + mapping[col % sites];
+            for (Sparse::InnerIterator e(a, col); e; ++e)
+                // An explicit zero could match a missing coefficient and
+                // hide a different stored entry despite equal counts.
+                if (e.value() == Complex{} || e.value() != b.coeff(mapping[e.row()], target))
+                    return false;
+        }
+    }
+    return true;
+}
+
+// Restore a representative in a specified translated embedding. Both the
+// translation inventory and the orbit traversal use this same spin action.
+struct TransformedWeight {
+    GroundWeight weight;
+    std::vector<Site> sites;
+    std::vector<int> mapping;
+};
+TransformedWeight transformed_weight(const GroundWeight &original,
+                                     const std::vector<Site> &original_sites,
+                                     const PermutationSymmetry &operation, Cell shift,
+                                     std::size_t order, std::size_t probe_count) {
+    GroundWeight w{original.energy, original.observable, {}, {}, {}};
+    std::vector<Site> transformed;
+    for (auto site : original_sites)
+        transformed.push_back(inverse_transform_site(operation, site, shift));
+    w.sites = transformed;
+    std::sort(w.sites.begin(), w.sites.end());
+    std::vector<int> mapping;
+    for (auto site : transformed)
+        mapping.push_back(std::lower_bound(w.sites.begin(), w.sites.end(), site) - w.sites.begin());
+    if (!original.hopping.empty()) {
+        w.hopping.resize(order + 1);
+        for (std::size_t n = 1; n <= order; ++n) {
+            std::vector<Eigen::Triplet<Complex>> entries;
+            for (int col = 0; col < original.hopping[n].outerSize(); ++col)
+                for (Sparse::InnerIterator entry(original.hopping[n], col); entry; ++entry)
+                    entries.emplace_back(mapping[entry.row()], mapping[entry.col()],
+                                         symmetry_detail::transfer(
+                                             operation, transformed[entry.row()].basis,
+                                             transformed[entry.col()].basis, entry.value(), true));
+            w.hopping[n].resize(w.sites.size(), w.sites.size());
+            w.hopping[n].setFromTriplets(entries.begin(), entries.end());
+        }
+    }
+    if (!original.transitions.empty()) {
+        w.transitions.resize(order + 1);
+        for (std::size_t n = 1; n <= order; ++n) {
+            std::vector<Eigen::Triplet<Complex>> entries;
+            for (int col = 0; col < original.transitions[n].outerSize(); ++col)
+                for (Sparse::InnerIterator entry(original.transitions[n], col); entry; ++entry) {
+                    auto probe = entry.col() / w.sites.size();
+                    auto column = entry.col() % w.sites.size();
+                    if (!operation.action)
+                        entries.emplace_back(mapping[entry.row()],
+                                             probe * w.sites.size() + mapping[column],
+                                             entry.value());
+                    else {
+                        auto &u = *operation.action;
+                        auto f = symmetry_detail::phase(u, transformed[entry.row()].basis);
+                        Complex z =
+                            symmetry_detail::conjugate(std::conj(f) * entry.value(), u.anti);
+                        for (auto &target :
+                             u.inverse_channels.at({int(probe), original_sites[column].basis}))
+                            entries.emplace_back(mapping[entry.row()],
+                                                 target.key.first * w.sites.size() +
+                                                     mapping[column],
+                                                 z * target.factor);
+                    }
+                }
+            w.transitions[n].resize(w.sites.size(), w.sites.size() * probe_count);
+            w.transitions[n].setFromTriplets(entries.begin(), entries.end());
+        }
+    }
+    return {std::move(w), std::move(transformed), std::move(mapping)};
+}
+} // namespace
 template <class Scalar>
 static std::pair<Series, Series>
 ground_recursion_impl(const std::vector<Real> &diagonal, const Eigen::SparseMatrix<Scalar> &v,
@@ -821,9 +935,21 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                            : SiteOrder{};
     result.site_onsite_bound = bound.onsite;
     result.site_support_limit = bound.limit;
-    auto clusters = enumerate_clusters(inventory, sites_mode ? bound.limit : order,
-                                       enumeration_limits, progress, true, excitations, nullptr, {},
-                                       {.stats = &result.enumeration});
+    if (limits.use_symmetry) {
+        if (probes.empty())
+            symmetry = symmetry_detail::spin_plan(p, limits, "ground", excitations, probe_data);
+        result.symmetry.candidates = symmetry.candidates;
+        result.symmetry.operations = symmetry.operations.size();
+        if (sites_mode)
+            for (auto &operation : symmetry.operations) {
+                operation.term_map = operation.basis_map;
+                operation.term_shift = operation.basis_shift;
+            }
+    }
+    const auto orbits = detail::HighFieldOrbits::plan(p, symmetry, limits, probe_data.size());
+    auto clusters = enumerate_clusters(
+        inventory, sites_mode ? bound.limit : order, enumeration_limits, progress, true,
+        excitations, orbits ? &symmetry : nullptr, {}, {.stats = &result.enumeration});
     result.phase_seconds["enumeration"] = seconds_since(enumeration_started);
     result.energy = Series(order, p.background_energy);
     if (order)
@@ -838,18 +964,8 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
             coefficient.resize(order + 1);
             coefficient[0] = probe_data[j].q_onsite[a](1, 0);
         }
-    result.clusters = clusters.size();
-    if (limits.use_symmetry) {
-        if (probes.empty())
-            symmetry = symmetry_detail::spin_plan(p, limits, "ground", excitations, probe_data);
-        result.symmetry.candidates = symmetry.candidates;
-        result.symmetry.operations = symmetry.operations.size();
-        if (sites_mode)
-            for (auto &operation : symmetry.operations) {
-                operation.term_map = operation.basis_map;
-                operation.term_shift = operation.basis_shift;
-            }
-    }
+    result.clusters = orbits ? 0 : clusters.size();
+    result.cluster_orbits = orbits ? clusters.size() : 0;
     if (excitations)
         for (std::size_t a = 0; a < m.atoms.size(); ++a) {
             Basis one(m, {{Cell{}, int(a)}}, limits);
@@ -933,14 +1049,15 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                                         (1 + probe_data.size()) * sizeof(Complex));
         return value;
     };
-    auto accumulate = [&](const GroundWeight &w) {
+    auto accumulate = [&](WeightView view) {
+        auto &[w, sites] = view;
         result.energy = result.energy + w.energy;
         result.expectation = result.expectation + w.observable;
         if (excitations && !w.hopping.empty())
             for (std::size_t n = 1; n <= order; ++n)
                 for (int col = 0; col < w.hopping[n].outerSize(); ++col)
                     for (Sparse::InnerIterator entry(w.hopping[n], col); entry; ++entry) {
-                        auto a = w.sites[entry.row()], b = w.sites[entry.col()];
+                        auto a = sites[entry.row()], b = sites[entry.col()];
                         auto &coeff = result.hopping[{a.basis, b.basis, b.cell - a.cell}];
                         if (coeff.empty())
                             coeff.resize(order + 1);
@@ -950,8 +1067,8 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
             for (std::size_t n = 1; n <= order; ++n)
                 for (int col = 0; col < w.transitions[n].outerSize(); ++col)
                     for (Sparse::InnerIterator entry(w.transitions[n], col); entry; ++entry) {
-                        std::size_t probe = entry.col() / w.sites.size();
-                        auto a = w.sites[entry.row()], b = w.sites[entry.col() % w.sites.size()];
+                        std::size_t probe = entry.col() / sites.size();
+                        auto a = sites[entry.row()], b = sites[entry.col() % sites.size()];
                         if (probe >= probes.size())
                             continue;
                         auto &coefficient = result.transitions[probe]
@@ -960,6 +1077,25 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                             coefficient.resize(order + 1);
                         coefficient[n] += entry.value();
                     }
+    };
+
+    // Site spans and any transformed matrices live through this synchronous
+    // visit only. A mere permutation needs no matrix copies.
+    auto visit_image = [&](WeightView view, std::size_t op, Cell shift, auto &&visit) {
+        auto &[weight, sites] = view;
+        if (!op || !excitations) {
+            visit(view);
+        } else if (orbits->relabel(op)) {
+            std::vector<Site> image;
+            image.reserve(sites.size());
+            for (auto s : sites)
+                image.push_back(inverse_transform_site(symmetry.operations[op], s, shift));
+            visit(WeightView{weight, image});
+        } else {
+            auto image = transformed_weight(weight, sites, symmetry.operations[op], shift, order,
+                                            probe_data.size());
+            visit(WeightView{image.weight, image.weight.sites});
+        }
     };
     if (limits.threads < 1 || limits.threads > 256)
         throw std::invalid_argument("threads must be in [1,256]");
@@ -1005,7 +1141,7 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
             const auto &cluster = clusters[index];
             if (limits.selection_rules && !can_contribute(p, cluster, order, excitations))
                 continue;
-            if (limits.use_symmetry &&
+            if (limits.use_symmetry && !orbits &&
                 canonicalize_symmetry(inventory, cluster, symmetry).cluster != cluster)
                 continue;
             auto sites = cluster_sites(p, cluster);
@@ -1065,85 +1201,51 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
         // admits them to the cache and subtracts smaller clusters. No worker
         // mutates the cache, weights, statistics or lattice accumulation.
     };
-    std::map<Cluster, GroundWeight> weights;
+    // Bond observables can join disjoint perturbation components in the
+    // high-field inventory. Only ordinary overlap permits connected subsets.
+    const bool connected_children =
+        orbits && std::none_of(p.diagonal_links.begin(), p.diagonal_links.end(),
+                               [](bool link) { return link; });
+    std::map<Cluster, const StoredWeight> weights;
     for (std::size_t cluster_index = 0; cluster_index < clusters.size(); ++cluster_index) {
         if (parallel_ground && cluster_index == ground_batch_end)
             prepare_ground_batch(cluster_index);
         const auto &c = clusters[cluster_index];
         if (!sites_mode && limits.selection_rules && !can_contribute(p, c, order, excitations)) {
-            weights.emplace(c, GroundWeight{Series(order), Series(order), {}, {}, {}});
-            ++result.clusters_pruned;
+            if (orbits) {
+                auto count = orbits->images(p, c, [](std::size_t) {});
+                result.clusters += count;
+                result.clusters_pruned += count;
+                ++result.cluster_orbits_pruned;
+            } else {
+                weights.emplace(c, GroundWeight{Series(order), Series(order), {}, {}, {}});
+                ++result.clusters_pruned;
+            }
             continue;
         }
-        if (limits.use_symmetry) {
+        if (limits.use_symmetry && !orbits) {
             auto representative = canonicalize_symmetry(inventory, c, symmetry);
             if (representative.cluster != c) {
                 auto it = weights.find(representative.cluster);
                 if (it == weights.end())
                     throw std::logic_error(
                         "symmetry representative missing from cluster enumeration");
-                const auto &original = it->second;
+                auto [original, original_sites] = weight_view(it->second);
                 const auto &operation = symmetry.operations[representative.operation];
-                GroundWeight w{original.energy, original.observable, {}, {}, {}};
-                std::vector<Site> transformed;
-                for (auto site : original.sites)
-                    transformed.push_back(
-                        inverse_transform_site(operation, site, representative.shift));
-                w.sites = transformed;
-                std::sort(w.sites.begin(), w.sites.end());
-                std::vector<int> mapping;
-                for (auto site : transformed)
-                    mapping.push_back(std::lower_bound(w.sites.begin(), w.sites.end(), site) -
-                                      w.sites.begin());
-                if (!original.hopping.empty()) {
-                    w.hopping.resize(order + 1);
-                    for (std::size_t n = 1; n <= order; ++n) {
-                        std::vector<Eigen::Triplet<Complex>> entries;
-                        for (int col = 0; col < original.hopping[n].outerSize(); ++col)
-                            for (Sparse::InnerIterator entry(original.hopping[n], col); entry;
-                                 ++entry)
-                                entries.emplace_back(mapping[entry.row()], mapping[entry.col()],
-                                                     symmetry_detail::transfer(
-                                                         operation, transformed[entry.row()].basis,
-                                                         transformed[entry.col()].basis,
-                                                         entry.value(), true));
-                        w.hopping[n].resize(w.sites.size(), w.sites.size());
-                        w.hopping[n].setFromTriplets(entries.begin(), entries.end());
-                    }
+                auto [w, transformed, mapping] =
+                    transformed_weight(original, original_sites, operation, representative.shift,
+                                       order, probe_data.size());
+                // Preserve the original accumulation order even when the
+                // local matrices can subsequently be discarded.
+                accumulate({w, w.sites});
+                if (!original.hopping.empty() &&
+                    same_response(original.hopping, w.hopping, mapping) &&
+                    same_response(original.transitions, w.transitions, mapping)) {
+                    weights.emplace(c, GroundImage{original, std::move(transformed)});
+                    ++result.shared_response_weights;
+                } else {
+                    weights.emplace(c, std::move(w));
                 }
-                if (!original.transitions.empty()) {
-                    w.transitions.resize(order + 1);
-                    for (std::size_t n = 1; n <= order; ++n) {
-                        std::vector<Eigen::Triplet<Complex>> entries;
-                        for (int col = 0; col < original.transitions[n].outerSize(); ++col)
-                            for (Sparse::InnerIterator entry(original.transitions[n], col); entry;
-                                 ++entry) {
-                                auto probe = entry.col() / w.sites.size();
-                                auto column = entry.col() % w.sites.size();
-                                if (!operation.action)
-                                    entries.emplace_back(mapping[entry.row()],
-                                                         probe * w.sites.size() + mapping[column],
-                                                         entry.value());
-                                else {
-                                    auto &u = *operation.action;
-                                    auto f =
-                                        symmetry_detail::phase(u, transformed[entry.row()].basis);
-                                    Complex z = symmetry_detail::conjugate(
-                                        std::conj(f) * entry.value(), u.anti);
-                                    for (auto &target : u.inverse_channels.at(
-                                             {int(probe), original.sites[column].basis}))
-                                        entries.emplace_back(mapping[entry.row()],
-                                                             target.key.first * w.sites.size() +
-                                                                 mapping[column],
-                                                             z * target.factor);
-                                }
-                            }
-                        w.transitions[n].resize(w.sites.size(), w.sites.size() * probe_data.size());
-                        w.transitions[n].setFromTriplets(entries.begin(), entries.end());
-                    }
-                }
-                accumulate(w);
-                weights.emplace(c, std::move(w));
                 ++result.symmetry.clusters_reused;
                 continue;
             }
@@ -1286,23 +1388,22 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                 }
         }
         ScopedTiming subtraction(result.phase_seconds, "subcluster_subtraction");
-        for (const auto &sub : proper_subsets(c)) {
-            auto canonical = canonicalize(inventory, sub);
-            auto it = weights.find(canonical.terms);
-            if (it == weights.end())
-                continue;
-            const auto &sw = it->second;
+        auto subtract = [&](WeightView view, Cell shift) {
+            auto &[sw, sites] = view;
             w.energy = w.energy - sw.energy;
             w.observable = w.observable - sw.observable;
+            if (sw.hopping.empty() && sw.transitions.empty())
+                return;
+            std::vector<int> mapping;
+            mapping.reserve(sites.size());
+            for (auto site : sites) {
+                site.cell = site.cell + shift;
+                auto at = std::lower_bound(w.sites.begin(), w.sites.end(), site);
+                if (at == w.sites.end() || *at != site)
+                    throw std::logic_error("subcluster embedding mismatch");
+                mapping.push_back(at - w.sites.begin());
+            }
             if (excitations && !sw.hopping.empty()) {
-                std::vector<int> mapping;
-                for (auto site : sw.sites) {
-                    site.cell = site.cell + canonical.shift;
-                    auto at = std::lower_bound(w.sites.begin(), w.sites.end(), site);
-                    if (at == w.sites.end() || *at != site)
-                        throw std::logic_error("subcluster embedding mismatch");
-                    mapping.push_back(at - w.sites.begin());
-                }
                 for (std::size_t n = 1; n <= order; ++n)
                     for (int col = 0; col < sw.hopping[n].outerSize(); ++col)
                         for (Sparse::InnerIterator entry(sw.hopping[n], col); entry; ++entry)
@@ -1310,23 +1411,39 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                                 entry.value();
             }
             if (!sw.transitions.empty()) {
-                std::vector<int> mapping;
-                for (auto site : sw.sites) {
-                    site.cell = site.cell + canonical.shift;
-                    auto at = std::lower_bound(w.sites.begin(), w.sites.end(), site);
-                    if (at == w.sites.end() || *at != site)
-                        throw std::logic_error("transition subcluster embedding mismatch");
-                    mapping.push_back(at - w.sites.begin());
-                }
                 for (std::size_t n = 1; n <= order; ++n)
                     for (int col = 0; col < sw.transitions[n].outerSize(); ++col)
                         for (Sparse::InnerIterator entry(sw.transitions[n], col); entry; ++entry) {
-                            auto probe = entry.col() / sw.sites.size();
+                            auto probe = entry.col() / sites.size();
                             dense_transitions[n](mapping[entry.row()],
                                                  probe * w.sites.size() +
-                                                     mapping[entry.col() % sw.sites.size()]) -=
+                                                     mapping[entry.col() % sites.size()]) -=
                                 entry.value();
                         }
+            }
+        };
+        // Retain mask order and every embedding, even for repeated children.
+        const auto per_child =
+            sizeof(Cluster) + sizeof(std::uint64_t) + sizeof(Instance) * c.size();
+        auto children =
+            connected_children
+                ? local_detail::local_children(p, c, limits.dense_bytes_per_worker() / per_child)
+                : proper_subsets(c);
+        for (auto &sub : children) {
+            auto canonical = canonicalize(inventory, std::move(sub));
+            auto it = weights.find(canonical.terms);
+            if (it != weights.end()) {
+                subtract(weight_view(it->second), canonical.shift);
+            } else if (orbits) {
+                auto rep = canonicalize_symmetry(inventory, canonical.terms, symmetry);
+                it = weights.find(rep.cluster);
+                if (it == weights.end()) {
+                    if (connected_children && !limits.selection_rules)
+                        throw std::logic_error("connected child missing from high-field orbits");
+                    continue; // forbidden or disconnected
+                }
+                visit_image(weight_view(it->second), rep.operation, rep.shift,
+                            [&](WeightView child) { subtract(child, canonical.shift); });
             }
         }
         subtraction.stop();
@@ -1368,7 +1485,19 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
             for (std::size_t n = 1; n <= order; ++n)
                 w.transitions[n] = dense_transitions[n].sparseView(0, 0);
         }
-        accumulate(w);
+        if (orbits) {
+            // A common translation cancels from both kinds of endpoint differences.
+            auto count = orbits->images(p, c, [&](std::size_t op) {
+                visit_image({w, w.sites}, op, {}, accumulate);
+            });
+            result.clusters += count;
+            result.symmetry.clusters_reused += count - 1;
+            // No larger connected cluster will request this final layer.
+            if (c.size() == clusters.back().size())
+                continue;
+        } else {
+            accumulate({w, w.sites});
+        }
         weights.emplace(c, std::move(w));
     }
     result.cache = ground_cache.stats + excitation_cache.stats;

@@ -84,7 +84,7 @@ Complex adjacent(const Sparse &a, const Sparse &b, const Matrix &p) {
 // In particular the denominator and both means refer to the entire cluster.
 void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left, std::size_t right,
              bool same, std::size_t order, const Limits &limits,
-             const std::vector<ThermalParity> &parity) {
+             const std::vector<ThermalParity> &parity, std::size_t power) {
     Series z(order);
     std::vector<Series> means(ops.size(), Series(order));
     const bool compensate = limits.thermal_compensated_sums && limits.sector_blocks;
@@ -99,29 +99,65 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
         Real scale = Real(1) / h.rows();
         for (std::size_t n = 0; n <= order; ++n) {
             ez.add(z.c, n, scale * checked_real(p.trace(), "thermal covariance trace"));
-            for (const auto &[i, a] : local) {
-                if (!parity[i].is_odd()) {
-                    Complex value = 0;
-                    for (int k = 0; k < a.outerSize(); ++k)
-                        for (Sparse::InnerIterator x(a, k); x; ++x)
-                            value += x.value() * p(k, x.row());
-                    em[i].add(means[i].c, n, scale * checked_real(value, "thermal component mean"));
-                }
-                if (i >= left)
-                    continue;
-                for (const auto &[j, b] : local) {
-                    if (j < (same ? i : left) ||
-                        parity[i].reversal.odd_product(parity[j].reversal))
+            if (!power)
+                for (const auto &[i, a] : local) {
+                    if (!parity[i].is_odd()) {
+                        Complex value = 0;
+                        for (int k = 0; k < a.outerSize(); ++k)
+                            for (Sparse::InnerIterator x(a, k); x; ++x)
+                                value += x.value() * p(k, x.row());
+                        em[i].add(means[i].c, n,
+                                  scale * checked_real(value, "thermal component mean"));
+                    }
+                    if (i >= left)
                         continue;
-                    const auto index = i * right + j - (same ? 0 : left);
-                    ep[index].add(w.pairs[index], n, scale * adjacent(a, b, p));
+                    for (const auto &[j, b] : local) {
+                        if (j < (same ? i : left) ||
+                            parity[i].reversal.odd_product(parity[j].reversal))
+                            continue;
+                        const auto index = i * right + j - (same ? 0 : left);
+                        ep[index].add(w.pairs[index], n, scale * adjacent(a, b, p));
+                    }
                 }
-            }
             if (n == order || !block.nonZeros())
                 break;
             advance_power(block, p, next);
             p.swap(next);
             scale /= n + 1;
+        }
+        if (!power || !block.nonZeros())
+            return;
+        // Reuse the two dense buffers. block = -H. First build ad_H^k B,
+        // then multiply it on the RIGHT by -H at every thermal order.
+        // This keeps the ordered product even for complex mixed probes.
+        // Tr(rho ad_H^k B) vanishes by cyclicity for every k > 0.
+        for (const auto &[j, b] : local) {
+            if (!same && j < left)
+                continue;
+            p = b;
+            for (std::size_t k = 0; k < power; ++k) {
+                next.noalias() = p * block;
+                next.noalias() -= block * p;
+                p.swap(next);
+            }
+            scale = Real(1) / h.rows();
+            for (std::size_t n = 0; n <= order; ++n) {
+                for (const auto &[i, a] : local) {
+                    if (i >= left || (same && i > j))
+                        continue;
+                    Complex value = 0;
+                    for (int col = 0; col < a.outerSize(); ++col)
+                        for (Sparse::InnerIterator x(a, col); x; ++x)
+                            value += std::conj(x.value()) * p(x.row(), col);
+                    const auto index = i * right + j - (same ? 0 : left);
+                    ep[index].add(w.pairs[index], n, scale * value);
+                }
+                if (n == order)
+                    break;
+                next.noalias() = p * block;
+                p.swap(next);
+                scale /= n + 1;
+            }
         }
     });
     ez.finish(z.c);
@@ -153,15 +189,18 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
 struct EqualTime {
     Prepared p;
     Limits limits;
-    std::size_t order;
+    std::size_t order, power, total;
     int first;
     std::map<std::vector<Site>, int> supports;
     std::vector<Root> roots;
     StaticResult out;
 
     template <class T>
-    EqualTime(Prepared graph, std::size_t n, const StaticRequest<T> &request)
-        : p(std::move(graph)), limits(request.limits), order(n), first(int(p.terms.size())) {
+    EqualTime(Prepared graph, std::size_t n, std::size_t k, const StaticRequest<T> &request)
+        : p(std::move(graph)), limits(request.limits), order(n), power(k), total(n + k),
+          first(int(p.terms.size())) {
+        if (power > 32 || order > 32 - power)
+            throw std::invalid_argument("thermal order plus frequency power exceeds 32");
         if (request.A || request.B || request.correlations.empty())
             throw std::invalid_argument("thermal covariance requires equal-time probes only");
         if (order > 32 || limits.threads < 1 || limits.threads > 256 ||
@@ -218,7 +257,7 @@ struct EqualTime {
         // On the leading exchange path each site has only two spin factors,
         // so their trace is independent of ordering. Never use the next-order
         // Kubo correction for adjacent insertions.
-        if (limits.thermal_path_weights && count == 2 && c.size() == order + 2 &&
+        if (!power && limits.thermal_path_weights && count == 2 && c.size() == order + 2 &&
             !p.spins.empty() && p.terms[c[c.size() - 2].term].sites.size() == 1 &&
             p.terms[c.back().term].sites.size() == 1) {
             bool path = true;
@@ -258,7 +297,7 @@ struct EqualTime {
                 op.setFromTriplets(entries.begin(), entries.end());
             }
         }
-        moments(w, h, ops, left, right, count == 1, order, limits, parity);
+        moments(w, h, ops, left, right, count == 1, order, limits, parity, power);
         return w;
     }
 
@@ -287,19 +326,18 @@ struct EqualTime {
         for (std::size_t i = 0; i < roots.size(); ++i)
             for (const auto &q : roots[i].matrices)
                 roots[i].signs.push_back(rules.signs(p.terms[first + i], q));
-        // Count H insertions in beta, allowing two additional zero-cost roots.
+        // Every term of beta^n contains n + power copies of H, in addition
+        // to the two zero-cost roots. Endpoint trace bounds count all of them.
         std::vector<bool> flags(p.terms.size());
         std::fill(flags.begin() + first, flags.end(), true);
-        auto allowed = [&](const Cluster &c) {
-            return allowed_markers(c, first, order);
-        };
+        auto allowed = [&](const Cluster &c) { return allowed_markers(c, first, total); };
         auto clusters =
-            enumerate_clusters(p, order + 2, limits, progress, false, false, nullptr, allowed,
+            enumerate_clusters(p, total + 2, limits, progress, false, false, nullptr, allowed,
                                {.concurrent_filter = true,
                                 .thermal_source_only = &flags,
                                 .stats = &out.enumeration,
                                 .thermal_markers = true});
-        const bool bridges = limits.selection_rules && !p.spins.empty() &&
+        const bool bridges = !power && limits.selection_rules && !p.spins.empty() &&
                              std::all_of(supports.begin(), supports.end(),
                                          [](const auto &s) { return s.first.size() == 1; });
         std::erase_if(clusters, [&](const Cluster &c) {
@@ -349,8 +387,11 @@ struct EqualTime {
                     w = solve(c, count, rules);
                     if (!w.states)
                         continue;
-                    const auto terms = c.size() - count;
-                    const auto minimum = thermal_reduced_minimum(p, c, metadata, count);
+                    const auto beta = [&](std::size_t factors) {
+                        return factors > power ? factors - power : 0;
+                    };
+                    const auto terms = beta(c.size() - count);
+                    const auto minimum = beta(thermal_reduced_minimum(p, c, metadata, count));
                     std::vector<Real> raw;
                     w.endpoint_powers(terms, minimum, [&](Real value) { raw.push_back(value); });
                     for (auto &sub : local_detail::local_children(p, c)) {
@@ -384,19 +425,21 @@ struct EqualTime {
                 out.max_states = std::max(out.max_states, w.states);
                 out.max_workspace = std::max(out.max_workspace, w.bytes);
                 accumulate(c, markers(c), w);
-                if (c.size() - markers(c) < order && c.size() < clusters.back().size())
+                if (c.size() - markers(c) < total && c.size() < clusters.back().size())
                     previous.emplace(c, job.hit ? *job.hit : std::move(job.value));
             }
             begin = end;
         }
+        if (power)
+            out.means.clear();
         return std::move(out);
     }
 };
 } // namespace
 
-StaticResult thermal_covariance(const Model &m, std::size_t n,
-                                const StaticRequest<Observable> &request, Progress progress) {
-    EqualTime driver(prepare_high_temperature(m, {}), n, request);
+StaticResult thermal_frequency_moment(const Model &m, std::size_t n, std::size_t power,
+                                      const StaticRequest<Observable> &request, Progress progress) {
+    EqualTime driver(prepare_high_temperature(m, {}), n, power, request);
     for (int k = 0; k < int(request.correlations.size()); ++k) {
         auto &q = request.correlations[k];
         if (!q.enabled)
@@ -419,8 +462,8 @@ StaticResult thermal_covariance(const Model &m, std::size_t n,
     return driver.run(std::move(progress));
 }
 
-StaticResult thermal_covariance(const CompiledModel &m, std::size_t n,
-                                const StaticRequest<LocalProbe> &request, Progress progress) {
+StaticResult thermal_frequency_moment(const CompiledModel &m, std::size_t n, std::size_t power,
+                                      const StaticRequest<LocalProbe> &request, Progress progress) {
     if (!m.thermal)
         throw std::invalid_argument("thermal covariance requires compile_local with thermal=true");
     auto geometry = m.geometry();
@@ -434,7 +477,7 @@ StaticResult thermal_covariance(const CompiledModel &m, std::size_t n,
         if (!exact_zero(h))
             p.terms.push_back({-1, term.sites, h, Matrix::Zero(h.rows(), h.cols())});
     }
-    EqualTime driver(std::move(p), n, request);
+    EqualTime driver(std::move(p), n, power, request);
     driver.limits.thermal_graphs = request.limits.high_field_graphs;
     for (int k = 0; k < int(request.correlations.size()); ++k) {
         auto &q = request.correlations[k];
@@ -447,5 +490,13 @@ StaticResult thermal_covariance(const CompiledModel &m, std::size_t n,
         }
     }
     return driver.run(std::move(progress));
+}
+StaticResult thermal_covariance(const Model &m, std::size_t n,
+                                const StaticRequest<Observable> &request, Progress progress) {
+    return thermal_frequency_moment(m, n, 0, request, std::move(progress));
+}
+StaticResult thermal_covariance(const CompiledModel &m, std::size_t n,
+                                const StaticRequest<LocalProbe> &request, Progress progress) {
+    return thermal_frequency_moment(m, n, 0, request, std::move(progress));
 }
 } // namespace glc

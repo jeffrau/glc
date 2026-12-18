@@ -69,15 +69,16 @@ def axial_check():
     errors = dict(energy=0., residue=0., direct_energy=0., direct_residue=0.)
     data = []
     for (q,), point, spec in zip(momenta, formal, direct, strict=True):
-        pole, = point["shells"][0]["poles"]
-        assert pole["status"] == "bound" and pole["tensor_order"] == 6
+        pole, = point.bound_states
+        residue = pole.weight("Q")
+        assert residue.order == 6
         c2 = math.cos(math.pi*q)**2
-        energy = np.array(pole["energy"])
-        weight = np.array([t[0][0][0] for t in pole["tensor"]])
+        energy = np.array(pole.energy.coefficients)
+        weight = np.array(residue.coefficients)
         exact = np.array([8, 0, -2*c2, 0, 0, 0, 0])
         intensity = np.array([1, 0, -c2, 0, 0, 0, 0])
-        box = spec["box_energies"][0]
-        w = spec["response"]["groups"][0]["tensor"][0][0][0]
+        level, = spec.bound_states
+        box, w = level.energy, level.weight("Q")
         for name, value in dict(energy=max(abs(energy-exact)), residue=max(abs(weight-intensity)),
                                 direct_energy=abs(box-(8-.5*c2)),
                                 direct_residue=abs(w-(1-.25*c2))).items():

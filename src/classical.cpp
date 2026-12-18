@@ -66,7 +66,11 @@ void output(json &out, const Row<T> &sum, const PreparedSpins<T> &m, const Serie
         }
     }
     bool multi = out["input"].contains("observables");
-    std::vector<std::vector<std::string>> keys(r.count, std::vector<std::string>(r.count));
+    std::vector<std::vector<std::string>> keys;
+    if (!r.selected)
+        keys.resize(r.count, std::vector<std::string>(r.count));
+    else
+        out["thermal_response"]["selected_susceptibilities"] = json::array();
     for (int i = 0; i < r.count; ++i) {
         auto name = multi ? "observable_" + std::to_string(i) : "observable";
         auto q = column(i + 1);
@@ -77,28 +81,34 @@ void output(json &out, const Row<T> &sum, const PreparedSpins<T> &m, const Serie
             out["thermal_response"]["expectation_keys"].push_back(name);
         }
         for (int j = i; j < r.count; ++j) {
-            q = column(r.pair(i + 1, j + 1));
+            auto index = r.pair(i + 1, j + 1);
+            if (index < 0)
+                continue;
+            q = column(index);
             q.erase(q.begin());
             if (i == j)
                 for (auto &x : q)
                     x *= 2;
-            auto k = multi ? "susceptibility_" + std::to_string(i) + "_" + std::to_string(j)
-                           : "susceptibility";
-            keys[i][j] = keys[j][i] = k;
+            auto k = multi ? susceptibility_key(i,j) : "susceptibility";
+            if (r.selected)
+                out["thermal_response"]["selected_susceptibilities"].push_back({i,j,k});
+            else
+                keys[i][j] = keys[j][i] = k;
             put(k, q);
         }
     }
     if (multi) {
-        out["thermal_response"]["susceptibility_keys"] = keys;
+        if (!r.selected)
+            out["thermal_response"]["susceptibility_keys"] = keys;
         out["thermal_response"]["known_order"] = p - 1;
     }
 }
 
 template <class T>
 json solve(const json &input, const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T> &ring,
-           Space &shared, Progress progress) {
+           Space &shared, bool currents, Progress progress) {
     auto start = Clock::now();
-    Evaluator<T> engine(m, ring, shared, cfg.reference);
+    Evaluator<T> engine(m, ring, shared, cfg.reference, currents);
     auto sum = ring.zero(), err = ring.zero();
     for (auto &s : engine.local)
         for (std::size_t k = 0; k < sum.size(); ++k)
@@ -136,6 +146,11 @@ json solve(const json &input, const Settings &cfg, PreparedSpins<T> &m, const Se
         out["schema_version"] = 2;
     } else
         out["arithmetic"] = "floating";
+    if (m.info.contains("symmetry")) {
+        auto &report = out["symmetry"] = m.info.at("symmetry");
+        report["enabled"] = true;
+        report["passes"]["thermal"] = m.info.at("symmetry");
+    }
     output(out, sum, m, ring, cfg);
     return out;
 }
@@ -144,12 +159,16 @@ template <class T>
 json run(const json &input, const Settings &cfg, Progress progress, bool inspect) {
     Space shared{cfg.limits.max_dense_workspace_bytes};
     const auto start = Clock::now();
-    SeriesRing<T> ring(cfg.order, int(cfg.probes.size()), cfg.degree, shared);
+    SeriesRing<T> ring(cfg.order, int(cfg.probes.size()), cfg.degree, shared, cfg.selected);
     PreparedSpins<T> model(input.at("model"), cfg, shared);
+    const bool currents = !cfg.reference && cfg.xy_currents && xy_eligible(model);
+    if (currents)
+        model.info["kernel"] = "xy_currents";
+    symmetry_plan(input.at("model"), cfg, model, inspect);
     if (inspect)
         return model.info;
     auto prep = seconds(start);
-    auto result = solve(input, cfg, model, ring, shared, std::move(progress));
+    auto result = solve(input, cfg, model, ring, shared, currents, std::move(progress));
     result["phase_seconds"]["projection"] = prep;
     return result;
 }
@@ -167,6 +186,9 @@ json classical_json(const json &input, int override_order, Progress progress, bo
         if (covariance_only)
             return extra;
         auto out = classical::run<Real>(input, cfg, std::move(progress), inspect);
+        if (extra["static_calculation"]["classical"].contains("symmetry"))
+            out["symmetry"]["passes"]["static_structure"] =
+                extra["static_calculation"]["classical"]["symmetry"];
         if (!inspect) {
             out["series"].update(extra.at("series"));
             for (const auto *key : {"static_structure", "static_calculation"})

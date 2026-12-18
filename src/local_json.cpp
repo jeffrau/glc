@@ -516,8 +516,8 @@ json run_local_json(const json &input, int override_order, Progress progress,
                     const std::string &version, bool inspect, bool covariance_only, bool coupled,
                     bool inspect_internal) {
     check_thermal_request(input);
-    keys(input, {"model", "expansion", "limits", "observable", "observables", "dynamics", "symmetry",
-                 "static_response", "static_structure", "experimental", "ground_frequency_moments", "renyi_entropy"});
+    keys(input, {"model", "expansion", "limits", "observable", "observables", "susceptibilities", "dynamics", "symmetry",
+                 "static_response", "static_structure", "thermal_frequency_moments", "experimental", "ground_frequency_moments", "renyi_entropy"});
     const auto &e = input.at("expansion");
     auto kind = e.at("kind").get<std::string>();
     need(kind == "local_product" || kind == "high_temperature",
@@ -562,6 +562,7 @@ json run_local_json(const json &input, int override_order, Progress progress,
     auto m = parse_local_model(j, option(l, "max_local_dimension", 4096));
     LocalRequest request;
     request.thermal = kind == "high_temperature";
+    request.thermal_pairs = thermal_pairs(input);
     request.field_order = e.value("field_order", std::size_t{2});
     if (e.contains("field_order"))
         need(request.field_order <= std::size_t(n), "field_order exceeds thermal order");
@@ -879,6 +880,8 @@ json run_local_json(const json &input, int override_order, Progress progress,
     };
     if (request.thermal) {
         equal_time(out, cm);
+        run_thermal_moments<LocalProbe>(out, input, cm, n, limits,
+            [&](const json &q) { return probe(q, cm.model, j.value("mu_b", Real(1))); }, progress);
         auto &z = result.log_partition;
         symmetry_output(out, reports, limits);
         add("log_partition", z);

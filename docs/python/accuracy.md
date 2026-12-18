@@ -68,12 +68,17 @@ resonance and cancellation checks remain active.
 
 The optional build needs C++23 `std::float128_t`, the corresponding
 math and character conversions, and Eigen support. CMake checks these
-by compiling and linking a small test. The default C++20 build leaves
-this second compilation out. You can enable GMP independently.
+by compiling and linking a small test. From the `glc` directory,
+[enable both quadruple precision and GMP](getting-started.md#quadruple-precision-and-gmp)
+for the examples in this chapter.
 
 ```sh
-python -m pip install . -Ccmake.define.GLC_WITH_QUAD=ON
+./install --full
+. .venv/bin/activate
 ```
+
+For quadruple precision alone, use `./install --quad`. Restart Python
+after rebuilding so it loads the new extension.
 
 The XX chain above gives a check that is independent of the input
 precision. All its couplings are integers.
@@ -120,6 +125,12 @@ DOM-returning API uses double for floating JSON numbers. Use
   directly by the solver, or `r.to_decimal_dict()` for the full record.
   The decimal strings round trip to binary128. Their length says nothing
   about the error from cancellation or truncation.
+* For infinite-temperature frequency moments in quad mode, the Python
+  reader sums the saved real-space coefficients with decimal guard digits
+  before converting to Python complex numbers. This also works after
+  `Result.load`. At exact quarter turns the Fourier phases are exact signs
+  or imaginary units. General phases and user-supplied complex weights
+  still have Python floating-point precision.
 * Ordinary Python-side series algebra, probe recombination, Padé and
   differential approximants keep their existing analysis precision.
   Set the Python decimal context explicitly when performing your own
