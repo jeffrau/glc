@@ -76,10 +76,10 @@ struct ShellBasis {
             int k = count(j, eps);
             if (k == m) {
                 auto part = projections.middleRows(j, m);
-                if (part.squaredNorm() > m * .5L) {
+                if (part.squaredNorm() > m * Real(.5)) {
                     Eigen::SelfAdjointEigenSolver<Matrix> gram(part.adjoint() * part,
                                                                Eigen::EigenvaluesOnly);
-                    if (gram.info() == Eigen::Success && gram.eigenvalues()[0] > .5L)
+                    if (gram.info() == Eigen::Success && gram.eigenvalues()[0] > Real(.5))
                         return j;
                 }
             }
@@ -181,7 +181,7 @@ std::vector<PairPole> expand(const Operators &op, const ShellBasis &basis, Real 
             root[n].noalias() += u[k].adjoint() * u[n - k];
         for (int k = 1; k < n; ++k)
             root[n].noalias() -= root[k] * root[n - k];
-        root[n] *= .5L;
+        root[n] *= Real(.5);
         for (int k = 1; k <= n; ++k)
             inv[n].noalias() -= root[k] * inv[n - k];
     }

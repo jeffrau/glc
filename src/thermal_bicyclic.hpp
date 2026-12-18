@@ -56,7 +56,7 @@ inline std::optional<Series> thermal_bicyclic_series(const Prepared &p,
         const auto &j = p.model->bonds[term.model_bond].exchange;
         return index(term.sites[0], instance.origin) == from ? j : Tensor(j.transpose());
     };
-    Real factor = cluster.size() % 2 ? -1.L : 1.L;
+    Real factor = cluster.size() % 2 ? -Real(1) : Real(1);
     for (std::size_t site = 0; site < sites.size(); ++site)
         if (int(site) != quartic) factor *= casimir(int(site)) / 3;
     std::array<Tensor, 2> loops{Tensor::Identity(), Tensor::Identity()};

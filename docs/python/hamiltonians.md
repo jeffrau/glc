@@ -240,12 +240,12 @@ assert planar([1, 2]) == 17
 for polynomial arithmetic and evaluation. Only three components $(x,y,z)$
 can be converted to a quantum matrix. `p.dimension` gives the number of
 components and `p.terms` returns a dictionary from exponent tuples to
-coefficients. These operations do not run a classical expansion.
+coefficients. Use the same polynomials in a [classical thermal expansion](classical.md).
 
 `m.get_onsite(a)` returns the original polynomial, a copy of a supplied
 matrix or `None`. It excludes the Zeeman term. This also works for a
-constituent of a placed block. A calculation request and exported JSON
-contain the resolved matrices. Keep the model if you need to recover
+constituent of a placed block. A quantum calculation request and its JSON
+contain the resolved matrices. Classical requests retain the polynomial terms. Keep the model if you need to recover
 the polynomial. A matrix by itself has no unique classical interpretation.
 
 ### Construct higher-rank onsite operators

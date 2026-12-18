@@ -8,6 +8,7 @@ from itertools import product as cartesian_product
 
 from .geometry import unit_cell, _site, _bond, _handle, _add, _neg, _shift
 from .model import Block, _spin, _tensor
+from ._classical import _classical_spin, _check_polynomial, _vector
 
 
 @dataclass
@@ -16,7 +17,9 @@ class _space:
 
 
 def spin_site(spin, *, g=None, onsite=None, field=None):
-    """A physical spin with optional scalar or 3 by 3 magnetic g tensor."""
+    """A physical spin with scalar or tensor g in the ambient spin coordinates."""
+    if isinstance(spin, _classical_spin):
+        return _space(spin.site(g, onsite, field))
     return _space(_spin(spin, kind="spin", g=g, onsite=onsite, field=field))
 
 
@@ -98,6 +101,8 @@ def _selection(x, cls=_bond):
 
 
 def _placed(spec, cell):
+    if isinstance(spec, _classical_spin):
+        return spec.site()
     if isinstance(spec, Block):
         data = deepcopy(spec._data)
         if not data["spins"]:
@@ -136,12 +141,21 @@ class model:
         if not isinstance(sites, Mapping) or set(sites) != set(self.cell.sites):
             raise ValueError("provide a local space for each site of this cell exactly once")
         self._spaces = {a: _placed(sites[a], self.cell) for a in self.cell.sites}
+        for s in self._spaces.values():
+            self._check_space(s)
+
+    def _check_space(self, data):
+        if self._spaces:
+            first = next(iter(self._spaces.values()))
+            if first.get("ambient") != data.get("ambient"):
+                raise ValueError("use only classical sites with a common ambient dimension")
 
     def add_site(self, spec, position=(0,)):
         """Place a spin, matrix space or block template. For a block use placement[constituent]."""
         if not self._incremental or len(self.cell.sites) != len(self._spaces):
             raise ValueError("site list fixed or cell changed outside the model")
         data = _placed(spec, self.cell)
+        self._check_space(data)
         a = self.cell.add_site(position)
         self._spaces[a] = data
         return _placement(a, spec, len(data["spins"])) if isinstance(spec, Block) else a
@@ -162,21 +176,26 @@ class model:
 
     def _physical(self, a):
         s = self._check(a)
-        if s["kind"] != "spin":
+        if s["kind"] not in ("spin", "classical"):
             raise ValueError("expected a physical spin")
         return s
 
     def set_g(self, a, g):
         """Set the magnetic g tensor. A scalar means g times the identity."""
-        self._physical(a)["g"] = _tensor(g)
+        site = self._physical(a)
+        site["g"] = _tensor(g, site.get("ambient", 3))
 
     def set_field(self, a, field):
         """Override the model field on this spin in the physical Zeeman term."""
-        self._physical(a)["field"] = deepcopy(field)
+        site = self._physical(a)
+        site["field"] = (_vector(field, site["ambient"]) if "ambient" in site else deepcopy(field))
 
     def set_onsite(self, a, h):
-        """Set a spin polynomial or a Hermitian matrix in descending m_z order."""
-        self._physical(a)["onsite"] = deepcopy(h)
+        """Set a spin polynomial or, for a quantum spin, a matrix in descending m_z order."""
+        site = self._physical(a)
+        if "ambient" in site:
+            _check_polynomial(h, site["ambient"])
+        site["onsite"] = deepcopy(h)
 
     def get_onsite(self, a):
         """Return the original polynomial, a copy of the matrix or None, excluding fields."""
@@ -213,7 +232,7 @@ class model:
             selection, l, r = args[0], 0, 0
         else:
             raise TypeError("expected (bond or bonds, j) or (a, b, shift, j)")
-        tensor = _tensor(j)
+        tensor = _tensor(j, next(iter(self._spaces.values()), {}).get("ambient", 3))
         pending = {}
         for link in _selection(selection):
             if len(args) == 1:
@@ -228,7 +247,7 @@ class model:
 
     def _operator(self, a, name):
         space = self._check(a)
-        if space["kind"] == "spin" and name in ("sx", "sy", "sz"):
+        if space["kind"] in ("spin", "classical") and space.get("ambient", 3) == 3 and name in ("sx", "sy", "sz"):
             return
         if name not in space.get("operators", {}):
             raise ValueError(f"unknown operator {name!r} at site {a.index}")

@@ -38,7 +38,7 @@ Real Pade::evaluate(Real x) const {
     Real den = polynomial(denominator, x), scale = 0;
     for (auto i = denominator.rbegin(); i != denominator.rend(); ++i)
         scale = scale * std::abs(x) + std::abs(*i);
-    if (std::abs(den) <= 1e-13L * std::max(1.L, scale))
+    if (std::abs(den) <= 1e-13L * std::max(Real(1), scale))
         throw std::runtime_error("evaluation is on or too close to a Pade pole");
     if (is_dlog && origin_power && x == 0)
         throw std::runtime_error("Dlog has a pole at the origin");
@@ -155,7 +155,7 @@ Real DifferentialApproximant::evaluate(Real target, Real relative, Real absolute
         Real denominator = polynomial(p, x), scale = 0;
         for (auto i = p.rbegin(); i != p.rend(); ++i)
             scale = scale * std::abs(x) + std::abs(*i);
-        if (std::abs(denominator) <= 1e-14L * std::max(1.L, scale))
+        if (std::abs(denominator) <= 1e-14L * std::max(Real(1), scale))
             throw std::runtime_error("too close to a differential singularity");
         Real derivative = (polynomial(r, x) - polynomial(q, x) * value) / denominator;
         if (!std::isfinite(derivative))
@@ -187,8 +187,8 @@ Real DifferentialApproximant::evaluate(Real target, Real relative, Real absolute
             if (std::abs(target - x) <= 1e-15L * std::abs(target))
                 return value;
         }
-        Real factor = error == 0 ? 4.L : .9L * std::pow(tolerance / error, .2L);
-        h *= std::clamp(factor, .2L, 4.L);
+        Real factor = error == 0 ? Real(4) : (Real(9) / 10) * std::pow(tolerance / error, Real(1) / 5);
+        h *= std::clamp(factor, Real(1) / 5, Real(4));
     }
     throw std::runtime_error("differential integration exceeded its step budget");
 }

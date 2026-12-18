@@ -28,13 +28,17 @@ import glc
 
 print(glc.__file__)
 print("OpenMP", glc.has_openmp, "spglib", glc.has_spglib, "GMP", glc.has_exact)
+print("Quadruple precision", glc.has_quad)
 ```
 
-The path tells you which installation you are using. All three optional
+The path tells you which installation you are using. All four optional
 features can be off for this chapter. OpenMP enables parallel workers and
 spglib enables automatic spatial symmetry detection. For rational arithmetic,
 install GMP with its C++ bindings and use
 `python -m pip install . -Ccmake.define.GLC_WITH_EXACT=ON`.
+
+For [quadruple precision](accuracy.md#quadruple-precision), use a C++23 toolchain
+with `std::float128_t` and add `-Ccmake.define.GLC_WITH_QUAD=ON`.
 
 ## A square antiferromagnet at high temperature
 

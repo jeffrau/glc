@@ -311,7 +311,7 @@ std::optional<std::vector<Series>> path(const Prepared &p, const Batch &batch, c
             if (!s)
                 return {};
             auto &entry = result[pair_index(std::min(i, j), std::max(i, j), batch.names.size())];
-            entry = entry + (i == j ? 2.L : 1.L) * *s;
+            entry = entry + (i == j ? Real(2) : Real(1)) * *s;
         }
     return result;
 }
@@ -342,7 +342,7 @@ Trace trace(const Prepared &p, const Batch &batch, const TracePlan &rules,
     entries.clear();
     Sparse h = -sparse_cluster_operator(p, c, basis);
     timer.next(&Work::trace);
-    std::vector<Real> scale(order + 1, 1.L / d);
+    std::vector<Real> scale(order + 1, Real(1) / d);
     for (std::size_t k = 1; k <= order; ++k)
         scale[k] = scale[k - 1] / k;
     Series z(order, 1);

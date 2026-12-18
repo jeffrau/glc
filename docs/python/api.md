@@ -20,6 +20,10 @@ For [spatial Rényi entropy](renyi.md), use
 `glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))`.
 It returns a `glc.experimental.RenyiResult` with `series`, `save` and `load`.
 
+For [classical spins](classical.md) use `glc.classical_spin`
+or convert a quantum model with `glc.as_classical` before calling
+`glc.high_temperature`.
+
 For [experimental zero-temperature frequency moments](ground-moments.md), use
 `glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)`.
 It returns a `glc.experimental.GroundMomentsResult` with `frequency_moment`,
@@ -52,12 +56,20 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 
 | Public name | Purpose |
 |---|---|
+| [`glc.as_classical`](classical.md#convert-an-existing-quantum-model) | Convert a quantum spin model to unit vectors with a chosen spin space at each site. |
+| [`glc.as_classical_heisenberg`](classical.md#convert-an-existing-quantum-model) | Convert all spins to unit vectors on the sphere. |
+| [`glc.as_classical_ising`](classical.md#convert-an-existing-quantum-model) | Convert all spins to signs along specified axes. |
+| [`glc.as_classical_planar`](classical.md#convert-an-existing-quantum-model) | Constrain the converted spins to specified planes. |
 | [`glc.block`](references.md#a-reusable-block-template) | Make a reusable spin block with strong and weak internal exchanges. |
 | [`glc.Block`](migration.md#from-block-requests-to-physical-sites) | Block template for explicit requests. |
 | [`glc.bond_energy`](observables.md#bond-order-and-exchange-energy) | Measure the exchange terms, including their couplings. |
 | [`glc.bond_operator`](observables.md#bond-order-and-exchange-energy) | Specify one tensor or a separate tensor per oriented bond. |
 | [`glc.cartesian_moments`](migration.md#thermal-response-matrix) | Build a named mapping of the three magnetic moment components. |
 | [`glc.cartesian_spins`](correlations.md#real-space-pairs) | Build a named mapping of the three Cartesian spin components. |
+| [`glc.classical_heisenberg`](classical.md#choose-a-spin-space) | Use unit vectors on the sphere. |
+| [`glc.classical_ising`](classical.md#choose-a-spin-space) | Use signs along an axis. |
+| [`glc.classical_planar`](classical.md#choose-a-spin-space) | Use unit vectors in a plane. |
+| [`glc.classical_spin`](classical.md#choose-a-spin-space) | Choose the component count and embedding of a unit spin. |
 | [`glc.ComplexSeries`](#coefficient-types) | Represent complex coefficients and evaluate real and imaginary parts separately. |
 | [`glc.components`](observables.md#operators-on-general-local-spaces) | Combine named local and product terms into one probe. |
 | [`glc.cylinder`](hamiltonians.md#infinite-cylinders) | Wrap a layer, keeping translation along the cylinder axis. |
@@ -74,6 +86,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.frequency_moments`](frequency-moments.md) | Compute ordered moments of the spectrum at infinite temperature. |
 | [`glc.has_exact`](getting-started.md#install-and-check-the-package) | Check whether GMP rational calculations are available. |
 | [`glc.has_openmp`](performance.md#read-the-timings) | Check whether the extension supports worker teams. |
+| [`glc.has_quad`](accuracy.md#quadruple-precision) | Check whether binary128 calculations are available. |
 | [`glc.has_spglib`](performance.md#check-the-symmetry-action) | Check whether spatial symmetry discovery is available. |
 | [`glc.high_field`](references.md#high-field-expansion) | Expand about physical onsite terms or independent reference fields. |
 | [`glc.high_temperature`](references.md#high-temperature-expansion) | Compute thermal traces in powers of inverse temperature. |
@@ -222,7 +235,7 @@ r.log_partition(*, per='site')
 | Accessors on `r` | What to read |
 |---|---|
 | `describe()`, `series_names`, `series(name)`, `order`, `coefficients_hex` | [Metadata and known powers](results.md#the-result-mapping) |
-| `save(path)`, `glc.Result.load(path)`, `to_dict()`, `site_map()` | [Files and grouped spins](results.md#save-the-physical-site-map) |
+| `save(path)`, `glc.Result.load(path)`, `to_dict()`, `to_decimal_dict()`, `site_map()` | [Files and grouped spins](results.md#save-the-physical-site-map) |
 | `energy`, `energy_per_cell`, `heat_capacity()`, `entropy()`, `log_partition()` | [Thermal orders and units](observables.md#normalization-and-known-order) |
 | `field_derivative(name, order, *, per="site")` | [Higher field derivatives](response.md#higher-field-derivatives) |
 | `observable_names`, `expectation`, `susceptibility`, `susceptibility_tensor` | [Source derivatives](observables.md#source-names-and-combinations) |
@@ -232,6 +245,7 @@ r.log_partition(*, per='site')
 | `correlation_length_squared`, `correlation_length` | [Second moments around a chosen momentum](correlations.md#second-moment-length) |
 | `hopping`, `band_series`, `band_branches`, `spectrum` | [Dispersion, crossings and intensities](excitations.md) |
 | `two_particle`, `pair_weight_series` | [Pair basis and integrated weights](results.md#pair-interaction-and-source-records) |
+| `isolated_pair_series` | [Poles and weights within a directly selected family](pairs.md#select-one-family-directly) |
 | `pair_bound_series`, `pair_spectrum` | [Pole coefficients](pairs.md#extract-the-formal-pole-series) and [finite-coupling spectrum](pairs.md#resolve-the-continuum) |
 | `neutron_intensity`, `neutron_spectrum` | [Integrated](correlations.md#integrated-neutron-weight) and [resolved](sectors.md#resolved-neutron-intensity) scattering |
 
@@ -244,7 +258,7 @@ r.log_partition(*, per='site')
 | `glc.ExactSeries` | Read `coefficients` and `log_offset`. Call `to_numeric()` explicitly to fit or evaluate a [rational result](results.md#exact-records). |
 
 All three carry `name`, `variable`, `normalization`, `order` and
-`coefficients`. A floating `Series` also provides `coefficients_hex`.
+`coefficients`. A floating `Series` also provides `coefficients_hex`. Read the full precision of a saved quad series with [`coefficients_decimal`](accuracy.md#quadruple-precision).
 
 ```text
 glc.ComplexSeries(coefficients, *, variable='x', normalization='', name='')
@@ -301,6 +315,7 @@ have their own references.
 | Keywords | Meaning |
 |---|---|
 | `algorithm`, `backend`, `arithmetic` | [Expansion and arithmetic choices](references.md#algorithm-and-arithmetic-choices). The thermal backend selects spin or general local calculations. |
+| `axis`, `normal`, `embedding` | [Local classical spin spaces](classical.md#choose-a-spin-space) in the physical coordinates of the model. |
 | `axis`, `wrap`, `tol` | [Cylinder translations and transverse momentum tolerance](hamiltonians.md#infinite-cylinders). |
 | `axes`, `auxiliary_field` | [Ising axes and optional signed longitudinal shift](references.md#ising-axes-and-a-longitudinal-shift). |
 | `field_order` | [Highest field derivative](response.md#higher-field-derivatives) in a thermal calculation. The default is two. |

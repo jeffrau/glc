@@ -84,6 +84,7 @@ struct GroundResult {
     std::vector<TransitionSeries> transitions;
     std::size_t response_clusters = 0; // placements, including distinct probe roots
     std::size_t response_solves = 0, response_shared_with_pairs = 0;
+    std::size_t shared_pair_cache_hits = 0; // joint batches restored without a solve
     std::size_t cluster_orbits = 0;
     bool site_pair_creation_bound = false;
     bool used_sites = false;

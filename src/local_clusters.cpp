@@ -431,7 +431,7 @@ struct Problem {
             Matrix power = Matrix::Identity(w.size, w.size);
             Series z(order, 1);
             for (int k = 1; k <= order; ++k) {
-                power = ((-1.L / k) * (v * power)).eval();
+                power = ((-Real(1) / k) * (v * power)).eval();
                 // This backend retains a full matrix, with no sector loop.
                 Complex trace = 0, error = 0;
                 if (request.limits.thermal_compensated_sums) {

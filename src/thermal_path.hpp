@@ -88,7 +88,7 @@ inline std::optional<Series> thermal_path_series(const Prepared &p, const Cluste
     }
     Tensor product = Tensor::Identity();
     std::vector<Tensor> tensors;
-    Real factor = bonds % 2 ? -1.L : 1.L;
+    Real factor = bonds % 2 ? -Real(1) : Real(1);
     int previous = -1, current = first;
     std::size_t traversed = 0;
     while (current != last && traversed <= bonds) {
@@ -182,7 +182,7 @@ inline std::optional<Series> thermal_cycle_series(const Prepared &p, const Clust
     if (current != 0 || traversed != cluster.size())
         return {};
     const std::size_t length = cluster.size();
-    Real factor = length % 2 ? -1.L : 1.L;
+    Real factor = length % 2 ? -Real(1) : Real(1);
     for (const auto &site : sites) {
         const Real spin = Real(p.model->atoms[site.basis].twice_spin) / 2;
         factor *= spin * (spin + 1) / 3;

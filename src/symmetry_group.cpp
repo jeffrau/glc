@@ -55,7 +55,7 @@ bool equivalent(const Candidate &a, const Candidate &b, Real tol) {
     for (std::size_t i = 0; i < a.action.frame.size(); ++i) {
         auto &x = a.action.frame[i], &y = b.action.frame[i];
         Complex f = (y.conjugate().cwiseProduct(x)).sum() / Real(x.rows());
-        if (std::abs(f) < 0.5L ||
+        if (std::abs(f) < Real(0.5) ||
             (x - y * (f / std::abs(f))).norm() > tol * std::sqrt(Real(x.rows())))
             return false;
     }
@@ -164,8 +164,8 @@ SymmetryInfo verify(Input &in, const Limits &l, const std::string &name) {
         throw std::invalid_argument("singular symmetry embedding");
     long double bytes = 0;
     for (int a = 0; a < int(m.atoms.size()); ++a) {
-        Real d = in.local ? in.local->model.sites[a].dimension()
-                          : m.atoms[a].twice_spin + 1;
+        const long double d = in.local ? in.local->model.sites[a].dimension()
+                                       : m.atoms[a].twice_spin + 1;
         bytes += d * d * sizeof(Complex);
     }
     if (bytes > r.max_bytes)

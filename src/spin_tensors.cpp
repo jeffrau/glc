@@ -65,7 +65,7 @@ Tensor SpinTensorBasis::quadrupole(const Matrix &h) const {
     if (weights.size() < 3)
         throw std::invalid_argument("quadrupole requires rank two");
     auto b = decompose(h)[2];
-    Real zz = b[2].real() / std::sqrt(6.L);
+    Real zz = b[2].real() / std::sqrt(Real(6));
     Tensor q;
     q << b[4].real() - zz, -b[4].imag(), -b[3].real(), -b[4].imag(), -b[4].real() - zz, b[3].imag(),
         -b[3].real(), b[3].imag(), 2 * zz;

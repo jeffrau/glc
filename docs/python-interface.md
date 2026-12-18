@@ -1,6 +1,6 @@
 # GLC Python guide
 
-GLC calculates linked-cluster series for quantum lattice models. Define
+GLC calculates linked-cluster series for quantum and classical lattice models. Define
 the Hamiltonian once, choose an expansion and request the measurements
 you need. The Python package runs the native solver in the same process.
 
@@ -14,6 +14,7 @@ you need. The Python package runs the native solver in the same process.
 | [2. Building Hamiltonians](python/hamiltonians.md) | Set up a unit cell, assign exchange tensors, specify local fields, combine spin and matrix sites and [wrap a layer into a cylinder](python/hamiltonians.md#infinite-cylinders). |
 | [Choosing a reference](python/references.md) | Compare three expansions of one chain, translate a dimer across the cell boundary and select an algorithm. |
 | [3. Choosing and measuring observables](python/observables.md) | Look up a request and its result, check which expansions support it and choose a normalization. |
+| [Classical spins](python/classical.md) | Compute thermodynamics, response and equal-time correlations of unit spins with mixed local dimensions. |
 | [Response functions](python/response.md) | Compare susceptibility with fluctuations, compute [higher field derivatives](python/response.md#higher-field-derivatives) and calculate ground-state energy derivatives. |
 | [Frequency moments](python/frequency-moments.md) | Calculate infinite-temperature spin or local operator moments in real and momentum space. |
 | [Rényi entropy](python/renyi.md) | Calculate ground-state entanglement per interface, edge or corner in `glc.experimental`. |
@@ -38,7 +39,7 @@ you need. The Python package runs the native solver in the same process.
 | Calculate equal-time correlations | [Ordered covariances](python/response.md#ordered-products), [real space](python/correlations.md#real-space-pairs), [correlation lengths](python/correlations.md#second-moment-length), [integrated neutron weight](python/correlations.md#integrated-neutron-weight) |
 | Compute spectra and intensities | [Dispersion series](python/excitations.md#formal-series-or-evaluated-energies), [dynamical structure factor](python/excitations.md#dynamical-structure-factor), [pair spectra](python/pairs.md#which-calculation-do-i-need), [neutron scattering](python/correlations.md#integrated-neutron-weight) |
 | Work with a saved result | [Inspect orders and save](python/results.md), [change momenta after reload](python/getting-started.md#save-once-and-change-the-momentum), [combine operators](#combining-saved-operators) |
-| Assess accuracy or cost | [Rational arithmetic](python/accuracy.md#check-the-coefficients-exactly), [entropy continuation](python/accuracy.md#entropy-continuation), [extrapolation](python/extrapolation.md), [symmetries](python/performance.md#check-the-symmetry-action), [timing estimates](python/performance.md#estimate-one-more-order), [workspace limits](#state-and-workspace-limits) |
+| Assess accuracy or cost | [Quadruple precision](python/accuracy.md#quadruple-precision), [Rational arithmetic](python/accuracy.md#check-the-coefficients-exactly), [entropy continuation](python/accuracy.md#entropy-continuation), [extrapolation](python/extrapolation.md), [symmetries](python/performance.md#check-the-symmetry-action), [timing estimates](python/performance.md#estimate-one-more-order), [workspace limits](#state-and-workspace-limits) |
 
 ## Build a Hamiltonian and choose an expansion
 

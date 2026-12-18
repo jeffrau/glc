@@ -10,6 +10,7 @@ from math import isfinite
 from numbers import Real
 
 from .hamiltonian import model
+from ._classical import _classical_layout
 from .model import _plain, _twice_spin, _order
 from .operators import _layout, _ordered
 
@@ -44,20 +45,23 @@ class _calculation:
         self.thermal = kind == "high_temperature"
         self.frequency = kind == "frequency_moments"
         self.exact = arithmetic == "rational"
-        if arithmetic not in (None, "floating", "rational"):
+        if arithmetic not in (None, "floating", "quad", "rational"):
             raise ValueError("unknown arithmetic")
         if algorithm not in (None, "clusters", "sites", "rectangles"):
             raise ValueError("unknown expansion algorithm")
         if backend not in (None, "spin", "local"):
             raise ValueError("backend must be spin or local")
         m = m._snapshot()
+        self.classical = next(iter(m._spaces.values()))["kind"] == "classical"
+        if self.classical and (not self.thermal or backend is not None or blocks is not None):
+            raise ValueError("classical spins require high_temperature with automatic backend")
         ordinary = not m._products and all(s["kind"] == "spin" for s in m._spaces.values())
-        local = kind == "local_product" or not ordinary or backend == "local"
+        local = not self.classical and (kind == "local_product" or not ordinary or backend == "local")
         if local and (kind in ("ising", "high_field") or backend == "spin"):
             raise ValueError("this expansion requires ordinary spin sites and exchanges")
         if (self.thermal or local) and algorithm not in (None, "clusters"):
             raise ValueError("this expansion requires clusters")
-        if self.exact:
+        if self.exact and not self.classical:
             if local or kind == "high_field" or any(_twice_spin(s["spin"]) != 1
                                                    for s in m._spaces.values()):
                 raise ValueError("rational expansions require ordinary spin-half Ising or thermal input")
@@ -67,7 +71,8 @@ class _calculation:
                 if algorithm not in (None, "sites"):
                     raise ValueError("rational Ising requires sites")
                 algorithm = "sites"
-        self.layout = _layout(m, local, blocks, strong, block_origins, reference_exchanges)
+        self.layout = (_classical_layout(m) if self.classical else
+                       _layout(m, local, blocks, strong, block_origins, reference_exchanges))
         self.exp = dict(kind=kind, order=_order(order))
         if axes is not None:
             self.exp["reference_axes"] = deepcopy(_ordered(axes, m._spaces))
@@ -124,7 +129,7 @@ class _calculation:
             if (self.obs or pending) and (not (self.thermal or self.frequency) or self.exact):
                 raise ValueError("this expansion supports only one observable")
             data = self.layout.probe(probe)
-            if self.exact and "tensors" in data:
+            if self.exact and not self.classical and "tensors" in data:
                 raise ValueError("rational bond observables require one shared diagonal tensor")
             pending[label] = dict(deepcopy(data), name=label)
         self.obs.update(pending)
@@ -297,9 +302,15 @@ class _calculation:
     def describe(self):
         """Return the reference split, assignments and requested sectors without solving."""
         cfg = self.request()
-        backend = "local" if self.layout.local else "spin"
+        backend = "classical" if self.classical else "local" if self.layout.local else "spin"
         variable = "frequency power" if self.frequency else "beta" if self.thermal else "lambda"
         lines = [f"{self.kind}   {backend}   order {self.exp['order']}   {variable}"]
+        if self.classical:
+            import glc
+            native = glc.native_input(cfg)
+            info = (glc._quad.call("classical-info", native) if glc._quad.requested(native)
+                    else json.loads(glc._native.classical_info_json(glc._dumps(native))))
+            lines.append(f"kernel {info['kernel']}   measure {info['measure']}")
         if self.kind == "local_product":
             lines.extend(["h0 = onsite terms and internal_bonds",
                           "v = weak_bonds, weak onsite terms, external bonds and products"])
@@ -345,7 +356,8 @@ class _calculation:
         return result
 
 
-def frequency_moments(m, *, order, backend=None, blocks=None, block_origins=None, limits=None):
+def frequency_moments(m, *, order, backend=None, blocks=None, block_origins=None, limits=None,
+                      arithmetic=None):
     """Infinite-temperature spectral moments through the frequency power order.
 
     Attach named probes with add_observable and call run(). Each order k is
@@ -357,7 +369,9 @@ def frequency_moments(m, *, order, backend=None, blocks=None, block_origins=None
         if backend not in (None, "local"):
             raise ValueError("grouping sites requires the local backend")
         backend = "local"
-    return _calculation(m, "frequency_moments", order=order, backend=backend,
+    if arithmetic == "rational":
+        raise ValueError("frequency moments require floating or quad arithmetic")
+    return _calculation(m, "frequency_moments", order=order, backend=backend, arithmetic=arithmetic,
                         blocks=blocks, block_origins=block_origins, limits=limits)
 
 
@@ -371,7 +385,9 @@ def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None
     through degree k in H-sQ at s=0, with the physical field held fixed.
     Read these with result.field_derivative(name, k).
     Call run() to compute the series. Matrix sites and blocks select the
-    local backend. Rational arithmetic requires supported spin-half inputs.
+    local backend. Classical descriptors use the unit-spin
+    thermal backend with floating equal-time data. Quantum rational arithmetic
+    requires supported spin-half inputs.
     See docs/python/response.md for susceptibility versus covariance.
     """
     calc = _calculation(m, "high_temperature", order=order, algorithm=algorithm,
@@ -384,7 +400,8 @@ def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None
     return calc
 
 
-def high_field(m, *, order, reference_fields=None, algorithm=None, symmetry=None, limits=None):
+def high_field(m, *, order, reference_fields=None, algorithm=None, arithmetic=None,
+               symmetry=None, limits=None):
     """Expand from physical onsite terms or independent effective spin fields.
 
     Pass one nonzero three-vector per site in cell order, or a mapping
@@ -397,7 +414,7 @@ def high_field(m, *, order, reference_fields=None, algorithm=None, symmetry=None
     excitation sectors continue to use the interaction algorithm.
     Omit reference_fields to keep the full physical onsite terms in H0.
     """
-    calc = _calculation(m, "high_field", order=order, algorithm=algorithm,
+    calc = _calculation(m, "high_field", order=order, algorithm=algorithm, arithmetic=arithmetic,
                         symmetry=symmetry, limits=limits)
     if reference_fields is not None:
         if algorithm not in (None, "clusters", "sites"):
@@ -415,7 +432,7 @@ def high_field(m, *, order, reference_fields=None, algorithm=None, symmetry=None
                 raise ValueError(error) from exc
             if not any(field) or not all(map(isfinite, field)):
                 raise ValueError(error)
-            fields.append(field)
+            fields.append(v if arithmetic == "quad" else field)
         calc.exp["reference_fields"] = fields
     return calc
 
@@ -457,13 +474,15 @@ def ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=No
     if any(strengths):
         if calc.exact or algorithm not in (None, "sites", "clusters"):
             raise ValueError("auxiliary_field requires floating Ising sites or coupled clusters")
+        if arithmetic == "quad":
+            strengths = values
         calc.exp["auxiliary_field"] = strengths[0] if scalar else strengths
     return calc
 
 
 def local_product(m, *, order, blocks=None, strong=None, block_origins=None,
                   symmetry=None, limits=None, wave_storage=None, algorithm=None,
-                  reference_exchanges=None, internal_symmetry=None):
+                  reference_exchanges=None, internal_symmetry=None, arithmetic=None):
     """Return a calculation about the product of unique local ground states.
 
     Use finite matrix sites, placed templates or a complete periodic
@@ -483,7 +502,7 @@ def local_product(m, *, order, blocks=None, strong=None, block_origins=None,
     Call add_excitations() to retain local levels and run() to solve.
     See docs/python/references.md for translated blocks and level choices.
     """
-    calc = _calculation(m, "local_product", order=order, blocks=blocks,
+    calc = _calculation(m, "local_product", order=order, blocks=blocks, arithmetic=arithmetic,
                         strong=strong, block_origins=block_origins, symmetry=symmetry,
                         limits=limits, wave_storage=wave_storage, algorithm=algorithm,
                         reference_exchanges=reference_exchanges)

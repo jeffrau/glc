@@ -1,6 +1,5 @@
 #pragma once
-#include "colored_graph.hpp"
-#include "glc/clusters.hpp"
+#include "thermal_insertions.hpp"
 
 namespace glc {
 // A thermal interaction cluster contains selected onsite and bond terms.
@@ -68,40 +67,9 @@ class ThermalGraphModel {
     }
     KernelKey operator()(const Cluster &cluster, const std::vector<Site> &sites,
                          std::size_t markers = 0) const {
-        const int n = sites.size() + markers;
-        Graph graph{{}, std::vector<std::vector<int>>(n, std::vector<int>(n)), {}};
-        for (const auto &site : sites)
-            graph.vertices.push_back(bare_[site.basis]);
-        for (std::size_t k = 0; k < cluster.size(); ++k) {
-            const auto &instance = cluster[k];
-            const auto &term = p_.terms[instance.term];
-            auto index = [&](Site site) {
-                site.cell = site.cell + instance.origin;
-                return int(std::lower_bound(sites.begin(), sites.end(), site) - sites.begin());
-            };
-            if (k >= cluster.size() - markers) {
-                // Ordered operator insertions can coincide with H or each other.
-                // Separate, uniquely colored vertices retain their identity and
-                // leg order without overwriting any interaction edge.
-                int v = int(graph.vertices.size());
-                graph.vertices.push_back(-1 - 2 * instance.term - int(k + markers - cluster.size()));
-                for (int i = 0; i < int(term.sites.size()); ++i) {
-                    int u = index(term.sites[i]);
-                    graph.edges[v][u] = graph.edges[u][v] = -1 - i;
-                }
-                continue;
-            }
-            int a = index(term.sites[0]);
-            if (term.sites.size() == 1)
-                graph.vertices[a] = onsite_[instance.term];
-            else {
-                int b = index(term.sites[1]);
-                graph.edges[a][b] = forward_[instance.term];
-                graph.edges[b][a] = reverse_[instance.term];
-            }
-        }
-        auto canonical = canonical_graph(graph);
-        return KernelKey(canonical.key.begin(), canonical.key.end());
+        auto key = thermal_detail::support_key(p_, cluster, sites, markers, bare_, onsite_,
+                                               forward_, reverse_);
+        return KernelKey(key.begin(), key.end());
     }
 };
 } // namespace glc

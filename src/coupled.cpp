@@ -32,7 +32,7 @@ Poly polar(const Poly &a) {
     for (std::size_t n = 1; n < a.size(); ++n) {
         for (std::size_t k = 1; k < n; ++k)
             root[n].noalias() -= root[k] * root[n - k];
-        root[n] *= .5L;
+        root[n] *= Real(.5);
         for (std::size_t k = 1; k <= n; ++k)
             u[n].noalias() -= u[n - k] * root[k];
     }
@@ -176,7 +176,7 @@ FinitePair finite_coupled(const PairBasis &basis, const std::vector<Real> &energ
             h[n].diagonal().array() -= result.vacuum.c[n];
             if (!h[n].allFinite() || (h[n] - h[n].adjoint()).norm() > 1e-9L * (1 + h[n].norm()))
                 throw std::runtime_error("coupled Hamiltonian lost Hermiticity");
-            h[n] = ((h[n] + h[n].adjoint()) * .5L).eval();
+            h[n] = ((h[n] + h[n].adjoint()) * Real(.5)).eval();
             if (!f.empty()) {
                 if (!f[n].allFinite())
                     throw std::runtime_error("nonfinite coupled source");
@@ -249,7 +249,7 @@ FinitePair coupled_exterior(const Basis &basis, const std::vector<Real> &shifted
         auto &h = joint[n];
         if (!h.allFinite() || (h - h.adjoint()).norm() > 1e-9L * (1 + h.norm()))
             throw std::runtime_error("non-Hermitian coupled Ising boundary");
-        h = ((h + h.adjoint()) * .5L).eval();
+        h = ((h + h.adjoint()) * Real(.5)).eval();
         out.vacuum.c[n] = checked_real(single.effective[n](0, 0), "isolated exterior energy");
         out.single_block.emplace_back(h.topLeftCorner(1, 1));
         out.conversion.emplace_back(h.bottomLeftCorner(b, 1));

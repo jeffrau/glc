@@ -67,7 +67,7 @@ def physical_spin(result, site):
         if i >= len(rows) or rows[i]["spin_index"] is None:
             raise ValueError("expected an original physical spin")
         return rows[i]["spin_index"], tuple(rows[i]["image"])
-    if i >= len(model["sites"]) or model["sites"][i].get("kind", "spin") != "spin":
+    if i >= len(model["sites"]) or model["sites"][i].get("kind", "spin") not in ("spin", "classical"):
         raise ValueError("a grouped result requires its original site map")
     return sum(len(s.get("spins", [s])) for s in model["sites"][:i]), _ZERO
 

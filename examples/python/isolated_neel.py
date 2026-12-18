@@ -18,7 +18,7 @@ def configuration(order=4, momenta=None):
 
 if __name__ == "__main__":
     r = glc.run(configuration(), threads=4 if glc.has_openmp else 1)
-    for p in r["isolated_pair"]["momenta"]:
-        print("q", p["q"], "summed weight", r.series(p["weight_series_keys"][0]).coefficients)
-        for pole in p["poles"]:
-            print(pole["multiplicity"], "x", pole["energy"])
+    for p in r.isolated_pair_series():
+        print("q", p["q"], "summed weight", p.total_weight("Sz").coefficients)
+        for pole in p.poles:
+            print(pole.multiplicity, "x", list(pole.energy.coefficients))

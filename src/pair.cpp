@@ -144,7 +144,7 @@ void subtract_lift(Matrix &w, const Matrix &h, const std::vector<std::pair<int, 
             if (i == j && k == l)
                 lift /= 2;
             else if (i == j || k == l)
-                lift /= std::sqrt(2.L);
+                lift /= std::sqrt(Real(2));
             w(a, b) -= lift;
         }
     }
@@ -181,7 +181,7 @@ FinitePair conditioned_pair(const PairBasis &active, const std::vector<Real> &en
         // The no-pair return in finite_pair skips its usual final averaging.
         // Use identical conjugate entries before sparse boundary differences.
         for (auto &h : result.hopping)
-            h = ((h + h.adjoint()) * .5L).eval();
+            h = ((h + h.adjoint()) * Real(.5)).eval();
         return result;
     }
     if (frozen_grade != 2)
@@ -441,8 +441,8 @@ FinitePair finite_pair(const PairBasis &basis, const std::vector<Real> &energy, 
         // normalize_bloch already checks the raw Hermitian defect. Average
         // conjugate entries before sparse storage so a rounded zero on one
         // side cannot erase just one orientation of a nonzero pair key.
-        h = ((h + h.adjoint()) * 0.5L).eval();
-        w = ((w + w.adjoint()) * 0.5L).eval();
+        h = ((h + h.adjoint()) * Real(0.5)).eval();
+        w = ((w + w.adjoint()) * Real(0.5)).eval();
     }
     return result;
 }

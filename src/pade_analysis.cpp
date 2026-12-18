@@ -48,7 +48,7 @@ void simple_residue(const Pade &fit, PadePole &p, const PoleOptions &o) {
     const Real slope = std::abs(z * dq);
     if (!std::isfinite(norm) || !std::isfinite(slope) || slope == 0 || norm == 0)
         return;
-    if (double condition = norm / slope; std::isfinite(condition))
+    if (double condition = double(norm / slope); std::isfinite(condition))
         p.condition = condition;
     if (!(std::abs(q) <= 1e-9L * norm) ||
         slope <= 8 * std::sqrt(std::numeric_limits<double>::epsilon()) * norm)

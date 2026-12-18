@@ -426,7 +426,7 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                 };
                 Real factor = 1;
                 for (std::size_t n = 1; n <= order; ++n) {
-                    factor *= -1.L / n;
+                    factor *= -Real(1) / n;
                     if (has_source && !scalar_source) {
                         // Cyclicity: Tr[(H+sA)^n]_{s}=n Tr[A H^(n-1)],
                         // and its s^2 coefficient is n/2 Tr[A first_(n-1)].
@@ -475,7 +475,7 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         e0.finish(z0.c);
         e1.finish(z1.c);
         e2.finish(z2.c);
-        ThermalWeight w{logarithm(z0), z1 / z0, z2 / z0 - 0.5L * ((z1 / z0) * (z1 / z0))};
+        ThermalWeight w{logarithm(z0), z1 / z0, z2 / z0 - Real(0.5) * ((z1 / z0) * (z1 / z0))};
         w.flip_reused = flip_reused; w.flip_split = flip_split;
         w.largest_block = kernel_largest_block;
         if (!batch && cache.enabled() && !limits.thermal_graphs)
@@ -919,11 +919,11 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
     r.enumeration = enumeration;
     r.enumeration_seconds = enumeration_seconds;
     r.log_partition = total;
-    r.energy = (-1.L) * total.derivative();
+    r.energy = (-Real(1)) * total.derivative();
     r.heat_capacity = total.derivative().derivative().shifted(2);
     r.entropy = total + r.energy.shifted(1);
     r.expectation = source1.shifted(-1);
-    r.susceptibility = 2.L * source2.shifted(-1);
+    r.susceptibility = Real(2) * source2.shifted(-1);
     r.clusters = embeddings;
     r.cluster_orbits = clusters.size();
     r.clusters_pruned = pruned;

@@ -42,7 +42,7 @@ for every stored scalar key.
 | [One-particle dispersion](excitations.md#formal-series-or-evaluated-energies) | `calc.add_excitations()` | `r.hopping`, `r.band_series(q)`, `r.band_branches([q])` or `r.spectrum([q])` |
 | [Dynamical structure factor](excitations.md#dynamical-structure-factor) | `calc.add_dynamical_structure_factor(probes)` with the desired sector | `r.spectrum([q])` for one particle, `r.pair_weight_series([q])` or `r.pair_spectrum([q], cutoff=...)` for two |
 | [Interacting pairs](pairs.md) | `calc.add_two_particle()` | `r.two_particle`, `r.pair_bound_series([q])` or `r.pair_spectrum([q], cutoff=...)` |
-| [Isolated pair family](pairs.md#select-one-family-directly) | `calc.add_isolated_pair(bare_energy=e, momenta=[q])` | `r["isolated_pair"]["momenta"]` and the series keys it references |
+| [Isolated pair family](pairs.md#select-one-family-directly) | `calc.add_isolated_pair(bare_energy=e, momenta=[q])` | `r.isolated_pair_series()` for poles and family weights |
 | [Magnetic neutron weights](correlations.md#integrated-neutron-weight) | Cartesian static or dynamical probes | `r.neutron_intensity(q)` for integrated weight or `r.neutron_spectrum([q])` for resolved intensities |
 
 Here `q` is one momentum in reciprocal lattice units. `[q]` is a list of
@@ -59,6 +59,11 @@ request `add_excitations()` alone. See [cost of reading a result](correlations.m
 before adding probes or evaluating a new spectrum.
 
 ## Which expansions support it?
+
+For [classical spins](classical.md#read-thermodynamics-and-responses), use
+`glc.high_temperature` with spin, moment, onsite polynomial or bond probes.
+Floating calculations support multiple sources and spatial covariances.
+Rational calculations support one source. The table below covers quantum models.
 
 The [infinite-temperature frequency moments](frequency-moments.md) use
 a separate calculation for spin, matrix and grouped sites.

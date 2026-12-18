@@ -18,8 +18,47 @@ def close(a, b):
 
 def table(entries):
     # Sparse representations can omit a key whose entire series vanishes.
-    return {json.dumps({k: v for k, v in e.items() if k != "coefficients"}, sort_keys=True):
-            np.asarray(e["coefficients"]) for e in entries}
+    result = {json.dumps({k: v for k, v in e.items() if k != "coefficients"}, sort_keys=True):
+              np.asarray(e["coefficients"]) for e in entries}
+    assert len(result) == len(entries), "duplicate sparse key"
+    return result
+
+
+def labelled_pairs(block):
+    # Pair indices are local to one sparse representation. An extra
+    # roundoff row can renumber the rest of the table.
+    labels = block["pair_types"]
+    assert len({json.dumps(v, sort_keys=True) for v in labels}) == len(labels)
+
+    def labelled(entries, keys):
+        rows = []
+        for entry in entries:
+            row = dict(entry)
+            for key in keys:
+                assert type(row[key]) is int and 0 <= row[key] < len(labels)
+                row[key] = labels[row[key]]
+            rows.append(row)
+        return rows
+
+    return dict(block, interaction=labelled(block["interaction"], ("row", "column")),
+                probes=[dict(probe, transition_amplitudes=labelled(
+                    probe["transition_amplitudes"], ("row",))) for probe in block.get("probes", [])])
+
+
+def test_sparse_pair_comparison_checks_physical_rows():
+    x, y = (dict(a=0, b=1, relative=[i, 0, 0]) for i in (0, 1))
+    entry = dict(row=0, column=0, displacement=[0, 0, 0], coefficients=[[1, 0]])
+    block = dict(pair_types=[x], interaction=[entry])
+    shifted = dict(pair_types=[y, x], interaction=[
+        dict(entry, coefficients=[[1e-35, 0]]), dict(entry, row=1, column=1)])
+    a = labelled_pairs(block)["interaction"]
+    compare_table(a, labelled_pairs(shifted)["interaction"])
+    for bad in (dict(entry, row=1, column=1, coefficients=[[1, 1e-8]]),
+                dict(entry, row=1, column=0), dict(entry, displacement=[1, 0, 0])):
+        with pytest.raises(AssertionError):
+            compare_table(a, labelled_pairs(dict(shifted, interaction=[bad]))["interaction"])
+    with pytest.raises(AssertionError):
+        compare_table(a, [])
 
 def compare_table(a,b):
     x,y=table(a),table(b)
@@ -51,7 +90,7 @@ def compare(a,b):
             continue
         q,r=a[channel],b[channel]
         if channel=="two_particle":
-            assert q["pair_types"]==r["pair_types"]
+            q, r = labelled_pairs(q), labelled_pairs(r)
             compare_table(q["interaction"],r["interaction"])
         for x,y in zip(q.get("probes",[]),r.get("probes",[]),strict=True):
             compare_table(x["transition_amplitudes"],y["transition_amplitudes"])
@@ -379,8 +418,10 @@ def rotated_chain():
                      limits=dict(max_states=2000),symmetry=sym,
                      static_structure=dict(probes=probes,momenta=[[.3]]))
 
-def test_flavor_rotation_and_pair_reanchoring():
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"] if glc.has_quad else ["floating"])
+def test_flavor_rotation_and_pair_reanchoring(arithmetic):
     cfg=rotated_chain()
+    cfg["expansion"]["arithmetic"] = arithmetic
     report=glc.symmetry(cfg)
     assert report["verified_operations"]==2
     assert report["operations"][1]["basis_shift"]==[[0,0,0],[1,0,0]]
@@ -964,20 +1005,7 @@ def test_hidden_block_roots_and_pair_anchors():
     assert a["symmetry"]["added_probe_components"] > 0
     assert a["symmetry"]["clusters_reused"] > 0
     close(*[r.pair_weight_series([[.13, .17]])[0]["total_tensor_series"] for r in (a, b)])
-    # Roundoff can add sparse zero rows to a triplet pair table. Compare
-    # physical flavor and displacement labels instead of run-local ordinals.
-    def labelled(r):
-        q = copy.deepcopy(dict(r))
-        pair = q["two_particle"]
-        types = pair.pop("pair_types")
-        pair["pair_types"] = []
-        for table in [pair["interaction"], pair["probes"][0]["transition_amplitudes"]]:
-            for entry in table:
-                for key in ("row", "column"):
-                    if key in entry:
-                        entry[key] = types[entry[key]]
-        return q
-    compare(labelled(a), labelled(b))
+    compare(a, b)
 
 
 def raw_channel_problem(anti):
@@ -1001,8 +1029,10 @@ def raw_channel_problem(anti):
 
 
 @pytest.mark.parametrize("anti", [False, True])
-def test_general_local_channel_completion(anti):
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"] if glc.has_quad else ["floating"])
+def test_general_local_channel_completion(anti, arithmetic):
     cfg = raw_channel_problem(anti)
+    cfg["expansion"]["arithmetic"] = arithmetic
     a, b = check(cfg, 3)
     assert len(a["dynamics"]["probes"]) == len(a["two_particle"]["probes"]) == 1
     for name in ("local", "static"):

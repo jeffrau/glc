@@ -56,6 +56,84 @@ pair is $1/2$. Squaring the matrix element gives a contribution
 $(1/2)(1/2)^2=1/8$ to the energy variance per spin. Products on
 distinct bonds have zero trace at this order.
 
+## Quadruple precision
+
+When large cluster contributions nearly cancel, roundoff can dominate a
+small linked weight. Set `arithmetic="quad"` to use IEEE binary128 for
+the entire expansion. This includes the finite solves, connected weight
+subtractions, lattice sums and native spectral calculations. It works
+with the floating quantum and classical algorithms, including local
+products and arbitrary exchange tensors. All the usual symmetry,
+resonance and cancellation checks remain active.
+
+The optional build needs C++23 `std::float128_t`, the corresponding
+math and character conversions, and Eigen support. CMake checks these
+by compiling and linking a small test. The default C++20 build leaves
+this second compilation out. You can enable GMP independently.
+
+```sh
+python -m pip install . -Ccmake.define.GLC_WITH_QUAD=ON
+```
+
+The XX chain above gives a check that is independent of the input
+precision. All its couplings are integers.
+
+```python
+from decimal import Decimal, localcontext
+if glc.has_quad:
+    quad = thermal(8, arithmetic="quad")
+    assert quad["arithmetic_significand_bits"] == 113
+    with localcontext() as ctx:
+        ctx.prec = 45
+        c4 = quad.heat_capacity().coefficients_decimal[4]
+        assert abs(c4 + Decimal(3) / 128) < Decimal("1e-30")
+    quad.save("xx-quad.json")
+    loaded = glc.Result.load("xx-quad.json")
+    assert loaded.to_decimal_dict() == quad.to_decimal_dict()
+```
+
+Use the same keyword on `glc.high_field`, `glc.ising`,
+`glc.local_product`, `glc.frequency_moments` or `glc.run`. A request
+for an unavailable backend raises an error. The CLI accepts
+`glc run model.json --arithmetic quad`. Native JSON uses
+`expansion.arithmetic`. In C++ link `glc_json`, check `glc::has_quad()`
+and pass the request text to `glc::run_json_string`. The existing
+DOM-returning API uses double for floating JSON numbers. Use
+`glc::quad_json("spectrum", saved_text, options_text)` with, for example,
+`{"momenta":[[0]],"at":1}` to evaluate a saved quad result directly.
+
+### Which digits survive
+
+* A Python float has already been rounded. Use `Decimal` or `Fraction`
+  for high-precision physical numbers in a request. A native JSON file
+  preserves the decimal tokens. Geometry discovery via spglib and
+  operators already evaluated numerically in Python retain their
+  original input precision.
+* `r.save(path)` preserves the decimal digits needed to recover each
+  binary128 number. That includes hopping, pair interactions and
+  transition amplitudes. `glc.Result.load(path)` can read the file on a
+  standard installation. Evaluating new spectra requires the quad
+  backend. Use `save` for a reusable result. Passing a float view through
+  `json.dumps` can discard digits.
+* `r.energy.coefficients` and other convenient numeric views still return
+  Python floats. Use `coefficients_decimal` on a scalar series returned
+  directly by the solver, or `r.to_decimal_dict()` for the full record.
+  The decimal strings round trip to binary128. Their length says nothing
+  about the error from cancellation or truncation.
+* Ordinary Python-side series algebra, probe recombination, Padé and
+  differential approximants keep their existing analysis precision.
+  Set the Python decimal context explicitly when performing your own
+  high-precision arithmetic.
+
+The extra compilation roughly doubles the build work. On x86-64 Linux
+with a 16-byte `long double`, both real types occupied 16 bytes in our
+tests. Runtime depends strongly on how much of the calculation is
+matrix arithmetic. Time an intermediate order on your model before
+committing to a long run. A useful diagnostic for a single perturbation
+scale is to rescale the entire perturbation by a factor $k$ and divide
+each coefficient of order $n$ by $k^n$. This check requires scaling
+every term in the perturbation, including any counterterm.
+
 ## Check the coefficients exactly
 
 ```python
@@ -95,7 +173,8 @@ fractions directly before converting.
 |---|---|
 | `arithmetic="rational"` | Requires a build with `glc.has_exact` for new solves. A saved exact result can also be read by the minimal build. |
 | Input couplings | Use integers, `Fraction`, finite `Decimal` or rational strings. Numerical positions and `spin=0.5` are allowed. A floating exchange such as `0.1` is rejected. |
-| Thermal | Spin halves with diagonal XYZ exchanges, restricted real onsite terms and at most one source. The energy and source derivatives are known through $\beta^{n-1}$ at requested order $n$. |
+| [Classical thermal](classical.md#read-thermodynamics-and-responses) | Unit spins of any dimension with rational couplings, onsite polynomials and embeddings. Use at most one uniform source. Spatial covariances require floating point. |
+| Quantum thermal | Spin halves with diagonal XYZ exchanges, restricted real onsite terms and at most one source. The energy and source derivatives are known through $\beta^{n-1}$ at requested order $n$. |
 | Ising | Spin halves with `algorithm="sites"`, axes along $\pm z$, diagonal XYZ exchange and longitudinal fields. Supports selected expectations and one-flip energies. |
 | Other requests | Use floating arithmetic for general fields and tensors, arbitrary local spaces, equal-time tensors, dynamical weights and interacting pairs. |
 

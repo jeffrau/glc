@@ -9,6 +9,12 @@
 #include <optional>
 #include <string>
 #include <vector>
+#ifdef GLC_QUAD
+// The generic Eigen trait returns zero for types it does not recognize.
+template <> struct Eigen::NumTraits<std::float128_t> : Eigen::GenericNumTraits<std::float128_t> {
+    static constexpr std::float128_t dummy_precision() { return 1e-30f128; }
+};
+#endif
 namespace glc {
 using Complex = std::complex<Real>;
 using Matrix = Eigen::Matrix<Complex, Eigen::Dynamic, Eigen::Dynamic>;

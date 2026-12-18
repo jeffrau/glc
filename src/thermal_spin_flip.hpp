@@ -73,7 +73,7 @@ class ThermalReversal {
 inline std::array<Sparse, 2> thermal_reversal_blocks(const Sparse &op) {
     const int size = op.rows();
     std::array<Sparse, 2> blocks;
-    const Real sqrt_two = std::sqrt(2.L);
+    const Real sqrt_two = std::sqrt(Real(2));
     for (int sign_index = 0; sign_index < 2; ++sign_index) {
         const Real sign = sign_index == 0 ? 1 : -1;
         const int reduced = (size + (sign_index == 0 ? 1 : 0)) / 2;

@@ -1,6 +1,9 @@
 #pragma once
 #include "glc/model.hpp"
+#include <array>
+#include <bit>
 #include <functional>
+#include <cstdint>
 #include <unordered_map>
 namespace glc {
 struct CacheStats {
@@ -48,10 +51,21 @@ inline KernelKey kernel_key(const std::vector<Real> &diagonal, const Operator &v
     return key;
 }
 struct KernelHash {
+    static std::size_t scalar(Real value) {
+#ifdef GLC_QUAD
+        // IEEE binary128 has no padding. Equal keys include both signed zeros.
+        if (value == 0)
+            return 0;
+        auto [a, b] = std::bit_cast<std::array<std::uint64_t, 2>>(value);
+        return std::hash<std::uint64_t>{}(a ^ std::rotl(b, 23));
+#else
+        return std::hash<Real>{}(value);
+#endif
+    }
     std::size_t operator()(const KernelKey &key) const {
         std::size_t hash = 0;
         for (Real value : key)
-            hash ^= std::hash<Real>{}(value) + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2);
+            hash ^= scalar(value) + 0x9e3779b97f4a7c15ULL + (hash << 6) + (hash >> 2);
         return hash;
     }
 };

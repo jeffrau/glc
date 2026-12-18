@@ -78,7 +78,7 @@ void differentiate(Weight &out, const std::vector<Real> &gap, const Sparse &v, c
             else if (r == 1)
                 out.first.c[n + power] = checked_real(e, "first derivative");
             else if (r == 2 && n + 2 * power <= int(out.second.order()))
-                out.second.c[n + 2 * power] = checked_real(2.L * e, "second derivative");
+                out.second.c[n + 2 * power] = checked_real(Real(2) * e, "second derivative");
             for (int b = 0; b <= r; ++b)
                 for (int k = 0; k <= n; ++k)
                     if ((b || k) && (b < r || k < n) && energy[b][k] != Complex{})
@@ -411,7 +411,7 @@ struct Driver {
                 auto &a = measured.emplace_back(basis.size, basis.size);
                 a.setFromTriplets(entries.begin(), entries.end());
                 if (marker && !quadratic && sign_bit(parity, placed[i].cell))
-                    a *= -1.L;
+                    a *= -Real(1);
             }
         }
         if (marker) {
@@ -1024,7 +1024,7 @@ std::vector<Matrix> StaticResult::tensor(Vec3 q) const {
         Vec3 delta = r.position - l.position;
         for (int i = 0; i < 3; ++i)
             delta[i] += key.displacement[i];
-        auto phase = std::polar(1.L, 2 * std::numbers::pi_v<Real> * q.dot(delta));
+        auto phase = std::polar(Real(1), 2 * std::numbers::pi_v<Real> * q.dot(delta));
         for (std::size_t n = 0; n < c.size(); ++n)
             result.at(n)(l.channel, r.channel) += phase * c[n];
     }

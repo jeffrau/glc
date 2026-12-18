@@ -96,6 +96,7 @@ r.describe()
 r.series(name)
 r.site_map()
 r.to_dict()
+r.to_decimal_dict()
 r.save(path)
 glc.Result.load(path)
 ```
@@ -128,6 +129,7 @@ mean a measured zero.
 | `computed_order`, `r.order` | Overall expansion order. Read each series' own `known_order` or `s.order` before combining it with another. |
 | `series[name]` | Coefficients from power 0 through `known_order`, inclusive. Use `variable` and `normalization`. These are ordinary Taylor coefficients. |
 | `r.energy`, `r.energy_per_cell` | Here the constants are $-3/8$ per physical spin and $-3/4$ per cell. Use per-cell quantities when a local basis has no physical spin count. |
+| `r.to_decimal_dict()`, `s.coefficients_decimal` | Read [quad coefficients](accuracy.md#quadruple-precision) as decimal numbers before conversion to Python floats. |
 | `r.coefficients_hex` | Map of named floating series to hexadecimal strings. `s.coefficients_hex` reads one tuple. This preserves the serialized values and cannot recover precision already lost in serialization. |
 | `static_structure` | Channels, components and saved equal-time information. The ordered pair and the displacement matter. See [basis phases](correlations.md#basis-phases). |
 | `local_frames`, `excitation_flavors` | For local calculations, identify the retained levels on each block. Each flavor record gives `index`, `site_index` and `local_level`. A triplet on one block has three flavors. |
@@ -222,18 +224,18 @@ The one-particle motion has already been subtracted.
 ```python
 at_zero, = full.pair_bound_series([[0]])
 shell, = at_zero["shells"]
-pole, = shell["poles"]
-print(shell["continuum"], pole["status"], pole["energy"])
-print(pole["tensor_order"], complex(*pole["tensor"][0][0][0]))
+pole, = at_zero.bound_states
+print(shell["continuum"], pole.status, pole.energy.coefficients)
+print(pole.weight("D").order, pole.weight("D").coefficients)
 
 selected = pair_request()
 selected.add_isolated_pair(bare_energy=5, momenta=[[0]])
 selected.add_dynamical_structure_factor({"D": probe})
 direct = selected.run(threads=1)
-family, = direct["isolated_pair"]["momenta"]
-line, = family["poles"]
-energy = direct.series(line["series_key"])
-total = direct.series(family["weight_series_keys"][0])
+family, = direct.isolated_pair_series()
+line, = family.bound_states
+energy = line.energy
+total = family.total_weight("D")
 print(energy.coefficients, total.coefficients)
 ```
 
@@ -245,12 +247,12 @@ acquires a width. Here the bound pole has $E=5-\lambda^2/4$ and
 $W=1/4-\lambda^2/16$ through fourth order. Read `tensor_order`
 separately from the pole energy order.
 
-An isolated request returns `direct.two_particle is None`. Use the
-saved `series_key` for each energy and `weight_series_keys` for the
-whole family's probe weights. Weights of distinct lines reside in
-their individual tensors. A new momentum requires a new isolated
-calculation. The full pair result instead supports new paths and
-relative-motion solves.
+An isolated request returns `direct.two_particle is None`.
+`line.weight("D")` selects the line's own tensor. The low-level record
+`direct["isolated_pair"]["momenta"]` retains the `series_key` for each
+energy and `weight_series_keys` for the whole family's probe weights.
+A new momentum requires a new isolated calculation. The full pair
+result supports new paths and relative-motion solves.
 
 ## Exact records
 

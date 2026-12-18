@@ -1,4 +1,4 @@
-"""Experimental effective Hamiltonians and ground-state measurements. Results and formats may change."""
+"""Experimental spectra and ground-state measurements. APIs may change."""
 
 import json
 import math
@@ -8,7 +8,7 @@ from numbers import Integral, Real
 from pathlib import Path
 from types import MappingProxyType
 
-from . import (ComplexSeries, Result, Series, TwoParticle, _complex_coefficient, _dumps, _native, _order,
+from . import (ComplexSeries, Result, Series, TwoParticle, _complex_coefficient, _dumps, _native, _order, _quad,
                measurements, native_input)
 from .calculations import _calculation, _digest, _named
 
@@ -48,7 +48,8 @@ def frequency_moments(calculation, probes, *, powers, threads=None, progress=Non
         if not _order(threads, "threads"):
             raise ValueError("threads must be positive")
         cfg.setdefault("limits", {})["threads"] = int(threads)
-    data = json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress))
+    data = (_quad.call("run", native_input(cfg), progress=progress) if _quad.requested(cfg)
+            else json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress)))
     if calculation.layout.grouped:
         data["physical_site_map"] = calculation.site_map()
     result = GroundMomentsResult(data)
@@ -111,12 +112,12 @@ class GroundMomentsResult(Mapping):
 
     def save(self, path):
         """Save all requested powers, translations, means and input."""
-        Path(path).write_text(_dumps(self._data) + "\n")
+        Path(path).write_text(_quad.save(self._data, indent=None) + "\n")
 
     @classmethod
     def load(cls, path):
         """Reload without a new solve."""
-        return cls(json.loads(Path(path).read_text()))
+        return cls(_quad.load_result(Path(path).read_text()))
 
     def _rows(self, first, second, power, physical):
         if _order(power, "frequency power") not in self.powers:
@@ -204,7 +205,8 @@ def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=N
         if not _order(threads, "threads"):
             raise ValueError("threads must be positive")
         cfg.setdefault("limits", {})["threads"] = int(threads)
-    data = json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress))
+    data = (_quad.call("run", native_input(cfg), progress=progress) if _quad.requested(cfg)
+            else json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress)))
     if calculation.layout.grouped:
         data["physical_site_map"] = calculation.site_map()
     return RenyiResult(data)
@@ -253,12 +255,12 @@ class RenyiResult(Mapping):
 
     def save(self, path):
         """Save the input, cut geometry, coefficients and counters."""
-        Path(path).write_text(_dumps(self._data) + "\n")
+        Path(path).write_text(_quad.save(self._data, indent=None) + "\n")
 
     @classmethod
     def load(cls, path):
         """Reload without a new solve."""
-        return cls(json.loads(Path(path).read_text()))
+        return cls(_quad.load_result(Path(path).read_text()))
 
 
 def coupled(calculation, *, threads=None, progress=None):
@@ -283,7 +285,8 @@ def coupled(calculation, *, threads=None, progress=None):
         if not _order(threads, "threads"):
             raise ValueError("threads must be positive")
         cfg.setdefault("limits", {})["threads"] = int(threads)
-    data = json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress, coupled=True))
+    data = (_quad.call("coupled", native_input(cfg), progress=progress) if _quad.requested(cfg)
+            else json.loads(_native.run_json(_dumps(native_input(cfg)), -1, progress, coupled=True)))
     if calculation.layout.grouped:
         data["physical_site_map"] = calculation.site_map()
     result = CoupledResult(data)
@@ -361,12 +364,12 @@ class CoupledResult(Mapping):
 
     def save(self, path):
         """Save all the kernels, probes and input in a single JSON file."""
-        Path(path).write_text(_dumps(self._data) + "\n")
+        Path(path).write_text(_quad.save(self._data, indent=None) + "\n")
 
     @classmethod
     def load(cls, path):
         """Read an experimental result without solving the clusters again."""
-        return cls(json.loads(Path(path).read_text()))
+        return cls(_quad.load_result(Path(path).read_text()))
 
     def spectrum(self, momenta, *, cutoff, at=1.0, order=None, mesh=32, max_dimension=2048,
                  frequencies=None, eta=None, probes=None):
@@ -382,6 +385,11 @@ class CoupledResult(Mapping):
             if not grid or eta is None or not math.isfinite(eta) or eta <= 0:
                 raise ValueError("supply frequencies and a positive finite eta together")
         data = measurements.response_data(self, probes, pair_key="coupled")
+        if _quad.requested(data):
+            return _quad.call("coupled-spectrum", data, momenta=momenta, at=at,
+                              order=-1 if order is None else _order(order),
+                              cutoff=_order(cutoff), mesh=_order(mesh), max_dimension=_order(max_dimension),
+                              frequencies=grid, eta=0 if eta is None else eta)
         return json.loads(_native.coupled_spectrum_json(
             _dumps(data), _dumps(momenta), float(at), -1 if order is None else _order(order),
             _order(cutoff, "cutoff"), _order(mesh, "mesh"), _order(max_dimension, "max_dimension"),

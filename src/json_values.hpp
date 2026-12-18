@@ -11,7 +11,7 @@ inline void override_site_field(Atom &a, const Vec3 &field, const Vec3 &uniform,
     for (int k = 0; k < 3; ++k)
         a.onsite -= h[k] * axes[k];
 }
-using json = nlohmann::json;
+using json = Json;
 inline json encode_enumeration(const EnumerationStats &s) {
     return {{"worker_threads", s.workers},
             {"candidate_extensions", s.candidates},

@@ -1,9 +1,9 @@
-"""Linked-cluster series for quantum magnets, backed by the native C++ engine.
+"""Linked-cluster series for quantum and classical magnets, backed by the native C++ engine.
 
 ``run`` accepts Python mappings with physical spins and native CLI JSON files. Coefficients
 multiply ordinary powers, never powers divided by factorials. The expansion
-is evaluated with C++ long double; Python float access follows the JSON result
-precision. Optional rational runs expose fractions via ExactResult.
+uses C++ long double by default. Optional quad calculations preserve
+binary128 intermediates and round-trip data with Python float views. Optional rational runs expose fractions via ExactResult.
 """
 from __future__ import annotations
 
@@ -21,9 +21,12 @@ import warnings
 from numbers import Integral, Real
 from pathlib import Path
 
-from . import _native
+from . import _native, _quad, pairs
 from .model import Block, Model, _site_spins, _twice_spin, _order
 from .polynomial import spin_components
+from ._classical import (classical_spin, classical_ising, classical_planar, classical_heisenberg,
+                         as_classical, as_classical_ising, as_classical_planar,
+                         as_classical_heisenberg)
 from .geometry import unit_cell, neighbours, neighbour_classes
 from .hamiltonian import model, spin_site, local_space, block, supercell
 from .wrapping import cylinder
@@ -35,17 +38,20 @@ from . import measurements as _measure, neutron as _neutron
 __version__ = _native.__version__
 has_spglib = _native.has_spglib
 has_exact = _native.has_exact
+has_quad = _native.has_quad
 has_openmp = _native.has_openmp
 spin_multipoles = _native.spin_multipoles
 Pade = _native.Pade
 DifferentialApproximant = _native.DifferentialApproximant
 EntropyContinuation = _native.EntropyContinuation
-__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_openmp", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
+__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_quad", "has_openmp", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
            "pade", "dlog_pade", "pade_table", "pade_analysis", "pade_residue", "differential_approximant", "ida_table",
            "load_example", "native_input", "example_names", "has_spglib", "__version__",
            "entropy_energy_series", "entropy_regularizer", "entropy_pade", "EntropyContinuation"]
 
 
+__all__ += ["classical_spin", "classical_ising", "classical_planar", "classical_heisenberg",
+            "as_classical", "as_classical_ising", "as_classical_planar", "as_classical_heisenberg"]
 __all__ += ["cartesian_moments", "cartesian_spins",
             "ComplexSeries", "unit_cell", "neighbours", "neighbour_classes", "model", "spin_site", "local_space",
             "block", "supercell", "cylinder", "spin", "moment", "onsite", "operator", "product", "components",
@@ -152,7 +158,10 @@ def native_input(configuration):
     """
     if not isinstance(configuration, Mapping):
         raise TypeError("native_input expects a Python request mapping")
-    return json.loads(_dumps(_native_request(_configuration(configuration))))
+    cfg = _native_request(_configuration(configuration))
+    if _quad.requested(cfg):
+        return _quad.loads(_quad.dumps(cfg))
+    return json.loads(_dumps(cfg))
 
 
 def run(configuration, *, order=None, threads=None, symmetry=None, progress=None, arithmetic=None,
@@ -165,6 +174,9 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
     optional scalar weights per physical spin. For different axes on
     different sites, use kind="onsite" and one matrix per site or block.
 
+    With arithmetic="quad" the optional binary128 solver preserves all
+    digits in saved series and spectra. Use Series.coefficients_decimal or
+    Result.to_decimal_dict() for round-trip values. The default is floating.
     With arithmetic="rational" use exact physical values in mappings or
     supply a path to preserve decimal file literals. An ExactResult keeps
     every fraction, including known zeros. The input is copied.
@@ -186,8 +198,8 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
     file = isinstance(configuration, (str, Path))
     config = {} if file else _configuration(configuration)
     if arithmetic is not None:
-        if arithmetic not in ("floating", "rational"):
-            raise ValueError("arithmetic must be floating or rational")
+        if arithmetic not in ("floating", "quad", "rational"):
+            raise ValueError("arithmetic must be floating, quad or rational")
         config.setdefault("expansion", {})["arithmetic"] = arithmetic
     if order is not None:
         config.setdefault("expansion", {})["order"] = _order(order)
@@ -209,10 +221,14 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
             raise TypeError("symmetry must be bool or None")
         config.setdefault("symmetry", {})["enabled"] = symmetry
     if file:
-        raw = _native.run_json(Path(configuration).read_text(), -1, progress, _dumps(config))
+        text = Path(configuration).read_text()
+        data = _quad.load_result(_native.run_json(text, -1, progress, _dumps(config)))
     else:
-        raw = _native.run_json(_dumps(_native_request(config)), -1, progress)
-    data = json.loads(raw)
+        cfg = _native_request(config)
+        if _quad.requested(cfg):
+            data = _quad.call("run", cfg, progress=progress)
+        else:
+            data = json.loads(_native.run_json(_dumps(cfg), -1, progress))
     message = data.get("two_particle", data.get("isolated_pair", {})).get("grading_warning")
     if message:
         warnings.warn(message, UserWarning, stacklevel=2)
@@ -229,6 +245,10 @@ def symmetry(configuration, *, internal=False):
     cfg = _configuration(configuration)
     if not isinstance(configuration, (str, Path)):
         _site_spins(cfg, native=True)
+    if _quad.requested(cfg):
+        if isinstance(configuration, (str, Path)):
+            cfg = Path(configuration).read_text()
+        return _quad.call("internal-symmetry" if internal else "symmetry", cfg)
     inspect = _native.internal_symmetry_json if internal else _native.symmetry_json
     return json.loads(inspect(_dumps(cfg)))
 
@@ -248,6 +268,9 @@ def load_example(name, *, arithmetic=None):
     if arithmetic == "rational":
         config = json.loads(text, parse_float=Decimal)
         config["expansion"]["arithmetic"] = arithmetic
+    elif arithmetic == "quad":
+        config = _quad.loads(text)
+        config["expansion"]["arithmetic"] = arithmetic
     elif arithmetic in (None, "floating"):
         config = json.loads(text)
     else:
@@ -262,7 +285,10 @@ class Series:
     coefficient and is not dropped. Extrapolants use the C++ implementation.
     """
     def __init__(self, coefficients, *, variable="x", normalization="", name=""):
-        self._series = _native.Series(list(coefficients))
+        values = list(coefficients)
+        if any(isinstance(x, _quad._Number) for x in values):
+            self._tokens = tuple(x.token if isinstance(x, _quad._Number) else str(x) for x in values)
+        self._series = _native.Series(values)
         self.variable = variable
         self.normalization = normalization
         self.name = name
@@ -282,8 +308,19 @@ class Series:
         return tuple(self._series.coefficients)
 
     @property
+    def coefficients_decimal(self):
+        """Round-trip Decimal coefficients for a quad solver series.
+
+        Ordinary numerical analysis operations use the standard Series
+        view and do not retain the original solver tokens.
+        """
+        if not hasattr(self, "_tokens"):
+            raise ValueError("no original quad coefficients on this series")
+        return tuple(map(Decimal, self._tokens))
+
+    @property
     def coefficients_hex(self):
-        """Exact hexadecimal encodings of native long-double coefficients."""
+        """Hex encodings of the analysis view. For quad use coefficients_decimal."""
         return tuple(self._series.coefficients_hex)
 
     @property
@@ -436,7 +473,7 @@ def differential_approximant(coefficients, p_order, q_order, r_order):
 
 def _complex_coefficient(value):
     if (not isinstance(value, (list, tuple)) or len(value) != 2 or
-            any(type(x) not in (float, int) or not math.isfinite(x) for x in value)):
+            any(type(x) not in (float, int, _quad._Number) or not math.isfinite(x) for x in value)):
         raise ValueError("expected a finite [real, imaginary] pair")
     return complex(*value)
 
@@ -774,6 +811,8 @@ class Result(Mapping):
         arithmetic = data.get("arithmetic", "floating")
         algorithm = data.get("algorithm", exp.get("algorithm"))
         header = [kind, arithmetic, f"order {self.order}"]
+        if "classical" in data:
+            header.append("classical " + data["classical"]["kernel"])
         if "local_schema" in data:
             header.append("local basis")
         if algorithm:
@@ -843,6 +882,8 @@ class Result(Mapping):
                 methods.extend(("pair_spectrum", "pair_bound_series"))
                 if probes:
                     methods.append("pair_weight_series")
+            elif section == "isolated_pair":
+                methods.append("isolated_pair_series")
         if methods:
             lines.append("analysis: " + ", ".join(methods))
         return "\n".join(lines)
@@ -1020,7 +1061,8 @@ class Result(Mapping):
             probes = cfg.get("observables") or [cfg["observable"]]
             cfg["static_structure"] = dict(probes=probes, momenta=[momentum])
             cfg["expansion"]["order"] = self.order
-            extra = json.loads(_native.thermal_covariance_json(_dumps(cfg)))
+            extra = (_quad.call("covariance", cfg) if _quad.requested(cfg) else
+                     json.loads(_native.thermal_covariance_json(_dumps(cfg))))
             self._data["input"] = cfg
             self._data["series"].update(extra["series"])
             for key in ("static_structure", "static_calculation"):
@@ -1071,12 +1113,18 @@ class Result(Mapping):
         """Copy the native result and input. Use save() to preserve a grouped site map too."""
         return deepcopy(self._data)
 
+    def to_decimal_dict(self):
+        """Return saved quad number tokens as Decimal, including hopping and probes."""
+        if not _quad.requested(self._data):
+            raise ValueError("to_decimal_dict requires a quad result")
+        return json.loads(_quad.dumps(self._data), parse_float=Decimal)
+
     def save(self, path):
-        """Save the full result, including input and runtime metadata."""
+        """Save the full result, including input, precision and runtime metadata."""
         companion = Path(str(path) + ".sites.json")
         if not hasattr(self, "_site_map") and companion.exists():
             raise ValueError("existing site map would conflict with an ungrouped result")
-        Path(path).write_text(json.dumps(self._data, indent=2, allow_nan=False) + "\n")
+        Path(path).write_text(_quad.save(self._data) + "\n")
         if hasattr(self, "_site_map"):
             companion.write_text(
                 json.dumps(self._site_map, indent=2, allow_nan=False) + "\n")
@@ -1089,7 +1137,7 @@ class Result(Mapping):
         companion <path>.sites.json alongside the result to enable original
         site lookups by index. Use describe() to see available measurements.
         """
-        data = json.loads(Path(path).read_text())
+        data = _quad.load_result(Path(path).read_text())
         result = _result(data) if cls is Result else cls(data)
         sidecar = Path(str(path) + ".sites.json")
         if sidecar.is_file():
@@ -1183,23 +1231,43 @@ class Result(Mapping):
         """
         top = -1 if order is None else _order(order)
         data = _measure.response_data(self, probes, include_pairs=False)
+        if _quad.requested(data):
+            return _quad.call("spectrum", data, momenta=momenta, at=at, order=top)
         return json.loads(_native.spectrum_json(_dumps(data), _dumps(momenta), at, top))
+
+    def isolated_pair_series(self):
+        """Directly selected poles at the saved momenta, in request order.
+
+        Each point has poles and bound_states with energy and weight(probe)
+        series. Its total_weight(probe) sums the entire selected family.
+        """
+        if "isolated_pair" not in self:
+            raise ValueError("isolated_pair_series requires an add_isolated_pair calculation")
+        family = self["isolated_pair"]
+        return [pairs.IsolatedPairSeries(point, self) for point in family["momenta"]]
 
     def pair_weight_series(self, momenta, *, probes=None):
         """Return the integrated pair tensors at the highest guaranteed common order.
 
         If the saved real-space amplitudes are known through N and vanish
         below d, their tensor is fixed through N+d. This uses exact zeros
-        before Fourier transformation. The saved run remains unchanged.
+        before Fourier transformation. Each point is a dictionary with
+        total_weight(probe) returning a Series. The saved run remains unchanged.
         """
         data = _measure.response_data(self, probes)
-        return json.loads(_native.pair_weight_series_json(_dumps(data), _dumps(momenta)))
+        if _quad.requested(data):
+            points = _quad.call("pair-weights", data, momenta=momenta)
+        else:
+            points = json.loads(_native.pair_weight_series_json(_dumps(data), _dumps(momenta)))
+        return [pairs.PairWeightSeries(point) for point in points]
 
     def pair_bound_series(self, momenta, *, cutoff=None, fixed_cutoff=False, order=None, mesh=32, max_dimension=2048,
                           tolerance=1e-7, relative_parity=None, relative_axis=0,
                           flavor_exchange=None, probes=None):
         """Expand isolated pair poles about zero exchange from saved coefficients.
 
+        Use point.bound_states for bound poles or point.poles for all
+        accepted poles. Each has an energy Series and weight(probe) Series.
         Each momentum has a list of bare-energy shells. Each shell reports
         continuum intervals at the splitting order, accepted poles and rejected
         candidates. Pole energy and per-spin probe tensor coefficients start
@@ -1222,11 +1290,19 @@ class Result(Mapping):
         exchange = {None: 0, "symmetric": 1, "antisymmetric": -1}
         if relative_parity not in parity or flavor_exchange not in exchange:
             raise ValueError("invalid relative_parity or flavor_exchange")
-        return json.loads(_native.pair_bound_series_json(
-            _dumps(_measure.response_data(self, probes)), _dumps(momenta), top,
-            radius, _order(mesh, "mesh"),
-            _order(max_dimension, "max_dimension"), float(tolerance), parity[relative_parity],
-            _order(relative_axis, "relative_axis"), exchange[flavor_exchange], fixed_cutoff))
+        if _quad.requested(self._data):
+            points = _quad.call("pair-bound-series", _measure.response_data(self, probes),
+                              momenta=momenta, order=top, cutoff=radius, mesh=_order(mesh, "mesh"),
+                              max_dimension=_order(max_dimension, "max_dimension"), tolerance=tolerance,
+                              relative_parity=parity[relative_parity], relative_axis=_order(relative_axis),
+                              flavor_exchange=exchange[flavor_exchange], fixed_cutoff=fixed_cutoff)
+        else:
+            points = json.loads(_native.pair_bound_series_json(
+                _dumps(_measure.response_data(self, probes)), _dumps(momenta), top,
+                radius, _order(mesh, "mesh"),
+                _order(max_dimension, "max_dimension"), float(tolerance), parity[relative_parity],
+                _order(relative_axis, "relative_axis"), exchange[flavor_exchange], fixed_cutoff))
+        return [pairs.PairBoundSeries(point) for point in points]
 
     def pair_spectrum(self, momenta, *, cutoff, at=1.0, order=None, mesh=32, max_dimension=2048,
                       frequencies=None, eta=None, probes=None):
@@ -1237,7 +1313,10 @@ class Result(Mapping):
         using an even mesh per direction. Only candidates separated from its
         enclosure after leakage and cutoff checks are classified as isolated.
         Results refer to the truncated Hamiltonian at the given coupling.
-        With probes, response includes summed tensors for degenerate levels.
+        Each dictionary exposes levels, bound_states, poles and unresolved.
+        With probes, use level.weight(probe), point.total_weight(probe) or
+        point.continuum_weight(probe) without requesting a frequency grid.
+        Use point.spectrum(probe, scattering_only=True) for scattering alone.
         Pass frequencies and a positive Lorentzian half width eta together to
         also obtain the two-particle dynamical structure factor per spin.
         """
@@ -1248,10 +1327,17 @@ class Result(Mapping):
         if frequencies is not None or eta is not None:
             if not grid or eta is None or not math.isfinite(eta) or eta <= 0:
                 raise ValueError("supply frequencies and a positive finite eta together")
-        return json.loads(_native.pair_spectrum_json(
-            _dumps(_measure.response_data(self, probes)), _dumps(momenta), float(at), top,
-            _order(cutoff, "cutoff"), _order(mesh, "mesh"),
-            _order(max_dimension, "max_dimension"), grid, 0.0 if eta is None else float(eta)))
+        if _quad.requested(self._data):
+            points = _quad.call("pair-spectrum", _measure.response_data(self, probes),
+                              momenta=momenta, order=top, at=at, cutoff=_order(cutoff, "cutoff"),
+                              mesh=_order(mesh, "mesh"), max_dimension=_order(max_dimension, "max_dimension"),
+                              frequencies=grid, eta=0 if eta is None else eta)
+        else:
+            points = json.loads(_native.pair_spectrum_json(
+                _dumps(_measure.response_data(self, probes)), _dumps(momenta), float(at), top,
+                _order(cutoff, "cutoff"), _order(mesh, "mesh"),
+                _order(max_dimension, "max_dimension"), grid, 0.0 if eta is None else float(eta)))
+        return [pairs.PairSpectrum(point) for point in points]
 
     def band_branches(self, momenta, *, direction=None, order=None):
         """Formal energies grouped by multiplicity and optional q+t*direction derivatives.
@@ -1260,6 +1346,8 @@ class Result(Mapping):
         unresolved crossing the energies remain available without derivatives.
         """
         top = -1 if order is None else _order(order)
+        if _quad.requested(self._data):
+            return _quad.call("band-series", self._data, momenta=momenta, direction=direction, order=top)
         return json.loads(_native.band_branches_json(
             _dumps(self._data), _dumps(momenta), _dumps(direction), top))
 

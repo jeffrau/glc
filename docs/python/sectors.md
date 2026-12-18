@@ -79,9 +79,9 @@ the double loses $\lambda^2$ to the separated configurations.
 
 ```python
 spin_point, = spin.pair_bound_series([[0]])
-pole, = spin_point["shells"][0]["poles"]
-print(pole["energy"])
-print([t[0][0][0] for t in pole["tensor"]])
+pole, = spin_point.bound_states
+print(pole.energy.coefficients)
+print(pole.weight("Q").coefficients)
 
 local_levels = glc.high_field(chain, order=4)
 local_levels.add_excitations(levels="all")
@@ -151,7 +151,7 @@ def x_weights(result):
     band, = result.spectrum([[0]])
     pairs, = result.pair_weight_series([[0]])
     return (band["probes"][0]["band_weights"][0],
-            pairs["total_tensor_series"][0][0][0][0])
+            pairs.total_weight("x").coefficients[0])
 
 for result in (natural, swapped):
     row, = result.two_particle.particle_grading
@@ -221,9 +221,9 @@ at odd separations.
 channel, = dimer.pair_bound_series(
     [[0.5]], relative_parity="odd", relative_axis=0,
     flavor_exchange="antisymmetric", probes={"z": "Sz"})
-triplet, = channel["shells"][0]["poles"]
-print(triplet["multiplicity"], triplet["energy"])
-print([tensor[0][0][0] for tensor in triplet["tensor"]])
+triplet, = channel.bound_states
+print(triplet.multiplicity, triplet.energy.coefficients)
+print(triplet.weight("z").coefficients)
 ```
 
 The energy starts at $2-0.05\lambda+0.00625\lambda^2$. There are
@@ -247,7 +247,7 @@ overlap a continuum in another channel.
 ### Three different known orders
 
 ```python
-print(triplet["vector_order"], triplet["amplitude_order"], triplet["tensor_order"])
+print(triplet.vector_order, triplet.amplitude_order, triplet.weight("z").order)
 # 3 4 5
 ```
 

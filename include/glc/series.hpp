@@ -1,9 +1,9 @@
 #pragma once
+#include "glc/precision.hpp"
 #include <cstddef>
 #include <initializer_list>
 #include <vector>
 namespace glc {
-using Real = long double;
 // Coefficient n multiplies x^n. All stored coefficients, including trailing zeros,
 // are known; arithmetic retains only the common known truncation order.
 struct Series {

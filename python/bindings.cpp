@@ -1,4 +1,5 @@
 #include "glc/json_api.hpp"
+#include "../src/classical.hpp"
 #include "glc/symmetry.hpp"
 #include "glc/static_response.hpp"
 #include "glc/spin_tensors.hpp"
@@ -42,6 +43,7 @@ PYBIND11_MODULE(_native, m) {
     m.attr("has_spglib") = false;
 #endif
     m.attr("has_exact") = has_exact();
+    m.attr("has_quad") = has_quad();
     m.def("spatial_operations", [](int dimension, const std::array<std::array<Real, 3>, 3> &rows,
                                     const std::vector<std::array<Real, 3>> &positions,
                                     const std::vector<int> &types, Real tolerance) {
@@ -95,6 +97,9 @@ PYBIND11_MODULE(_native, m) {
             return SpinTensorBasis(int(rows.size()) - 1).decompose(h);
         },
         py::arg("operator"), "Coefficients Tr(T[k,q]^dagger H) indexed by [k][k+q].");
+    m.def("classical_info_json", [](const std::string &text) {
+        return classical_json(nlohmann::json::parse(text), -1, {}, true).dump();
+    });
     m.def("thermal_covariance_json", [](const std::string &text) {
         py::gil_scoped_release release;
         return thermal_covariance_json(nlohmann::json::parse(text)).dump();
@@ -142,13 +147,27 @@ PYBIND11_MODULE(_native, m) {
                     auto overrides = nlohmann::json::parse(file_overrides);
                     if (order >= 0)
                         overrides["expansion"]["order"] = order;
-                    output = run_json_text(text, overrides, std::move(progress)).dump();
+                    output = run_json_string(text, overrides, std::move(progress));
                 }
             }
             return output;
         },
         py::arg("input"), py::arg("order") = -1, py::arg("progress") = py::none(),
         py::arg("file_overrides") = "", py::arg("coupled") = false);
+    m.def("quad_json", [](const std::string &operation, const std::string &text,
+                          const std::string &options, py::object callback) {
+        if (!callback.is_none() && !PyCallable_Check(callback.ptr()))
+            throw std::invalid_argument("progress must be callable");
+        Progress progress;
+        if (!callback.is_none())
+            progress = [&callback](std::size_t size, std::size_t count) {
+                py::gil_scoped_acquire acquire;
+                callback(size, count);
+            };
+        py::gil_scoped_release release;
+        return quad_json(operation, text, options, std::move(progress));
+    }, py::arg("operation"), py::arg("input"), py::arg("options") = "{}",
+       py::arg("progress") = py::none());
     m.def("internal_symmetry_json", [](const std::string &text) {
         auto input = nlohmann::json::parse(text);
         py::gil_scoped_release release;

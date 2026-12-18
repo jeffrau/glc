@@ -43,7 +43,7 @@ Series operator+(const Series &a, const Series &b) {
     return r;
 }
 Series operator-(const Series &a, const Series &b) {
-    return a + (-1.L) * b;
+    return a + (-Real(1)) * b;
 }
 Series operator*(const Series &a, const Series &b) {
     Series r(std::initializer_list<Real>{});

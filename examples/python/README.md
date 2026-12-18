@@ -36,6 +36,7 @@ solver for the [honeycomb comparison](../../docs/python/coupled-kitaev.md).
 
 | Question | Script |
 |---|---|
+| How do I compare Ising, planar and Heisenberg unit spins? | [Classical square lattice](classical_square.py) with `--components 1`, `2` or `3` |
 | How do I mix uniform moments, a staggered spin and bond order? | [Thermal response matrix](thermal_response.py) |
 | Is the static susceptibility the equal-time variance? | [Ordered covariances through fourth order](thermal_covariance.py) |
 | How do I get real-space correlations, a second-moment length or magnetic scattering? | [Reuse Cartesian channels](measurement_analysis.py) |

@@ -96,7 +96,7 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
                                         block.rows(), 2 * sizeof(Complex),
                                         limits.dense_bytes_per_worker(), "thermal covariance"));
         Matrix p = Matrix::Identity(block.rows(), block.rows()), next;
-        Real scale = 1.L / h.rows();
+        Real scale = Real(1) / h.rows();
         for (std::size_t n = 0; n <= order; ++n) {
             ez.add(z.c, n, scale * checked_real(p.trace(), "thermal covariance trace"));
             for (const auto &[i, a] : local) {
@@ -207,7 +207,7 @@ struct EqualTime {
     }
 
     std::size_t markers(const Cluster &c) const {
-        return std::count_if(c.begin(), c.end(), [&](Instance x) { return x.term >= first; });
+        return marker_count(c, first);
     }
 
     Weight solve(const Cluster &c, std::size_t count, const ThermalReversal &rules) const {
@@ -263,27 +263,19 @@ struct EqualTime {
     }
 
     void accumulate(const Cluster &c, std::size_t count, const Weight &w) {
-        const auto &l = c[c.size() - count], &r = c.back();
-        const auto &a = roots[l.term - first].components, &b = roots[r.term - first].components;
-        auto delta = r.origin - l.origin;
+        const Placement placement(c, first, count);
+        const auto &a = roots[placement.left].components, &b = roots[placement.right].components;
         for (std::size_t i = 0; i < a.size(); ++i) {
-            if (count == 1)
+            if (placement.coincident)
                 for (std::size_t n = 0; n <= order; ++n)
                     out.means[a[i]][n] += w.means[i][n];
             for (std::size_t j = 0; j < b.size(); ++j) {
                 auto &row = w.pairs[i * b.size() + j];
-                auto &forward = out.covariance.try_emplace(HoppingKey{a[i], b[j], delta}, order + 1)
-                                    .first->second;
-                for (std::size_t n = 0; n <= order; ++n)
-                    forward[n] += row[n];
-                if (count == 2) {
-                    auto &reverse =
-                        out.covariance
-                            .try_emplace(HoppingKey{b[j], a[i], Cell{} - delta}, order + 1)
-                            .first->second;
+                placement.pairs(a[i], b[j], [&](HoppingKey key, bool reverse) {
+                    auto &sum = out.covariance.try_emplace(key, order + 1).first->second;
                     for (std::size_t n = 0; n <= order; ++n)
-                        reverse[n] += std::conj(row[n]);
-                }
+                        sum[n] += reverse ? std::conj(row[n]) : row[n];
+                });
             }
         }
     }
@@ -299,8 +291,7 @@ struct EqualTime {
         std::vector<bool> flags(p.terms.size());
         std::fill(flags.begin() + first, flags.end(), true);
         auto allowed = [&](const Cluster &c) {
-            const auto count = markers(c);
-            return count <= 2 && c.size() - count <= order;
+            return allowed_markers(c, first, order);
         };
         auto clusters =
             enumerate_clusters(p, order + 2, limits, progress, false, false, nullptr, allowed,
@@ -419,11 +410,10 @@ StaticResult thermal_covariance(const Model &m, std::size_t n,
             if (exact_zero(q.bonds[t]))
                 continue;
             const auto &b = m.bonds[t];
-            Vec3 pos = m.atoms[b.a].position + m.atoms[b.b].position;
-            for (int j = 0; j < 3; ++j)
-                pos[j] += b.displacement[j];
+            Vec3 pos = thermal_detail::bond_center(m.atoms[b.a].position, m.atoms[b.b].position,
+                                                   b.displacement);
             driver.insert(k, {{{}, b.a}, {b.displacement, b.b}}, q.bonds[t],
-                          "bond_" + std::to_string(t), pos / 2);
+                          "bond_" + std::to_string(t), pos);
         }
     }
     return driver.run(std::move(progress));

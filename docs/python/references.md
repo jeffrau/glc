@@ -76,7 +76,8 @@ named operator products uses the local representation.
 
 | Constructor | Degrees of freedom | Expansion point and measurements |
 |---|---|---|
-| `glc.high_temperature(m, order=n)` | Spins, placed blocks, matrices and mixtures | Full trace at $\beta=0$. Thermodynamics, expectations, source responses and floating equal-time probes. |
+| `glc.high_temperature(m, order=n)` | Quantum spins, placed blocks, matrices and mixtures | Full trace at $\beta=0$. Thermodynamics, expectations, source responses and floating equal-time probes. |
+| `glc.high_temperature(m, order=n)` | [Classical unit spins](classical.md) | Independent sphere integrals or sign sums at $\beta=0$. Thermodynamics, source responses and floating equal-time correlations. |
 | `glc.ising(m, axes=axes, order=n)` | Ordinary spins | Diagonal environment in local spin axes. Ground observables and supported excitation sectors. |
 | `glc.high_field(m, order=n)` | Ordinary spins | Physical onsite terms. Ground observables and excitations about a product of local ground states. |
 | `glc.local_product(m, order=n)` | Spins, grouped spins, placed blocks, matrices and mixtures | Independent local systems. Ground observables and excitations from selected local levels. |
@@ -85,9 +86,9 @@ All four take keyword-only options after the model.
 
 ```text
 glc.high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None, symmetry=None, limits=None, backend=None)
-glc.high_field(m, *, order, reference_fields=None, algorithm=None, symmetry=None, limits=None)
+glc.high_field(m, *, order, reference_fields=None, algorithm=None, arithmetic=None, symmetry=None, limits=None)
 glc.ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=None, symmetry=None, limits=None)
-glc.local_product(m, *, order, blocks=None, strong=None, block_origins=None, symmetry=None, limits=None, wave_storage=None, algorithm=None, reference_exchanges=None, internal_symmetry=None)
+glc.local_product(m, *, order, blocks=None, strong=None, block_origins=None, symmetry=None, limits=None, wave_storage=None, algorithm=None, reference_exchanges=None, internal_symmetry=None, arithmetic=None)
 ```
 
 They return a calculation. Add
@@ -106,7 +107,10 @@ For a first calculation, follow the [square antiferromagnet example](getting-sta
 
 ### Comparing thermal backends
 
-For ordinary spin exchange, `backend=None` selects the spin implementation.
+For classical spins leave `backend` unset. The model selects sign sums
+when every spin has one local component and sphere moments otherwise.
+
+For ordinary quantum spin exchange, `backend=None` selects the spin implementation.
 Use `backend="local"` for an independent calculation on the same spins.
 Matrix spaces, placed blocks and named products select the local backend
 automatically. `backend="spin"` rejects these models.
@@ -399,7 +403,8 @@ for shared and per-worker allowances.
 | `internal_symmetry="auto"` | Check for conserved quantities that [protect a degenerate excitation](sectors.md#when-a-symmetry-protects-a-pair). Local products try commuting charges and then total spin. Force `"su2"`, disable with `"off"` or supply generators. |
 | `wave_storage="auto"` | Default for local-product calculations. Chooses dense or sparse wave storage. Force `"dense"` or `"sparse"` for comparisons. |
 | `symmetry=True` | Request automatic lattice symmetry reduction with spglib. A symmetry mapping specifies more general actions. Local sector selection on blocks is a separate optimization. |
-| `arithmetic="rational"` | Optional GMP build. Ordinary spin-half thermal calculations with the algorithm omitted, or Ising with `"sites"`. The restrictions include diagonal exchange tensors and at most one source. |
+| `arithmetic="quad"` | Optional [binary128 solver](accuracy.md#quadruple-precision). Use with any floating expansion. |
+| `arithmetic="rational"` | Optional GMP build. [Classical thermal series](classical.md#read-thermodynamics-and-responses) accept rational embeddings and couplings. Quantum routes cover spin-half thermal series with the algorithm omitted and Ising with `"sites"`, both with diagonal exchange tensors. Use at most one source. |
 
 Check a different enumeration on the same reference without changing
 its physical couplings.

@@ -37,26 +37,26 @@ Jet fourier(const Model &m, const GroundResult &r, Vec3 q, std::optional<Vec3> u
             m.atoms.at(flavors.at(k.b).basis).position - m.atoms.at(flavors.at(k.a).basis).position;
         for (int i = 0; i < 3; ++i)
             x[i] += k.displacement[i];
-        Real turns = std::remainder(q.dot(x), 1.L);
+        Real turns = std::remainder(q.dot(x), Real(1));
         Complex phase;
         if (turns == 0)
             phase = 1;
-        else if (std::abs(turns) == .5L)
+        else if (std::abs(turns) == Real(.5))
             phase = -1;
-        else if (std::abs(turns) == .25L)
+        else if (std::abs(turns) == Real(.25))
             phase = Complex(0, 4 * turns);
         else
-            phase = std::polar(1.L, 2 * std::numbers::pi_v<Real> * turns);
+            phase = std::polar(Real(1), 2 * std::numbers::pi_v<Real> * turns);
         Complex derivative(0, u ? 2 * std::numbers::pi_v<Real> * u->dot(x) : 0);
         for (std::size_t n = 0; n < h.size(); ++n) {
             Complex b = partner == r.hopping.end() ? Complex{} : std::conj(partner->second[n]);
             if (std::abs(c[n] - b) > 1e-9L * (1 + std::max(std::abs(c[n]), std::abs(b))))
                 throw std::runtime_error("non-Hermitian real-space hopping partners");
-            Complex a = (c[n] + b) * .5L * phase;
+            Complex a = (c[n] + b) * Real(.5) * phase;
             auto add = [&](int power, Complex z) {
                 auto &matrix = h[n][power];
                 if (k.a == k.b)
-                    matrix(k.a, k.a) += (k == reverse ? 1.L : 2.L) * z.real();
+                    matrix(k.a, k.a) += (k == reverse ? Real(1) : Real(2)) * z.real();
                 else {
                     matrix(k.a, k.b) += z;
                     matrix(k.b, k.a) += std::conj(z);
@@ -65,7 +65,7 @@ Jet fourier(const Model &m, const GroundResult &r, Vec3 q, std::optional<Vec3> u
             add(0, a);
             if (u) {
                 add(1, a * derivative);
-                add(2, a * derivative * derivative / 2.L);
+                add(2, a * derivative * derivative / Real(2));
             }
         }
     }
@@ -74,7 +74,7 @@ Jet fourier(const Model &m, const GroundResult &r, Vec3 q, std::optional<Vec3> u
             if (v.size()) {
                 if (!v.allFinite() || (v - v.adjoint()).norm() > 1e-9L * (1 + v.norm()))
                     throw std::runtime_error("non-Hermitian hopping coefficient");
-                v = ((v + v.adjoint()) * .5L).eval();
+                v = ((v + v.adjoint()) * Real(.5)).eval();
             }
     return h;
 }
@@ -132,7 +132,7 @@ void split(Jet h, int start, int last, bool derivatives, Real tol, std::vector<B
             b.energy.c[n] = checked_real(h[n][0].trace() / Real(d), "branch energy");
             if (derivatives) {
                 b.slope->c[n] = checked_real(h[n][1].trace() / Real(d), "band slope");
-                b.curvature->c[n] = checked_real(2.L * h[n][2].trace() / Real(d), "band curvature");
+                b.curvature->c[n] = checked_real(Real(2) * h[n][2].trace() / Real(d), "band curvature");
             }
         }
         if (frames)
@@ -205,7 +205,7 @@ std::vector<formal::Subspace> formal::resolve(std::vector<Matrix> h, Frame frame
     for (std::size_t i = 0; i < h.size(); ++i) {
         if (!h[i].allFinite() || (h[i] - h[i].adjoint()).norm() > 1e-9L * (1 + h[i].norm()))
             throw std::runtime_error("non-Hermitian effective multiplet");
-        jet[i][0] = .5L * (h[i] + h[i].adjoint());
+        jet[i][0] = Real(.5) * (h[i] + h[i].adjoint());
     }
     std::vector<BandBranch> spectra;
     std::vector<Frame> frames;

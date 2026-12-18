@@ -15,7 +15,7 @@ saved operators after the calculation.
 | Energies at a chosen coupling | `add_excitations()` | `spectrum([q], at=x)` |
 | One-particle dynamical structure factor | `add_dynamical_structure_factor(probes)` | `spectrum([q])` or `neutron_spectrum([q])` |
 | [Interacting pair spectrum](pairs.md) | `add_two_particle()` | `pair_bound_series([q])` for pole coefficients, `pair_spectrum([q], cutoff=R)` at finite coupling |
-| [One family isolated at zero coupling](pairs.md#select-one-family-directly) | `add_isolated_pair(bare_energy=e, momenta=[q])` | `r["isolated_pair"]["momenta"]` |
+| [One family isolated at zero coupling](pairs.md#select-one-family-directly) | `add_isolated_pair(bare_energy=e, momenta=[q])` | `r.isolated_pair_series()` |
 
 For either pair request, add dynamical probes if you need weights.
 For [higher spins and composite sites](sectors.md), check what one

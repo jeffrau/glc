@@ -3,11 +3,15 @@
 #include <algorithm>
 #include <bit>
 #include <cstdint>
+#include <limits>
 namespace glc::local_detail {
 // For a thermal trace or product reference every linked child is connected
 // by the operator supports. Frozen interactions of an Ising reference can
 // provide additional links, so never call this for the ordinary Ising path.
-inline std::vector<Cluster> local_children(const Prepared &p, const Cluster &c) {
+template <class Support>
+inline std::vector<Cluster> local_children(
+    const Support &p, const Cluster &c,
+    std::size_t max_children = std::numeric_limits<std::size_t>::max()) {
     if (c.size() > 34) // thermal order 32 plus two equal-time insertions
         throw std::logic_error("local support exceeds child mask");
     using Mask = std::uint64_t;
@@ -23,8 +27,11 @@ inline std::vector<Cluster> local_children(const Prepared &p, const Cluster &c) 
                     }
     std::vector<Mask> masks;
     auto grow = [&](auto &self, Mask chosen, Mask available, Mask frontier) -> void {
-        if (chosen != all)
+        if (chosen != all) {
+            if (masks.size() >= max_children)
+                throw std::runtime_error("connected subsets exceed max_local_workspace_bytes");
             masks.push_back(chosen);
+        }
         // Either include the next neighbor now or forbid it in each
         // remaining sibling. This visits each connected subset once.
         while (frontier) {

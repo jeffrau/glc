@@ -398,7 +398,7 @@ class IsingWeights {
                     if (!std::isfinite(std::abs(z)) ||
                         std::abs(z - row[n]) > 1e-10L * (1 + std::abs(z)))
                         throw std::runtime_error("non-Hermitian Ising boundary weight");
-                    row[n] = (row[n] + z) * .5L;
+                    row[n] = (row[n] + z) * Real(.5);
                     partner[n] = std::conj(row[n]);
                 }
             }

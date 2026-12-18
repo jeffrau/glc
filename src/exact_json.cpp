@@ -529,6 +529,8 @@ void excitations(json &out, const Plan &p, const Result &r, size_t &num_bits, si
 }
 } // namespace
 
+Q rational_token(json v, const std::string &path) { return number(v, path); }
+
 json run(json input, int order, Progress progress, const char *version) {
     Plan p;
     parse(input, order, p);

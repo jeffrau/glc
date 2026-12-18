@@ -1,0 +1,174 @@
+"""Cauchy checks of finite classical models, independent of the series engine.
+
+The only inputs to the numerical reference are physical samples and their
+positive weights. No monomial integrals, series division or linked weights.
+"""
+import cmath
+from itertools import product
+import math
+import random
+import sys
+
+import pytest
+import glc
+
+
+def csum(values):
+    values = list(values)
+    return complex(math.fsum(z.real for z in values), math.fsum(z.imag for z in values))
+
+
+def finite_samples(rows, sites, signs):
+    # Each row is (measure weight, energy, M, A(q), B(q)).
+    rows = list(rows)
+    assert all(w > 0 for w, *_ in rows)
+    lo, hi = min(r[1] for r in rows), max(r[1] for r in rows)
+    center = (hi+lo)/2
+    mass = math.fsum(r[0] for r in rows)
+    # Every shifted Boltzmann weight has positive real part throughout
+    # |beta| * (hi-lo)/2 < pi/2. Thus Z has no zeros there, and the
+    # principal logarithm of the shifted sum is analytic on the disk.
+    bound = math.pi/(hi-lo) if hi > lo else math.inf
+
+    def evaluate(beta):
+        if abs(beta) >= bound:
+            raise ValueError("contour exceeds zero-free disk")
+        weights = [w*cmath.exp(-beta*(energy-center)) for w, energy, *_ in rows]
+        z = csum(weights)
+        assert z.real > 0
+
+        def mean(values):
+            return csum(w*v for w, v in zip(weights, values, strict=True))/z
+
+        energy = mean(row[1] for row in rows)
+        m = mean(row[2] for row in rows)
+        m2 = mean((row[2]-m)**2 for row in rows)
+        m4 = mean((row[2]-m)**4 for row in rows)
+        # Conjugate each configuration's amplitude, never the analytic
+        # thermal mean. Conjugating beta would destroy the contour identity.
+        a = mean(row[3].conjugate() for row in rows)
+        b = mean(row[4] for row in rows)
+        ab = mean(row[3].conjugate()*row[4] for row in rows)
+        return dict(log_z=(signs*math.log(2)+cmath.log(z/mass)-beta*center)/sites,
+                    energy=energy/sites, moment=m/sites, variance=m2/sites,
+                    susceptibility=beta*m2/sites, fourth=beta**4*(m4-3*m2*m2)/sites,
+                    covariance=(ab-a*b)/sites)
+
+    return evaluate, bound
+
+
+def cauchy(evaluate, bound, order, *, samples=128):
+    """Two radii and two angular resolutions, as in the finite ED verifier."""
+    radius = min(1., .68*bound)
+    if samples % 2 or samples//2 <= order:
+        raise ValueError("too few contour samples")
+    checks = []
+    for r in (radius, .83*radius):
+        points = [cmath.exp(1j*math.tau*j/samples) for j in range(samples)]
+        rows = [evaluate(r*z) for z in points]
+        for step in (1, 2):
+            result = {}
+            for key in rows[0]:
+                peak = max(abs(row[key]) for row in rows)
+                for k in range(order+1):
+                    terms = (rows[j][key]*points[j]**(-k) for j in range(0, samples, step))
+                    estimate = csum(terms)*(step/samples)/r**k
+                    floor = 16*sys.float_info.epsilon*max(1., peak)/r**k
+                    result[key, k] = estimate, floor
+            checks.append(result)
+    values = {}
+    for key, (value, _) in checks[0].items():
+        uncertainty = max(max(abs(value-est[key][0]), est[key][1]) for est in checks)
+        if not uncertainty <= 2e-13*max(1., abs(value)):
+            raise ArithmeticError(f"unresolved contour estimate {key}, uncertainty {uncertainty}")
+        values[key] = value
+    return values
+
+
+def verify(model, sites, signs, rows, operator, other, q, order):
+    # Complete the reference before asking GLC for any result.
+    expected = cauchy(*finite_samples(rows, sites, signs), order)
+    calc = glc.high_temperature(model, order=order, field_order=4)
+    calc.add_observable("M", operator)
+    calc.add_static_structure_factor({"A": operator, "B": other}, momenta=[[0], [q]])
+    r = calc.run(threads=1)
+    actual = dict(log_z=r.log_partition(), energy=r.energy, moment=r.expectation("M"),
+                  variance=r.variance("A"), susceptibility=r.susceptibility("M"),
+                  fourth=r.field_derivative("M", 4), covariance=r.covariance("A", "B", momentum=[q]))
+    for key, series in actual.items():
+        last = order-1 if key in ("energy", "moment", "susceptibility") else order
+        assert len(series.coefficients) == last+1
+        for k, value in enumerate(series.coefficients):
+            assert value == pytest.approx(expected[key, k], rel=2e-13, abs=2e-13), (key, k)
+    return expected
+
+
+@pytest.mark.parametrize("seed", [37, 83, 123])
+def test_finite_ring_all_signs(seed):
+    # Six sites and six physical links, including the closing bond. A single
+    # repeated cell without intercell exchange is an actual finite ring.
+    rng = random.Random(seed)
+    n = 6
+    strengths = [rng.uniform(-.14, .14) for _ in range(n)]
+    fields = [rng.uniform(-.08, .08) for _ in range(n)]
+    moments = [rng.uniform(-.6, .6) for _ in range(n)]
+    model = glc.model()
+    atoms = []
+    for i in range(n):
+        axis = [1-i % 2, i % 2, 0]
+        atoms.append(model.add_spin(glc.classical_ising(axis=axis), [i/n],
+                                    field=[h*fields[i] for h in axis]))
+    for i, j in enumerate(strengths):
+        tensor = [[0]*3 for _ in range(3)]
+        tensor[i % 2][1-i % 2] = j
+        model.add_exchange(atoms[i], atoms[(i+1) % n], [0], tensor)
+    phases = [cmath.exp(1j*math.tau*i/n) for i in range(n)]
+
+    def states():
+        for spins in product((-1, 1), repeat=n):
+            h = sum(s*(strengths[i]*spins[(i+1) % n]-fields[i]) for i, s in enumerate(spins))
+            v = [w*s for w, s in zip(moments, spins)]
+            yield (1, h, sum(v), sum(p*s for p, s in zip(phases, v)),
+                   sum(p*s for p, s in zip(phases, spins)))
+    expected = verify(model, n, n, states(), glc.spin([1, 1, 0], weights=moments),
+                      glc.spin([1, 1, 0]), 1, 6)
+    assert abs(expected["covariance", 1].imag) > 1e-6
+    assert abs(expected["covariance", 6]) > 1e-10
+
+
+def test_continuous_dimer():
+    # At p=4 the largest planar degree is ten for two linear insertions
+    # and four quadratic potentials. Four field derivatives enter with
+    # their own beta^4. The sphere needs degree six. Twelve circle points,
+    # a four-node Gauss-Legendre rule in z and eight azimuths suffice.
+    x, y, z = glc.spin_components()
+    m = glc.model(field=[.1, 0, -.1])
+    a = m.add_spin(glc.classical_planar(), [0], onsite=x*y/5)
+    b = m.add_spin(glc.classical_heisenberg(), [.375], g=2)
+    term = m.add_exchange(a, b, [0], [[0, .25, 0], [0, 0, -.125], [0, 0, 0]])
+    q = .625
+
+    def quadrature():
+        for i, branch, sign, j in product(range(12), (-1, 1), (-1, 1), range(8)):
+            c, d = math.cos(math.tau*i/12), math.sin(math.tau*i/12)
+            t = sign*math.sqrt((3+branch*2*math.sqrt(6/5))/7)
+            w = (18-branch*math.sqrt(30))/36
+            u = math.sqrt(1-t*t)*math.cos(math.tau*j/8)
+            v = math.sqrt(1-t*t)*math.sin(math.tau*j/8)
+            link = .25*c*v-.125*d*t
+            h = link + c*d/5-.1*c-.2*u+.2*t
+            yield (w, h, c+2*u, c+2*u*cmath.exp(1j*math.tau*q*.375),
+                   link*cmath.exp(1j*math.tau*q*.1875))
+    expected = verify(m, 2, 0, quadrature(), glc.moment([1, 0, 0]),
+                      glc.bond_energy(term), q, 4)
+    assert abs(expected["covariance", 4].imag) > 1e-9
+
+
+def test_contour_guards():
+    evaluate, bound = finite_samples([(1, -1, 1, 1, 1), (1, 1, -1, -1, -1)], 1, 1)
+    with pytest.raises(ValueError, match="zero-free"):
+        evaluate(1j*bound)
+    with pytest.raises(ValueError, match="too few"):
+        cauchy(evaluate, bound, 4, samples=8)
+    with pytest.raises(ArithmeticError, match="unresolved"):
+        cauchy(evaluate, bound, 4, samples=12)

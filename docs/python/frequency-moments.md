@@ -61,7 +61,7 @@ by $M_0$, factorial, or frequency scale. Odd moments can be nonzero for
 different probes, complex combinations or directed correlations.
 
 ```text
-glc.frequency_moments(m, *, order, backend=None, blocks=None, block_origins=None, limits=None)
+glc.frequency_moments(m, *, order, backend=None, blocks=None, block_origins=None, limits=None, arithmetic=None)
 r.frequency_correlation(first, second=None, delta=(0,), *, connected=False)
 r.frequency_moments(first, second=None, *, momentum=(0,), per='site')
 ```

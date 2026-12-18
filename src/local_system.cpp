@@ -74,7 +74,7 @@ void identify_coupled_spins(const LocalSystem &s, LocalFrame &f) {
     if (t <= 0 || t != s.spins[1].twice_spin ||
         (std::int64_t(t) + 1) * (std::int64_t(t) + 1) != s.dimension())
         return;
-    Real spin = t / 2.L;
+    Real spin = t / Real(2);
     Real j = s.h0(0, 0).real() / (spin * spin);
     if (!(j > 0) || !std::isfinite(j))
         return;
@@ -93,7 +93,7 @@ void identify_coupled_spins(const LocalSystem &s, LocalFrame &f) {
     // The irreps occur once, in strictly increasing energy order.
     for (int l = 0; l <= t; ++l)
         for (int m = -l; m <= l; ++m) {
-            f.energies[f.total_spin.size()] = j * (l * (l + 1.L) / 2 - spin * (spin + 1));
+            f.energies[f.total_spin.size()] = j * (l * (l + Real(1)) / 2 - spin * (spin + 1));
             // diagonalize() leaves each column inside one fixed-M
             // component. Read M from its support, never from sort order.
             Eigen::Index row;
@@ -117,10 +117,10 @@ Real vector_magnitude(int t, int l, int m, int p, int q, int axis) {
         return 0;
     if (l == p) {
         if (axis == 2)
-            return std::abs(m) / 2.L;
-        return std::sqrt(l * (l + 1.L) - Real(m) * q) / 4;
+            return std::abs(m) / Real(2);
+        return std::sqrt(l * (l + Real(1)) - Real(m) * q) / 4;
     }
-    Real factor = ((t + 1.L) * (t + 1.L) - Real(l) * l) / (4 * (4.L * l * l - 1));
+    Real factor = ((t + Real(1)) * (t + Real(1)) - Real(l) * l) / (4 * (Real(4) * l * l - 1));
     if (axis == 2)
         return std::sqrt(factor * (Real(l) * l - Real(q) * q));
     Real k = l + (m - q) * q;

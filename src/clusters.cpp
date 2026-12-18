@@ -1,3 +1,4 @@
+#include "cluster_geometry.hpp"
 #include "support_workspace.hpp"
 #include "site_order.hpp"
 #include "thermal_bridge.hpp"
@@ -18,7 +19,7 @@
 #include <stdexcept>
 #include <limits>
 namespace glc {
-std::vector<Site> cluster_sites(const Prepared &p, const Cluster &c) {
+template <class Support> static std::vector<Site> sites_of(const Support &p, const Cluster &c) {
     std::vector<Site> sites;
     sites.reserve(2 * c.size());
     for (const auto &i : c)
@@ -30,7 +31,7 @@ std::vector<Site> cluster_sites(const Prepared &p, const Cluster &c) {
     sites.erase(std::unique(sites.begin(), sites.end()), sites.end());
     return sites;
 }
-Canonical canonicalize(const Prepared &p, Cluster c) {
+template <class Support> static Canonical translated(const Support &p, Cluster c) {
     if (c.empty())
         return {c, {}};
     // Only the lexicographically smallest cell is needed for translation
@@ -44,6 +45,18 @@ Canonical canonicalize(const Prepared &p, Cluster c) {
     std::sort(c.begin(), c.end());
     c.erase(std::unique(c.begin(), c.end()), c.end());
     return {std::move(c), shift};
+}
+std::vector<Site> cluster_sites(const Prepared &p, const Cluster &c) {
+    return sites_of(p, c);
+}
+Canonical canonicalize(const Prepared &p, Cluster c) {
+    return translated(p, std::move(c));
+}
+std::vector<Site> cluster_sites(const SupportGeometry &p, const Cluster &c) {
+    return sites_of(p, c);
+}
+Canonical canonicalize(const SupportGeometry &p, Cluster c) {
+    return translated(p, std::move(c));
 }
 namespace {
 template <class Visit>
@@ -218,6 +231,88 @@ void parallel_level(std::vector<Cluster> &result, std::size_t begin, const Limit
 } // namespace
 #endif
 
+// Both matrix and continuous-spin models grow exactly the same translated
+// supports. The caller owns all physics-dependent filters and symmetries.
+template <class Support, class Accept, class Representative>
+static std::vector<Cluster>
+grow_levels(const Support &p, std::size_t order, const Limits &limits, Progress progress,
+            EnumerationOptions options, std::set<Cluster> current,
+            const std::vector<bool> &deferred, Accept accept, Representative representative) {
+    EnumerationStats stats;
+    stats.deferred_sources = !deferred.empty();
+    auto grow = [&](const Cluster &c, auto &insert, std::size_t &attempts, std::size_t &accepted) {
+        std::size_t markers = 0;
+        if (!deferred.empty()) {
+            for (auto i : c)
+                markers += deferred[i.term];
+            if (markers >= options.field_order || (markers && c.size() == 1))
+                return;
+        }
+        auto support = cluster_sites(p, c);
+        std::set<Site> adjacent(support.begin(), support.end());
+        if constexpr (std::is_same_v<Support, Prepared>) {
+            for (const auto &s : support)
+                diagonal_neighbours(p, s, [&](Site f) { adjacent.insert(f); });
+            if (options.shared_exterior)
+                extend_shared_exterior(p, c, adjacent);
+        }
+        std::set<Instance> candidates;
+        for (auto s : adjacent)
+            for (std::size_t t = 0; t < p.terms.size(); ++t) {
+                if (markers && !deferred[t])
+                    continue;
+                for (auto anchor : p.terms[t].sites)
+                    if (s.basis == anchor.basis)
+                        candidates.insert({int(t), s.cell - anchor.cell});
+            }
+        for (auto i : candidates)
+            if (!std::binary_search(c.begin(), c.end(), i)) {
+                ++attempts;
+                Cluster extended = c;
+                extended.push_back(i);
+                if (accept(extended)) {
+                    ++accepted;
+                    insert(representative(std::move(extended)));
+                }
+            }
+    };
+    std::vector<Cluster> result;
+    auto append = [&](std::set<Cluster> &items) {
+        while (!items.empty())
+            result.push_back(std::move(items.extract(items.begin()).value()));
+    };
+    if (current.size() > limits.max_clusters)
+        throw std::runtime_error("cluster count exceeds max_clusters");
+    append(current);
+    std::size_t begin = 0;
+    for (std::size_t n = 1; n <= order && begin < result.size(); ++n) {
+        const auto end = result.size();
+        if (progress)
+            progress(n, end - begin);
+        if (n == order)
+            break;
+#ifdef GLC_HAVE_OPENMP
+        if (limits.parallel_enumeration && limits.threads > 1 && end - begin >= 128 &&
+            options.concurrent_filter) {
+            parallel_level(result, begin, limits, stats, grow);
+            begin = end;
+            continue;
+        }
+#endif
+        auto insert = [&](Cluster key) {
+            current.insert(std::move(key));
+            if (current.size() > limits.max_clusters - end)
+                throw std::runtime_error("cluster count exceeds max_clusters");
+        };
+        for (std::size_t i = begin; i < end; ++i)
+            grow(result[i], insert, stats.candidates, stats.accepted);
+        append(current);
+        begin = end;
+    }
+    if (options.stats)
+        *options.stats = stats;
+    return result;
+}
 std::vector<Cluster> enumerate_clusters(const Prepared &p, std::size_t order, const Limits &limits,
                                         Progress progress, bool zero_temperature, bool excitations,
                                         const SymmetryInfo *orbits, ClusterFilter filter,
@@ -249,13 +344,16 @@ std::vector<Cluster> enumerate_clusters(const Prepared &p, std::size_t order, co
         c = canonicalize(p, std::move(c)).terms;
         return orbits ? canonicalize_symmetry(p, c, *orbits).cluster : c;
     };
+    auto accept = [&](const Cluster &c) {
+        return (!filter || filter(c)) &&
+               (!limits.selection_rules ||
+                extendible(p, c, order, zero_temperature, excitations, metadata,
+                           leaf_geometry ? &*leaf_geometry : nullptr, options.field_order));
+    };
     std::set<Cluster> current;
     for (std::size_t i = 0; i < p.terms.size(); ++i) {
         auto c = representative({{int(i), {}}});
-        if ((!filter || filter(c)) &&
-            (!limits.selection_rules ||
-             extendible(p, c, order, zero_temperature, excitations, metadata,
-                        leaf_geometry ? &*leaf_geometry : nullptr, options.field_order)))
+        if (accept(c))
             current.insert(std::move(c));
     }
     if (limits.threads < 1 || limits.threads > 256)
@@ -282,81 +380,30 @@ std::vector<Cluster> enumerate_clusters(const Prepared &p, std::size_t order, co
         if (!std::all_of(orbits->operations.begin(), orbits->operations.end(), preserves_markers))
             deferred.clear();
     }
-    EnumerationStats stats;
-    stats.deferred_sources = !deferred.empty();
-    auto grow = [&](const Cluster &c, auto &insert, std::size_t &attempts, std::size_t &accepted) {
-        std::size_t markers = 0;
-        if (!deferred.empty()) {
-            for (auto i : c)
-                markers += deferred[i.term];
-            if (markers >= options.field_order || (markers && c.size() == 1))
-                return;
-        }
-        auto support = cluster_sites(p, c);
-        std::set<Site> adjacent(support.begin(), support.end());
-        for (const auto &s : support)
-            diagonal_neighbours(p, s, [&](Site f) { adjacent.insert(f); });
-        if (options.shared_exterior)
-            extend_shared_exterior(p, c, adjacent);
-        std::set<Instance> candidates;
-        for (auto s : adjacent)
-            for (std::size_t t = 0; t < p.terms.size(); ++t) {
-                if (markers && !deferred[t])
-                    continue;
-                for (auto anchor : p.terms[t].sites)
-                    if (s.basis == anchor.basis)
-                        candidates.insert({int(t), s.cell - anchor.cell});
-            }
-        for (auto i : candidates)
-            if (!std::binary_search(c.begin(), c.end(), i)) {
-                ++attempts;
-                Cluster extended = c;
-                extended.push_back(i);
-                if ((!filter || filter(extended)) &&
-                    (!limits.selection_rules ||
-                     extendible(p, extended, order, zero_temperature, excitations, metadata,
-                                leaf_geometry ? &*leaf_geometry : nullptr, options.field_order))) {
-                    ++accepted;
-                    insert(representative(std::move(extended)));
-                }
-            }
-    };
-    std::vector<Cluster> result;
-    auto append = [&](std::set<Cluster> &items) {
-        while (!items.empty())
-            result.push_back(std::move(items.extract(items.begin()).value()));
-    };
-    if (current.size() > limits.max_clusters)
-        throw std::runtime_error("cluster count exceeds max_clusters");
-    append(current);
-    std::size_t begin = 0;
-    for (std::size_t n = 1; n <= order && begin < result.size(); ++n) {
-        const auto end = result.size();
-        if (progress)
-            progress(n, end - begin);
-        if (n == order)
-            break;
-#ifdef GLC_HAVE_OPENMP
-        if (limits.parallel_enumeration && limits.threads > 1 && end - begin >= 128 &&
-            (!filter || options.concurrent_filter)) {
-            parallel_level(result, begin, limits, stats, grow);
-            begin = end;
-            continue;
-        }
+    options.concurrent_filter |= !filter;
+    return grow_levels(p, order, limits, std::move(progress), options, std::move(current),
+                       deferred, accept, representative);
+}
+
+std::vector<Cluster> enumerate_supports(const SupportGeometry &p, std::size_t order,
+                                        const Limits &limits, Progress progress,
+                                        ClusterFilter accept, EnumerationStats &stats, bool marked) {
+    if (!order || order > (marked ? 34u : 32u) || limits.threads < 1 || limits.threads > 256)
+        throw std::invalid_argument("invalid classical enumeration order or thread count");
+#ifndef GLC_HAVE_OPENMP
+    if (limits.threads > 1)
+        throw std::invalid_argument("this build has no OpenMP support");
 #endif
-        auto insert = [&](Cluster key) {
-            current.insert(std::move(key));
-            if (current.size() > limits.max_clusters - end)
-                throw std::runtime_error("cluster count exceeds max_clusters");
-        };
-        for (std::size_t i = begin; i < end; ++i)
-            grow(result[i], insert, stats.candidates, stats.accepted);
-        append(current);
-        begin = end;
+    auto representative = [&](Cluster c) { return translated(p, std::move(c)).terms; };
+    std::set<Cluster> current;
+    for (std::size_t i = 0; i < p.terms.size(); ++i) {
+        auto c = representative({{int(i), {}}});
+        if (accept(c))
+            current.insert(std::move(c));
     }
-    if (options.stats)
-        *options.stats = stats;
-    return result;
+    return grow_levels(p, order, limits, std::move(progress),
+                       {.concurrent_filter = true, .stats = &stats}, std::move(current), {}, accept,
+                       representative);
 }
 std::vector<Cluster> proper_subsets(const Cluster &c) {
     std::vector<Cluster> out;

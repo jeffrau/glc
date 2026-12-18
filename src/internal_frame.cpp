@@ -24,7 +24,7 @@ Complex phase(int k, int order) {
         return {0, 1};
     if (4LL * k == 3LL * order)
         return {0, -1};
-    return std::polar(1.L, 2 * std::numbers::pi_v<Real> * k / order);
+    return std::polar(Real(1), 2 * std::numbers::pi_v<Real> * k / order);
 }
 
 // Enumerate the cosets of the current orbit under the next permutation.
@@ -300,7 +300,7 @@ void resolve_frame(const LocalSystem &s, LocalFrame &f, int site, const Actions 
         };
         if (i == 1 || retained(i - 1) != retained(i))
             require((frame.energies[i] - frame.energies[i - 1]).real() >
-                    std::max(1e-13L, tol * 2) * width);
+                    std::max(Real(1e-13L), tol * 2) * width);
     }
     for (size_t j = 0; j < actions.size(); ++j) {
         auto &g = actions[j];

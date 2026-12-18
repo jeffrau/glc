@@ -61,7 +61,6 @@ from this vacuum because the Hamiltonian conserves total $S^z$.
 The example therefore measures a bond structure factor.
 
 ```python
-import math
 import glc
 
 m = glc.model(field=[0, 0, 2])
@@ -81,9 +80,30 @@ full = calc.run(threads=1)
 full.save("xxz-pairs.json")
 ```
 
-The [figure script](figures/plot_pairs.py) can redraw the figure from
-`xxz-pairs.json` with Matplotlib. The calculations on this page need
-only GLC and the Python standard library.
+### Read the bound line and the continuum weight
+
+At $q=0$ and $\lambda=1$, ask for the spectrum at one momentum.
+The cutoff sets the largest separation in the open chain. The
+[resolution check](#check-the-resolution) below tests this choice.
+
+```python
+point, = full.pair_spectrum([[0]], at=1, cutoff=128, mesh=128)
+line, = point.bound_states
+print(line.energy, line.weight("D"))                         # 4.75  0.1875
+print(point.continuum_weight("D"), point.total_weight("D"))  # 0.0625  0.25
+```
+
+The bound line carries three quarters of the pair weight. Both
+weights come from the unbroadened levels. No frequency grid is needed.
+Here we expect one bound state. For an unknown model, iterate over
+`point.bound_states` and check `point.unresolved`. The names in
+`point.probes` are the labels supplied to the calculation or to
+`probes=` when recombining amplitudes.
+
+The [figure script](figures/plot_pairs.py) reads `xxz-pairs.json`.
+With Matplotlib installed, run `python docs/python/figures/plot_pairs.py`
+from the repository root. The calculations on this page need only GLC
+and the Python standard library.
 
 ### What GLC stores
 
@@ -91,6 +111,7 @@ only GLC and the Python standard library.
 calc.add_two_particle(*, levels=None, momenta=None, evaluate_at=None, particle_grading=None)
 calc.add_isolated_pair(*, bare_energy, momenta, particle_grading=None)
 r.pair_weight_series(momenta, *, probes=None)
+r.isolated_pair_series()
 ```
 
 The full request includes the one-particle sector. Use interaction
@@ -107,8 +128,8 @@ interaction = full.two_particle.interaction[adjacent, adjacent, (0, 0, 0)]
 print(interaction)                     # (-1+0j, 0j, 0j, 0j, 0j)
 print(full.band_series([0]).coefficients)   # (3, -0.5, 0, 0, 0)
 weights, = full.pair_weight_series([[0]])
-integrated = [t[0][0][0] for t in weights["total_tensor_series"]]
-print(weights["known_order"], integrated)  # 4, [0.25, 0, 0, 0, 0]
+integrated = weights.total_weight("D")
+print(integrated.order, integrated.coefficients)  # 4 (0.25, 0, 0, 0, 0)
 ```
 
 Each key of `interaction` is `(row_pair, column_pair, translation)`.
@@ -121,41 +142,10 @@ contributions. It is added to the free pair Hamiltonian when solving
 the relative motion. Here it contributes $-1$ for separation one.
 
 `pair_weight_series` integrates over the **entire retained pair
-sector**. `total_tensor_series[n][i][j]` is a `[real, imaginary]` pair
-at power $n$ in the reported probe order. In this example all the
-weight is in that sector and the total is constant. In general,
-if the amplitudes are known through $N$ and start at $d$, the
-product is fixed through $N+d$. This uses zeros of the real-space
-amplitudes. Read `known_order`. The order of a single pole's weight
-can differ.
-
-## Solve the relative motion by hand
-
-At fixed total momentum $q$, label the basis by the separation
-$r=1,2,\ldots$. Either spin can hop. Their contributions combine
-into a matrix element $-t$, with $t=\lambda\cos(\pi q)/2$.
-For $r\ge 2$ the diagonal energy is 6, while for $r=1$ it is 5,
-
-$$
-(E-6)u_r=-t(u_{r-1}+u_{r+1}),\qquad
-(E-5)u_1=-t u_2.
-$$
-
-Traveling waves in the bulk have energies in
-$[6-2|t|,6+2|t|]$. Substituting $u_r=u_1 z^{r-1}$ in both equations
-gives $z=t$. For $|t|<1$ normalization gives $|u_1|^2=1-t^2$.
-Only the first site in this relative coordinate couples to $D$.
-The energy and weights per spin are therefore
-
-$$
-E_b=5-t^2,\qquad
-W_b=\frac{1-t^2}{4},\qquad W_{\rm scatt}=\frac{t^2}{4}.
-$$
-
-At $q=0$ and $\lambda=1$ the continuum begins at 5. The pole at 4.75
-has binding energy 0.25. At $q=1/2$ hopping in the relative coordinate
-vanishes, the continuum collapses to energy 6 and the probe puts its
-entire weight on the bound state.
+sector**. Its `total_weight("D")` is a `glc.Series`. If the amplitudes
+are known through $N$ and start at $d$, the product is fixed through
+$N+d$. GLC uses exact zeros of the real-space amplitudes to determine
+this order. A single pole's weight can have a different order.
 
 ## Extract the formal pole series
 
@@ -166,32 +156,38 @@ r.pair_bound_series(momenta, *, cutoff=None, fixed_cutoff=False, order=None, mes
 ```python
 formal = full.pair_bound_series(path)
 origin = formal[0]
-print(origin["status"], origin["cutoff_history"])
-print(origin["splitting_order"], origin["shells"][0]["continuum"])
-pole, = origin["shells"][0]["poles"]
-print(pole["status"], pole["energy"])       # bound [5, 0, -0.25, 0, 0]
-residue = [t[0][0][0] for t in pole["tensor"]]
-print(pole["tensor_order"], residue)        # 4 [0.25, 0, -0.0625, 0, 0]
+pole, = origin.bound_states
+residue = pole.weight("D")
+print(pole.energy.coefficients)              # (5, 0, -0.25, 0, 0)
+print(residue.order, residue.coefficients)   # 4 (0.25, 0, -0.0625, 0, 0)
+print(pole.energy(1), residue(1))            # 4.75  0.1875
 ```
 
-A **shell** collects states for the leading splitting problem. In this
-Ising example the attraction is already present at power zero.
-The formal continuum at this step is the point $[6,6]$. The width
-at finite $\lambda$ enters the [evaluated spectrum](#resolve-the-continuum).
-For several bare energies inspect every shell, its `poles` and its
-`rejected` candidates. Unpacking a single pole is specific to this example.
+Here the only isolated line is the bound state. The continuum
+weight series is therefore `integrated - residue`. Series arithmetic
+retains the common known order. In a model with several isolated
+lines, account for all of them and check for rejected candidates
+before interpreting the remainder as continuum weight.
 
-- `energy` contains excitation energies in ascending power. The
-  `status` labels `bound`, `antibound` and `in_gap` mean below, above
+- `origin.poles` collects accepted poles from all bare-energy shells.
+  The `status` values `bound`, `antibound` and `in_gap` mean below, above
   and in a gap of the scattering intervals for small positive $\lambda$.
-- `tensor[n][i][j]` is the coefficient of the **exclusive** weight on
-  that pole. A multiplet has one summed tensor and a `multiplicity`.
-  Check `vector_order`, `amplitude_order` and `tensor_order` separately.
-  `probes=` recombines saved amplitudes as in the [one-particle example](excitations.md#dynamical-structure-factor).
+  `origin.bound_states` selects just the first kind.
+- Each pole carries one energy series and a summed weight for its
+  `multiplicity` states. Use `probes=` to recombine saved amplitudes as
+  in the [one-particle example](excitations.md#dynamical-structure-factor).
 - `order` can shorten the series. `mesh` controls the continuum estimate.
   `tolerance` sets the numerical tests on the pole coefficients and
   exterior residual. The optional [parity and flavor projections](sectors.md#resolve-a-symmetry-channel)
   require an invariant subspace.
+
+A **shell** collects states for the leading splitting problem. In this
+Ising example the attraction is present at power zero, when the
+continuum is the point $[6,6]$. Its finite width appears in the
+[evaluated spectrum](#resolve-the-continuum). For diagnostics,
+`origin["shells"]` retains the native `continuum`, `poles` and `rejected`
+lists for each shell. Each raw pole reports `vector_order` and, with
+probes, `amplitude_order` and `tensor_order`.
 
 ### When a small radius misses the pole
 
@@ -233,20 +229,17 @@ selected = expansion()
 selected.add_isolated_pair(bare_energy=5, momenta=path)
 selected.add_dynamical_structure_factor({"D": d})
 direct = selected.run(threads=1)
-family = direct["isolated_pair"]
-p0 = family["momenta"][0]
-isolated, = p0["poles"]
-energy = direct.series(isolated["series_key"])
-weight = direct.series(p0["weight_series_keys"][0])
-print(family["bare_status"], family["free_pair_separation"])  # bound 1
-print(energy.coefficients)
-print(weight.coefficients)
+family = direct.isolated_pair_series()
+isolated, = family[0].bound_states
+print(isolated.energy.coefficients)           # (5, 0, -0.25, 0, 0)
+print(isolated.weight("D").coefficients)      # (0.25, 0, -0.0625, 0, 0)
+print(family[0].total_weight("D")(1))        # 0.1875
 ```
 
-Here the pole agrees through fourth order with the full calculation
-at all three momenta. `series_key` belongs to an individual energy.
-`weight_series_keys` gives the total family weight for each probe.
-Use each pole's `tensor` for its share if the family splits.
+The pole agrees through fourth order with the full calculation at
+all three momenta. If the family splits, `family[0].total_weight("D")`
+sums all its poles at the first momentum. Each `pole.weight("D")`
+gives that pole's share through its own known order.
 
 This route can avoid solving a large pair sector. `direct.two_particle`
 is `None`. For a different path rerun the direct request with the new
@@ -268,10 +261,10 @@ high.add_dynamical_structure_factor({"D": d})
 polarized = high.run(threads=1)
 leading, = polarized.pair_bound_series([[0]])
 shell, = leading["shells"]
-field_pole, = shell["poles"]
+field_pole, = leading.bound_states
 print(leading["splitting_order"], shell["continuum"])  # 1, [[1, 3]]
-print(field_pole["energy"])                           # [4, 0.75, 0, 0, 0]
-print(field_pole["tensor_order"])                     # 3
+print(field_pole.energy.coefficients)                 # (4, 0.75, 0, 0, 0)
+print(field_pole.weight("D").order)                   # 3
 ```
 
 Here `continuum` reports the interval of **first-order coefficients**
@@ -300,8 +293,8 @@ set of scattering levels. It leaves the expansion order unchanged.
 momenta = [[i / 128] for i in range(65)]
 dispersion = full.pair_spectrum(momenta, cutoff=48, mesh=64)
 for p in dispersion[::32]:
-    bound, = [c for c in p["candidates"] if c["status"] == "bound"]
-    print(p["q"], bound["energy"], p["continuum"])
+    bound, = p.bound_states
+    print(p["q"], bound.energy, p["continuum"])
 ```
 
 | $q$ | Bound energy | Scattering interval |
@@ -315,9 +308,24 @@ $\epsilon_a(k)+\epsilon_b(q-k)$ using the one-particle bands.
 `mesh` is an even number of points per direction for this calculation.
 `enclosure` gives conservative intervals for the truncated Hamiltonian.
 `box_energies` lists the discrete open-system eigenvalues.
-An exterior level is a candidate. Check its status, `edge_distance`,
-`cutoff_shift`, `leakage` and `residual`. A level with status
-`unresolved` needs further checks before assigning a binding energy.
+For a given momentum, `p.levels` contains the energy groups. With
+probes, each group uses the native degeneracy test and carries one
+summed weight. Without probes, only energies and diagnostics are
+available. GLC then groups levels conservatively using a tolerance
+of $10^{-11}(1+\max_i|E_i|)$ on the reported energies.
+
+| Accessor | Levels included |
+|---|---|
+| `p.bound_states` | Resolved groups below the continuum. |
+| `p.poles` | All resolved isolated groups, including antibound and in-gap poles. |
+| `p.unresolved` | Exterior candidates that fail the isolation checks, and groups with conflicting classifications. |
+| `p.continuum_weight("D")` | Weight of groups entirely inside the estimated scattering intervals. |
+| `p.total_weight("D")` | Weight of all groups, including unresolved ones. |
+
+An exterior level is a candidate. Use `level.candidates` to inspect
+`edge_distance`, `cutoff_shift`, `leakage` and `residual` for its members.
+A mixed group has one indivisible tensor, so its whole weight stays
+unresolved. Check convergence before assigning a binding energy.
 
 ### From levels to a structure factor
 
@@ -326,17 +334,9 @@ grid = [4.3 + i / 100 for i in range(311)]
 width = 0.08
 point, = full.pair_spectrum([[0]], at=1, order=4, cutoff=128, mesh=128,
                             frequencies=grid, eta=width)
-response = point["response"]
-candidate, = [c for c in point["candidates"] if c["status"] == "bound"]
-index = candidate["box_index"]
-line = next(g for g in response["groups"]
-            if g["first"] <= index < g["first"] + g["multiplicity"])
-line_weight = line["tensor"][0][0][0]
-total_weight = response["total_tensor"][0][0][0]
-intensity = [tensor[0][0][0] for tensor in response["structure_factor"]]
-print(line["energy"], line_weight)                   # 4.75, 0.1875
-print(total_weight, total_weight - line_weight)      # 0.25, 0.0625
-print(response["sum_rule_residual"])
+intensity = point.spectrum("D")
+scattering = point.spectrum("D", scattering_only=True)
+print(point["response"]["sum_rule_residual"])
 ```
 
 Supply `frequencies` and a positive `eta` together to obtain
@@ -348,17 +348,21 @@ S_D(q,\omega)=\sum_g W_g\,
 \frac{\eta}{\pi[(\omega-E_g)^2+\eta^2]}.
 $$
 
-Each group counts once, including all degenerate states. Match the
-candidate's `box_index` to the interval beginning at `first` with
-length `multiplicity`. A candidate index is an index into
-`box_energies`. It can differ from the group index.
+`scattering_only=True` broadens only continuum groups. This excludes
+unresolved groups and all isolated poles, including their tails.
+Both curves use the same grid and Lorentzian half width.
 
-The sum of the unbroadened group tensors should reproduce
-`response["total_tensor"]`. `sum_rule_residual` checks this identity
-within the retained sector. A finite frequency grid misses some
-Lorentzian tails. Here there is exactly one discrete pole, so
-subtracting its weight leaves the continuum weight. Other models may
-have several discrete groups. A small residual alone says nothing
+All momentum records still support dictionary access. The full complex
+tensors, group indices and sum-rule check are in `point["response"]`.
+If you saved an individual spectrum point as JSON, use
+`glc.pairs.PairSpectrum(record)` on its decoded dictionary to recover
+the same accessors. For a full calculation, use `glc.Result.load`
+and call `pair_spectrum` at the momenta of interest.
+
+The sum of the unbroadened group tensors should reproduce `total_tensor`.
+`sum_rule_residual` checks this identity within the retained sector.
+A finite grid misses some Lorentzian tails. Use `total_weight` and
+`continuum_weight` for integrals. A small residual alone says nothing
 about contributions from higher particle sectors.
 
 ### Check the resolution
@@ -368,7 +372,7 @@ samples = []
 for radius in (16, 32, 64, 128):
     p, = full.pair_spectrum([[0]], cutoff=radius, mesh=128,
                             frequencies=[6], eta=width)
-    value = p["response"]["structure_factor"][0][0][0][0]
+    value, = p.spectrum("D")
     samples.append(value)
     print(radius, value)
 ```
@@ -382,6 +386,36 @@ expansion orders at the physical coupling. The dense relative matrix
 can grow rapidly with dimension and the number of flavors. Use
 `max_dimension` to bound its size. The pair reference
 gives the dimension formula and the isolation criteria.
+
+## Optional independent checks
+
+### Solve the relative motion by hand
+
+At fixed total momentum $q$, label the basis by the separation
+$r=1,2,\ldots$. Either spin can hop. Their contributions combine
+into a matrix element $-t$, with $t=\lambda\cos(\pi q)/2$.
+For $r\ge 2$ the diagonal energy is 6, while for $r=1$ it is 5,
+
+$$
+(E-6)u_r=-t(u_{r-1}+u_{r+1}),\qquad
+(E-5)u_1=-t u_2.
+$$
+
+Traveling waves in the bulk have energies in
+$[6-2|t|,6+2|t|]$. Substituting $u_r=u_1 z^{r-1}$ in both equations
+gives $z=t$. For $|t|<1$ normalization gives $|u_1|^2=1-t^2$.
+Only the first site in this relative coordinate couples to $D$.
+The energy and weights per spin are therefore
+
+$$
+E_b=5-t^2,\qquad
+W_b=\frac{1-t^2}{4},\qquad W_{\rm scatt}=\frac{t^2}{4}.
+$$
+
+At $q=0$ and $\lambda=1$ the continuum begins at 5. The pole at 4.75
+has binding energy 0.25. At $q=1/2$ hopping in the relative coordinate
+vanishes, the continuum collapses to energy 6 and the probe puts its
+entire weight on the bound state.
 
 ### Compare with the infinite chain
 
@@ -397,6 +431,7 @@ so $S_D=-\operatorname{Im}G_{11}/(4\pi)$.
 
 ```python
 import cmath
+import math
 
 def infinite_chain(omega, eta):
     z = omega + 1j * eta

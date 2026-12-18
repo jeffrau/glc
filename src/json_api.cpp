@@ -1,4 +1,6 @@
 #include "glc/json_api.hpp"
+#include "quad.hpp"
+#include "classical.hpp"
 #include "affine_observable.hpp"
 #include "glc/band_series.hpp"
 #include "glc/frequency_moments.hpp"
@@ -18,7 +20,7 @@
 #include "thermal_json.hpp"
 #ifdef GLC_WITH_EXACT
 namespace glc::exact {
-nlohmann::json run(nlohmann::json, int, Progress, const char *);
+Json run(Json, int, Progress, const char *);
 }
 #endif
 #include "finite_kernels.hpp"
@@ -31,7 +33,7 @@ nlohmann::json run(nlohmann::json, int, Progress, const char *);
 #include <set>
 #include <stdexcept>
 namespace glc {
-using json = nlohmann::json;
+using json = Json;
 // Auxiliary passes and explicit interaction calculations retain their own routes.
 static bool ordinary_spin_sectors(const json &input) {
     const auto &e = input.at("expansion");
@@ -68,7 +70,7 @@ static Model parse_model(const json &j, bool compact = false) {
     Model m;
     m.name = j.value("name", std::string("model"));
     m.dimension = j.value("dimension", 1);
-    m.mu_b = j.value("mu_b", 1.L);
+    m.mu_b = j.value("mu_b", Real(1));
     if (j.contains("field"))
         m.field = vec(j.at("field"));
     if (j.contains("lattice"))
@@ -558,8 +560,29 @@ bool has_exact() noexcept {
 #endif
 }
 
-json run_json_text(std::string_view text, const json &overrides, Progress progress,
-                   int override_order) {
+#ifndef GLC_QUAD
+bool has_quad() noexcept {
+#ifdef GLC_WITH_QUAD
+    return true;
+#else
+    return false;
+#endif
+}
+
+std::string quad_json(std::string_view operation, std::string_view text,
+                      std::string_view options, Progress progress) {
+#ifdef GLC_WITH_QUAD
+    return glc_quad::execute(operation, text, options, std::move(progress));
+#else
+    (void)operation;
+    (void)text;
+    (void)options;
+    (void)progress;
+    throw std::invalid_argument("quad arithmetic requires a build with -DGLC_WITH_QUAD=ON");
+#endif
+}
+
+static json read_request(std::string_view text, const json &overrides) {
     // Keep ordinary floating files on a single DOM parse. An escaped key
     // can spell "arithmetic", so ambiguous requests take the lossless path.
     if ((!overrides.contains("expansion") || !overrides.at("expansion").contains("arithmetic")) &&
@@ -567,7 +590,7 @@ json run_json_text(std::string_view text, const json &overrides, Progress progre
         text.find("\\u") == std::string_view::npos) {
         auto input = json::parse(text);
         input.merge_patch(overrides);
-        return run_json(input, override_order, std::move(progress));
+        return input;
     }
     // Quote decimal and oversized integer lexemes in a shadow document. The
     // original bytes remain authoritative for the default numeric parser.
@@ -618,8 +641,29 @@ json run_json_text(std::string_view text, const json &overrides, Progress progre
         input = json::parse(text);
         input.merge_patch(overrides);
     }
+    return input;
+}
+
+std::string run_json_string(std::string_view text, const json &overrides, Progress progress,
+                            int override_order, int indent) {
+    auto input = read_request(text, overrides);
+    if (input.at("expansion").value("arithmetic", "floating") == "quad") {
+        json patch = overrides;
+        if (override_order >= 0)
+            patch["expansion"]["order"] = override_order;
+        return quad_json("run", text, patch.dump(), std::move(progress));
+    }
+    return run_json(input, override_order, std::move(progress)).dump(indent);
+}
+
+json run_json_text(std::string_view text, const json &overrides, Progress progress,
+                   int override_order) {
+    auto input = read_request(text, overrides);
+    if (input.at("expansion").value("arithmetic", "floating") == "quad")
+        return json::parse(run_json_string(text, overrides, std::move(progress), override_order));
     return run_json(input, override_order, std::move(progress));
 }
+#endif
 
 static json calculate(const json &input, int override_order, Progress progress,
                       bool covariance_only, bool coupled = false) {
@@ -781,7 +825,7 @@ static json calculate(const json &input, int override_order, Progress progress,
                 {"sites_per_cell", m.atoms.size()}};
     auto add = [&](std::string name, const Series &s, std::string variable) {
         out["series"][name + "_per_cell"] = encode_series(s, variable, "per translation cell");
-        out["series"][name + "_per_site"] = encode_series((1.L / m.atoms.size()) * s, variable,
+        out["series"][name + "_per_site"] = encode_series((Real(1) / m.atoms.size()) * s, variable,
                                                           "per spin site, averaged over the basis");
     };
     if (kind == "high_temperature") {
@@ -1170,7 +1214,7 @@ static json calculate(const json &input, int override_order, Progress progress,
                                           {"delta", key.displacement},
                                           {"coefficients", values}});
             }
-            Real lambda = expansion.value("evaluate_at", 1.L);
+            Real lambda = expansion.value("evaluate_at", Real(1));
             out["bands"] = json::array();
             for (const auto &entry :
                  expansion.value("momenta", json::array({json::array({0, 0, 0})}))) {
@@ -1211,6 +1255,8 @@ static json calculate(const json &input, int override_order, Progress progress,
                 dynamics["reuse_response"] = limits.reuse_response;
                 dynamics["response_solves"] = r.response_solves;
                 dynamics["shared_with_pair_hamiltonian"] = r.response_shared_with_pairs;
+                if (r.shared_pair_cache_hits)
+                    dynamics["shared_pair_cache_hits"] = r.shared_pair_cache_hits;
             }
             dynamics["worker_threads"] = r.response_clusters ? response_workers : r.worker_threads;
             dynamics["compact_states"] = false;
@@ -1255,7 +1301,7 @@ static json calculate(const json &input, int override_order, Progress progress,
                                               {"transition_amplitudes", entries}});
             }
             dynamics["momenta"] = json::array();
-            Real lambda = expansion.value("evaluate_at", 1.L);
+            Real lambda = expansion.value("evaluate_at", Real(1));
             for (const auto &entry :
                  expansion.value("momenta", json::array({json::array({0, 0, 0})}))) {
                 auto spectrum = one_particle_spectrum(m, r, vec(entry), lambda);
@@ -1399,6 +1445,16 @@ static json frequency_json(const json &input, int override_order, Progress progr
 }
 
 json run_json(const json &input, int override_order, Progress progress) {
+#ifndef GLC_QUAD
+    if (input.at("expansion").value("arithmetic", "floating") == "quad") {
+        json patch = json::object();
+        if (override_order >= 0)
+            patch["expansion"]["order"] = override_order;
+        return json::parse(quad_json("run", input.dump(), patch.dump(), std::move(progress)));
+    }
+#endif
+    if (input.at("model").contains("classical_schema"))
+        return classical_json(input, override_order, std::move(progress));
     if (input.at("expansion").at("kind") == "frequency_moments")
         return frequency_json(input, override_order, std::move(progress));
     return calculate(input, override_order, std::move(progress), false);
@@ -1449,6 +1505,8 @@ json coupled_json(json input, Progress progress) {
 json thermal_covariance_json(const json &input) {
     if (input.at("expansion").at("kind") != "high_temperature" || !input.contains("static_structure"))
         throw std::invalid_argument("thermal covariance requires a static_structure request");
+    if (input.at("model").contains("classical_schema"))
+        return classical_json(input, -1, {}, false, true);
     return calculate(input, -1, {}, true);
 }
 
@@ -1460,6 +1518,8 @@ json internal_symmetry_json(const json &input) {
 }
 
 json symmetry_json(const json &input) {
+    if (input.at("model").contains("classical_schema"))
+        throw std::invalid_argument("classical calculations support translations only");
     const auto auxiliary = check_expansion_request(input);
     if (input.value("expansion", json::object()).value("arithmetic", "floating") != "floating")
         throw std::invalid_argument("use run for exact symmetry verification");

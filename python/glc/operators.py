@@ -68,7 +68,7 @@ def bond_operator(bonds, tensor=None, *, tensors=None):
     """Sum spin bilinears in the supplied bond orientations, independent of J.
 
     Give one shared tensor or an ordered iterable of tensors, one per bond.
-    Each entry is a real 3 by 3 matrix or a scalar times the identity.
+    Each entry is a real square matrix or a scalar times the identity.
     A reversed bond transposes its tensor when converted to model order.
     """
     if (tensor is None) == (tensors is None):
@@ -78,7 +78,7 @@ def bond_operator(bonds, tensor=None, *, tensors=None):
         raise ValueError("per-bond tensors require ordered bonds and tensors")
     links = _selection(bonds)
     if tensors is None:
-        matrices = (_tensor(tensor),) * len(links)
+        matrices = (_tensor(tensor, None),) * len(links)
     else:
         try:
             entries = tuple(tensors)
@@ -86,13 +86,32 @@ def bond_operator(bonds, tensor=None, *, tensors=None):
             raise ValueError("expected one tensor per bond") from err
         if len(entries) != len(links):
             raise ValueError(f"expected one tensor per bond, got {len(entries)} for {len(links)} bonds")
-        matrices = tuple(_tensor(t) for t in entries)
+        matrices = tuple(_tensor(t, None) for t in entries)
     return _probe("bond", (links, matrices))
 
 
 def bond_energy(terms):
     """Measure exchange terms including their couplings."""
     return _probe("energy", (_selection(terms, _exchange),))
+
+
+def _bond_tensors(m, op):
+    if op.kind == "energy":
+        for term in op.args[0]:
+            if m._exchanges.get(term.key) is not term:
+                raise ValueError("foreign exchange handle")
+            yield term, term.j
+    else:
+        links, tensors = op.args
+        for link, tensor in zip(links, tensors, strict=True):
+            space = m._physical(link.a)
+            m._physical(link.b)
+            tensor = _tensor(tensor, space.get("ambient", 3))
+            key = _exchange(link, 0, 0, tensor).key
+            if key not in m._exchanges:
+                raise ValueError("bond operator requires an exchange on this support")
+            term = m._exchanges[key]
+            yield term, tensor if link == term.bond else tuple(zip(*tensor))
 
 
 def _dimension(data):
@@ -248,28 +267,11 @@ class _layout:
                     left=self.opname(link.a, left), right=self.opname(link.b, right),
                     coefficient=coefficient)
 
-    def _bonds(self, op):
-        if op.kind == "energy":
-            for term in op.args[0]:
-                if self.m._exchanges.get(term.key) is not term:
-                    raise ValueError("foreign exchange handle")
-                yield term, term.j
-        else:
-            links, tensors = op.args
-            for link, tensor in zip(links, tensors, strict=True):
-                self.m._physical(link.a)
-                self.m._physical(link.b)
-                key = _exchange(link, 0, 0, tensor).key
-                if key not in self.m._exchanges:
-                    raise ValueError("bond operator requires an exchange on this support")
-                term = self.m._exchanges[key]
-                yield term, tensor if link == term.bond else tuple(zip(*tensor))
-
     def _bond_probe(self, op, sign):
         # The externally chosen orientation fixes the translation of the first
         # endpoint in a spatially modulated derivative.
         def coefficients():
-            for i, (term, matrix) in enumerate(self._bonds(op)):
+            for i, (term, matrix) in enumerate(_bond_tensors(self.m, op)):
                 phase = sign(term.bond.a)
                 if op.kind == "bond" and op.args[0][i] != term.bond:
                     phase = sign(term.bond.a, term.bond.shift)

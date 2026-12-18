@@ -85,7 +85,7 @@ std::array<Matrix, 3> spin_matrices(int twice_spin, int max_level) {
     if (max_level < 1 || max_level > twice_spin || twice_spin == std::numeric_limits<int>::max())
         throw std::invalid_argument("invalid spin or maximum spin level");
     int d = max_level + 1;
-    Real s = twice_spin / 2.L;
+    Real s = twice_spin / Real(2);
     Matrix plus = Matrix::Zero(d, d), z = Matrix::Zero(d, d);
     for (int k = 0; k < d; ++k) {
         Real m = s - k;
@@ -94,7 +94,7 @@ std::array<Matrix, 3> spin_matrices(int twice_spin, int max_level) {
             plus(k - 1, k) = std::sqrt(Real(k) * (twice_spin - k + 1));
     }
     Matrix minus = plus.adjoint();
-    return {Matrix((plus + minus) / 2.L), Matrix((plus - minus) * Complex(0, -0.5L)), z};
+    return {Matrix((plus + minus) / Real(2)), Matrix((plus - minus) * Complex(0, -Real(0.5))), z};
 }
 Matrix onsite_hamiltonian(const Model &m, int a) {
     auto s = spin_matrices(m.atoms[a].twice_spin);

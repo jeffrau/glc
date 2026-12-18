@@ -343,7 +343,7 @@ Real box_size(const pair_detail::Layout &m, int cutoff) {
     const std::size_t b = m.atoms.size();
     Real cells = 1;
     for (int j = 0; j < m.dimension; ++j)
-        cells *= 2.L * cutoff + 1;
+        cells *= Real(2) * cutoff + 1;
     Real size = b * (cells - 1) * b / 2;
     for (int a=0;a<int(b);++a)
         for (int c=a;c<int(b);++c) size+=m.allowed(a,c);
@@ -424,10 +424,10 @@ struct RelativeChannel {
                 continue;
             int col = int(original.size());
             if (!opt.flavor_exchange || t.a == t.b)
-                triplets.emplace_back(i, col, 1.L);
+                triplets.emplace_back(i, col, Real(1));
             else {
                 std::swap(t.a, t.b);
-                Real c = 1 / std::sqrt(2.L);
+                Real c = 1 / std::sqrt(Real(2));
                 triplets.emplace_back(i, col, c);
                 triplets.emplace_back(lookup.at(t), col, c * opt.flavor_exchange);
             }
@@ -580,7 +580,7 @@ Box relative_box(const pair_detail::Layout &m, const Evaluated &blocks, Vec3 q, 
                 // contributes sqrt(2) once, leaving one contributes 1/sqrt(2)
                 // twice. A diagonal hop contributes once per occupant.
                 const bool join = x == y, split = pair[0] == pair[1];
-                Real factor = join == split ? 1.L : join ? std::sqrt(2.L) : 1.L / std::sqrt(2.L);
+                Real factor = join == split ? Real(1) : join ? std::sqrt(Real(2)) : Real(1) / std::sqrt(Real(2));
                 if (y < x)
                     std::swap(x, y);
                 PairType row{x.basis, y.basis, y.cell - x.cell};

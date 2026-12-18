@@ -59,7 +59,7 @@ struct Sum {
 // for i=j>0. Zero is the identity and drops out of the operator support.
 Real norm2(int d, int code) {
     const int i = code / d, j = code % d;
-    return (i == j ? Real(i) * (i + 1) : 2.L) / d;
+    return (i == j ? Real(i) * (i + 1) : Real(2)) / d;
 }
 
 template <class Element, class Emit> void decompose(int d, Element element, Emit emit) {
@@ -72,8 +72,8 @@ template <class Element, class Emit> void decompose(int d, Element element, Emit
             // Subtract before summation so a constant shift cancels locally.
             contrast.add(element(j, j) - diag);
             auto u = element(j, i), v = element(i, j);
-            emit(j * d + i, (u + v) * .5L);
-            emit(i * d + j, (u - v) * Complex(0, .5L));
+            emit(j * d + i, (u + v) * Real(.5));
+            emit(i * d + j, (u - v) * Complex(0, Real(.5)));
         }
         if (i)
             emit(i * d + i, contrast.total() / (Real(i) * (i + 1)));
@@ -92,7 +92,7 @@ Expansion multiply(const Matrix &a, int code, Resource *pool) {
             if (!code)
                 return a(r, c);
             if (i == j)
-                return c > i ? Complex{} : a(r, c) * (c == i ? -Real(i) : 1.L);
+                return c > i ? Complex{} : a(r, c) * (c == i ? -Real(i) : Real(1));
             if (c == i)
                 return a(r, j) * (i < j ? Complex(1) : Complex(0, -1));
             if (c == j)

@@ -360,11 +360,43 @@ def test_isolated_triplet_pole(tmp_path):
     path = tmp_path/"triplet.json"
     result.save(path)
     qs = [[.5], [.31], [0]]
+    # Singlet, triplet and quintet are projectors, not individual box indices.
+    point, = result.pair_spectrum([[.5]], cutoff=12, mesh=80, order=1)
+    assert [(p.status, p.multiplicity) for p in point.poles] == [
+        ("bound", 1), ("bound", 3), ("antibound", 5)]
+    singlet, triplet = point.bound_states
+    assert len(triplet.candidates) == 3
+    assert triplet.weight("spin") == pytest.approx(point["response"]["groups"][1]["tensor"][0][0][0])
+    assert sum(p.weight("spin") for p in point.poles) + point.continuum_weight("spin") == pytest.approx(
+        point.total_weight("spin"))
+    assert point.levels[2].multiplicity == 99
+    assert point.continuum_weight("spin") == point.levels[2].weight("spin")
+
+    # A mixed multiplet has one indivisible tensor, even when just one
+    # member failed the convergence checks or met the continuum edge.
+    point["candidates"].reverse()
+    for partial in (False, True):
+        candidate = triplet.candidates[1]
+        if partial:
+            point["candidates"].remove(candidate)
+        else:
+            candidate["status"] = "unresolved"
+        mixed, = point.unresolved
+        assert mixed.multiplicity == 3 and point.bound_states == (singlet,)
+        assert mixed.weight("spin") == triplet.weight("spin")
+        assert point.continuum_weight("spin") == point.levels[2].weight("spin")
+
+    energy_only = dict(cfg)
+    del energy_only["dynamics"]
+    bare, = glc.run(energy_only).pair_spectrum([[.45]], cutoff=12, mesh=80, order=1)
+    assert [p.multiplicity for p in bare.poles] == [1, 3, 5]
+
     tensors = glc.Result.load(path).pair_weight_series(qs)
     higher = glc.run(m.request(order=4, two_particle=True, probes=[dict(kind="spin")],
                                momenta=qs, limits=dict(max_states=4096)))
     for j,t in enumerate(tensors):
         assert (t["amplitude_order"],t["known_order"]) == (3,4)
+        assert t.total_weight("spin").order == 4
         assert [z[0][0][0] for z in t["total_tensor_series"]] == pytest.approx(
             higher.series(f"two_particle_weight_q{j}_probe0").coefficients, abs=1e-13)
     if binary := os.environ.get("GLC_TEST_BINARY"):
@@ -390,6 +422,15 @@ def test_isolated_triplet_pole(tmp_path):
     assert pole["splitting_order"] == 2
     assert pole["energy"] == pytest.approx([2,0,-.28125,.0625])
     assert pole["tensor_order"] == 5
+    state, = even.bound_states
+    assert (state.energy.order, state.weight("spin").order) == (3, 5)
+    odd, = result.pair_bound_series([[.5]], relative_parity="odd", flavor_exchange="antisymmetric")
+    partner, = odd.bound_states
+    continuum = tensors[0].total_weight("spin") - state.weight("spin") - partner.weight("spin")
+    assert continuum.order == 4
+    assert continuum.coefficients == pytest.approx([
+        t[0][0][0] - a[0][0][0] - b[0][0][0] for t, a, b in
+        zip(tensors[0]["total_tensor_series"], pole["tensor"], triplet["tensor"])])
     assert 4*pole["tensor"][4][0][0][0] == pytest.approx(1/384)
     assert 4*pole["tensor"][5][0][0][0] == pytest.approx(.005642361111111111)
     automatic, = result.pair_bound_series([[.5]], **channel)

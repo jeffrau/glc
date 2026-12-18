@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 3 || std::string(argv[1]) == "--help") {
             std::cout << "Usage:\n  glc symmetry MODEL.json [--internal]\n  glc run MODEL.json [--order N] "
-                         "[--arithmetic floating|rational] "
+                         "[--arithmetic floating|quad|rational] "
                          "[--symmetry|--no-symmetry] [--no-cache] [--no-pruning]\n  glc pade "
                          "SERIES.json M N "
                          "[--series NAME] [--dlog] [--at X] [--diagnostics] [pole options]\n"
@@ -45,6 +45,12 @@ int main(int argc, char **argv) {
         std::string command = argv[1];
         auto text = read_text(argv[2]);
         json input = command == "run" ? json::object() : json::parse(text), output;
+        bool wide = input.is_object() && (input.value("arithmetic", "") == "quad" ||
+            (input.contains("expansion") && input.at("expansion").value("arithmetic", "") == "quad"));
+        auto emit_quad = [&](std::string_view task, const json &options = json::object()) {
+            std::cout << quad_json(task, text, options.dump()) << '\n';
+            return 0;
+        };
         if (input.contains("coefficient_encoding"))
             throw std::invalid_argument(
                 "convert exact coefficients explicitly before numerical analysis");
@@ -71,16 +77,19 @@ int main(int argc, char **argv) {
                 else
                     throw std::invalid_argument("unknown/incomplete argument: " + a);
             }
-            output = run_json_text(
-                text, input,
-                [](std::size_t size, std::size_t count) {
-                    std::cerr << "cluster support " << size << ": " << count << " classes/states\n";
-                },
-                order);
-            for (auto key : {"two_particle", "isolated_pair"})
-                if (output.contains(key) && output.at(key).contains("grading_warning"))
-                    std::cerr << "warning: " << output.at(key).at("grading_warning").get<std::string>()
-                              << '\n';
+            auto progress = [](std::size_t size, std::size_t count) {
+                std::cerr << "cluster support " << size << ": " << count << " classes/states\n";
+            };
+            auto encoded = run_json_string(text, input, progress, order, 2);
+            if (encoded.find("grading_warning") != std::string::npos) {
+                auto result = json::parse(encoded);
+                for (auto key : {"two_particle", "isolated_pair"})
+                    if (result.contains(key) && result.at(key).contains("grading_warning"))
+                        std::cerr << "warning: " << result.at(key).at("grading_warning").get<std::string>()
+                                  << '\n';
+            }
+            std::cout << encoded << '\n';
+            return 0;
         } else if (command == "band-series" || command == "spectrum") {
             bool series = command == "band-series";
             json points, direction;
@@ -102,12 +111,18 @@ int main(int argc, char **argv) {
                 else
                     throw std::invalid_argument("invalid " + command + " argument " + arg);
             }
+            if (wide)
+                return emit_quad(command, {{"momenta", points}, {"at", lambda},
+                                           {"direction", direction}, {"order", order}});
             output = series ? band_branches_json(input, points, direction, order)
                             : spectrum_json(input, points, lambda, order);
         } else if (command == "pair-weights") {
             if (argc != 5 || std::string(argv[3]) != "--momenta")
                 throw std::invalid_argument("pair-weights requires --momenta");
-            output = pair_weight_series_json(input, json::parse(argv[4]));
+            auto points = json::parse(argv[4]);
+            if (wide)
+                return emit_quad(command, {{"momenta", points}});
+            output = pair_weight_series_json(input, points);
         } else if (command == "pair-spectrum" || command == "pair-bound-series") {
             bool series = command == "pair-bound-series";
             PairSeriesOptions formal;
@@ -162,6 +177,14 @@ int main(int argc, char **argv) {
                 } else
                     throw std::invalid_argument("invalid " + command + " argument: " + flag);
             }
+            if (wide)
+                return emit_quad(command, {{"momenta", momenta}, {"at", lambda},
+                    {"cutoff", series ? formal.cutoff : options.cutoff}, {"order", options.order},
+                    {"mesh", options.mesh}, {"max_dimension", options.max_dimension},
+                    {"eta", options.eta}, {"frequencies", options.frequencies},
+                    {"fixed_cutoff", formal.fixed_cutoff}, {"relative_parity", formal.relative_parity},
+                    {"relative_axis", formal.relative_axis}, {"flavor_exchange", formal.flavor_exchange},
+                    {"tolerance", formal.tolerance}});
             if (series) {
                 formal.order = options.order;
                 formal.mesh = options.mesh;
@@ -170,6 +193,8 @@ int main(int argc, char **argv) {
             } else
                 output = pair_spectrum_json(input, momenta, lambda, options);
         } else if (command == "symmetry") {
+            if (wide && (argc == 3 || (argc == 4 && std::string(argv[3]) == "--internal")))
+                return emit_quad(argc == 3 ? "symmetry" : "internal-symmetry");
             if (argc == 3)
                 output = symmetry_json(input);
             else if (argc == 4 && std::string(argv[3]) == "--internal")

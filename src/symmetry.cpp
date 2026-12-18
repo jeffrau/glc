@@ -54,7 +54,7 @@ std::vector<SymmetryGenerator> symmetry_detail::discover(const Model &model,
     double cell[3][3];
     for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j)
-            cell[i][j] = lattice(i, j);
+            cell[i][j] = double(lattice(i, j));
     std::vector<std::array<double, 3>> positions;
     std::vector<int> types;
     for (const auto &atom : model.atoms) {

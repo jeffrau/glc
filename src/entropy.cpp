@@ -43,7 +43,7 @@ Series entropy_energy_series(const Series &log_partition) {
     finite_series(log_partition);
     if (log_partition.order() < 2 || !(log_partition.c[0] > 0) || !(log_partition.c[2] > 0))
         throw std::invalid_argument("entropy continuation needs logZ through order two, positive entropy and variance");
-    Series energy = (-1.L) * log_partition.derivative();
+    Series energy = (-Real(1)) * log_partition.derivative();
     energy.c[0] = 0;
     return reversion(energy).integral(log_partition.c[0]);
 }

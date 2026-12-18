@@ -11,7 +11,7 @@ TraceAction TraceAction::reversal(const Prepared &p, bool anti) {
     for (const auto &atom : p.model->atoms) {
         auto &map = u.sites.emplace_back();
         for (int k = 0; k <= atom.twice_spin; ++k)
-            map.push_back({atom.twice_spin - k, anti && k % 2 ? -1.L : 1.L});
+            map.push_back({atom.twice_spin - k, anti && k % 2 ? -Real(1) : Real(1)});
     }
     return u;
 }
@@ -29,7 +29,7 @@ std::optional<TraceAction> TraceAction::exact(const SymmetryAction &u) {
                 if (z == Complex{})
                     continue;
                 if (used[i] || int(map.size()) != j ||
-                    (z != 1.L && z != -1.L && z != Complex(0, 1) && z != Complex(0, -1)))
+                    (z != Real(1) && z != -Real(1) && z != Complex(0, 1) && z != Complex(0, -1)))
                     return {};
                 used[i] = true;
                 map.push_back({i, z});
@@ -134,7 +134,7 @@ Matrix spin_rotation(int twice, const Tensor &r, bool anti, Real tol) {
     require(es.info() == Eigen::Success, "spin_rotation", "eigensystem");
     Matrix u = es.eigenvectors() *
                es.eigenvalues()
-                   .unaryExpr([&](Real x) { return std::polar(1.L, -angle.angle() * x); })
+                   .unaryExpr([&](Real x) { return std::polar(Real(1), -angle.angle() * x); })
                    .asDiagonal() *
                es.eigenvectors().adjoint();
     for (int k = 0; k < 3; ++k) {

@@ -1,23 +1,42 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.24.2 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.26.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Eigen3 REQUIRED NO_MODULE)
 find_package(Boost REQUIRED)
 find_package(nlohmann_json 3.2 REQUIRED)
-add_library(glc_core src/entropy.cpp src/series.cpp src/model.cpp src/clusters.cpp src/high_temperature.cpp src/zero_temperature.cpp src/response.cpp src/excitation.cpp src/rectangles.cpp src/bloch.cpp src/pair.cpp src/pair_support.cpp src/pair_clusters.cpp src/pair_spectrum.cpp src/pair_series.cpp src/sites.cpp src/pade.cpp src/symmetry.cpp src/symmetry_action.cpp src/symmetry_verify.cpp src/symmetry_group.cpp src/symmetry_spin_space.cpp src/spin_tensors.cpp)
-target_sources(glc_core PRIVATE src/thermal_response.cpp src/isolated_pair.cpp src/particle_grading.cpp src/spin_graph.cpp src/local_system.cpp src/internal_symmetry.cpp src/internal_frame.cpp src/representations.cpp src/local_symmetry.cpp src/local_axis.cpp src/local_clusters.cpp src/local_waves.cpp src/local_embedding.cpp src/local_vacuum.cpp src/band_series.cpp src/static_response.cpp)
-target_sources(glc_core PRIVATE src/thermal_covariance.cpp src/frequency_moments.cpp src/ground_moments.cpp src/renyi.cpp src/site_order.cpp src/pade_analysis.cpp src/coupled.cpp)
-target_include_directories(glc_core PUBLIC include)
-target_link_libraries(glc_core PUBLIC Eigen3::Eigen PRIVATE Boost::headers)
-target_compile_options(glc_core PRIVATE -Wall -Wextra -Wpedantic)
+set(glc_solver_sources
+  src/entropy.cpp src/series.cpp src/model.cpp
+  src/clusters.cpp src/high_temperature.cpp src/zero_temperature.cpp
+  src/response.cpp src/excitation.cpp src/rectangles.cpp
+  src/bloch.cpp src/pair.cpp src/pair_support.cpp
+  src/pair_clusters.cpp src/pair_spectrum.cpp src/pair_series.cpp
+  src/sites.cpp src/pade.cpp src/symmetry.cpp
+  src/symmetry_action.cpp src/symmetry_verify.cpp src/symmetry_group.cpp
+  src/symmetry_spin_space.cpp src/spin_tensors.cpp src/thermal_response.cpp
+  src/isolated_pair.cpp src/particle_grading.cpp src/spin_graph.cpp
+  src/local_system.cpp src/internal_symmetry.cpp src/internal_frame.cpp
+  src/representations.cpp src/local_symmetry.cpp src/local_axis.cpp
+  src/local_clusters.cpp src/local_waves.cpp src/local_embedding.cpp
+  src/local_vacuum.cpp src/band_series.cpp src/static_response.cpp
+  src/thermal_covariance.cpp src/frequency_moments.cpp src/ground_moments.cpp
+  src/renyi.cpp src/site_order.cpp src/pade_analysis.cpp
+  src/coupled.cpp
+)
+set(glc_json_sources
+  src/classical.cpp src/classical_covariance.cpp src/json_api.cpp
+  src/local_json.cpp src/symmetry_json.cpp
+)
+add_library(glc_dependencies INTERFACE)
+target_include_directories(glc_dependencies INTERFACE include)
+target_link_libraries(glc_dependencies INTERFACE Eigen3::Eigen Boost::headers)
 # Cluster workers own parallelism; avoid nested or implicit Eigen worker pools.
-target_compile_definitions(glc_core PUBLIC EIGEN_DONT_PARALLELIZE=1)
+target_compile_definitions(glc_dependencies INTERFACE EIGEN_DONT_PARALLELIZE=1)
 find_package(OpenMP QUIET COMPONENTS CXX)
 if(OpenMP_CXX_FOUND)
-  target_link_libraries(glc_core PUBLIC OpenMP::OpenMP_CXX)
-  target_compile_definitions(glc_core PUBLIC GLC_HAVE_OPENMP=1)
+  target_link_libraries(glc_dependencies INTERFACE OpenMP::OpenMP_CXX)
+  target_compile_definitions(glc_dependencies INTERFACE GLC_HAVE_OPENMP=1)
 endif()
 option(GLC_WITH_SPGLIB "Enable optional spglib symmetry inference" ON)
 if(GLC_WITH_SPGLIB)
@@ -25,14 +44,21 @@ if(GLC_WITH_SPGLIB)
   if(PkgConfig_FOUND)
     pkg_check_modules(SPGLIB QUIET IMPORTED_TARGET spglib)
     if(SPGLIB_FOUND)
-      target_link_libraries(glc_core PRIVATE PkgConfig::SPGLIB)
-      target_compile_definitions(glc_core PUBLIC GLC_HAVE_SPGLIB=1)
+      target_link_libraries(glc_dependencies INTERFACE PkgConfig::SPGLIB)
+      target_compile_definitions(glc_dependencies INTERFACE GLC_HAVE_SPGLIB=1)
     endif()
   endif()
 endif()
-add_library(glc_json src/json_api.cpp src/local_json.cpp src/symmetry_json.cpp)
+add_library(glc_core ${glc_solver_sources})
+target_link_libraries(glc_core PUBLIC glc_dependencies)
+target_compile_options(glc_core PRIVATE -Wall -Wextra -Wpedantic)
+add_library(glc_json ${glc_json_sources})
 target_link_libraries(glc_json PUBLIC glc_core nlohmann_json::nlohmann_json)
 target_compile_definitions(glc_json PRIVATE GLC_VERSION="${PROJECT_VERSION}")
+option(GLC_WITH_QUAD "Build the optional IEEE binary128 solver" OFF)
+if(GLC_WITH_QUAD)
+  include(cmake/Quad.cmake)
+endif()
 option(GLC_WITH_EXACT "Enable GMP rational linked-cluster calculations" OFF)
 if(GLC_WITH_EXACT)
   find_path(GLC_GMPXX_INCLUDE gmpxx.h REQUIRED)
@@ -134,6 +160,7 @@ if(BUILD_TESTING)
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_python.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_quad.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pade_analysis.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_particle_grading.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_isolated_pair.py
@@ -158,6 +185,12 @@ if(BUILD_TESTING)
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spin_observable.py)
+      add_test(NAME classical_thermal COMMAND ${CMAKE_COMMAND} -E env
+        "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
+        "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
+        ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_classical.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_classical_covariance.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_classical_contour.py)
       add_test(NAME spin_api COMMAND ${CMAKE_COMMAND} -E env
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"

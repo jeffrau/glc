@@ -35,7 +35,7 @@ Series log_trace(const Polynomial &a, const Polynomial &b) {
 
 Series renyi(const Polynomial &rho, int index) {
     if (index == 2)
-        return -1.L * log_trace(rho, rho);
+        return -Real(1) * log_trace(rho, rho);
     // Binary powering in the truncated series ring. The cost depends
     // logarithmically on the index, with no tensor product of replicas.
     auto power = rho;
@@ -45,7 +45,7 @@ Series renyi(const Polynomial &rho, int index) {
         if (bit & m)
             power = multiply(power, rho);
     }
-    return (1.L / (1 - index)) * log_trace(power, rho);
+    return (Real(1) / (1 - index)) * log_trace(power, rho);
 }
 
 Polynomial density(const Space &s, const std::vector<Vector> &psi, Mask mask) {

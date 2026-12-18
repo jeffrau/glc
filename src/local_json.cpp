@@ -71,7 +71,7 @@ OperatorModel parse_local_model(const json &j, int max_d) {
     if (j.contains("lattice"))
         m.lattice = tensor(j.at("lattice"));
     auto field = vec(j.value("field", json::array({0, 0, 0})));
-    Real mu = j.value("mu_b", 1.L);
+    Real mu = j.value("mu_b", Real(1));
     need(max_d > 0 && j.at("sites").is_array() && field.allFinite() && std::isfinite(mu),
          "invalid local geometry");
     for (const auto &s : j.at("sites")) {
@@ -226,7 +226,7 @@ LocalProbe probe(const json &q, const OperatorModel &m, Real mu) {
             auto &A = sa.operators.at(l);
             auto pos = location(sa, l);
             auto id = x.value("id", "component_" + std::to_string(out.components.size()));
-            Real factor = x.value("coefficient", 1.L);
+            Real factor = x.value("coefficient", Real(1));
             if (x.contains("b")) {
                 int b = integer(x.at("b"));
                 auto &sb = m.sites.at(b);
@@ -421,7 +421,7 @@ FrequencyResult local_frequency_moments(const json &input, int n, std::size_t by
     auto m = compile_local(parse_local_model(j, option(limits, "max_local_dimension", 4096)), {}, true);
     std::vector<LocalProbe> probes;
     for (const auto &q : input.at("frequency_moments").at("probes"))
-        probes.push_back(probe(q, m.model, j.value("mu_b", 1.L)));
+        probes.push_back(probe(q, m.model, j.value("mu_b", Real(1))));
     return frequency_moments(m, n, probes, bytes, std::move(progress));
 }
 
@@ -661,17 +661,17 @@ json run_local_json(const json &input, int override_order, Progress progress,
         limits.max_dense_workspace_bytes = request.max_local_workspace_bytes;
     }
     if (input.contains("observable"))
-        request.observable = probe(input.at("observable"), m, j.value("mu_b", 1.L));
+        request.observable = probe(input.at("observable"), m, j.value("mu_b", Real(1)));
     if (input.contains("observables"))
         for (const auto &q : input.at("observables")) {
-            auto op = probe(q, m, j.value("mu_b", 1.L));
+            auto op = probe(q, m, j.value("mu_b", Real(1)));
             need(!op.components.empty(), "thermal observable needs at least one component");
             request.thermal_observables.push_back(std::move(op));
         }
     if (input.contains("dynamics")) {
         keys(input.at("dynamics"), {"probes"});
         for (auto &q : input.at("dynamics").at("probes"))
-            request.probes.push_back(probe(q, m, j.value("mu_b", 1.L)));
+            request.probes.push_back(probe(q, m, j.value("mu_b", Real(1))));
         need(!request.probes.empty(), "dynamics needs a local probe");
     }
     json reports;
@@ -705,7 +705,7 @@ json run_local_json(const json &input, int override_order, Progress progress,
                                 request.internal_symmetry, 0, limits.support_bytes_per_worker());
         std::vector<LocalProbe> operators;
         for (const auto &q : section.at("probes"))
-            operators.push_back(probe(q, cm.model, j.value("mu_b", 1.L)));
+            operators.push_back(probe(q, cm.model, j.value("mu_b", Real(1))));
         json out = {{"schema_version", 1}, {"software_version", version},
                     {"computed_order", n}, {"local_schema", 1}, {"backend", kind},
                     {"algorithm", "clusters"}, {"input", input}};
@@ -717,7 +717,7 @@ json run_local_json(const json &input, int override_order, Progress progress,
     auto equal_time = [&](json &out, const CompiledModel &cm) {
         run_static_json<LocalProbe>(
             out, input, limits, cm.physical_spins,
-            [&](const json &q) { return probe(q, cm.model, j.value("mu_b", 1.L)); },
+            [&](const json &q) { return probe(q, cm.model, j.value("mu_b", Real(1))); },
             [&](const StaticRequest<LocalProbe> &req) {
                 return thermal_covariance(cm, n, req, progress);
             });
@@ -742,7 +742,7 @@ json run_local_json(const json &input, int override_order, Progress progress,
         json scratch;
         run_static_json<LocalProbe>(
             scratch, input, limits, cm.physical_spins,
-            [&](const json &q) { return probe(q, cm.model, j.value("mu_b", 1.L)); },
+            [&](const json &q) { return probe(q, cm.model, j.value("mu_b", Real(1))); },
             [&](const StaticRequest<LocalProbe> &req) {
                 return request.thermal ? thermal_covariance(cm, n, req) : static_response(cm, n, req);
             });
@@ -830,13 +830,13 @@ json run_local_json(const json &input, int override_order, Progress progress,
                                           f.quantization_axis[2]};
         if (!f.twice_m.empty())
             for (int m : f.twice_m)
-                frame["magnetic_number"].push_back(0.5L * m);
+                frame["magnetic_number"].push_back(Real(0.5) * m);
         if (!f.coupled_spins.empty())
             for (const auto &path : f.coupled_spins) {
-                frame["total_spin"].push_back(0.5L * path.back());
+                frame["total_spin"].push_back(Real(0.5) * path.back());
                 json labels = json::array();
                 for (int t : path)
-                    labels.push_back(t < 0 ? json(nullptr) : json(0.5L * t));
+                    labels.push_back(t < 0 ? json(nullptr) : json(Real(0.5) * t));
                 frame["coupled_spins"].push_back(std::move(labels));
             }
         if (!f.parity.empty())
@@ -875,14 +875,14 @@ json run_local_json(const json &input, int override_order, Progress progress,
         out["series"][name + "_per_cell"] = encode_series(s, variable, "per translation cell");
         if (cm.physical_spins)
             out["series"][name + "_per_site"] =
-                encode_series((1.L / *cm.physical_spins) * s, variable, "per physical spin");
+                encode_series((Real(1) / *cm.physical_spins) * s, variable, "per physical spin");
     };
     if (request.thermal) {
         equal_time(out, cm);
         auto &z = result.log_partition;
         symmetry_output(out, reports, limits);
         add("log_partition", z);
-        add("energy", (-1.L) * z.derivative());
+        add("energy", (-Real(1)) * z.derivative());
         add("heat_capacity_over_kB", z.derivative().derivative().shifted(2));
         add("entropy_over_kB", z - z.derivative().shifted(1));
         if (result.thermal_response) {
@@ -904,7 +904,7 @@ json run_local_json(const json &input, int override_order, Progress progress,
         add("observable", r.expectation);
     run_static_json<LocalProbe>(
         out, input, limits, cm.physical_spins,
-        [&](const json &q) { return probe(q, cm.model, j.value("mu_b", 1.L)); },
+        [&](const json &q) { return probe(q, cm.model, j.value("mu_b", Real(1))); },
         [&](const StaticRequest<LocalProbe> &req) { return static_response(cm, n, req); });
     if (!request.excitations) {
         symmetry_output(out, reports, limits);
@@ -951,7 +951,7 @@ json run_local_json(const json &input, int override_order, Progress progress,
                                    {"transition_amplitudes", entries(t.amplitudes)}});
         }
     }
-    Real lambda = e.value("evaluate_at", 1.L);
+    Real lambda = e.value("evaluate_at", Real(1));
     auto momenta = e.value("momenta", json::array({json::array({0, 0, 0})}));
     need(momenta.is_array(), "momenta must be an array");
     if (request.pairs) {

@@ -37,6 +37,22 @@ def test_neel_dispersion_and_longitudinal_weight(tmp_path):
     assert r.two_particle is None and "bands" not in r and "dynamics" not in r
     block = r["isolated_pair"]
     assert block["free_pair_separation"] == 1 and block["bare_status"] == "bound"
+    family = r.isolated_pair_series()
+    assert family == block["momenta"]
+    assert family[0].probes == ("Sz",)
+    assert "isolated_pair_series" in r.describe()
+    assert [p.multiplicity for p in family[0].bound_states] == [1, 2, 1]
+    assert family[0].poles[0].weight("Sz").order == 5
+    for i, point in enumerate(family):
+        total = point.total_weight("Sz")
+        assert total.name == f"isolated_pair_weight_q{i}_probe0"
+        assert total.order == 2
+        assert sum(p.weight("Sz") for p in point.poles).truncate(2).coefficients == pytest.approx(
+            total.coefficients)
+        for state, raw in zip(point.poles, point["poles"], strict=True):
+            assert state.energy.name == raw["series_key"]
+            assert state.energy.coefficients == pytest.approx(raw["energy"])
+            assert state.weight("Sz").order == raw["tensor_order"]
     assert len(block["pair_types"]) == 4
     assert block["one_frozen_solves"] and block["two_frozen_solves"]
     assert block["forbidden_weight_residual"] < 1e-13

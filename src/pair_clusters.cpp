@@ -120,8 +120,10 @@ void Jobs::submit(const Cluster &cluster, std::vector<Site> sites,
         job.graph = graphs.lookup(cluster.size(), cluster, job.sites, job.probes, linked);
         if (job.graph.hit && !job.probes.empty()) {
             --ground.response_solves;
-            if (hamiltonian)
+            if (hamiltonian) {
                 --ground.response_shared_with_pairs;
+                ++ground.shared_pair_cache_hits;
+            }
         }
     }
     bytes += cost;

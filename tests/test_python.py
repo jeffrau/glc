@@ -591,6 +591,80 @@ def test_ising_pair_bound_series(tmp_path):
     assert bare.pair_spectrum([[0]], cutoff=6)[0]["box_energies"][0] == 5
 
 
+def test_named_pair_responses():
+    import runpy
+    config = runpy.run_path(str(ROOT / "examples/python/ising_pairs.py"))["configuration"]()
+    r = glc.run(config)
+    probes = {"double": {"B": 2j}, "original": "B"}
+    point, = r.pair_spectrum([[0]], cutoff=32, probes=probes)
+    raw = json.dumps(point)
+    assert point.probes == ("double", "original")
+    pole, = point.bound_states
+    assert pole.weight("original") == pytest.approx(.16)
+    assert pole.weight("double") == pytest.approx(.64)
+    assert point.total_weight("original") == pytest.approx(.25)
+    assert point.continuum_weight("double") == pytest.approx(.36)
+    assert not point.unresolved
+    assert json.dumps(point) == raw
+    assert glc.pairs.PairSpectrum(json.loads(raw)).bound_states == point.bound_states
+    with pytest.raises(KeyError, match="unknown response channel"):
+        point.total_weight("B")
+    with pytest.raises(ValueError, match="frequencies and eta"):
+        point.spectrum("original")
+    with pytest.raises(ValueError, match="add_isolated_pair"):
+        r.isolated_pair_series()
+
+    formal, = r.pair_bound_series([[0]], order=2, probes=probes)
+    state, = formal.bound_states
+    assert (state.energy.order, state.energy.variable) == (2, "lambda")
+    assert state.weight("double").coefficients == pytest.approx([1, 0, -.36])
+    total, = r.pair_weight_series([[0]], probes=probes)
+    assert total.probes == formal.probes == point.probes
+    rest = total.total_weight("double") - state.weight("double")
+    assert rest.coefficients == pytest.approx([0, 0, .36])
+
+    # A short box leaves the exterior line unresolved. It contributes
+    # to the total spectrum but cannot be counted as scattering.
+    small, = r.pair_spectrum([[0]], cutoff=2, frequencies=[5, 6], eta=.1, probes=probes)
+    assert not small.poles and not small.bound_states
+    unresolved, = small.unresolved
+    assert unresolved.weight("original") > 0
+    assert small.continuum_weight("original") + unresolved.weight("original") == pytest.approx(.25)
+    scattering = small.spectrum("original", scattering_only=True)
+    assert all(0 < s < t for s, t in zip(scattering, small.spectrum("original"), strict=True))
+    assert small.spectrum("double", scattering_only=True) == pytest.approx([4*s for s in scattering])
+    with pytest.raises(ValueError, match="Boolean"):
+        small.spectrum("double", scattering_only="false")
+
+    del config["dynamics"]
+    bare = glc.run(config)
+    energy, = bare.pair_spectrum([[0]], cutoff=32)
+    series, = bare.pair_bound_series([[0]])
+    assert energy.bound_states[0].energy == pytest.approx(pole.energy)
+    assert series.bound_states[0].energy(1) == pytest.approx(pole.energy)
+    for read_weight in (energy.total_weight, energy.continuum_weight, energy.spectrum,
+                        energy.bound_states[0].weight, series.bound_states[0].weight):
+        with pytest.raises(ValueError, match="add_dynamical_structure_factor"):
+            read_weight("B")
+
+
+def test_pair_in_gap_weights():
+    import runpy
+    rhombic = runpy.run_path(str(ROOT / "examples/python/particle_grading.py"))["rhombic"]
+    with pytest.warns(UserWarning, match="Explicit particle grading"):
+        r = glc.run(rhombic(4))
+    # The two isolated poles follow a tenfold degenerate scattering group.
+    point, = r.pair_spectrum([[0]], cutoff=10, at=.1, frequencies=[6.1], eta=.1)
+    assert [p.status for p in point.poles] == ["in_gap", "in_gap"]
+    assert not point.bound_states and not point.unresolved
+    assert point.levels[0].multiplicity == 10
+    assert point.poles[0].candidates[0]["box_index"] == 10
+    weight = sum(p.weight("Sz") for p in point.poles)
+    assert weight > .01
+    assert point.continuum_weight("Sz") + weight == pytest.approx(point.total_weight("Sz"))
+    assert point.spectrum("Sz", scattering_only=True)[0] < point.spectrum("Sz")[0]
+
+
 def test_ising_pair_compact_budget():
     import runpy
     configuration = runpy.run_path(str(ROOT/"examples/python/ising_pairs.py"))["configuration"]
@@ -1103,8 +1177,9 @@ def test_kitaev_111_missing_weight():
     ("anisotropic_chain", 3, True),
     ("kitaev_111_bond_dynamics", 3, True),
 ])
-def test_translated_probe_reuse(name, order, pairs):
-    cfg = glc.load_example(name)
+@pytest.mark.parametrize("arithmetic", [None, "quad"] if glc.has_quad else [None])
+def test_translated_probe_reuse(name, order, pairs, arithmetic):
+    cfg = glc.load_example(name, arithmetic=arithmetic)
     if name == "anisotropic_chain":
         cfg["dynamics"] = {"probes": [
             cfg["observable"],
@@ -1120,13 +1195,19 @@ def test_translated_probe_reuse(name, order, pairs):
     assert slow["response_clusters"] == slow["response_solves"]
     assert slow["shared_with_pair_hamiltonian"] == 0
     if pairs:
-        assert fast["shared_with_pair_hamiltonian"] == a["two_particle"]["cluster_count"]
-        # Compare sparse rows by physical key, allowing roundoff zeros.
-        for u, v in zip(a.two_particle.transitions, b.two_particle.transitions):
+        # A joint batch can be restored from an equivalent graph instead of solved.
+        shared = fast["shared_with_pair_hamiltonian"]
+        hits = fast.get("shared_pair_cache_hits", 0)
+        assert 0 < shared <= fast["response_solves"]
+        assert shared + hits == a["two_particle"]["cluster_count"]
+        assert hits <= a.get("topological_graphs", {}).get("pair", {}).get("reused", 0)
+        assert not slow.get("shared_pair_cache_hits", 0)
+        # Result maps use physical pair labels, independent of sparse row numbering.
+        x, y = a.two_particle, b.two_particle
+        for u, v in zip((x.interaction, *x.transitions), (y.interaction, *y.transitions), strict=True):
             for k in u.keys() | v.keys():
                 zero = (0j,)*(order+1)
                 assert u.get(k, zero) == pytest.approx(v.get(k, zero), abs=2e-13)
-        same(a["two_particle"]["interaction"], b["two_particle"]["interaction"])
         same(a["two_particle"]["momenta"], b["two_particle"]["momenta"])
     else:
         assert fast["shared_with_pair_hamiltonian"] == 0

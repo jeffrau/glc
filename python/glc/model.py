@@ -94,18 +94,22 @@ def _real(x):
     return x
 
 
-def _tensor(value):
+def _tensor(value, dim=3):
     if hasattr(value, "tolist"):
         value = value.tolist()
     if isinstance(value, (Real, Decimal, str)):
         v = _real(value)
-        return tuple(tuple(v if i == k else 0 for i in range(3)) for k in range(3))
+        if dim is None:
+            return v  # a probe can be declared before the ambient dimension is known
+        return tuple(tuple(v if i == k else 0 for i in range(dim)) for k in range(dim))
     try:
         rows = tuple(tuple(map(_real, row)) for row in value)
     except TypeError as err:
-        raise ValueError("expected a real scalar or a 3 by 3 tensor") from err
-    if len(rows) != 3 or any(len(r) != 3 for r in rows):
-        raise ValueError("expected a 3 by 3 tensor")
+        raise ValueError("expected a real scalar or a square tensor") from err
+    if dim is None:
+        dim = len(rows)
+    if not dim or len(rows) != dim or any(len(r) != dim for r in rows):
+        raise ValueError(f"expected a {dim} by {dim} tensor")
     return rows
 
 

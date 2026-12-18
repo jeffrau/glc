@@ -2,52 +2,44 @@
 
 With GLC and Matplotlib installed, run from the repository root.
 
-    python docs/python/figures/plot_pairs.py xxz-pairs.json
+    python docs/python/figures/plot_pairs.py
 """
 
 import argparse
-import math
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import glc
 
 
 def spectrum(result):
-    """Evaluate the total intensity and sum the scattering groups separately."""
+    """Total and scattering intensities on the same grid."""
     omega = [4.3 + i / 100 for i in range(311)]
     eta = .08
     point, = result.pair_spectrum([[0]], at=1, order=4, cutoff=128, mesh=128,
                                   frequencies=omega, eta=eta)
-    response = point["response"]
-    bound, = [c for c in point["candidates"] if c["status"] == "bound"]
-    levels = [g for g in response["groups"]
-              if not g["first"] <= bound["box_index"] < g["first"] + g["multiplicity"]]
-    total = [w[0][0][0] for w in response["structure_factor"]]
-    scattering = [sum(g["tensor"][0][0][0] * eta / math.pi /
-                      ((w - g["energy"])**2 + eta**2) for g in levels)
-                  for w in omega]
+    total = point.spectrum("D")
+    scattering = point.spectrum("D", scattering_only=True)
     return omega, total, scattering
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("result", type=Path)
-    parser.add_argument("--output", type=Path, default=Path("xxz-pairs.png"))
+    parser.add_argument("result", nargs="?", default="xxz-pairs.json")
+    parser.add_argument("--output", default="xxz-pairs.png")
     args = parser.parse_args()
     result = glc.Result.load(args.result)
-    if result.order != 4 or [p["name"] for p in result["two_particle"]["probes"]] != ["D"]:
+    if result.order != 4 or result.two_particle is None or result.two_particle.probes != ("D",):
         parser.error("Expected the fourth-order D response from the XXZ pair tutorial.")
     q = [i / 128 for i in range(65)]
     path = result.pair_spectrum([[k] for k in q], cutoff=48, mesh=64)
     lower, upper = zip(*(p["continuum"][0] for p in path))
     energies = []
     for point in path:
-        pole, = [c for c in point["candidates"] if c["status"] == "bound"]
-        energies.append(pole["energy"])
+        pole, = point.bound_states
+        energies.append(pole.energy)
     omega, total, scattering = spectrum(result)
 
-    plt.style.use(Path(__file__).resolve().parents[3] / "scripts/default.mplstyle")
+    plt.style.use("scripts/default.mplstyle")
     fig, (disp, spec) = plt.subplots(1, 2, figsize=(6.7, 3.9), sharey=True,
                                     gridspec_kw={"width_ratios": [1.3, 1]})
     disp.fill_between(q, lower, upper, color="C2", alpha=.18, linewidth=0)

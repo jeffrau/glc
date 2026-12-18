@@ -52,8 +52,8 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
             if (!req.A)
                 throw std::invalid_argument("a static wavevector requires A");
             for (int i = 0; i < 3; ++i) {
-                Real x = std::remainder(q[i], 1.L);
-                if (!std::isfinite(x) || (x != 0 && std::abs(x) != .5L))
+                Real x = std::remainder(q[i], Real(1));
+                if (!std::isfinite(x) || (x != 0 && std::abs(x) != Real(.5)))
                     throw std::invalid_argument(
                         "static wavevector must be integer or half integer");
                 req.parity[i] = x != 0;
@@ -130,7 +130,7 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
         out["series"][key + "_per_cell"] = encode_series(c, "lambda", "per translation cell");
         if (spins)
             out["series"][key + "_per_site"] =
-                encode_series((1.L / *spins) * c, "lambda", "per physical spin");
+                encode_series((Real(1) / *spins) * c, "lambda", "per physical spin");
     };
     if (j.contains("static_response")) {
         auto kind = j.at("static_response").value("kind", "field");
@@ -142,7 +142,7 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
         add("energy_derivative", result.derivative);
         add("energy_second_derivative", result.second_derivative);
         if (kind == "field")
-            add("susceptibility", (-1.L) * result.second_derivative);
+            add("susceptibility", (-Real(1)) * result.second_derivative);
         if (kind == "twist")
             add("stiffness", result.second_derivative);
     }

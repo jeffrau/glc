@@ -5,8 +5,9 @@
 > **Generative AI wrote the code for GLC and carried out the [comparisons with published results](https://jeffrau.ca/glc/inventory.html).** I directed the development and verification process. Based on this extensive testing, I believe GLC is correct, although I do not understand its internal workings well enough to independently assess the implementation. As with any scientific software, please verify the results you rely on in your research.
 
 GLC is a C++20 library with a Python interface for perturbative linked-cluster
-expansions of quantum magnets. It computes thermodynamic-limit series for
-thermodynamic quantities, ground-state properties, excitation energies and
+expansions of quantum and classical magnets. It computes thermodynamics
+and equal-time correlations directly in the thermodynamic limit. For quantum
+models it also computes ground-state properties, excitation energies and
 spectral weights.
 
 The primary output is a Taylor series. At a given order only finitely many
@@ -37,6 +38,12 @@ You can group physical spins into dimers, trimers or plaquettes, or supply
 local matrices and couple them through products of named operators. This
 allows the same calculation to describe a lattice of coupled singlets or a
 model with no underlying spin representation.
+
+[Classical thermal calculations](docs/python/classical.md) use unit spins.
+A site can carry an Ising sign along a local axis, a vector in a local plane,
+a Heisenberg spin or a unit vector with any positive number of components.
+Different sites may use different subspaces of a common spin space. Onsite
+anisotropies are polynomials in the physical spin components.
 
 ## Choosing an expansion
 
@@ -112,6 +119,10 @@ the Hamiltonian and reference state. Both dependencies are optional.
 For rational arithmetic, install GMP with its C++
 bindings and build with `python -m pip install . -Ccmake.define.GLC_WITH_EXACT=ON`.
 
+For [quadruple precision](docs/python/accuracy.md#quadruple-precision), use a C++23
+toolchain with `std::float128_t` support and build with
+`python -m pip install . -Ccmake.define.GLC_WITH_QUAD=ON`.
+
 ## Python
 
 Start with [installation and first calculations](docs/python/getting-started.md).
@@ -146,6 +157,30 @@ Entry $n$ multiplies $\beta^n$. At order four, $\log Z$, heat capacity and
 entropy are known through $\beta^4$. Differentiation leaves the energy and
 susceptibility known through $\beta^3$. The heat capacity per spin in units
 of $k_B$ starts at $3\beta^2/8$, and the Curie term in $\chi$ is $\beta/4$.
+
+### Classical square-lattice ferromagnet
+
+For unit vectors in the $xy$ plane, the Curie constant per spin is
+$\langle S_x^2\rangle_0=1/2$. The following calculation gives the
+uniform susceptibility through $\beta^5$ and the heat capacity through
+$\beta^6$.
+
+```python
+import glc
+
+cell = glc.unit_cell([1, 0], [0, 1])
+cell.add_site([0, 0])
+model = glc.model(cell, spin=glc.classical_planar())
+model.add_exchange(glc.neighbours(cell), -1)
+calc = glc.high_temperature(model, order=6)
+calc.add_observable("x", glc.spin([1, 0, 0]))
+result = calc.run()
+print(result.susceptibility("x").coefficients)  # starts with 0, 1/2, 1
+print(result.heat_capacity().coefficients)
+```
+
+The [classical guide](docs/python/classical.md) also covers conversion
+from a quantum model, higher field derivatives and spatial correlations.
 
 ### Alternating Heisenberg chain
 
@@ -265,8 +300,10 @@ magnets, frustrated lattices and multi-sublattice reference states.
   A broadened continuum depends on the relative-coordinate cutoff, momentum
   mesh and broadening. Check convergence in each of these parameters.
 - Floating point is the default. Exact rational calculations cover a subset
-  of spin-half thermal and Ising series. The achievable order depends on
-  lattice connectivity, local Hilbert-space dimension and the observable.
+  of spin-half thermal and Ising series and classical thermodynamics with
+  rational inputs and at most one source. Classical spatial correlations
+  require floating point. Classical dynamics and zero-temperature classical
+  expansions are outside the scope of this solver.
 - A series can have accurate coefficients and still converge poorly at the
   physical coupling. Compare successive orders and independent extrapolations.
 

@@ -78,7 +78,7 @@ ParticleFrame resolve(const Model &model, int site, const Matrix &number, const 
             projection += frame.axis[i] * spin[i];
         const auto vacuum = spectrum.eigenvectors().col(0);
         Real m = vacuum.dot(projection * vacuum).real();
-        require(std::abs(std::abs(m) - atom.twice_spin / 2.L) <= tolerance,
+        require(std::abs(std::abs(m) - atom.twice_spin / Real(2)) <= tolerance,
                 "axial onsite vacuum is not fully polarized, specify particle_grading "
                 "explicitly or use the local_product multiplet solver");
         if (m < 0) {
@@ -90,7 +90,7 @@ ParticleFrame resolve(const Model &model, int site, const Matrix &number, const 
         frame.basis = diagonalize(h);
         Matrix residual = projection * frame.basis;
         for (int n = 0; n < d; ++n)
-            residual.col(n) -= (atom.twice_spin / 2.L - n) * frame.basis.col(n);
+            residual.col(n) -= (atom.twice_spin / Real(2) - n) * frame.basis.col(n);
         if (residual.norm() > tolerance)
             frame.basis = diagonalize(-projection);
     }
