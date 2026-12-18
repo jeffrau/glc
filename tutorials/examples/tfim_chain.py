@@ -1,6 +1,6 @@
 """tfim_chain.
 Quick interface example: order 6; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/tfim_chain.json.
+Full Hamiltonian and parameters: examples/native/tfim_chain.json.
 """
 import argparse
 import glc

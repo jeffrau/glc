@@ -25,7 +25,8 @@ function render(save = true) {
     const terms = normalize(q.value).split(" ");
     const matches = articles.filter(({node, text}) =>
         (!topic.value || node.dataset.topics.split("|").includes(topic.value)) &&
-        (!scope.value || (scope.value === "multiple" ? Number(node.dataset.count) > 1 : node.dataset.scope === scope.value)) &&
+        (!scope.value || (scope.value === "nlce" ? node.dataset.nlce === "yes" :
+            scope.value === "multiple" ? Number(node.dataset.count) > 1 : node.dataset.scope === scope.value)) &&
         terms.every(term => text.includes(term)));
     if (order.value === "old") matches.reverse();
     if (order.value === "title") matches.sort((a,b) => a.title.localeCompare(b.title, "en"));

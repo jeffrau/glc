@@ -1,6 +1,6 @@
 """Spin-one anisotropic dimer with two local excitation levels.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/spin_one_multilevel.json.
+Full Hamiltonian and parameters: examples/native/spin_one_multilevel.json.
 """
 import argparse
 import glc

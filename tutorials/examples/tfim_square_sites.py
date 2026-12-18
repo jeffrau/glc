@@ -2,7 +2,7 @@
 Exact high-field mapping: +x reference and SzSz bonds give zero bond diagonal.
 The site backend therefore has the same H0 and V as the high-field expansion.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/tfim_square_sites.json.
+Full Hamiltonian and parameters: examples/native/tfim_square_sites.json.
 """
 import argparse
 import glc

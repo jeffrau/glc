@@ -1,6 +1,6 @@
 """Spin-one square Heisenberg-compass FM at theta/pi=0.25, moment +x.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/heisenberg_compass_square_spin_one.json.
+Full Hamiltonian and parameters: examples/native/heisenberg_compass_square_spin_one.json.
 """
 import argparse
 import glc

@@ -34,6 +34,9 @@
   <div class="sources">
     <a href="https://doi.org/10.1088/1742-5468/2014/06/P06009">DOI</a><a href="https://arxiv.org/abs/1401.3504">arXiv</a>
   </div>
+  <div class="reference-types">
+    <p><strong>Estimate</strong> · Extrapolated perturbative bilayer energy (1 check)</p>
+  </div>
 <section class="coverage">
   <h2>What was checked</h2>
   <table>
@@ -86,30 +89,33 @@
   <summary>
     <span>Comparison</span>
     <code>compare.py</code>
-    <span class="lines">33 lines</span>
+    <span class="lines">39 lines</span>
   </summary>
-  <pre class="python" data-script="EN06/compare.py"><code><span class="sd">"""Critical bilayer energy per spin."""</span>
+  <pre class="python" data-script="EN06/compare.py"><code><span class="sd">"""Eq. (3), Fig. 5 and pp. 14–15. Critical bilayer energy per spin."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span> <span class="k">as</span> <span class="n">F</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fsum</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">extract</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-    <span class="n">series</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">order</span><span class="o">==</span><span class="mi">12</span><span class="p">,</span> <span class="s2">"Expected the twelve-term expansion plus its constant"</span><span class="p">)</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="mf">2.522</span>
-    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">7</span><span class="p">):</span>
-        <span class="n">fit</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">pade</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="mi">12</span><span class="o">-</span><span class="n">m</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">1e-10</span> <span class="ow">and</span> <span class="mi">0</span><span class="o">&lt;</span><span class="n">p</span><span class="o">.</span><span class="n">real</span><span class="o">&lt;=</span><span class="n">x</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">poles</span><span class="p">):</span>
-            <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">/</span><span class="n">x</span><span class="p">)</span>
-    <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">==</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"Check full-order Padé pole selection"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">{(</span><span class="s2">"bilayer"</span><span class="p">,</span><span class="s2">"series energy"</span><span class="p">,</span><span class="mi">12</span><span class="p">):</span><span class="n">fsum</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)}</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="n">extract</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="n">require</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">order</span> <span class="o">==</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"Expected the twelve-term expansion plus its constant"</span><span class="p">)</span>
+
+<span class="c1"># Average the two pole-free Padés, converting from rung to in-plane energy units.</span>
+<span class="n">estimates</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="mf">2.522</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">pade</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="mi">12</span><span class="o">-</span><span class="n">m</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-10</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">.</span><span class="n">real</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">poles</span><span class="p">):</span>
+        <span class="n">estimates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">x</span><span class="p">)</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"Check full-order Padé pole selection"</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"bilayer"</span><span class="p">,</span> <span class="s2">"series energy"</span><span class="p">,</span> <span class="mi">12</span><span class="p">):</span> <span class="n">fsum</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">estimates</span><span class="p">)}</span>
+
 <span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
 <span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
 <span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -117,9 +123,12 @@
 <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
     <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">F</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
     <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
 <span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
 </code></pre>
 </details>

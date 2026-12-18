@@ -1,118 +1,342 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="480" viewBox="0 0 1440 480">
-  <title>Connected clusters on a square lattice</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" color="#e6e6e6">
+  <title>Five-site clusters on a square lattice</title>
+  <desc>Each tree spans two lattice spacings along each axis. All placements use a twelve-pixel grid.</desc>
+  <style>
+    /* The viewport changes which clusters are shown, never their scale. */
+    @media (max-width: 1200px) { .wide {display:none} }
+    @media (min-width: 1201px) { .compact {display:none} }
+    @media (min-width: 792px) { .phone {display:none} }
+    @media (max-width: 584px) { .tablet {display:none} }
+    /* Each outer band needs room for its widest cluster and its end sites. */
+    @media (max-width: 479px) { .w480 {display:none} }
+    @media (max-width: 623px) { .w624 {display:none} }
+    @media (max-width: 767px) { .w768 {display:none} }
+    @media (max-width: 911px) { .w912 {display:none} }
+    @media (max-width: 1055px) { .w1056 {display:none} }
+    @media (max-width: 1199px) { .w1200 {display:none} }
+    @media (max-width: 1271px) { .w1272 {display:none} }
+    @media (max-width: 1367px) { .w1368 {display:none} }
+    @media (max-width: 1463px) { .w1464 {display:none} }
+    @media (max-width: 1559px) { .w1560 {display:none} }
+    @media (max-width: 1655px) { .w1656 {display:none} }
+    @media (max-width: 1751px) { .w1752 {display:none} }
+    @media (max-width: 1847px) { .w1848 {display:none} }
+    @media (max-width: 1943px) { .w1944 {display:none} }
+    @media (max-width: 2039px) { .w2040 {display:none} }
+    @media (max-width: 2135px) { .w2136 {display:none} }
+    @media (max-width: 2231px) { .w2232 {display:none} }
+    @media (max-width: 2327px) { .w2328 {display:none} }
+    @media (max-width: 2423px) { .w2424 {display:none} }
+    @media (max-width: 2519px) { .w2520 {display:none} }
+    @media (max-width: 2615px) { .w2616 {display:none} }
+    @media (max-width: 2711px) { .w2712 {display:none} }
+    @media (max-width: 2807px) { .w2808 {display:none} }
+    @media (max-width: 2903px) { .w2904 {display:none} }
+    @media (max-width: 2999px) { .w3000 {display:none} }
+    @media (max-width: 3095px) { .w3096 {display:none} }
+    @media (max-width: 3191px) { .w3192 {display:none} }
+    @media (max-width: 3287px) { .w3288 {display:none} }
+    @media (max-width: 3383px) { .w3384 {display:none} }
+    @media (max-width: 3479px) { .w3480 {display:none} }
+    @media (max-width: 3575px) { .w3576 {display:none} }
+    @media (max-width: 3671px) { .w3672 {display:none} }
+    @media (max-width: 3767px) { .w3768 {display:none} }
+    @media (max-width: 3863px) { .w3864 {display:none} }
+    @media (max-width: 3959px) { .w3960 {display:none} }
+    @media (max-width: 4055px) { .w4056 {display:none} }
+  </style>
   <defs>
-    <g id="g0"><path fill="none" d="M0 0 16 0"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/></g>
-    <g id="g1"><path fill="none" d="M0 0 16 0 16 16"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g2"><path fill="none" d="M0 0 16 0 32 0"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/></g>
-    <g id="g3"><path fill="none" d="M0 0 16 16 32 16"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g4"><path fill="none" d="M0 0 16 0 16 16 0 0"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g5"><path fill="none" d="M0 0 16 0 32 0 32 16"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g6"><path fill="none" d="M0 16 16 16 32 16M16 16 16 0"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/></g>
-    <g id="g8"><path fill="none" d="M0 0 16 16 32 0 48 0"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/><circle cx="48" cy="0" r="4.3" stroke="none"/></g>
-    <g id="g9"><path fill="none" d="M0 0 16 0 16 16 0 16 0 0"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g10"><path fill="none" d="M0 0 16 0 16 16 32 16 32 32"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g11"><path fill="none" d="M0 0 16 0 32 0M16 0 16 16 16 32"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g13"><path fill="none" d="M0 0 16 16 32 16 48 0M16 16 16 32"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="48" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g14"><path fill="none" d="M0 16 16 16 32 16M16 0 16 16 16 32"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g15"><path fill="none" d="M0 0 16 0 16 16 0 16 0 0M16 16 32 16"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g16"><path fill="none" d="M0 0 16 0 16 16 0 16 0 0M16 16 32 32 48 32"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="32" r="4.3" stroke="none"/><circle cx="48" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g17"><path fill="none" d="M0 0 16 16 32 16 48 16M16 16 16 32M32 16 32 0"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="48" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/></g>
-    <g id="g18"><path fill="none" d="M0 0 16 0 16 16 32 16 32 32 48 32"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="32" r="4.3" stroke="none"/><circle cx="48" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g19"><path fill="none" d="M0 0 0 16 16 16 16 32 32 32 32 16"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/><circle cx="32" cy="32" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g20"><path fill="none" d="M16 0 0 0 0 16 16 16 32 16 32 0M16 16 16 32"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g21"><path fill="none" d="M0 0 16 0 32 0 32 16 16 16 0 16 0 0M16 0 16 16"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/></g>
-    <g id="g22"><path fill="none" d="M16 0 0 0 0 16 16 16 16 0 32 0 32 16 16 16 16 32"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g23"><path fill="none" d="M0 0 16 0 16 16 32 16 32 0 48 0 48 16M16 16 16 32"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="0" r="4.3" stroke="none"/><circle cx="48" cy="0" r="4.3" stroke="none"/><circle cx="48" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="32" r="4.3" stroke="none"/></g>
-    <g id="g24"><path fill="none" d="M16 0 0 0 0 16 16 16 16 0M16 16 32 32 48 32 48 16 32 16 32 32"/><circle cx="16" cy="0" r="4.3" stroke="none"/><circle cx="0" cy="0" r="4.3" stroke="none"/><circle cx="0" cy="16" r="4.3" stroke="none"/><circle cx="16" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="32" r="4.3" stroke="none"/><circle cx="48" cy="32" r="4.3" stroke="none"/><circle cx="48" cy="16" r="4.3" stroke="none"/><circle cx="32" cy="16" r="4.3" stroke="none"/></g>
+    <circle id="s" r="3.25" fill="currentColor" stroke="none"/>
+    <g id="g0"><path d="M-12 -12 -12 0 -12 12 0 12 12 12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="-12" y="12"/><use href="#s" x="0" y="12"/><use href="#s" x="12" y="12"/></g>
+    <g id="g1"><path d="M-12 -12 0 -12 0 0 0 12 12 12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="0" y="12"/><use href="#s" x="12" y="12"/></g>
+    <g id="g2"><path d="M-12 -12 -12 0 0 0 0 12 12 12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="0" y="0"/><use href="#s" x="0" y="12"/><use href="#s" x="12" y="12"/></g>
+    <g id="g3"><path d="M-12 -12 0 -12 0 0 12 0 12 12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="0"/><use href="#s" x="12" y="12"/></g>
+    <g id="g4"><path d="M-12 -12 0 -12 0 0 0 12 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="0" y="12"/><use href="#s" x="12" y="0"/></g>
+    <g id="g5"><path d="M-12 -12 -12 0 0 0 12 0 12 12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="0"/><use href="#s" x="12" y="12"/></g>
+    <g id="g6"><path d="M-12 -12 0 -12 0 0 0 12M0 -12 12 -12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="0" y="12"/><use href="#s" x="12" y="-12"/></g>
+    <g id="g7"><path d="M-12 -12 0 -12 0 0 12 0M0 0 0 12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="0"/><use href="#s" x="0" y="12"/></g>
+    <g id="g8"><path d="M-12 -12 0 -12 0 0 12 12M0 0 -12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="12"/><use href="#s" x="-12" y="0"/></g>
+    <g id="g9"><path d="M-12 -12 0 0 0 -12 12 -12M0 0 0 12"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="0" y="-12"/><use href="#s" x="12" y="-12"/><use href="#s" x="0" y="12"/></g>
+    <g id="g10"><path d="M-12 -12 -12 0 0 12 12 12 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="0" y="12"/><use href="#s" x="12" y="12"/><use href="#s" x="12" y="0"/></g>
+    <g id="g11"><path d="M-12 -12 -12 0 0 0 12 12 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="12"/><use href="#s" x="12" y="0"/></g>
+    <g id="g12"><path d="M-12 -12 -12 0 0 12 0 0 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="-12" y="0"/><use href="#s" x="0" y="12"/><use href="#s" x="0" y="0"/><use href="#s" x="12" y="0"/></g>
+    <g id="g13"><path d="M-12 -12 0 0 -12 0 -12 12M0 0 12 0"/><use href="#s" x="-12" y="-12"/><use href="#s" x="0" y="0"/><use href="#s" x="-12" y="0"/><use href="#s" x="-12" y="12"/><use href="#s" x="12" y="0"/></g>
+    <g id="north">
+      <use href="#g13" transform="translate(-528 36)"/>
+      <use href="#g11" transform="translate(-468 48) rotate(180)"/>
+      <use href="#g8" transform="translate(-372 24) rotate(90)"/>
+      <use href="#g11" transform="translate(-300 60) rotate(270)"/>
+      <use href="#g2" transform="translate(-204 36) rotate(180)"/>
+      <use href="#g5" transform="translate(-132 48)"/>
+      <use href="#g8" transform="translate(-36 24) rotate(90)"/>
+      <use href="#g1" transform="translate(36 48) rotate(180)"/>
+      <use href="#g12" transform="translate(108 84) rotate(270)"/>
+      <use href="#g1" transform="translate(156 24) rotate(180)"/>
+      <use href="#g1" transform="translate(240 36) rotate(180)"/>
+      <use href="#g13" transform="translate(312 72)"/>
+      <use href="#g3" transform="translate(384 24) rotate(90)"/>
+      <use href="#g3" transform="translate(480 48) rotate(270)"/>
+      <use href="#g2" transform="translate(540 72) rotate(90)"/>
+    </g>
+    <g id="south">
+      <use href="#g9" transform="translate(-540 -48)"/>
+      <use href="#g9" transform="translate(-468 -24)"/>
+      <use href="#g3" transform="translate(-384 -48) rotate(270)"/>
+      <use href="#g12" transform="translate(-312 -24) rotate(270)"/>
+      <use href="#g3" transform="translate(-252 -48)"/>
+      <use href="#g12" transform="translate(-180 -24)"/>
+      <use href="#g10" transform="translate(-96 -60) rotate(90)"/>
+      <use href="#g10" transform="translate(-24 -36) rotate(270)"/>
+      <use href="#g12" transform="translate(72 -24) rotate(90)"/>
+      <use href="#g6" transform="translate(132 -72) rotate(90)"/>
+      <use href="#g11" transform="translate(204 -36) rotate(90)"/>
+      <use href="#g11" transform="translate(288 -72) rotate(90)"/>
+      <use href="#g4" transform="translate(360 -36) rotate(90)"/>
+      <use href="#g4" transform="translate(444 -60) rotate(90)"/>
+      <use href="#g5" transform="translate(528 -24) rotate(270)"/>
+    </g>
+    <g id="sides">
+      <use href="#g6" class="w4056" transform="translate(-1968 -180) rotate(270)"/>
+      <use href="#g10" class="w4056" transform="translate(-1968 0) rotate(180)"/>
+      <use href="#g11" class="w4056" transform="translate(-1968 204)"/>
+      <use href="#g4" class="w3960" transform="translate(-1944 -72) rotate(270)"/>
+      <use href="#g9" class="w3960" transform="translate(-1944 72) rotate(180)"/>
+      <use href="#g10" class="w3864" transform="translate(-1908 156)"/>
+      <use href="#g5" class="w3864" transform="translate(-1884 -180) rotate(270)"/>
+      <use href="#g10" class="w3864" transform="translate(-1872 -108) rotate(270)"/>
+      <use href="#g9" class="w3768" transform="translate(-1860 96)"/>
+      <use href="#g5" class="w3768" transform="translate(-1848 0) rotate(180)"/>
+      <use href="#g4" class="w3768" transform="translate(-1824 168) rotate(270)"/>
+      <use href="#g9" class="w3672" transform="translate(-1800 -84) rotate(270)"/>
+      <use href="#g0" class="w3672" transform="translate(-1800 48) rotate(90)"/>
+      <use href="#g5" class="w3672" transform="translate(-1788 -180)"/>
+      <use href="#g7" class="w3576" transform="translate(-1764 -12) rotate(90)"/>
+      <use href="#g2" class="w3576" transform="translate(-1740 84)"/>
+      <use href="#g2" class="w3576" transform="translate(-1740 -120) rotate(270)"/>
+      <use href="#g13" class="w3576" transform="translate(-1740 156) rotate(90)"/>
+      <use href="#g10" class="w3480" transform="translate(-1716 -192) rotate(90)"/>
+      <use href="#g10" class="w3480" transform="translate(-1704 24) rotate(270)"/>
+      <use href="#g10" class="w3384" transform="translate(-1668 180) rotate(90)"/>
+      <use href="#g2" class="w3384" transform="translate(-1644 -84) rotate(270)"/>
+      <use href="#g3" class="w3384" transform="translate(-1644 108) rotate(90)"/>
+      <use href="#g1" class="w3384" transform="translate(-1644 -12) rotate(270)"/>
+      <use href="#g12" class="w3384" transform="translate(-1632 -156)"/>
+      <use href="#g2" class="w3288" transform="translate(-1608 48) rotate(270)"/>
+      <use href="#g6" class="w3288" transform="translate(-1584 168) rotate(270)"/>
+      <use href="#g5" class="w3192" transform="translate(-1572 -204) rotate(180)"/>
+      <use href="#g8" class="w3192" transform="translate(-1572 -48) rotate(270)"/>
+      <use href="#g0" class="w3192" transform="translate(-1560 96) rotate(270)"/>
+      <use href="#g2" class="w3192" transform="translate(-1536 12)"/>
+      <use href="#g3" class="w3096" transform="translate(-1524 -108) rotate(90)"/>
+      <use href="#g10" class="w3096" transform="translate(-1488 108)"/>
+      <use href="#g6" class="w3096" transform="translate(-1488 -36) rotate(270)"/>
+      <use href="#g11" class="w3000" transform="translate(-1476 204) rotate(180)"/>
+      <use href="#g0" class="w3000" transform="translate(-1464 36) rotate(180)"/>
+      <use href="#g9" class="w3000" transform="translate(-1464 -168) rotate(270)"/>
+      <use href="#g8" class="w3000" transform="translate(-1440 -84)"/>
+      <use href="#g6" class="w2904" transform="translate(-1416 132) rotate(270)"/>
+      <use href="#g10" class="w2904" transform="translate(-1404 -204) rotate(270)"/>
+      <use href="#g0" class="w2808" transform="translate(-1368 -108) rotate(270)"/>
+      <use href="#g1" class="w2808" transform="translate(-1356 -12) rotate(270)"/>
+      <use href="#g5" class="w2808" transform="translate(-1356 192) rotate(270)"/>
+      <use href="#g13" class="w2808" transform="translate(-1356 84) rotate(180)"/>
+      <use href="#g1" class="w2712" transform="translate(-1332 -204)"/>
+      <use href="#g8" class="w2616" transform="translate(-1284 -48) rotate(270)"/>
+      <use href="#g11" class="w2616" transform="translate(-1284 96) rotate(180)"/>
+      <use href="#g2" class="w2616" transform="translate(-1284 24)"/>
+      <use href="#g0" class="w2616" transform="translate(-1284 180) rotate(90)"/>
+      <use href="#g8" class="w2616" transform="translate(-1284 -132) rotate(90)"/>
+      <use href="#g5" class="w2616" transform="translate(-1248 -204) rotate(270)"/>
+      <use href="#g7" class="w2520" transform="translate(-1200 -108) rotate(90)"/>
+      <use href="#g11" class="w2520" transform="translate(-1200 120) rotate(180)"/>
+      <use href="#g4" class="w2424" transform="translate(-1188 204) rotate(270)"/>
+      <use href="#g0" class="w2424" transform="translate(-1176 24)"/>
+      <use href="#g11" class="w2424" transform="translate(-1164 -48) rotate(270)"/>
+      <use href="#g8" class="w2424" transform="translate(-1152 -168) rotate(90)"/>
+      <use href="#g1" class="w2328" transform="translate(-1128 120) rotate(90)"/>
+      <use href="#g7" class="w2232" transform="translate(-1092 48) rotate(180)"/>
+      <use href="#g9" class="w2232" transform="translate(-1092 -96) rotate(180)"/>
+      <use href="#g9" class="w2232" transform="translate(-1092 -204) rotate(270)"/>
+      <use href="#g4" class="w2232" transform="translate(-1080 168) rotate(180)"/>
+      <use href="#g13" class="w2232" transform="translate(-1068 -24) rotate(180)"/>
+      <use href="#g4" class="w2136" transform="translate(-1020 48)"/>
+      <use href="#g6" class="w2136" transform="translate(-1020 -120) rotate(270)"/>
+      <use href="#g5" class="w2136" transform="translate(-1008 -192)"/>
+      <use href="#g3" class="w2040" transform="translate(-984 -60) rotate(90)"/>
+      <use href="#g2" class="w2040" transform="translate(-972 108) rotate(270)"/>
+      <use href="#g9" class="w2040" transform="translate(-960 180)"/>
+      <use href="#g8" class="w1944" transform="translate(-936 12)"/>
+      <use href="#g1" class="w1944" transform="translate(-936 -204) rotate(270)"/>
+      <use href="#g8" class="w1944" transform="translate(-924 -108)"/>
+      <use href="#g7" class="w1848" transform="translate(-888 144)"/>
+      <use href="#g7" class="w1848" transform="translate(-888 -48) rotate(180)"/>
+      <use href="#g13" class="w1848" transform="translate(-864 -156) rotate(180)"/>
+      <use href="#g12" class="w1752" transform="translate(-852 48)"/>
+      <use href="#g6" class="w1656" transform="translate(-804 204) rotate(90)"/>
+      <use href="#g4" class="w1656" transform="translate(-792 -96) rotate(90)"/>
+      <use href="#g13" class="w1656" transform="translate(-792 0) rotate(90)"/>
+      <use href="#g6" class="w1656" transform="translate(-792 -180) rotate(180)"/>
+      <use href="#g0" class="w1656" transform="translate(-768 144)"/>
+      <use href="#g2" class="w1560" transform="translate(-732 60) rotate(270)"/>
+      <use href="#g2" class="w1560" transform="translate(-720 -192) rotate(180)"/>
+      <use href="#g13" class="w1464" transform="translate(-708 -12) rotate(270)"/>
+      <use href="#g6" class="w1464" transform="translate(-696 -120) rotate(270)"/>
+      <use href="#g1" class="w1464" transform="translate(-684 180) rotate(180)"/>
+      <use href="#g1" class="w1464" transform="translate(-672 96)"/>
+      <use href="#g10" class="w1368" transform="translate(-636 -156) rotate(180)"/>
+      <use href="#g2" class="w1272" transform="translate(-612 204) rotate(90)"/>
+      <use href="#g7" class="w1272" transform="translate(-600 -48) rotate(90)"/>
+      <use href="#g4" class="w1272" transform="translate(-600 132)"/>
+      <use href="#g7" class="w1272" transform="translate(-588 36) rotate(270)"/>
+      <use href="#g5" class="w1272" transform="translate(588 -192)"/>
+      <use href="#g10" class="w1272" transform="translate(600 204) rotate(180)"/>
+      <use href="#g8" class="w1272" transform="translate(612 120) rotate(270)"/>
+      <use href="#g10" class="w1368" transform="translate(624 -72)"/>
+      <use href="#g0" class="w1368" transform="translate(636 24) rotate(90)"/>
+      <use href="#g1" class="w1368" transform="translate(636 -144) rotate(180)"/>
+      <use href="#g5" class="w1368" transform="translate(660 168) rotate(270)"/>
+      <use href="#g8" class="w1464" transform="translate(684 -204) rotate(270)"/>
+      <use href="#g7" class="w1464" transform="translate(708 -96) rotate(180)"/>
+      <use href="#g3" class="w1464" transform="translate(708 120) rotate(180)"/>
+      <use href="#g7" class="w1464" transform="translate(708 48) rotate(270)"/>
+      <use href="#g4" class="w1560" transform="translate(720 -24) rotate(270)"/>
+      <use href="#g4" class="w1560" transform="translate(756 -180) rotate(180)"/>
+      <use href="#g10" class="w1656" transform="translate(768 84)"/>
+      <use href="#g1" class="w1656" transform="translate(792 180) rotate(270)"/>
+      <use href="#g8" class="w1656" transform="translate(792 -48)"/>
+      <use href="#g8" class="w1752" transform="translate(816 -132)"/>
+      <use href="#g0" class="w1752" transform="translate(828 24)"/>
+      <use href="#g12" class="w1752" transform="translate(840 108) rotate(180)"/>
+      <use href="#g6" class="w1848" transform="translate(864 204) rotate(180)"/>
+      <use href="#g2" class="w1848" transform="translate(876 -84) rotate(270)"/>
+      <use href="#g12" class="w1848" transform="translate(876 -180)"/>
+      <use href="#g1" class="w1848" transform="translate(900 72) rotate(180)"/>
+      <use href="#g8" class="w1944" transform="translate(912 144) rotate(90)"/>
+      <use href="#g13" class="w1944" transform="translate(948 -96) rotate(90)"/>
+      <use href="#g8" class="w2040" transform="translate(960 0)"/>
+      <use href="#g4" class="w2040" transform="translate(972 108) rotate(180)"/>
+      <use href="#g7" class="w2040" transform="translate(972 204) rotate(90)"/>
+      <use href="#g2" class="w2040" transform="translate(996 -168) rotate(180)"/>
+      <use href="#g3" class="w2136" transform="translate(1008 -60) rotate(270)"/>
+      <use href="#g6" class="w2136" transform="translate(1044 12) rotate(90)"/>
+      <use href="#g10" class="w2232" transform="translate(1056 108) rotate(180)"/>
+      <use href="#g13" class="w2232" transform="translate(1056 180)"/>
+      <use href="#g7" class="w2232" transform="translate(1080 -60)"/>
+      <use href="#g13" class="w2232" transform="translate(1092 -132) rotate(180)"/>
+      <use href="#g6" class="w2328" transform="translate(1128 168)"/>
+      <use href="#g12" class="w2328" transform="translate(1140 -24)"/>
+      <use href="#g9" class="w2328" transform="translate(1140 -180) rotate(270)"/>
+      <use href="#g0" class="w2328" transform="translate(1140 48) rotate(90)"/>
+      <use href="#g5" class="w2424" transform="translate(1176 108)"/>
+      <use href="#g0" class="w2424" transform="translate(1176 -120)"/>
+      <use href="#g12" class="w2520" transform="translate(1200 180) rotate(180)"/>
+      <use href="#g4" class="w2520" transform="translate(1224 -72) rotate(180)"/>
+      <use href="#g1" class="w2520" transform="translate(1224 -180) rotate(180)"/>
+      <use href="#g8" class="w2520" transform="translate(1224 60) rotate(270)"/>
+      <use href="#g12" class="w2616" transform="translate(1272 -24)"/>
+      <use href="#g4" class="w2616" transform="translate(1272 192) rotate(270)"/>
+      <use href="#g7" class="w2712" transform="translate(1296 -132)"/>
+      <use href="#g5" class="w2712" transform="translate(1308 108) rotate(180)"/>
+      <use href="#g9" class="w2712" transform="translate(1308 -204) rotate(90)"/>
+      <use href="#g1" class="w2808" transform="translate(1344 -24) rotate(270)"/>
+      <use href="#g10" class="w2808" transform="translate(1356 48) rotate(270)"/>
+      <use href="#g9" class="w2808" transform="translate(1356 180) rotate(270)"/>
+      <use href="#g4" class="w2808" transform="translate(1380 -204) rotate(270)"/>
+      <use href="#g7" class="w2904" transform="translate(1416 0) rotate(270)"/>
+      <use href="#g2" class="w2904" transform="translate(1416 108)"/>
+      <use href="#g11" class="w2904" transform="translate(1416 -120) rotate(90)"/>
+      <use href="#g13" class="w3000" transform="translate(1464 156) rotate(270)"/>
+      <use href="#g11" class="w3000" transform="translate(1464 -168) rotate(180)"/>
+      <use href="#g1" class="w3000" transform="translate(1476 -72) rotate(90)"/>
+      <use href="#g10" class="w3096" transform="translate(1488 24) rotate(270)"/>
+      <use href="#g13" class="w3096" transform="translate(1524 120) rotate(180)"/>
+      <use href="#g2" class="w3096" transform="translate(1524 204) rotate(90)"/>
+      <use href="#g5" class="w3192" transform="translate(1560 -204) rotate(270)"/>
+      <use href="#g9" class="w3192" transform="translate(1560 24)"/>
+      <use href="#g2" class="w3288" transform="translate(1584 -132) rotate(180)"/>
+      <use href="#g12" class="w3288" transform="translate(1584 156) rotate(180)"/>
+      <use href="#g10" class="w3288" transform="translate(1596 -48)"/>
+      <use href="#g11" class="w3288" transform="translate(1620 72) rotate(90)"/>
+      <use href="#g2" class="w3384" transform="translate(1632 -180) rotate(270)"/>
+      <use href="#g11" class="w3384" transform="translate(1644 204)"/>
+      <use href="#g13" class="w3384" transform="translate(1668 -84) rotate(90)"/>
+      <use href="#g6" class="w3480" transform="translate(1680 0) rotate(270)"/>
+      <use href="#g7" class="w3480" transform="translate(1692 156) rotate(270)"/>
+      <use href="#g2" class="w3480" transform="translate(1716 84) rotate(180)"/>
+      <use href="#g9" class="w3576" transform="translate(1740 -156) rotate(180)"/>
+      <use href="#g2" class="w3576" transform="translate(1752 192)"/>
+      <use href="#g6" class="w3576" transform="translate(1752 0) rotate(90)"/>
+      <use href="#g3" class="w3672" transform="translate(1788 -108) rotate(90)"/>
+      <use href="#g6" class="w3672" transform="translate(1800 -192)"/>
+      <use href="#g9" class="w3672" transform="translate(1812 60) rotate(90)"/>
+      <use href="#g6" class="w3672" transform="translate(1812 132) rotate(270)"/>
+      <use href="#g1" class="w3768" transform="translate(1824 -48) rotate(270)"/>
+      <use href="#g2" class="w3768" transform="translate(1848 -144) rotate(270)"/>
+      <use href="#g12" class="w3864" transform="translate(1872 0) rotate(270)"/>
+      <use href="#g4" class="w3864" transform="translate(1884 180) rotate(270)"/>
+      <use href="#g11" class="w3864" transform="translate(1896 84) rotate(270)"/>
+      <use href="#g9" class="w3864" transform="translate(1908 -84) rotate(90)"/>
+      <use href="#g12" class="w3960" transform="translate(1944 -12) rotate(90)"/>
+      <use href="#g8" class="w3960" transform="translate(1944 -180)"/>
+      <use href="#g0" class="w4056" transform="translate(1968 96) rotate(90)"/>
+      <use href="#g7" class="w4056" transform="translate(1968 204) rotate(180)"/>
+    </g>
+    <g id="compact-top">
+      <use href="#g9" class="w1200" transform="translate(-540 24)"/>
+      <use href="#g4" class="w1056" transform="translate(-456 36) rotate(270)"/>
+      <use href="#g5" class="w912" transform="translate(-384 24) rotate(90)"/>
+      <use href="#g3" class="w624" transform="translate(-288 24) rotate(180)"/>
+      <use href="#g6" class="w480" transform="translate(-216 24)"/>
+      <use href="#g7" transform="translate(-120 24) rotate(90)"/>
+      <use href="#g6" transform="translate(-48 36) rotate(180)"/>
+      <use href="#g4" transform="translate(36 24) rotate(180)"/>
+      <use href="#g9" transform="translate(108 36) rotate(270)"/>
+      <use href="#g2" class="w480" transform="translate(204 24) rotate(90)"/>
+      <use href="#g6" class="w624" transform="translate(288 36) rotate(180)"/>
+      <use href="#g1" class="w768" transform="translate(348 24) rotate(90)"/>
+      <use href="#g0" class="w912" transform="translate(420 36) rotate(270)"/>
+      <use href="#g2" class="w1200" transform="translate(516 24) rotate(90)"/>
+    </g>
+    <g id="compact-bottom">
+      <use href="#g0" class="w1200" transform="translate(-528 -24) rotate(270)"/>
+      <use href="#g3" class="w1056" transform="translate(-468 -36) rotate(90)"/>
+      <use href="#g8" class="w912" transform="translate(-372 -24) rotate(180)"/>
+      <use href="#g2" class="w768" transform="translate(-300 -36)"/>
+      <use href="#g6" class="w480" transform="translate(-204 -24) rotate(270)"/>
+      <use href="#g2" transform="translate(-108 -36) rotate(180)"/>
+      <use href="#g5" transform="translate(-24 -24) rotate(180)"/>
+      <use href="#g1" transform="translate(60 -36) rotate(270)"/>
+      <use href="#g6" transform="translate(132 -24) rotate(270)"/>
+      <use href="#g2" class="w480" transform="translate(192 -24)"/>
+      <use href="#g1" class="w624" transform="translate(276 -24) rotate(90)"/>
+      <use href="#g1" class="w768" transform="translate(360 -24) rotate(270)"/>
+      <use href="#g5" class="w1056" transform="translate(456 -36) rotate(270)"/>
+      <use href="#g2" class="w1200" transform="translate(528 -24)"/>
+    </g>
+    <g id="top-left">
+      <use href="#g6" transform="translate(24 108) rotate(270)"/>
+      <use href="#g9" transform="translate(24 192) rotate(90)"/>
+      <use href="#g4" class="tablet" transform="translate(84 144)"/>
+    </g>
+    <g id="top-right">
+      <use href="#g1" transform="translate(-24 96) rotate(90)"/>
+      <use href="#g7" transform="translate(-24 168) rotate(90)"/>
+      <use href="#g2" class="tablet" transform="translate(-84 108) rotate(180)"/>
+    </g>
   </defs>
-  <g stroke="#000" stroke-width="2.3" stroke-linejoin="round" fill="#000">
-  <use href="#g5" transform="translate(57 257) rotate(270) scale(1.25)" opacity="0.077"/>
-  <use href="#g24" transform="translate(243 243) rotate(0) scale(0.75)" opacity="0.108"/>
-  <use href="#g9" transform="translate(724 474) rotate(180) scale(1)" opacity="0.1"/>
-  <use href="#g16" transform="translate(231 25) rotate(90) scale(1)" opacity="0.052"/>
-  <use href="#g22" transform="translate(312 195) rotate(0) scale(0.75)" opacity="0.085"/>
-  <use href="#g22" transform="translate(1046 378) rotate(180) scale(1)" opacity="0.077"/>
-  <use href="#g21" transform="translate(786 308) rotate(270) scale(1.25)" opacity="0.077"/>
-  <use href="#g20" transform="translate(1388 105) rotate(180) scale(0.75)" opacity="0.077"/>
-  <use href="#g24" transform="translate(187 212) rotate(180) scale(1.125)" opacity="0.108"/>
-  <use href="#g6" transform="translate(70 45) rotate(90) scale(1)" opacity="0.1"/>
-  <use href="#g4" transform="translate(74 155) rotate(180) scale(1.125)" opacity="0.1"/>
-  <use href="#g15" transform="translate(1202 111) rotate(180) scale(1)" opacity="0.077"/>
-  <use href="#g24" transform="translate(14 425) rotate(0) scale(1)" opacity="0.052"/>
-  <use href="#g13" transform="translate(446 436) rotate(180) scale(1)" opacity="0.085"/>
-  <use href="#g18" transform="translate(443 294) rotate(0) scale(1.125)" opacity="0.1"/>
-  <use href="#g3" transform="translate(967 372) rotate(90) scale(1)" opacity="0.063"/>
-  <use href="#g1" transform="translate(639 220) rotate(90) scale(1)" opacity="0.063"/>
-  <use href="#g9" transform="translate(946 41) rotate(90) scale(0.875)" opacity="0.108"/>
-  <use href="#g19" transform="translate(1294 440) rotate(270) scale(0.875)" opacity="0.063"/>
-  <use href="#g14" transform="translate(1332 142) rotate(90) scale(1.125)" opacity="0.063"/>
-  <use href="#g20" transform="translate(1109 75) rotate(180) scale(0.875)" opacity="0.085"/>
-  <use href="#g6" transform="translate(1190 421) rotate(180) scale(1.125)" opacity="0.108"/>
-  <use href="#g13" transform="translate(612 143) rotate(180) scale(1.125)" opacity="0.052"/>
-  <use href="#g15" transform="translate(751 136) rotate(270) scale(1)" opacity="0.085"/>
-  <use href="#g17" transform="translate(1090 329) rotate(0) scale(0.75)" opacity="0.077"/>
-  <use href="#g4" transform="translate(1233 297) rotate(270) scale(1.25)" opacity="0.1"/>
-  <use href="#g3" transform="translate(1178 221) rotate(180) scale(1.25)" opacity="0.108"/>
-  <use href="#g3" transform="translate(817 386) rotate(0) scale(1)" opacity="0.052"/>
-  <use href="#g18" transform="translate(626 356) rotate(0) scale(1.25)" opacity="0.1"/>
-  <use href="#g5" transform="translate(150 252) rotate(180) scale(0.875)" opacity="0.063"/>
-  <use href="#g3" transform="translate(862 192) rotate(270) scale(1)" opacity="0.052"/>
-  <use href="#g6" transform="translate(494 42) rotate(0) scale(1.25)" opacity="0.1"/>
-  <use href="#g17" transform="translate(444 205) rotate(270) scale(1.25)" opacity="0.052"/>
-  <use href="#g3" transform="translate(1074 120) rotate(90) scale(1.125)" opacity="0.1"/>
-  <use href="#g2" transform="translate(1335 218) rotate(0) scale(1)" opacity="0.085"/>
-  <use href="#g16" transform="translate(1256 105) rotate(270) scale(0.875)" opacity="0.077"/>
-  <use href="#g16" transform="translate(239 426) rotate(270) scale(1)" opacity="0.063"/>
-  <use href="#g9" transform="translate(746 409) rotate(180) scale(0.75)" opacity="0.085"/>
-  <use href="#g3" transform="translate(272 57) rotate(0) scale(1)" opacity="0.108"/>
-  <use href="#g5" transform="translate(1415 379) rotate(180) scale(1)" opacity="0.063"/>
-  <use href="#g0" transform="translate(118 123) rotate(270) scale(0.875)" opacity="0.063"/>
-  <use href="#g2" transform="translate(369 156) rotate(270) scale(1.125)" opacity="0.1"/>
-  <use href="#g19" transform="translate(573 316) rotate(270) scale(1.125)" opacity="0.077"/>
-  <use href="#g21" transform="translate(1337 348) rotate(180) scale(1.25)" opacity="0.052"/>
-  <use href="#g17" transform="translate(144 360) rotate(270) scale(1)" opacity="0.085"/>
-  <use href="#g2" transform="translate(913 272) rotate(180) scale(0.75)" opacity="0.1"/>
-  <use href="#g1" transform="translate(361 30) rotate(0) scale(0.75)" opacity="0.052"/>
-  <use href="#g14" transform="translate(1026 292) rotate(270) scale(1.25)" opacity="0.077"/>
-  <use href="#g15" transform="translate(951 148) rotate(270) scale(0.75)" opacity="0.1"/>
-  <use href="#g3" transform="translate(971 314) rotate(270) scale(0.875)" opacity="0.063"/>
-  <use href="#g23" transform="translate(727 231) rotate(90) scale(1.125)" opacity="0.077"/>
-  <use href="#g19" transform="translate(630 66) rotate(180) scale(0.75)" opacity="0.052"/>
-  <use href="#g15" transform="translate(1416 264) rotate(270) scale(1)" opacity="0.063"/>
-  <use href="#g19" transform="translate(1229 225) rotate(270) scale(0.75)" opacity="0.077"/>
-  <use href="#g23" transform="translate(269 164) rotate(270) scale(1)" opacity="0.052"/>
-  <use href="#g14" transform="translate(532 452) rotate(180) scale(1.25)" opacity="0.1"/>
-  <use href="#g16" transform="translate(20 323) rotate(0) scale(1.25)" opacity="0.063"/>
-  <use href="#g15" transform="translate(361 303) rotate(180) scale(1.25)" opacity="0.052"/>
-  <use href="#g15" transform="translate(147 24) rotate(90) scale(0.75)" opacity="0.108"/>
-  <use href="#g10" transform="translate(823 76) rotate(270) scale(1)" opacity="0.108"/>
-  <use href="#g3" transform="translate(1201 330) rotate(180) scale(1)" opacity="0.063"/>
-  <use href="#g8" transform="translate(1228 32) rotate(180) scale(1)" opacity="0.063"/>
-  <use href="#g4" transform="translate(1325 285) rotate(270) scale(1)" opacity="0.1"/>
-  <use href="#g0" transform="translate(414 96) rotate(90) scale(1.25)" opacity="0.085"/>
-  <use href="#g11" transform="translate(551 367) rotate(0) scale(0.75)" opacity="0.052"/>
-  <use href="#g4" transform="translate(363 409) rotate(180) scale(1.25)" opacity="0.085"/>
-  <use href="#g8" transform="translate(976 203) rotate(0) scale(1)" opacity="0.108"/>
-  <use href="#g0" transform="translate(195 435) rotate(270) scale(1)" opacity="0.108"/>
-  <use href="#g2" transform="translate(503 235) rotate(0) scale(1.125)" opacity="0.063"/>
-  <use href="#g10" transform="translate(999 58) rotate(270) scale(1)" opacity="0.085"/>
-  <use href="#g0" transform="translate(799 189) rotate(270) scale(0.875)" opacity="0.063"/>
-  <use href="#g15" transform="translate(152 443) rotate(180) scale(1.125)" opacity="0.1"/>
-  <use href="#g1" transform="translate(917 359) rotate(180) scale(0.875)" opacity="0.108"/>
-  <use href="#g9" transform="translate(968 474) rotate(270) scale(1)" opacity="0.077"/>
-  <use href="#g18" transform="translate(665 175) rotate(270) scale(1.25)" opacity="0.108"/>
-  <use href="#g3" transform="translate(1059 436) rotate(180) scale(0.875)" opacity="0.077"/>
-  <use href="#g9" transform="translate(186 151) rotate(270) scale(1)" opacity="0.1"/>
-  <use href="#g6" transform="translate(375 370) rotate(270) scale(1)" opacity="0.085"/>
-  <use href="#g4" transform="translate(620 456) rotate(270) scale(0.875)" opacity="0.077"/>
-  <use href="#g11" transform="translate(887 465) rotate(180) scale(0.75)" opacity="0.108"/>
-  <use href="#g0" transform="translate(344 454) rotate(90) scale(1)" opacity="0.052"/>
-  <use href="#g19" transform="translate(1312 9) rotate(0) scale(1)" opacity="0.085"/>
-  <use href="#g0" transform="translate(1419 42) rotate(270) scale(1)" opacity="0.077"/>
-  <use href="#g0" transform="translate(749 48) rotate(90) scale(0.75)" opacity="0.085"/>
-  <use href="#g1" transform="translate(1091 220) rotate(180) scale(0.875)" opacity="0.063"/>
-  <use href="#g4" transform="translate(424 51) rotate(270) scale(1.125)" opacity="0.077"/>
-  <use href="#g1" transform="translate(411 235) rotate(90) scale(1)" opacity="0.063"/>
-  <use href="#g6" transform="translate(1406 470) rotate(180) scale(1.25)" opacity="0.063"/>
+  <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+    <g class="wide">
+      <use href="#north" x="50%"/>
+      <use href="#south" x="50%" y="100%"/>
+      <use href="#sides" x="50%" y="50%"/>
+    </g>
+    <g class="compact">
+      <use href="#compact-top" x="50%"/>
+      <use href="#compact-bottom" x="50%" y="100%"/>
+    </g>
+    <g class="phone">
+      <use href="#top-left"/>
+      <use href="#top-right" x="100%"/>
+    </g>
   </g>
 </svg>

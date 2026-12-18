@@ -1,6 +1,6 @@
 """Anisotropic rare-earth pyrochlore, Oitmaa et al. 2013 parameters (kelvin).
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/pyrochlore_anisotropic.json.
+Full Hamiltonian and parameters: examples/native/pyrochlore_anisotropic.json.
 """
 import argparse
 import glc

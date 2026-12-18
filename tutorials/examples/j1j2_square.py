@@ -1,6 +1,6 @@
 """Frustrated square-lattice J1-J2 antiferromagnet, J1=1 J2=1/2.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/j1j2_square.json.
+Full Hamiltonian and parameters: examples/native/j1j2_square.json.
 """
 import argparse
 import glc

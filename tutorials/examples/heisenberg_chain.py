@@ -1,6 +1,6 @@
 """Heisenberg chain.
 Quick interface example: order 6; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/heisenberg_chain.json.
+Full Hamiltonian and parameters: examples/native/heisenberg_chain.json.
 """
 import argparse
 import glc

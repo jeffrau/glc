@@ -1,6 +1,6 @@
 """Two-sublattice anisotropic chain.
 Quick interface example: order 3; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/anisotropic_chain.json.
+Full Hamiltonian and parameters: examples/native/anisotropic_chain.json.
 """
 import argparse
 import glc

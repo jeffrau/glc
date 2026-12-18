@@ -1,6 +1,6 @@
 """Kitaev [111] with local spin dynamical probes.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/kitaev_111_dynamics.json.
+Full Hamiltonian and parameters: examples/native/kitaev_111_dynamics.json.
 """
 import argparse
 import glc

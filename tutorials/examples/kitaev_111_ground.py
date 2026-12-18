@@ -1,6 +1,6 @@
 """Spin-half Kitaev honeycomb in normalized [111] field b=1.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/kitaev_111_ground.json.
+Full Hamiltonian and parameters: examples/native/kitaev_111_ground.json.
 """
 import argparse
 import glc

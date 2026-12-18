@@ -1,6 +1,6 @@
 """Square Heisenberg-compass FM: J=-1 K=-1, moment +x.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/heisenberg_compass_square_ground.json.
+Full Hamiltonian and parameters: examples/native/heisenberg_compass_square_ground.json.
 """
 import argparse
 import glc

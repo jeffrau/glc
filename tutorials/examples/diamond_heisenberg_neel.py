@@ -1,6 +1,6 @@
 """Spin-half diamond J1-J2 Neel antiferromagnet, J2/J1=0.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/diamond_heisenberg_neel.json.
+Full Hamiltonian and parameters: examples/native/diamond_heisenberg_neel.json.
 """
 import argparse
 import glc

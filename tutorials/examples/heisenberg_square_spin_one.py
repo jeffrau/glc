@@ -1,6 +1,6 @@
 """Spin-one square-lattice Heisenberg antiferromagnet.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/heisenberg_square_spin_one.json.
+Full Hamiltonian and parameters: examples/native/heisenberg_square_spin_one.json.
 """
 import argparse
 import glc

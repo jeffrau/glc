@@ -1,6 +1,6 @@
 """tfim_square.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/tfim_square.json.
+Full Hamiltonian and parameters: examples/native/tfim_square.json.
 """
 import argparse
 import glc

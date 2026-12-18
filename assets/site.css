@@ -74,16 +74,10 @@ footer a{color:var(--body);text-decoration:none}
 .ai-notice p{margin:0;text-wrap:wrap}
 .hero{
   display:grid;grid-template-columns:1.1fr 1fr;gap:4%;align-items:center;
-  padding-block:clamp(46px,6.3vw,82px);padding-inline:var(--edge);
-  --cluster-width:1440px;
-  background:linear-gradient(to top,white,transparent 28px),url(glc-clusters.svg) center / var(--cluster-width) auto;
-  isolation:isolate;
-}
-/* Soften the pattern around the live text and the lattice diagram. */
-.hero>div,.hero figure{position:relative}
-.hero>div::before,.hero figure::before{
-  content:"";position:absolute;z-index:-1;inset:-6px;pointer-events:none;
-  background:rgb(255 255 255 / 94%);box-shadow:0 0 26px 22px rgb(255 255 255 / 94%);
+  padding-block:clamp(60px,6.3vw,82px);padding-inline:var(--edge);
+  background:url(glc-clusters.svg) center / 100% 100% no-repeat;
+  /* Keep the centre and both edges on the same 12px lattice. */
+  background-size:round(nearest,100%,24px) round(nearest,100%,24px);
 }
 .hero h1{font-size:clamp(2rem,4.15vw,3.32rem);line-height:1.13;letter-spacing:-.03em}
 .hero .initial{color:var(--probe)}
@@ -185,7 +179,7 @@ th{background:var(--wash)}
   .filters{grid-template-columns:1fr 1fr}
   .filters button{justify-self:start}
   .split{grid-template-columns:1fr;gap:28px}
-  .hero{grid-template-columns:1.22fr 1fr;--cluster-width:1110px}
+  .hero{grid-template-columns:1.22fr 1fr}
   .hero .actions{gap:12px}.hero .actions a{padding-inline:12px}
 }
 @media(max-width:800px){
@@ -195,8 +189,7 @@ th{background:var(--wash)}
   .brand img{width:74px}
   .bar nav{order:3;width:100%;gap:4vw}
   .bar nav a{padding:15px 0 11px}
-  .hero{display:flex;flex-direction:column-reverse;align-items:start;gap:26px;padding-block:32px;--cluster-width:870px}
-  .hero>div::before,.hero figure::before{inset:0;box-shadow:0 0 13px 10px rgb(255 255 255 / 94%)}
+  .hero{display:flex;flex-direction:column-reverse;align-items:start;gap:26px;padding-block:58px}
   .hero figure{width:min(81%,360px);align-self:center}
   .hero h1{font-size:clamp(1.65rem,8.2vw,2.6rem)}
   .hero p{margin-top:14px;max-width:none}

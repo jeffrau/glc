@@ -1,6 +1,6 @@
 """Square ordered TFIM: H=-sum SzSz-lambda sum Sx.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/tfim_square_ordered.json.
+Full Hamiltonian and parameters: examples/native/tfim_square_ordered.json.
 """
 import argparse
 import glc

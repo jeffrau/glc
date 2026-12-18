@@ -56,20 +56,22 @@ The totals exclude 7 repeat checks.  </p>
     <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
 
     <div class="calculation">
+  <p>This calculation requires a GLC build with <code>glc.spin_components()</code> for single-ion operators.</p>
 <details class="script" open>
   <summary>
     <span>Reproduction</span>
     <code>reproduce.py</code>
-    <span class="lines">19 lines</span>
+    <span class="lines">20 lines</span>
   </summary>
   <pre class="python" data-script="I051/reproduce.py"><code><span class="sd">"""Spin-one chain at α = ∞. Expand in J/D from the m_z = 0 product state."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
+<span class="n">sx</span><span class="p">,</span> <span class="n">sy</span><span class="p">,</span> <span class="n">sz</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin_components</span><span class="p">()</span>
 <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
 <span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]])</span>  <span class="c1"># D Sz² in the +1, 0, −1 basis, D = 1.</span>
+<span class="n">model</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">sz</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Antiferromagnetic nearest neighbours.</span>
 
 <span class="c1"># Eleven momenta from 0 to π resolve every cosine harmonic through order ten.</span>

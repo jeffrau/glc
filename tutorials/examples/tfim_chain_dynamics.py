@@ -1,6 +1,6 @@
 """TFIM chain with local spin dynamical probes.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/tfim_chain_dynamics.json.
+Full Hamiltonian and parameters: examples/native/tfim_chain_dynamics.json.
 """
 import argparse
 import glc

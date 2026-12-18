@@ -296,6 +296,10 @@
 <td>Project spins onto a vector with optional weights.</td>
 </tr>
 <tr>
+<td><a href="hamiltonians.html#build-onsite-spin-polynomials"><code>glc.spin_components</code></a></td>
+<td>Build real spin polynomials with fully symmetrized quantum matrices.</td>
+</tr>
+<tr>
 <td><a href="performance.html#inspect-an-onsite-anisotropy"><code>glc.spin_multipoles</code></a></td>
 <td>Decompose an onsite operator by irreducible rank and component.</td>
 </tr>
@@ -381,6 +385,8 @@
 <span class="n">m</span><span class="o">.</span><span class="n">set_g</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">set_field</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">field</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">h</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">get_onsite</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+<span class="n">glc</span><span class="o">.</span><span class="n">spin_components</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="n">glc</span><span class="o">.</span><span class="n">spin_tensor</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">spin</span><span class="p">,</span> <span class="n">rank</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span>
 <span class="n">block</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">position</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">onsite</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">block</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">part</span><span class="o">=</span><span class="s1">'h0'</span><span class="p">)</span></code></pre>
@@ -625,7 +631,7 @@
 </tr>
 <tr>
 <td><code>field</code>, <code>g</code>, <code>mu_b</code>, <code>onsite</code></td>
-<td><a href="hamiltonians.html#check-the-field-convention-before-a-longer-run">Physical Zeeman coupling and onsite matrix</a>. A local field overrides the uniform field.</td>
+<td><a href="hamiltonians.html#check-the-field-convention-before-a-longer-run">Physical Zeeman coupling and onsite matrix</a> or <a href="hamiltonians.html#build-onsite-spin-polynomials">spin polynomial</a>. A local field overrides the uniform field.</td>
 </tr>
 <tr>
 <td><code>rank</code>, <code>q</code></td>

@@ -1,6 +1,6 @@
 """Spin-half diamond Heisenberg antiferromagnet.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/diamond_heisenberg_thermal.json.
+Full Hamiltonian and parameters: examples/native/diamond_heisenberg_thermal.json.
 """
 import argparse
 import glc

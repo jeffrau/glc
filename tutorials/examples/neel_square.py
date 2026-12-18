@@ -1,6 +1,6 @@
 """Square Neel antiferromagnet, two-site magnetic cell.
 Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: packaged examples/neel_square.json.
+Full Hamiltonian and parameters: examples/native/neel_square.json.
 """
 import argparse
 import glc
