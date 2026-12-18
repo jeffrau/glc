@@ -298,3 +298,12 @@ A comparison covers only the quantities and orders listed for that calculation.
 
 The [regression fixtures](tests/fixtures/) are sufficient to run the tests
 in this repository offline once the build dependencies are installed.
+
+## Licence and data
+
+GLC, its documentation and the reproduction and comparison scripts are
+available under the [MIT License](LICENSE).
+
+GLC claims no copyright over numerical data or bibliographic metadata.
+When using published results, please cite the original papers linked in
+the [verification inventory](https://jeffrau.ca/glc/inventory.html).
