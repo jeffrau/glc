@@ -30,15 +30,16 @@
   <h1>Verification inventory</h1>
   <p>GLC comparisons cover 697 of 701 publications. Each report shows what was checked, with links to the source, scripts and data.</p>
   <div class="overview">
-    <span><b>36,082</b> coefficients and other values compared</span>
+    <span><b>36,082</b> numerical comparisons</span>
     <span><b>3,104</b> differences</span>
 <span><b>2</b> inconclusive</span>    <a href="coverage.csv" download>Download coverage CSV</a>
   </div>
   <details class="counting">
     <summary>How the counts work</summary>
-    <p>The original series comparisons cover 6,592 coefficients, with 275 differences. Further calculations add 29,490 checks of coefficients, energies, fitted parameters and curves. The totals exclude 206 repeat checks.</p>
-    <p>A difference means the calculation and the published value disagree under the stated comparison rule. Rounding and digitization can affect the result. Inconclusive checks have limited precision and do not count as differences.</p>
-    <p>Reports list figure points and Padé pole–residue pairs separately. One curve check can summarize many sampled points.</p>
+    <p>Each series coefficient, energy or fitted parameter checked against a published value counts as one comparison. Comparing a curve as a whole counts once, even when the calculation uses many points.</p>
+    <p>A difference means the GLC result and the published result disagree under the comparison rule for that calculation. Rounding and uncertainty in reading a figure can affect the outcome.</p>
+    <p>If the available precision is too low to tell, the comparison is inconclusive. It contributes to the total and is excluded from the difference count.</p>
+    <p>The total excludes 206 repeat checks. Reports list sampled figure points and Padé pole–residue pairs separately.</p>
   </details>
 </div>
 <form class="filters" hidden>

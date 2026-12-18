@@ -53,7 +53,7 @@
 </section>
   <section class="report-code">
     <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. Each calculation writes <code>result.json</code> and replaces any previous file of that name.</p>
+    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
 
     <div class="calculation">
 <details class="script" open>
@@ -310,10 +310,10 @@
     <h3>Source and reference data</h3>
     <ul>
 <li><a href="../inputs/DHF110/data/open.json" download>data/open.json</a></li><li><a href="../inputs/DHF110/data/ref17.csv" download>data/ref17.csv</a></li><li><a href="../inputs/DHF110/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF110/data/source.json" download>data/source.json</a></li><li><a href="../inputs/DHF110/data/table-IV.csv" download>data/table-IV.csv</a></li><li><a href="../inputs/DHF110/data/totals.csv" download>data/totals.csv</a></li>    </ul>
-    <h3>Archived calculation</h3>
+    <h3>Saved GLC results</h3>
     <ul>
 <li><a href="../inputs/DHF110/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>These files let the comparison detect changes since a previous run. Status codes refer to individual numerical checks under the conventions used by that script.</p>    <p>From <code>DHF110/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>DHF110/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
   </div>
 </details>
 </div>
