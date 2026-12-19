@@ -1,4 +1,5 @@
 #include "glc/json_api.hpp"
+#include "glc/nlce.hpp"
 #include "../src/classical.hpp"
 #include "glc/symmetry.hpp"
 #include "glc/static_response.hpp"
@@ -44,6 +45,7 @@ PYBIND11_MODULE(_native, m) {
 #endif
     m.attr("has_exact") = has_exact();
     m.attr("has_quad") = has_quad();
+    m.attr("has_xdiag") = experimental::has_xdiag();
     m.def("spatial_operations", [](int dimension, const std::array<std::array<Real, 3>, 3> &rows,
                                     const std::vector<std::array<Real, 3>> &positions,
                                     const std::vector<int> &types, Real tolerance) {

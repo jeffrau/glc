@@ -14,4 +14,7 @@ Cluster support_representative(const SupportGeometry &, Cluster, const SymmetryI
 std::vector<Cluster> enumerate_supports(const SupportGeometry &, std::size_t, const Limits &,
                                         Progress, ClusterFilter, EnumerationStats &,
                                         bool marked = false, const SymmetryInfo *orbits = nullptr);
+// Unpruned connected geometry, with no Taylor-order bound.
+std::vector<Cluster> enumerate_connected_supports(const SupportGeometry &, std::size_t,
+    const Limits &,Progress, EnumerationStats &, const SymmetryInfo *);
 } // namespace glc

@@ -8,7 +8,8 @@ inline ThermalPairs thermal_pairs(const json &input) {
         return {};
     const auto &pairs = input.at("susceptibilities");
     const auto &e = input.at("expansion");
-    if (!pairs.is_array() || !input.contains("observables") || e.at("kind") != "high_temperature" ||
+    if (!pairs.is_array() || !input.contains("observables") ||
+        (e.at("kind") != "high_temperature" && e.at("kind") != "nlce") ||
         e.value("field_order", 2) != 2 || e.value("arithmetic", "floating") != "floating")
         throw std::invalid_argument("susceptibilities needs named floating thermal observables "
                                     "and field_order=2");

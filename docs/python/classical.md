@@ -35,6 +35,108 @@ $\chi/\beta=1+4\beta+12\beta^2+104\beta^3/3+\cdots$.
 The susceptibility array starts at power zero with a zero. At order eight
 it ends at $\beta^7$, giving $\chi/\beta$ through $\beta^6$.
 
+## Experimental vertex-renormalized series
+
+Try `glc.experimental.renormalized_high_temperature` when the number of
+embedded clusters limits the order. It accepts the same classical models
+as the ordinary thermal calculation. Signs, planar spins, Heisenberg spins
+and general unit vectors can share a cell.
+
+For example, consider a square lattice with different exchange tensors
+on the two bond directions. Each spin has three components. The first
+matrix includes an antisymmetric exchange in the $xy$ plane.
+
+```python
+import glc
+
+square = glc.unit_cell([1, 0], [0, 1])
+site = square.add_site([0, 0])
+vector_model = glc.model(square, spin=glc.classical_heisenberg())
+vector_model.add_exchange(site, site, [1, 0], [[-1, 1, 0], [-1, -1, 0], [0, 0, -1]])
+vector_model.add_exchange(site, site, [0, 1], [[-1, 0, 0], [0, -1, 1], [0, -1, -1]])
+
+vector_calc = glc.experimental.renormalized_high_temperature(vector_model, order=6)
+vector_calc.add_observable("m", glc.spin([1, 0, 0]))
+vector_result = vector_calc.run(threads=1)
+print(vector_result.susceptibility("m").coefficients)
+print(vector_result["classical"]["kernel"])
+```
+
+As in the ordinary expansion, order six gives $\log Z$ through power six,
+$\chi$ through power five and $\chi/\beta$ through power four.
+The projected model, source convention, physical units and result accessors
+are shared. For exact arithmetic pass `arithmetic="rational"` on a build
+with GMP. Native requests opt in with
+`expansion.algorithm="experimental_renormalized"`. Calls to
+`glc.high_temperature` continue to use the ordinary solver.
+
+- `renormalized_scalar` handles two-valued signs. A model containing any
+  continuous spins uses `renormalized_vector`. Both accept finite-range
+  exchanges, local frames, fields, local $g$ matrices, and on-site
+  polynomials, including odd powers.
+- Pressure, energy, heat capacity and entropy are available with or
+  without sources. Use the usual spin, moment, on-site or bond probes.
+  The ordinary rules for multiple sources, selected responses and
+  higher single-source field derivatives apply.
+- Use the ordinary route for real-space correlations and static structure
+  factors. The experimental route rejects spatial insertions.
+- The solver builds graphs of local cumulants and sums their placements.
+  Distinct cumulants can occupy the same site. A block is a graph with
+  no articulation vertex, including the single bond. Attaching blocks
+  at a vertex is summed by a series recurrence. Graph isomorphism and
+  the bipartite test work independently of the spatial symmetry option.
+- With one basis site and identical projected matrices in both directions
+  on all bonds, displacement tables count walks. Otherwise the calculation
+  keeps the directed tensor labels of each placement. Reversing a bond
+  transposes both its exchange and its source matrices.
+- Vector calculations use Cartesian component counts. They include
+  anisotropy throughout the series. Dense tensors, inequivalent bonds,
+  and many components can increase the cost sharply. Begin at a low order
+  and inspect `result["phase_seconds"]` before increasing it.
+  `result["classical"]["component_reflections"]` counts the individual
+  component sign reversals preserved by every projected term and requested
+  source. They allow exact zeros to be discarded.
+- Vector models also use symmetries of each abstract block to group
+  placements and repeated bonds before summing spin components. A
+  relabelling moves basis sites, directed matrix labels and multiplicities
+  together. The matrices include all source channels. This step works
+  even with spatial symmetry disabled. In `result["classical"]`,
+  `multiplicity_terms` counts assignments before grouping and
+  `component_sums` counts the sums actually evaluated. The implementation
+  uses direct enumeration for trivial groups, groups with more than 128
+  permutations or insufficient workspace for the complete list.
+  This fallback retains all contributions.
+- `cluster_count` counts simple blocks before assigning repeated lines.
+  `classical.blocks_by_size` starts at one edge. `classical.monomials`
+  counts terms collected before evaluating the series. These quantities
+  differ from the ordinary solver's embedded support counts.
+- At pressure order $p$, a diagram can contain at most one block with
+  more than $p/2$ exchange lines, counting repeated lines. The solver
+  first dresses vertices with smaller blocks, including the equality
+  case. It then evaluates each larger term once with these vertices.
+  `classical.streamed_block_terms` counts the collected monomials in
+  this final pass. `classical.cached_vertex_products` counts shared
+  products retained for the recurrence, including products for marked
+  vertices. The full polynomial still occupies support memory.
+- Workers combine equal terms using integer multiplicities. The
+  `classical.polynomial_accumulator` diagnostic reports `boost_flat`
+  when the Boost flat hash table is available at build time and
+  `std_unordered` otherwise. Both sort and merge the terms in the
+  same order before evaluating the pressure. More workers can require
+  more support memory because each worker collects its own terms.
+- The accepted limits are `threads`, `max_clusters`,
+  `max_support_workspace_bytes` and `max_local_workspace_bytes`.
+  The first memory estimate covers topology, placements and polynomials,
+  the second covers series arithmetic. Allow extra memory for allocator
+  overhead and variable-length numbers. The default block limit is
+  100,000. Raise it explicitly for large calculations. The input order
+  limit of 32 does not predict a practical order. Checked 64-bit graph
+  and walk counts can also limit the run.
+- For floating and quad inputs the vertex recurrence uses 192 binary
+  digits internally to reduce cancellation. Model projection and output
+  retain the requested arithmetic. Compare with rational results when
+  cancellation could dominate.
+
 ## Choose a spin space
 
 ```text

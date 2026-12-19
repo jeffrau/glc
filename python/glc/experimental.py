@@ -1,4 +1,7 @@
-"""Experimental spectra and ground-state measurements. APIs may change."""
+"""Experimental thermal and ground-state calculations. APIs may change."""
+
+from ._nlce import (NLCEPlan, NLCEResult, nlce, sites, bonds, cells, rectangles,
+                    simplices, tiles, unit, units)
 
 import json
 import math
@@ -11,6 +14,22 @@ from types import MappingProxyType
 from . import (ComplexSeries, Result, Series, TwoParticle, _complex_coefficient, _dumps, _native, _order, _quad,
                measurements, native_input)
 from .calculations import _calculation, _digest, _named
+
+
+def renormalized_high_temperature(m, *, order, field_order=2, arithmetic=None,
+                                  symmetry=None, limits=None):
+    """Experimental vertex-renormalized series for classical signs and vectors.
+
+    Add thermal sources and run as for glc.high_temperature. The native
+    algorithm is experimental_renormalized. Spatial insertions are unsupported.
+    """
+    from .calculations import high_temperature
+    calc = high_temperature(m, order=order, field_order=field_order, arithmetic=arithmetic,
+                            symmetry=symmetry, limits=limits)
+    if not calc.classical:
+        raise ValueError("renormalized diagrams require classical spins at every site")
+    calc.exp["algorithm"] = "experimental_renormalized"
+    return calc
 
 
 _MOMENTS = "ground_frequency_moments"

@@ -29,6 +29,13 @@ Some build a Hamiltonian and some use `glc.load_example` to read an
 editable request from the installed package. The [input guide](../../docs/python/migration.md#edit-and-export-an-input)
 shows how to modify that request and export it for the CLI.
 
+The [numerical linked-cluster example](nlce.py) compares open clusters
+of a square or kagome quantum magnet. Use `--scheme triangles --order 4`
+for kagome or add `--plan` to inspect the expansion without diagonalization.
+Use `--ground-state` to measure the polarized moment and the transverse
+susceptibility at zero temperature and $h/J=5$.
+See the [NLCE guide](../../docs/python/nlce.md).
+
 The [experimental coupled example](coupled.py) needs a build with
 [glc.experimental](../../docs/python/experimental.md). It evaluates a
 joint one- and two-particle Hamiltonian through order eight.

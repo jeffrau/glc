@@ -24,6 +24,7 @@ from pathlib import Path
 from . import _native, _quad, pairs, particles
 from .model import Block, Model, _site_spins, _twice_spin, _order
 from .polynomial import spin_components
+from ._sequence import _sequence_methods, euler, euler_table, wynn, wynn_table
 from ._classical import (classical_spin, classical_ising, classical_planar, classical_heisenberg,
                          as_classical, as_classical_ising, as_classical_planar,
                          as_classical_heisenberg)
@@ -40,11 +41,13 @@ has_spglib = _native.has_spglib
 has_exact = _native.has_exact
 has_quad = _native.has_quad
 has_openmp = _native.has_openmp
+has_xdiag = _native.has_xdiag
 spin_multipoles = _native.spin_multipoles
 Pade = _native.Pade
 DifferentialApproximant = _native.DifferentialApproximant
 EntropyContinuation = _native.EntropyContinuation
-__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_quad", "has_openmp", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
+__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_quad", "has_openmp", "has_xdiag", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
+           "euler", "euler_table", "wynn", "wynn_table",
            "pade", "dlog_pade", "pade_table", "pade_analysis", "pade_residue", "differential_approximant", "ida_table",
            "load_example", "native_input", "example_names", "has_spglib", "__version__",
            "entropy_energy_series", "entropy_regularizer", "entropy_pade", "EntropyContinuation"]
@@ -278,11 +281,11 @@ def load_example(name, *, arithmetic=None):
     return _site_spins(config, native=False)
 
 
-class Series:
+class Series(_sequence_methods):
     """Ordinary Taylor coefficients with an explicit known truncation order.
 
     Arithmetic retains the common known order. A trailing zero is a known
-    coefficient and is not dropped. Extrapolants use the C++ implementation.
+    coefficient and is not dropped. Euler and Wynn operate on evaluated terms.
     """
     def __init__(self, coefficients, *, variable="x", normalization="", name=""):
         values = list(coefficients)
@@ -571,6 +574,29 @@ def pade_analysis(coefficients, *, dlog=False, max_degree=6, min_order=0,
         residue_tolerance=residue_tolerance)
 
 
+def _pade_row(s, m, n, at, dlog):
+    row = {"m": m, "n": n}
+    try:
+        fit = (_native.dlog_pade if dlog else _native.pade)(s, m, n)
+        row.update(status="fit", numerator=fit.numerator, denominator=fit.denominator,
+                   poles=[[z.real,z.imag] for z in fit.poles],
+                   zeros=[[z.real,z.imag] for z in fit.zeros],
+                   reciprocal_condition=fit.reciprocal_condition,
+                   near_pole_zero_cancellations=fit.near_cancellations,
+                   dlog=fit.is_dlog, origin_power=fit.origin_power)
+        if at is not None:
+            interval_pole = any(abs(z.imag) < 1e-9*(1+abs(z.real)) and
+                                z.real*at > 0 and abs(z.real) <= abs(at) for z in fit.poles)
+            value = fit.evaluate(float(at))
+            allowed = (not interval_pole and fit.near_cancellations == 0 and
+                       fit.reciprocal_condition > 1e-12 and math.isfinite(value))
+            row.update(value=value, pole_between_origin_and_evaluation=interval_pole,
+                       eligible=allowed)
+    except (ValueError, RuntimeError) as exc:
+        row.update(status="rejected", reason=str(exc))
+    return row
+
+
 def pade_table(coefficients, *, at=None, max_degree=6, dlog=False):
     """Near-diagonal Padé table with explicit poles, failures and fit eligibility.
 
@@ -595,27 +621,9 @@ def pade_table(coefficients, *, at=None, max_degree=6, dlog=False):
         for m in range(max_degree + 1):
             if m+n > available or abs(m-n) > 2:
                 continue
-            row = {"m": m, "n": n}
-            try:
-                fit = (_native.dlog_pade if dlog else _native.pade)(s, m, n)
-                row.update(status="fit", numerator=fit.numerator, denominator=fit.denominator,
-                           poles=[[z.real,z.imag] for z in fit.poles],
-                           zeros=[[z.real,z.imag] for z in fit.zeros],
-                           reciprocal_condition=fit.reciprocal_condition,
-                           near_pole_zero_cancellations=fit.near_cancellations,
-                           dlog=fit.is_dlog, origin_power=fit.origin_power)
-                if at is not None:
-                    interval_pole = any(abs(z.imag) < 1e-9*(1+abs(z.real)) and
-                                        z.real*at > 0 and abs(z.real) <= abs(at) for z in fit.poles)
-                    value = fit.evaluate(float(at))
-                    allowed = (not interval_pole and fit.near_cancellations == 0 and
-                               fit.reciprocal_condition > 1e-12 and math.isfinite(value))
-                    row.update(value=value, pole_between_origin_and_evaluation=interval_pole,
-                               eligible=allowed)
-                    if allowed:
-                        eligible.append(value)
-            except (ValueError, RuntimeError) as exc:
-                row.update(status="rejected", reason=str(exc))
+            row = _pade_row(s, m, n, at, dlog)
+            if row.get("eligible"):
+                eligible.append(row["value"])
             items.append(row)
     output = {"dlog": dlog, "approximants": items}
     if at is not None:
@@ -751,7 +759,7 @@ class TwoParticle:
         self.transitions = tuple(channels)
 
 
-class ComplexSeries:
+class ComplexSeries(_sequence_methods):
     """Ordered covariances with real and imaginary Series for extrapolation."""
     def __init__(self, coefficients, *, variable="x", normalization="", name=""):
         self.coefficients = tuple(complex(z) for z in coefficients)
@@ -1643,6 +1651,9 @@ class ExactResult(Result):
 
 
 def _result(data):
+    if data.get("backend") in ("nlce", "nlce_plan"):
+        from ._nlce import NLCEResult, NLCEPlan
+        return (NLCEResult if data["backend"] == "nlce" else NLCEPlan)(data)
     if "coefficient_encoding" in data or data.get("arithmetic") == "rational":
         return ExactResult(data)
     return Result(data)

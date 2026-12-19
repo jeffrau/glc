@@ -1,0 +1,790 @@
+#include "exact_dyadic.hpp"
+#include "nlce_space.hpp"
+#include <Eigen/Eigenvalues>
+#include <bit>
+#include <numeric>
+#include <set>
+
+namespace glc::experimental::nlce_detail {
+namespace {
+// Search for a small commuting family, not the full group. Branch limits
+// discard optimization opportunities only. Directed colours encode both
+// orientations of the entire local Hamiltonian, including local dimensions.
+using Perm = std::vector<int>;
+std::vector<Perm> permutations(const Space &space) {
+    const auto &g = space.h.graph;
+    int n = int(g.vertices.size());
+    std::vector<Perm> result;
+    Perm p(n, -1), identity(n);
+    std::iota(identity.begin(), identity.end(), 0);
+    // A product of previously accepted involutions creates no new parity
+    // sectors. Test membership on sites, before lifting to the Hilbert space.
+    std::vector<Perm> subgroup{identity};
+    int budget = 20000;
+    auto search = [&](auto &&self, int i) -> void {
+        if (--budget < 0 || result.size() >= 6)
+            return;
+        while (i < n && p[i] >= 0)
+            ++i;
+        if (i == n) {
+            if (std::find(subgroup.begin(), subgroup.end(), p) != subgroup.end())
+                return;
+            for (auto &q : result)
+                for (int j = 0; j < n; ++j)
+                    if (p[q[j]] != q[p[j]])
+                        return;
+            for (Size k = 0, count = subgroup.size(); k < count; ++k) {
+                Perm next(n);
+                for (int j = 0; j < n; ++j)
+                    next[j] = p[subgroup[k][j]];
+                subgroup.push_back(std::move(next));
+            }
+            result.push_back(p);
+            return;
+        }
+        for (int j = i; j < n && budget > 0; ++j)
+            if (p[j] < 0 && g.vertices[i] == g.vertices[j]) {
+                p[i] = j;
+                p[j] = i;
+                bool ok = true;
+                for (int a : {i, j})
+                    for (int b = 0; b < n; ++b)
+                        if (p[b] >= 0)
+                            ok &= g.edges[a][b] == g.edges[p[a]][p[b]] &&
+                                  g.edges[b][a] == g.edges[p[b]][p[a]];
+                if (ok)
+                    self(self, i + 1);
+                p[i] = p[j] = -1;
+            }
+    };
+    search(search, 0);
+    std::vector<Perm> maps;
+    for (auto &perm : result) {
+        auto &map = maps.emplace_back(space.d, 0);
+        for (int x = 0; x < space.d; ++x)
+            for (int i = 0; i < n; ++i)
+                map[x] += (x / space.stride[i] % space.h.dims[i]) * space.stride[perm[i]];
+    }
+    // The reversal of the local basis is an exact involution only if each
+    // term is invariant. It commutes with all equal-dimension permutations.
+    bool flip = true;
+    for (auto &a : space.h.terms)
+        flip &= (*a.op == a.op->reverse());
+    if (flip) {
+        auto &map = maps.emplace_back(space.d);
+        std::iota(map.rbegin(), map.rend(), 0);
+    }
+    return maps;
+}
+
+using Energies = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
+using Ket = Eigen::Matrix<Complex, Eigen::Dynamic, 1>;
+bool ground_vector_only(const NLCERequest &r) {
+    return r.ground_state &&
+           (r.means.empty() || (r.susceptibilities && r.susceptibilities->empty()));
+}
+struct Spectrum {
+    Ket ground;
+    Energies energy;
+    std::vector<int> origin; // a product state with the same measured charges
+    Matrix basis;            // allocated only when insertions require eigenvectors
+    explicit Spectrum(int d, bool vectors) : energy(d), basis(vectors ? d : 0, vectors ? d : 0) {
+        basis.setZero();
+    }
+};
+
+// Project product states into characters of the commuting involutions.
+// Stabilizers can annihilate a projection. Count each surviving orbit once.
+template <class Scalar>
+Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vectors) {
+    bool diagonal = job.h.diagonal && r.limits.sector_blocks;
+    const bool single = vectors && !diagonal && ground_vector_only(r);
+    Spectrum out(s.d, vectors && !diagonal && !single);
+    Real best = std::numeric_limits<Real>::infinity();
+    if (job.labels || (!r.ground_state && job.has_labels)) {
+        out.origin.resize(s.d);
+        std::iota(out.origin.begin(), out.origin.end(), 0);
+    }
+    if (diagonal) {
+        out.energy.setZero();
+        for (auto &a : s.h.terms)
+            for (int x = 0; x < s.d; ++x)
+                s.column(a, x, [&](int, Complex v) { out.energy[x] += v.real(); });
+        job.largest = 1;
+        job.sectors = s.d;
+        return out;
+    }
+    using Dense = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+    auto sym = r.automorphisms && r.limits.sector_blocks ? permutations(s) : std::vector<Perm>{};
+    auto components = s.components(r.limits.sector_blocks);
+    std::vector<int> component(s.d), label(s.d, -1), sign(s.d), queue;
+    std::vector<Real> amplitude(s.d);
+    for (int i = 0; i < int(components.size()); ++i)
+        for (int x : components[i])
+            component[x] = i;
+    job.generators = sym.size();
+    // The number of retained levels can be smaller than the dimension.
+    // Check coverage independently, including symmetry-related components.
+    int start = 0, covered = 0;
+    std::vector<int> offset(components.size(), -1), lengths(components.size()), orbit;
+    for (int root = 0; root < int(components.size()); ++root) {
+        if (offset[root] != -1)
+            continue;
+        const auto &indices = components[root];
+        offset[root] = start;
+        int component_size = 0;
+        std::vector<const Perm *> active;
+        for (auto &perm : sym) {
+            if (indices.size() < 2 || component[perm[indices.front()]] != root ||
+                !std::all_of(indices.begin(), indices.end(),
+                             [&](int x) { return component[perm[x]] == root; }))
+                continue;
+            if (std::any_of(indices.begin(), indices.end(), [&](int x) { return perm[x] != x; }))
+                active.push_back(&perm);
+        }
+        for (unsigned character = 0; character < (1u << active.size()); ++character) {
+            int m = 0;
+            for (int x : indices)
+                label[x] = -1;
+            for (int x : indices)
+                if (label[x] == -1) {
+                    queue.clear();
+                    queue.push_back(x);
+                    label[x] = m;
+                    sign[x] = 1;
+                    bool valid = true;
+                    for (Size i = 0; i < queue.size(); ++i)
+                        for (Size k = 0; k < active.size(); ++k) {
+                            int u = queue[i], y = (*active[k])[u];
+                            int z = (character & (1u << k)) ? -sign[u] : sign[u];
+                            if (label[y] == -1) {
+                                label[y] = m;
+                                sign[y] = z;
+                                queue.push_back(y);
+                            } else
+                                valid &= sign[y] == z && label[y] == m;
+                        }
+                    if (!valid) {
+                        for (int u : queue)
+                            label[u] = -2;
+                        continue;
+                    }
+                    Real norm = 1 / std::sqrt(Real(queue.size()));
+                    for (int u : queue)
+                        amplitude[u] = norm * sign[u];
+                    ++m;
+                }
+            if (!m)
+                continue;
+            check(m <= s.d - start, "invalid projected sector dimension");
+            job.projected |= Size(m) < indices.size();
+            job.largest = std::max(job.largest, Size(m));
+            ++job.sectors;
+            component_size += m;
+            if (job.iterative_min && Size(m) >= job.iterative_min) {
+                try {
+                    auto pair = xdiag_lowest({s, indices, label, amplitude, m},
+                                             std::is_same_v<Scalar, Real>, r.max_iterations);
+                    out.energy[start] = pair.levels[0];
+                    out.energy[start + 1] = pair.levels[1];
+                    if (!out.origin.empty())
+                        std::fill_n(out.origin.begin() + start, 2, indices.front());
+                    if (single && pair.levels[0] < best) {
+                        best = pair.levels[0];
+                        out.ground = std::move(pair.ground);
+                    }
+                    ++job.iterative_blocks[m];
+                    job.restarts += pair.restarted;
+                    job.max_iterations = std::max(job.max_iterations, pair.iterations);
+                    job.uncertainty = std::max(job.uncertainty, pair.uncertainty);
+                    job.max_relative_residual =
+                        std::max(job.max_relative_residual, pair.relative_residual);
+                    start += 2;
+                    continue;
+                } catch (const IterationFailure &e) {
+                    if (Size(m) > job.retry_limit)
+                        throw std::runtime_error("NLCE: XDiag at order " +
+                                                 std::to_string(job.grade) + ", sector dimension " +
+                                                 std::to_string(m) + ": " + e.what());
+                    ++job.dense_retries;
+                    job.restarts += r.max_iterations > 1;
+                }
+            }
+            ++job.dense_blocks[m];
+            Dense h = Dense::Zero(m, m);
+            for (auto &a : s.h.terms)
+                for (int x : indices)
+                    if (label[x] >= 0) {
+                        s.column(a, x, [&](int y, Complex z) {
+                            if (label[y] < 0)
+                                return;
+                            Scalar val;
+                            if constexpr (std::is_same_v<Scalar, Real>)
+                                val = z.real();
+                            else
+                                val = z;
+                            h(label[y], label[x]) += val * (amplitude[y] * amplitude[x]);
+                        });
+                    }
+            Eigen::SelfAdjointEigenSolver<Dense> ed(h, vectors ? Eigen::ComputeEigenvectors
+                                                               : Eigen::EigenvaluesOnly);
+            check(ed.info() == Eigen::Success && ed.eigenvalues().allFinite(),
+                  "finite diagonalization failed");
+            out.energy.segment(start, m) = ed.eigenvalues();
+            if (!out.origin.empty())
+                std::fill_n(out.origin.begin() + start, m, indices.front());
+            // A repeated minimum will fail the uniqueness check. No copy
+            // of its eigenvector is needed when transporting components.
+            if (single && ed.eigenvalues()[0] < best) {
+                best = ed.eigenvalues()[0];
+                out.ground = Ket::Zero(s.d);
+                for (int x : indices)
+                    if (label[x] >= 0)
+                        out.ground[x] = amplitude[x] * ed.eigenvectors()(label[x], 0);
+            }
+            if (out.basis.size())
+                for (int x : indices)
+                    if (label[x] >= 0)
+                        out.basis.row(x).segment(start, m) =
+                            amplitude[x] * ed.eigenvectors().row(label[x]).template cast<Complex>();
+            start += m;
+        }
+        check(component_size == int(indices.size()), "incomplete symmetry component");
+        covered += component_size;
+        lengths[root] = start - offset[root];
+        if (!r.pair_sectors || sym.empty())
+            continue;
+        // Traverse the orbit of this entire connected component. Each edge
+        // is an exact Hamiltonian symmetry. The probes need not be invariant.
+        // Keep distinct columns, including the new product-state labels, so
+        // that charge signs and off-block matrix elements survive.
+        orbit = {root};
+        for (Size j = 0; j < orbit.size(); ++j) {
+            const int from = orbit[j];
+            const auto &src = components[from];
+            for (const auto &perm : sym) {
+                const int to = component[perm[src.front()]];
+                if (offset[to] >= 0 || components[to].size() != src.size() ||
+                    !std::all_of(src.begin(), src.end(),
+                                 [&](int x) { return component[perm[x]] == to; }))
+                    continue;
+                const int count = lengths[from];
+                check(count <= s.d - start, "invalid component orbit");
+                offset[to] = start;
+                lengths[to] = count;
+                covered += int(src.size());
+                orbit.push_back(to);
+                out.energy.segment(start, count) = out.energy.segment(offset[from], count);
+                if (!out.origin.empty())
+                    std::fill_n(out.origin.begin() + start, count, components[to].front());
+                if (out.basis.size())
+                    for (int x : src)
+                        out.basis.row(perm[x]).segment(start, count) =
+                            out.basis.row(x).segment(offset[from], count);
+                ++job.reused_components;
+                job.reused_states += src.size();
+                start += count;
+            }
+        }
+    }
+    check(covered == s.d && (start == s.d || !job.iterative_blocks.empty()),
+          "incomplete finite spectrum");
+    if (start != s.d)
+        out.energy.conservativeResize(start);
+    return out;
+}
+
+struct Ensemble {
+    Energies weights;
+    Real beta;
+};
+std::vector<Ensemble> thermodynamics(const Spectrum &ed, const NLCERequest &r, Values &raw) {
+    std::vector<Ensemble> ensembles;
+    Real e0 = ed.energy.minCoeff();
+    Energies de = ed.energy.array() - e0;
+    for (Real b : r.betas) {
+        Energies p = (-b * de.array()).exp();
+        Real z = p.sum();
+        p /= z;
+        Real u = p.dot(de);
+        Real cv = p.dot(((de.array() - u) * b).square().matrix());
+        raw[{Quantity::log_partition}].push_back(std::log(z) - b * e0);
+        raw[{Quantity::energy}].push_back(e0 + u);
+        raw[{Quantity::entropy}].push_back(std::log(z) + b * u);
+        raw[{Quantity::heat_capacity}].push_back(cv);
+        ensembles.push_back({std::move(p), b});
+    }
+    return ensembles;
+}
+
+// A diagonal charge is constant on a component if every local transition
+// preserves its sum. Test the actual stored numbers, including weak fields.
+using Source = std::vector<const Insertion *>;
+bool scalar_on_components(const Problem &h, const Source &terms) {
+    for (const auto *v : terms)
+        if (!v->op->isDiagonal(0) || !v->op->imag().isZero(0))
+            return false;
+    if (terms.empty() || h.diagonal)
+        return true;
+    using glc::detail::ExactDyadic;
+    std::vector<std::vector<ExactDyadic>> charge;
+    for (int d : h.dims)
+        charge.emplace_back(d);
+    for (const auto *v : terms) {
+        if (v->j >= 0)
+            return false;
+        for (int x = 0; x < h.dims[v->i]; ++x)
+            charge[v->i][x] += ExactDyadic((*v->op)(x, x).real());
+    }
+    for (auto &a : h.terms) {
+        int d = h.dims[a.i];
+        auto value = [&](int x) {
+            auto v = charge[a.i][x % d];
+            if (a.j >= 0)
+                v += charge[a.j][x / d];
+            return v;
+        };
+        for (int x = 0; x < a.op->cols(); ++x)
+            for (int y = 0; y < a.op->rows(); ++y)
+                if (x != y && (*a.op)(y, x) != Complex{} && !(value(x) == value(y)))
+                    return false;
+    }
+    return true;
+}
+
+struct FiniteProbe {
+    Source terms;
+    bool label = false, transform = false;
+};
+
+// Means are sums. Spatially resolved insertions each require an independent
+// certificate, even when their uniform sum is conserved.
+std::vector<FiniteProbe> probes(const Problem &h, const Measurement &m, const NLCERequest &r) {
+    std::vector<FiniteProbe> q(r.means.size());
+    for (auto &v : m.ops) {
+        auto &op = v.correlation ? q.emplace_back() : q.at(v.channel);
+        op.terms.push_back(&v);
+    }
+    if (r.limits.sector_blocks)
+        for (auto &op : q)
+            op.label = scalar_on_components(h, op.terms);
+    // A mixed susceptibility with a component label needs only the
+    // diagonal of its other operator, even if that operator changes sectors.
+    if (r.susceptibilities) {
+        for (auto [i, j] : *r.susceptibilities)
+            if (!q.at(i).label && !q.at(j).label)
+                q[i].transform = q[j].transform = true;
+    } else {
+        for (Size i = 0; i < r.means.size(); ++i)
+            q[i].transform = !q[i].label;
+    }
+    return q;
+}
+
+// Accumulate one trace across all eigenvector batches. Normalization and
+// disconnected terms use the complete ensemble, never a single batch.
+struct Trace {
+    std::vector<Complex> value, correction;
+    explicit Trace(Size points) : value(points), correction(points) {}
+    void add(Size k, Complex z) {
+        detail::add_compensated(value[k], correction[k], z);
+    }
+    void finish() {
+        for (Size i = 0; i < value.size(); ++i)
+            value[i] += correction[i];
+    }
+};
+
+struct Measured {
+    Matrix op;
+    std::vector<Complex> diagonal;
+    Trace mean;
+    explicit Measured(Size points) : mean(points) {}
+
+    // The retained columns are O U_I for equal-time products and
+    // U^dagger O U_I for Kubo products. Both have D rows.
+    void apply(const Space &s, const Spectrum &ed, const FiniteProbe &p, int first, int count) {
+        diagonal.assign(count, Complex{});
+        if (p.label) {
+            for (auto *v : p.terms)
+                for (int c = 0; c < count; ++c)
+                    s.column(*v, ed.origin[first + c], [&](int, Complex z) { diagonal[c] += z; });
+            return;
+        }
+        op.setZero(s.d, count);
+        for (auto *v : p.terms) {
+            if (ed.basis.size()) {
+                for (int x = 0; x < s.d; ++x)
+                    s.column(*v, x, [&](int y, Complex z) {
+                        op.row(y) += z * ed.basis.row(x).segment(first, count);
+                    });
+            } else {
+                // A diagonal Hamiltonian has an implicit identity basis.
+                for (int c = 0; c < count; ++c)
+                    s.column(*v, first + c, [&](int y, Complex z) { op(y, c) += z; });
+            }
+        }
+        if (p.transform && ed.basis.size())
+            op = (ed.basis.adjoint() * op).eval();
+        for (int c = 0; c < count; ++c)
+            diagonal[c] = !p.transform && ed.basis.size() ? ed.basis.col(first + c).dot(op.col(c))
+                                                          : op(first + c, c);
+    }
+};
+
+Size pair_count(const NLCERequest &r, Size correlations) {
+    return plus(response_count(r), product(correlations, plus(correlations, 1)) / 2);
+}
+
+struct ProductTrace {
+    Size a, b;
+    bool kubo, scalar;
+    Trace sum;
+
+    void contract(const Spectrum &ed, const std::vector<Ensemble> &thermal,
+                  const std::vector<Measured> &q, int first, int count) {
+        const auto &x = q[a], &y = q[b];
+        for (int c = 0; c < count; ++c) {
+            int i = first + c;
+            if (!kubo || scalar) {
+                const Complex xy = scalar ? std::conj(x.diagonal[c]) * y.diagonal[c]
+                                          : x.op.col(c).dot(y.op.col(c));
+                for (Size k = 0; k < thermal.size(); ++k) {
+                    const auto &t = thermal[k];
+                    sum.add(k, (kubo ? t.beta : Real(1)) * t.weights[i] * xy);
+                }
+                continue;
+            }
+            // Only i is batched. Keep all final states, including degenerate
+            // levels and transitions to different symmetry sectors.
+            for (int j = 0; j < ed.energy.size(); ++j) {
+                const Complex xy = std::conj(x.op(j, c)) * y.op(j, c);
+                if (xy == Complex{})
+                    continue;
+                Real gap = std::abs(ed.energy[i] - ed.energy[j]);
+                for (Size k = 0; k < thermal.size(); ++k) {
+                    const auto &p = thermal[k].weights;
+                    Real beta = thermal[k].beta;
+                    Real f = gap == 0 ? beta * p[i]
+                                      : std::max(p[i], p[j]) * (-std::expm1(-beta * gap) / gap);
+                    sum.add(k, f * xy);
+                }
+            }
+        }
+    }
+};
+
+Values measure(const Space &s, const Spectrum &ed, const NLCERequest &r,
+               const std::vector<Ensemble> &thermal, const Measurement &m, Job &job) {
+    auto plan = probes(s.h, m, r);
+    if (plan.empty())
+        return {};
+    const Size n = r.means.size();
+    std::vector<Measured> q;
+    q.reserve(plan.size());
+    for (Size i = 0; i < plan.size(); ++i)
+        q.emplace_back(thermal.size());
+    std::vector<ProductTrace> pairs;
+    pairs.reserve(pair_count(r, q.size() - n));
+    auto pair = [&](Size ia, Size ib, bool kubo) {
+        const bool scalar = plan.at(ia).label || plan.at(ib).label;
+        if (kubo && scalar)
+            ++job.label_responses;
+        pairs.push_back({ia, ib, kubo, scalar, Trace(thermal.size())});
+    };
+    if (r.susceptibilities) {
+        for (auto [i, j] : *r.susceptibilities)
+            pair(i, j, true);
+    } else
+        for (Size i = 0; i < n; ++i)
+            for (Size j = i; j < n; ++j)
+                pair(i, j, true);
+    for (Size i = n; i < q.size(); ++i)
+        for (Size j = i; j < q.size(); ++j)
+            pair(i, j, false);
+
+    check(job.batch_columns > 0, "missing measurement workspace");
+    for (int first = 0; first < s.d;) {
+        int count = std::min(int(job.batch_columns), s.d - first);
+        for (Size a = 0; a < q.size(); ++a) {
+            q[a].apply(s, ed, plan[a], first, count);
+            for (Size k = 0; k < thermal.size(); ++k)
+                for (int c = 0; c < count; ++c)
+                    q[a].mean.add(k, thermal[k].weights[first + c] * q[a].diagonal[c]);
+        }
+        for (auto &p : pairs)
+            p.contract(ed, thermal, q, first, count);
+        first += count;
+    }
+
+    Values rows;
+    for (auto &op : q)
+        op.mean.finish();
+    for (auto &p : pairs) {
+        p.sum.finish();
+        for (Size k = 0; k < thermal.size(); ++k)
+            p.sum.value[k] -= (p.kubo ? thermal[k].beta : Real(1)) *
+                              std::conj(q[p.a].mean.value[k]) * q[p.b].mean.value[k];
+        Channel key{p.kubo ? Quantity::susceptibility : Quantity::covariance,
+                    int(p.kubo ? p.a : p.a - n),
+                    int(p.kubo ? p.b : p.b - n),
+                    {}};
+        // <A^dagger B>_c and <B^dagger A>_c are conjugate even for
+        // non-Hermitian insertions. Scatter both ordered entries with
+        // their own displacements, retaining the full imaginary part.
+        if (!p.kubo && key.a != key.b) {
+            auto &reverse = rows[{Quantity::covariance, key.b, key.a}];
+            reverse.reserve(thermal.size());
+            for (auto z : p.sum.value)
+                reverse.push_back(std::conj(z));
+        }
+        rows[key] = std::move(p.sum.value);
+    }
+    for (Size i = 0; i < n; ++i)
+        rows[{Quantity::mean, int(i)}] = std::move(q[i].mean.value);
+    return rows;
+}
+
+// A finite ground-state solve has no temperature grid. Require a resolved,
+// unique lowest level before assigning any expectation to a linked weight.
+int ground_index(const Spectrum &ed, Job &job) {
+    Eigen::Index k;
+    const Real e0 = ed.energy.minCoeff(&k);
+    check(ed.energy.allFinite(), "nonfinite finite-cluster spectrum");
+    if (ed.energy.size() > 1) {
+        Real gap = std::numeric_limits<Real>::infinity();
+        for (int i = 0; i < ed.energy.size(); ++i)
+            if (i != k)
+                gap = std::min(gap, ed.energy[i] - e0);
+        // Include independent roundoff between different symmetry blocks.
+        Real floor = 64 * std::numeric_limits<Real>::epsilon() * Real(job.largest) *
+                     ed.energy.cwiseAbs().maxCoeff();
+        check(std::isfinite(gap) && gap > std::max(floor, job.uncertainty),
+              "degenerate or unresolved cluster ground state at order " +
+                  std::to_string(job.grade) + " (" + std::to_string(job.h.dims.size()) +
+                  " sites, dimension " + std::to_string(job.h.size) + ")");
+        job.gap = gap;
+    }
+    return int(k);
+}
+
+// Form only O|0> for each insertion. Conserved labels use an arbitrary
+// product representative within the ground component. All their connected
+// fluctuations vanish. A diagonal Hamiltonian already uses the product basis.
+Values measure_ground(const Space &s, const Spectrum &ed, int k, const NLCERequest &r,
+                      const Measurement &m) {
+    Ket psi = Ket::Zero(s.d);
+    if (ed.basis.size())
+        psi = ed.basis.col(k);
+    else if (ed.ground.size())
+        psi = ed.ground;
+    else
+        psi[ed.origin.empty() ? k : ed.origin[k]] = 1;
+    const int n = int(r.means.size());
+    std::vector<Ket> images(n, Ket::Zero(s.d));
+    for (auto &op : m.ops) {
+        if (op.correlation)
+            images.emplace_back(Ket::Zero(s.d));
+        auto &image = op.correlation ? images.back() : images.at(op.channel);
+        for (int x = 0; x < s.d; ++x)
+            if (psi[x] != Complex{})
+                s.column(op, x, [&](int y, Complex z) { image[y] += z * psi[x]; });
+    }
+    Values rows;
+    for (int i = 0; i < int(images.size()); ++i) {
+        const Complex mean = psi.dot(images[i]);
+        if (i < n)
+            rows[{Quantity::mean, i}] = {mean};
+        images[i] -= mean * psi;
+        if (i < n && ed.basis.size())
+            images[i] = (ed.basis.adjoint() * images[i]).eval();
+    }
+    for (int i = n; i < int(images.size()); ++i)
+        for (int j = n; j < int(images.size()); ++j)
+            rows[{Quantity::covariance, i - n, j - n}] = {images[i].dot(images[j])};
+    auto response = [&](int a, int b) {
+        Complex value = 0, error = 0;
+        if (ed.origin.empty())
+            for (int j = 0; j < s.d; ++j)
+                if (j != k)
+                    detail::add_compensated(
+                        value, error,
+                        Complex(2 * std::real(std::conj(images.at(a)[j]) * images.at(b)[j]) /
+                                (ed.energy[j] - ed.energy[k])));
+        rows[{Quantity::susceptibility, a, b}] = {value + error};
+    };
+    if (r.susceptibilities) {
+        for (auto [a, b] : *r.susceptibilities)
+            response(a, b);
+    } else {
+        for (int i = 0; i < n; ++i)
+            for (int j = i; j < n; ++j)
+                response(i, j);
+    }
+    return rows;
+}
+
+// A change of embedding can move the same operator to a different
+// sublattice or Fourier position. Contract it once in canonical graph
+// coordinates, then transform the labels and displacements for each copy.
+using Signature = std::vector<std::array<int, 4>>;
+Signature signature(Measurement &m) {
+    auto key = [](const Insertion &a) {
+        return std::array<int, 4>{a.correlation ? -1 : a.channel, a.i, a.j, a.color};
+    };
+    std::sort(m.ops.begin(), m.ops.end(), [&](auto &a, auto &b) { return key(a) < key(b); });
+    Signature result;
+    for (auto &op : m.ops)
+        result.push_back(key(op));
+    return result;
+}
+void scatter(Measurement &placement, const Values &values) {
+    for (const auto &[slot, row] : values) {
+        if (slot.quantity != Quantity::covariance) {
+            placement.raw[slot] = row;
+            continue;
+        }
+        auto &a = placement.ops.at(slot.a), &b = placement.ops.at(slot.b);
+        auto &v = placement.raw[{Quantity::covariance, a.channel, b.channel, b.origin - a.origin}];
+        v.resize(row.size());
+        for (Size i = 0; i < row.size(); ++i)
+            v[i] += row[i];
+    }
+}
+template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
+    const Size d = job.h.size;
+    const bool diagonal = job.h.diagonal && r.limits.sector_blocks;
+    job.labels = job.width && r.limits.sector_blocks;
+    Size column = 0;
+    if (job.width) {
+        std::set<Signature> tested;
+        for (auto &m : job.measurements) {
+            if (!tested.insert(signature(m)).second)
+                continue;
+            auto plan = probes(job.h, m, r);
+            Size images = 0;
+            bool transform = false;
+            for (const auto &op : plan) {
+                job.has_labels |= op.label;
+                job.labels &= op.label;
+                images += !op.label;
+                transform |= op.transform;
+            }
+            // One diagonal entry per operator and one extra column of
+            // scratch for a basis change. Signatures are evaluated serially.
+            if (transform && !diagonal)
+                ++images;
+            column = std::max(column, plus(plan.size(), product(images, d)));
+        }
+    }
+    const bool full_basis = job.width && !job.labels && !ground_vector_only(r) && !diagonal;
+    const Size budget = r.limits.max_dense_workspace_bytes;
+    Size bytes = product(d, plus(512, product(r.points(), sizeof(Real))));
+    if (r.ground_state)
+        bytes = plus(bytes, product(product(job.width, d), sizeof(Complex)));
+
+    // Dense diagonalization and thermal measurement are separate phases.
+    // Only the eigenbasis, energies and ensemble weights survive into the latter.
+    Size measure_bytes = 0;
+    if (column && !r.ground_state) {
+        const Size pairs = pair_count(r, job.width - r.means.size());
+        Size fixed = plus(bytes, plus(product(job.width, sizeof(Measured)),
+                                      product(pairs, sizeof(ProductTrace))));
+        fixed =
+            plus(fixed, product(plus(job.width, pairs), product(r.points(), 2 * sizeof(Complex))));
+        if (full_basis)
+            fixed = plus(fixed, product(product(d, d), sizeof(Complex)));
+        const Size per = product(column, sizeof(Complex));
+        constexpr Size target = 4 * 1024 * 1024;
+        const Size desired = r.batch_columns ? r.batch_columns : target / per;
+        const Size available = fixed < budget ? (budget - fixed) / per : 0;
+        // Report the minimum requirement even if one column does not fit.
+        job.batch_columns = std::max<Size>(1, std::min({d, desired, available}));
+        measure_bytes = plus(fixed, product(job.batch_columns, per));
+    }
+    if (diagonal)
+        return std::max(bytes, measure_bytes);
+    if constexpr (iterative) {
+        check(ground_vector_only(r) && !full_basis, "iteration requires a ground vector only");
+        constexpr Size minimum = 20; // five times the starting block width
+        const bool automatic = r.solver == NLCESolver::automatic;
+        const Size preferred = automatic ? 128 : minimum;
+        const Size available = bytes < budget ? budget - bytes : 0;
+        constexpr Size dense_cost = 5 * sizeof(Complex);
+        auto dense = [](Size m) { return product(product(m, m), dense_cost); };
+        if (d >= minimum && (d >= preferred || d > available / dense_cost / d)) {
+            // The two starts are serial. Allow for up to six columns in
+            // each of the work blocks, the projected solves and histories.
+            Size work =
+                plus(product(d, 2048), plus(65536, product(Size(r.max_iterations) + 2, 1280)));
+            Size threshold = dense(preferred - 1) <= available ? preferred : minimum;
+            work = std::max(work, dense(threshold - 1));
+            if (work <= available || !automatic || r.inspect) {
+                job.iterative_min = threshold;
+                if (automatic) {
+                    // Only retry with dense ED if it fits the reserved sector
+                    // workspace. Budget the larger phase, not their sum.
+                    Size retry = std::min<Size>(d, 256);
+                    while (retry >= threshold && dense(retry) > available)
+                        retry /= 2;
+                    if (retry >= threshold) {
+                        job.retry_limit = retry;
+                        work = std::max(work, dense(retry));
+                    }
+                }
+                return plus(bytes, work);
+            }
+            // A tight budget may still admit dense ED after splitting by
+            // connected components. Use the normal refinement below.
+        }
+    }
+    // If no full eigenbasis is retained and the unsplit bound is too large, inspect
+    // components before admission. A plan never allocates a Hilbert space.
+    Size block = d;
+    Size coefficient = product(full_basis ? 6 : 5, sizeof(Complex));
+    if (!r.inspect && r.limits.sector_blocks && !full_basis && bytes < budget &&
+        d > (budget - bytes) / coefficient / d) {
+        block = 0;
+        for (auto &group : Space(job.h).components(true))
+            block = std::max(block, group.size());
+    }
+    return std::max(measure_bytes, plus(bytes, product(product(coefficient, block), block)));
+}
+
+void solve(Job &job, const NLCERequest &r) {
+    Space space(job.h);
+    bool real = r.limits.thermal_real_arithmetic;
+    for (auto &v : job.h.terms)
+        real &= v.op->imag().isZero(0);
+    bool vectors = job.width && !job.labels;
+    auto ed = real ? diagonalize<Real>(space, job, r, vectors)
+                   : diagonalize<Complex>(space, job, r, vectors);
+    Values therm;
+    std::vector<Ensemble> thermal;
+    int lowest = -1;
+    if (r.ground_state) {
+        lowest = ground_index(ed, job);
+        therm[{Quantity::energy}] = {ed.energy[lowest]};
+    } else {
+        thermal = thermodynamics(ed, r, therm);
+    }
+    std::map<Signature, Values> cache;
+    for (auto &placement : job.measurements) {
+        placement.raw = therm;
+        if (!r.means.empty() || !r.correlations.empty()) {
+            auto [it, fresh] = cache.try_emplace(signature(placement));
+            if (fresh)
+                it->second = r.ground_state ? measure_ground(space, ed, lowest, r, placement)
+                                            : measure(space, ed, r, thermal, placement, job);
+            scatter(placement, it->second);
+        }
+        for (auto &[key, row] : placement.raw)
+            for (auto z : row)
+                check(std::isfinite(z.real()) && std::isfinite(z.imag()),
+                      "nonfinite finite-cluster value");
+    }
+}
+} // namespace
+const FiniteSolver dense_ed{estimate<false>, solve};
+const FiniteSolver iterative_ed{estimate<true>, solve};
+} // namespace glc::experimental::nlce_detail

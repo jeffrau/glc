@@ -80,7 +80,15 @@ int main(int argc, char **argv) {
             auto progress = [](std::size_t size, std::size_t count) {
                 std::cerr << "cluster support " << size << ": " << count << " classes/states\n";
             };
-            auto encoded = run_json_string(text, input, progress, order, 2);
+            // An iterative backend may print diagnostics on stdout during
+            // recovery. Reserve stdout for JSON in this command-line process.
+            auto encoded = [&] {
+                struct Restore {
+                    std::streambuf *previous;
+                    ~Restore() { std::cout.rdbuf(previous); }
+                } restore{std::cout.rdbuf(std::cerr.rdbuf())};
+                return run_json_string(text, input, progress, order, 2);
+            }();
             if (encoded.find("grading_warning") != std::string::npos) {
                 auto result = json::parse(encoded);
                 for (auto key : {"two_particle", "isolated_pair"})

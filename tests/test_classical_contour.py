@@ -107,6 +107,18 @@ def verify(model, sites, signs, rows, operator, other, q, order, *, symmetry=Non
         assert len(series.coefficients) == last+1
         for k, value in enumerate(series.coefficients):
             assert value == pytest.approx(expected[key, k], rel=2e-13, abs=2e-13), (key, k)
+    # Independently test the thermodynamic part of the block expansion
+    # against the same finite quadrature and Cauchy coefficients.
+    calc = glc.experimental.renormalized_high_temperature(
+        model, order=order, field_order=4, symmetry=symmetry)
+    calc.add_observable("M", operator)
+    r = calc.run(threads=1)
+    block = dict(log_z=r.log_partition(), energy=r.energy, moment=r.expectation("M"),
+                 susceptibility=r.susceptibility("M"), fourth=r.field_derivative("M", 4))
+    for key, series in block.items():
+        assert series.order == actual[key].order
+        for k, value in enumerate(series.coefficients):
+            assert value == pytest.approx(expected[key, k], rel=2e-13, abs=2e-13), (key, k)
     return expected
 
 
@@ -237,3 +249,28 @@ def test_xy_triangle_currents_and_static_insertions():
                    sum(p*y for p, (x, y) in zip(phases, s)))
 
     verify(m, 3, 0, states(), glc.spin([.3, -.2, 0]), glc.spin([0, 1, 0]), q, 4)
+
+
+def test_vector_blocks_anisotropic_triangle():
+    # The largest harmonic through order six is eight, including
+    # the two M insertions in the variance. Nine angles integrate it.
+    model = glc.model()
+    fields = [(0.07, -0.03), (0.03, -0.02), (-0.02, 0.04)]
+    bonds = [(0.13, 0.04, -0.09, 0.03), (0.06, -0.07, 0.02, 0.05),
+             (-0.06, 0.01, 0.09, -0.03)]
+    sites = [model.add_spin(glc.classical_spin(2), field=[a, b, 0]) for a, b in fields]
+    for i, (a, b, c, d) in enumerate(bonds):
+        model.add_exchange(sites[i], sites[(i+1) % 3], [0], [[a, b, 0], [c, d, 0], [0, 0, 0]])
+    angles = [(math.cos(math.tau*i/9), math.sin(math.tau*i/9)) for i in range(9)]
+
+    def states():
+        for s in product(angles, repeat=3):
+            energy = -sum(x*h+y*k for (x, y), (h, k) in zip(s, fields))
+            for i, (a, b, c, d) in enumerate(bonds):
+                x, y = s[i]
+                u, v = s[(i+1) % 3]
+                energy += x*(a*u+b*v) + y*(c*u+d*v)
+            moment = sum(x-0.5*y for x, y in s)
+            yield 1, energy, moment, moment, moment
+
+    verify(model, 3, 0, states(), glc.spin([1, -0.5, 0]), glc.spin([1, -0.5, 0]), 0, 6)

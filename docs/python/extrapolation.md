@@ -342,3 +342,75 @@ spaced branches. `ambiguous` means several stable branches survived,
 that the series does not distinguish the alternatives.
 
 Next, [measure symmetry reductions and plan a larger calculation](performance.md).
+
+## Euler and Wynn transformations
+
+Use these methods when you have a sequence of successive estimates.
+The input to Wynn is a list of partial sums. Euler takes the signed
+increments. The raw functions number the first entry zero.
+
+```text
+glc.wynn(*, partial_sums, cycles=1, parity=None)
+glc.wynn_table(*, partial_sums, cycles=None, parity=None)
+glc.euler(*, increments, start, parity=None)
+glc.euler_table(*, increments, start=None, parity=None)
+```
+
+```python
+import glc
+
+# Alternating unit increments give the partial sums 1, 0, 1, 0, ...
+terms = [1, -1, 1, -1, 1, -1, 1]
+assert glc.euler(increments=terms, start=0) == .5
+assert glc.wynn(partial_sums=[1, 0, 1, 0, 1, 0, 1]) == .5
+alternating = glc.Series(terms)
+assert alternating.euler(at=1, start=4) == .5
+assert alternating.wynn(at=1) == .5
+print(alternating.wynn_table(at=1)["approximants"][-1])
+```
+
+For `Series` and `ComplexSeries`, the increment is $a_n x^n$ at the chosen
+`at=x`. These numerical transforms use Python float or complex arithmetic.
+Use `to_numeric()` first on an exact series. A complex Wynn calculation
+retains the full complex numbers in the reciprocal differences.
+
+**Euler.** Choose an inclusive tail start $p$ after inspecting the signs.
+Keep the prefix through $p-1$. The implementation averages adjacent
+signed terms, adding half of the leading term at each step. Equivalently,
+with bare partial sums $S_i$, final order $N$, $d=N-p+1$ and $S_{-1}=0$,
+the estimate is
+
+$$
+2^{-d}\sum_{j=0}^d {d\choose j} S_{p-1+j}.
+$$
+
+For one tail term this gives $(S_{p-1}+S_p)/2$. No automatic sign
+alternation is applied. Vary the start to see how much it matters.
+
+**Wynn.** Each cycle removes two entries. A row ending at order $N$ after
+$c$ cycles uses the last $2c+1$ successive partial sums up to $N$.
+Initialize $\epsilon_{-1}^{(i)}=0$, $\epsilon_0^{(i)}=S_i$ and use
+
+$$
+\epsilon_{k+1}^{(i)}=\epsilon_{k-1}^{(i+1)}
++\frac{1}{\epsilon_k^{(i+1)}-\epsilon_k^{(i)}}.
+$$
+
+Only even columns $2c$ are estimates. A zero or unresolved difference
+(at most 32 machine epsilons times the larger magnitude of the operands)
+rejects dependent windows. A direct call raises for a rejected final
+window. A table retains the reason, the input orders and the smallest
+relative difference encountered. An eligible window can still be inaccurate.
+
+Use `parity="even"` or `parity="odd"` to select **partial sums** by their
+original labels before either transformation. Intervening increments still
+contribute to those sums. A tail start must be a selected label. This can
+resolve repeated sums from symmetry-forbidden powers without dropping
+known zeros from the underlying series.
+
+The table methods return `input_orders`, `transformed_orders` and one row
+per estimate in `approximants`. Each row identifies the final `order`, its
+input labels, parameters, `status`, `eligible` and `value`. Omitting `cycles`
+or `start` in a table includes all feasible choices. Compare neighboring
+orders and parameters. See [grid transformations](nlce.md#transform-a-saved-sequence)
+for the same operations at multiple temperatures.

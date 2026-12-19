@@ -1,4 +1,5 @@
 #include "classical_graphs.hpp"
+#include "classical_dressing.hpp"
 
 namespace glc::classical {
 json spatial(const json &, const Settings &, Progress, bool inspect);
@@ -156,19 +157,92 @@ json solve(const json &input, const Settings &cfg, PreparedSpins<T> &m, const Se
 }
 
 template <class T>
+json renormalized(const json &input, const Settings &cfg, PreparedSpins<T> &model,
+                  const SeriesRing<T> &ring, Space &shared, Progress progress) {
+    Space support{cfg.limits.max_support_workspace_bytes};
+    auto tick = Clock::now();
+    blocks::Geometry geo(model, support);
+    std::optional<blocks::VectorLayout<T>> layout;
+    if (model.signs != int(model.sites.size()))
+        layout.emplace(model, geo, cfg.order, support);
+    const auto *axes = layout ? &*layout : nullptr;
+    bool bipartite = geo.bipartite();
+    blocks::Factorials factorial;
+    blocks::Catalogue graphs(model.links.empty() ? 0 : cfg.order, bipartite,
+                             cfg.limits.max_clusters, support, progress, cfg.limits.threads);
+    json phases = {{"generation", seconds(tick)}};
+    tick = Clock::now();
+    blocks::Walks walks(geo, cfg.order, support);
+    blocks::Polynomial phi = blocks::compile(graphs, geo, walks, factorial, cfg, support, axes);
+    phases["embedding_and_multiplicities"] = seconds(tick);
+    tick = Clock::now();
+    blocks::Dressing<T> engine(model, geo, ring, shared, phi, factorial, axes, cfg);
+    auto sum = engine.solve();
+    phases["dressing"] = seconds(tick);
+    auto &info = model.info;
+    info["experimental"] = true;
+    info["bipartite"] = bipartite;
+    info["placement"] = geo.uniform() ? "walks" : "weighted";
+    info["walk_product_dimension"] = walks.dimension;
+    info["blocks_by_size"] = graphs.histogram;
+    if constexpr (std::is_same_v<T, Real>)
+        info["dressing_bits"] = std::numeric_limits<blocks::Guarded>::digits;
+    if (axes) {
+        info["component_reflections"] = axes->reflected;
+        info["component_sums"] = phi.decorations;
+        info["cartesian_vertices"] = axes->vertices.size();
+        info["directed_matrices"] = axes->matrices.size();
+    }
+    info["polynomial_accumulator"] = blocks::Accumulator::backend;
+    info["monomials"] = phi.terms.size();
+    info["streamed_block_terms"] = engine.streamed;
+    info["cached_vertex_products"] = engine.products.size();
+    info["multiplicity_terms"] = phi.assignments;
+    info["support_bytes_estimate"] = support.peak;
+    info["local_bytes_estimate"] = shared.peak;
+    json out = {{"backend", "high_temperature"},
+                {"algorithm", "experimental_renormalized"},
+                {"software_version", GLC_VERSION},
+                {"input", input},
+                {"model", input.at("model").value("name", "classical")},
+                {"sites_per_cell", model.sites.size()},
+                {"computed_order", cfg.order},
+                {"classical", info},
+                {"cluster_count", graphs.count},
+                {"cluster_limit_counts", "simple blocks"},
+                {"worker_threads", cfg.limits.threads},
+                {"phase_seconds", phases}};
+    if constexpr (!std::is_same_v<T, Real>) {
+        out["arithmetic"] = "rational";
+        out["coefficient_encoding"] = "reduced_fraction";
+        out["schema_version"] = 2;
+    } else
+        out["arithmetic"] = "floating";
+    if (info.contains("symmetry"))
+        out["symmetry"] = info["symmetry"];
+    output(out, sum, model, ring, cfg);
+    return out;
+}
+
+template <class T>
 json run(const json &input, const Settings &cfg, Progress progress, bool inspect) {
     Space shared{cfg.limits.max_dense_workspace_bytes};
     const auto start = Clock::now();
     SeriesRing<T> ring(cfg.order, int(cfg.probes.size()), cfg.degree, shared, cfg.selected);
     PreparedSpins<T> model(input.at("model"), cfg, shared);
     const bool currents = !cfg.reference && cfg.xy_currents && xy_eligible(model);
-    if (currents)
+    if (cfg.renormalized) {
+        model.info["kernel"] = model.signs == int(model.sites.size())
+                                   ? "renormalized_scalar" : "renormalized_vector";
+    } else if (currents)
         model.info["kernel"] = "xy_currents";
     symmetry_plan(input.at("model"), cfg, model, inspect);
     if (inspect)
         return model.info;
     auto prep = seconds(start);
-    auto result = solve(input, cfg, model, ring, shared, currents, std::move(progress));
+    auto result = cfg.renormalized
+                      ? renormalized(input, cfg, model, ring, shared, std::move(progress))
+                      : solve(input, cfg, model, ring, shared, currents, std::move(progress));
     result["phase_seconds"]["projection"] = prep;
     return result;
 }

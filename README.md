@@ -2,7 +2,7 @@
 
 [Website](https://jeffrau.ca/glc/) · [Tutorials](https://jeffrau.ca/glc/tutorials.html) · [Verification inventory](https://jeffrau.ca/glc/inventory.html)
 
-> **Generative AI wrote the code for GLC and carried out the [comparisons with published results](https://jeffrau.ca/glc/inventory.html).** I directed the development and verification process. Based on this extensive testing, I believe GLC is correct, although I do not understand its internal workings well enough to independently assess the implementation. As with any scientific software, please verify the results you rely on in your research.
+> **Generative AI wrote the code for GLC and carried out the [comparisons with published results](https://jeffrau.ca/glc/verification.html).** I directed the development and verification process. Based on this extensive testing, I believe GLC is correct, although I do not understand its internal workings well enough to independently assess the implementation. As with any scientific software, please verify the results you rely on in your research.
 
 GLC is a C++20 library with a Python interface for perturbative linked-cluster
 expansions of quantum and classical magnets. It computes thermodynamics
@@ -295,9 +295,12 @@ magnets, frustrated lattices and multi-sublattice reference states.
 
 ## Scope and limitations
 
-- GLC computes perturbative series. Numerical linked-cluster expansions
-  (NLCE) at fixed temperature or coupling are outside its scope.
-- Zero-temperature calculations require a valid reference state. A resonance
+- The [experimental numerical linked-cluster expansion](docs/python/nlce.md)
+  computes thermal observables and static response by diagonalizing open
+  clusters. Its zero-temperature mode requires a unique ground state on
+  every cluster. [Euler and Wynn transformations](docs/python/extrapolation.md#euler-and-wynn-transformations)
+  work on ordinary series and on saved cluster sums.
+- Zero-temperature perturbative calculations require a valid reference state. A resonance
   between retained and excluded states can make a particle expansion
   singular. An isolated pair can sometimes be
   expanded even when the full two-particle sector mixes with higher sectors.

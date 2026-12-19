@@ -17,6 +17,7 @@ you need. The Python package runs the native solver in the same process.
 | [Classical spins](python/classical.md) | Compute thermodynamics, response and equal-time correlations of unit spins with mixed local dimensions. |
 | [Response functions](python/response.md) | Compare susceptibility with fluctuations, compute [higher field derivatives](python/response.md#higher-field-derivatives) and calculate ground-state energy derivatives. |
 | [Frequency moments](python/frequency-moments.md) | Expand spectral moments in inverse temperature or compute their infinite-temperature values directly. |
+| [Numerical linked-cluster expansions](python/nlce.md) | Calculate finite-cluster thermal and ground-state properties with dense ED or optional XDiag ground-state iteration. |
 | [Rényi entropy](python/renyi.md) | Calculate ground-state entanglement per interface, edge or corner in `glc.experimental`. |
 | [Ground-state frequency moments](python/ground-moments.md) | Choose frequency powers independently of the Hamiltonian expansion order in `glc.experimental`. |
 | [Equal-time correlations](python/correlations.md) | Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions. |

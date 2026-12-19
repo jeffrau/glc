@@ -408,6 +408,15 @@ std::vector<Cluster> enumerate_supports(const SupportGeometry &p, std::size_t or
                        {.concurrent_filter = true, .stats = &stats}, std::move(current), {}, accept,
                        representative);
 }
+std::vector<Cluster> enumerate_connected_supports(const SupportGeometry &p,std::size_t order,
+    const Limits &limits,Progress progress,EnumerationStats &stats,const SymmetryInfo *orbits) {
+    auto representative=[&](Cluster c){return support_representative(p,std::move(c),orbits);};
+    std::set<Cluster> current;
+    for(int i=0;i<int(p.terms.size());++i)current.insert(representative({{i,{}}}));
+    return grow_levels(p,order,limits,std::move(progress),
+                       {.concurrent_filter=true,.stats=&stats},std::move(current),{},
+                       [](const Cluster &){return true;},representative);
+}
 std::vector<Cluster> proper_subsets(const Cluster &c) {
     std::vector<Cluster> out;
     std::uint64_t end = std::uint64_t{1} << c.size();

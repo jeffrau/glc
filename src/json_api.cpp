@@ -9,6 +9,9 @@
 #include "ground_moments_json.hpp"
 #include "renyi_json.hpp"
 #include "local_json.hpp"
+#ifndef GLC_QUAD
+#include "nlce_json.hpp"
+#endif
 #include "pair_layout.hpp"
 #include "pair_target.hpp"
 #include "particle_grading.hpp"
@@ -1451,7 +1454,43 @@ static json frequency_json(const json &input, int override_order, Progress progr
     return out;
 }
 
+#ifndef GLC_QUAD
+LocalProbe nlce_bond_probe(const json &q, const json &model) {
+    auto m = parse_model(model);
+    auto op = thermal_observable(q, m);
+    LocalProbe out;
+    out.name = op.name;
+    for (int id : q.at("bond_indices").get<std::vector<int>>()) {
+        const auto &link = m.bonds.at(id);
+        int a = link.a, b = link.b, da = m.atoms[a].twice_spin + 1, db = m.atoms[b].twice_spin + 1;
+        const Matrix &v = op.bonds[id];
+        FactoredOperator f;
+        f.sites = {{{}, a}, {link.displacement, b}};
+        for (int i = 0; i < da; ++i)
+            for (int j = 0; j < da; ++j) {
+                Matrix left = Matrix::Zero(da, da), right(db, db);
+                left(i, j) = 1;
+                for (int u = 0; u < db; ++u)
+                    for (int w = 0; w < db; ++w)
+                        right(u, w) = v(i + da * u, j + da * w);
+                f.factors.push_back({1, std::move(left), std::move(right)});
+            }
+        Vec3 pos = m.atoms[a].position + m.atoms[b].position;
+        for (int k = 0; k < 3; ++k)
+            pos[k] += link.displacement[k];
+        out.components.push_back({std::move(f), pos / 2, "bond_" + std::to_string(id)});
+    }
+    return out;
+}
+#endif
 json run_json(const json &input, int override_order, Progress progress) {
+    if (input.at("expansion").at("kind") == "nlce") {
+#ifndef GLC_QUAD
+        return nlce_json(input, override_order, std::move(progress), GLC_VERSION);
+#else
+        throw std::invalid_argument("NLCE requires floating arithmetic");
+#endif
+    }
 #ifndef GLC_QUAD
     if (input.at("expansion").value("arithmetic", "floating") == "quad") {
         json patch = json::object();

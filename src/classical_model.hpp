@@ -287,7 +287,7 @@ template <class T> void clean(Channels<T> &channels) {
 struct Settings {
     int order, degree;
     Limits limits;
-    bool reference = false, xy_currents = true;
+    bool reference = false, xy_currents = true, renormalized = false;
     json symmetry;
     ThermalPairs selected;
     std::vector<json> probes;
@@ -296,10 +296,19 @@ struct Settings {
                      "static_structure"});
         auto &e = input.at("expansion");
         keys(e, {"kind", "order", "field_order", "algorithm", "arithmetic"});
+        renormalized = e.value("algorithm", "clusters") == "experimental_renormalized";
         require(e.at("kind") == "high_temperature" &&
-                    e.value("algorithm", "clusters") == "clusters",
+                    (renormalized || e.value("algorithm", "clusters") == "clusters"),
                 "only high_temperature clusters are available");
-        check_thermal_request(input);
+        if (renormalized) {
+            require(!input.contains("static_structure"),
+                    "renormalized scalar diagrams do not support static_structure");
+            // Share exactly the production thermodynamic source validation.
+            auto request = input;
+            request["expansion"]["algorithm"] = "clusters";
+            check_thermal_request(request);
+        } else
+            check_thermal_request(input);
         selected = thermal_pairs(input);
         order = override_order >= 0 ? override_order : int(natural(e.at("order"), 32, "order"));
         degree = int(natural(e.value("field_order", json(2)), 32, "field_order"));
@@ -325,6 +334,9 @@ struct Settings {
             if (l.contains(k))
                 v = natural(l.at(k), std::numeric_limits<std::decay_t<decltype(v)>>::max(), k);
         };
+        if (renormalized)
+            keys(l, {"threads", "max_clusters", "max_local_workspace_bytes",
+                     "max_support_workspace_bytes"});
         set(limits.threads, "threads");
         set(limits.max_clusters, "max_clusters");
         set(limits.kernel_cache_bytes, "kernel_cache_bytes");

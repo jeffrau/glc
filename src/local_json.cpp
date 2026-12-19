@@ -1,4 +1,7 @@
 #include "local_json.hpp"
+#ifndef GLC_QUAD
+#include "nlce_json.hpp"
+#endif
 #include "glc/local_clusters.hpp"
 #include "json_values.hpp"
 #include "ground_moments_json.hpp"
@@ -424,6 +427,15 @@ FrequencyResult local_frequency_moments(const json &input, int n, std::size_t by
         probes.push_back(probe(q, m.model, j.value("mu_b", Real(1))));
     return frequency_moments(m, n, probes, bytes, std::move(progress));
 }
+
+#ifndef GLC_QUAD
+OperatorModel nlce_model(const json &j, int max_dim) {
+    return parse_local_model(j, max_dim);
+}
+LocalProbe nlce_probe(const json &q, const OperatorModel &m, Real mu) {
+    return probe(q, m, mu);
+}
+#endif
 
 bool is_local_model(const json &j) {
     if (j.contains("products"))

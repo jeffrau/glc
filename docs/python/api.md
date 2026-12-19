@@ -2,7 +2,7 @@
 
 [Python guide](../python-interface.md) · [Saved results](results.md) · [Native input](migration.md) · [Example catalogue](../../examples/python/README.md)
 
-Use `import glc`. Each entry leads to
+Use `import glc`. The index covers the development package. Each entry leads to
 the corresponding reference or worked calculation. For measurement
 restrictions, see [which expansions support each observable](observables.md#which-expansions-support-it).
 
@@ -16,13 +16,19 @@ restrictions, see [which expansions support each observable](observables.md#whic
 | A mathematical operation | [Coefficient types](#coefficient-types) · [Fit objects](#fit-objects) |
 | A direct builder or a CLI command | [Direct builders](migration.md#translating-individual-calls) · [CLI equivalents](migration.md#cli-coverage-in-python) |
 
+For [experimental quantum numerical linked-cluster expansions](nlce.md),
+use `glc.experimental.nlce(model, order=..., temperatures=..., expansion=...)`.
+Use `ground_state=True` in place of a thermal grid for zero temperature.
+Use `plan()` to inspect the finite spaces and `run()` to compute observables.
+
 For [spatial Rényi entropy](renyi.md), use
 `glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))`.
 It returns a `glc.experimental.RenyiResult` with `series`, `save` and `load`.
 
 For [classical spins](classical.md) use `glc.classical_spin`
 or convert a quantum model with `glc.as_classical` before calling
-`glc.high_temperature`.
+`glc.high_temperature`. The [experimental vertex-renormalized solver](classical.md#experimental-vertex-renormalized-series)
+uses `glc.experimental.renormalized_high_temperature(model, order=...)`.
 
 For [experimental zero-temperature frequency moments](ground-moments.md), use
 `glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)`.
@@ -80,6 +86,8 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.entropy_pade`](accuracy.md#compare-at-fixed-temperature) | Fit the regularizer and obtain a parametric thermodynamic curve. |
 | [`glc.entropy_regularizer`](accuracy.md#entropy-continuation) | Form the regularized series for a given ground energy and exponent. |
 | [`glc.EntropyContinuation`](#fit-objects) | Evaluate thermodynamic quantities as functions of the energy. |
+| [`glc.euler`](extrapolation.md#euler-and-wynn-transformations) | Transform a tail of signed increments. |
+| [`glc.euler_table`](extrapolation.md#euler-and-wynn-transformations) | Compare tail starts and final orders. |
 | [`glc.ExactResult`](results.md#exact-records) | Read rational series, exact hopping and their metadata. |
 | [`glc.ExactSeries`](results.md#exact-records) | Keep fractions and an optional logarithmic constant until conversion. |
 | [`glc.example_names`](migration.md#edit-and-export-an-input) | List the installed input configurations. |
@@ -88,6 +96,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.has_openmp`](performance.md#read-the-timings) | Check whether the extension supports worker teams. |
 | [`glc.has_quad`](accuracy.md#quadruple-precision) | Check whether binary128 calculations are available. |
 | [`glc.has_spglib`](performance.md#check-the-symmetry-action) | Check whether spatial symmetry discovery is available. |
+| [`glc.has_xdiag`](nlce.md#optional-xdiag-solver) | Check whether ground-state NLCE can use XDiag. |
 | [`glc.high_field`](references.md#high-field-expansion) | Expand about physical onsite terms or independent reference fields. |
 | [`glc.high_temperature`](references.md#high-temperature-expansion) | Compute thermal traces in powers of inverse temperature. |
 | [`glc.ida_table`](extrapolation.md#integrated-differential-approximants) | Compare several differential approximants at a point. |
@@ -122,6 +131,8 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.symmetry`](performance.md#check-the-symmetry-action) | Inspect verified operations and rejected candidates for a request. |
 | [`glc.TwoParticle`](results.md#pair-interaction-and-source-records) | Read the irreducible pair interaction, transition amplitudes and grades. |
 | [`glc.unit_cell`](#cells-and-links) | Define primitive vectors, dimension, coordinates and basis sites. |
+| [`glc.wynn`](extrapolation.md#euler-and-wynn-transformations) | Apply the epsilon algorithm to partial sums. |
+| [`glc.wynn_table`](extrapolation.md#euler-and-wynn-transformations) | Inspect windows, cycles and singular denominators. |
 
 ## Cells and links
 
@@ -305,6 +316,10 @@ All three carry `name`, `variable`, `normalization`, `order` and
 
 ```text
 glc.ComplexSeries(coefficients, *, variable='x', normalization='', name='')
+s.euler(*, at, start, parity=None)
+s.euler_table(*, at, start=None, parity=None)
+s.wynn(*, at, cycles=1, parity=None)
+s.wynn_table(*, at, cycles=None, parity=None)
 s.pade(numerator_order, denominator_order)
 s.dlog_pade(numerator_order, denominator_order)
 s.pade_table(**kwargs)
@@ -313,7 +328,8 @@ s.differential_approximant(p_order, q_order, r_order)
 s.ida_table(**kwargs)
 ```
 
-The fit methods use the module function of the same name with `s`
+Euler and Wynn methods on either floating series form the sequence at `at`.
+The Padé and differential methods use the module function of the same name with `s`
 as the first argument. For example, `s.pade_table(at=1, max_degree=4)`
 and `glc.pade_table(s, at=1, max_degree=4)` give the same table.
 
@@ -394,6 +410,7 @@ have their own references.
 | `frequencies`, `eta` | [Frequency grid and broadening](pairs.md#from-levels-to-a-structure-factor) in energy units. |
 | `scattering_only` | On `PairSpectrum.spectrum`, broaden only the [continuum groups](pairs.md#from-levels-to-a-structure-factor). |
 | `name`, `normalization`, `variable` | [Series labels](accuracy.md#arithmetic-with-a-known-order). Changing a label does not rescale a coefficient. |
+| `partial_sums`, `increments`, `cycles`, `start`, `parity` | [Euler and Wynn](extrapolation.md#euler-and-wynn-transformations) input sequence, depth, first tail order and optional even or odd orders. |
 | `dlog`, `max_degree`, `min_order` | [Target function, degree cap and lowest input order](extrapolation.md#compare-degrees-and-orders). |
 | `positive`, `interval`, `residue_sign`, `exclude_defective` | [Physical filters and candidate exclusions](extrapolation.md#when-two-positive-poles-survive). The appropriate residue sign depends on the observable. |
 | `x_scale`, `f_scale`, `real_tolerance`, `cancellation_tolerance`, `residue_tolerance` | Pole diagnostics for real-axis tests, close zeros and small residues. |

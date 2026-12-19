@@ -12,7 +12,7 @@ template <class Support>
 inline std::vector<Cluster> local_children(
     const Support &p, const Cluster &c,
     std::size_t max_children = std::numeric_limits<std::size_t>::max()) {
-    if (c.size() > 34) // thermal order 32 plus two equal-time insertions
+    if (c.size() >= std::numeric_limits<std::uint64_t>::digits)
         throw std::logic_error("local support exceeds child mask");
     using Mask = std::uint64_t;
     const Mask all = (Mask{1} << c.size()) - 1;
