@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Verification inventory · GLC</title>
+  <title>Quantum LCE · GLC</title>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="index.html" >Home</a>
       <a href="tutorials.html" >Tutorials</a>
-      <a href="inventory.html" aria-current="page">Verification inventory</a>
+      <a href="verification.html" aria-current="page">Verification</a>
       <a href="literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,22 +27,27 @@
 </header>
 <main id="main" class="wrap inventory">
 <div class="intro">
-  <h1>Verification inventory</h1>
-  <p>GLC comparisons cover 697 of 701 publications. Each report shows what was checked, with links to the source, scripts and data.</p>
+  <nav class="collection-nav" aria-label="Verification collections">
+    <a href="verification.html">All collections</a>
+    <a href="inventory.html" aria-current="page">Quantum LCE</a>
+    <a href="classical/inventory.html">Classical LCE</a>
+    <a href="nlce/inventory.html">Quantum NLCE</a>
+  </nav>
+  <h1>Quantum LCE</h1>
+  <p>Quantum linked-cluster series, frequency moments and response functions.</p>
+  <p>883 calculations cover 697 of 701 publications. Each report links to the relevant sources, scripts and data.</p>
   <div class="overview">
-    <span><b>36,910</b> numerical comparisons</span>
-    <span><b>3,185</b> differences</span>
+    <span><b>36,993</b> numerical comparisons</span>
+    <span><b>3,188</b> differences</span>
 <span><b>2</b> inconclusive</span>    <a href="coverage.csv" download>Download coverage CSV</a>
   </div>
-  <details class="counting">
+<details class="counting">
     <summary>How the counts work</summary>
-    <p>Published coefficients for the same perturbative expansion should agree to the reported precision. Numerical linked-cluster expansions (NLCE) instead give benchmarks for the observable. The NLCE filter selects actual comparisons to those results. Reference types in the CSV cover the NLCE and mixed-method review. Blank entries are unclassified.</p>
-    <p>Each series coefficient, energy or fitted parameter checked against a published value counts as one comparison. Comparing a curve as a whole counts once, even when the calculation uses many points.</p>
+<p>Published coefficients for the same expansion should agree to the reported precision. Each comparison records the reference used.</p><p>The NLCE filter selects series comparisons against numerical cluster data. A direct test of a numerical cluster sum belongs to Quantum NLCE.</p>    <p>Each series coefficient, energy or fitted parameter checked against a published value counts as one comparison. Comparing a curve as a whole counts once, even when the calculation uses many points.</p>
     <p>A difference means the GLC result and the published result disagree under the comparison rule for that calculation. Rounding and uncertainty in reading a figure can affect the outcome.</p>
     <p>If the available precision is too low to tell, the comparison is inconclusive. It contributes to the total and is excluded from the difference count.</p>
     <p>The total excludes 206 repeat checks. Reports list sampled figure points and Padé pole–residue pairs separately.</p>
-  </details>
-</div>
+  </details></div>
 <form class="filters" hidden>
   <label>Search publications
     <input name="q" type="search" placeholder="Title, author, DOI, year or ID">
@@ -56,8 +61,7 @@
     <select name="scope">
       <option value="">All publications</option>
       <option value="compared">Comparison recorded</option>
-      <option value="nlce">NLCE benchmarks (23)</option>
-      <option value="multiple">Multiple calculations (83)</option>
+<option value="nlce">Compared with NLCE results (23)</option>      <option value="multiple">Multiple calculations (85)</option>
       <option value="indexed">Indexed only</option>
     </select>
   </label>
@@ -4745,7 +4749,7 @@
     </div>
   </div>
 </article>
-<article class="paper" id="HT077" data-ids="HT077" data-scope="compared" data-count="3" data-topics="High-temperature series">
+<article class="paper" id="HT077" data-ids="HT077" data-scope="compared" data-count="4" data-topics="High-temperature series">
   <div class="year">2011</div>
   <div class="citation">
     <h3>Quantum compass model on the square and simple-cubic lattices</h3>
@@ -4758,7 +4762,7 @@
   </div>
   <div class="status"><span>HT077</span>
     <div class="tally">
-<div>29 values compared</div>
+<div>31 values compared</div>
 <div>1 difference</div>
     </div>
   </div>
@@ -6222,7 +6226,7 @@
     </div>
   </div>
 </article>
-<article class="paper" id="DHF035" data-ids="DHF035" data-scope="compared" data-count="3" data-topics="Moments and transport">
+<article class="paper" id="DHF035" data-ids="DHF035" data-scope="compared" data-count="5" data-topics="Moments and transport">
   <div class="year">2006</div>
   <div class="citation">
     <h3>One-particle dispersion and spectral weights in the transverse Ising model</h3>
@@ -6235,7 +6239,7 @@
   </div>
   <div class="status"><span>DHF035</span>
     <div class="tally">
-<div>117 values compared</div>
+<div>126 values compared</div>
 <div>9 differences</div>
     </div>
   </div>
@@ -6811,7 +6815,7 @@
   </div>
   <div class="status"><span>I002</span>
     <div class="tally">
-<div>264 values compared</div>
+<div>268 values compared</div>
 <div>0 differences</div>
     </div>
   </div>
@@ -9462,7 +9466,7 @@
     </div>
   </div>
 </article>
-<article class="paper" id="DHF012" data-ids="DHF012" data-scope="compared" data-count="3" data-topics="Dimer, plaquette and multiparticle series">
+<article class="paper" id="DHF012" data-ids="DHF012" data-scope="compared" data-count="5" data-topics="Dimer, plaquette and multiparticle series">
   <div class="year">1997</div>
   <div class="citation">
     <h3>Heisenberg models for CaV4O9: Expansions about high-temperature, plaquette, Ising, and dimer limits</h3>
@@ -9475,8 +9479,8 @@
   </div>
   <div class="status"><span>DHF012</span>
     <div class="tally">
-<div>235 values compared</div>
-<div>7 differences</div>
+<div>238 values compared</div>
+<div>8 differences</div>
     </div>
   </div>
 </article>
@@ -9984,7 +9988,7 @@
     </div>
   </div>
 </article>
-<article class="paper" id="TF06" data-ids="TF06" data-scope="compared" data-count="3" data-topics="Transverse-field Ising">
+<article class="paper" id="TF06" data-ids="TF06" data-scope="compared" data-count="6" data-topics="Transverse-field Ising">
   <div class="year">1994</div>
   <div class="citation">
     <h3>Series expansions for the 3D transverse Ising model at T=0</h3>
@@ -9997,12 +10001,12 @@
   </div>
   <div class="status"><span>TF06</span>
     <div class="tally">
-<div>194 values compared</div>
+<div>198 values compared</div>
 <div>38 differences</div>
     </div>
   </div>
 </article>
-<article class="paper" id="HT115" data-ids="HT115" data-scope="compared" data-count="3" data-topics="Moments and transport">
+<article class="paper" id="HT115" data-ids="HT115" data-scope="compared" data-count="7" data-topics="Moments and transport">
   <div class="year">1993</div>
   <div class="citation">
     <h3>Dynamical aspects of spin chains at infinite temperature for different spin quantum numbers</h3>
@@ -10015,7 +10019,7 @@
   </div>
   <div class="status"><span>HT115</span>
     <div class="tally">
-<div>111 values compared</div>
+<div>166 values compared</div>
 <div>0 differences</div>
     </div>
   </div>
@@ -10722,7 +10726,7 @@
     </div>
   </div>
 </article>
-<article class="paper" id="HT051" data-ids="HT051" data-scope="compared" data-count="2" data-topics="High-temperature series">
+<article class="paper" id="HT051" data-ids="HT051" data-scope="compared" data-count="3" data-topics="High-temperature series">
   <div class="year">1981</div>
   <div class="citation">
     <h3>Vortices in the two-dimensional s=1/2 XY model</h3>
@@ -10735,7 +10739,7 @@
   </div>
   <div class="status"><span>HT051</span>
     <div class="tally">
-<div>19 values compared</div>
+<div>20 values compared</div>
 <div>0 differences</div>
     </div>
   </div>
@@ -11046,7 +11050,7 @@
     </div>
   </div>
 </article>
-<article class="paper" id="HT043" data-ids="HT043" data-scope="compared" data-count="1" data-topics="High-temperature series">
+<article class="paper" id="HT043" data-ids="HT043" data-scope="compared" data-count="3" data-topics="High-temperature series">
   <div class="year">1978</div>
   <div class="citation">
     <h3>The spin 1/2 XY model. I. Derivation of high temperature series expansions for thermodynamic quantities</h3>
@@ -11059,7 +11063,7 @@
   </div>
   <div class="status"><span>HT043</span>
     <div class="tally">
-<div>110 values compared</div>
+<div>113 values compared</div>
 <div>0 differences</div>
     </div>
   </div>
@@ -12072,7 +12076,7 @@
     </div>
   </div>
 </article>
-<article class="paper" id="HT056" data-ids="HT056" data-scope="compared" data-count="1" data-topics="High-temperature series">
+<article class="paper" id="HT056" data-ids="HT056" data-scope="compared" data-count="2" data-topics="High-temperature series">
   <div class="year">1969</div>
   <div class="citation">
     <h3>High temperature series expansion for the partition function and specific heat of the XY model on a face centered cubic lattice</h3>
@@ -12085,8 +12089,8 @@
   </div>
   <div class="status"><span>HT056</span>
     <div class="tally">
-<div>16 values compared</div>
-<div>5 differences</div>
+<div>18 values compared</div>
+<div>7 differences</div>
     </div>
   </div>
 </article>

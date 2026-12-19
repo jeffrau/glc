@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" aria-current="page">Tutorials</a>
-      <a href="../inventory.html" >Verification inventory</a>
+      <a href="../verification.html" >Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -37,7 +37,7 @@
   </aside>
   <article class="prose"><h1 id="6-python-api-reference">Python API reference</h1>
 <p><a href="guide.html">Python guide</a> · <a href="results.html">Saved results</a> · <a href="migration.html">Native input</a> · <a href="examples.html">Example catalogue</a></p>
-<p>Use <code>import glc</code>. Each entry leads to the corresponding reference or worked calculation. For measurement restrictions, see <a href="observables.html#which-expansions-support-it">which expansions support each observable</a>.</p>
+<p>Use <code>import glc</code>. The index covers the development package. Each entry leads to the corresponding reference or worked calculation. For measurement restrictions, see <a href="observables.html#which-expansions-support-it">which expansions support each observable</a>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -76,8 +76,9 @@
 </tr>
 </tbody>
 </table></div>
+<p>For <a href="nlce.html">experimental quantum numerical linked-cluster expansions</a>, use <code>glc.experimental.nlce(model, order=..., temperatures=..., expansion=...)</code>. Use <code>ground_state=True</code> in place of a thermal grid for zero temperature. Use <code>plan()</code> to inspect the finite spaces and <code>run()</code> to compute observables.</p>
 <p>For <a href="renyi.html">spatial Rényi entropy</a>, use <code>glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))</code>. It returns a <code>glc.experimental.RenyiResult</code> with <code>series</code>, <code>save</code> and <code>load</code>.</p>
-<p>For <a href="classical.html">classical spins</a> use <code>glc.classical_spin</code> or convert a quantum model with <code>glc.as_classical</code> before calling <code>glc.high_temperature</code>.</p>
+<p>For <a href="classical.html">classical spins</a> use <code>glc.classical_spin</code> or convert a quantum model with <code>glc.as_classical</code> before calling <code>glc.high_temperature</code>. The <a href="classical.html#experimental-vertex-renormalized-series">experimental vertex-renormalized solver</a> uses <code>glc.experimental.renormalized_high_temperature(model, order=...)</code>.</p>
 <p>For <a href="ground-moments.html">experimental zero-temperature frequency moments</a>, use <code>glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)</code>. It returns a <code>glc.experimental.GroundMomentsResult</code> with <code>frequency_moment</code>, <code>frequency_moment_at</code>, <code>save</code> and <code>load</code>.</p>
 <p>The <a href="experimental.html">experimental coupled calculation</a> has a separate entry point, <code>glc.experimental.coupled(calc, *, threads=None, progress=None)</code>. It returns a <code>glc.experimental.CoupledResult</code> with the joint Hamiltonian, conversion amplitudes and a <code>spectrum</code> method. Its API and saved format may change.</p>
 <p>In signatures, arguments after a bare <code>*</code> must be passed by name. The names <code>cell</code>, <code>m</code>, <code>calc</code>, <code>r</code> and <code>s</code> below are ordinary Python variables. This example creates all five. A spin half in a unit field has an excitation energy of 1 at every momentum.</p>
@@ -197,6 +198,14 @@
 <td>Evaluate thermodynamic quantities as functions of the energy.</td>
 </tr>
 <tr>
+<td><a href="extrapolation.html#euler-and-wynn-transformations"><code>glc.euler</code></a></td>
+<td>Transform a tail of signed increments.</td>
+</tr>
+<tr>
+<td><a href="extrapolation.html#euler-and-wynn-transformations"><code>glc.euler_table</code></a></td>
+<td>Compare tail starts and final orders.</td>
+</tr>
+<tr>
 <td><a href="results.html#exact-records"><code>glc.ExactResult</code></a></td>
 <td>Read rational series, exact hopping and their metadata.</td>
 </tr>
@@ -227,6 +236,10 @@
 <tr>
 <td><a href="performance.html#check-the-symmetry-action"><code>glc.has_spglib</code></a></td>
 <td>Check whether spatial symmetry discovery is available.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#optional-xdiag-solver"><code>glc.has_xdiag</code></a></td>
+<td>Check whether ground-state NLCE can use XDiag.</td>
 </tr>
 <tr>
 <td><a href="references.html#high-field-expansion"><code>glc.high_field</code></a></td>
@@ -363,6 +376,14 @@
 <tr>
 <td><a href="#cells-and-links"><code>glc.unit_cell</code></a></td>
 <td>Define primitive vectors, dimension, coordinates and basis sites.</td>
+</tr>
+<tr>
+<td><a href="extrapolation.html#euler-and-wynn-transformations"><code>glc.wynn</code></a></td>
+<td>Apply the epsilon algorithm to partial sums.</td>
+</tr>
+<tr>
+<td><a href="extrapolation.html#euler-and-wynn-transformations"><code>glc.wynn_table</code></a></td>
+<td>Inspect windows, cycles and singular denominators.</td>
 </tr>
 </tbody>
 </table></div>
@@ -670,13 +691,17 @@
 </table></div>
 <p>All three carry <code>name</code>, <code>variable</code>, <code>normalization</code>, <code>order</code> and <code>coefficients</code>. A floating <code>Series</code> also provides <code>coefficients_hex</code>. Read the full precision of a saved quad series with <a href="accuracy.html#quadruple-precision"><code>coefficients_decimal</code></a>.</p>
 <pre class="text"><code><span class="n">glc</span><span class="o">.</span><span class="n">ComplexSeries</span><span class="p">(</span><span class="n">coefficients</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">variable</span><span class="o">=</span><span class="s1">'x'</span><span class="p">,</span> <span class="n">normalization</span><span class="o">=</span><span class="s1">''</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">euler</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">euler_table</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">wynn</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">cycles</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">wynn_table</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">at</span><span class="p">,</span> <span class="n">cycles</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 <span class="n">s</span><span class="o">.</span><span class="n">pade</span><span class="p">(</span><span class="n">numerator_order</span><span class="p">,</span> <span class="n">denominator_order</span><span class="p">)</span>
 <span class="n">s</span><span class="o">.</span><span class="n">dlog_pade</span><span class="p">(</span><span class="n">numerator_order</span><span class="p">,</span> <span class="n">denominator_order</span><span class="p">)</span>
 <span class="n">s</span><span class="o">.</span><span class="n">pade_table</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 <span class="n">s</span><span class="o">.</span><span class="n">pade_analysis</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 <span class="n">s</span><span class="o">.</span><span class="n">differential_approximant</span><span class="p">(</span><span class="n">p_order</span><span class="p">,</span> <span class="n">q_order</span><span class="p">,</span> <span class="n">r_order</span><span class="p">)</span>
 <span class="n">s</span><span class="o">.</span><span class="n">ida_table</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></code></pre>
-<p>The fit methods use the module function of the same name with <code>s</code> as the first argument. For example, <code>s.pade_table(at=1, max_degree=4)</code> and <code>glc.pade_table(s, at=1, max_degree=4)</code> give the same table.</p>
+<p>Euler and Wynn methods on either floating series form the sequence at <code>at</code>. The Padé and differential methods use the module function of the same name with <code>s</code> as the first argument. For example, <code>s.pade_table(at=1, max_degree=4)</code> and <code>glc.pade_table(s, at=1, max_degree=4)</code> give the same table.</p>
 <h2 id="fit-objects">Fit objects</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -893,6 +918,10 @@
 <tr>
 <td><code>name</code>, <code>normalization</code>, <code>variable</code></td>
 <td><a href="accuracy.html#arithmetic-with-a-known-order">Series labels</a>. Changing a label does not rescale a coefficient.</td>
+</tr>
+<tr>
+<td><code>partial_sums</code>, <code>increments</code>, <code>cycles</code>, <code>start</code>, <code>parity</code></td>
+<td><a href="extrapolation.html#euler-and-wynn-transformations">Euler and Wynn</a> input sequence, depth, first tail order and optional even or odd orders.</td>
 </tr>
 <tr>
 <td><code>dlog</code>, <code>max_degree</code>, <code>min_order</code></td>

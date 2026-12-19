@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Classical LCE · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+<script src="../assets/inventory.js" defer></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" >Tutorials</a>
+      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<div class="intro">
+  <nav class="collection-nav" aria-label="Verification collections">
+    <a href="../verification.html">All collections</a>
+    <a href="../inventory.html">Quantum LCE</a>
+    <a href="../classical/inventory.html" aria-current="page">Classical LCE</a>
+    <a href="../nlce/inventory.html">Quantum NLCE</a>
+  </nav>
+  <h1>Classical LCE</h1>
+  <p>High-temperature series for classical spins, including planar and three-component models.</p>
+  <p>3 calculations cover 2 of 2 publications. Each report links to the relevant sources, scripts and data.</p>
+  <div class="overview">
+    <span><b>7</b> numerical comparisons</span>
+    <span><b>2</b> differences</span>
+    <a href="coverage.csv" download>Download coverage CSV</a>
+  </div>
+<details class="counting">
+    <summary>How the counts work</summary>
+<p>Published coefficients for the same expansion should agree to the reported precision. Each comparison records the reference used.</p>    <p>Each series coefficient, energy or fitted parameter checked against a published value counts as one comparison. Comparing a curve as a whole counts once, even when the calculation uses many points.</p>
+    <p>A difference means the GLC result and the published result disagree under the comparison rule for that calculation. Rounding and uncertainty in reading a figure can affect the outcome.</p>
+    <p>If the available precision is too low to tell, the comparison is inconclusive. It contributes to the total and is excluded from the difference count.</p>
+    <p>The total excludes 0 repeat checks. Reports list sampled figure points and Padé pole–residue pairs separately.</p>
+  </details></div>
+<form class="filters" hidden>
+  <label>Search publications
+    <input name="q" type="search" placeholder="Title, author, DOI, year or ID">
+  </label>
+  <label>Subject
+    <select name="topic">
+      <option value="">All subjects</option>
+<option>Classical XY exchange</option><option>Planar rotator</option>    </select>
+  </label>
+  <label>Coverage
+    <select name="scope">
+      <option value="">All publications</option>
+      <option value="compared">Comparison recorded</option>
+      <option value="multiple">Multiple calculations (1)</option>
+      <option value="indexed">Indexed only</option>
+    </select>
+  </label>
+  <button type="reset">Reset</button>
+</form>
+<div class="results-bar" hidden>
+  <div id="count" role="status" aria-live="polite"></div>
+  <label>Sort by <select id="order" aria-label="Sort publications">
+    <option value="new">Newest first</option>
+    <option value="old">Oldest first</option>
+    <option value="title">Title</option>
+  </select></label>
+</div>
+<div id="results">
+<article class="paper" id="HT050" data-ids="HT050" data-scope="compared" data-count="2" data-topics="Planar rotator">
+  <div class="year">1979</div>
+  <div class="citation">
+    <h3>Confluent-singularity analysis of high-temperature series for thermodynamic functions of the S=1/2 XY model, the S=infinity XY model, and the planar-rotator model on the fcc lattice</h3>
+    <div>J. Rogiers, M. Ferer, E. Rodney Scaggs</div>
+    <div class="pub">Physical ReviewB19,1644 (1979)</div>
+    <div class="sources">
+      <a href="https://doi.org/10.1103/PhysRevB.19.1644">DOI</a>
+      <a href="reports/HT050.html" class="report-link">Report</a>
+    </div>
+  </div>
+  <div class="status"><span>HT050</span>
+    <div class="tally">
+<div>3 values compared</div>
+<div>0 differences</div>
+    </div>
+  </div>
+</article>
+<article class="paper" id="HT049" data-ids="HT049" data-scope="compared" data-count="1" data-topics="Classical XY exchange">
+  <div class="year">1979</div>
+  <div class="citation">
+    <h3>On the derivation and analysis of the spin S XY-model susceptibility series expansions</h3>
+    <div>R. Dekeyser, A. J. Guttmann, J. Rogiers, I. Van Hoovels</div>
+    <div class="pub">PhysicaA95,339–350 (1979)</div>
+    <div class="sources">
+      <a href="https://doi.org/10.1016/0378-4371(79)90059-1">DOI</a>
+      <a href="reports/HT049.html" class="report-link">Report</a>
+    </div>
+  </div>
+  <div class="status"><span>HT049</span>
+    <div class="tally">
+<div>4 values compared</div>
+<div>2 differences</div>
+    </div>
+  </div>
+</article>
+</div>
+<p class="empty" hidden>No publications match. Try fewer terms or reset the filters.</p>
+<nav class="pages" hidden aria-label="Result pages">
+  <button type="button" id="prev">Previous</button>
+  <span></span>
+  <button type="button" id="next">Next</button>
+</nav>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../licence.html">Licence and data</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

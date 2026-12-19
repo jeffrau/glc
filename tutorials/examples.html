@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" aria-current="page">Tutorials</a>
-      <a href="../inventory.html" >Verification inventory</a>
+      <a href="../verification.html" >Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -44,6 +44,7 @@
 python<span class="w"> </span>examples/python/tfim_chain_dynamics.py<span class="w"> </span>--order<span class="w"> </span><span class="m">4</span><span class="w"> </span>--save<span class="w"> </span>dynamics.json
 python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> </span>dynamics.json</code></pre>
 <p>The third command reads the previous result and evaluates a new path. For a different input, keep the <a href="results.html#save-the-physical-site-map">site map</a> with a grouped result. Some build a Hamiltonian and some use <code>glc.load_example</code> to read an editable request from the installed package. The <a href="migration.html#edit-and-export-an-input">input guide</a> shows how to modify that request and export it for the CLI.</p>
+<p>The <a download="nlce.py" href="examples/nlce.py">numerical linked-cluster example</a> compares open clusters of a square or kagome quantum magnet. Use <code>--scheme triangles --order 4</code> for kagome or add <code>--plan</code> to inspect the expansion without diagonalization. Use <code>--ground-state</code> to measure the polarized moment and the transverse susceptibility at zero temperature and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi mathvariant="normal">/</mi><mi>J</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">h/J=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>. See the <a href="nlce.html">NLCE guide</a>.</p>
 <p>The <a download="coupled.py" href="examples/coupled.py">experimental coupled example</a> needs a build with <a href="experimental.html">glc.experimental</a>. It evaluates a joint one- and two-particle Hamiltonian through order eight. The <a download="coupled_kitaev_111.py" href="examples/coupled_kitaev_111.py">Kitaev field scan</a> uses the same experimental solver for the <a href="coupled-kitaev.html">honeycomb comparison</a>.</p>
 <h2 id="choosing-a-calculation">Choosing a calculation</h2>
 <div class="table-wrap"><table>
