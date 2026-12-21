@@ -2,6 +2,10 @@
 
 [Python guide](../python-interface.md) · [References](references.md) · [Validation](#validation)
 
+For numerical values including the von Neumann entropy on open clusters,
+use [`glc.renyi_entropy` with NLCE](nlce-states.md#ground-state-cuts).
+The series interface below requires integer indices and `plan_only=False`.
+
 **Experimental.** Compute the entanglement across a
 spatial cut as an ordinary series in the perturbation parameter. For
 a pure ground state, integer $n \geq 2$ and a region $A$, the quantity is
@@ -58,7 +62,7 @@ sixth = restored.series(6)
 ## Calling conventions
 
 ```text
-ex.renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=None)
+ex.renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=None, plan_only=False)
 r.series(index=2)
 r.save(path)
 ex.RenyiResult.load(path)

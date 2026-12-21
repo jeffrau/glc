@@ -4,17 +4,18 @@
 
 > **Generative AI wrote the code for GLC and carried out the [comparisons with published results](https://jeffrau.ca/glc/verification.html).** I directed the development and verification process. Based on this extensive testing, I believe GLC is correct, although I do not understand its internal workings well enough to independently assess the implementation. As with any scientific software, please verify the results you rely on in your research.
 
-GLC is a C++20 library with a Python interface for perturbative linked-cluster
-expansions of quantum and classical magnets. It computes thermodynamics
+GLC is a C++20 library with a Python interface for linked-cluster expansions
+of quantum and classical magnets. It computes thermodynamics
 and equal-time correlations directly in the thermodynamic limit. For quantum
 models it also computes ground-state properties, excitation energies and
 spectral weights.
 
-The primary output is a Taylor series. At a given order only finitely many
-connected clusters contribute. GLC subtracts the contributions of each
-cluster’s subclusters and sums the resulting weights over lattice embeddings.
-You can save the coefficients and compare extrapolations without repeating
-the expansion.
+Perturbative calculations return Taylor coefficients. For quantum magnets,
+[numerical linked-cluster expansions](docs/python/nlce.md) (NLCE) return
+observables at specified temperatures or in the ground state. Both methods
+subtract the contributions of each cluster’s subclusters and sum the resulting
+weights over lattice embeddings. You can save the results and compare
+extrapolations without repeating the calculation.
 
 [Python](#python) · [C++](#c-library) · [Command line](#command-line) · [Benchmarks](#benchmarks)
 
@@ -47,18 +48,21 @@ anisotropies are polynomials in the physical spin components.
 
 ## Choosing an expansion
 
-The high-temperature expansion uses $\beta=1/(k_B T)$. At zero temperature
-GLC expands in $\lambda$ about a reference Hamiltonian $H_0$,
+The high-temperature series uses $\beta=1/(k_B T)$. For a zero-temperature
+series GLC expands in $\lambda$ about a reference Hamiltonian $H_0$,
 
 $$
 H(\lambda)=H_0+\lambda(H-H_0).
 $$
 
-The physical Hamiltonian is recovered at $\lambda=1$.
+The physical Hamiltonian is recovered at $\lambda=1$. NLCE solves the
+physical Hamiltonian on open clusters directly. Its order measures cluster
+size according to the [chosen scheme](docs/python/nlce.md#choose-what-grows).
 
 | Python constructor | Expansion |
 |---|---|
 | `glc.high_temperature` | At infinite temperature, all states have equal weight. Expand the Boltzmann operator $e^{-\beta H}$ about $\beta=0$ using the full Hamiltonian. |
+| [`glc.nlce`](docs/python/nlce.md) | Sum finite quantum clusters at the requested temperatures or use `ground_state=True` for zero temperature. |
 | `glc.ising` | Choose a spin axis at each site. Take the diagonal part of $H$ in that basis as $H_0$ and expand in the off-diagonal terms. |
 | `glc.high_field` | Start from independent spins. Use the physical onsite terms or a set of reference fields for $H_0$ and treat exchange perturbatively. |
 | `glc.local_product` | Start from the product of the unique ground states of isolated dimers, plaquettes or other units. Expand in the couplings between them. |
@@ -89,9 +93,17 @@ follows a magnon across a band crossing and separates a
   and one-particle contributions to the dynamical structure factor.
   The two-particle expansion gives the irreducible
   interaction, bound-state energies and weights, and scattering continua.
-- **Experimental [Rényi entropy](docs/python/renyi.md).** Calculate ground-state
-  entanglement across a plane and isolate edge and corner contributions
-  for integer indices starting at two.
+- **[Ground-state entanglement](docs/python/nlce-states.md#ground-state-cuts).**
+  Use `glc.renyi_entropy` to compute interface, edge and corner contributions
+  with NLCE. Positive indices include one for von Neumann entropy.
+  The experimental [perturbative series](docs/python/renyi.md) requires
+  integer indices starting at two.
+- **[Equilibrium time correlations](docs/python/nlce.md#equilibrium-time-correlations).**
+  Calculate ordered, connected thermal NLCE traces at zero momentum
+  for selected pairs of operators at one temperature.
+- **[Quenches and diagonal ensembles](docs/python/nlce-states.md).**
+  Evolve a product state using dense ED or matrix-free Krylov propagation.
+  Compute infinite-time averages using full energy eigenspaces.
 - **Experimental coupled spectra.** [`glc.experimental.coupled`](docs/python/experimental.md)
   expands one- and two-particle states together, including conversion between
   them. Use it to study how spectral weight moves between a mode and a
@@ -274,7 +286,9 @@ Python accepts the physical spin and uses Cartesian positions by default.
 Use [`glc::zero_temperature`](include/glc/expansions.hpp) with a
 [`glc::Reference`](include/glc/model.hpp) for Ising or high-field series.
 For composite sites, pass a [`glc::OperatorModel`](include/glc/local_system.hpp)
-to [`glc::local_expansion`](include/glc/local_clusters.hpp). Applications
+to [`glc::local_expansion`](include/glc/local_clusters.hpp). For numerical
+cluster sums, pass the same operator model and a `glc::NLCERequest` to
+[`glc::nlce`](include/glc/nlce.hpp). Applications
 using the same JSON inputs as the command line can link `glc_json` and call
 [`glc::run_json`](include/glc/json_api.hpp).
 
@@ -295,16 +309,17 @@ magnets, frustrated lattices and multi-sublattice reference states.
 
 ## Scope and limitations
 
-- The [experimental numerical linked-cluster expansion](docs/python/nlce.md)
+- The [numerical linked-cluster expansion](docs/python/nlce.md)
   computes thermal observables and static response by diagonalizing open
-  clusters. Its zero-temperature mode requires a unique ground state on
-  every cluster. [Euler and Wynn transformations](docs/python/extrapolation.md#euler-and-wynn-transformations)
+  clusters. Ground-state calculations require a unique ground state on
+  every cluster. Quenches start from pure product states and use a
+  time-independent Hamiltonian. [Euler and Wynn transformations](docs/python/extrapolation.md#euler-and-wynn-transformations)
   work on ordinary series and on saved cluster sums.
 - Zero-temperature perturbative calculations require a valid reference state. A resonance
   between retained and excluded states can make a particle expansion
   singular. An isolated pair can sometimes be
   expanded even when the full two-particle sector mixes with higher sectors.
-- Dynamical results describe the selected one- and two-particle channels.
+- Perturbative spectra describe the selected one- and two-particle channels.
   A broadened continuum depends on the relative-coordinate cutoff, momentum
   mesh and broadening. Check convergence in each of these parameters.
 - Floating point is the default. Exact rational calculations cover a subset

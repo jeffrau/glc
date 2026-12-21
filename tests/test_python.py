@@ -16,6 +16,17 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = Path(os.environ.get("GLC_TEST_BINARY", ROOT / "build/python-interface/glc"))
 
 
+def test_examples_use_fixed_inputs():
+    """Edit the parameters in an example and run it from the repository root."""
+    scripts = list((ROOT / "examples/python").glob("*.py"))
+    assert scripts
+    for path in scripts + list((ROOT / "docs").rglob("*.py")):
+        source = path.read_text(encoding="utf-8")
+        compile(source, str(path), "exec")
+        for token in ("argparse", "sys.argv", "__file__", "pathlib", "os.path"):
+            assert token not in source, f"{path.name}: keep example inputs explicit, remove {token}"
+
+
 @pytest.mark.parametrize("options", [
     {}, {"backend": "local"},
     pytest.param({"arithmetic": "rational"},

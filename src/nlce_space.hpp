@@ -21,12 +21,9 @@ struct Space {
         int sy = a.j < 0 ? 0 : stride[a.j];
         int j = sy ? x / sy % h.dims[a.j] : 0;
         int base = x - i * sx - j * sy;
-        const auto &op = *a.op;
-        for (int k = 0; k < op.rows(); ++k) {
-            auto z = op(k, i + dx * j);
-            if (z != Complex{})
-                emit(base + (k % dx) * sx + (k / dx) * sy, z);
-        }
+        a.op->column(i + dx * j, [&](int k, Complex z) {
+            emit(base + (k % dx) * sx + (k / dx) * sy, z);
+        });
     }
     std::vector<std::vector<int>> components(bool split) const {
         std::vector<int> parents(d);

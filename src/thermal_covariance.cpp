@@ -7,6 +7,7 @@
 #include "thermal_leaf_bound.hpp"
 #include "thermal_path.hpp"
 #include "thermal_product.hpp"
+#include "thermal_response.hpp"
 #include "thermal_spin_flip.hpp"
 #include "thermal_sum.hpp"
 #include "workspace.hpp"
@@ -186,7 +187,43 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
     }
 }
 
-struct EqualTime {
+// Keep each placement distinct until after subtraction. Use the same
+// connected field derivatives as the uniform response, including its
+// sector reduction, half powers, exact zero rules and workspace bounds.
+void integrated(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
+                std::size_t right, bool same, std::size_t order, const Limits &limits,
+                const std::vector<ThermalParity> &parity) {
+    Batch batch;
+    batch.names.resize(ops.size());
+    ThermalPairs pairs(std::in_place);
+    for (std::size_t i = 0; i < left; ++i)
+        for (std::size_t j = same ? i : 0; j < right; ++j)
+            pairs->emplace_back(i, same ? j : j + left);
+    batch.select(pairs);
+    std::vector<bool> skip(batch.count());
+    for (std::size_t i = 0; i < ops.size(); ++i)
+        skip[i] = parity[i].is_odd();
+    batch.each_pair(
+        [&](auto i, auto j, auto index) { skip[index] = parity[i].odd_product(parity[j]); });
+    auto trace = trace_insertions(h, ops, batch, skip, order + 2, limits);
+    w.bytes = trace.workspace;
+    // A log-Z source derivative includes beta once per insertion.
+    if (same)
+        for (std::size_t i = 0; i < left; ++i)
+            for (std::size_t n = 0; n <= order; ++n)
+                w.means[i][n] = trace.derivatives[i].c[n + 1];
+    batch.each_pair([&](auto i, auto j, auto index) {
+        if (!same)
+            j -= left;
+        for (std::size_t n = 0; n <= order; ++n)
+            w.pairs[i * right + j][n] = trace.derivatives[index].c[n + 2];
+        if (same && i != j)
+            w.pairs[j * right + i] = w.pairs[i * right + j];
+    });
+}
+
+struct ThermalInsertions {
+    bool kubo;
     Prepared p;
     Limits limits;
     std::size_t order, power, total;
@@ -196,13 +233,14 @@ struct EqualTime {
     StaticResult out;
 
     template <class T>
-    EqualTime(Prepared graph, std::size_t n, std::size_t k, const StaticRequest<T> &request)
-        : p(std::move(graph)), limits(request.limits), order(n), power(k), total(n + k),
-          first(int(p.terms.size())) {
+    ThermalInsertions(Prepared graph, std::size_t n, std::size_t k, const StaticRequest<T> &request,
+                      bool integrated)
+        : kubo(integrated), p(std::move(graph)), limits(request.limits), order(n), power(k),
+          total(n + k), first(int(p.terms.size())) {
         if (power > 32 || order > 32 - power)
             throw std::invalid_argument("thermal order plus frequency power exceeds 32");
         if (request.A || request.B || request.correlations.empty())
-            throw std::invalid_argument("thermal covariance requires equal-time probes only");
+            throw std::invalid_argument("thermal insertion requires correlation probes only");
         if (order > 32 || limits.threads < 1 || limits.threads > 256 ||
             limits.worker_batch_size > 65536)
             throw std::invalid_argument("invalid thermal covariance order or worker settings");
@@ -257,22 +295,26 @@ struct EqualTime {
         // On the leading exchange path each site has only two spin factors,
         // so their trace is independent of ordering. Never use the next-order
         // Kubo correction for adjacent insertions.
-        if (!power && limits.thermal_path_weights && count == 2 && c.size() == order + 2 &&
-            !p.spins.empty() && p.terms[c[c.size() - 2].term].sites.size() == 1 &&
+        if (!power && limits.thermal_path_weights && count == 2 &&
+            (c.size() == order + 2 || (kubo && c.size() == order + 1)) && !p.spins.empty() &&
+            p.terms[c[c.size() - 2].term].sites.size() == 1 &&
             p.terms[c.back().term].sites.size() == 1) {
             bool path = true;
             for (std::size_t i = 0; i < left && path; ++i)
                 for (std::size_t j = 0; j < right; ++j) {
-                    auto s = thermal_path_series(p, c, order + 2, false,
+                    auto s = thermal_path_series(p, c, order + 2, kubo,
                                                  {&a.matrices[i], &b.matrices[j]});
                     if (!s) {
                         path = false;
                         break;
                     }
-                    w.pairs[i * right + j][order] = s->c.back();
+                    for (std::size_t n = c.size() - 2; n <= order; ++n)
+                        w.pairs[i * right + j][n] = s->c[n + 2];
                 }
             if (path)
                 return w; // already a reduced weight
+            // A later component can disqualify a mixed path.
+            w = Weight(left, right, false, order);
         }
         Basis basis(*p.model, cluster_sites(p, c), limits);
         w.states = basis.size;
@@ -297,7 +339,10 @@ struct EqualTime {
                 op.setFromTriplets(entries.begin(), entries.end());
             }
         }
-        moments(w, h, ops, left, right, count == 1, order, limits, parity, power);
+        if (kubo)
+            integrated(w, h, ops, left, right, count == 1, order, limits, parity);
+        else
+            moments(w, h, ops, left, right, count == 1, order, limits, parity, power);
         return w;
     }
 
@@ -437,9 +482,9 @@ struct EqualTime {
 };
 } // namespace
 
-StaticResult thermal_frequency_moment(const Model &m, std::size_t n, std::size_t power,
-                                      const StaticRequest<Observable> &request, Progress progress) {
-    EqualTime driver(prepare_high_temperature(m, {}), n, power, request);
+static StaticResult insertions(const Model &m, std::size_t n, std::size_t power, bool kubo,
+                               const StaticRequest<Observable> &request, Progress progress) {
+    ThermalInsertions driver(prepare_high_temperature(m, {}), n, power, request, kubo);
     for (int k = 0; k < int(request.correlations.size()); ++k) {
         auto &q = request.correlations[k];
         if (!q.enabled)
@@ -462,8 +507,8 @@ StaticResult thermal_frequency_moment(const Model &m, std::size_t n, std::size_t
     return driver.run(std::move(progress));
 }
 
-StaticResult thermal_frequency_moment(const CompiledModel &m, std::size_t n, std::size_t power,
-                                      const StaticRequest<LocalProbe> &request, Progress progress) {
+static StaticResult insertions(const CompiledModel &m, std::size_t n, std::size_t power, bool kubo,
+                               const StaticRequest<LocalProbe> &request, Progress progress) {
     if (!m.thermal)
         throw std::invalid_argument("thermal covariance requires compile_local with thermal=true");
     auto geometry = m.geometry();
@@ -477,7 +522,7 @@ StaticResult thermal_frequency_moment(const CompiledModel &m, std::size_t n, std
         if (!exact_zero(h))
             p.terms.push_back({-1, term.sites, h, Matrix::Zero(h.rows(), h.cols())});
     }
-    EqualTime driver(std::move(p), n, power, request);
+    ThermalInsertions driver(std::move(p), n, power, request, kubo);
     driver.limits.thermal_graphs = request.limits.high_field_graphs;
     for (int k = 0; k < int(request.correlations.size()); ++k) {
         auto &q = request.correlations[k];
@@ -490,6 +535,22 @@ StaticResult thermal_frequency_moment(const CompiledModel &m, std::size_t n, std
         }
     }
     return driver.run(std::move(progress));
+}
+StaticResult thermal_frequency_moment(const Model &m, std::size_t n, std::size_t power,
+                                      const StaticRequest<Observable> &req, Progress progress) {
+    return insertions(m, n, power, false, req, std::move(progress));
+}
+StaticResult thermal_kubo(const Model &m, std::size_t n, const StaticRequest<Observable> &req,
+                          Progress progress) {
+    return insertions(m, n, 0, true, req, std::move(progress));
+}
+StaticResult thermal_frequency_moment(const CompiledModel &m, std::size_t n, std::size_t power,
+                                      const StaticRequest<LocalProbe> &req, Progress progress) {
+    return insertions(m, n, power, false, req, std::move(progress));
+}
+StaticResult thermal_kubo(const CompiledModel &m, std::size_t n,
+                          const StaticRequest<LocalProbe> &req, Progress progress) {
+    return insertions(m, n, 0, true, req, std::move(progress));
 }
 StaticResult thermal_covariance(const Model &m, std::size_t n,
                                 const StaticRequest<Observable> &request, Progress progress) {

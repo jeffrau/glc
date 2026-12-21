@@ -379,3 +379,132 @@ def test_composite_profile():
     assert "thermal_work_seconds" not in plain
     for name in plain.series_names:
         same(r.series(name), plain.series(name))
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+@pytest.mark.parametrize("mode", ["floating", "quad"])
+def test_spatial_kubo_transverse_spin(backend, mode, tmp_path):
+    if mode == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+    m = glc.model(field=[0, 0, 2])
+    m.add_spin(.5)
+    c = glc.high_temperature(m, order=6, backend=backend, arithmetic=mode)
+    c.add_observable("x", glc.spin("x"))
+    c.add_susceptibility("x", spatial=True)
+    c.add_covariances()
+    data = c.request()
+    assert not data["susceptibilities"]
+    r = c.run(threads=1)
+    r.save(tmp_path / "r.json")
+    loaded = glc.Result.load(tmp_path / "r.json")
+    for value in (r, loaded):
+        for q in ([0], [.5], [-.283]):
+            a = value.susceptibility("x", momentum=q)
+            b = value.static_structure_factor("x", momentum=q)
+            assert a.coefficients == pytest.approx([0, .25, 0, -1/12, 0, 1/30], abs=1e-15, rel=0)
+            assert b.coefficients == (.25, 0, 0, 0, 0, 0, 0)
+            assert a.variable == b.variable == "beta"
+
+
+def test_spatial_square_primitive_cell(tmp_path):
+    import math
+    cell = glc.unit_cell([1, 0], [0, 1])
+    cell.add_site([0, 0])
+    m = glc.model(cell, spin=.5)
+    m.add_exchange(glc.neighbours(cell), 1)
+    calc = glc.high_temperature(m, order=7, symmetry=glc.has_spglib)
+    calc.add_expectation("z", glc.spin("z"))
+    calc.add_susceptibility("z", spatial=True)
+    r = calc.run(threads=2 if glc.has_openmp else 1)
+    r.save(tmp_path / "square.json")
+    r = glc.Result.load(tmp_path / "square.json")
+    for q in ([0, 0], [.5, .5], [.31, .17], [1.31, -.83]):
+        c = r.susceptibility("z", momentum=q)
+        assert c.coefficients[:3] == pytest.approx([0, .25, -sum(math.cos(math.tau*v) for v in q)/8])
+        assert c.order == 6
+    for sign in (1, -1):
+        doubled, _ = glc.supercell(m, [2, 2])
+        ctrl = glc.high_temperature(doubled, order=7)
+        ctrl.add_observable("s", glc.spin("z", weights=[1, sign, sign, 1]))
+        chi = ctrl.run(threads=1).susceptibility("s")
+        q = [0, 0] if sign == 1 else [.5, .5]
+        assert chi.coefficients == pytest.approx(r.susceptibility("z", momentum=q).coefficients,
+                                                 abs=1e-14, rel=0)
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+def test_spatial_selection_and_basis_phase(backend):
+    import cmath
+    from math import tau
+    m = glc.model()
+    a = m.add_spin(.5, [0])
+    b = m.add_spin(.5, [.25])
+    m.add_exchange(a, b, [1], 1)
+    c = glc.high_temperature(m, order=5, backend=backend)
+    c.add_observable("a", glc.spin("z", weights=[1, 0]))
+    c.add_expectation("b", glc.spin("z", weights=[0, 1]))
+    c.add_susceptibility("b", "a")
+    c.add_susceptibility("a", "b", spatial=True)
+    with pytest.raises(ValueError, match="duplicate"):
+        c.add_susceptibility("b", "a", spatial=True)
+    r = c.run(threads=1)
+    assert r.susceptibility("a").order == 4
+    with pytest.raises(ValueError, match="spatial=True"):
+        r.susceptibility("a", momentum=[.25])
+    with pytest.raises(ValueError, match="not requested"):
+        r.susceptibility("b")
+    c.add_susceptibility("a", spatial=True)
+    c.add_susceptibility("b", spatial=True)
+    r = c.run(threads=1)
+    for q in (.23, -.23, 1):
+        phase = cmath.exp(1j*tau*1.25*q)
+        tensor = r.susceptibility_tensor(momentum=[q], per="cell")
+        ab = tensor[0][1].coefficients
+        assert ab[2] == pytest.approx(-phase/16)
+        assert ab == pytest.approx([phase*v for v in r.susceptibility("a","b",per="cell").coefficients])
+        assert tensor[1][0].coefficients == pytest.approx([z.conjugate() for z in ab])
+        mixed = r.susceptibility({"a": 2, "b": -1}, momentum=[q])
+        assert mixed.coefficients == pytest.approx(
+            [(4*x+y-4*z.real)/2 for x,y,z in zip(tensor[0][0].coefficients,
+                                                   tensor[1][1].coefficients,ab)])
+
+
+@pytest.mark.parametrize("spec", ["ising", "planar", "heisenberg"])
+@pytest.mark.parametrize("order", [2, 5])
+def test_classical_spatial_covariance(spec, order):
+    m = glc.model(field=[.3, .2, -.17])
+    a = m.add_spin(getattr(glc, "classical_" + spec)())
+    m.add_exchange(a, a, [1], J)
+    c = glc.high_temperature(m, order=order)
+    c.add_expectation({"a": glc.spin([1, 1, 1]), "b": glc.spin([1, -1, .5])})
+    c.add_susceptibility("a", "b", spatial=True)
+    c.add_covariances()
+    r = c.run(threads=1)
+    for q in ([0], [.27], [-.41], [.5]):
+        s = r.static_structure_factor("a", "b", momentum=q)
+        chi = r.susceptibility("a", "b", momentum=q)
+        assert chi.coefficients == pytest.approx([0, *s.coefficients[:-2]], abs=2e-14, rel=0)
+
+
+def test_spatial_old_results_and_request_validation():
+    m = glc.model()
+    m.add_spin(.5)
+    c = glc.high_temperature(m, order=4)
+    c.add_observable("x", glc.spin("x"))
+    r = c.run(threads=1)
+    assert r.susceptibility("x", momentum=[0]).coefficients == r.susceptibility("x").coefficients
+    with pytest.raises(ValueError, match="spatial=True"):
+        r.susceptibility("x", momentum=[.1])
+    with pytest.raises(ValueError, match="finite"):
+        r.susceptibility("x", momentum=[float("nan")])
+    with pytest.raises(TypeError):
+        c.add_susceptibility("x", spatial=1)
+    c.add_susceptibility("x", spatial=True)
+    bad = c.request()
+    bad["susceptibilities"] = [["x", "x"]]
+    with pytest.raises((ValueError, RuntimeError), match="already includes"):
+        glc.run(bad)
+    for kw in (dict(arithmetic="rational"), dict(field_order=4)):
+        c = glc.high_temperature(m, order=4, **kw)
+        c.add_observable("x", glc.spin("x"))
+        with pytest.raises(ValueError, match="spatial"):
+            c.add_susceptibility("x", spatial=True)

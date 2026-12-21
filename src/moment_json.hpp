@@ -1,6 +1,7 @@
 #pragma once
 #include "glc/static_response.hpp"
 #include "json_values.hpp"
+#include "thermal_json.hpp"
 #include <set>
 
 namespace glc {
@@ -9,17 +10,102 @@ inline json encode_moment_row(const std::vector<Complex> &row) {
     bool extra = false;
     for (auto z : row) {
         if (!std::isfinite(double(z.real())) || !std::isfinite(double(z.imag())))
-            throw std::overflow_error("frequency moment outside JSON number range");
+            throw std::overflow_error("thermal row outside JSON number range");
         values.push_back(complex_number(z));
-        // Keep low parts separate until spatial sums are complete.
+#ifndef GLC_QUAD
+        // Binary128 JSON already preserves the full token. Only the
+        // ordinary binary64 serialization needs a separate low part.
         Complex tail = z - Complex(double(z.real()), double(z.imag()));
         extra |= tail != Complex{};
         tails.push_back(complex_number(tail));
+#endif
     }
     json data = {{"coefficients", std::move(values)}};
     if (extra)
         data["residuals"] = std::move(tails);
     return data;
+}
+
+// Share the displacement and component layout with equal-time correlations.
+// The native uniform series is the q=0 sum of the same connected weights.
+template <class Solve>
+void spatial_response(json &out, const json &input, std::size_t n, std::optional<int> spins,
+                      Solve solve) {
+    const auto pairs = thermal_pairs(input, "spatial_susceptibilities");
+    if (!pairs)
+        return;
+    if (n < 2)
+        throw std::invalid_argument("spatial susceptibility requires order >= 2");
+    std::set<std::size_t> selected;
+    std::map<std::pair<std::size_t, std::size_t>, Series> totals;
+    for (auto [i, j] : *pairs) {
+        selected.insert(i);
+        selected.insert(j);
+        totals.try_emplace(std::pair{i, j}, n - 1);
+    }
+    std::vector<std::size_t> ids(selected.begin(), selected.end());
+    std::vector<json> probes;
+    for (auto i : ids)
+        probes.push_back(input.at("observables").at(i));
+    auto result = solve(probes, n - 2);
+    auto &thermal = out.at("thermal_response");
+    auto &data = out["spatial_susceptibilities"];
+    data = {{"channels", thermal.at("names")},
+            {"components", json::array()},
+            {"pairs", *pairs},
+            {"covariance", json::array()},
+            {"known_order", n - 1},
+            {"convention", "connected Kubo susceptibility per cell, phase +2 pi i q.(R+r_b-r_a)"},
+            {"finite_solves", result.clusters},
+            {"graph_hits", result.graph_hits},
+            {"max_states", result.max_states},
+            {"largest_dense_workspace_estimate", result.max_workspace}};
+    for (const auto &v : result.components)
+        data["components"].push_back({{"channel", ids.at(v.channel)},
+                                      {"id", v.id},
+                                      {"position", {v.position[0], v.position[1], v.position[2]}}});
+    for (auto &[k, row] : result.covariance) {
+        auto i = ids.at(result.components.at(k.a).channel),
+             j = ids.at(result.components.at(k.b).channel);
+        auto it = totals.find(std::minmax(i, j));
+        if (it == totals.end())
+            continue;
+        if (row.size() != n - 1)
+            throw std::logic_error("incorrect Kubo series order");
+        if (std::all_of(row.begin(), row.end(), [](Complex z) { return z == Complex{}; }))
+            continue;
+        row.insert(row.begin(), Complex{});
+        if (i <= j)
+            for (std::size_t t = 1; t < n; ++t)
+                it->second.c[t] += checked_real(row[t], "thermal Kubo response");
+        auto item = encode_moment_row(row);
+        item["a"] = k.a;
+        item["b"] = k.b;
+        item["delta"] = k.displacement;
+        data["covariance"].push_back(std::move(item));
+    }
+    for (auto &[pair, series] : totals) {
+        auto [i, j] = pair;
+        auto key = susceptibility_key(i, j);
+        out["series"][key + "_per_cell"] = encode_series(series, "beta", "per translation cell");
+        if (spins)
+            out["series"][key + "_per_site"] =
+                encode_series((Real(1) / *spins) * series, "beta", "per physical spin");
+        thermal.at("selected_susceptibilities").push_back({i, j, key});
+    }
+}
+template <class Probe, class ModelType, class Parse>
+void quantum_spatial_response(json &out, const json &input, const ModelType &m, std::size_t n,
+                              const Limits &limits, std::optional<int> spins, Parse parse,
+                              Progress progress) {
+    spatial_response(out, input, n, spins, [&](const auto &probes, std::size_t order) {
+        StaticRequest<Probe> request;
+        request.limits = limits;
+        request.workspace_bytes = limits.dense_bytes_per_worker();
+        for (auto &q : probes)
+            request.correlations.push_back(parse(q));
+        return thermal_kubo(m, order, request, progress);
+    });
 }
 
 template <class Probe, class ModelType, class Parse>

@@ -1,4 +1,4 @@
-"""Experimental quantum numerical linked-cluster expansions.
+"""Quantum numerical linked-cluster expansions.
 
 Schemes describe geometry only. Their compiled form is ordinary JSON, so a
 saved request needs neither the original Python handles nor a tiling search.
@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .calculations import _calculation
 from .geometry import _bond, _image, _site, _shift
+from .measurements import _check_real
 from .model import _order
 from ._sequence import _euler, _prefix, _sum, _wynn
 
@@ -248,8 +249,39 @@ def _grid(values, positive):
     return grid
 
 
+def _time_grid(times):
+    if isinstance(times, Real):
+        times = (times,)
+    grid = []
+    for t in times:
+        if isinstance(t, bool) or not isinstance(t, Real) or not math.isfinite(t):
+            raise ValueError("expected finite real times")
+        grid.append(float(t))
+    if not grid:
+        raise ValueError("empty time grid")
+    return grid
+
+
+def _time_pairs(names, pairs):
+    selected = []
+    seen = set()
+    for item in pairs:
+        if not isinstance(item, (list, tuple)) or len(item) != 2 or not all(
+                isinstance(x, str) and x in names for x in item):
+            raise ValueError("expected ordered pairs of time probe names")
+        pair = tuple(item)
+        if pair in seen:
+            raise ValueError("duplicate ordered time correlation pair")
+        seen.add(pair)
+        selected.append(pair)
+    if not selected:
+        raise ValueError("expected at least one time correlation pair")
+    return tuple(selected)
+
+
 class _nlce(_calculation):
-    def __init__(self, model, order, temperatures, betas, expansion, symmetry, limits, backend, ground_state):
+    def __init__(self, model, order, temperatures, betas, expansion, symmetry, limits, backend, ground_state, *,
+                 initial_state=False):
         super().__init__(model, "high_temperature", order=order, symmetry=symmetry,
                          limits=limits, backend=backend)
         if self.classical:
@@ -260,7 +292,7 @@ class _nlce(_calculation):
             if temperatures is not None or betas is not None:
                 raise ValueError("ground_state=True excludes temperatures and betas")
             self.exp["ground_state"] = True
-        elif (temperatures is None) == (betas is None):
+        elif not initial_state and (temperatures is None) == (betas is None):
             raise ValueError("supply temperatures or betas")
         self.kind = self.exp["kind"] = "nlce"
         scheme = sites() if expansion is None else expansion
@@ -268,12 +300,30 @@ class _nlce(_calculation):
         if order == 0 and (scheme.kind in ("sites", "cells") or
                            scheme.kind == "rectangles" and scheme.ordering != "arithmetic"):
             raise ValueError("order must be positive for this NLCE scheme")
-        if ground_state:
+        if ground_state or initial_state:
             return
         if temperatures is None:
             self.exp["betas"] = _grid(betas, False)
         else:
             self.exp["temperatures"] = _grid(temperatures, True)
+
+    def add_time_correlations(self, probes, *, times, pairs=None):
+        """Measure ordered connected <A†(t) B(0)> at zero momentum and one beta.
+
+        Supply a mapping of probe names to operators. Each probe is summed
+        over its placements in the open cluster. By default measure each
+        autocorrelation. Otherwise supply ordered pairs of names. The time
+        grid can include zero, negative values and duplicates, with hbar=1.
+        This is an equilibrium measurement, independent of static susceptibility.
+        """
+        if len(self.exp.get("betas", self.exp.get("temperatures", ()))) != 1:
+            raise ValueError("time correlations require one equilibrium temperature or beta")
+        if not isinstance(probes, Mapping) or not probes:
+            raise ValueError("expected a nonempty mapping of named time probes")
+        if pairs is None:
+            pairs = [(name, name) for name in probes]
+        self._probes("time_correlations", probes, times=_time_grid(times),
+                     pairs=_time_pairs(probes, pairs))
 
     def add_frequency_moments(self, *args, **kwargs):
         raise ValueError("frequency moments are unavailable in NLCE")
@@ -281,6 +331,9 @@ class _nlce(_calculation):
     def describe(self):
         task = (f"ground state ({self.exp.get('solver', 'auto')})"
                 if self.exp.get("ground_state") else "full ED")
+        if "time_correlations" in self.options:
+            q = self.options["time_correlations"]
+            task += f"   {len(q['pairs'])} ordered pairs at {len(q['times'])} times (q=0)"
         return (f"nlce   {self.exp['scheme']['kind']}   order {self.exp['order']}   {task}\n"
                 f"observables: {', '.join(self.obs)}")
 
@@ -301,6 +354,8 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     With XDiag enabled, "auto" can iterate large ground-state sectors for
     energies, means and equal-time correlations. Use "ed" to force dense
     solves or "xdiag" to require the optional backend for eligible sectors.
+    At a single temperature or beta, use add_time_correlations for ordered
+    connected equilibrium traces at zero momentum.
     The default expansion counts connected model sites. Use bonds(), cells(),
     rectangles(), units(), tiles() or simplices() to choose another scheme.
     """
@@ -313,14 +368,7 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
         calc.exp["solver"] = solver
     return calc
 
-@dataclass(frozen=True)
-class _grid_values:
-    """Bare partial sums and increments, indexed by order then grid point."""
-    orders: tuple
-    temperatures: tuple
-    betas: tuple
-    increments: tuple
-
+class _order_values:
     @property
     def values(self):
         return tuple(zip(*(_prefix(col) for col in zip(*self.increments))))
@@ -328,11 +376,6 @@ class _grid_values:
     def at_order(self, n):
         """Return the partial sum for every grid point at the specified order."""
         return self.values[self.orders.index(n)]
-
-    def _table(self, method, transform):
-        tables = tuple(transform(column) for column in zip(*self.increments))
-        return {"method": method, "orders": self.orders, "temperatures": self.temperatures,
-                "betas": self.betas, "columns": tables}
 
     def wynn_table(self, *, cycles=None, parity=None):
         """One Wynn table per grid point, using physical order labels."""
@@ -355,18 +398,6 @@ class _grid_values:
         if any(x.imag for x in col):
             raise ValueError("Padé requires real increments. Use .real or .imag explicitly")
         return [0.]*self.orders[0] + [x.real for x in col]
-
-    @property
-    def real(self):
-        """Real part of every increment, before transformation."""
-        return _grid_values(self.orders, self.temperatures, self.betas,
-                            tuple(tuple(x.real for x in row) for row in self.increments))
-
-    @property
-    def imag(self):
-        """Imaginary part of every increment, before transformation."""
-        return _grid_values(self.orders, self.temperatures, self.betas,
-                            tuple(tuple(x.imag for x in row) for row in self.increments))
 
     def pade_table(self, *, max_degree=6):
         """Screen real auxiliary series at z=1 using the standard glc.pade_table."""
@@ -393,6 +424,32 @@ class _grid_values:
 
 
 @dataclass(frozen=True)
+class _grid_values(_order_values):
+    """Bare partial sums and increments, indexed by order then grid point."""
+    orders: tuple
+    temperatures: tuple
+    betas: tuple
+    increments: tuple
+
+    def _table(self, method, transform):
+        tables = tuple(transform(column) for column in zip(*self.increments))
+        return {"method": method, "orders": self.orders, "temperatures": self.temperatures,
+                "betas": self.betas, "columns": tables}
+
+    @property
+    def real(self):
+        """Real part of every increment, before transformation."""
+        return _grid_values(self.orders, self.temperatures, self.betas,
+                            tuple(tuple(x.real for x in row) for row in self.increments))
+
+    @property
+    def imag(self):
+        """Imaginary part of every increment, before transformation."""
+        return _grid_values(self.orders, self.temperatures, self.betas,
+                            tuple(tuple(x.imag for x in row) for row in self.increments))
+
+
+@dataclass(frozen=True)
 class _transformed_grid:
     method: str
     orders: tuple
@@ -412,6 +469,9 @@ def _curves(table):
     orders = tuple(row[0]["order"] for row in diagnostics)
     values = tuple(tuple(cell["value"] if cell["eligible"] else None for cell in row)
                    for row in diagnostics)
+    if "times" in table:
+        from ._nlce_states import _transformed_values
+        return _transformed_values(table["method"], orders, table["times"], values, diagnostics)
     return _transformed_grid(table["method"], orders, table["temperatures"], table["betas"],
                              values, diagnostics)
 
@@ -445,7 +505,7 @@ class _record(Mapping):
 
 
 class NLCEPlan(_record):
-    """Geometry and resource estimates before ED. Counts exclude other grades."""
+    """Geometry and resource estimates from planning or a saved calculation."""
     _backend = "nlce_plan"
 
     @property
@@ -459,6 +519,7 @@ class NLCEPlan(_record):
 
     @property
     def orders(self):
+        """Per-order statistics, including the order-zero baseline where applicable."""
         return self["plan"]["orders"]
 
     def __repr__(self):
@@ -491,6 +552,14 @@ class NLCEResult(_record):
         # Missing grades must never shift the remaining Padé powers. Empty
         # orders with no new clusters still have an explicit increment row.
         exp = cfg["expansion"]
+        self.times, self.time_pairs, self._time_names = (), (), ()
+        if "time_correlations" in cfg:
+            spec = cfg["time_correlations"]
+            self.times = tuple(_time_grid(spec["times"]))
+            self._time_names = tuple(q["name"] for q in spec["probes"])
+            self.time_pairs = _time_pairs(self._time_names, spec["pairs"])
+            if self.ground_state or len(self.betas) != 1 or len(set(self._time_names)) != len(self._time_names):
+                raise ValueError("inconsistent NLCE time probes or temperatures")
         scheme = exp.get("scheme", {"kind": "sites"})
         baseline = (scheme["kind"] in ("bonds", "units") or
                     scheme["kind"] == "rectangles" and scheme.get("ordering") == "arithmetic")
@@ -500,18 +569,43 @@ class NLCEResult(_record):
                 not self.betas or len(self.betas) != len(self.temperatures) or
                 self.ground_state != exp.get("ground_state", False) or
                 (self.ground_state and data["betas"]) or
-                len(data["increments"]) != len(self.orders) or
-                any(len(row["values"]) != len(self.betas) for rows in data["increments"] for row in rows)):
+                len(data["increments"]) != len(self.orders)):
             raise ValueError("inconsistent NLCE grid")
+        expected = {(self._time_names.index(a), self._time_names.index(b)) for a, b in self.time_pairs}
+        for grade, rows in zip(data["plan"]["orders"], data["increments"]):
+            found = set()
+            for row in rows:
+                timed = row["quantity"] == "time_correlation"
+                if len(row["values"]) != len(self.times if timed else self.betas):
+                    raise ValueError("inconsistent NLCE grid")
+                if timed:
+                    pair = (row["a"], row["b"])
+                    if pair not in expected or pair in found or any(row["delta"]):
+                        raise ValueError("inconsistent NLCE time correlation")
+                    found.add(pair)
+            if expected and grade["translated"] and found != expected:
+                raise ValueError("missing NLCE time correlation")
 
-    def _grid(self, quantity, per, a=0, b=0, weight=None):
-        if self.ground_state and quantity in ("heat_capacity", "entropy", "log_partition"):
-            raise ValueError(f"{quantity} is unavailable in a ground-state calculation")
+    @property
+    def plan(self):
+        """Read the recorded plan without enumerating clusters or solving again."""
+        data = {key: value for key, value in self.items()
+                if key not in ("increments", "computed_order")}
+        data["backend"] = NLCEPlan._backend
+        return NLCEPlan(data)
+
+    def _divisor(self, per):
         if per not in ("cell", "site"):
             raise ValueError("per must be site or cell")
         divisor = 1 if per == "cell" else self.get("sites_per_cell")
         if not divisor:
             raise ValueError("physical spin count unavailable, use per='cell'")
+        return divisor
+
+    def _grid(self, quantity, per, a=0, b=0, weight=None):
+        if self.ground_state and quantity in ("heat_capacity", "entropy", "log_partition"):
+            raise ValueError(f"{quantity} is unavailable in a ground-state calculation")
+        divisor = self._divisor(per)
         increments = []
         for rows in self["increments"]:
             chosen = []
@@ -557,6 +651,26 @@ class NLCEResult(_record):
             raise ValueError("unrequested susceptibility")
         return self._grid("susceptibility", per, i, j)
 
+    def time_correlation(self, first, second=None, *, per="site"):
+        """Complex equilibrium <first†(t) second(0)> minus the product of means.
+
+        Omitting second selects an autocorrelation. The columns are indexed by
+        times in input order. Each row is normalized per site or per cell.
+        """
+        from ._nlce_states import _state_values
+        second = first if second is None else second
+        if (first, second) not in self.time_pairs:
+            raise ValueError("unrequested ordered time correlation")
+        a, b = self._time_names.index(first), self._time_names.index(second)
+        divisor = self._divisor(per)
+        increments = []
+        for rows in self["increments"]:
+            values = next((row["values"] for row in rows if row["quantity"] == "time_correlation"
+                           and row["a"] == a and row["b"] == b), None)
+            increments.append(tuple(complex(*v)/divisor for v in values)
+                              if values is not None else (0j,)*len(self.times))
+        return _state_values(self.orders, self.times, tuple(increments))
+
     @property
     def momenta(self):
         """Requested momenta. The complete real-space data support additional points."""
@@ -588,10 +702,22 @@ class NLCEResult(_record):
         return self._grid("covariance", per, weight=phase)
 
     def variance(self, name, *, momentum=(0,), per="site"):
-        return self.covariance(name, name, momentum=momentum, per=per)
+        """Real equal-time variance. Reject non-real diagonal increments."""
+        grid = self.covariance(name, name, momentum=momentum, per=per)
+        _check_real(x for row in grid.increments for x in row)
+        return grid.real
 
     def correlation(self, first, second, delta, *, per="site"):
-        """Connected response at a cell displacement for names or component indices."""
+        """Compatibility spelling for connected_correlation. NLCE stores connected pairs."""
+        return self.connected_correlation(first, second, delta, per=per)
+
+    def connected_correlation(self, first, second, delta=(0,), *, per="site"):
+        """Ordered connected pair at a cell displacement, by name or component index.
+
+        The default displacement is the home cell. Names sum over matching
+        components. Use per="cell" to retain the cell sum without dividing by
+        the number of physical spins.
+        """
         shift = _shift(delta, self["input"]["model"].get("dimension", 1))
         components = self["components"]
 

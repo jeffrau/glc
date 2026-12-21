@@ -6,7 +6,6 @@ import subprocess
 import pytest
 
 import glc
-from glc import experimental as ex
 
 requires_xdiag = pytest.mark.skipif(not glc.has_xdiag, reason="optional XDiag disabled")
 exchange = [[.6, .25, 0], [-.23, .4, .1], [.03, -.33, .5]]
@@ -21,7 +20,7 @@ def chain(scale=1., spin=.5, coupling=exchange, field=(.5, .4, 2.)):
 
 
 def calculation(model, order, solver="auto", **limits):
-    c = ex.nlce(model, order=order, solver=solver, ground_state=True, limits=limits)
+    c = glc.nlce(model, order=order, solver=solver, ground_state=True, limits=limits)
     c.add_expectation({k: glc.spin(k) for k in "xyz"})
     c.add_covariances()
     return c
@@ -42,12 +41,12 @@ def test_optional_build_and_thermal_rejection():
     m = chain()
     assert isinstance(glc.has_xdiag, bool)
     with pytest.raises(ValueError, match="ground_state"):
-        ex.nlce(m, order=1, betas=[0], solver="xdiag")
-    raw = ex.nlce(m, order=1, betas=[0]).request()
+        glc.nlce(m, order=1, betas=[0], solver="xdiag")
+    raw = glc.nlce(m, order=1, betas=[0]).request()
     raw["expansion"]["solver"] = "xdiag"
     with pytest.raises((ValueError, RuntimeError), match="ground_state"):
         glc.run(raw)
-    thermal = ex.nlce(m, order=4, betas=[0, 1]).run()
+    thermal = glc.nlce(m, order=4, betas=[0, 1]).run()
     assert thermal["solver"] == "full_ed"
     c = calculation(m, 5, "xdiag")
     assert c.request()["expansion"]["solver"] == "xdiag"
@@ -86,7 +85,7 @@ def test_mixed_selection_and_roundtrip(tmp_path):
         assert row["xdiag_blocks"] == [{"dimension": row["largest_dimension"], "count": 1}]
     path = tmp_path/"result.json"
     forced.save(path)
-    loaded = ex.NLCEResult.load(path)
+    loaded = glc.NLCEResult.load(path)
     same(loaded, dense)
     assert loaded["plan"] == forced["plan"]
 
@@ -126,7 +125,7 @@ def test_ordered_pairs_odd_ground_sector_and_copied_components(enabled):
     for j in range(6):
         m.add_exchange(sites[j], sites[(j+1) % 6], [0], 1.)
     def solve(solver):
-        c = ex.nlce(m, order=1, expansion=ex.cells(), solver=solver, ground_state=True,
+        c = glc.nlce(m, order=1, expansion=glc.cells(), solver=solver, ground_state=True,
                     limits=dict(nlce_automorphisms=enabled))
         c.add_expectation("z", glc.spin("z"))
         c.add_covariances()
@@ -152,7 +151,7 @@ def test_triangle_multiplicity(blocks, spectators):
     for i, j in edges:
         m.add_exchange(sites[i], sites[j], [0], 1.)
     for solver in ("xdiag", "ed"):
-        c = ex.nlce(m, ground_state=True, expansion=ex.cells(), order=1, solver=solver,
+        c = glc.nlce(m, ground_state=True, expansion=glc.cells(), order=1, solver=solver,
                     limits=dict(sector_blocks=blocks))
         with pytest.raises((ValueError, RuntimeError), match="degenerate or unresolved"):
             c.run()
@@ -228,7 +227,7 @@ def test_mixed_finite_cluster_glc_ed(seed, backend):
     finite = ed.system(from_glc(m).finite_cluster([1], periodic=False))
     e, v = np.linalg.eigh(finite.h)
     p = v[:, 0]
-    c = ex.nlce(m, order=1, solver="xdiag", expansion=ex.cells(),
+    c = glc.nlce(m, order=1, solver="xdiag", expansion=glc.cells(),
                 ground_state=True, backend=backend)
     c.add_expectation({"z": glc.moment("z"), "x": glc.spin("x")})
     c.add_covariances()
@@ -267,7 +266,7 @@ def test_general_local_spaces():
         m.add_product(b, "u", a, "v", [0], coefficient=-.15j)
 
     def solve(solver):
-        c = ex.nlce(m, order=1, expansion=ex.cells(), solver=solver, ground_state=True)
+        c = glc.nlce(m, order=1, expansion=glc.cells(), solver=solver, ground_state=True)
         c.add_expectation("op", glc.onsite(probes))
         c.add_covariances()
         return c.run()
@@ -300,7 +299,7 @@ def test_reuse_iterative_sectors(labels):
         m.add_exchange(sites[j], sites[(j+1) % 8], [0], 1.+.013*j)
 
     def solve(solver, pair):
-        c = ex.nlce(m, order=1, expansion=ex.cells(), solver=solver, ground_state=True,
+        c = glc.nlce(m, order=1, expansion=glc.cells(), solver=solver, ground_state=True,
                     limits=dict(nlce_pair_sectors=pair))
         if labels:
             c.add_expectation("z", glc.spin("z"))
@@ -336,7 +335,7 @@ def test_long_open_chain_fermion_control():
     """Validate all 14 orders without constructing the many-body reference."""
     np = pytest.importorskip("numpy")
     m = chain(coupling=[[1., 0, 0], [0, 0, 0], [0, 0, 0]], field=(0, 0, .9))
-    c = ex.nlce(m, order=14, ground_state=True, limits={"max_local_workspace_bytes": 64*2**20})
+    c = glc.nlce(m, order=14, ground_state=True, limits={"max_local_workspace_bytes": 64*2**20})
     c.add_expectation("z", glc.spin("z"))
     r = c.run(threads=1)
     assert r["plan"]["orders"][-1]["xdiag_blocks"]
@@ -361,7 +360,7 @@ def test_uncertainty_floor_on_split_doublet(splitting):
     m = glc.model()
     for i in range(5):
         m.add_spin(.5, [i/5], field=[splitting, 0, 0] if i == 0 else [.03, .13, i])
-    c = ex.nlce(m, order=1, ground_state=True, solver="xdiag", expansion=ex.cells(),
+    c = glc.nlce(m, order=1, ground_state=True, solver="xdiag", expansion=glc.cells(),
                 limits=dict(sector_blocks=False))
     if splitting < 1e-12:
         with pytest.raises((ValueError, RuntimeError), match="degenerate or unresolved"):
@@ -369,3 +368,73 @@ def test_uncertainty_floor_on_split_doublet(splitting):
     else:
         assert c.run()["plan"]["orders"][0]["min_cluster_gap"] == pytest.approx(
             splitting, abs=1e-14)
+
+
+@requires_xdiag
+@pytest.mark.parametrize("same_probe", [True, False])
+def test_iterative_repeated_graph_weights(same_probe):
+    model = glc.model(field=[.5, .4, 2.])
+    for offset in (0., .372):
+        a = model.add_spin(.5, [offset])
+        model.add_exchange(a, a, [1], exchange)
+
+    def run(solver, **limits):
+        c = glc.nlce(model, order=7, symmetry=False, solver=solver,
+                    ground_state=True, limits=limits)
+        c.add_expectation("y", glc.spin("y", weights=[1., 1. if same_probe else -.4]))
+        return c.run()
+
+    result = run("xdiag")
+    row = result["plan"]["orders"][-1]
+    assert row["translated"] == 2 and row["xdiag_solves"] == 1
+    assert row["weights"] == (1 if same_probe else 2)
+    same(result, run("ed", nlce_graphs=False))
+    same(result, run("xdiag", nlce_weight_reuse=False))
+
+
+@requires_xdiag
+@pytest.mark.parametrize("cache_bytes", [0, 2**20])
+def test_factored_block_xdiag_and_dense(cache_bytes):
+    # Two three-level spins on each site give an 81-state pair. Reversed
+    # anisotropic links and their probes must have matching endpoint order.
+    u = glc.block()
+    a, b = u.add_spin(1), u.add_spin(1, position=[.25])
+    u.add_exchange(a, b, .13)
+    m = glc.model(field=[.31, -.4, 2.9])
+    x, y = m.add_site(u), m.add_site(u, [.5])
+    v = m.add_exchange(y[a], x[b], [0], exchange)
+
+    def solve(solver, budget):
+        c = glc.nlce(m, order=2, solver=solver, ground_state=True,
+                    limits={"kernel_cache_bytes": budget})
+        c.add_expectation("v", glc.bond_energy([v]))
+        c.add_covariances()
+        return c.run()
+
+    r = solve("xdiag", cache_bytes)
+    assert r["solver"] == "ground_xdiag"
+    assert r["plan"]["factored_operators"] > 0
+    assert bool(r["plan"]["operator_cache_bytes"]) == bool(cache_bytes)
+    same(r, solve("ed", 2**20))
+
+
+@requires_xdiag
+@pytest.mark.parametrize("cache_bytes", [0, 2**20])
+def test_xdiag_scale_after_factor_cancellation(cache_bytes):
+    # The local factors can be arbitrarily large while the physical gap
+    # stays fixed. Only the summed action sets the iterative residual scale.
+    np = pytest.importorskip("numpy")
+    m = glc.model()
+    d = 9
+    x = np.diag(np.ones(d-1), 1)
+    x += x.T
+    a, b = [m.add_local(np.diag(np.arange(d)).tolist(), {"x":x.tolist()}, position=[i/2])
+            for i in range(2)]
+    for coefficient in (2.**48, .125, -2.**48):
+        m.add_product(a, "x", b, "x", [0], coefficient=coefficient)
+    def solve(solver):
+        return glc.nlce(m, order=1, expansion=glc.cells(), ground_state=True, solver=solver,
+                       limits=dict(sector_blocks=False, kernel_cache_bytes=cache_bytes)).run()
+    result = solve("xdiag")
+    assert result["solver"] == "ground_xdiag"
+    same(result, solve("ed"))

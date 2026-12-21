@@ -81,8 +81,11 @@ named operator products uses the local representation.
 | `glc.ising(m, axes=axes, order=n)` | Ordinary spins | Diagonal environment in local spin axes. Ground observables and supported excitation sectors. |
 | `glc.high_field(m, order=n)` | Ordinary spins | Physical onsite terms. Ground observables and excitations about a product of local ground states. |
 | `glc.local_product(m, order=n)` | Spins, grouped spins, placed blocks, matrices and mixtures | Independent local systems. Ground observables and excitations from selected local levels. |
+| [`glc.nlce(m, order=n, temperatures=grid)`](nlce.md) | Quantum spins, blocks and local matrices | Numerical cluster sums at the specified temperatures. Set `ground_state=True` in place of the grid to solve the physical ground state on each cluster. |
 
-All four take keyword-only options after the model.
+All constructors take keyword-only options after the model. See the
+[NLCE signature and cluster schemes](nlce.md) for numerical calculations.
+The four perturbative constructors are
 
 ```text
 glc.high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None, symmetry=None, limits=None, backend=None)

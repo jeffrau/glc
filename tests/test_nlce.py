@@ -7,7 +7,6 @@ import subprocess
 from pathlib import Path
 
 import glc
-from glc import experimental as ex
 import pytest
 
 
@@ -41,19 +40,49 @@ def counts(plan, field):
     return [r[field] for r in plan.orders]
 
 
+def test_public_nlce_namespace():
+    names = ("nlce", "sites", "cells", "bonds", "rectangles", "unit", "units",
+             "tiles", "simplices", "NLCEPlan", "NLCEResult")
+    for name in names:
+        assert name in glc.__all__
+        assert getattr(glc, name) is getattr(glc.experimental, name)
+
+
+@pytest.mark.parametrize("grid", [{"temperatures": [1, 2]}, {"ground_state": True}])
+def test_public_nlce_compatibility(grid, tmp_path):
+    m = glc.model(field=[0, 0, 3])
+    a = m.add_spin(.5)
+    m.add_exchange(a, a, [1], 1)
+    old = glc.experimental.nlce(m, order=3, expansion=glc.experimental.bonds(), **grid)
+    new = glc.nlce(m, order=3, expansion=glc.bonds(), **grid)
+    assert old.request() == new.request()
+    plan = new.plan()
+    assert isinstance(plan, glc.NLCEPlan)
+    saved = tmp_path / "plan.json"
+    plan.save(saved)
+    assert glc.experimental.NLCEPlan.load(saved).orders == plan.orders
+    result = old.run()
+    result.save(saved)
+    for load in (glc.Result.load, glc.NLCEResult.load, glc.experimental.NLCEResult.load):
+        read = load(saved)
+        assert isinstance(read, glc.NLCEResult)
+        assert read.energy.increments == result.energy.increments
+    assert new.run().energy.increments == result.energy.increments
+
+
 def test_square():
     m, a = square()
-    for mode in [None, ex.sites(), ex.cells()]:
-        p = ex.nlce(m, order=8, temperatures=1, expansion=mode).plan()
+    for mode in [None, glc.sites(), glc.cells()]:
+        p = glc.nlce(m, order=8, temperatures=1, expansion=mode).plan()
         assert counts(p, "translated") == [1, 2, 6, 19, 63, 216, 760, 2725]
         assert counts(p, "solves") == [1, 1, 1, 3, 4, 10, 19, 51]
         if p["plan"]["spatial_operations"] > 1:
             assert counts(p, "representatives") == [1, 1, 2, 5, 12, 35, 108, 369]
-    p = ex.nlce(m, order=6, temperatures=1, expansion=ex.bonds()).plan()
+    p = glc.nlce(m, order=6, temperatures=1, expansion=glc.bonds()).plan()
     assert counts(p, "translated") == [1, 2, 6, 22, 88, 372, 1628]
     assert counts(p, "solves") == [1, 1, 1, 2, 4, 6, 14]
-    u = ex.unit(links=[(a, a.at([1, 0])), (a, a.at([0, 1]))])
-    p = ex.nlce(m, order=4, temperatures=1, expansion=ex.units([u])).plan()
+    u = glc.unit(links=[(a, a.at([1, 0])), (a, a.at([0, 1]))])
+    p = glc.nlce(m, order=4, temperatures=1, expansion=glc.units([u])).plan()
     assert counts(p, "translated") == [1, 1, 3, 11, 44]
     assert counts(p, "solves") == [1, 1, 2, 6, 19]
 
@@ -66,8 +95,8 @@ def test_simplex_counts(k):
     down = [up[0]] + [a.at([-int(i == j) for j in range(k-1)])
                       for i, a in enumerate(up[1:])]
     plans = []
-    for scheme in (ex.simplices(k, bonds=nn), ex.tiles(up, bonds=nn), ex.units([up, down])):
-        p = ex.nlce(m, order=8, temperatures=1, expansion=scheme).plan()
+    for scheme in (glc.simplices(k, bonds=nn), glc.tiles(up, bonds=nn), glc.units([up, down])):
+        p = glc.nlce(m, order=8, temperatures=1, expansion=scheme).plan()
         assert len(p.units) == 2
         assert p.unit_incidence == (2,)*k
         size = lambda n: {r["sites"]: r["translated"] for r in p.orders[n]["site_counts"]}
@@ -86,7 +115,7 @@ def test_simplex_counts(k):
 def test_kagome_thermal_loop():
     m, nn = corner_sharing(3, diagonal=True)
     grid = [0., .3, 1.25, 4, 10, 30]
-    p = ex.nlce(m, order=6, betas=grid, expansion=ex.simplices(3, bonds=nn)).run()
+    p = glc.nlce(m, order=6, betas=grid, expansion=glc.simplices(3, bonds=nn)).run()
     for i, beta in enumerate(grid):
         x = math.exp(-beta)
         l1 = math.log(2)+2/3*(beta/4+math.log((3+x)/4))
@@ -107,15 +136,15 @@ def test_longer_range():
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], 1)
     m.add_exchange(a, a, [2], .4)
-    p = ex.nlce(m, order=6, betas=1).plan()
+    p = glc.nlce(m, order=6, betas=1).plan()
     assert counts(p, "translated") == [1, 2, 4, 8, 16, 32]
     assert counts(p, "solves") == [1, 2, 3, 6, 10, 20]
-    q = ex.nlce(m, order=6, betas=1, expansion=ex.rectangles()).plan()
+    q = glc.nlce(m, order=6, betas=1, expansion=glc.rectangles()).plan()
     assert counts(q, "translated") == [1]*6
     m, nn = corner_sharing(3, extra=True)
     with pytest.raises(ValueError, match="uncovered"):
-        ex.nlce(m, order=2, betas=1, expansion=ex.simplices(3, bonds=nn))
-    p = ex.nlce(m, order=2, betas=1, expansion=ex.simplices(3, bonds=nn,
+        glc.nlce(m, order=2, betas=1, expansion=glc.simplices(3, bonds=nn))
+    p = glc.nlce(m, order=2, betas=1, expansion=glc.simplices(3, bonds=nn,
                  remaining="bonds")).plan()
     assert p["plan"]["residual_bonds"] == len(glc.neighbours(m.cell, 2))
     assert len(p.units) == p["plan"]["residual_bonds"]+2
@@ -123,25 +152,25 @@ def test_longer_range():
 
 def test_invalid_covers():
     m, a = square()
-    for s in [ex.units([[a, a.at([1, 0])]]),
-              ex.units([[a, a.at([1, 0]), a.at([2, 0])]]),
-              ex.units([[a, a.at([0, 2])]]),
-              ex.tiles([a, a.at([0, 2])], bonds=glc.neighbours(m.cell)),
-              ex.units([[a, square()[1]]]),
-              ex.tiles([a, a.at([1, 0]), a.at([0, 1]), a.at([1, 1])],
+    for s in [glc.units([[a, a.at([1, 0])]]),
+              glc.units([[a, a.at([1, 0]), a.at([2, 0])]]),
+              glc.units([[a, a.at([0, 2])]]),
+              glc.tiles([a, a.at([0, 2])], bonds=glc.neighbours(m.cell)),
+              glc.units([[a, square()[1]]]),
+              glc.tiles([a, a.at([1, 0]), a.at([0, 1]), a.at([1, 1])],
                        bonds=glc.neighbours(m.cell))]:
         with pytest.raises(ValueError):
-            ex.nlce(m, betas=[1], order=3, expansion=s)
-    disconnected = ex.unit(links=[(a, a.at([1, 0])), (a.at([2, 0]), a.at([2, 1]))])
+            glc.nlce(m, betas=[1], order=3, expansion=s)
+    disconnected = glc.unit(links=[(a, a.at([1, 0])), (a.at([2, 0]), a.at([2, 1]))])
     with pytest.raises((RuntimeError, ValueError), match="disconnected"):
-        ex.nlce(m, betas=1, order=2, expansion=ex.units([disconnected])).plan()
+        glc.nlce(m, betas=1, order=2, expansion=glc.units([disconnected])).plan()
     c = glc.unit_cell([1, 0], [.5, math.sqrt(.75)])
     a = c.add_site([0, 0])
     m = glc.model(c, spin=.5)
     m.add_exchange(glc.neighbours(c), 1)
     with pytest.raises(ValueError, match="2 owners"):
-        ex.nlce(m, betas=1, order=1, expansion=ex.simplices(3, bonds=glc.neighbours(c)))
-    p = ex.nlce(m, betas=1, order=4, expansion=ex.units([[a, a.at([1, 0]), a.at([0, 1])]])).plan()
+        glc.nlce(m, betas=1, order=1, expansion=glc.simplices(3, bonds=glc.neighbours(c)))
+    p = glc.nlce(m, betas=1, order=4, expansion=glc.units([[a, a.at([1, 0]), a.at([0, 1])]])).plan()
     assert counts(p, "translated") == [1, 1, 3, 11, 44]
 
 
@@ -149,18 +178,18 @@ def test_invalid_covers():
     ("area", [1, 2, 2, 3]), ("extent", [1, 3, 5, 7]), ("arithmetic", [1, 2, 3, 4, 5])])
 def test_boxes(ordering, expected):
     m, _ = square()
-    p = ex.nlce(m, order=4, betas=1, expansion=ex.rectangles(ordering=ordering)).plan()
+    p = glc.nlce(m, order=4, betas=1, expansion=glc.rectangles(ordering=ordering)).plan()
     assert counts(p, "translated") == expected
 
 
-@pytest.mark.parametrize("scheme", [ex.sites(), ex.bonds(), ex.cells(),
-                                    ex.rectangles(), ex.rectangles(ordering="arithmetic")])
+@pytest.mark.parametrize("scheme", [glc.sites(), glc.bonds(), glc.cells(),
+                                    glc.rectangles(), glc.rectangles(ordering="arithmetic")])
 def test_interval_equivalence(scheme):
     m = glc.model(field=[.3, -.1, .2])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], [[.75, .1, -.15], [.2, .5, 0], [0, .3, -.12]])
-    v = ex.nlce(m, order=4, betas=[0, .7, 3]).run()
-    c = ex.nlce(m, order=4, betas=v.betas, expansion=scheme)
+    v = glc.nlce(m, order=4, betas=[0, .7, 3]).run()
+    c = glc.nlce(m, order=4, betas=v.betas, expansion=scheme)
     r = c.run()
     for field in ("energy", "entropy", "log_partition", "heat_capacity"):
         x, y = getattr(v, field), getattr(r, field)
@@ -175,7 +204,7 @@ def test_dimer_and_noncommuting_channels():
     a, b = m.add_spin(.5), m.add_spin(.5, [.4])
     m.add_exchange(a, b, [0], 1)
     for sector, graph in itertools.product([False, True], repeat=2):
-        c = ex.nlce(m, betas=[0, .5, 4, 80], order=2,
+        c = glc.nlce(m, betas=[0, .5, 4, 80], order=2,
                     limits=dict(sector_blocks=sector, nlce_graphs=graph))
         c.add_observable("odd", glc.spin("z", weights=[1, -1]))
         c.add_covariances()
@@ -191,11 +220,16 @@ def test_dimer_and_noncommuting_channels():
 def test_paramagnet_and_components():
     m = glc.model(field=[0, 0, 2])
     m.add_spin(.5)
-    c = ex.nlce(m, order=0, expansion=ex.bonds(), betas=[.2, 0, 3, .2])
+    c = glc.nlce(m, order=0, expansion=glc.bonds(), betas=[.2, 0, 3, .2])
     c.add_expectation(glc.cartesian_spins(prefix=""))
     c.add_susceptibility("x")
     c.add_covariances()
     r = c.run()
+    assert r.orders == (0,)
+    assert r.plan.orders[0]["order"] == 0
+    assert r.connected_correlation("y", "x") == r.correlation(1, 0, [0])
+    assert r.connected_correlation("z", "z") == r.covariance("z", "z")
+    assert all(isinstance(x, float) for x in r.variance("x").values[0])
     for i, b in enumerate(r.betas):
         close(r.variance("x").values[0][i], .25)
         close(r.expectation("z").values[0][i], .5*math.tanh(b))
@@ -205,19 +239,28 @@ def test_paramagnet_and_components():
     with pytest.raises(ValueError):
         r.susceptibility("z")
 
+    data = r.to_dict()
+    xx = next(row for row in data["increments"][0]
+              if row["quantity"] == "covariance" and row["a"] == row["b"] == 0)
+    xx["values"][0][1] = 1e-14
+    close(glc.NLCEResult(data).variance("x").at_order(0)[0], .25)
+    xx["values"][0][1] = .01
+    with pytest.raises(ValueError, match="non-real diagonal"):
+        glc.NLCEResult(data).variance("x")
+
 
 def test_resources_and_validation():
     m, _ = square()
     for lim in ["max_states", "max_local_workspace_bytes", "max_support_workspace_bytes", "max_clusters"]:
         with pytest.raises((ValueError, RuntimeError), match="workspace|budget|order|clusters|max_states|byte"):
-            ex.nlce(m, temperatures=1, order=4, limits={lim: 1}).run()
+            glc.nlce(m, temperatures=1, order=4, limits={lim: 1}).run()
     for data in [{}, {"betas": [-1]}, {"betas": [0], "temperatures": [1]},
                  {"temperatures": []}, {"temperatures": [0]}, {"temperatures": [math.nan]}]:
         with pytest.raises(ValueError):
-            ex.nlce(m, order=2, **data)
+            glc.nlce(m, order=2, **data)
     with pytest.raises(ValueError):
-        ex.nlce(m, order=2, temperatures=1, solver="lanczos")
-    c = ex.nlce(m, order=2, temperatures=1)
+        glc.nlce(m, order=2, temperatures=1, solver="lanczos")
+    c = glc.nlce(m, order=2, temperatures=1)
     for extra in [{"arithmetic": "quad"}, {"field_order": 2}, {"excitations": True}]:
         cfg = c.request()
         cfg["expansion"].update(extra)
@@ -229,14 +272,22 @@ def test_resources_and_validation():
 
 def test_round_trip(tmp_path):
     m, _ = square()
-    c = ex.nlce(m, order=3, temperatures=[.5, 1., .5])
+    c = glc.nlce(m, order=3, temperatures=[.5, 1., .5])
     p = c.plan()
     f = tmp_path / "saved.json"
     p.save(f)
-    assert ex.NLCEPlan.load(f).orders == p.orders
+    assert glc.NLCEPlan.load(f).orders == p.orders
     r = c.run()
     r.save(f)
-    assert glc.Result.load(f).energy == ex.NLCEResult.load(f).energy == r.energy
+    saved = glc.Result.load(f)
+    assert saved.energy == glc.NLCEResult.load(f).energy == r.energy
+    assert saved.plan.orders == r["plan"]["orders"]
+    assert counts(saved.plan, "translated") == counts(p, "translated")
+    assert saved.plan.units == p.units
+    assert saved.plan.unit_incidence == p.unit_incidence
+    assert "increments" not in saved.plan and saved["backend"] == "nlce"
+    saved.plan.save(f)
+    assert glc.NLCEPlan.load(f).orders == saved.plan.orders
     f.write_text(json.dumps(glc.native_input(c.request())))
     assert glc.run(f).energy == r.energy
     if os.environ.get("GLC_TEST_BINARY"):
@@ -248,8 +299,8 @@ def test_source_on_zero_link():
     m = glc.model(field=[0, 0, 1])
     a, b = m.add_spin(.5), m.add_spin(.5, [.25])
     link = m.add_exchange(a, b, [0], 0)
-    for scheme, n in [(ex.sites(), 2), (ex.bonds(), 1), (ex.units([[a, b]]), 1)]:
-        c = ex.nlce(m, order=n, expansion=scheme, betas=[0, 2, 5])
+    for scheme, n in [(glc.sites(), 2), (glc.bonds(), 1), (glc.units([[a, b]]), 1)]:
+        c = glc.nlce(m, order=n, expansion=scheme, betas=[0, 2, 5])
         c.add_expectation("Q", glc.bond_operator(link.bond, 1))
         r = c.run()
         q = r.expectation("Q", per="cell")
@@ -266,9 +317,9 @@ def test_cell_doubling_and_embedded_phases():
     a, b = d.add_spin(.5), d.add_spin(.5, [.5])
     d.add_exchange(a, b, [0], 1)
     d.add_exchange(b, a, [1], 1)
-    for scheme, n in [(ex.sites(), 5), (ex.bonds(), 4)]:
+    for scheme, n in [(glc.sites(), 5), (glc.bonds(), 4)]:
         def solve(m, q):
-            c = ex.nlce(m, expansion=scheme, order=n, betas=[0, .5, 3])
+            c = glc.nlce(m, expansion=scheme, order=n, betas=[0, .5, 3])
             c.add_observable({"x": glc.spin("x"), "y": glc.spin("y")})
             c.add_covariances()
             r = c.run()
@@ -286,7 +337,7 @@ def test_checkerboard_cover_counts():
     b = c.add_site([.5, .5])
     m = glc.model(c, spin=.5)
     m.add_exchange(glc.neighbours(c), 1)
-    p = ex.nlce(m, expansion=ex.units([[a, b, a.at([1, 0]), b.at([0, -1])]]),
+    p = glc.nlce(m, expansion=glc.units([[a, b, a.at([1, 0]), b.at([0, -1])]]),
                 order=4, temperatures=1).plan()
     assert counts(p, "translated") == [2, 1, 2, 6, 19]
     assert counts(p, "solves") == [1, 1, 1, 2, 5]
@@ -305,7 +356,7 @@ def test_sector_scalar_certification(field, weights, labels):
     m.add_exchange(b, a, [1], 1)
 
     def run(sectors):
-        c = ex.nlce(m, order=5, betas=[.125, 2, 30], limits=dict(sector_blocks=sectors))
+        c = glc.nlce(m, order=5, betas=[.125, 2, 30], limits=dict(sector_blocks=sectors))
         c.add_observable("Q", glc.spin("z", weights=weights))
         return c.run()
 
@@ -321,7 +372,7 @@ def test_memory_uses_charge_components():
     m = glc.model()
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], 1)
-    c = ex.nlce(m, order=7, temperatures=1, limits={"max_local_workspace_bytes": 400000})
+    c = glc.nlce(m, order=7, temperatures=1, limits={"max_local_workspace_bytes": 400000})
     c.add_observable("Q", glc.spin("z"))
     p = c.plan()
     assert p.orders[-1]["workspace_bound_bytes"] > 400000
@@ -329,8 +380,19 @@ def test_memory_uses_charge_components():
     assert r["plan"]["peak_batch_estimate_bytes"] <= 400000
     assert r["plan"]["orders"][-1]["label_solves"] == 1
     c.add_covariances()
-    with pytest.raises((ValueError, RuntimeError), match="max_local_workspace_bytes"):
-        c.run()
+    spatial = c.run()
+    row = spatial["plan"]["orders"][-1]
+    assert row["streamed_solves"] == 1
+    assert row["largest_streamed_component"] == 35
+    assert spatial["plan"]["peak_batch_estimate_bytes"] <= 400000
+    ref = glc.nlce(m, order=7, temperatures=1, limits={"sector_blocks": False})
+    ref.add_observable("Q", glc.spin("z"))
+    ref.add_covariances()
+    dense = ref.run()
+    for k in [0, .217, .5]:
+        close(spatial.variance("Q", momentum=[k]).at_order(7),
+              dense.variance("Q", momentum=[k]).at_order(7))
+    close(spatial.susceptibility("Q").at_order(7), r.susceptibility("Q").at_order(7))
 
 
 def test_diagonal_label_probe_and_constant_shift():
@@ -339,7 +401,7 @@ def test_diagonal_label_probe_and_constant_shift():
         a = m.add_spin(.5)
         m.set_onsite(a, [[shift, 0], [0, shift]])
         m.add_exchange(a, a, [1], [[0, 0, 0], [0, 0, 0], [0, 0, .8]])
-        c = ex.nlce(m, order=5, betas=[0, 1e-9, .8, 11], limits=dict(sector_blocks=enabled))
+        c = glc.nlce(m, order=5, betas=[0, 1e-9, .8, 11], limits=dict(sector_blocks=enabled))
         c.add_observable("z", glc.spin("z"))
         c.add_covariances()
         return c.run()
@@ -357,7 +419,7 @@ def test_diagonal_label_probe_and_constant_shift():
 def test_ordered_nonhermitian_ladder_operators():
     m = glc.model()
     a = m.add_local([[0, 0], [0, 1]], {"u": [[0, 1], [0, 0]], "d": [[0, 0], [1, 0]]})
-    c = ex.nlce(m, order=1, betas=[0, .5, 3])
+    c = glc.nlce(m, order=1, betas=[0, .5, 3])
     c.add_static_structure_factor({"u": glc.operator(a, "u"), "d": glc.operator(a, "d")},
                                   momenta=[[.125]])
     r = c.run()
@@ -379,8 +441,8 @@ def test_exact_square_thermal_limit():
     series = high.run()
     # Evaluate independent Taylor data at small beta. The missing terms
     # start at beta**7 for log Z and beta**6 for energy and susceptibility.
-    for scheme, n in [(ex.sites(), 7), (ex.bonds(), 6)]:
-        c = ex.nlce(m, expansion=scheme, order=n, betas=[0, .001, .005, .01])
+    for scheme, n in [(glc.sites(), 7), (glc.bonds(), 6)]:
+        c = glc.nlce(m, expansion=scheme, order=n, betas=[0, .001, .005, .01])
         c.add_observable("z", glc.spin("z"))
         r = c.run()
         for target, actual, offset in [(series.log_partition(), r.log_partition(), math.log(2)),
@@ -392,16 +454,16 @@ def test_exact_square_thermal_limit():
 
 def test_native_unit_validation_and_limits():
     m, nn = corner_sharing(3)
-    c = ex.nlce(m, expansion=ex.simplices(3, bonds=nn), order=2, temperatures=[1])
+    c = glc.nlce(m, expansion=glc.simplices(3, bonds=nn), order=2, temperatures=[1])
     cfg = c.request()
     us = cfg["expansion"]["scheme"]["units"]
     cfg["expansion"]["scheme"]["units"] = [us[0], us[0]]
     with pytest.raises((RuntimeError, ValueError), match="multiple translated owners"):
         glc.run(cfg)
-    for kwargs in [dict(expansion=ex.cells(), order=0), dict(expansion=ex.sites(), order=0),
-                   dict(expansion=ex.rectangles(), order=0)]:
+    for kwargs in [dict(expansion=glc.cells(), order=0), dict(expansion=glc.sites(), order=0),
+                   dict(expansion=glc.rectangles(), order=0)]:
         with pytest.raises(ValueError, match="positive"):
-            ex.nlce(m, betas=1, **kwargs)
+            glc.nlce(m, betas=1, **kwargs)
     cfg = c.request()
     cfg["limits"] = {"unknown_limit": 1000}
     with pytest.raises((RuntimeError, ValueError), match="unsupported"):
@@ -412,7 +474,7 @@ def test_native_unit_validation_and_limits():
 @pytest.mark.parametrize("columns", [None, 3])
 def test_parallel_reassembly(columns):
     m, _ = square()
-    c = ex.nlce(m, order=5, betas=[0., .7, 3.], expansion=ex.bonds(),
+    c = glc.nlce(m, order=5, betas=[0., .7, 3.], expansion=glc.bonds(),
                 limits={} if columns is None else {"nlce_batch_columns": columns})
     c.add_observable({"x": glc.spin("x"), "y": glc.spin("y")})
     c.add_covariances(momenta=[[0, 0], [.25, .375]])
@@ -430,7 +492,7 @@ def test_whole_component_reuse(spin, order, transverse):
     m.add_exchange(a, a, [1], [[1, 0, 0], [0, 1, 0], [0, 0, .7]])
 
     def run(**limits):
-        c = ex.nlce(m, order=order, betas=[0, .1, 2, 12], limits=limits)
+        c = glc.nlce(m, order=order, betas=[0, .1, 2, 12], limits=limits)
         c.add_observable("z", glc.spin("z"))
         if transverse:
             c.add_observable({"x": glc.spin("x"), "y": glc.spin("y")})
@@ -460,7 +522,7 @@ def test_no_sector_pairing_broken_reversal():
     m = glc.model(field=[0, 0, 1e-25])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], 1)
-    r = ex.nlce(m, order=5, temperatures=1).run()
+    r = glc.nlce(m, order=5, temperatures=1).run()
     assert not any(row["reused_states"] for row in r["plan"]["orders"])
 
 
@@ -472,10 +534,10 @@ def test_independent_leaf_swaps():
     for j in range(8):
         b = m.add_spin(.5, [(j+1)/10])
         m.add_exchange(a, b, [0], 1+j//2)
-    c = dict(order=1, expansion=ex.cells(), temperatures=[.6, 3])
-    r = ex.nlce(m, **c).run()
+    c = dict(order=1, expansion=glc.cells(), temperatures=[.6, 3])
+    r = glc.nlce(m, **c).run()
     assert r["plan"]["orders"][-1]["max_generators"] == 4
-    direct = ex.nlce(m, **c, limits=dict(nlce_automorphisms=False)).run()
+    direct = glc.nlce(m, **c, limits=dict(nlce_automorphisms=False)).run()
     close(r.energy.values[-1], direct.energy.values[-1])
 
 
@@ -485,7 +547,7 @@ def test_ground_polarized(spin, blocks, tmp_path):
     h = .75
     m = glc.model(field=[0, 0, h])
     m.add_spin(spin)
-    c = ex.nlce(m, ground_state=True, order=2, limits=dict(sector_blocks=blocks))
+    c = glc.nlce(m, ground_state=True, order=2, limits=dict(sector_blocks=blocks))
     c.add_observable({k: glc.spin(k) for k in "xyz"})
     c.add_covariances()
     assert "ground" in c.describe()
@@ -508,7 +570,7 @@ def test_ground_polarized(spin, blocks, tmp_path):
             read()
     path = tmp_path/"ground.json"
     r.save(path)
-    loaded = ex.NLCEResult.load(path)
+    loaded = glc.NLCEResult.load(path)
     assert loaded.ground_state and loaded.energy == r.energy
 
 
@@ -516,24 +578,24 @@ def test_ground_state_admission():
     m, _ = square()
     for opts in (dict(betas=0), dict(temperatures=1)):
         with pytest.raises(ValueError):
-            ex.nlce(m, order=2, ground_state=True, **opts)
+            glc.nlce(m, order=2, ground_state=True, **opts)
     with pytest.raises(TypeError):
-        ex.nlce(m, order=2, ground_state=1)
-    c = ex.nlce(m, order=2, ground_state=True)
+        glc.nlce(m, order=2, ground_state=1)
+    c = glc.nlce(m, order=2, ground_state=True)
     for bad in (dict(temperatures=[1]), dict(betas=[]), dict(solver="lanczos")):
         x = c.request()
         x["expansion"].update(bad)
         with pytest.raises((RuntimeError, ValueError)):
             glc.run(x)
-    for scheme, grade in ((ex.sites(), 1), (ex.bonds(), 0)):
+    for scheme, grade in ((glc.sites(), 1), (glc.bonds(), 0)):
         with pytest.raises((RuntimeError, ValueError), match=f"ground state at order {grade}"):
-            ex.nlce(m, order=2, expansion=scheme, ground_state=True).run()
+            glc.nlce(m, order=2, expansion=scheme, ground_state=True).run()
     # Two individually nondegenerate spins have a singlet/triplet crossing.
     m = glc.model(field=[0, 0, 1])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], 1)
     with pytest.raises((ValueError, RuntimeError), match="ground state at order 2"):
-        ex.nlce(m, order=2, ground_state=True).run()
+        glc.nlce(m, order=2, ground_state=True).run()
 
 
 def test_ground_only_vectors_and_thermal_limit():
@@ -542,7 +604,7 @@ def test_ground_only_vectors_and_thermal_limit():
     m.add_exchange(a, a, [1], [[.5, .1, .2], [.3, .13, 0], [0, .2, .4]])
     probes = {k: glc.spin(k) for k in "xyz"}
     def run(response, **kw):
-        c = ex.nlce(m, order=5, **kw)
+        c = glc.nlce(m, order=5, **kw)
         (c.add_observable if response else c.add_expectation)(probes)
         c.add_covariances()
         return c.run()
@@ -562,7 +624,7 @@ def test_ground_scalar_and_tiny_scale():
         m = glc.model(field=[0, 0, h])
         a = m.add_spin(.5)
         m.add_exchange(a, a, [1], h/5)
-        c = ex.nlce(m, order=5, ground_state=True)
+        c = glc.nlce(m, order=5, ground_state=True)
         c.add_observable("z", glc.spin("z"))
         r = c.run()
         assert r["plan"]["orders"][-1]["label_solves"] == 1
@@ -577,15 +639,15 @@ def test_ground_workspace_and_paired_minimum():
     m = glc.model()
     a, b = m.add_spin(.5), m.add_spin(.5, [.5])
     m.add_exchange(a, b, [0], 1.)
-    cfg = dict(ground_state=True, expansion=ex.cells(), order=1)
-    c = ex.nlce(m, **cfg)
+    cfg = dict(ground_state=True, expansion=glc.cells(), order=1)
+    c = glc.nlce(m, **cfg)
     c.add_observable("staggered", glc.spin("x", weights=[1, -1]))
     r = c.run()
     assert r["plan"]["orders"][0]["reused_states"] == 1
     close(r.energy.at_order(1), [-.375])
     close(r.susceptibility("staggered").at_order(1), [1.])
     with pytest.raises((ValueError, RuntimeError), match="workspace"):
-        ex.nlce(m, **cfg, limits=dict(max_local_workspace_bytes=2000)).run()
+        glc.nlce(m, **cfg, limits=dict(max_local_workspace_bytes=2000)).run()
 
     # Repeated lowest levels in different components cannot become a single
     # ground state after transport.
@@ -593,7 +655,7 @@ def test_ground_workspace_and_paired_minimum():
     a, b = m.add_spin(.5), m.add_spin(.5, [.5])
     m.add_exchange(a, b, [0], [[-.5, 0, 0], [0, -.5, 0], [0, 0, -1]])
     with pytest.raises((ValueError, RuntimeError), match="degenerate"):
-        ex.nlce(m, **cfg).run()
+        glc.nlce(m, **cfg).run()
 
 
 @pytest.mark.parametrize("blocks", [True, False])
@@ -604,7 +666,7 @@ def test_ground_degeneracy_within_magnetization_sector(blocks):
     sites = [m.add_spin(.5, [j/3]) for j in range(3)]
     for j, a in enumerate(sites):
         m.add_exchange(a, sites[(j+1) % 3], [0], 1.)
-    c = ex.nlce(m, expansion=ex.cells(), order=1, ground_state=True,
+    c = glc.nlce(m, expansion=glc.cells(), order=1, ground_state=True,
                 limits=dict(sector_blocks=blocks))
     with pytest.raises((ValueError, RuntimeError), match="degenerate or unresolved"):
         c.run()

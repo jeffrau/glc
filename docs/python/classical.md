@@ -6,7 +6,7 @@ Choose the local spin space when constructing the model
 and pass it to `glc.high_temperature`. This gives thermodynamics, uniform
 response functions, real-space correlations and static structure factors.
 The [square-lattice script](../../examples/python/classical_square.py)
-compares Ising, planar and Heisenberg unit spins by changing `--components`.
+compares Ising, planar and Heisenberg unit spins by setting `components` to 1, 2 or 3.
 
 ## A square Ising ferromagnet
 

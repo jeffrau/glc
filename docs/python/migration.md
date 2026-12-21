@@ -4,6 +4,20 @@
 
 Use Python dictionaries and native JSON to inspect, edit and save a calculation.
 
+## State measurements in 0.30.0
+
+Use `glc.spin_product` or `glc.product_state` to prepare the initial state for
+`glc.quench_nlce` and `glc.diagonal_ensemble_nlce`. Use `glc.renyi_entropy`
+with a ground-state `glc.nlce` calculation. The
+[examples](nlce-states.md) use only `import glc`.
+
+Earlier `glc.experimental` calls for these measurements still work.
+`glc.Result.load` reads their saved results and plans without conversion.
+New state files carry `nlce_state_schema=1`. The
+[perturbative Rényi series](renyi.md) stays in `glc.experimental`.
+
+## Reusing requests
+
 | What you have | How to use it |
 |---|---|
 | A packaged model name | `glc.load_example(name)` returns an editable input. |
@@ -14,6 +28,15 @@ Use Python dictionaries and native JSON to inspect, edit and save a calculation.
 
 The examples below use small orders. Run the blocks in order in a
 fresh directory.
+
+## Numerical cluster sums in 0.29
+
+Use `glc.nlce` for [numerical linked-cluster expansions](nlce.md).
+Replace `glc.experimental.nlce` with `glc.nlce` and use the same
+arguments. Scheme constructors such as `glc.bonds()` and `glc.sites()`
+and the readers `glc.NLCEPlan` and `glc.NLCEResult` are available
+directly under `glc`. The previous imports remain aliases. Saved
+requests, plans and results require no conversion.
 
 ## Edit and export an input
 

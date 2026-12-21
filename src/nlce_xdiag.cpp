@@ -26,8 +26,18 @@ using Vector = Eigen::Matrix<Complex, Eigen::Dynamic, 1>;
 // LOBPCG tests an absolute residual, so iterate on H/scale.
 Real scale_of(const Problem &h) {
     Real scale = 0;
-    for (const auto &a : h.terms)
-        scale += a.op->cwiseAbs().colwise().sum().maxCoeff();
+    for (const auto &a : h.terms) {
+        // Measure the summed columns, including on a cache miss. Adding
+        // norms of cancelling factors would change the residual tolerance.
+        Real norm = a.op->norm;
+        if (a.op->source && a.op->offsets.empty())
+            for (int x = 0; x < a.op->dimension; ++x) {
+                Real sum = 0;
+                a.op->column(x, [&](int, Complex z) { sum += std::abs(z); });
+                norm = std::max(norm, sum);
+            }
+        scale += norm;
+    }
     if (!(scale > 0 && std::isfinite(scale)))
         throw IterationFailure("invalid Hamiltonian scale");
     return scale;

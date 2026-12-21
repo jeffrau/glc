@@ -3,6 +3,7 @@
 
 namespace glc::classical {
 json spatial(const json &, const Settings &, Progress, bool inspect);
+void kubo(json &, const json &, const Settings &, Progress);
 template <class T>
 void output(json &out, const Row<T> &sum, const PreparedSpins<T> &m, const SeriesRing<T> &r,
             const Settings &cfg) {
@@ -254,12 +255,18 @@ json classical_json(const json &input, int override_order, Progress progress, bo
     classical::Settings cfg(input, override_order);
     const auto arithmetic = input.at("expansion").value("arithmetic", "floating");
     if (arithmetic == "floating") {
+        auto regular = [&] {
+            auto out = classical::run<Real>(input, cfg, progress, inspect);
+            if (!inspect && input.contains("spatial_susceptibilities"))
+                classical::kubo(out, input, cfg, progress);
+            return out;
+        };
         if (!input.contains("static_structure"))
-            return classical::run<Real>(input, cfg, std::move(progress), inspect);
+            return regular();
         auto extra = classical::spatial(input, cfg, progress, inspect);
         if (covariance_only)
             return extra;
-        auto out = classical::run<Real>(input, cfg, std::move(progress), inspect);
+        auto out = regular();
         if (extra["static_calculation"]["classical"].contains("symmetry"))
             out["symmetry"]["passes"]["static_structure"] =
                 extra["static_calculation"]["classical"]["symmetry"];

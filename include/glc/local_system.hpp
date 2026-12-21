@@ -12,6 +12,48 @@ struct BlockReference {
     std::vector<Bond> bonds;
     std::vector<Bond> weak_bonds{};
 };
+// Immutable factors share their storage across products, probes and copies.
+// Only algorithms explicitly doing dense algebra need a dense view.
+class LocalMatrix {
+    struct Storage;
+    std::shared_ptr<const Storage> data_;
+
+  public:
+    LocalMatrix() = default;
+    LocalMatrix(Matrix);
+    explicit LocalMatrix(Sparse);
+    template <class Derived>
+    LocalMatrix(const Eigen::MatrixBase<Derived> &q) : LocalMatrix(Matrix(q)) {}
+    int rows() const;
+    int cols() const;
+    Eigen::Index size() const {
+        return Eigen::Index(rows()) * cols();
+    }
+    Eigen::Index nonzeros() const;
+    bool allFinite() const;
+    const Matrix &dense() const;
+    operator const Matrix &() const {
+        return dense();
+    }
+    const Sparse *sparse() const;
+    Complex operator()(int i, int j) const;
+    template <class Visit> void column(int j, Visit visit) const {
+        if (const Sparse *s = sparse()) {
+            for (Sparse::InnerIterator it(*s, j); it; ++it)
+                visit(int(it.row()), it.value());
+        } else {
+            const auto &m = dense();
+            for (int i = 0; i < m.rows(); ++i)
+                if (m(i, j) != Complex{})
+                    visit(i, m(i, j));
+        }
+    }
+    LocalMatrix transpose(bool conjugate = false) const;
+    bool real() const;
+    bool shares(const LocalMatrix &other) const {
+        return data_ == other.data_;
+    }
+};
 struct LocalSystem {
     Vec3 position = Vec3::Zero();
     Matrix h0, v;
@@ -21,6 +63,9 @@ struct LocalSystem {
     std::optional<int> physical_spins;
     // Recheck the construction against h0 before using any rotation symmetry.
     std::optional<BlockReference> reference;
+    // Optional compact input for calculations in the physical basis.
+    std::map<std::string, LocalMatrix> packed{};
+    LocalMatrix named(const std::string &) const;
     int dimension() const {
         return int(h0.rows());
     }
@@ -30,7 +75,7 @@ struct Block {
     std::vector<Atom> spins;
     std::vector<Bond> internal_bonds, weak_bonds;
     LocalSystem compile(const Vec3 &field = Vec3::Zero(), Real mu_b = 1,
-                        std::size_t max_dimension = 4096) const;
+                        std::size_t max_dimension = 4096, bool compact = false) const;
 };
 struct LocalProduct {
     int a, b;
@@ -95,7 +140,7 @@ struct LocalFrame {
 };
 struct Factor {
     Complex c;
-    Matrix left, right;
+    LocalMatrix left, right;
 };
 // The one-site case has an empty right matrix. Terms on a single support
 // share one cluster instance, even if several physical links contribute.
@@ -127,6 +172,7 @@ struct CompiledModel {
     std::map<std::string, std::size_t> rejected_internal;
     Model geometry() const;
     Matrix rotate(int site, const Matrix &op) const;
+    LocalMatrix rotate_factor(int site, const LocalMatrix &op) const;
 };
 // An empty outer selection retains all levels in the lowest excited multiplet.
 // For a thermal trace keep the physical frame and include h0 among the terms.

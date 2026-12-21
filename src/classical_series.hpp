@@ -283,8 +283,11 @@ template <class T> struct SiteMoments {
         auto z = integral(zero, ring);
         inverse = ring.function(z, false);
         log_z = ring.function(z, true);
-        for (std::size_t i = 0; i < shift.size(); ++i)
-            log_z[ring.width + i] += shift[i];
+        // A second-order thermal susceptibility only needs the constant
+        // of the spatial covariance. Its ring has no beta^1 layer.
+        if (ring.order >= 1)
+            for (std::size_t i = 0; i < shift.size(); ++i)
+                log_z[ring.width + i] += shift[i];
         space.keep(1, storage(inverse) + storage(log_z), "site partition functions");
     }
     Row<T> normalized(const Powers &p, const SeriesRing<T> &ring) const {

@@ -204,27 +204,7 @@ RenyiResult renyi_entropy(const Model &m, const Reference &ref, int n, const Ren
 
 RenyiResult renyi_entropy(const CompiledModel &m, int n, const RenyiRequest &req, Limits opts,
                           Progress progress) {
-    auto geometry = m.geometry();
-    // A local change of basis is harmless only when every constituent
-    // belongs to the same subsystem on every translated copy.
-    for (std::size_t a = 0; a < m.model.sites.size(); ++a) {
-        const auto &site = m.model.sites[a];
-        if (site.spins.empty())
-            continue;
-        auto &pos = geometry.atoms[a].position;
-        pos += site.spins.front().position;
-        for (const auto &plane : req.planes) {
-            auto layer = [&](const Vec3 &r) {
-                Real x = plane.offset;
-                for (int k = 0; k < geometry.dimension; ++k)
-                    x -= plane.normal[k] * r[k];
-                return std::ceil(x);
-            };
-            for (const auto &member : site.spins)
-                if (layer(site.position + member.position) != layer(pos))
-                    throw std::invalid_argument("translated Renyi cut splits a local block");
-        }
-    }
+    auto geometry = cut_model(m, req.planes);
     return RenyiDriver(m, nullptr, geometry, n, req, opts).run(std::move(progress));
 }
 } // namespace glc::experimental

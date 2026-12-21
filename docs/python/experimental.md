@@ -70,11 +70,13 @@ exact polarized vacuum. From the repository root with the experimental
 build on your Python path, run
 
 ```sh
-python examples/python/coupled.py --order 8 --threads 4 --cutoff 384 --eta 0.006 --save chain.json --plot spectrum.png
+python examples/python/coupled.py
 ```
 
-Plotting requires Matplotlib. Omit `--plot` to run without it. With this
-grid and broadening the $X$ peak is near $1.3955$ at orders 4, 6 and 8.
+To reproduce the figure, set `cutoff = 384` and `eta = 0.006` in the
+script and uncomment the `plot(...)` call. This writes `spectrum.png`
+using Matplotlib. To keep the calculation, add `result.save("chain.json")`
+after the solve. With this grid and broadening the $X$ peak is near $1.3955$ at orders 4, 6 and 8.
 The uncoupled control has a pole at $1.4$. The comparison uses the same
 Lorentzian half width for both curves.
 

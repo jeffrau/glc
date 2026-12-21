@@ -36,6 +36,15 @@ struct NLCERequest {
     NLCESolver solver = NLCESolver::automatic;
     int max_iterations = 500;
     std::size_t batch_columns = 0; // thermal measurement upper bound, zero for automatic
+    bool weight_reuse = true; // false keeps the original placement-by-placement subtraction
+    // One equilibrium beta. Each probe is the sum of its insertions at q=0.
+    // Pairs index time_probes in the requested order, with the first adjointed.
+    std::vector<LocalProbe> time_probes;
+    std::vector<std::pair<std::size_t, std::size_t>> time_pairs;
+    std::vector<Real> times;
+    std::size_t uniform_count() const {
+        return means.size() + time_probes.size();
+    }
 };
 enum class Quantity {
     log_partition,
@@ -44,7 +53,9 @@ enum class Quantity {
     heat_capacity,
     mean,
     susceptibility,
-    covariance
+    covariance,
+    entanglement,
+    time_correlation
 };
 struct Channel {
     Quantity quantity;
@@ -52,7 +63,8 @@ struct Channel {
     Cell delta{};
     auto operator<=>(const Channel &) const = default;
 };
-// Per cell, in input temperature order or a single column at zero temperature.
+// Per cell. Time correlations use request.times, all other equilibrium rows
+// use temperature order or a single column at zero temperature.
 using Values = std::map<Channel, std::vector<Complex>>;
 struct NLCEOrder {
     int order = 0;
@@ -60,6 +72,7 @@ struct NLCEOrder {
     std::size_t largest_sites = 0, largest_spins = 0, dimension = 0;
     std::size_t largest_sector = 0, sectors = 0, projected = 0, label_solves = 0;
     std::size_t label_responses = 0, batched_solves = 0, batch_columns = 0;
+    std::size_t streamed_solves = 0, largest_streamed_component = 0;
     std::optional<Real> min_cluster_gap;
     std::size_t workspace = 0;
     std::size_t max_generators = 0, reused_components = 0, reused_states = 0;
@@ -70,6 +83,7 @@ struct NLCEOrder {
     // Multiplicity before spatial reduction at this grade, by model-site count.
     std::map<std::size_t, std::size_t> sizes;
     Values increments;
+    std::size_t weights = 0, subtractions = 0;
 };
 struct NLCEResult {
     std::optional<int> physical_spins;
@@ -77,8 +91,26 @@ struct NLCEResult {
     std::vector<std::size_t> unit_incidence;
     std::vector<Unit> units;
     std::size_t residual = 0, spatial_operations = 1, peak_workspace = 0;
+    std::size_t factored_operators = 0, operator_cache_bytes = 0;
     std::string spatial_note;
     double planning_seconds = 0, solve_seconds = 0, subtraction_seconds = 0;
 };
 NLCEResult nlce(const OperatorModel &, const NLCERequest &, Progress = {});
 } // namespace glc::experimental
+
+// Public NLCE interface. Keep the original C++ symbols and type identities
+// so previously compiled callers and source using glc::experimental still work.
+namespace glc {
+using experimental::has_xdiag;
+using experimental::nlce;
+using experimental::NLCEOrder;
+using experimental::NLCERequest;
+using experimental::NLCEResult;
+using experimental::NLCESolver;
+using NLCELink = experimental::Link;
+using NLCEUnit = experimental::Unit;
+using NLCEScheme = experimental::Scheme;
+using NLCEQuantity = experimental::Quantity;
+using NLCEChannel = experimental::Channel;
+using NLCEValues = experimental::Values;
+} // namespace glc

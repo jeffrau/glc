@@ -4,10 +4,79 @@
 #include <Eigen/Eigenvalues>
 #include <algorithm>
 #include <limits>
+#include <mutex>
 #include <set>
 #include <stdexcept>
 
 namespace glc {
+struct LocalMatrix::Storage {
+    mutable Matrix m;
+    Sparse s;
+    mutable std::once_flag ready;
+    explicit Storage(Matrix a) : m(std::move(a)) {}
+    explicit Storage(Sparse a) : s(std::move(a)) {}
+};
+LocalMatrix::LocalMatrix(Matrix m) {
+    if (!m.size() && !m.rows() && !m.cols())
+        return;
+    if (m.size() >= 256 && (m.array() != Complex{}).count() <= m.size() / 4) {
+        // sparseView with a relative threshold can discard tiny real transitions.
+        Sparse s(m.rows(), m.cols());
+        for (int j = 0; j < m.cols(); ++j) {
+            s.startVec(j);
+            for (int i = 0; i < m.rows(); ++i)
+                if (m(i, j) != Complex{})
+                    s.insertBack(i, j) = m(i, j);
+        }
+        s.finalize();
+        data_ = std::make_shared<Storage>(std::move(s));
+    } else
+        data_ = std::make_shared<Storage>(std::move(m));
+}
+LocalMatrix::LocalMatrix(Sparse s) {
+    s.prune([](int, int, Complex z) { return z != Complex{}; });
+    s.makeCompressed();
+    data_ = std::make_shared<Storage>(std::move(s));
+}
+const Sparse *LocalMatrix::sparse() const {
+    return data_ && data_->s.cols() ? &data_->s : nullptr;
+}
+int LocalMatrix::rows() const {
+    return sparse() ? data_->s.rows() : dense().rows();
+}
+int LocalMatrix::cols() const {
+    return sparse() ? data_->s.cols() : dense().cols();
+}
+Eigen::Index LocalMatrix::nonzeros() const {
+    return sparse() ? data_->s.nonZeros() : (dense().array() != Complex{}).count();
+}
+bool LocalMatrix::allFinite() const {
+    return sparse() ? data_->s.coeffs().allFinite() : dense().allFinite();
+}
+bool LocalMatrix::real() const {
+    return sparse() ? (data_->s.coeffs().imag() == 0).all() : (dense().imag().array() == 0).all();
+}
+Complex LocalMatrix::operator()(int i, int j) const {
+    return sparse() ? data_->s.coeff(i, j) : dense()(i, j);
+}
+const Matrix &LocalMatrix::dense() const {
+    static const Matrix empty;
+    if (!data_)
+        return empty;
+    if (sparse())
+        std::call_once(data_->ready, [&] { data_->m = data_->s; });
+    return data_->m;
+}
+LocalMatrix LocalMatrix::transpose(bool conjugate) const {
+    if (auto *s = sparse())
+        return LocalMatrix(conjugate ? Sparse(s->adjoint()) : Sparse(s->transpose()));
+    return LocalMatrix(conjugate ? Matrix(dense().adjoint()) : Matrix(dense().transpose()));
+}
+LocalMatrix LocalSystem::named(const std::string &key) const {
+    if (auto it = packed.find(key); it != packed.end())
+        return it->second;
+    return operators.at(key);
+}
 namespace {
 void require(bool ok, const std::string &why) {
     if (!ok)
@@ -132,7 +201,17 @@ int dimension(const FactoredOperator &op) {
     require(b > 0 && a <= std::numeric_limits<int>::max() / b, "local support dimension overflow");
     return a * b;
 }
-bool matches(const Matrix &x, const Matrix &y) {
+bool matches(const LocalMatrix &a, const LocalMatrix &b) {
+    // The exact test handles typical adjoints without ever expanding the factors.
+    if (a.sparse() && b.sparse() && a.rows() == b.cols() && a.cols() == b.rows() &&
+        a.nonzeros() == b.nonzeros()) {
+        bool equal = true;
+        for (int j = 0; j < a.cols() && equal; ++j)
+            a.column(j, [&](int i, Complex v) { equal &= v == std::conj(b(j, i)); });
+        if (equal)
+            return true;
+    }
+    const Matrix &x = a.dense(), &y = b.dense();
     return x.rows() == y.rows() && x.cols() == y.cols() &&
            (x - y.adjoint()).norm() <= 1e-15L * std::max(x.norm(), y.norm());
 }
@@ -172,7 +251,7 @@ bool local_detail::reference_matches(const LocalSystem &s) {
     Basis basis(m, sites, s.dimension());
     return reference_matrix(m, basis, m.bonds) == s.h0;
 }
-LocalSystem Block::compile(const Vec3 &field, Real mu_b, std::size_t cap) const {
+LocalSystem Block::compile(const Vec3 &field, Real mu_b, std::size_t cap, bool compact) const {
     Model physical;
     physical.atoms = spins;
     physical.field = field;
@@ -195,7 +274,20 @@ LocalSystem Block::compile(const Vec3 &field, Real mu_b, std::size_t cap) const 
         auto spin = spin_matrices(spins[i].twice_spin);
         for (int k = 0; k < 3; ++k) {
             auto key = LocalSystem::spin_name(i, k);
-            result.operators[key] = embed(basis, {sites[i]}, spin[k]);
+            if (compact && basis.size >= 16) {
+                Sparse s(basis.size, basis.size);
+                s.reserve(2 * basis.size);
+                for (int col = 0; col < basis.size; ++col) {
+                    s.startVec(col);
+                    const int a = basis.digit(col, i);
+                    for (int b = 0; b < spin[k].rows(); ++b)
+                        if (spin[k](b, a) != Complex{})
+                            s.insertBack(col + (b - a) * basis.strides[i], col) = spin[k](b, a);
+                }
+                s.finalize();
+                result.packed.emplace(key, LocalMatrix(std::move(s)));
+            } else
+                result.operators[key] = embed(basis, {sites[i]}, spin[k]);
             result.offsets[key] = spins[i].position;
         }
     }
@@ -282,16 +374,12 @@ std::vector<std::pair<int, Complex>> FactoredOperator::column(int input) const {
     for (const auto &term : factors) {
         if (term.c == Complex{})
             continue;
-        for (int i = 0; i < d; ++i) {
-            if (term.left(i, a) == Complex{})
-                continue;
+        term.left.column(a, [&](int i, Complex) {
             if (!pair)
                 add(i, term);
             else
-                for (int j = 0; j < term.right.rows(); ++j)
-                    if (term.right(j, b) != Complex{})
-                        add(i + d * j, term);
-        }
+                term.right.column(b, [&](int j, Complex) { add(i + d * j, term); });
+        });
     }
     auto single = [&](const Factor &term, int row) {
         // One scalar multiply per component needs no accumulator. A product
@@ -384,10 +472,19 @@ Model CompiledModel::geometry() const {
         out.atoms.emplace_back().position = site.position;
     return out;
 }
+LocalMatrix CompiledModel::rotate_factor(int site, const LocalMatrix &q) const {
+    if (!thermal)
+        return rotate(site, q.dense());
+    int d = frames.at(site).rotation.rows();
+    require(q.rows() == d && q.cols() == d && q.allFinite(), "invalid physical operator");
+    return q;
+}
 Matrix CompiledModel::rotate(int site, const Matrix &q) const {
     const auto &u = frames.at(site).rotation;
     require(q.rows() == u.rows() && q.cols() == u.rows() && q.allFinite(),
             "invalid local operator dimensions or nonfinite entry");
+    if (thermal)
+        return q;
     const auto &l = frames[site].total_spin;
     if (!l.empty()) {
         const auto &ops = model.sites.at(site).operators;
@@ -442,8 +539,13 @@ CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selectio
         for (const auto &[key, o] : s.operators)
             require(!key.empty() && o.rows() == d && o.cols() == d && o.allFinite(),
                     "invalid named operator " + key);
+        for (const auto &[key, o] : s.packed)
+            require(thermal && !key.empty() && !s.operators.contains(key) && o.rows() == d &&
+                        o.cols() == d && o.allFinite(),
+                    "invalid compact physical operator " + key);
         for (const auto &[key, p] : s.offsets)
-            require(s.operators.contains(key) && p.allFinite(), "invalid operator offset");
+            require((s.operators.contains(key) || s.packed.contains(key)) && p.allFinite(),
+                    "invalid operator offset");
         if (!s.physical_spins)
             c.physical_spins.reset();
         else {
@@ -498,6 +600,18 @@ CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selectio
     if (resolve)
         for (const auto &s : m.sites)
             original_v.push_back(s.v);
+    std::map<std::pair<int, std::string>, LocalMatrix> named;
+    auto lookup = [&](int a, const std::string &key) -> const LocalMatrix & {
+        auto [it, fresh] = named.try_emplace({a, key});
+        if (fresh) {
+            const auto &site = m.sites[a];
+            require(site.operators.contains(key) || site.packed.contains(key),
+                    "unknown named operator " + key);
+            auto op = site.named(key);
+            it->second = resolve ? op : c.rotate_factor(a, op);
+        }
+        return it->second;
+    };
     for (const auto &p : m.products) {
         require(std::isfinite(p.coefficient.real()) && std::isfinite(p.coefficient.imag()),
                 "invalid local product coefficient");
@@ -507,21 +621,17 @@ CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selectio
             require((k < m.dimension || !p.delta[k]) &&
                         std::abs(int64_t(p.delta[k])) <= std::numeric_limits<int>::max() / 128,
                     "invalid product translation");
-        auto lookup = [&](int a, const std::string &key) -> const Matrix & {
-            const auto &ops = m.sites[a].operators;
-            require(ops.contains(key), "unknown named operator " + key);
-            return ops.at(key);
-        };
-        const auto &l = lookup(p.a, p.left), &r = lookup(p.b, p.right);
         if (p.a == p.b && p.delta == Cell{}) {
+            // Onsite products must be multiplied before any change of basis.
+            auto l = m.sites[p.a].named(p.left), r = m.sites[p.a].named(p.right);
             auto &v = m.sites[p.a].v;
             if (!v.size())
                 v = Matrix::Zero(l.rows(), l.rows());
-            v.noalias() += p.coefficient * l * r;
+            v.noalias() += p.coefficient * l.dense() * r.dense();
             continue;
         }
         Site a{{}, p.a}, b{p.delta, p.b};
-        Matrix left = resolve ? l : c.rotate(p.a, l), right = resolve ? r : c.rotate(p.b, r);
+        auto left = lookup(p.a, p.left), right = lookup(p.b, p.right);
         if (b < a) {
             std::swap(a, b);
             std::swap(left, right);
@@ -550,7 +660,7 @@ CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selectio
             v += s.h0;
         hermitian(v, s.dimension(), "combined onsite term");
         if (!v.isZero(0))
-            c.terms.push_back({{{{}, a}}, {{1, c.rotate(a, v), {}}}, {}});
+            c.terms.push_back({{{{}, a}}, {{1, thermal ? std::move(v) : c.rotate(a, v), {}}}, {}});
     }
     for (auto &[key, op] : grouped) {
         op.validate();

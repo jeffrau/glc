@@ -6,7 +6,6 @@ import random
 import pytest
 
 import glc
-from glc import experimental as ex
 
 
 @pytest.mark.parametrize("ratio", [-.4, .6, 1.2, .3+.4j])
@@ -113,18 +112,18 @@ def test_bad_euler():
         glc.wynn(partial_sums=glc.Series([1, 2, 3]))
 
 
-@pytest.mark.parametrize("scheme,first", [(ex.sites(), 1), (ex.bonds(), 0)])
+@pytest.mark.parametrize("scheme,first", [(glc.sites(), 1), (glc.bonds(), 0)])
 def test_nlce_saved_grid(tmp_path, monkeypatch, scheme, first):
     m = glc.model(field=[.15, -.23, .19])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], [[1, .1, 0], [-.2, .9, 0], [0, .3, .8]])
-    c = ex.nlce(m, order=6, expansion=scheme, betas=[.55, 0., 1.2, .55])
+    c = glc.nlce(m, order=6, expansion=scheme, betas=[.55, 0., 1.2, .55])
     c.add_static_structure_factor({"x": glc.spin("x"), "y": glc.spin("y")})
     raw = c.run()
     p = tmp_path/"saved.json"
     raw.save(p)
     monkeypatch.setattr(glc, "run", lambda *a, **kw: pytest.fail("solver called on saved data"))
-    r = ex.NLCEResult.load(p)
+    r = glc.NLCEResult.load(p)
     # At beta=0 heat capacity is exactly zero even with roundoff in eigenvalues.
     g = r.heat_capacity()
     for bad_index in (0, 2):
@@ -132,7 +131,7 @@ def test_nlce_saved_grid(tmp_path, monkeypatch, scheme, first):
         del corrupted["plan"]["orders"][bad_index]
         del corrupted["increments"][bad_index]
         with pytest.raises(ValueError, match="inconsistent"):
-            ex.NLCEResult(corrupted)
+            glc.NLCEResult(corrupted)
     assert g.orders[0] == first
     w = g.wynn(cycles=2)
     assert w.orders == tuple(range(first+4, 7))
@@ -179,7 +178,7 @@ def test_transfer_matrix():
     m = glc.model(field=[0, 0, 2*h])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], [[0, 0, 0], [0, 0, 0], [0, 0, 4]])
-    x = ex.nlce(m, order=10, temperatures=[.5, 1., 2.]).run().log_partition()
+    x = glc.nlce(m, order=10, temperatures=[.5, 1., 2.]).run().log_partition()
     exact = [-b+math.log(math.cosh(b*h)+math.sqrt(math.sinh(b*h)**2+math.exp(4*b)))
              for b in x.betas]
     for grid, max_error in ((x, .182), (x.euler(start=4), .00058), (x.wynn(), .00045),
@@ -189,12 +188,12 @@ def test_transfer_matrix():
     assert abs(x.wynn().values[-1][0]-exact[0]) < abs(x.wynn(cycles=2).values[-1][0]-exact[0])
 
 
-@pytest.mark.parametrize("scheme,first", [(ex.sites(), 1), (ex.bonds(), 0)])
+@pytest.mark.parametrize("scheme,first", [(glc.sites(), 1), (glc.bonds(), 0)])
 def test_single_column_ground_curves(scheme, first):
     m = glc.model(field=[1.3, 0, .7])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], [[.1, 0, 0], [0, .5, 0], [0, 0, 1]])
-    g = ex.nlce(m, order=5, expansion=scheme, ground_state=True).run().energy
+    g = glc.nlce(m, order=5, expansion=scheme, ground_state=True).run().energy
     assert g.wynn().orders == tuple(range(first+2, 6))
     assert g.wynn().at_order(5) == pytest.approx([glc.wynn(partial_sums=[x[0] for x in g.values])])
     assert g.euler(start=2).temperatures == (0.,)

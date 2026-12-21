@@ -1,6 +1,6 @@
 # GLC Python guide
 
-GLC calculates linked-cluster series for quantum and classical lattice models. Define
+GLC calculates perturbative series and [numerical cluster sums](python/nlce.md). Define
 the Hamiltonian once, choose an expansion and request the measurements
 you need. The Python package runs the native solver in the same process.
 
@@ -18,7 +18,9 @@ you need. The Python package runs the native solver in the same process.
 | [Response functions](python/response.md) | Compare susceptibility with fluctuations, compute [higher field derivatives](python/response.md#higher-field-derivatives) and calculate ground-state energy derivatives. |
 | [Frequency moments](python/frequency-moments.md) | Expand spectral moments in inverse temperature or compute their infinite-temperature values directly. |
 | [Numerical linked-cluster expansions](python/nlce.md) | Calculate finite-cluster thermal and ground-state properties with dense ED or optional XDiag ground-state iteration. |
-| [Rényi entropy](python/renyi.md) | Calculate ground-state entanglement per interface, edge or corner in `glc.experimental`. |
+| [Equilibrium time correlations](python/nlce.md#equilibrium-time-correlations) | Read ordered complex NLCE traces at zero momentum for a single temperature, including infinite temperature. |
+| [Quenches and entanglement](python/nlce-states.md) | Evolve product states, dephase by energy and calculate numerical ground-state entropies with NLCE. |
+| [Perturbative Rényi entropy](python/renyi.md) | Expand ground-state entanglement per interface, edge or corner in `glc.experimental`. |
 | [Ground-state frequency moments](python/ground-moments.md) | Choose frequency powers independently of the Hamiltonian expansion order in `glc.experimental`. |
 | [Equal-time correlations](python/correlations.md) | Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions. |
 | [4. Excitations and scattering](python/excitations.md) | Calculate band series, handle crossings and recombine dynamical probes along a new path. |

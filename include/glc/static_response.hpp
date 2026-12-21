@@ -45,6 +45,12 @@ StaticResult thermal_covariance(const Model &, std::size_t, const StaticRequest<
                                 Progress = {});
 StaticResult thermal_covariance(const CompiledModel &, std::size_t, const StaticRequest<LocalProbe> &,
                                 Progress = {});
+// Connected imaginary-time average chi/beta through beta^order. Add one
+// power of beta for susceptibility. The covariance rows are cell totals.
+StaticResult thermal_kubo(const Model &, std::size_t order, const StaticRequest<Observable> &,
+                          Progress = {});
+StaticResult thermal_kubo(const CompiledModel &, std::size_t order,
+                          const StaticRequest<LocalProbe> &, Progress = {});
 // Ordered thermal <A^dagger ad_H^power B>. At power zero return the
 // connected covariance. Positive powers have no disconnected part or means.
 StaticResult thermal_frequency_moment(const Model &, std::size_t order, std::size_t power,

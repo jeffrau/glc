@@ -1,8 +1,6 @@
 """Plot the high-temperature XX example from the Python extrapolation guide."""
 
-import argparse
 import math
-from pathlib import Path
 
 import glc
 import matplotlib.pyplot as plt
@@ -15,13 +13,9 @@ def exact_heat(beta, points=2048):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("result", type=Path, help="xx-thermal.json from the tutorial")
-    parser.add_argument("--output", type=Path, default=Path("xx-continuation.png"))
-    args = parser.parse_args()
-    heat = glc.Result.load(args.result).heat_capacity()
+    heat = glc.Result.load("xx-thermal.json").heat_capacity()
     if heat.order != 12 or heat.coefficients[:5] != (0, 0, .125, 0, -3/128):
-        parser.error("Expected the twelfth-order heat capacity from the XX tutorial.")
+        raise ValueError("Expected the twelfth-order heat capacity from the XX tutorial.")
 
     p66 = heat.pade(6, 6)
     p64 = heat.pade(6, 4)
@@ -29,7 +23,7 @@ def main():
     pole = p66.select_pole(positive=True).position.real
     beta = [i / 100 for i in range(601)]
     reference = [exact_heat(b) for b in beta]
-    plt.style.use(Path(__file__).resolve().parents[3] / "scripts/default.mplstyle")
+    plt.style.use("scripts/default.mplstyle")
     fig, (curve, error) = plt.subplots(1, 2, figsize=(7, 3.45))
     curve.plot(beta, reference, color=".12", lw=1.8, label="Exact")
     curve.plot(beta, heat(beta), color="C0", ls="--", label="Taylor, order 12")
@@ -51,7 +45,7 @@ def main():
     for ax in (curve, error):
         ax.set_xlabel(r"Inverse temperature $\beta J$")
         ax.tick_params(which="both", direction="in")
-    fig.savefig(args.output, dpi=220)
+    fig.savefig("xx-continuation.png", dpi=220)
 
 
 if __name__ == "__main__":

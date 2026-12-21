@@ -222,9 +222,13 @@ def _series(result, values, name, per):
     return ComplexSeries(values, variable=variable, normalization=f"per {per}", name=name)
 
 
-def _real(series):
-    if any(abs(z.imag) > 1e-10 * (1 + abs(z)) for z in series.coefficients):
+def _check_real(values):
+    if any(abs(z.imag) > 1e-10 * (1 + abs(z)) for z in values):
         raise ValueError("non-real diagonal fluctuation")
+
+
+def _real(series):
+    _check_real(series.coefficients)
     return series.real
 
 
@@ -249,6 +253,35 @@ def _spatial_weight(cell, direction):
         r = cell.cartesian(delta)
         return sum(_dot(r, u)**2 for u in axes) / len(axes)
     return mean_square
+
+
+def spatial_susceptibility(result, first, second, q, per):
+    """Reduce saved, connected Kubo rows. Never trigger a new thermal solve."""
+    section = result.get("spatial_susceptibilities")
+    pairs = set(map(tuple, section["pairs"])) if section else set()
+    divisor = _divisor(result, per)
+    left = tuple(real_terms(first))
+    right = left if second is None else tuple(real_terms(second))
+    for a, _ in left:
+        for b, _ in right:
+            i, j = result._thermal_index(a), result._thermal_index(b)
+            if (min(i, j), max(i, j)) not in pairs:
+                raise ValueError(f"missing spatial susceptibility for {a!r}, {b!r}. "
+                                 f"Use add_susceptibility({a!r}, {b!r}, spatial=True) before run()")
+
+    def components(source):
+        weights = dict(source)
+        return {i: weights[section["channels"][row["channel"]]]
+                for i, row in enumerate(section["components"])
+                if section["channels"][row["channel"]] in weights}
+
+    quad = result.get("arithmetic") == "quad"
+    data = dict(section, covariance=_expanded_rows(section["covariance"]))
+    rows = _fourier_rows(data, components(left), components(right), q,
+                         1 if quad else divisor, exact_quarters=True)
+    values = _moment_sum(rows, result.order-1, quad=quad, divisor=divisor)
+    series = _series(result, values, "susceptibility", per)
+    return _real(series) if second is None or first == second else series
 
 
 def covariance(result, first, second, momentum, per, spatial=None):
@@ -352,6 +385,14 @@ def _check_delta(result, delta, connected):
     return d
 
 
+def _expanded_rows(rows):
+    # Keep residuals separate until the final sum, especially at conserved zeros.
+    for row in rows:
+        yield row
+        if "residuals" in row:
+            yield dict(row, coefficients=row["residuals"])
+
+
 def _moment_sum(rows, order, *, quad=False, divisor=1):
     from . import _complex_coefficient
     entries = [(v, w) for v, w in rows if w]
@@ -368,10 +409,21 @@ def _moment_sum(rows, order, *, quad=False, divisor=1):
     return tuple(add(k) for k in range(order+1))
 
 
+def _ground_power(value):
+    if (isinstance(value, bool) or not isinstance(value, Integral)
+            or not -(2**31-1) < value < 2**31-1):
+        raise ValueError("expected a signed integer frequency power in range")
+    return int(value)
+
+
 class _moment_series:
     """Shared Fourier, real-space and component algebra for series of moments."""
     _moment_section = "thermal_frequency_moments"
     _moment_variable = "beta"
+
+    @staticmethod
+    def _moment_power(value):
+        return _order(value, "frequency power")
 
     def _moment_powers(self):
         if self._moment_section not in self:
@@ -379,29 +431,25 @@ class _moment_series:
         return self["input"][self._moment_section]["powers"]
 
     def _rows(self, first, second, power, physical):
-        if _order(power, "frequency power") not in self._moment_powers():
+        if self._moment_power(power) not in self._moment_powers():
             raise ValueError(f"frequency power {power} was not requested")
         s = self[self._moment_section]
         left = _components(self, first, section=self._moment_section, physical=physical)
         right = _components(self, first if second is None else second,
                                          section=self._moment_section, physical=physical)
         rows = s["moments"][str(int(power))]
-        # Accumulate both parts in fsum without first rounding the row back
-        # to double precision. This matters for nearly conserved probes.
-        def expanded():
-            for row in rows:
-                yield row
-                if "residuals" in row:
-                    yield dict(row, coefficients=row["residuals"])
-        return dict(s, covariance=expanded()), left, right
+        return dict(s, covariance=_expanded_rows(rows)), left, right
 
     def frequency_moment(self, first, power, second=None, *, momentum=(0,), per="site"):
         """Fourier sum as Series, or ComplexSeries for two explicit probes."""
         s, left, right = self._rows(first, second, power, False)
         q, divisor = _vec(momentum), _divisor(self, per)
         rows = _fourier_rows(s, left, right, q, 1)
-        values = _moment_sum(rows, self.order)
-        series = _series(self, [v/divisor for v in values], f"M{power}", per)
+        quad = self.get("arithmetic") == "quad"
+        values = _moment_sum(rows, self.order, quad=quad, divisor=divisor)
+        if not quad:
+            values = [v/divisor for v in values]
+        series = _series(self, values, f"M{power}", per)
         return _real(series) if second is None else series
 
     def frequency_moment_at(self, first, power, second=None, *, delta=(0,), connected=True):

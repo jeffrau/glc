@@ -15,8 +15,7 @@ inline void check_ground_options(const json &input, bool entropy) {
             if (std::find(allowed.begin(), allowed.end(), key) == allowed.end())
                 throw std::invalid_argument("unsupported experimental measurement option: " + key);
     };
-    keys(input,
-         {"experimental", name, "model", "expansion", "limits", "symmetry"});
+    keys(input, {"experimental", name, "model", "expansion", "limits", "symmetry"});
     if (entropy)
         keys(section, {"planes", "indices"});
     else
@@ -67,9 +66,9 @@ inline void check_moment_request(const json &input) {
             throw std::invalid_argument("ground moments need unique named probes");
     std::set<int> wanted;
     for (auto &p : powers)
-        if (!p.is_number_integer() || p < 0 || p >= std::numeric_limits<int>::max() ||
-            !wanted.insert(p.get<int>()).second)
-            throw std::invalid_argument("expected distinct nonnegative integer frequency powers");
+        if (!p.is_number_integer() || p <= -std::numeric_limits<int>::max() ||
+            p >= std::numeric_limits<int>::max() || !wanted.insert(p.get<int>()).second)
+            throw std::invalid_argument("expected distinct signed integer frequency powers");
 }
 
 inline json moment_output(json out, GroundMoments result) {
@@ -85,7 +84,8 @@ inline json moment_output(json out, GroundMoments result) {
          {"components", json::array()},
          {"means", json::array()},
          {"moments", json::object()},
-         {"convention", "T=0 connected <A(0)^dagger ad_H^p B(R)>, H=H0+lambda V, raw powers"}};
+         {"convention", "T=0 connected <A(0)^dagger (H-E)^p B(R)>, H=H0+lambda V, "
+                        "raw powers, inverse on the excited subspace"}};
     for (auto &v : result.components)
         s["components"].push_back({{"channel", v.channel},
                                    {"id", v.id},

@@ -211,7 +211,47 @@ void check_local_symmetry() {
     raw.h0(0, 2) = raw.h0(2, 0) = 1e-24L;
     check(checked_frame(raw).frames[0].involutions.empty(), "weak reversal breaking");
 }
+void check_shared_factors() {
+    Block b;
+    b.spins.resize(3);
+    for (int i = 0; i < 3; ++i)
+        b.spins[i].twice_spin = i + 1;
+    const auto full = b.compile();
+    const auto small = b.compile(Vec3::Zero(), 1, 24, true);
+    check(small.packed.size() == 9 && small.operators.empty(), "packed constituent spins");
+    for (const auto &[name, x] : full.operators) {
+        auto op = small.named(name);
+        check(op.sparse() && op.dense() == x && op.transpose().dense() == x.transpose() &&
+                  op.transpose(true).dense() == x.adjoint(),
+              "exact component columns and transpose");
+    }
+    OperatorModel m;
+    m.sites.push_back(small);
+    for (int d : {1, 2})
+        m.exchange(0, 0, 0, 2, {d}, Tensor::Identity());
+    auto compiled = compile_local(m, {}, true, false);
+    check(compiled.terms.size() == 2, "compact products");
+    for (int i = 0; i < 3; ++i) {
+        auto &f = compiled.terms[0].factors[i];
+        check(f.left.shares(compiled.terms[1].factors[i].left) &&
+                  f.right.shares(compiled.terms[1].factors[i].right),
+              "share repeated factors");
+    }
+    rejects([&] { compile_local(m); });
+    m.sites[0] = full;
+    const auto other = compile_local(m, {}, true, false);
+    for (int i = 0; i < 24 * 24; ++i)
+        check(compiled.terms[0].column(i) == other.terms[0].column(i), "full vs compact exchange");
+    Matrix v = Matrix::Identity(24, 24);
+    v(3, 4) = Complex(0, 1e-35L);
+    LocalMatrix saved(v);
+    v.setZero();
+    check(saved.sparse() && saved.nonzeros() == 25 && saved(3, 4) == Complex(0, 1e-35L),
+          "small entries and ownership");
+    check(!LocalMatrix(Matrix::Ones(24, 24)).sparse(), "dense fallback");
+}
 int main() {
+    check_shared_factors();
     check_local_symmetry();
     check_column_sums();
     Block rung;

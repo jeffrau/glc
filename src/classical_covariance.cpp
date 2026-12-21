@@ -1,4 +1,5 @@
 #include "classical_graphs.hpp"
+#include "moment_json.hpp"
 #include "static_json.hpp"
 
 // Static operators have no factor of beta. A single support carries its
@@ -257,6 +258,19 @@ StaticResult evaluate(const json &model, const Settings &cfg, Progress progress,
     return out;
 }
 } // namespace
+
+void kubo(json &out, const json &input, const Settings &cfg, Progress progress) {
+    const auto &model = input.at("model");
+    spatial_response(out, input, cfg.order, int(model.at("sites").size()),
+                     [&](const std::vector<json> &probes, std::size_t n) {
+                         Settings settings = cfg;
+                         settings.probes = probes;
+                         settings.order = int(n);
+                         settings.selected.reset();
+                         json diagnostics;
+                         return evaluate(model, settings, progress, diagnostics, false);
+                     });
+}
 
 json spatial(const json &input, const Settings &cfg, Progress progress, bool inspect) {
     json extra = {{"series", json::object()}}, diagnostics;

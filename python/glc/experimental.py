@@ -1,7 +1,8 @@
 """Experimental thermal and ground-state calculations. APIs may change."""
 
-from ._nlce import (NLCEPlan, NLCEResult, nlce, sites, bonds, cells, rectangles,
-                    simplices, tiles, unit, units)
+# Compatibility imports for calculations written before GLC 0.29.
+from . import (NLCEPlan, NLCEResult, nlce, sites, bonds, cells, rectangles,
+               simplices, tiles, unit, units)
 
 import json
 import math
@@ -14,6 +15,10 @@ from types import MappingProxyType
 from . import (ComplexSeries, Result, Series, TwoParticle, _complex_coefficient, _dumps, _native, _order, _quad,
                measurements, native_input)
 from .calculations import _calculation, _digest, _named
+from ._nlce import _nlce
+from ._nlce_states import (_cut_planes, renyi_entropy as _nlce_entropy, NLCEEntanglement,
+                           spin_product, product_state, quench_nlce, diagonal_ensemble_nlce,
+                           QuenchResult, DiagonalEnsembleResult)
 
 
 def renormalized_high_temperature(m, *, order, field_order=2, arithmetic=None,
@@ -40,7 +45,8 @@ def frequency_moments(calculation, probes, *, powers, threads=None, progress=Non
 
     Pass a floating ising, high_field or local_product calculation without
     other measurements. Supply a mapping of named probes and a nonempty
-    sequence of distinct nonnegative powers. The calculation order is the
+    sequence of distinct integer powers. Negative powers use the inverse of
+    H-E on the excited subspace. The calculation order is the
     Taylor order, independent of the frequency powers. See ground-moments.md.
     """
     if not isinstance(calculation, _calculation):
@@ -56,9 +62,9 @@ def frequency_moments(calculation, probes, *, powers, threads=None, progress=Non
         raise ValueError("provide a nonempty mapping of named probes")
     if isinstance(powers, (str, bytes, Mapping)):
         raise ValueError("provide a sequence of frequency powers")
-    requested = [_order(k, "frequency power") for k in powers]
+    requested = [measurements._ground_power(k) for k in powers]
     if not requested or len(set(requested)) != len(requested):
-        raise ValueError("expected distinct nonnegative frequency powers")
+        raise ValueError("expected distinct integer frequency powers")
     cfg = calculation.request()
     cfg["experimental"] = "ground_moments_v1"
     cfg[_MOMENTS] = dict(powers=requested, probes=[
@@ -79,6 +85,7 @@ def frequency_moments(calculation, probes, *, powers, threads=None, progress=Non
 class GroundMomentsResult(measurements._moment_series, Mapping):
     """Ordered full-spectrum moment series, with a connected zeroth power."""
 
+    _moment_power = staticmethod(measurements._ground_power)
     _moment_section = _MOMENTS
     _moment_variable = "lambda"
 
@@ -91,7 +98,7 @@ class GroundMomentsResult(measurements._moment_series, Mapping):
         section = data[_MOMENTS]
         self.probes = tuple(section["channels"])
         if (not self.powers or len(set(self.powers)) != len(self.powers) or
-                set(section["moments"]) != {str(_order(k)) for k in self.powers} or
+                set(section["moments"]) != {str(measurements._ground_power(k)) for k in self.powers} or
                 self.probes != tuple(p["name"] for p in data["input"][_MOMENTS]["probes"])):
             raise ValueError("inconsistent ground moment result")
         size = len(section["components"])
@@ -141,38 +148,34 @@ class GroundMomentsResult(measurements._moment_series, Mapping):
         """Reload without a new solve."""
         return cls(_quad.load_result(Path(path).read_text()))
 
-def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=None):
+
+def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=None,
+                  plan_only=False):
     """Ground-state Rényi entropy per primitive cell along a spatial cut.
 
     Each (normal, offset) uses a primitive integer reciprocal normal and
     fractional lattice coordinates. The positive side has normal.r >= offset.
     One plane gives the interface entropy. Two or three give the mean edge
     or corner contribution after subtracting lower-codimension terms.
-    Request integer indices >= 2. The logarithm is natural. Spin blocks
+    Ground-state NLCE accepts positive real indices including 1 (von
+    Neumann). Use plan_only=True to inspect its workspace. Perturbative
+    indices must be integers >= 2. The logarithm is natural. Spin blocks
     must stay on one side of every translated cut.
     """
+    if isinstance(calculation, _nlce):
+        return _nlce_entropy(calculation, planes=planes, indices=indices, threads=threads,
+                             progress=progress, plan_only=plan_only)
     if not isinstance(calculation, _calculation):
-        raise TypeError("pass a high_field, ising or local_product calculation")
-    if calculation.exact or calculation.frequency or calculation.thermal:
-        raise ValueError("Rényi entropy requires floating zero temperature")
+        raise TypeError("pass a high_field, ising, local_product or ground-state nlce calculation")
+    if plan_only or calculation.exact or calculation.frequency or calculation.thermal:
+        raise ValueError("Rényi entropy requires floating zero temperature and plan_only needs NLCE")
     if (calculation.obs or calculation.sectors or
             set(calculation.options) - {"limits", "symmetry"}):
         raise ValueError("use a calculation without other measurements")
     if calculation.options.get("symmetry", {}).get("enabled"):
         raise ValueError("experimental Rényi entropy supports translations only")
     cfg = calculation.request()
-    cuts = []
-    for normal, offset in planes:
-        values = list(normal)
-        if len(values) != cfg["model"]["dimension"] or any(
-                isinstance(v, bool) or not isinstance(v, Integral) for v in values):
-            raise ValueError("expected an integer plane normal of lattice dimension")
-        if (isinstance(offset, bool) or not isinstance(offset, Real)
-                or not math.isfinite(offset)):
-            raise ValueError("expected a finite real cut offset")
-        cuts.append(dict(normal=list(map(int, values)), offset=float(offset)))
-    if not cuts:
-        raise ValueError("provide at least one cut plane")
+    cuts = _cut_planes(planes, cfg["model"]["dimension"])
     wanted = [_order(i, "Rényi index") for i in indices]
     if not wanted or min(wanted) < 2 or len(set(wanted)) != len(wanted):
         raise ValueError("provide distinct integer Rényi indices >= 2")

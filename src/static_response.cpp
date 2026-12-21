@@ -217,8 +217,8 @@ void streamed_covariance(Weight &w, const Space &space, const Sparse &v,
             throw std::logic_error("covariance requires single-vertex probes");
         auto &op = transposed.emplace_back(*probe.op);
         for (auto &factor : op.factors) {
-            factor.left.transposeInPlace();
-            if (factor.c.imag() != 0 || (factor.left.imag().array() != 0).any())
+            factor.left = factor.left.transpose();
+            if (factor.c.imag() != 0 || !factor.left.real())
                 real = false;
         }
         auto &t = actions.emplace_back(probe);

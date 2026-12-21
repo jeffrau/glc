@@ -2,8 +2,18 @@
 
 [Python guide](../python-interface.md) · [API index](api.md) · [Requests and native input](migration.md)
 
-Use `glc.Result.load(path)` to read a completed calculation. If you
-already have a result file, start with `r.describe()` and `r.series_names`.
+Use `glc.Result.load(path)` to read a completed calculation. For [equilibrium
+cluster sums](nlce.md#inspect-the-calculation) this returns a `glc.NLCEResult`.
+Read `r.orders` and `r.energy.values` for the bare sequence or
+`r.energy.increments` for individual orders.
+
+For [state measurements](nlce-states.md), the same loader returns a
+`glc.QuenchResult` or `glc.DiagonalEnsembleResult` with `r.expectation(name)`,
+or a `glc.NLCEEntanglement` with `r.entropy(index)`. Use `.at_order(n)` on
+the chosen quantity to read the partial sum. A saved plan loads as a
+`glc.NLCEPlan` without running the solver.
+
+For a perturbative calculation, start with `r.describe()` and `r.series_names`.
 The first reports the measurements and sectors available. The second
 gives every key accepted by `r.series(name)`. Both read metadata only.
 
@@ -131,6 +141,7 @@ mean a measured zero.
 | `r.energy`, `r.energy_per_cell` | Here the constants are $-3/8$ per physical spin and $-3/4$ per cell. Use per-cell quantities when a local basis has no physical spin count. |
 | `r.to_decimal_dict()`, `s.coefficients_decimal` | Read [quad coefficients](accuracy.md#quadruple-precision) as decimal numbers before conversion to Python floats. |
 | `r.coefficients_hex` | Map of named floating series to hexadecimal strings. `s.coefficients_hex` reads one tuple. This preserves the serialized values and cannot recover precision already lost in serialization. |
+| `spatial_susceptibilities` | Saved [Kubo response](response.md#static-susceptibility-at-any-momentum) by component pair and displacement, through one power below the thermal order. |
 | `static_structure` | Channels, components and saved equal-time information. The ordered pair and the displacement matter. See [basis phases](correlations.md#basis-phases). |
 | `local_frames`, `excitation_flavors` | For local calculations, identify the retained levels on each block. Each flavor record gives `index`, `site_index` and `local_level`. A triplet on one block has three flavors. |
 

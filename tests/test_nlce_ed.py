@@ -4,7 +4,6 @@ import math
 
 import pytest
 import glc
-from glc import experimental as ex
 
 ed = pytest.importorskip("glc_ed")
 np = pytest.importorskip("numpy")
@@ -83,9 +82,9 @@ def test_anisotropic_finite_patch(seed, backend, ground, columns):
             "z": finite.probe([0, 0, 1], weights=[1, -.7, .2], momentum=wave)}
     target = (ground_reference(finite.h, ops, qops) if ground else
               [reference(finite.h, ops, qops, b) for b in grid])
-    for scheme, n in [(ex.sites(), 3), (ex.bonds(), 3), (ex.cells(), 1),
-                      (ex.units([sites]), 1), (ex.rectangles(), 1)]:
-        c = ex.nlce(m, expansion=scheme, order=n, betas=None if ground else grid,
+    for scheme, n in [(glc.sites(), 3), (glc.bonds(), 3), (glc.cells(), 1),
+                      (glc.units([sites]), 1), (glc.rectangles(), 1)]:
+        c = glc.nlce(m, expansion=scheme, order=n, betas=None if ground else grid,
                     ground_state=ground, backend=backend,
                     limits={} if columns is None else {"nlce_batch_columns": columns})
         probes = {"m": glc.moment("y"), "z": glc.spin("z", weights=[1, -.7, .2])}
@@ -102,7 +101,7 @@ def test_independent_thermal_chain_prefix(columns):
     m = glc.model(field=[.18, -.25, .42])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], [[.9, .23, .1], [-.12, .8, .17], [.3, -.07, .4]])
-    c = ex.nlce(m, order=5, betas=grid,
+    c = glc.nlce(m, order=5, betas=grid,
                 limits={} if columns is None else {"nlce_batch_columns": columns})
     c.add_observable({"y": glc.spin("y"), "z": glc.spin("z")})
     c.add_covariances()
@@ -143,8 +142,8 @@ def test_matrix_sites_adjoint_products(ground):
     h = h+.3j*(np.kron(u, w.T)-np.kron(u.T, w))
     ops = {"A": np.kron(u+u.T, np.eye(3))+np.kron(np.eye(2), w+w.T)}
     target = ground_reference(h, ops, {}) if ground else [reference(h, ops, {}, beta) for beta in grid]
-    for scheme, n in [(ex.bonds(), 1), (ex.sites(), 2), (ex.cells(), 1)]:
-        c = ex.nlce(m, order=n, expansion=scheme, betas=None if ground else grid,
+    for scheme, n in [(glc.bonds(), 1), (glc.sites(), 2), (glc.cells(), 1)]:
+        c = glc.nlce(m, order=n, expansion=scheme, betas=None if ground else grid,
                     ground_state=ground)
         c.add_observable("A", glc.onsite([(u+u.T).tolist(), (w+w.T).tolist()]))
         r = c.run()
@@ -167,8 +166,8 @@ def test_block_constituents_and_offsets(ground):
     spin.add_exchange(a, b, [0], .9)
     spin.add_exchange(b, a, [1], .35)
     results = []
-    for model, scheme in [(block, ex.sites()), (spin, ex.cells())]:
-        c = ex.nlce(model, order=3, expansion=scheme, betas=None if ground else grid,
+    for model, scheme in [(block, glc.sites()), (spin, glc.cells())]:
+        c = glc.nlce(model, order=3, expansion=scheme, betas=None if ground else grid,
                     ground_state=ground)
         c.add_observable({"x": glc.spin("x"), "z": glc.spin("z")})
         c.add_covariances()
@@ -199,7 +198,7 @@ def test_square_box_regrouping():
     w2 = pair - 2*site
     wl = bend - 3*site - 2*w2
     w4 = plaquette - 4*site - 4*w2 - 4*wl
-    c = ex.nlce(model, order=2, expansion=ex.rectangles(ordering="extent"), betas=grid)
+    c = glc.nlce(model, order=2, expansion=glc.rectangles(ordering="extent"), betas=grid)
     c.add_observable("x", glc.spin("x"))
     result = c.run()
     close(read(result, 2, "x", {}), plaquette - 2*pair + site)
@@ -217,18 +216,18 @@ def test_regroup_overlapping_units(mixed):
             model.add_exchange(a, b, [0], j)
 
     def curve(m, scheme, order):
-        c = ex.nlce(m, expansion=scheme, order=order, betas=grid)
+        c = glc.nlce(m, expansion=scheme, order=order, betas=grid)
         c.add_observable("x", glc.spin("x"))
         return c.run()
 
-    scheme = ex.units([sites[:3]], remaining="bonds") if mixed else ex.units(triangles)
+    scheme = glc.units([sites[:3]], remaining="bonds") if mixed else glc.units(triangles)
     last = 4 if mixed else 2
     r = curve(model, scheme, last)
     patch = ed.system(from_glc(model).finite_cluster([1], periodic=False))
     ops = {"x": patch.probe([1, 0, 0])}
     target = [reference(patch.h, ops, {}, b) for b in grid]
     close(read(r, last, "x", {}), target)
-    close(read(curve(model, ex.bonds(), 6), 6, "x", {}), target)
+    close(read(curve(model, glc.bonds(), 6), 6, "x", {}), target)
 
     # Independent order-one reassembly, including every unowned link.
     def part(n, j):
@@ -257,7 +256,7 @@ def test_unequal_oriented_probes_and_symmetries():
            "link": glc.bond_operator(nn, tensors=[tensor, np.diag([.1, -.3, .5]).tolist()])}
 
     def solve(spatial, graphs, sectors, auto, real):
-        c = ex.nlce(m, order=4, betas=grid, symmetry=spatial,
+        c = glc.nlce(m, order=4, betas=grid, symmetry=spatial,
                     limits=dict(nlce_graphs=graphs, sector_blocks=sectors,
                                 nlce_automorphisms=auto, thermal_real_arithmetic=real))
         c.add_observable(ops)
@@ -269,3 +268,288 @@ def test_unequal_oriented_probes_and_symmetries():
     for flags in itertools.product([False, True], repeat=3):
         close(solve(*flags, True, True), expected)
     close(solve(True, True, True, False, False), expected)
+
+@pytest.mark.parametrize("spin,n", [(.5, 5), (1, 3)])
+@pytest.mark.parametrize("columns", [1, 3, 256])
+@pytest.mark.parametrize("twisted", [True, False])
+def test_component_columns_against_independent_thermal_ed(spin, n, columns, twisted):
+    # At h=0, reflection and spin reversal produce repeated energies. A
+    # chiral exchange and a negative field put the minimum in a later block.
+    m = glc.model(field=[0, 0, -1.75 if twisted else 0])
+    a = m.add_spin(spin)
+    exchange = [[.7, .32, 0], [-.32, .7, 0], [0, 0, .31]] if twisted else 1.
+    m.add_exchange(a, a, [1], exchange)
+    betas = [0., 2.7, .4, .4, 6.]
+    c = glc.nlce(m, order=n, betas=betas, limits={"nlce_batch_columns": columns})
+    c.add_observable("z", glc.spin("z"))
+    c.add_static_structure_factor({k: glc.spin(k) for k in "xyz"})
+    r = c.run(threads=1)
+    last = r["plan"]["orders"][-1]
+    assert last["streamed_solves"] == last["solves"] == 1
+    assert last["largest_sector"] <= last["largest_streamed_component"] < last["largest_dimension"]
+    if not twisted:
+        assert last["reused_components"] > 0
+        assert last["projected_solves"] > 0
+    prev = 0
+    for length in range(1, n+1):
+        finite = ed.system(from_glc(m).finite_cluster([length], periodic=False))
+        ops = {"z": finite.probe([0, 0, 1])}
+        qops = {name: finite.probe(axis, momentum=[length*wave[0]])
+                for name, axis in zip("xyz", np.eye(3))}
+        target = np.array([reference(finite.h, ops, qops, b) for b in betas])
+        close(read(r, length, ops, qops, [wave[0]]), target-prev)
+        prev = target
+
+
+@pytest.mark.parametrize("seed", [51, 71, 91, 111])
+def test_streamed_nonhermitian_images_and_cross_terms(seed):
+    # Two isolated two-dimensional sectors and a spectator state. Every
+    # probe reaches both other sectors with unrelated complex amplitudes.
+    rng = np.random.default_rng(seed)
+    def matrix(n):
+        return rng.normal(size=(n, n))+1j*rng.normal(size=(n, n))
+    h = np.zeros((5, 5), complex)
+    for i, offset in [(0, 12.), (2, -10.)]:
+        v = matrix(2)
+        h[i:i+2, i:i+2] = v+v.conj().T+offset*np.eye(2)
+    h[4, 4] = -14.
+    ops = {k: matrix(5)/3 for k in "AB"}
+    m = glc.model()
+    a = m.add_local(h.tolist(), {k: op.tolist() for k, op in ops.items()})
+    c = glc.nlce(m, order=1, expansion=glc.cells(), betas=[0, .3, 3., .1, 2000.])
+    c.add_static_structure_factor({k: glc.operator(a, k) for k in ops})
+    r = c.run()
+    assert r["plan"]["orders"][-1]["largest_streamed_component"] == 2
+    for i, beta in enumerate(r.betas):
+        ref = ed.thermal(h, beta, operators=ops)
+        for x, y in itertools.product(ops, repeat=2):
+            close(r.covariance(x, y, per="cell").at_order(1)[i], ref["covariance", x, y])
+
+
+@pytest.mark.parametrize("ground", [True, False])
+def test_identical_open_chains_with_different_unit_subtractions(ground):
+    # The same five-site path occurs three times. One partition places
+    # its joint at the centre and two place it next to the end.
+    m = glc.model(field=[.21, .11, 2.3])
+    units = []
+    for k, joint in enumerate((1, 2, 1)):
+        sites = [m.add_spin(.5, [(5*k+i)/15]) for i in range(5)]
+        for i in range(4):
+            m.add_exchange(sites[i], sites[i+1], [0], .71)
+        units.extend([sites[:joint+1], sites[joint:]])
+    cfg = {"ground_state": True} if ground else {"betas": grid}
+    c = glc.nlce(m, order=2, expansion=glc.units(units), symmetry=False, **cfg)
+    c.add_observable("x", glc.spin("x"))
+    r = c.run()
+    row = r["plan"]["orders"][2]
+    assert row["solves"] == 1 and row["translated"] == 3
+    assert row["weights"] == 2
+
+    def chain(length):
+        model = glc.model(field=[.21, .11, 2.3])
+        v = [model.add_spin(.5, [i/length]) for i in range(length)]
+        for a, b in zip(v, v[1:]):
+            model.add_exchange(a, b, [0], .71)
+        p = ed.system(from_glc(model).finite_cluster([1], periodic=False))
+        ops = {"x": p.probe([1, 0, 0])}
+        if ground:
+            return np.array(ground_reference(p.h, ops, {}))
+        return np.array([reference(p.h, ops, {}, beta) for beta in grid])
+
+    site = chain(1)
+    close(read(r, 0, "x", {}), 15*site)
+    close(read(r, 1, "x", {}), 2*(chain(2)+chain(4))+2*chain(3)-3*site)
+    close(read(r, 2, "x", {}), 3*chain(5))
+
+
+@pytest.mark.parametrize("seed", [53, 120])
+@pytest.mark.parametrize("ground", [False, True])
+def test_site_and_bond_increments_from_open_ring(seed, ground):
+    """GLC-ED traces of open paths give every proper weight of the ring."""
+    rng = np.random.default_rng(seed)
+    j = rng.uniform(-.4, .4, size=(3, 3))
+    coupling = ((j+j.T)/2).tolist()
+    field = [.3, -.5, 1.4]
+    n = 5
+    cfg = {"ground_state": True} if ground else {"betas": grid}
+
+    def patch(size, closed):
+        model = glc.model(field=field)
+        sites = [model.add_spin(.5, [i/size]) for i in range(size)]
+        for i in range(size-1+closed):
+            model.add_exchange(sites[i], sites[(i+1) % size], [0], coupling)
+        p = ed.system(from_glc(model).finite_cluster([1], periodic=False))
+        ops = {"y": p.probe([0, 1, 0]), "z": p.probe([0, 0, 1])}
+        if ground:
+            return model, np.array(ground_reference(p.h, ops, {}))
+        return model, np.array([reference(p.h, ops, {}, beta) for beta in grid])
+
+    model, ring = patch(n, True)
+    paths = [np.zeros_like(ring)] + [patch(k, False)[1] for k in range(1, n+1)]
+    for scheme, start in [(glc.sites(), 1), (glc.bonds(), 0)]:
+        c = glc.nlce(model, expansion=scheme, order=n, symmetry=False, **cfg)
+        c.add_observable({"y": glc.spin("y"), "z": glc.spin("z")})
+        result = c.run()
+        for k in range(start, n):
+            # Each proper order has n paths. On an open chain, adjacent
+            # lengths differ by the sum of all weights ending at one end.
+            length = k + 1 - start
+            target = n*(paths[length] - paths[length-1])
+            close(read(result, k, "yz", {}), target)
+        close(read(result, n, "yz", {}), ring)
+        rows = result["plan"]["orders"]
+        assert all(row["weights"] == 1 for row in rows)
+        assert all(row["translated"] == n for row in rows[:-1])
+        assert rows[-1]["translated"] == 1
+
+
+@pytest.mark.parametrize("ground", [False, True])
+@pytest.mark.parametrize("cache", [0, 1, 2**20])
+def test_factored_unequal_sites_and_ordered_probes(ground, cache):
+    # D=72. Direct Hilbert-space trace, with a reversed complex link,
+    # both ordered non-Hermitian covariances and an independent Kubo source.
+    m = glc.model()
+    x, y = np.diag(np.arange(8)*.41), np.diag(np.arange(9)*.59)
+    u, v = np.diag(np.linspace(.3, .6, 7), 1), np.diag(np.linspace(.6, .2, 8), 1)
+    a = m.add_local(x.tolist(), {"u": u.tolist(), "d": u.T.tolist(),
+                                 "w": (u+u.T).tolist()})
+    b = m.add_local(y.tolist(), {"u": v.tolist(), "d": v.T.tolist(),
+                                 "w": (v+v.T).tolist(), "i": (1j*v.T).tolist()}, position=[.2])
+    m.add_product(a, "u", b, "u", [0], coefficient=.4j)
+    m.add_product(b, "d", a, "d", [0], coefficient=-.4j)
+    # Cancellation inside a local sum must precede sector discovery.
+    for s in (1., -1.):
+        m.add_product(b, "w", a, "w", [0], coefficient=s)
+    t = np.kron(u, v)
+    h = np.kron(x, np.eye(9))+np.kron(np.eye(8), y)+.4j*(t-t.T)
+    ops = {"p": np.kron(u+u.T, v+v.T)}
+    qops = {"q": t.T, "r": 1j*t.T}
+    beta = [0., .3, 2.]
+    target = (ground_reference(h, ops, qops) if ground else
+              [reference(h, ops, qops, k) for k in beta])
+    c = glc.nlce(m, order=2, betas=None if ground else beta, ground_state=ground,
+                limits={"kernel_cache_bytes": cache})
+    c.add_observable("p", glc.product(m.cell.bond(b, a, [0]), "w", "w"))
+    c.add_static_structure_factor({"q": glc.product(m.cell.bond(a, b, [0]), "d", "d"),
+                                   "r": glc.product(m.cell.bond(b, a, [0]), "i", "d")})
+    p = c.plan()["plan"]
+    assert p["factored_operators"] == 4 and p["operator_cache_bytes"] == 0
+    r = c.run()
+    assert 0 <= r["plan"]["operator_cache_bytes"] <= cache
+    assert bool(r["plan"]["operator_cache_bytes"]) == (cache > 1)
+    close(read(r, 2, ops, qops, q=[0]), target)
+
+
+def trace_in_physical_basis(h, ops, beta, times, pairs):
+    """Independent full-density-matrix reference, no GLC symmetry decomposition."""
+    e, u = np.linalg.eigh(h)
+    p = np.exp(-beta*(e-e[0]))
+    rho = (u*(p/p.sum())) @ u.conj().T
+    centred = {a: op - np.trace(rho @ op)*np.eye(len(h)) for a, op in ops.items()}
+    result = {pair: [] for pair in pairs}
+    for t in times:
+        evolution = (u*np.exp(-1j*e*t)) @ u.conj().T
+        for a, b in pairs:
+            evolved = evolution.conj().T @ centred[a] @ evolution
+            result[a, b].append(np.trace(rho @ evolved.conj().T @ centred[b]))
+    return {pair: np.asarray(v) for pair, v in result.items()}, rho
+
+
+@pytest.mark.parametrize("backend", ["local", "spin"])
+@pytest.mark.parametrize("beta", [0., .73, 5.])
+@pytest.mark.parametrize("scheme,n", [(glc.sites(), 3), (glc.bonds(), 3), (glc.cells(), 1),
+                                         (glc.rectangles(), 1)])
+def test_time_correlations_finite_triangle(backend, beta, scheme, n):
+    rng = np.random.default_rng(191)
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[.17, .33, -.42])
+    sites = [m.add_spin(s, p) for s, p in zip([.5, 1, .5], [[0, 0], [.4, 0], [.1, .5]])]
+    links = [m.add_exchange(sites[i], sites[j], [0, 0], rng.normal(size=(3, 3)).tolist())
+             for i, j in [(0, 1), (1, 2), (2, 0)]]
+    finite = ed.system(from_glc(m).finite_cluster([1, 1], periodic=False))
+    weights = [1., -.3, .6]
+    ops = {"z": finite.probe([0, 0, 1], weights=weights), "y": finite.probe([0, 1, 0]),
+           "v": finite.h-finite.onsite}
+    probes = {"z": glc.spin("z", weights=weights), "y": glc.spin("y"), "v": glc.bond_energy(links)}
+    pairs = list(itertools.product(ops, repeat=2))
+    times = [.71, -.24, 0., .3, -.24]
+    target, _ = trace_in_physical_basis(finite.h, ops, beta, times, pairs)
+    c = glc.nlce(m, order=n, expansion=scheme, betas=[beta], backend=backend,
+                 limits={"nlce_batch_columns": 2})
+    c.add_observable({"v": probes["v"], "y": probes["y"]})
+    c.add_static_structure_factor(probes)
+    c.add_time_correlations(probes, pairs=pairs, times=times)
+    r = c.run()
+    thermo = ed.thermal(finite.h, beta, operators=ops)
+    close(r.susceptibility("v", "y", per="cell").at_order(n)[0], thermo["susceptibility", "v", "y"])
+    for a, b in pairs:
+        close(r.time_correlation(a, b, per="cell").at_order(n), target[a, b])
+        close(r.time_correlation(a, b).at_order(n), target[a, b]/3)
+        close([v[2] for v in r.time_correlation(a, b).increments],
+              [v[0] for v in r.covariance(a, b).increments])
+
+
+@pytest.mark.parametrize("beta", [0., .43, 4.])
+@pytest.mark.parametrize("blocks", [True, False])
+def test_real_time_nonnormal_probes_and_derivatives(beta, blocks):
+    # Degenerate levels span different components. Measure unrelated complex
+    # A and B, with nonzero means, in both orders. Keep cross-sector targets.
+    rng = np.random.default_rng(42)
+    def random_matrix(n):
+        return (rng.normal(size=(n, n))+1j*rng.normal(size=(n, n)))/4
+    h = np.zeros((6, 6), complex)
+    v = random_matrix(3)
+    h[:3, :3] = h[3:, 3:] = v + v.conj().T
+    ops = {a: random_matrix(6) for a in "AB"}
+    m = glc.model()
+    s = m.add_local(h.tolist(), {a: op.tolist() for a, op in ops.items()})
+    probes = {a: glc.operator(s, a) for a in ops}
+    dt = .003
+    times = [-2*dt, -dt, 0, dt, 2*dt, .41, .82]
+    pairs = list(itertools.product(ops, repeat=2))
+    target, rho = trace_in_physical_basis(h, ops, beta, times, pairs)
+    c = glc.nlce(m, order=1, betas=beta, limits=dict(sector_blocks=blocks, nlce_batch_columns=1))
+    c.add_time_correlations(probes, times=times, pairs=pairs)
+    r = c.run()
+    assert not r.plan.orders[-1]["streamed_solves"]
+    for a, b in pairs:
+        z = np.asarray(r.time_correlation(a, b, per="cell").at_order(1))
+        close(z, target[a, b])
+        d1 = (z[0]-8*z[1]+8*z[3]-z[4])/(12*dt)
+        d2 = (-z[0]+16*z[1]-30*z[2]+16*z[3]-z[4])/(12*dt**2)
+        comm = h@ops[b]-ops[b]@h
+        np.testing.assert_allclose(d1, -1j*np.trace(rho@ops[a].conj().T@comm), atol=2e-10, rtol=1e-9)
+        np.testing.assert_allclose(d2, -np.trace(rho@ops[a].conj().T@(h@comm-comm@h)),
+                                   atol=5e-10, rtol=1e-9)
+
+
+@pytest.mark.parametrize("beta", [0., 1.])
+@pytest.mark.parametrize("scheme", [glc.sites(), glc.rectangles()])
+@pytest.mark.parametrize("reduced", [True, False])
+def test_open_chain_time_currents_and_subtraction(beta, scheme, reduced):
+    # A chain NLCE partial sum at order n equals the difference of the n
+    # and n-1 site extensive traces. Check every order with oriented currents.
+    m = glc.model()
+    a = m.add_spin(.5)
+    b = m.add_exchange(a, a, [1], 1.)
+    xy = [[0, 1, 0], [-1, 0, 0], [0, 0, 0]]
+    probes = {"j": glc.bond_operator(b.bond, xy), "x": glc.spin("x")}
+    c = glc.nlce(m, order=6, expansion=scheme, betas=beta, symmetry=reduced,
+                 limits=dict(sector_blocks=reduced, nlce_graphs=reduced, nlce_weight_reuse=reduced))
+    pairs = [("j", "j"), ("x", "j"), ("x", "x")]
+    times = [0., -.21, .38, 1.15]
+    c.add_time_correlations(probes, times=times, pairs=pairs)
+    r = c.run()
+    prev = {pair: 0 for pair in pairs}
+    sx = np.array([[0, 1], [1, 0]])/2
+    sy = np.array([[0, -1j], [1j, 0]])/2
+    current = np.kron(sx, sy)-np.kron(sy, sx)
+    for n in r.orders:
+        finite = ed.system(from_glc(m).finite_cluster([n], periodic=False))
+        j = np.zeros_like(finite.h, dtype=complex)
+        for i in range(n-1):
+            j += np.kron(np.kron(np.eye(2**i), current), np.eye(2**(n-i-2)))
+        ops = {"x": finite.probe([1, 0, 0]), "j": j}
+        value, _ = trace_in_physical_basis(finite.h, ops, beta, times, pairs)
+        for pair in pairs:
+            close(r.time_correlation(*pair).at_order(n), value[pair]-prev[pair])
+        prev = value

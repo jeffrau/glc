@@ -70,6 +70,38 @@ autocorrelation can have nonzero odd moments even for a Hermitian
 probe. $M_0$ gives the connected equal-time structure factor. For
 $p>0$ the elastic contribution vanishes.
 
+## Inverse moments and a gap estimate
+
+Use the same calculation and operators as above. Each negative power
+weights every inelastic transition by an inverse power of its energy.
+
+```python
+r = ex.frequency_moments(calc, {"x": glc.spin("x")}, powers=[-1, -3])
+m1 = r.frequency_moment("x", -1, momentum=[0])
+m3 = r.frequency_moment("x", -3, momentum=[0])
+gap_squared = m1 / m3
+```
+
+Here `gap_squared` is a quotient of Taylor series. It requires a nonzero
+constant term in the denominator. At fixed coupling, for a Hermitian
+uniform probe, the static susceptibility is $2M_{-1}$ and the coefficient
+of $\omega^2$ in $\chi(i\omega)/2$ is $-M_{-3}$. For a general ordered
+pair or a momentum where $q$ and $-q$ differ, keep the two spectral
+orderings distinct when relating them to a response.
+
+For an autocorrelation with transition weights $w_j$ and positive gaps
+$\Delta_j$, the ratio is
+$$
+\frac{M_{-1}}{M_{-3}}=
+\frac{\sum_j (w_j/\Delta_j^3)\,\Delta_j^2}{\sum_j w_j/\Delta_j^3}.
+$$
+This is an upper bound on the **lowest visible gap squared** for the
+exact spectrum whenever the sums are finite and the denominator is
+positive. It is exact for a single visible energy. Other transitions
+can raise the estimate. A truncated or extrapolated series can violate
+the bound, especially near a closing gap. A mode with zero probe
+weight is invisible to this estimator.
+
 ## Calling conventions
 
 ```text
@@ -90,7 +122,7 @@ ex.GroundMomentsResult.load(path)
   sites, mixed spin and matrix models, and local operator products
   are supported. General local probes may be complex and non-Hermitian.
   The Hamiltonian must be Hermitian.
-- `powers` is a nonempty sequence of distinct nonnegative integers.
+- `powers` is a nonempty sequence of distinct integers.
   For example, `powers=[0, 1, 4]` also gives the total inelastic
   weight and the first moment. The result stores only the requested
   powers. Inspect `r.powers`, `r.probes` and `r.order`.
@@ -137,8 +169,30 @@ normalized wavefunction together on each cluster. It applies $H-E_0$
 to each probe state by convolution of the series, discarding terms
 above the requested Taylor order after each step. For $p=4$ it
 contracts two second commutators. For $p=3$ it contracts a first
-and a second commutator. Only the ground-state solve uses energy
-denominators. Degeneracies among excited states are allowed.
+and a second commutator. For these nonnegative moments only the
+ground-state solve uses energy denominators. Degeneracies among excited
+states are allowed.
+
+For $p<0$, first form $b=(1-|\psi\rangle\langle\psi|)B|\psi\rangle$
+using the normalized ground-state series. Each inverse action solves
+$(H-E)x=b$ subject to $\langle\psi|x\rangle=0$. Let $D_i$ be the bare
+energy above the reference vacuum, with vacuum index zero. At order $n$
+the excited components obey
+
+$$
+x_{n,i}=\frac{b_{n,i}-(Vx_{n-1})_i+\sum_{j=1}^n E_j x_{n-j,i}}{D_i},
+\qquad i>0,\quad x_{-1}=0.
+$$
+
+The vacuum component is $x_{n,0}=-\sum_{j=1}^n\langle\psi_j|x_{n-j}\rangle$.
+Simply setting it to zero would project against the bare vacuum and
+corrupt higher orders. Reapply the solve to $x$ to obtain the next
+inverse power. For $M_{-3}^{AB}$, contract the first inverse wave of $A$
+with the second inverse wave of $B$. This needs two solves per probe.
+The inverse of the bare excitation energy is diagonal. The projector
+adds products of paths through the vacuum. Neither introduces an
+extra perturbing bond, so the same two-insertion support bound applies.
+Small $D_i$ amplify errors, and the stable-vacuum check still applies.
 
 The support argument
 includes configurations visited **between** the probes. An Ising
@@ -159,7 +213,9 @@ calculation and Python result construction, are shown below.
 | 12 | 0 through 4 | 6,153 | 5.30 s |
 
 Both order-12 requests gave identical fourth moments. The largest
-frequency power controls the number of repeated Hamiltonian actions.
+positive frequency power controls the number of repeated Hamiltonian
+actions. The most negative power sets the number of inverse actions.
+Mixed signs reuse the same two wave buffers and rebuild the source.
 Each additional power costs contractions, and each additional probe
 increases the number of ordered pairs. The growth with Taylor order,
 coordination and local dimension can be much steeper.
@@ -206,8 +262,10 @@ The scope of each reference matters.
 The independent GLC-ED suite extracts the series from the finite
 ground-state projector and the **entire excited complement** by
 complex-coupling contour sampling. Across 22 seeded calculations it
-checks 2,360 coefficients of all ordered probe pairs at powers 0 through
-4. The largest absolute difference was $2.91\times10^{-15}$ or less.
+checks 2,360 coefficients at powers 0 through 4 and 1,416 at powers
+$-1,-2,-3$ for ordered probe pairs. The inverse check solves a dense
+linear system at each contour node. The largest absolute differences
+were $2.91\times10^{-15}$ and $3.68\times10^{-16}$ or less, respectively.
 The checks go through Taylor order 4 for the spin and block cases and
 order 6 for matrix and hybrid sites.
 

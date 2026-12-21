@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.28.0 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.31.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -50,8 +50,11 @@ if(GLC_WITH_SPGLIB)
   endif()
 endif()
 add_library(glc_core ${glc_solver_sources})
-target_sources(glc_core PRIVATE src/nlce.cpp src/nlce_ed.cpp src/nlce_xdiag.cpp)
-option(GLC_WITH_XDIAG "Enable experimental XDiag ground-state NLCE" OFF)
+target_sources(glc_core PRIVATE
+  src/nlce.cpp src/nlce_ed.cpp src/nlce_xdiag.cpp
+  src/nlce_entropy.cpp src/nlce_evolve.cpp src/nlce_krylov.cpp
+)
+option(GLC_WITH_XDIAG "Enable XDiag iteration for ground-state NLCE" OFF)
 if(GLC_WITH_XDIAG)
   find_package(xdiag 0.6 CONFIG REQUIRED)
   target_link_libraries(glc_core PRIVATE xdiag::xdiag)
@@ -224,6 +227,8 @@ if(BUILD_TESTING)
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_measurements.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_xdiag.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_states.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_time.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_ed.py)
       add_test(NAME thermal_response COMMAND ${CMAKE_COMMAND} -E env
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"

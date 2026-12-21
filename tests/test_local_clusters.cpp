@@ -1,4 +1,6 @@
 #include "glc/local_clusters.hpp"
+#include "glc/nlce.hpp"
+#include <type_traits>
 #include "glc/static_response.hpp"
 #include <algorithm>
 #include <cmath>
@@ -72,7 +74,32 @@ void check_transition_support() {
         }
     } while (std::next_permutation(order.begin(), order.end()));
 }
+void check_nlce_api() {
+    static_assert(std::is_same_v<glc::NLCERequest, glc::experimental::NLCERequest>);
+    static_assert(std::is_same_v<glc::NLCEScheme, glc::experimental::Scheme>);
+    static_assert(std::is_same_v<glc::NLCEChannel, glc::experimental::Channel>);
+    glc::NLCERequest r;
+    r.scheme.kind = glc::NLCEScheme::Kind::sites;
+    r.solver = glc::NLCESolver::ed;
+    r.betas = {0, 1};
+    const auto m = ladder(0);
+    const glc::NLCEResult thermal = glc::nlce(m, r);
+    const glc::NLCEOrder &site = thermal.orders.at(0);
+    const glc::NLCEChannel energy{glc::NLCEQuantity::energy};
+    const auto &e = site.increments.at(energy);
+    near(e.at(0), 0, "infinite-temperature dimer");
+    near(e.at(1), .75L * (1 - std::exp(1.L)) / (3 + std::exp(1.L)), "thermal dimer");
+    r.betas.clear();
+    r.ground_state = true;
+    const auto ground = glc::nlce(m, r);
+    near(ground.orders.at(0).increments.at(energy).at(0), -.75L, "ground-state dimer");
+    check(glc::experimental::nlce(m, r).orders.at(0).increments == ground.orders.at(0).increments,
+          "legacy NLCE caller");
+    check(glc::has_xdiag() == glc::experimental::has_xdiag(), "XDiag capability");
+}
+
 int main() {
+    check_nlce_api();
     check_transition_support();
     {
         auto model = ladder(0);

@@ -19,9 +19,9 @@ from top to bottom.
 
 Let `calc` be a [calculation](references.md#which-constructor-fits-the-model)
 and `r = calc.run()` its result. The `add_` methods change the calculation
-and return `None`. Attach all desired measurements before running. On
-a saved result, start with `print(r.describe())`. Use `r.series_names`
-for every stored scalar key.
+and return `None`. Attach all desired measurements before running. For a
+saved series calculation, start with `print(r.describe())` and `r.series_names`.
+For NLCE, use `.at_order(n)` on the selected quantity to read a partial sum.
 
 | Physical quantity | Before running | Read from the result |
 |---|---|---|
@@ -29,10 +29,14 @@ for every stored scalar key.
 | Thermal $\ln Z$, entropy, heat capacity | `glc.high_temperature` | `r.log_partition()`, `r.entropy()`, `r.heat_capacity()` |
 | Magnetization, bond order, local expectation | `calc.add_observable(name, op)` | `r.expectation(name)` |
 | [Infinite-temperature frequency moments](frequency-moments.md) | `glc.frequency_moments(m, order=n)` and `calc.add_observable(mapping)` | `r.frequency_correlation(a, b, delta)`, `r.frequency_moments(a, b, momentum=q)` |
-| [Experimental Rényi entropy](renyi.md) | `r = glc.experimental.renyi_entropy(calc, planes=cuts, indices=[2, 6])` | `r.series(2)` |
+| [Thermal NLCE time trace](nlce.md#equilibrium-time-correlations) | `calc.add_time_correlations(probes, times=times, pairs=[("a", "b")])` | `r.time_correlation("a", "b").at_order(n)` |
+| [Quench or diagonal ensemble](nlce-states.md) | `calc.add_expectation(name, op)` on `glc.quench_nlce` or `glc.diagonal_ensemble_nlce` | `r.expectation(name).at_order(n)` |
+| [Numerical ground-state entanglement](nlce-states.md#ground-state-cuts) | `r = glc.renyi_entropy(ground, planes=cuts, indices=[1, 2])` | `r.entropy(index=1).at_order(n)` |
+| [Experimental Rényi series](renyi.md) | `r = glc.experimental.renyi_entropy(calc, planes=cuts, indices=[2, 6])` | `r.series(2)` |
 | [Experimental ground-state frequency moments](ground-moments.md) | `r = glc.experimental.frequency_moments(calc, mapping, powers=[4])` | `r.frequency_moment(a, 4, momentum=q)`, `r.frequency_moment_at(a, 4, delta=d)` |
 | [Thermal susceptibility](response.md#one-spin-in-a-field) | `calc.add_observable(mapping)` | `r.susceptibility(a, b)` or `r.susceptibility_tensor()` |
 | [Higher field derivatives](response.md#higher-field-derivatives) | `glc.high_temperature(m, order=n, field_order=k)` and one `calc.add_observable(name, op)` | `r.field_derivative(name, k)` |
+| [Thermal susceptibility at arbitrary momentum](response.md#static-susceptibility-at-any-momentum) | Register the sources, then `calc.add_susceptibility(a, b, spatial=True)` | `r.susceptibility(a, b, momentum=q)` |
 | [Ground-state susceptibility](response.md#ground-state-derivatives) | `calc.add_static_response(op)` | `r.static_response().susceptibility` |
 | Energy derivatives or twist stiffness | `calc.add_static_response(op, kind=..., contact=...)` | Read `energy_derivative`, `energy_second_derivative` or `stiffness` on `r.static_response()` |
 | [Variance and ordered covariance](response.md#ordered-products) of all named thermal sources | `calc.add_covariances()` | `r.variance(a)`, `r.covariance(a, b)` or `r.covariance_tensor()` |
@@ -59,6 +63,12 @@ request `add_excitations()` alone. See [cost of reading a result](correlations.m
 before adding probes or evaluating a new spectrum.
 
 ## Which expansions support it?
+
+For [numerical cluster sums](nlce.md#measurements), `glc.nlce` supports
+energy, means, connected correlations and static susceptibility for
+quantum models. Thermal runs also give entropy and heat capacity.
+At zero temperature, request `solver="ed"` for static susceptibility.
+The series tables below describe perturbative calculations.
 
 For [classical spins](classical.md#read-thermodynamics-and-responses), use
 `glc.high_temperature` with spin, moment, onsite polynomial or bond probes.
@@ -246,8 +256,8 @@ changes. A one-entry mapping works on single-source routes.
 
 ```text
 r.expectation(name, *, per='site')
-r.susceptibility(first, second=None, *, per='site')
-r.susceptibility_tensor(names=None, *, per='site')
+r.susceptibility(first, second=None, *, momentum=None, per='site')
+r.susceptibility_tensor(names=None, *, momentum=None, per='site')
 ```
 
 Named expectations and thermal responses accept **real** linear

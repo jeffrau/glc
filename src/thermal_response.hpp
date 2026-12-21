@@ -1,5 +1,6 @@
 #pragma once
 #include "glc/local_clusters.hpp"
+#include "thermal_blocks.hpp"
 #include "thermal_spin_flip.hpp"
 #include <map>
 
@@ -79,6 +80,9 @@ struct Trace {
 };
 std::optional<std::vector<Series>> path(const Prepared &, const Batch &, const Cluster &,
                                         std::size_t, bool);
+// h is minus the physical Hamiltonian in the assembled cluster basis.
+Trace trace_insertions(const Sparse &h, const Operators &, const Batch &,
+                       const std::vector<bool> &skip, std::size_t order, const Limits &);
 class WorkTimer;
 Trace trace(const Prepared &, const Batch &, const TracePlan &, const Cluster &, const Basis &,
             std::size_t, const Limits &, WorkTimer &);

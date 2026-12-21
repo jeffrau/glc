@@ -1,14 +1,9 @@
 """Uniform and rung-staggered responses on a frustrated spin-half ladder."""
-import argparse
 import glc
 from local_ladder import ladder
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--order", type=int, default=4)
-    parser.add_argument("--save")
-    args = parser.parse_args()
-    calc = glc.high_temperature(ladder(), order=args.order, backend="local")
+    calc = glc.high_temperature(ladder(), order=4, backend="local")
     for i, axis in enumerate("xyz"):
         direction = [int(j == i) for j in range(3)]
         calc.add_observable({
@@ -20,5 +15,3 @@ if __name__ == "__main__":
     for pair in [("Mz", "Mz"), ("Lz", "Lz"), ("Mz", "Lz")]:
         series = result.susceptibility(*pair, per="site")
         print(*pair, "susceptibility per spin through order", series.order, series.coefficients)
-    if args.save:
-        result.save(args.save)

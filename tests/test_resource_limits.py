@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import runpy
 import subprocess
-import sys
 
 import pytest
 import glc
@@ -174,7 +173,7 @@ def test_examples_inherit_limits(monkeypatch):
     cfg = runpy.run_path(str(examples / "thermal_response.py"))["request"]()
     assert "max_states" not in cfg.get("limits", {})
 
-    # Inspect the CLI override before any physics calculation.
+    # Inspect the fixed example request before any physics calculation.
     class Captured(Exception):
         pass
 
@@ -182,12 +181,9 @@ def test_examples_inherit_limits(monkeypatch):
         raise Captured(cfg.get("limits", {}).get("max_states"))
 
     monkeypatch.setattr(glc, "run", capture)
-    main = runpy.run_path(str(examples / "two_particle.py"))["main"]
-    for args, expected in [([], None), (["--max-states", "40"], 40)]:
-        monkeypatch.setattr(sys, "argv", ["two_particle.py", *args])
-        with pytest.raises(Captured) as exc:
-            main()
-        assert exc.value.args == (expected,)
+    with pytest.raises(Captured) as exc:
+        runpy.run_path(str(examples / "two_particle.py"), run_name="__main__")
+    assert exc.value.args == (None,)
 
 
 def test_local_vacuum_budget_and_middle_edge():

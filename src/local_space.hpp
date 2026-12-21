@@ -39,9 +39,9 @@ inline FactoredOperator rotate_component(const CompiledModel &m, const ProbeComp
                 throw std::invalid_argument("invalid probe translation");
     }
     for (auto &f : op.factors) {
-        f.left = m.rotate(op.sites[0].basis, f.left);
+        f.left = m.rotate_factor(op.sites[0].basis, f.left);
         if (op.sites.size() == 2)
-            f.right = m.rotate(op.sites[1].basis, f.right);
+            f.right = m.rotate_factor(op.sites[1].basis, f.right);
     }
     return op;
 }
@@ -136,11 +136,11 @@ struct TransposedActions {
         for (const auto &a : columns) {
             auto &op = terms.emplace_back(*a.op);
             for (auto &f : op.factors) {
-                f.left.transposeInPlace();
+                f.left = f.left.transpose();
                 if (a.b >= 0)
-                    f.right.transposeInPlace();
-                if (f.c.imag() != 0 || (f.left.imag().array() != 0).any() ||
-                    (a.b >= 0 && (f.right.imag().array() != 0).any()))
+                    f.right = f.right.transpose();
+                if (f.c.imag() != 0 || !f.left.real() ||
+                    (a.b >= 0 && !f.right.real()))
                     real = false;
             }
             auto &t = ops.emplace_back(a);

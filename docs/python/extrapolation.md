@@ -43,7 +43,9 @@ print(heat(4))    # -57.597037...
 
 The [figure script](figures/plot_xx.py) uses this saved result and
 the [free-fermion integral](accuracy.md#an-independent-thermodynamic-check).
-Only the plot needs Matplotlib.
+With Matplotlib installed, run `python docs/python/figures/plot_xx.py`
+from the repository root with `xx-thermal.json` there. It writes
+`xx-continuation.png`.
 
 ### Fit one rational function
 

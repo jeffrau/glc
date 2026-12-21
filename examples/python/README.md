@@ -14,12 +14,14 @@ The [pair examples](../../docs/python/pairs.md) use `glc.pairs` to read
 bound-state energies and select weights by probe name.
 
 After [installing GLC](../../docs/python/getting-started.md#install-and-check-the-package),
-run these commands from the repository root. Choose a fresh output path.
+run the scripts from the repository root. Each example has fixed inputs.
+Change the order, fields or other parameters directly in the script.
+The second command writes `dynamics.json` in the working directory.
 
 ```sh
-python examples/python/heisenberg_square.py --order 4
-python examples/python/tfim_chain_dynamics.py --order 4 --save dynamics.json
-python examples/python/saved_spectrum.py dynamics.json
+python examples/python/heisenberg_square.py
+python examples/python/tfim_chain_dynamics.py
+python examples/python/saved_spectrum.py
 ```
 
 The third command reads the previous result and evaluates a new path.
@@ -29,12 +31,10 @@ Some build a Hamiltonian and some use `glc.load_example` to read an
 editable request from the installed package. The [input guide](../../docs/python/migration.md#edit-and-export-an-input)
 shows how to modify that request and export it for the CLI.
 
-The [numerical linked-cluster example](nlce.py) compares open clusters
-of a square or kagome quantum magnet. Use `--scheme triangles --order 4`
-for kagome or add `--plan` to inspect the expansion without diagonalization.
-Use `--ground-state` to measure the polarized moment and the transverse
-susceptibility at zero temperature and $h/J=5$.
-See the [NLCE guide](../../docs/python/nlce.md).
+The [numerical linked-cluster example](nlce.py) prints the energy, heat
+capacity and susceptibility of the square antiferromagnet through four
+sites. See the [NLCE guide](../../docs/python/nlce.md) for kagome
+triangles, other cluster families, planning and ground states.
 
 The [experimental coupled example](coupled.py) needs a build with
 [glc.experimental](../../docs/python/experimental.md). It evaluates a
@@ -46,7 +46,7 @@ solver for the [honeycomb comparison](../../docs/python/coupled-kitaev.md).
 
 | Question | Script |
 |---|---|
-| How do I compare Ising, planar and Heisenberg unit spins? | [Classical square lattice](classical_square.py) with `--components 1`, `2` or `3` |
+| How do I compare Ising, planar and Heisenberg unit spins? | [Classical square lattice](classical_square.py) with `components = 1`, `2` or `3` |
 | How do I mix uniform moments, a staggered spin and bond order? | [Thermal response matrix](thermal_response.py) |
 | Is the static susceptibility the equal-time variance? | [Ordered covariances through fourth order](thermal_covariance.py) |
 | How do I get real-space correlations, a second-moment length or magnetic scattering? | [Reuse Cartesian channels](measurement_analysis.py) |
@@ -59,8 +59,8 @@ solver for the [honeycomb comparison](../../docs/python/coupled-kitaev.md).
 
 The table gives the default requested order. Individual observables
 can have different [known orders](../../docs/python/observables.md#normalization-and-known-order).
-Scripts in the table accept `--order N` and `--save result.json`
-unless marked **fixed**. The last column flags spatial discovery
+To save a calculation, add `result.save("result.json")` after the call
+that produces `result`. The last column flags spatial discovery
 enabled by the script or its input. A dash means the example runs
 without spglib. For input parameters see the script or the corresponding
 [packaged model](../../examples/).
@@ -92,9 +92,9 @@ without spglib. For input parameters see the script or the corresponding
 | [spin_one_multilevel.py](spin_one_multilevel.py) | high_field | 4 | — |
 | [tfim_chain.py](tfim_chain.py) | high_field | 6 | — |
 | [pair_response.py](pair_response.py) | high_field, two-particle transverse Ising structure factor | 6 | — |
-| [ising_pairs.py](ising_pairs.py) | Ising-reference bound energy and bond spectral weight | 4 **fixed** | — |
+| [ising_pairs.py](ising_pairs.py) | Ising-reference bound energy and bond spectral weight | 4 | — |
 | [higher_spin_pairs.py](higher_spin_pairs.py) | high_field, arbitrary spin with optional local pair probe | 6 | — |
-| [pair_bound_series.py](pair_bound_series.py) | high_field, anisotropic pole energy and residue series | 6 **fixed** | — |
+| [pair_bound_series.py](pair_bound_series.py) | high_field, anisotropic pole energy and residue series | 6 | — |
 | [pair_spectrum.py](pair_spectrum.py) | high_field, XXZ bound pair and continuum | 4 | — |
 | [reference_fields.py](reference_fields.py) | high_field, staggered reference fields and honeycomb XXZ pair response | 4 | — |
 | [two_particle.py](two_particle.py) | high_field, pair interaction | 6 | — |
@@ -143,9 +143,9 @@ local-system guide for conventions and limits.
 
 | Script | Purpose | Requirements or controls |
 |---|---|---|
-| [saved_spectrum.py](saved_spectrum.py) | Evaluate another momentum path using saved hopping and amplitudes. | Optional result path. |
-| [compass_angle_sweep.py](compass_angle_sweep.py) | Sweep the spin-one ferromagnetic Heisenberg-compass couplings. | spglib, two workers, `--order` and `--points`. |
+| [saved_spectrum.py](saved_spectrum.py) | Evaluate another momentum path using saved hopping and amplitudes. | Reads `dynamics.json` from the chain dynamics example. |
+| [compass_angle_sweep.py](compass_angle_sweep.py) | Sweep the spin-one ferromagnetic Heisenberg-compass couplings. | spglib, two workers, three angles at order four. |
 | [extrapolation.py](extrapolation.py) | Compare Padé, Dlog-Padé and differential approximants. | spglib for the packaged model. |
 | [entropy_exact.py](entropy_exact.py) | Check entropy continuation against an analytic gapless example. | Explicit low-temperature inputs. |
-| [entropy_spin_one.py](entropy_spin_one.py) | Use an independent ground energy and assumed $T^2$ heat capacity. | Two workers, `--order` defaults to 8. Inspect rejected fits. |
-| [xx_chain_high_temperature.py](xx_chain_high_temperature.py) | Compute spin-half XX coefficients. | spglib, `--order` defaults to 8. |
+| [entropy_spin_one.py](entropy_spin_one.py) | Use an independent ground energy and assumed $T^2$ heat capacity. | Two workers, order 8. Inspect rejected fits. |
+| [xx_chain_high_temperature.py](xx_chain_high_temperature.py) | Compute spin-half XX coefficients. | spglib, order 8. |

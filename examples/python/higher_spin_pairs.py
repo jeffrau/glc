@@ -1,6 +1,4 @@
 """High-field spin-S pair series with general exchange and optional local probe."""
-from fractions import Fraction
-import argparse
 import time
 
 import glc
@@ -29,32 +27,18 @@ def configuration(*, spin=2, order=6, probe=False):
     return cfg
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--spin", type=Fraction, default=2, help="physical spin, e.g. 3/2")
-    parser.add_argument("--order", type=int, default=6)
-    parser.add_argument("--probe", action="store_true")
-    parser.add_argument("--full", action="store_true", help="exhaustive small-cluster check")
-    parser.add_argument("--save")
-    args = parser.parse_args()
-    try:
-        cfg = configuration(spin=args.spin, order=args.order, probe=args.probe)
-    except ValueError as exc:
-        parser.error(str(exc))
-    cfg["limits"]["compact_states"] = not args.full
+if __name__ == "__main__":
+    spin = 2
+    probe = False
+    cfg = configuration(spin=spin, order=6, probe=probe)
+    cfg["limits"]["compact_states"] = True
     start = time.perf_counter()
     result = glc.run(cfg)
-    print(f"S = {args.spin}, order {result.order}, {time.perf_counter()-start:.3f} s")
+    print(f"S = {spin}, order {result.order}, {time.perf_counter()-start:.3f} s")
     print("Largest state count", result["largest_cluster_states"])
-    if args.save:
-        result.save(args.save)
     for point in result.pair_bound_series([[0], [.25], [.5]], mesh=128):
         print("q", point["q"], point["status"])
         for pole in point.poles:
             print(pole.status, list(pole.energy.coefficients))
-            if args.probe:
+            if probe:
                 print("Residue", list(pole.weight("Q").coefficients))
-
-
-if __name__ == "__main__":
-    main()

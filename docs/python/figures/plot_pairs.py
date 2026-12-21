@@ -5,8 +5,6 @@ With GLC and Matplotlib installed, run from the repository root.
     python docs/python/figures/plot_pairs.py
 """
 
-import argparse
-
 import matplotlib.pyplot as plt
 import glc
 
@@ -23,13 +21,9 @@ def spectrum(result):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("result", nargs="?", default="xxz-pairs.json")
-    parser.add_argument("--output", default="xxz-pairs.png")
-    args = parser.parse_args()
-    result = glc.Result.load(args.result)
+    result = glc.Result.load("xxz-pairs.json")
     if result.order != 4 or result.two_particle is None or result.two_particle.probes != ("D",):
-        parser.error("Expected the fourth-order D response from the XXZ pair tutorial.")
+        raise ValueError("Expected the fourth-order D response from the XXZ pair tutorial.")
     q = [i / 128 for i in range(65)]
     path = result.pair_spectrum([[k] for k in q], cutoff=48, mesh=64)
     lower, upper = zip(*(p["continuum"][0] for p in path))
@@ -56,7 +50,7 @@ def main():
     spec.legend(loc="upper right", handlelength=1.6)
     for ax in (disp, spec):
         ax.tick_params(which="both", direction="in")
-    fig.savefig(args.output, dpi=220)
+    fig.savefig("xxz-pairs.png", dpi=220)
 
 
 if __name__ == "__main__":

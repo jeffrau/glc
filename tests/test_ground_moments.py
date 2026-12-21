@@ -123,7 +123,7 @@ def test_grouped_images_arbitrary_exchange_and_chiral_phases(tmp_path):
                     glc.local_product(m,order=2,blocks=[[a,b.at([-1])]],strong=[])]
     results = []
     for calc in calculations:
-        r = solve(calc,probes,powers=[0,1,4],threads=2 if glc.has_openmp else 1)
+        r = solve(calc,probes,powers=[0,1,4,-1,-2,-3],threads=2 if glc.has_openmp else 1)
         path = tmp_path / "result.json"
         r.save(path)
         saved = experimental.GroundMomentsResult.load(path)
@@ -234,7 +234,7 @@ def test_projected_honeycomb_spectrum(kappa):
             assert values == pytest.approx(expected,rel=2e-15,abs=2e-13)
 
 
-@pytest.mark.parametrize("bad", [[], [True], [-1], [1.5], [1,1], ["4"], "4", [2**32]])
+@pytest.mark.parametrize("bad", [[], [True], [-2**31], [1.5], [1,1], ["4"], "4", [2**32]])
 def test_bad_powers(bad):
     m = glc.model(field=z)
     m.add_spin(.5)
@@ -269,3 +269,77 @@ def test_rejections_and_budgets():
         a = bad.add_local([[0,0],[0,1]],{"p":[[0,1],[0,0]]})
         bad.add_product(a,"p",a,"p",[1],1)
         solve(glc.local_product(bad,order=2),{"p":glc.operator(a,"p")},powers=[1])
+
+
+@pytest.mark.parametrize("power", [-1, -2, -3, -4, -7])
+@pytest.mark.parametrize("mixed", [False, True])
+def test_reduced_inverse_rotating_vacuum(power, mixed, tmp_path):
+    # H=lambda X - Z + scalar. For A=X+7I the entire elastic series must
+    # disappear. |<1|A|0>|^2 = 1/(1+lambda^2), gap=2 sqrt(1+lambda^2).
+    m = glc.model()
+    a = m.add_local([[3, 0], [0, 5]], {"A": [[7, 1], [1, 7]]},
+                    v=[[.25, 1], [1, .25]])
+    c = glc.local_product(m, order=10)
+    r = solve(c, {"a": glc.operator(a, "A")}, powers=[2, power, 0, 1] if mixed else [power])
+    r.save(tmp_path/"moments.json")
+    s = experimental.GroundMomentsResult.load(tmp_path/"moments.json")
+    expected = [2.**power]
+    for n in range(1, 6):
+        expected.extend([0., expected[-1]*(power/2-n)/n])
+    assert s.frequency_moment("a", power, per="cell").coefficients == pytest.approx(
+        expected, rel=1e-14, abs=2e-14)
+    assert s.frequency_moment_at("a", power).coefficients == pytest.approx(expected)
+    if mixed:
+        assert s.frequency_moment("a", 2, per="cell").coefficients == pytest.approx([4]+[0]*10)
+    else:
+        assert not r["ground_frequency_moments"]["means"]
+    with pytest.raises(ValueError, match="not requested"):
+        s.frequency_moment("a", -8, per="cell")
+
+
+def test_inverse_moment_uses_both_excitation_energies():
+    m = glc.model()
+    m.add_spin(.5, field=z)
+    m.add_spin(.5, [.5], field=[0, 0, 2])
+    r = solve(glc.high_field(m, order=0), {"x": X}, powers=[-1, -3])
+    a, b = [r.frequency_moment("x", p, per="cell") for p in r.powers]
+    assert a.coefficients == (1.5,)
+    assert b.coefficients == (1.125,)
+    assert (a/b).coefficients == pytest.approx([4/3])
+
+
+@pytest.mark.parametrize("algorithm", ["sites", "clusters"])
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"])
+def test_inverse_susceptibility_ising(algorithm, arithmetic):
+    if arithmetic == "quad" and not glc.has_quad:
+        pytest.skip("quad build unavailable")
+    m = glc.model(field=[.08, -.1, .9])
+    a = m.add_spin(.5)
+    m.add_exchange(a, a, [1], [[.2, .12, 0], [-.09, .1, .03], [.04, .07, -.4]])
+    q = glc.spin([.25, .5, 1])
+    c = glc.ising(m, axes=[z], order=4, algorithm=algorithm, arithmetic=arithmetic)
+    moments = solve(c, {"q": q}, powers=[-3, -1])
+    c.add_static_response(q)
+    chi = c.run().static_response().susceptibility
+    assert moments.frequency_moment("q", -1).coefficients == pytest.approx(
+        [x/2 for x in chi.coefficients], rel=0, abs=2e-13)
+
+
+def test_inverse_mixed_tiles_and_stability():
+    m = glc.model()
+    a, b = m.add_spin(.5), m.add_spin(.5, [.5])
+    m.add_exchange(a, b, [0], 1)
+    m.add_exchange(b, a, [1], 1)
+    rows = []
+    for limits in ({}, {"compact_states": False}, {"max_local_workspace_bytes": 120000}):
+        c = glc.ising(m, axes=[z, [0,0,-1]], order=5, limits=limits)
+        r = solve(c, {"x":X}, powers=[-3, 4, -1])
+        rows.append([v for p in r.powers for v in r.frequency_moment(
+            "x", p, momentum=[.33]).coefficients])
+    for row in rows[1:]:
+        assert row == pytest.approx(rows[0], rel=0, abs=2e-13)
+    assert r["peak_batch_dense_workspace_estimate"] <= 120000
+    bad = glc.model(field=z)
+    bad.add_spin(.5)
+    with pytest.raises((ValueError, RuntimeError), match="stable"):
+        solve(glc.ising(bad, axes=[[0,0,-1]], order=3), {"x":X}, powers=[-3])

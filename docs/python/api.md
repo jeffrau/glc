@@ -16,12 +16,26 @@ restrictions, see [which expansions support each observable](observables.md#whic
 | A mathematical operation | [Coefficient types](#coefficient-types) · [Fit objects](#fit-objects) |
 | A direct builder or a CLI command | [Direct builders](migration.md#translating-individual-calls) · [CLI equivalents](migration.md#cli-coverage-in-python) |
 
-For [experimental quantum numerical linked-cluster expansions](nlce.md),
-use `glc.experimental.nlce(model, order=..., temperatures=..., expansion=...)`.
+For [quantum numerical linked-cluster expansions](nlce.md),
+use `glc.nlce(model, order=..., temperatures=..., expansion=...)`.
 Use `ground_state=True` in place of a thermal grid for zero temperature.
-Use `plan()` to inspect the finite spaces and `run()` to compute observables.
+Use `calc.plan()` to inspect the finite spaces before a run. On a live or saved
+result, `r.plan.orders` gives the recorded cluster counts. Use
+`r.connected_correlation(a, b, delta)` for real-space pairs,
+`r.variance(a, momentum=q)` for a real diagonal fluctuation and
+`r.covariance(a, b, momentum=q)` for the ordered complex product.
 
-For [spatial Rényi entropy](renyi.md), use
+For [equilibrium time correlations](nlce.md#equilibrium-time-correlations),
+use `calc.add_time_correlations(probes, times=..., pairs=...)` on a thermal
+NLCE calculation. Use `r.time_correlation(first, second)` to read the ordered
+complex correlation at zero momentum.
+
+For [product-state evolution](nlce-states.md), use `glc.quench_nlce` for
+time samples and `glc.diagonal_ensemble_nlce` for dephased averages.
+For [numerical ground-state entanglement](nlce-states.md#ground-state-cuts),
+use `glc.renyi_entropy` with a ground-state NLCE calculation.
+
+For a [perturbative Rényi series](renyi.md), use
 `glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))`.
 It returns a `glc.experimental.RenyiResult` with `series`, `save` and `load`.
 
@@ -70,8 +84,10 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.Block`](migration.md#from-block-requests-to-physical-sites) | Block template for explicit requests. |
 | [`glc.bond_energy`](observables.md#bond-order-and-exchange-energy) | Measure the exchange terms, including their couplings. |
 | [`glc.bond_operator`](observables.md#bond-order-and-exchange-energy) | Specify one tensor or a separate tensor per oriented bond. |
+| [`glc.bonds`](nlce.md#choose-what-grows) | Grow connected bonds from an isolated-site baseline. |
 | [`glc.cartesian_moments`](migration.md#thermal-response-matrix) | Build a named mapping of the three magnetic moment components. |
 | [`glc.cartesian_spins`](correlations.md#real-space-pairs) | Build a named mapping of the three Cartesian spin components. |
+| [`glc.cells`](nlce.md#choose-what-grows) | Grow connected whole translation cells. |
 | [`glc.classical_heisenberg`](classical.md#choose-a-spin-space) | Use unit vectors on the sphere. |
 | [`glc.classical_ising`](classical.md#choose-a-spin-space) | Use signs along an axis. |
 | [`glc.classical_planar`](classical.md#choose-a-spin-space) | Use unit vectors in a plane. |
@@ -79,6 +95,8 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.ComplexSeries`](#coefficient-types) | Represent complex coefficients and evaluate real and imaginary parts separately. |
 | [`glc.components`](observables.md#operators-on-general-local-spaces) | Combine named local and product terms into one probe. |
 | [`glc.cylinder`](hamiltonians.md#infinite-cylinders) | Wrap a layer, keeping translation along the cylinder axis. |
+| [`glc.diagonal_ensemble_nlce`](nlce-states.md#diagonal-ensemble) | Dephase a product state by energy eigenspace on each cluster. |
+| [`glc.DiagonalEnsembleResult`](nlce-states.md#diagonal-ensemble) | Read dephased means and the energy resolution used. |
 | [`glc.differential_approximant`](extrapolation.md#integrated-differential-approximants) | Fit an inhomogeneous first-order differential equation. |
 | [`glc.DifferentialApproximant`](#fit-objects) | Inspect the equation, its singularities and its numerical solution. |
 | [`glc.dlog_pade`](extrapolation.md#locate-a-zero-with-dlog-padé) | Fit the logarithmic derivative and estimate an exponent. |
@@ -111,6 +129,10 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.native_input`](migration.md#edit-and-export-an-input) | Convert a complete request into a JSON-ready native dictionary. |
 | [`glc.neighbour_classes`](hamiltonians.md#choose-bonds-by-displacement-or-distance) | Split a shell into spatial orbits with spglib. |
 | [`glc.neighbours`](hamiltonians.md#choose-bonds-by-displacement-or-distance) | List each link in a distance shell once per cell. |
+| [`glc.nlce`](nlce.md#a-first-calculation) | Calculate thermal or ground-state observables on open quantum clusters. |
+| [`glc.NLCEEntanglement`](nlce-states.md#ground-state-cuts) | Read entropy increments and partial sums by index and cluster order. |
+| [`glc.NLCEPlan`](nlce.md#inspect-the-calculation) | Read cluster counts and workspace estimates by order. |
+| [`glc.NLCEResult`](nlce.md#inspect-the-calculation) | Read numerical increments, partial sums and the recorded plan. |
 | [`glc.onsite`](observables.md#spin-and-magnetic-moment) | Supply onsite probe matrices in the physical basis. |
 | [`glc.operator`](observables.md#operators-on-general-local-spaces) | Select a named single-site operator. |
 | [`glc.pade`](extrapolation.md#fit-one-rational-function) | Construct a rational approximant of given degrees. |
@@ -119,18 +141,29 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.pade_residue`](extrapolation.md#leading-powers-and-residues) | Evaluate the signed residue at a simple pole. |
 | [`glc.pade_table`](extrapolation.md#screen-a-table-before-quoting-a-value) | Inspect accepted and rejected fits and their evaluation flags. |
 | [`glc.product`](observables.md#operators-on-general-local-spaces) | Define a product of two named operators on an oriented link. |
+| [`glc.product_state`](nlce-states.md#quench-from-a-product-state) | Prepare a product of local kets in cell order. |
+| [`glc.quench_nlce`](nlce-states.md#quench-from-a-product-state) | Evolve a product state on open clusters at specified times. |
+| [`glc.QuenchResult`](nlce-states.md#quench-from-a-product-state) | Read time-dependent expectations and energy by cluster order. |
+| [`glc.rectangles`](nlce.md#choose-what-grows) | Use open boxes ordered by volume, extent or arithmetic order. |
+| [`glc.renyi_entropy`](nlce-states.md#ground-state-cuts) | Calculate spatial Rényi or von Neumann entropies from ground-state NLCE. |
 | [`glc.Result`](results.md#the-result-mapping) | Read, save and analyze a completed expansion. |
 | [`glc.run`](migration.md#edit-and-export-an-input) | Solve from a dictionary or input path, optionally overriding options. |
 | [`glc.Series`](accuracy.md#arithmetic-with-a-known-order) | Build a floating Taylor series with a known truncation order. |
+| [`glc.simplices`](nlce.md#triangles-tetrahedra-and-custom-groups) | Identify complete groups of linked sites, such as triangles and tetrahedra. |
+| [`glc.sites`](nlce.md#choose-what-grows) | Grow connected model sites with all internal interactions. |
 | [`glc.spin`](observables.md#spin-and-magnetic-moment) | Project onto a Cartesian axis or vector, optionally with `site=` or `weights=`. |
 | [`glc.spin_components`](hamiltonians.md#build-onsite-spin-polynomials) | Build real spin polynomials with fully symmetrized quantum matrices. |
 | [`glc.spin_multipoles`](performance.md#inspect-an-onsite-anisotropy) | Decompose an onsite operator by irreducible rank and component. |
+| [`glc.spin_product`](nlce-states.md#quench-from-a-product-state) | Prepare spin-coherent states from one direction or one per spin. |
 | [`glc.spin_site`](hamiltonians.md#mix-a-spin-with-a-three-level-site) | Specify one physical spin and its local tensors. |
 | [`glc.spin_tensor`](hamiltonians.md#construct-higher-rank-onsite-operators) | Construct a normalized irreducible tensor for a physical spin. |
 | [`glc.supercell`](references.md#when-the-covering-has-a-larger-period) | Enlarge the translation cell and obtain an image lookup function. |
 | [`glc.symmetry`](performance.md#check-the-symmetry-action) | Inspect verified operations and rejected candidates for a request. |
+| [`glc.tiles`](nlce.md#triangles-tetrahedra-and-custom-groups) | Find all occurrences of a seed pattern. |
 | [`glc.TwoParticle`](results.md#pair-interaction-and-source-records) | Read the irreducible pair interaction, transition amplitudes and grades. |
+| [`glc.unit`](nlce.md#triangles-tetrahedra-and-custom-groups) | Specify a cluster building block by its placed links. |
 | [`glc.unit_cell`](#cells-and-links) | Define primitive vectors, dimension, coordinates and basis sites. |
+| [`glc.units`](nlce.md#triangles-tetrahedra-and-custom-groups) | Grow clusters from a family of building blocks. |
 | [`glc.wynn`](extrapolation.md#euler-and-wynn-transformations) | Apply the epsilon algorithm to partial sums. |
 | [`glc.wynn_table`](extrapolation.md#euler-and-wynn-transformations) | Inspect windows, cycles and singular denominators. |
 
@@ -211,7 +244,7 @@ non-Hermitian interaction when needed to make the Hamiltonian Hermitian.
 
 ## Calculations
 
-All four [expansion constructors](references.md#which-constructor-fits-the-model)
+The four [perturbative expansion constructors](references.md#which-constructor-fits-the-model)
 return a calculation with a snapshot of the model. Add measurements
 before `calc.run()`. Energy is automatic. Some requests imply additional
 [excitation sectors](excitations.md).
@@ -255,7 +288,7 @@ r.log_partition(*, per='site')
 | `observable_names`, `expectation`, `susceptibility`, `susceptibility_tensor` | [Source derivatives](observables.md#source-names-and-combinations) |
 | `static_response(per="site")` | [Ground-state energy derivatives, susceptibility and stiffness](response.md#ground-state-derivatives) |
 | `frequency_moments`, `frequency_correlation` | [Momentum and real-space frequency moments](frequency-moments.md#what-is-returned) |
-| `variance`, `covariance`, `covariance_tensor` | [Ordered connected products](response.md#ordered-products) |
+| `static_structure_factor`, `variance`, `covariance`, `covariance_tensor` | [Ordered connected products](response.md#ordered-products) |
 | `correlation`, `physical_correlation`, `connected_correlation`, `connected_correlations` | [Cell displacements and site selectors](correlations.md#real-space-pairs) |
 | `correlation_length_squared`, `correlation_length` | [Second moments around a chosen momentum](correlations.md#second-moment-length) |
 | `hopping`, `band_series`, `branches`, `band_branches`, `spectrum`, `one_particle_weight` | [Dispersion, crossings and intensities](excitations.md) |
@@ -369,6 +402,15 @@ have their own references.
 | `j`, `coefficient`, `part` | [Exchange or product strength](#interaction-overloads) and internal block assignment `"h0"` or `"v"`. |
 | `lattice`, `observable`, `observables`, `static_response`, `static_structure` | [Explicit request fields](migration.md#translating-individual-calls) on the direct builders. |
 
+### Numerical linked-cluster expansions
+
+| Keywords | Meaning |
+|---|---|
+| `temperatures`, `betas`, `ground_state` | Choose [positive temperatures or inverse temperatures](nlce.md#a-first-calculation), or the [unique ground state](nlce.md#zero-temperature) of every cluster. |
+| `solver` | [Ground-state selection](nlce.md#optional-xdiag-solver) with `"auto"`, `"ed"` or `"xdiag"`. [Quenches](nlce-states.md#matrix-free-propagation) support `"ed"` and `"krylov"`. |
+| `expansion`, `ordering` | Specify [which clusters enter each order](nlce.md#choose-what-grows). The default is `glc.sites()`. |
+| `bonds`, `links`, `remaining` | Select the [network or template](nlce.md#triangles-tetrahedra-and-custom-groups) and how to treat uncovered bonds. |
+
 ### Reference, measurement and execution
 
 | Keywords | Meaning |
@@ -398,9 +440,12 @@ have their own references.
 | Keywords | Meaning |
 |---|---|
 | `delta` | [Translation of the second probe](ground-moments.md#calling-conventions) in unit cells. |
-| `planes`, `indices` | [Spatial cuts and integer Rényi indices](renyi.md#calling-conventions). |
+| `planes`, `indices`, `plan_only` | [Perturbative Rényi series](renyi.md#calling-conventions) or [numerical ground-state entanglement](nlce-states.md#ground-state-cuts) including the von Neumann entropy and optional planning. |
+| `initial`, `times`, `krylov_dimension`, `max_steps`, `tolerance` | [Quench preparation and propagation](nlce-states.md#quench-from-a-product-state). |
+| `energy_tolerance` | [Diagonal ensemble](nlce-states.md#diagonal-ensemble) resolution in energy units. |
 | `powers` | [Experimental zero-temperature frequency powers](ground-moments.md#calling-conventions) independent of the expansion order. |
 | `per`, `connected` | [Physical spin or cell normalization](observables.md#normalization-and-known-order) and [subtraction of disconnected products](correlations.md#real-space-pairs). |
+| `spatial` | Save the [static thermal susceptibility by displacement](response.md#static-susceptibility-at-any-momentum) for later Fourier queries. |
 | `momentum`, `momenta`, `at` | One reciprocal coordinate vector or a list of them. `at` is the [evaluation point](excitations.md#formal-series-or-evaluated-energies) in the series variable. |
 | `direction` | [Band derivative](excitations.md#slopes-curvatures-and-crossings) in reciprocal cell coordinates, [second moment](correlations.md#second-moment-length) in Cartesian space, or [neutron projection](correlations.md#integrated-neutron-weight) at zero wavevector. |
 | `components`, `form_factor`, `sector` | [Neutron channels, form factor and spectral sector](correlations.md#integrated-neutron-weight). |

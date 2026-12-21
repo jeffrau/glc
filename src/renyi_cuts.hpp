@@ -11,6 +11,31 @@ namespace glc::experimental {
 using Mask = std::uint64_t;
 using CutWeights = std::map<Mask, Real>;
 
+inline Model cut_model(const CompiledModel &m, const std::vector<Plane> &planes) {
+    auto geometry = m.geometry();
+    // A local change of basis is harmless only when every constituent
+    // belongs to the same subsystem on every translated copy.
+    for (std::size_t a = 0; a < m.model.sites.size(); ++a) {
+        const auto &site = m.model.sites[a];
+        if (site.spins.empty())
+            continue;
+        auto &pos = geometry.atoms[a].position;
+        pos += site.spins.front().position;
+        for (const auto &plane : planes) {
+            auto layer = [&](const Vec3 &r) {
+                Real x = plane.offset;
+                for (int k = 0; k < geometry.dimension; ++k)
+                    x -= plane.normal[k] * r[k];
+                return std::ceil(x);
+            };
+            for (const auto &member : site.spins)
+                if (layer(site.position + member.position) != layer(pos))
+                    throw std::invalid_argument("translated Renyi cut splits a local block");
+        }
+    }
+    return geometry;
+}
+
 // Translation t moves the p cut coordinates by N t. Count the image lattice,
 // not independent integer shifts if the rows of N span a nonprimitive sublattice.
 class CutGeometry {

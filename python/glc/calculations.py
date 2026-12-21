@@ -100,6 +100,7 @@ class _calculation:
         self.obs = {}
         self._means = set()
         self._pairs = []
+        self._spatial_pairs = []
         self.sectors = set()
 
     def _zero(self, *, exact=False):
@@ -150,16 +151,31 @@ class _calculation:
         self.add_observable(name, op)
         self._means.update(self.obs.keys() - before)
 
-    def add_susceptibility(self, first, second=None):
+    def add_susceptibility(self, first, second=None, *, spatial=False):
         """Add one static response between registered thermal sources.
 
         Omit second for the diagonal. Each unordered pair is needed once.
-        At least one name must come from add_expectation.
+        By default at least one name must come from add_expectation.
+        With spatial=True save the connected Kubo response by displacement
+        for arbitrary later momenta. This also accepts pairs already implicit
+        in add_observable. Requires floating or quad high_temperature clusters.
         """
         second = first if second is None else second
         for key in (first, second):
             if _named(key) not in self.obs:
                 raise ValueError(f"register thermal source {key!r} before its susceptibility")
+        if not isinstance(spatial, bool):
+            raise TypeError("spatial must be a boolean")
+        if (first, second) in self._spatial_pairs or (second, first) in self._spatial_pairs:
+            raise ValueError("duplicate susceptibility pair")
+        if spatial:
+            if (self.kind != "high_temperature" or self.exact or
+                    self.exp.get("algorithm", "clusters") != "clusters" or
+                    self.exp.get("field_order", 2) != 2 or self.exp["order"] < 2):
+                raise ValueError("spatial susceptibility requires floating high_temperature "
+                                 "clusters, order >= 2 and field_order=2")
+            self._spatial_pairs.append((first, second))
+            return
         if first not in self._means and second not in self._means:
             raise ValueError("use add_expectation for selective thermal responses")
         if (first, second) in self._pairs or (second, first) in self._pairs:
@@ -236,7 +252,7 @@ class _calculation:
                      particle_grading=particle_grading)
 
     def _probes(self, section, probes, **options):
-        if not (section in ("static_structure", "thermal_frequency_moments") and
+        if not (section in ("static_structure", "thermal_frequency_moments", "time_correlations") and
                 self.thermal and not self.exact):
             self._zero()
         if section in self.options or not isinstance(probes, Mapping) or not probes:
@@ -344,11 +360,17 @@ class _calculation:
         if static is not None and "probes" not in static:
             data["static_structure"] = dict(static, probes=list(self.obs.values()))
         if self.obs:
-            if self._means:
+            if self._means or self._spatial_pairs:
                 full = [name for name in self.obs if name not in self._means]
                 data["susceptibilities"] = [(a, b) for i, a in enumerate(full) for b in full[i:]]
                 data["susceptibilities"].extend(self._pairs)
-            if self.thermal and (self._means or self.layout.local or len(self.obs) > 1):
+                if self._spatial_pairs:
+                    spatial = {frozenset(pair) for pair in self._spatial_pairs}
+                    data["susceptibilities"] = [pair for pair in data["susceptibilities"]
+                                                if frozenset(pair) not in spatial]
+                    data["spatial_susceptibilities"] = list(self._spatial_pairs)
+            if self.thermal and (self._means or self._spatial_pairs or
+                                 self.layout.local or len(self.obs) > 1):
                 data["observables"] = list(self.obs.values())
             else:
                 data["observable"] = next(iter(self.obs.values()))

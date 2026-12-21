@@ -2,6 +2,7 @@
 #include "nlce_space.hpp"
 #include <Eigen/Eigenvalues>
 #include <bit>
+#include <functional>
 #include <numeric>
 #include <set>
 
@@ -69,7 +70,7 @@ std::vector<Perm> permutations(const Space &space) {
     // term is invariant. It commutes with all equal-dimension permutations.
     bool flip = true;
     for (auto &a : space.h.terms)
-        flip &= (*a.op == a.op->reverse());
+        flip &= a.op->flip;
     if (flip) {
         auto &map = maps.emplace_back(space.d);
         std::iota(map.rbegin(), map.rend(), 0);
@@ -93,15 +94,21 @@ struct Spectrum {
     }
 };
 
+// A thermal consumer sees the complete basis of one connected component.
+// Its rows are in the supplied product-state order, even on a transported copy.
+using Consumer = std::function<void(const Spectrum &, int, const std::vector<int> &)>;
+
 // Project product states into characters of the commuting involutions.
 // Stabilizers can annihilate a projection. Count each surviving orbit once.
 template <class Scalar>
-Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vectors) {
+Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vectors,
+                     const Consumer &consume) {
     bool diagonal = job.h.diagonal && r.limits.sector_blocks;
     const bool single = vectors && !diagonal && ground_vector_only(r);
-    Spectrum out(s.d, vectors && !diagonal && !single);
+    Spectrum out(s.d, vectors && !diagonal && !single && !consume);
+    std::vector<int> position(consume ? s.d : 0), transported;
     Real best = std::numeric_limits<Real>::infinity();
-    if (job.labels || (!r.ground_state && job.has_labels)) {
+    if (job.labels || (!r.ground_state && job.has_labels && !consume)) {
         out.origin.resize(s.d);
         std::iota(out.origin.begin(), out.origin.end(), 0);
     }
@@ -132,6 +139,12 @@ Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vector
             continue;
         const auto &indices = components[root];
         offset[root] = start;
+        if (consume) {
+            check(indices.size() <= job.stream_block, "component exceeds planned dimension");
+            out.basis.setZero(indices.size(), indices.size());
+            for (int k = 0; k < int(indices.size()); ++k)
+                position[indices[k]] = k;
+        }
         int component_size = 0;
         std::vector<const Perm *> active;
         for (auto &perm : sym) {
@@ -245,13 +258,16 @@ Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vector
             if (out.basis.size())
                 for (int x : indices)
                     if (label[x] >= 0)
-                        out.basis.row(x).segment(start, m) =
+                        out.basis.row(consume ? position[x] : x)
+                            .segment(consume ? start - offset[root] : start, m) =
                             amplitude[x] * ed.eigenvectors().row(label[x]).template cast<Complex>();
             start += m;
         }
         check(component_size == int(indices.size()), "incomplete symmetry component");
         covered += component_size;
         lengths[root] = start - offset[root];
+        if (consume)
+            consume(out, offset[root], indices);
         if (!r.pair_sectors || sym.empty())
             continue;
         // Traverse the orbit of this entire connected component. Each edge
@@ -277,7 +293,16 @@ Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vector
                 out.energy.segment(start, count) = out.energy.segment(offset[from], count);
                 if (!out.origin.empty())
                     std::fill_n(out.origin.begin() + start, count, components[to].front());
-                if (out.basis.size())
+                if (consume) {
+                    // Compose permutations along the orbit, retaining only
+                    // the root vectors. Probes stay in physical coordinates.
+                    transported.resize(src.size());
+                    for (int x : src) {
+                        position[perm[x]] = position[x];
+                        transported[position[x]] = perm[x];
+                    }
+                    consume(out, start, transported);
+                } else if (out.basis.size())
                     for (int x : src)
                         out.basis.row(perm[x]).segment(start, count) =
                             out.basis.row(x).segment(offset[from], count);
@@ -289,6 +314,8 @@ Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vector
     }
     check(covered == s.d && (start == s.d || !job.iterative_blocks.empty()),
           "incomplete finite spectrum");
+    if (consume)
+        out.basis.resize(0, 0);
     if (start != s.d)
         out.energy.conservativeResize(start);
     return out;
@@ -296,7 +323,7 @@ Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vector
 
 struct Ensemble {
     Energies weights;
-    Real beta;
+    Real beta, partition;
 };
 std::vector<Ensemble> thermodynamics(const Spectrum &ed, const NLCERequest &r, Values &raw) {
     std::vector<Ensemble> ensembles;
@@ -312,7 +339,7 @@ std::vector<Ensemble> thermodynamics(const Spectrum &ed, const NLCERequest &r, V
         raw[{Quantity::energy}].push_back(e0 + u);
         raw[{Quantity::entropy}].push_back(std::log(z) + b * u);
         raw[{Quantity::heat_capacity}].push_back(cv);
-        ensembles.push_back({std::move(p), b});
+        ensembles.push_back({std::move(p), b, z});
     }
     return ensembles;
 }
@@ -322,7 +349,7 @@ std::vector<Ensemble> thermodynamics(const Spectrum &ed, const NLCERequest &r, V
 using Source = std::vector<const Insertion *>;
 bool scalar_on_components(const Problem &h, const Source &terms) {
     for (const auto *v : terms)
-        if (!v->op->isDiagonal(0) || !v->op->imag().isZero(0))
+        if (!v->op->diagonal || !v->op->real)
             return false;
     if (terms.empty() || h.diagonal)
         return true;
@@ -334,7 +361,7 @@ bool scalar_on_components(const Problem &h, const Source &terms) {
         if (v->j >= 0)
             return false;
         for (int x = 0; x < h.dims[v->i]; ++x)
-            charge[v->i][x] += ExactDyadic((*v->op)(x, x).real());
+            charge[v->i][x] += ExactDyadic(v->op->local(x, x).real());
     }
     for (auto &a : h.terms) {
         int d = h.dims[a.i];
@@ -344,10 +371,15 @@ bool scalar_on_components(const Problem &h, const Source &terms) {
                 v += charge[a.j][x / d];
             return v;
         };
-        for (int x = 0; x < a.op->cols(); ++x)
-            for (int y = 0; y < a.op->rows(); ++y)
-                if (x != y && (*a.op)(y, x) != Complex{} && !(value(x) == value(y)))
-                    return false;
+        for (int x = 0; x < a.op->dimension; ++x) {
+            bool conserved = true;
+            a.op->column(x, [&](int y, Complex) {
+                if (x != y && !(value(x) == value(y)))
+                    conserved = false;
+            });
+            if (!conserved)
+                return false;
+        }
     }
     return true;
 }
@@ -360,7 +392,7 @@ struct FiniteProbe {
 // Means are sums. Spatially resolved insertions each require an independent
 // certificate, even when their uniform sum is conserved.
 std::vector<FiniteProbe> probes(const Problem &h, const Measurement &m, const NLCERequest &r) {
-    std::vector<FiniteProbe> q(r.means.size());
+    std::vector<FiniteProbe> q(r.uniform_count());
     for (auto &v : m.ops) {
         auto &op = v.correlation ? q.emplace_back() : q.at(v.channel);
         op.terms.push_back(&v);
@@ -378,6 +410,11 @@ std::vector<FiniteProbe> probes(const Problem &h, const Measurement &m, const NL
         for (Size i = 0; i < r.means.size(); ++i)
             q[i].transform = !q[i].label;
     }
+    for (auto [a, b] : r.time_pairs) {
+        auto &x = q.at(r.means.size() + a), &y = q.at(r.means.size() + b);
+        if (!x.label && !y.label)
+            x.transform = y.transform = true;
+    }
     return q;
 }
 
@@ -389,9 +426,40 @@ struct Trace {
     void add(Size k, Complex z) {
         detail::add_compensated(value[k], correction[k], z);
     }
+    void scale(Size k, Real factor) {
+        value[k] *= factor;
+        correction[k] *= factor;
+    }
     void finish() {
         for (Size i = 0; i < value.size(); ++i)
             value[i] += correction[i];
+    }
+};
+
+// The first rows span the input component. Append every reachable target
+// exactly once for all probes so their inner products include cross-sector
+// transitions, including interference on a common target.
+struct ImageRows {
+    std::vector<int> index, states;
+    explicit ImageRows(int d) : index(d, -1) {}
+    void select(const Space &s, const std::vector<int> &input,
+                const std::vector<FiniteProbe> &plan) {
+        for (int x : states)
+            index[x] = -1;
+        states.clear();
+        auto append = [&](int x) {
+            if (index[x] < 0) {
+                index[x] = int(states.size());
+                states.push_back(x);
+            }
+        };
+        for (int x : input)
+            append(x);
+        for (auto &p : plan)
+            if (!p.label)
+                for (auto *v : p.terms)
+                    for (int x : input)
+                        s.column(*v, x, [&](int y, Complex) { append(y); });
     }
 };
 
@@ -402,13 +470,29 @@ struct Measured {
     explicit Measured(Size points) : mean(points) {}
 
     // The retained columns are O U_I for equal-time products and
-    // U^dagger O U_I for Kubo products. Both have D rows.
-    void apply(const Space &s, const Spectrum &ed, const FiniteProbe &p, int first, int count) {
+    // U^dagger O U_I for Kubo and time correlations. A streamed equal-time
+    // batch uses only reachable rows.
+    void apply(const Space &s, const Spectrum &ed, const FiniteProbe &p, int first, int count,
+               const ImageRows *rows) {
         diagonal.assign(count, Complex{});
         if (p.label) {
             for (auto *v : p.terms)
                 for (int c = 0; c < count; ++c)
-                    s.column(*v, ed.origin[first + c], [&](int, Complex z) { diagonal[c] += z; });
+                    s.column(*v, rows ? rows->states.front() : ed.origin[first + c],
+                             [&](int, Complex z) { diagonal[c] += z; });
+            return;
+        }
+        if (rows) {
+            check(!p.transform, "energy-resolved transitions require the full basis");
+            int dim = int(ed.basis.rows());
+            op.setZero(rows->states.size(), count);
+            for (auto *v : p.terms)
+                for (int x = 0; x < dim; ++x)
+                    s.column(*v, rows->states[x], [&](int y, Complex z) {
+                        op.row(rows->index[y]) += z * ed.basis.row(x).segment(first, count);
+                    });
+            for (int c = 0; c < count; ++c)
+                diagonal[c] = ed.basis.col(first + c).dot(op.col(c).head(dim));
             return;
         }
         op.setZero(s.d, count);
@@ -474,76 +558,195 @@ struct ProductTrace {
     }
 };
 
-Values measure(const Space &s, const Spectrum &ed, const NLCERequest &r,
-               const std::vector<Ensemble> &thermal, const Measurement &m, Job &job) {
-    auto plan = probes(s.h, m, r);
-    if (plan.empty())
-        return {};
-    const Size n = r.means.size();
-    std::vector<Measured> q;
-    q.reserve(plan.size());
-    for (Size i = 0; i < plan.size(); ++i)
-        q.emplace_back(thermal.size());
-    std::vector<ProductTrace> pairs;
-    pairs.reserve(pair_count(r, q.size() - n));
-    auto pair = [&](Size ia, Size ib, bool kubo) {
-        const bool scalar = plan.at(ia).label || plan.at(ib).label;
-        if (kubo && scalar)
-            ++job.label_responses;
-        pairs.push_back({ia, ib, kubo, scalar, Trace(thermal.size())});
-    };
-    if (r.susceptibilities) {
-        for (auto [i, j] : *r.susceptibilities)
-            pair(i, j, true);
-    } else
-        for (Size i = 0; i < n; ++i)
-            for (Size j = i; j < n; ++j)
-                pair(i, j, true);
-    for (Size i = n; i < q.size(); ++i)
-        for (Size j = i; j < q.size(); ++j)
-            pair(i, j, false);
+// Ordered equilibrium trace. Keep the signed excitation energy. In particular,
+// neither the Kubo kernel nor conjugation of the reversed pair at the same
+// time gives this correlator. A component label selects only j=i.
+struct TimeTrace {
+    Size a, b;
+    bool scalar;
+    Trace sum;
 
-    check(job.batch_columns > 0, "missing measurement workspace");
-    for (int first = 0; first < s.d;) {
-        int count = std::min(int(job.batch_columns), s.d - first);
-        for (Size a = 0; a < q.size(); ++a) {
-            q[a].apply(s, ed, plan[a], first, count);
-            for (Size k = 0; k < thermal.size(); ++k)
-                for (int c = 0; c < count; ++c)
-                    q[a].mean.add(k, thermal[k].weights[first + c] * q[a].diagonal[c]);
+    void contract(const Spectrum &ed, const Ensemble &thermal, const std::vector<Measured> &q,
+                  const std::vector<Real> &times, int first, int count) {
+        const auto &x = q[a], &y = q[b];
+        for (int c = 0; c < count; ++c) {
+            const int i = first + c;
+            const Real p = thermal.weights[i];
+            if (p == 0)
+                continue;
+            if (scalar) {
+                sum.add(0, p * (std::conj(x.diagonal[c]) * y.diagonal[c]));
+                continue;
+            }
+            for (int j = 0; j < ed.energy.size(); ++j) {
+                Complex xy = p * (std::conj(x.op(j, c)) * y.op(j, c));
+                if (xy == Complex{})
+                    continue;
+                const Real gap = ed.energy[j] - ed.energy[i];
+                for (Size k = 0; k < times.size(); ++k) {
+                    const Real phase = -gap * times[k];
+                    if (!std::isfinite(phase))
+                        throw std::overflow_error("NLCE: nonfinite correlation phase");
+                    sum.add(k, phase == 0 ? xy : xy * std::polar(Real(1), phase));
+                }
+            }
         }
-        for (auto &p : pairs)
-            p.contract(ed, thermal, q, first, count);
-        first += count;
     }
+};
 
-    Values rows;
-    for (auto &op : q)
-        op.mean.finish();
-    for (auto &p : pairs) {
-        p.sum.finish();
-        for (Size k = 0; k < thermal.size(); ++k)
-            p.sum.value[k] -= (p.kubo ? thermal[k].beta : Real(1)) *
-                              std::conj(q[p.a].mean.value[k]) * q[p.b].mean.value[k];
-        Channel key{p.kubo ? Quantity::susceptibility : Quantity::covariance,
-                    int(p.kubo ? p.a : p.a - n),
-                    int(p.kubo ? p.b : p.b - n),
-                    {}};
-        // <A^dagger B>_c and <B^dagger A>_c are conjugate even for
-        // non-Hermitian insertions. Scatter both ordered entries with
-        // their own displacements, retaining the full imaginary part.
-        if (!p.kubo && key.a != key.b) {
-            auto &reverse = rows[{Quantity::covariance, key.b, key.a}];
-            reverse.reserve(thermal.size());
-            for (auto z : p.sum.value)
-                reverse.push_back(std::conj(z));
-        }
-        rows[key] = std::move(p.sum.value);
-    }
-    for (Size i = 0; i < n; ++i)
-        rows[{Quantity::mean, int(i)}] = std::move(q[i].mean.value);
-    return rows;
+Size time_trace_bytes(const NLCERequest &r) {
+    return product(r.time_pairs.size(),
+                   plus(sizeof(TimeTrace), product(r.times.size(), 2 * sizeof(Complex))));
 }
+
+struct ThermalTrace {
+    std::vector<FiniteProbe> plan;
+    std::vector<Measured> q;
+    std::vector<ProductTrace> pairs;
+    std::vector<TimeTrace> timed;
+    const std::vector<Real> &times;
+    Size n, uniform;
+
+    ThermalTrace(Job &job, const NLCERequest &r, const Measurement &m)
+        : plan(probes(job.h, m, r)), times(r.times), n(r.means.size()), uniform(r.uniform_count()) {
+        q.reserve(plan.size());
+        for (Size i = 0; i < plan.size(); ++i)
+            q.emplace_back(r.points());
+        pairs.reserve(pair_count(r, q.size() - uniform));
+        auto pair = [&](Size ia, Size ib, bool kubo) {
+            const bool scalar = plan.at(ia).label || plan.at(ib).label;
+            if (kubo && scalar)
+                ++job.label_responses;
+            pairs.push_back({ia, ib, kubo, scalar, Trace(r.points())});
+        };
+        if (r.susceptibilities) {
+            for (auto [i, j] : *r.susceptibilities)
+                pair(i, j, true);
+        } else
+            for (Size i = 0; i < n; ++i)
+                for (Size j = i; j < n; ++j)
+                    pair(i, j, true);
+        for (Size i = uniform; i < q.size(); ++i)
+            for (Size j = i; j < q.size(); ++j)
+                pair(i, j, false);
+        timed.reserve(r.time_pairs.size());
+        for (auto [a, b] : r.time_pairs) {
+            bool scalar = plan[n + a].label || plan[n + b].label;
+            timed.push_back({n + a, n + b, scalar, Trace(scalar ? 1 : times.size())});
+        }
+    }
+    void scale(Size k, Real factor) {
+        for (auto &op : q)
+            op.mean.scale(k, factor);
+        for (auto &p : pairs)
+            p.sum.scale(k, factor);
+        // Component streaming is possible only for time-independent label pairs.
+        for (auto &p : timed) {
+            check(p.scalar && k == 0, "cannot stream time-dependent transitions");
+            p.sum.scale(0, factor);
+        }
+    }
+    void add(const Space &s, const Spectrum &ed, const std::vector<Ensemble> &thermal,
+             const Job &job, const ImageRows *rows = nullptr) {
+        if (q.empty())
+            return;
+        int size = rows ? int(ed.basis.cols()) : s.d;
+        check(job.batch_columns > 0, "missing measurement workspace");
+        for (int first = 0; first < size;) {
+            int count = std::min(int(job.batch_columns), size - first);
+            for (Size a = 0; a < q.size(); ++a) {
+                q[a].apply(s, ed, plan[a], first, count, rows);
+                for (Size k = 0; k < thermal.size(); ++k)
+                    for (int c = 0; c < count; ++c)
+                        q[a].mean.add(k, thermal[k].weights[first + c] * q[a].diagonal[c]);
+            }
+            for (auto &p : pairs)
+                p.contract(ed, thermal, q, first, count);
+            for (auto &p : timed)
+                p.contract(ed, thermal.front(), q, times, first, count);
+            first += count;
+        }
+        // Release storage before the next signature or diagonalization.
+        if (rows)
+            for (auto &v : q) {
+                v.op.resize(0, 0);
+                std::vector<Complex>().swap(v.diagonal);
+            }
+    }
+
+    Values finish(const std::vector<Ensemble> &thermal, bool normalize) {
+        if (normalize)
+            for (Size k = 0; k < thermal.size(); ++k)
+                scale(k, 1 / thermal[k].partition);
+        Values rows;
+        for (auto &op : q)
+            op.mean.finish();
+        for (auto &p : pairs) {
+            p.sum.finish();
+            for (Size k = 0; k < thermal.size(); ++k)
+                p.sum.value[k] -= (p.kubo ? thermal[k].beta : Real(1)) *
+                                  std::conj(q[p.a].mean.value[k]) * q[p.b].mean.value[k];
+            Channel key{p.kubo ? Quantity::susceptibility : Quantity::covariance,
+                        int(p.kubo ? p.a : p.a - uniform),
+                        int(p.kubo ? p.b : p.b - uniform),
+                        {}};
+            // <A^dagger B>_c and <B^dagger A>_c are conjugate even for
+            // non-Hermitian insertions. Scatter both ordered entries with
+            // their own displacements, retaining the full imaginary part.
+            if (!p.kubo && key.a != key.b) {
+                auto &reverse = rows[{Quantity::covariance, key.b, key.a}];
+                reverse.reserve(thermal.size());
+                for (auto z : p.sum.value)
+                    reverse.push_back(std::conj(z));
+            }
+            rows[key] = std::move(p.sum.value);
+        }
+        for (auto &p : timed) {
+            p.sum.finish();
+            const Complex disconnected = std::conj(q[p.a].mean.value[0]) * q[p.b].mean.value[0];
+            auto &row = rows[{Quantity::time_correlation, int(p.a - n), int(p.b - n)}];
+            row.reserve(times.size());
+            for (Size k = 0; k < times.size(); ++k)
+                row.push_back(p.sum.value[p.scalar ? 0 : k] - disconnected);
+        }
+        for (Size i = 0; i < n; ++i)
+            rows[{Quantity::mean, int(i)}] = std::move(q[i].mean.value);
+        return rows;
+    }
+};
+
+// A lower minimum shifts the common Boltzmann origin for *all* completed
+// components. Divide by the global partition function only once, in finish.
+struct ThermalStream {
+    ImageRows rows;
+    Real minimum = std::numeric_limits<Real>::infinity();
+    std::map<Signature, ThermalTrace> traces;
+
+    explicit ThermalStream(int d) : rows(d) {}
+
+    void add(const Space &s, const Job &job, const NLCERequest &r, const Spectrum &ed, int start,
+             const std::vector<int> &input) {
+        const auto levels = ed.energy.segment(start, input.size());
+        check(levels.size() == ed.basis.cols(), "incomplete streamed eigenbasis");
+        Real next = std::min(minimum, levels.minCoeff());
+        std::vector<Ensemble> weights;
+        weights.reserve(r.betas.size());
+        for (Size k = 0; k < r.betas.size(); ++k) {
+            Real b = r.betas[k];
+            if (next < minimum && std::isfinite(minimum)) {
+                Real factor = std::exp(-b * (minimum - next));
+                for (auto &[key, trace] : traces)
+                    trace.scale(k, factor);
+            }
+            weights.push_back({(-b * (levels.array() - next)).exp().matrix(), b, 0});
+        }
+        minimum = next;
+        for (auto &[key, trace] : traces) {
+            rows.select(s, input, trace.plan);
+            trace.add(s, ed, weights, job, &rows);
+        }
+    }
+};
 
 // A finite ground-state solve has no temperature grid. Require a resolved,
 // unique lowest level before assigning any expectation to a linked weight.
@@ -624,20 +827,6 @@ Values measure_ground(const Space &s, const Spectrum &ed, int k, const NLCEReque
     return rows;
 }
 
-// A change of embedding can move the same operator to a different
-// sublattice or Fourier position. Contract it once in canonical graph
-// coordinates, then transform the labels and displacements for each copy.
-using Signature = std::vector<std::array<int, 4>>;
-Signature signature(Measurement &m) {
-    auto key = [](const Insertion &a) {
-        return std::array<int, 4>{a.correlation ? -1 : a.channel, a.i, a.j, a.color};
-    };
-    std::sort(m.ops.begin(), m.ops.end(), [&](auto &a, auto &b) { return key(a) < key(b); });
-    Signature result;
-    for (auto &op : m.ops)
-        result.push_back(key(op));
-    return result;
-}
 void scatter(Measurement &placement, const Values &values) {
     for (const auto &[slot, row] : values) {
         if (slot.quantity != Quantity::covariance) {
@@ -654,8 +843,21 @@ void scatter(Measurement &placement, const Values &values) {
 template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
     const Size d = job.h.size;
     const bool diagonal = job.h.diagonal && r.limits.sector_blocks;
+    if (job.state && job.state->evolving()) {
+        // Coherences require all eigenvectors simultaneously, even when
+        // every requested observable is diagonal in the original basis.
+        Size scratch = plus(product(d, 768), product(job.width + 1, 256));
+        if (job.state->krylov) {
+            Size k = std::min(d, Size(job.state->vectors));
+            scratch = plus(scratch, product(job.state->points(), 2 * sizeof(Size)));
+            return plus(scratch, plus(product(product(d, k), sizeof(Complex)),
+                                      product(product(k, k), 12 * sizeof(Real))));
+        }
+        return diagonal ? scratch : plus(scratch, product(product(d, d), 6 * sizeof(Complex)));
+    }
     job.labels = job.width && r.limits.sector_blocks;
-    Size column = 0;
+    Size column = 0, trace_bytes = 0;
+    bool transition_basis = false;
     if (job.width) {
         std::set<Signature> tested;
         for (auto &m : job.measurements) {
@@ -670,6 +872,21 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
                 images += !op.label;
                 transform |= op.transform;
             }
+            transition_basis |= transform;
+            if (!r.ground_state) {
+                // Streaming keeps one set of compensated sums per distinct
+                // signature. The images themselves are shared scratch.
+                Size pairs = pair_count(r, plan.size() - r.uniform_count());
+                Size probes_bytes = product(plan.size(), sizeof(Measured) + sizeof(FiniteProbe));
+                Size keys = product(m.ops.size(),
+                                    2 * sizeof(const Insertion *) + sizeof(Signature::value_type));
+                Size totals =
+                    product(plus(plan.size(), pairs), product(r.points(), 2 * sizeof(Complex)));
+                Size state = plus(plus(probes_bytes, product(pairs, sizeof(ProductTrace))), totals);
+                state = plus(state, time_trace_bytes(r));
+                trace_bytes =
+                    plus(trace_bytes, plus(plus(state, keys), sizeof(ThermalTrace) + 128));
+            }
             // One diagonal entry per operator and one extra column of
             // scratch for a basis change. Signatures are evaluated serially.
             if (transform && !diagonal)
@@ -682,26 +899,59 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
     Size bytes = product(d, plus(512, product(r.points(), sizeof(Real))));
     if (r.ground_state)
         bytes = plus(bytes, product(product(job.width, d), sizeof(Complex)));
+    // Schmidt decomposition needs one reshaped ket and SVD scratch. The
+    // smaller side squared is bounded by the product-space dimension.
+    if (job.state)
+        bytes = plus(bytes, product(d, 12 * sizeof(Complex)));
 
-    // Dense diagonalization and thermal measurement are separate phases.
-    // Only the eigenbasis, energies and ensemble weights survive into the latter.
-    Size measure_bytes = 0;
-    if (column && !r.ground_state) {
-        const Size pairs = pair_count(r, job.width - r.means.size());
-        Size fixed = plus(bytes, plus(product(job.width, sizeof(Measured)),
-                                      product(pairs, sizeof(ProductTrace))));
-        fixed =
-            plus(fixed, product(plus(job.width, pairs), product(r.points(), 2 * sizeof(Complex))));
+    // The dense solver is gone when measuring a component. Only the
+    // component basis overlaps with the images for one batch.
+    auto measurement = [&](Size fixed, Size retained) {
         if (full_basis)
-            fixed = plus(fixed, product(product(d, d), sizeof(Complex)));
+            fixed = plus(fixed, product(product(retained, retained), sizeof(Complex)));
         const Size per = product(column, sizeof(Complex));
         constexpr Size target = 4 * 1024 * 1024;
         const Size desired = r.batch_columns ? r.batch_columns : target / per;
         const Size available = fixed < budget ? (budget - fixed) / per : 0;
-        // Report the minimum requirement even if one column does not fit.
-        job.batch_columns = std::max<Size>(1, std::min({d, desired, available}));
-        measure_bytes = plus(fixed, product(job.batch_columns, per));
+        job.batch_columns = std::max<Size>(1, std::min({retained, desired, available}));
+        return plus(fixed, product(job.batch_columns, per));
+    };
+    auto serial_measurement = [&]() {
+        const Size pairs = pair_count(r, job.width - r.uniform_count());
+        Size fixed = plus(bytes, plus(product(job.width, sizeof(Measured)),
+                                      product(pairs, sizeof(ProductTrace))));
+        fixed =
+            plus(fixed, product(plus(job.width, pairs), product(r.points(), 2 * sizeof(Complex))));
+        return measurement(plus(fixed, time_trace_bytes(r)), d);
+    };
+    // When every requested trace is diagonal in its initial eigenstate
+    // (including a Kubo pair with one scalar), diagonalize and consume a
+    // component before starting the next. Inspection stays allocation-free.
+    if (!r.inspect && !r.ground_state && full_basis && !transition_basis && r.limits.sector_blocks &&
+        bytes < budget) {
+        Size block = 0;
+        for (const auto &group : Space(job.h).components(true))
+            block = std::max(block, group.size());
+        if (block < d) {
+            const Size fixed = plus(bytes, trace_bytes);
+            const Size solve = plus(fixed, product(product(block, block), 6 * sizeof(Complex)));
+            const Size bound = std::max(solve, measurement(fixed, block));
+            // With many distinct embeddings or a very long grid the
+            // simultaneous traces may cost more than the saved basis.
+            // Compare both peaks if the unreduced solve can fit.
+            constexpr Size dense_cost = 6 * sizeof(Complex);
+            if (d <= (budget - bytes) / dense_cost / d) {
+                Size columns = job.batch_columns;
+                Size serial = std::max(bytes + dense_cost * d * d, serial_measurement());
+                if (serial < bound)
+                    return serial;
+                job.batch_columns = columns;
+            }
+            job.stream_block = block;
+            return bound;
+        }
     }
+    const Size measure_bytes = column && !r.ground_state ? serial_measurement() : 0;
     if (diagonal)
         return std::max(bytes, measure_bytes);
     if constexpr (iterative) {
@@ -738,8 +988,7 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
             // connected components. Use the normal refinement below.
         }
     }
-    // If no full eigenbasis is retained and the unsplit bound is too large, inspect
-    // components before admission. A plan never allocates a Hilbert space.
+    // Refine label-only and ground-vector estimates on demand.
     Size block = d;
     Size coefficient = product(full_basis ? 6 : 5, sizeof(Complex));
     if (!r.inspect && r.limits.sector_blocks && !full_basis && bytes < budget &&
@@ -752,30 +1001,58 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
 }
 
 void solve(Job &job, const NLCERequest &r) {
+    if (job.state && job.state->krylov) {
+        evolve(job, {}, {});
+        return;
+    }
     Space space(job.h);
     bool real = r.limits.thermal_real_arithmetic;
     for (auto &v : job.h.terms)
-        real &= v.op->imag().isZero(0);
-    bool vectors = job.width && !job.labels;
-    auto ed = real ? diagonalize<Real>(space, job, r, vectors)
-                   : diagonalize<Complex>(space, job, r, vectors);
+        real &= v.op->real;
+    bool vectors = job.state || (job.width && !job.labels);
+    ThermalStream stream(job.stream_block ? space.d : 0);
+    Consumer consume;
+    if (job.stream_block) {
+        for (auto &m : job.measurements)
+            stream.traces.try_emplace(signature(m), job, r, m);
+        consume = [&](const Spectrum &part, int first, const std::vector<int> &input) {
+            stream.add(space, job, r, part, first, input);
+        };
+    }
+    auto ed = real ? diagonalize<Real>(space, job, r, vectors, consume)
+                   : diagonalize<Complex>(space, job, r, vectors, consume);
+    if (job.state && job.state->evolving()) {
+        check(ed.energy.allFinite(), "nonfinite quench spectrum");
+        evolve(job, ed.energy, ed.basis);
+        return;
+    }
     Values therm;
     std::vector<Ensemble> thermal;
     int lowest = -1;
     if (r.ground_state) {
         lowest = ground_index(ed, job);
+        if (job.state)
+            entanglement(job, ed.ground);
         therm[{Quantity::energy}] = {ed.energy[lowest]};
     } else {
         thermal = thermodynamics(ed, r, therm);
     }
     std::map<Signature, Values> cache;
     for (auto &placement : job.measurements) {
-        placement.raw = therm;
-        if (!r.means.empty() || !r.correlations.empty()) {
+        placement.raw.insert(therm.begin(), therm.end());
+        if (r.uniform_count() || !r.correlations.empty()) {
             auto [it, fresh] = cache.try_emplace(signature(placement));
-            if (fresh)
-                it->second = r.ground_state ? measure_ground(space, ed, lowest, r, placement)
-                                            : measure(space, ed, r, thermal, placement, job);
+            if (fresh) {
+                if (r.ground_state)
+                    it->second = measure_ground(space, ed, lowest, r, placement);
+                else if (consume)
+                    it->second = stream.traces.at(it->first).finish(thermal, true);
+                else {
+                    ThermalTrace trace(job, r, placement);
+                    trace.add(space, ed, thermal, job);
+                    it->second = trace.finish(thermal, false);
+                }
+            }
             scatter(placement, it->second);
         }
         for (auto &[key, row] : placement.raw)

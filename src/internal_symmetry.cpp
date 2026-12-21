@@ -165,11 +165,11 @@ bool compatible(const LocalSystem &s, const Labels &p, int a) {
 bool factor_match(const FactoredOperator &term, const Labels &x, const Labels &y) {
     std::vector<bool> used(term.factors.size());
     for (const auto &f : term.factors) {
-        Matrix l = f.left(x, x), r = f.right(y, y);
+        Matrix l = f.left.dense()(x, x), r = f.right.dense()(y, y);
         size_t i = 0;
         for (; i < used.size(); ++i) {
             const auto &other = term.factors[i];
-            if (!used[i] && f.c == other.c && l == other.left && r == other.right) {
+            if (!used[i] && f.c == other.c && l == other.left.dense() && r == other.right.dense()) {
                 used[i] = true;
                 break;
             }
@@ -193,7 +193,7 @@ bool invariant(const FactoredOperator &term, const VerifiedAction &g) {
         // may transform into a different factor on the very same support.
         FactoredOperator difference = term;
         for (const auto &f : term.factors)
-            difference.factors.push_back({-f.c, f.left(x, x), f.right(y, y)});
+            difference.factors.push_back({-f.c, f.left.dense()(x, x), f.right.dense()(y, y)});
         for (int j = 0; j < d; ++j)
             if (!difference.column(j).empty())
                 return false;
@@ -505,7 +505,7 @@ void restrict_hamiltonian(const CompiledModel &m, FactoredOperator &op) {
     // A diagnostic on already proven zeros. Never used to infer symmetry.
     Real scale = 0;
     for (const auto &f : op.factors)
-        scale += std::abs(f.c) * f.left.norm() * (f.right.size() ? f.right.norm() : 1);
+        scale += std::abs(f.c) * f.left.dense().norm() * (f.right.size() ? f.right.dense().norm() : 1);
     op.leakage_bound = scale * 4096 * std::numeric_limits<Real>::epsilon() *
                        (op.left_dimension() + op.factors.front().right.rows());
     if (!std::isfinite(op.leakage_bound))

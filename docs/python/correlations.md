@@ -29,6 +29,11 @@ print(r["static_structure"]["channels"])     # Sx, Sy, Sz
 print(r["static_structure"]["components"][:2])
 ```
 
+Use `r.static_structure_factor("Sz", momentum=[0.37])` for the connected
+equal-time series at another momentum. For a comparison with the
+imaginary-time integral of the same operator, see
+[static susceptibility at any momentum](response.md#static-susceptibility-at-any-momentum).
+
 A **channel** is a named operator. Each channel can have several
 **components** at different positions. Here `Sx` contributes the first
 two components, one on each spin. Component numbers refer to the saved

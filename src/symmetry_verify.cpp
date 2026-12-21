@@ -55,9 +55,9 @@ Real factored_norm(const std::vector<Factor> &v, std::size_t budget) {
         for (int i = 0; i < dx; ++i) {
             row.setZero();
             for (auto &f : v) {
-                auto c = f.c * f.left.data()[i];
+                auto c = f.c * f.left.dense().data()[i];
                 if (f.right.size())
-                    row += c * f.right.reshaped();
+                    row += c * f.right.dense().reshaped();
                 else
                     row[0] += c;
             }
@@ -68,9 +68,9 @@ Real factored_norm(const std::vector<Factor> &v, std::size_t budget) {
     Matrix x(dx, v.size()), y(dy, v.size());
     for (int i = 0; i < int(v.size()); ++i) {
         auto &f = v[i];
-        x.col(i) = f.c * f.left.reshaped();
+        x.col(i) = f.c * f.left.dense().reshaped();
         if (f.right.size())
-            y.col(i) = f.right.reshaped();
+            y.col(i) = f.right.dense().reshaped();
         else
             y(0, i) = 1;
     }
@@ -535,11 +535,11 @@ SymmetryInfo local_plan(const CompiledModel &m, const LocalRequest &r,
             // local eigenbasis and return to the target physical input basis.
             const auto &src = r.probes.at(s.key.first).components.at(s.key.second);
             auto op = local_detail::rotate_component(m, src, model.dimension);
-            auto map = [&](Matrix &x, int site) {
+            auto map = [&](LocalMatrix &x, int site) {
                 auto &w = c.action.frame.at(site);
                 auto &basis = m.frames.at(c.op.basis_map[site]).rotation;
                 Matrix u = basis * w;
-                x = (u * conjugate(x, c.action.anti) * u.adjoint()).eval();
+                x = (u * conjugate(x.dense(), c.action.anti) * u.adjoint()).eval();
             };
             for (auto &f : op.factors) {
                 f.c = conjugate(f.c, c.action.anti);
@@ -547,7 +547,7 @@ SymmetryInfo local_plan(const CompiledModel &m, const LocalRequest &r,
                 if (s.sites.size() == 2)
                     map(f.right, s.sites[1].basis);
                 if (reverse)
-                    f.left.swap(f.right);
+                    std::swap(f.left, f.right);
             }
             op.sites = t.sites;
             extras->push_back(LocalProbe{"", {{std::move(op), t.center, ""}}});

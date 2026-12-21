@@ -75,6 +75,32 @@ Wave advance(const Wave &u, const std::vector<Real> &d, const Sparse &v, const R
     return next;
 }
 
+// Apply Q(H-E)^(-1)Q to a wave already orthogonal to the normalized
+// perturbative vacuum. The excited rows are triangular in Taylor order.
+// The missing vacuum row follows from <psi|x>=0 at EACH order, since
+// psi[0] is the bare vacuum. Excited degeneracies never enter denominators.
+Wave reduced_inverse(const Wave &b, const Wave &psi, const std::vector<Real> &d, const Sparse &v,
+                     const Row &e) {
+    Wave x(b.size());
+    for (std::size_t n = 0; n < b.size(); ++n) {
+        auto &w = x[n];
+        w = b[n];
+        if (n)
+            w.noalias() -= v * x[n - 1];
+        for (std::size_t j = 1; j <= n; ++j)
+            if (e[j] != Complex{})
+                w.noalias() += e[j] * x[n - j];
+        // GroundClusters has checked all reference excitation energies.
+        for (int i = 1; i < w.size(); ++i)
+            w[i] /= d[i] - d[0];
+        w[0] = 0;
+        w[0] = -inner(psi, x, int(n));
+        if (!w.allFinite())
+            throw std::overflow_error("nonfinite inverse ground moment wave");
+    }
+    return x;
+}
+
 struct Kernel {
     int n;
     const std::vector<int> &powers;
@@ -126,12 +152,12 @@ struct Kernel {
                 for (int a = 0; a < count; ++a) {
                     int i = ids[a];
                     u.push_back(source(i));
-                    if (!zero)
+                    if (!zero && powers.front() >= 0)
                         continue;
                     auto &mean = means[a];
                     for (int j = 0; j <= n; ++j)
                         mean.push_back(inner(psi, u.back(), j));
-                    if (x == y && markers < 2) {
+                    if (zero && x == y && markers < 2) {
                         auto &row = w.means.try_emplace(placed[i].id, n + 1).first->second;
                         for (int j = 0; j <= n; ++j)
                             row[j] += mean[j];
@@ -166,15 +192,35 @@ struct Kernel {
                 };
                 if (zero)
                     contract(0, u, u);
-                for (int k = 1; k <= (powers.back() + 1) / 2; ++k) {
-                    std::vector<Wave> next;
-                    for (auto &wave : u)
-                        next.push_back(advance(wave, space.energies, v, energy));
-                    if (std::binary_search(powers.begin(), powers.end(), 2 * k - 1))
-                        contract(2 * k - 1, u, next);
-                    if (std::binary_search(powers.begin(), powers.end(), 2 * k))
-                        contract(2 * k, next, next);
-                    u.swap(next);
+                auto evaluate = [&](int sign, int maximum) {
+                    for (int k = 1; k <= (maximum + 1) / 2; ++k) {
+                        std::vector<Wave> next;
+                        next.reserve(count);
+                        for (auto &wave : u)
+                            next.push_back(
+                                sign > 0 ? advance(wave, space.energies, v, energy)
+                                         : reduced_inverse(wave, psi, space.energies, v, energy));
+                        int odd = sign * (2 * k - 1), even = sign * (2 * k);
+                        if (std::binary_search(powers.begin(), powers.end(), odd))
+                            contract(odd, u, next);
+                        if (std::binary_search(powers.begin(), powers.end(), even))
+                            contract(even, next, next);
+                        u.swap(next);
+                    }
+                };
+                if (powers.back() > 0)
+                    evaluate(1, powers.back());
+                if (powers.front() < 0) {
+                    // Rebuild mixed-sign tiles instead of retaining a third
+                    // wave per probe. Project out the full elastic series.
+                    for (int a = 0; a < count; ++a) {
+                        if (powers.back() > 0)
+                            u[a] = source(ids[a]);
+                        for (int j = 0; j <= n; ++j)
+                            for (int k = 0; k <= j; ++k)
+                                u[a][j].noalias() -= means[a][k] * psi[j - k];
+                    }
+                    evaluate(-1, -powers.front());
                 }
             }
     }
@@ -225,9 +271,10 @@ struct Driver : GroundClusters {
         if (powers.empty())
             throw std::invalid_argument("missing frequency powers");
         std::sort(powers.begin(), powers.end());
-        if (powers.front() < 0 || powers.back() == std::numeric_limits<int>::max() ||
+        if (powers.front() <= -std::numeric_limits<int>::max() ||
+            powers.back() == std::numeric_limits<int>::max() ||
             std::adjacent_find(powers.begin(), powers.end()) != powers.end())
-            throw std::invalid_argument("provide distinct nonnegative frequency powers");
+            throw std::invalid_argument("provide distinct signed integer frequency powers");
         for (int power : powers)
             out.moments[power];
     }
@@ -245,9 +292,9 @@ struct Driver : GroundClusters {
         auto adj = op;
         for (auto &f : adj.factors) {
             f.c = std::conj(f.c);
-            f.left.adjointInPlace();
+            f.left = f.left.transpose(true);
             if (f.right.size())
-                f.right.adjointInPlace();
+                f.right = f.right.transpose(true);
         }
         sources.push_back({id, std::move(op), std::move(adj)});
     }
@@ -350,8 +397,8 @@ struct Driver : GroundClusters {
             return r <= 2 && int(c.size()) - r <= n;
         };
         int extra = limits.site_clusters ? (bond ? 2 : 1) : (marked ? 2 : 0);
-        const auto bound = limits.site_clusters ? site_order(*spin, limits, n, 2 * extra, false)
-                                                : SiteOrder{};
+        const auto bound =
+            limits.site_clusters ? site_order(*spin, limits, n, 2 * extra, false) : SiteOrder{};
         const auto maximum = limits.site_clusters ? bound.limit : n + extra;
         auto clusters =
             enumerate_clusters(graph, maximum, enumeration, progress, true, false, nullptr,
@@ -391,9 +438,9 @@ struct Driver : GroundClusters {
             // two changes per active vertex, allowing both probe insertions.
             auto clear = [&](auto &rows, int changes) {
                 int minimum = 0;
-                while (minimum <= n && (limits.site_clusters
-                                            ? bound.sites(minimum, changes) < c.size()
-                                            : minimum < int(c.size()) - r))
+                while (minimum <= n &&
+                       (limits.site_clusters ? bound.sites(minimum, changes) < c.size()
+                                             : minimum < int(c.size()) - r))
                     ++minimum;
                 for (auto &[key, row] : rows)
                     for (int j = 0; j < minimum; ++j) {
@@ -407,14 +454,15 @@ struct Driver : GroundClusters {
             clear(w.means, bond ? 2 : 1);
             clear(w.pairs, bond ? 4 : 2);
         };
-        batches<Weight>(clusters, [&](const Cluster &c) { return solve(c); },
-                        [&](const Cluster &c, Weight &w, int workers) {
-                            out.workers = std::max(out.workers, workers);
-                            reduce(c, w);
-                            publish(w);
-                            if (c.size() < clusters.back().size())
-                                previous.emplace(c, std::move(w));
-                        });
+        batches<Weight>(
+            clusters, [&](const Cluster &c) { return solve(c); },
+            [&](const Cluster &c, Weight &w, int workers) {
+                out.workers = std::max(out.workers, workers);
+                reduce(c, w);
+                publish(w);
+                if (c.size() < clusters.back().size())
+                    previous.emplace(c, std::move(w));
+            });
         out.workspace = workspace.peak();
         return std::move(out);
     }

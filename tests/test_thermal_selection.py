@@ -180,3 +180,87 @@ def test_unequal_spin_block_vs_independent_sites():
             for q in ([0],[.32]):
                 same(r.frequency_moment(name,k,"y",momentum=q),
                      expected.frequency_moment(name,k,"y",momentum=q))
+
+@pytest.mark.parametrize("mode", ["floating", "quad"])
+@pytest.mark.parametrize("backend", ["spin", "local", "scalar", "vector"])
+def test_spatial_mixed_bond_and_spin_against_uniform(backend, mode, tmp_path):
+    if mode == "quad" and not glc.has_quad:
+        pytest.skip("no binary128")
+    classical = backend in ("scalar", "vector")
+    spec = {"scalar": glc.classical_ising(axis=[1,2,3]),
+            "vector": glc.classical_heisenberg()}.get(backend, .5)
+    m = glc.model(field=[.16, -.18, .33])
+    a = m.add_spin(spec)
+    b = m.add_spin(spec, [.25])
+    e = m.cell.bond(a, b, [1])
+    m.add_exchange(e, J)
+    probes = dict(x=glc.spin("x", weights=[1,0]), y=glc.spin("y", weights=[0,1]),
+                  b=glc.bond_operator(e, B))
+    def setup(**opts):
+        c = glc.high_temperature(m, order=5, backend=None if classical else backend,
+                                 arithmetic=mode, limits=opts)
+        c.add_observable(probes)
+        return c
+    full = setup().run(threads=1)
+    # Each source has one centre on a set of disconnected dimers, so each
+    # susceptibility differs from its uniform value by a single known phase.
+    import cmath
+    import math
+    centers = {"x": 0, "y": 1.25, "b": .625}
+    if classical:
+        direct = {"classical_reference": True}
+    else:
+        direct = {"thermal_half_powers": False, "selection_rules": False}
+        if backend == "local":
+            direct.update(split_components=False, local_graphs=False)
+        else:
+            direct.update(sector_blocks=False, thermal_graphs=False)
+    for opts in ({}, direct):
+        c = setup(**opts)
+        for i, x in enumerate(probes):
+            for y in list(probes)[i:]:
+                c.add_susceptibility(x, y, spatial=True)
+        out = c.run(threads=1)
+        out.save(tmp_path/"mixed.json")
+        r = glc.Result.load(tmp_path/"mixed.json")
+        for x, y in product(probes, repeat=2):
+            same(r.susceptibility(x, y), full.susceptibility(x, y))
+            q = .349
+            phase = cmath.exp(1j*math.tau*q*(centers[y]-centers[x]))
+            got = r.susceptibility(x, y, momentum=[q])
+            assert got.coefficients == pytest.approx(
+                [v*phase for v in full.susceptibility(x, y).coefficients], abs=1e-14, rel=0)
+
+
+def test_path_next_order_and_nonlinear_fallback():
+    m = glc.model()
+    a = m.add_spin(1)
+    m.add_exchange(a, a, [1], J)
+    x, y, z = glc.spin_components()
+    out = []
+    for path in (False, True):
+        c = glc.high_temperature(m, order=6, limits=dict(thermal_path_weights=path))
+        c.add_observable({"x": glc.spin("x"), "z": glc.spin("z"),
+                          "mixed": glc.onsite([x+z*z])})
+        for first in ("x", "mixed"):
+            c.add_susceptibility(first, "z", spatial=True)
+        out.append(c.run(threads=1))
+    for first in ("x", "mixed"):
+        for q in ([0], [.326]):
+            same(*(r.susceptibility(first, "z", momentum=q) for r in out))
+
+
+def test_spatial_raw_three_levels():
+    m = glc.model()
+    a = m.add_local([[0, .1, 0], [.1, 0, 0], [0, 0, .7]],
+                    {"q": [[0, 1j, .1], [-1j, 1, 0], [.1, 0, -.2]]})
+    def run(spatial):
+        c = glc.high_temperature(m, order=5)
+        c.add_expectation("q", glc.operator(a,"q"))
+        c.add_susceptibility("q", spatial=spatial)
+        return c.run(threads=1)
+    full, r = run(False), run(True)
+    same(r.susceptibility("q", momentum=[.37], per="cell"),
+         full.susceptibility("q", per="cell"))
+    with pytest.raises(ValueError, match="cell"):
+        r.susceptibility("q", momentum=[.37])

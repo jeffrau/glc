@@ -1,5 +1,4 @@
 """Longitudinal pair response of a honeycomb XXZ magnet at zero applied field."""
-import argparse
 from math import sqrt
 
 import glc
@@ -18,24 +17,18 @@ def calculation(order=4, h=1.8):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--order", type=int, default=4)
-    parser.add_argument("--h", type=float, default=1.8, help="reference energy in meV")
-    parser.add_argument("--threads", type=int, default=1)
-    parser.add_argument("--save")
-    args = parser.parse_args()
-    result = calculation(args.order, args.h).run(threads=args.threads)
-    if args.save:
-        result.save(args.save)
+    order = 4
+    h = 1.8  # meV
+    result = calculation(order, h).run(threads=1)
     q = [[.5, 0]]
     point, = result.pair_weight_series(q)
     weights = point.total_weight("sz")
-    print("Hamiltonian order", result.order, "at reference energy", args.h, "meV")
+    print("Hamiltonian order", result.order, "at reference energy", h, "meV")
     print("Integrated Szz pair weight through order", weights.order)
     print(list(weights.coefficients))
     # A small relative-coordinate cutoff and a truncated series illustrate the API.
     grid = [2 + i/4 for i in range(13)]
-    point, = result.pair_spectrum(q, at=1, cutoff=max(5, args.order), mesh=24,
+    point, = result.pair_spectrum(q, at=1, cutoff=max(5, order), mesh=24,
                                   frequencies=grid, eta=.1)
     print("Continuum intervals (meV)", point["continuum"])
     print("Bound energies (meV)", [p.energy for p in point.bound_states])

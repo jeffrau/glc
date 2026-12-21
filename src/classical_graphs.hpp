@@ -47,7 +47,8 @@ template <class T> struct Evaluator {
                 if (k == 1)
                     signs[n] = 1;
                 bonds.push_back(exponential(b.terms, signs, r, space));
-                if (n == 1 && k == 1) {
+                if (r.order > 0 && n == 1 && k == 1) {
+                    // The odd sector first appears at order one.
                     // The even sector is independent of both signs. Account
                     // for log(cosh) once per lattice link, so linked subtraction
                     // never has to cancel it between large trees. The remaining

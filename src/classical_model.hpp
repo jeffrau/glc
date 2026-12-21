@@ -292,8 +292,8 @@ struct Settings {
     ThermalPairs selected;
     std::vector<json> probes;
     Settings(const json &input, int override_order) {
-        keys(input, {"model", "expansion", "limits", "symmetry", "observable", "observables", "susceptibilities",
-                     "static_structure"});
+        keys(input, {"model", "expansion", "limits", "symmetry", "observable", "observables",
+                     "susceptibilities", "static_structure", "spatial_susceptibilities"});
         auto &e = input.at("expansion");
         keys(e, {"kind", "order", "field_order", "algorithm", "arithmetic"});
         renormalized = e.value("algorithm", "clusters") == "experimental_renormalized";
@@ -301,8 +301,10 @@ struct Settings {
                     (renormalized || e.value("algorithm", "clusters") == "clusters"),
                 "only high_temperature clusters are available");
         if (renormalized) {
-            require(!input.contains("static_structure"),
-                    "renormalized scalar diagrams do not support static_structure");
+            require(!input.contains("static_structure") &&
+                        !input.contains("spatial_susceptibilities"),
+                    "renormalized scalar diagrams do not support static_structure or spatial "
+                    "susceptibilities");
             // Share exactly the production thermodynamic source validation.
             auto request = input;
             request["expansion"]["algorithm"] = "clusters";

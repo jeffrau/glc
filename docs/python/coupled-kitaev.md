@@ -117,7 +117,7 @@ From the root of a checkout with the experimental build on the Python
 path, run
 
 ```sh
-python examples/python/coupled_kitaev_111.py --order 6 --threads 16
+python examples/python/coupled_kitaev_111.py
 python scripts/check_coupled_kitaev.py build/field-study --threads 16 --checks
 ```
 

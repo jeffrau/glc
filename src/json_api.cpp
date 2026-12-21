@@ -865,6 +865,9 @@ static json calculate(const json &input, int override_order, Progress progress,
             thermal_output(out, r, [&](const std::string &name, const Series &s) {
                 add(name, s, "beta");
             });
+            quantum_spatial_response<Observable>(
+                out, input, m, order, limits, int(m.atoms.size()),
+                [&](const json &q) { return thermal_observable(q, m); }, progress);
         }
         out["backend"] = kind;
         out["enumeration"] = encode_enumeration(r.enumeration);
@@ -1491,6 +1494,8 @@ json run_json(const json &input, int override_order, Progress progress) {
         throw std::invalid_argument("NLCE requires floating arithmetic");
 #endif
     }
+    if (input.contains("time_correlations"))
+        throw std::invalid_argument("time correlations require thermal NLCE");
 #ifndef GLC_QUAD
     if (input.at("expansion").value("arithmetic", "floating") == "quad") {
         json patch = json::object();

@@ -372,6 +372,12 @@ Trace trace(const Prepared &p, const Batch &batch, const TracePlan &rules,
     entries.clear();
     Sparse h = -sparse_cluster_operator(p, c, basis);
     timer.next(&Work::trace);
+    return trace_insertions(h, ops, batch, rules.derivatives(batch, c), order, limits);
+}
+
+Trace trace_insertions(const Sparse &h, const Operators &ops, const Batch &batch,
+                       const std::vector<bool> &skip, std::size_t order, const Limits &limits) {
+    const auto d = h.rows();
     std::vector<Real> scale(order + 1, Real(1) / d);
     for (std::size_t k = 1; k <= order; ++k)
         scale[k] = scale[k - 1] / k;
@@ -382,7 +388,6 @@ Trace trace(const Prepared &p, const Batch &batch, const TracePlan &rules,
     std::size_t largest = 0, peak = 0;
     // Skip scalar contractions only. Even a forbidden trace may require
     // nonzero matrix recurrences to obtain subsequent field powers.
-    const auto skip = rules.derivatives(batch, c);
     auto blocks = trace_blocks(h, ops, limits.sector_blocks, [&](const Sparse &block, const Operators &local) {
         auto size = std::size_t(block.rows());
         largest = std::max(largest, size);

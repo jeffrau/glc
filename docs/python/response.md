@@ -21,7 +21,7 @@ $$
 $$
 
 The derivatives are taken at zero **extra** source, with the physical
-field still present. The susceptibility matrix is symmetric. Its entries
+field still present. The uniform susceptibility matrix is symmetric. Its entries
 have units of the product of the two operators divided by energy.
 
 ```python
@@ -92,7 +92,7 @@ assert response.susceptibility("y", "x").coefficients == (0,) * 6
 
 ```text
 calc.add_expectation(name, op=...)
-calc.add_susceptibility(first, second=None)
+calc.add_susceptibility(first, second=None, *, spatial=False)
 ```
 
 `add_expectation("z", op)` and a mapping of names both work. If you mix
@@ -109,6 +109,79 @@ does not affect the requested [equal-time products](#ordered-products).
 A means-only run drops all second source derivatives. The quantum trace
 then needs no derivative matrices. A classical expansion drops the unused
 quadratic terms from the source polynomial.
+
+## Static susceptibility at any momentum
+
+For a spin-half Heisenberg antiferromagnet on the square lattice, use
+one spin in the primitive cell. Register the source once and ask for
+its spatial response. Add the equal-time measurement separately if you
+also want the connected structure factor.
+
+```python
+square = glc.unit_cell([1, 0], [0, 1])
+square.add_site([0, 0])
+af = glc.model(square, spin=0.5)
+af.add_exchange(glc.neighbours(square), 1)
+scan = glc.high_temperature(af, order=6)
+scan.add_expectation("z", glc.spin("z"))
+scan.add_susceptibility("z", spatial=True)
+scan.add_covariances()
+sample = scan.run(threads=1)
+
+q = [0.31, 0.17]
+uniform = sample.susceptibility("z")
+staggered = sample.susceptibility("z", momentum=[0.5, 0.5])
+chi_q = sample.susceptibility("z", momentum=q)
+s_q = sample.static_structure_factor("z", momentum=q)
+assert uniform.coefficients[:3] == (0, 0.25, -0.25)
+assert staggered.coefficients[:3] == (0, 0.25, 0.25)
+assert chi_q.order == 5 and s_q.order == 6
+```
+
+```text
+r.static_structure_factor(first, second=None, *, momentum=(0,), per='site')
+```
+
+Both readers accept arbitrary finite momenta in reciprocal lattice units.
+After `save` and `glc.Result.load`, you can sample an entirely new path
+from the stored displacements. The [basis phases](correlations.md#basis-phases)
+include each spin position or bond centre. In a cell with several sites,
+adding a reciprocal lattice vector can change the relative phases.
+
+For Hermitian sources the static response per spin is
+
+$$
+\chi_{AB}(q)=\frac{1}{N_s}\int_0^\beta d\tau\,
+\langle\delta A(-q,\tau)\,\delta B(q,0)\rangle .
+$$
+
+The structure factor uses the equal-time product at $\tau=0$. For
+classical spins $\chi_{AB}(q)=\beta S_{AB}(q)$. Quantum spins generally
+require the full integral, as in the [one-spin example](#one-spin-in-a-field).
+The structure-factor reader returns the same connected data as
+`variance` for one argument or `covariance` for two.
+
+For a mixed response, register both sources and call
+`calc.add_susceptibility("a", "b", spatial=True)` once. The reverse
+pair is included. The spatial susceptibility matrix is Hermitian.
+Diagonal entries are real series. Mixed entries at nonzero momentum
+are complex series. Use `r.susceptibility_tensor(momentum=q)` after
+requesting every pair in the desired tensor. A real linear combination
+requires all the pairs that enter its expansion.
+
+The spatial pass also supplies the uniform susceptibility, even if
+`add_observable` had already requested it. Omitting `momentum` or
+passing zero reads the ordinary real series, including on older results.
+A nonzero momentum requires saved spatial data. Reading a susceptibility
+never launches a solver.
+
+Use floating or quad arithmetic, ordinary high-temperature clusters and
+`field_order=2`. Quantum spins, general quantum sites, grouped spins and
+classical spins share this interface. Spatial queries can cost substantially
+more than uniform responses. At order $N$ the susceptibility needs
+displacement weights through $\beta^{N-2}$ followed by a factor of $\beta$.
+The structure factor needs weights through $\beta^N$ and can reach the
+cluster limit earlier. Request only the measurements you need.
 
 ## Higher field derivatives
 

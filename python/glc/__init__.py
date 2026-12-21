@@ -1,4 +1,8 @@
-"""Linked-cluster series for quantum and classical magnets, backed by the native C++ engine.
+"""Linked-cluster expansions for quantum and classical magnets, backed by the native C++ engine.
+
+Use nlce for thermal or ground-state cluster sums, renyi_entropy for
+ground-state spatial cuts, quench_nlce for real-time evolution and
+diagonal_ensemble_nlce for infinite-time averages on each cluster.
 
 ``run`` accepts Python mappings with physical spins and native CLI JSON files. Coefficients
 multiply ordinary powers, never powers divided by factorials. The expansion
@@ -35,6 +39,10 @@ from .operators import spin, moment, onsite, operator, product, components, bond
 from .calculations import frequency_moments, high_temperature, high_field, ising, local_product
 from .operators import cartesian_moments, cartesian_spins
 from . import measurements as _measure, neutron as _neutron
+from ._nlce import (NLCEPlan, NLCEResult, nlce, sites, bonds, cells, rectangles,
+                    simplices, tiles, unit, units)
+from ._nlce_states import (spin_product, product_state, quench_nlce, diagonal_ensemble_nlce,
+                           renyi_entropy, QuenchResult, DiagonalEnsembleResult, NLCEEntanglement)
 
 __version__ = _native.__version__
 has_spglib = _native.has_spglib
@@ -53,6 +61,10 @@ __all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipole
            "entropy_energy_series", "entropy_regularizer", "entropy_pade", "EntropyContinuation"]
 
 
+__all__ += ["nlce", "NLCEPlan", "NLCEResult", "sites", "bonds", "cells", "rectangles",
+            "simplices", "tiles", "unit", "units",
+            "spin_product", "product_state", "quench_nlce", "diagonal_ensemble_nlce",
+            "renyi_entropy", "QuenchResult", "DiagonalEnsembleResult", "NLCEEntanglement"]
 __all__ += ["classical_spin", "classical_ising", "classical_planar", "classical_heisenberg",
             "as_classical", "as_classical_ising", "as_classical_planar", "as_classical_heisenberg"]
 __all__ += ["cartesian_moments", "cartesian_spins",
@@ -868,6 +880,9 @@ class Result(_measure._moment_series, Mapping):
                     lines.append(f"selected susceptibilities: {len(selected)}")
                 if selected is None or selected:
                     methods.append("susceptibility")
+                if "spatial_susceptibilities" in data:
+                    spatial = data["spatial_susceptibilities"]
+                    lines.append(f"spatial susceptibilities: {len(spatial['pairs'])}")
                 if ("static_structure" not in data and arithmetic != "rational"
                         and getattr(self, "_live_thermal", False)):
                     lines.append("equal-time data absent (covariance would run an extra calculation)")
@@ -878,7 +893,8 @@ class Result(_measure._moment_series, Mapping):
             methods.append("static_response")
         if "static_structure" in data:
             lines.append("equal-time channels: " + ", ".join(data["static_structure"]["channels"]))
-            methods.extend(("variance", "covariance", "correlation", "connected_correlations"))
+            methods.extend(("static_structure_factor", "variance", "covariance",
+                            "correlation", "connected_correlations"))
         if data.get("hopping"):
             flavors = len(data.get("excitation_flavors", ()))
             label = "one-particle hopping"
@@ -1003,8 +1019,18 @@ class Result(_measure._moment_series, Mapping):
             return self._thermal_series("observable", per)
         return self._thermal_series(self["thermal_response"]["expectation_keys"][i], per)
 
-    def susceptibility(self, first, second=None, *, per="site"):
-        """Static d<Q_first>/ds_second for H - sum(s_i Q_i)."""
+    def susceptibility(self, first, second=None, *, momentum=None, per="site"):
+        """Static d<Q_first>/ds_second for H - sum(s_i Q_i).
+
+        For nonzero momentum in reciprocal lattice units first request
+        add_susceptibility(first, second, spatial=True). Return a real Series
+        for a diagonal channel and a ComplexSeries for a mixed spatial pair.
+        Omitted and explicit zero momentum both use the saved uniform series.
+        """
+        if momentum is not None:
+            q = _measure._vec(momentum)
+            if any(q):
+                return _measure.spatial_susceptibility(self, first, second, q, per)
         if isinstance(first, Mapping) or isinstance(second, Mapping):
             left = tuple(self._source_terms(first))
             right = left if second is None else tuple(self._source_terms(second))
@@ -1052,12 +1078,13 @@ class Result(_measure._moment_series, Mapping):
         result.name, result.normalization = label, value.normalization
         return result
 
-    def susceptibility_tensor(self, names=None, *, per="site"):
-        """Symmetric matrix of Series, optionally restricted to ordered names."""
+    def susceptibility_tensor(self, names=None, *, momentum=None, per="site"):
+        """Hermitian susceptibility matrix, optionally restricted to ordered names."""
         names = self.observable_names if names is None else tuple(names)
         if not names:
             raise ValueError("expected named thermal observables")
-        return tuple(tuple(self.susceptibility(a, b, per=per) for b in names) for a in names)
+        return tuple(tuple(self.susceptibility(a, b, momentum=momentum, per=per)
+                           for b in names) for a in names)
 
     def static_response(self, *, per="site"):
         """Read the saved zero-temperature response per physical spin or per='cell'.
@@ -1117,6 +1144,17 @@ class Result(_measure._moment_series, Mapping):
         Loaded results only use saved data. Momentum is in reciprocal units.
         """
         return _measure.covariance(self, first, second, momentum, per)
+
+    def static_structure_factor(self, first, second=None, *, momentum=(0,), per="site"):
+        """Connected equal-time structure factor at any reciprocal wavevector.
+
+        With one operator return variance. With two return their ordered
+        covariance. For a saved calculation request add_static_structure_factor
+        or add_covariances before running. See covariance for live-result costs.
+        """
+        if second is None:
+            return self.variance(first, momentum=momentum, per=per)
+        return self.covariance(first, second, momentum=momentum, per=per)
 
     def variance(self, name, *, momentum=(0,), per="site"):
         """Real equal-time variance of a translated sum. See covariance for cost."""
@@ -1651,8 +1689,11 @@ class ExactResult(Result):
 
 
 def _result(data):
+    if data.get("backend") in ("nlce_quench", "nlce_diagonal_ensemble"):
+        return (QuenchResult if data["backend"] == "nlce_quench" else DiagonalEnsembleResult)(data)
+    if data.get("backend") == "nlce_entanglement":
+        return NLCEEntanglement(data)
     if data.get("backend") in ("nlce", "nlce_plan"):
-        from ._nlce import NLCEResult, NLCEPlan
         return (NLCEResult if data["backend"] == "nlce" else NLCEPlan)(data)
     if "coefficient_encoding" in data or data.get("arithmetic") == "rational":
         return ExactResult(data)

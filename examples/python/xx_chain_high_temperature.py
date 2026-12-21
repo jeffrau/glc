@@ -1,14 +1,9 @@
-"""XX-chain high-temperature coefficients; spin-half, J=1, default order8."""
-import argparse
+"""Spin-half XX chain through eighth order in inverse temperature with J = 1."""
 import glc
-parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--order",type=int,default=8)
-parser.add_argument("--save")
-args=parser.parse_args()
-cfg=glc.load_example("xx_chain_high_temperature")
-result=glc.run(cfg,order=args.order)
+
+cfg = glc.load_example("xx_chain_high_temperature")
+result = glc.run(cfg, order=8)
 for name in result.series_names:
     if name.endswith("_per_site"):
-        s=result.series(name)
-        print(name,"known order",s.order,"coefficients",s.coefficients)
-if args.save:result.save(args.save)
+        series = result.series(name)
+        print(name, "known order", series.order, "coefficients", series.coefficients)

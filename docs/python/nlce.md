@@ -2,11 +2,22 @@
 
 [Python guide](../python-interface.md) · [Runnable example](../../examples/python/nlce.py) · [Observables](observables.md)
 
-**Experimental.** Use `glc.experimental.nlce` to calculate equilibrium properties of
-a quantum model at specified temperatures. Each finite open cluster is solved
-by full diagonalization. A single spectrum serves the entire temperature grid.
-The order counts sites, bonds, boxes or other building blocks. Use
-`glc.high_temperature` when you want Taylor coefficients in inverse temperature.
+Use `glc.nlce` to compute equilibrium properties of a quantum model at
+specified temperatures or in its [ground state](#zero-temperature).
+At positive temperatures one full diagonalization of each distinct open
+cluster supplies the entire grid. Each order adds clusters of a given size.
+The [expansion scheme](#choose-what-grows) specifies how to count that size.
+
+The result contains numerical increments and partial sums. For Taylor
+coefficients in inverse temperature, use `glc.high_temperature` instead.
+
+```text
+glc.nlce(model, *, order, temperatures=None, betas=None, expansion=None, symmetry=None, limits=None, backend=None, solver='auto', ground_state=False)
+```
+
+The same cluster schemes support [quenches, diagonal ensembles and spatial entanglement](nlce-states.md).
+Use `glc.quench_nlce` or `glc.diagonal_ensemble_nlce` with a prepared product state.
+For a spatial cut, pass a ground-state calculation to `glc.renyi_entropy`.
 
 ## A first calculation
 
@@ -14,17 +25,16 @@ Take the spin-half square-lattice Heisenberg antiferromagnet with $J=1$.
 
 ```python
 import glc
-from glc import experimental as ex
 
 cell = glc.unit_cell([1, 0], [0, 1])
 a = cell.add_site([0, 0])
 m = glc.model(cell, spin=.5)
 m.add_exchange(glc.neighbours(cell), 1)
 
-c = ex.nlce(m, temperatures=[1, 2, 4], order=6)
+c = glc.nlce(m, temperatures=[1, 2, 4], order=6)
 c.add_observable("z", glc.spin("z"))
-print(c.plan())
 r = c.run()
+print(r.plan)
 
 print(r.orders)
 print(r.energy.at_order(6))
@@ -56,14 +66,14 @@ The saved request has an explicit
 chain = glc.model(field=[0, 0, 3])
 s = chain.add_spin(.5)
 chain.add_exchange(s, s, [1], 1.)
-gs = ex.nlce(chain, order=5, ground_state=True)
+gs = glc.nlce(chain, order=5, ground_state=True)
 gs.add_expectation({"x": glc.spin("x"), "z": glc.spin("z")})
 gs.add_covariances()
 gs.add_susceptibility("x")
 zero = gs.run()
 print(zero.energy.at_order(5), zero.expectation("z").at_order(5))
 print(zero.susceptibility("x").at_order(5))
-print(zero["plan"]["orders"][-1]["min_cluster_gap"])
+print(zero.plan.orders[-1]["min_cluster_gap"])
 ```
 
 Here the fully polarized energy per spin is $-5/4$ and the transverse
@@ -78,7 +88,7 @@ $$
 \frac{\langle0|A|j\rangle\langle j|B|0\rangle}{E_j-E_0}.
 $$
 
-Entropy, heat capacity and log partition are unavailable on this route.
+Thermodynamic entropy, heat capacity and log partition are unavailable on this route.
 The solver stops at a degenerate or numerically unresolved lowest level,
 even on an isolated site. Use a sufficiently low positive temperature if
 you want the thermal mixture. That is a different physical prescription.
@@ -96,16 +106,16 @@ configure GLC with `-DGLC_WITH_XDIAG=ON` and an installed
 [XDiag 0.6.0](https://github.com/awietek/xdiag/tree/v0.6.0) CMake package
 on `CMAKE_PREFIX_PATH`. Build XDiag with position-independent code for
 the Python module. The dependency is optional and disabled by default.
-Check availability with `glc.has_xdiag` or `glc::experimental::has_xdiag()`.
+Check availability with `glc.has_xdiag` or `glc::has_xdiag()`.
 
 ```python
-iter_gs = ex.nlce(chain, order=11, ground_state=True, solver="auto")
+iter_gs = glc.nlce(chain, order=11, ground_state=True, solver="auto")
 iter_gs.add_expectation({"x": glc.spin("x"), "z": glc.spin("z")})
 iter_gs.add_covariances()
 print(iter_gs.plan().orders[-1]["xdiag_candidates"])
 iterated = iter_gs.run(threads=1)
 print(iterated["solver"], iterated.energy.at_order(11))
-print(iterated["plan"]["orders"][-1])
+print(iterated.plan.orders[-1])
 ```
 
 | `solver` | Selection |
@@ -151,12 +161,21 @@ even on a recovered solve. The CLI sends these to stderr.
 
 ## Choose what grows
 
+```text
+glc.sites()
+glc.bonds()
+glc.cells()
+glc.rectangles(*, ordering='area')
+```
+
+The default is `glc.sites()`.
+
 A new calculation takes a snapshot of the model. Choose the expansion
 independently of the solver or the measurements.
 
 ```python
-for expansion in [ex.sites(), ex.bonds(), ex.cells(), ex.rectangles()]:
-    calc = ex.nlce(m, order=4, temperatures=2, expansion=expansion)
+for expansion in [glc.sites(), glc.bonds(), glc.cells(), glc.rectangles()]:
+    calc = glc.nlce(m, order=4, temperatures=2, expansion=expansion)
     print(calc.describe(), calc.run().energy.values)
 ```
 
@@ -187,6 +206,13 @@ maximum Hilbert space before using extent order in two or three dimensions.
 
 ## Triangles, tetrahedra and custom groups
 
+```text
+glc.simplices(k, *, bonds, remaining='error')
+glc.tiles(seed, *, bonds, remaining='error')
+glc.unit(*, links)
+glc.units(templates, *, remaining='error')
+```
+
 In a kagome model the elementary triangles share vertices. Each nearest
 neighbour link has exactly one owner. This lets us choose a triangle as
 the object added at each order. It does not require treating overlapping
@@ -198,16 +224,16 @@ a, b, d = [cell.add_site(p) for p in ([0, 0], [.5, 0], [0, .5])]
 kagome = glc.model(cell, spin=.5)
 nn = glc.neighbours(cell)
 kagome.add_exchange(nn, 1)
-triangles = ex.simplices(3, bonds=nn)
-calc = ex.nlce(kagome, expansion=triangles, order=4, betas=[0, .5, 1])
+triangles = glc.simplices(3, bonds=nn)
+calc = glc.nlce(kagome, expansion=triangles, order=4, betas=[0, .5, 1])
 plan = calc.plan()
 print(plan.units, plan.unit_incidence)
 print(calc.run().entropy().values)
 
-seed = ex.tiles([a, b, d], bonds=nn)
-explicit = ex.units([[a, b, d], [a, b.at([-1, 0]), d.at([0, -1])]])
+seed = glc.tiles([a, b, d], bonds=nn)
+explicit = glc.units([[a, b, d], [a, b.at([-1, 0]), d.at([0, -1])]])
 for scheme in [seed, explicit]:
-    check = ex.nlce(kagome, expansion=scheme, order=4, betas=1).plan()
+    check = glc.nlce(kagome, expansion=scheme, order=4, betas=1).plan()
     assert check.units == plan.units
 ```
 
@@ -220,14 +246,14 @@ or multiple owners. Supply explicit groups if many patterns are possible
 or discovery exceeds one million candidate steps.
 
 For `units(...)` a list of sites selects every declared link inside that
-template. To select particular links, use `ex.unit(links=...)` instead.
+template. To select particular links, use `glc.unit(links=...)` instead.
 Each pair consists of two site handles or images. For example, a square
 lattice can be covered by a translated right angle with two owned links.
 
 ```python
 s = m.cell.sites[0]
-corner = ex.unit(links=[(s, s.at([1, 0])), (s, s.at([0, 1]))])
-corners = ex.nlce(m, expansion=ex.units([corner]), order=2, temperatures=1)
+corner = glc.unit(links=[(s, s.at([1, 0])), (s, s.at([0, 1]))])
+corners = glc.nlce(m, expansion=glc.units([corner]), order=2, temperatures=1)
 print(corners.plan())
 ```
 
@@ -235,7 +261,7 @@ Every group must be connected. A bond must belong to exactly one
 translated group. For example, selecting every square plaquette would
 assign each link twice. A checkerboard covering needs a larger translation
 cell. If you add more interactions to a triangle model, specify
-`ex.simplices(3, bonds=nn, remaining="bonds")` to count each uncovered
+`glc.simplices(3, bonds=nn, remaining="bonds")` to count each uncovered
 link as one additional group. Uncovered links ordinarily raise an error.
 Only selected groups contribute links, even when a cluster already contains
 the vertices of an unselected group.
@@ -261,7 +287,7 @@ All subtractions use extensive finite-cluster values before normalization.
   susceptibility generally differs from $\beta$ times its variance.
 
 ```python
-calc = ex.nlce(m, order=4, betas=[0, .5, 1])
+calc = glc.nlce(m, order=4, betas=[0, .5, 1])
 calc.add_expectation({"x": glc.spin("x"), "z": glc.spin("z")})
 calc.add_susceptibility("z")
 calc.add_covariances(momenta=[[0, 0], [.5, .5]])
@@ -270,7 +296,7 @@ print(response.expectation("z").values)
 print(response.susceptibility("z").values)
 print(response.covariance("x", "z", momentum=[.17, .29]).values)
 print(response.variance("z", momentum=[.5, .5]).values)
-print(response.correlation("z", "z", [1, 0]).values)
+print(response.connected_correlation("z", "z", [1, 0]).values)
 ```
 
 The ordered connected tensor uses $\langle A^\dagger B\rangle-
@@ -279,43 +305,198 @@ every real-space component pair. Requested `momenta` and `pairs` are
 validated and saved with the input. Evaluate any momentum afterwards.
 The phase for the ordered pair $(a,b)$ at cell displacement $R$ is
 $\exp[2\pi i q\cdot(R+r_b-r_a)]$. Component positions include constituent
-offsets and bond centres. `correlation(a, b, delta)` accepts either two
+offsets and bond centres. `connected_correlation(a, b, delta)` accepts either two
 names or individual component indices from `response["components"]`.
 Names sum the corresponding components at the given cell displacement
-without applying Fourier phases.
+without applying Fourier phases. The default displacement is the home cell.
+Use `per="cell"` for the cell sum or the default `per="site"` for the
+sum divided by the number of physical spins.
+
+Use `connected_correlation` across both thermal APIs. For compatibility,
+the older NLCE `correlation(a, b, delta)` still gives the connected pair.
+Ordinary GLC's `correlation` includes the product of means by default.
+NLCE saves only the connected pairs.
+
+`variance` checks the imaginary part of each diagonal increment and returns
+real values. As in ordinary GLC, a non-real diagonal beyond roundoff raises
+`ValueError`. Use `covariance` to inspect complex values.
+
+## Equilibrium time correlations
+
+Use `calc.add_time_correlations(probes, times=..., pairs=...)` for ordered
+connected correlations at **zero momentum**. Supply one temperature or
+one inverse temperature, including `betas=[0]` at infinite temperature.
+This measurement uses the equilibrium density matrix of the same
+Hamiltonian that generates the time evolution. For a prepared state use
+[a quench](nlce-states.md#quench-from-a-product-state).
+
+For example, on a spin-half Heisenberg chain with exchange one, define the
+oriented current $J=\sum_i (S_i^x S_{i+1}^y-S_i^y S_{i+1}^x)$. Its
+infinite-temperature variance is $1/8$ per link. A single site carries
+no current. A two-site cluster supplies the first contribution.
+
+```python
+import glc
+
+chain = glc.model()
+site = chain.add_spin(.5)
+link = chain.add_exchange(site, site, [1], 1.)
+current = glc.bond_operator(link.bond, [[0, 1, 0], [-1, 0, 0], [0, 0, 0]])
+probes = {"current": current, "x": glc.spin("x")}
+times = [0, .25, .5, 1., 2.]
+trace = glc.nlce(chain, order=6, betas=[0])
+trace.add_time_correlations(probes, times=times,
+                            pairs=[("current", "current"), ("x", "current")])
+trace.add_static_structure_factor({"current": current})
+equilibrium = trace.run()
+jj = equilibrium.time_correlation("current")
+print(jj.times, jj.at_order(6))
+print(equilibrium.time_correlation("x", "current").at_order(6))
+print(equilibrium.variance("current").at_order(6))
+```
+
+Each named probe sums its local or bond insertions on the open cluster.
+Use the same operators as for `add_static_structure_factor`, including
+non-Hermitian named local operators. Omitting `pairs` requests the
+autocorrelation of each probe. Otherwise GLC evaluates only the listed
+ordered pairs. The first operator is adjointed. Request both directions
+explicitly if you need them at the same time.
+
+With $\hbar=1$ and $p_n=e^{-\beta E_n}/Z$, each finite cluster contributes
+
+$$
+C_{AB}(t)=\langle A^\dagger(t) B(0)\rangle_\beta
+-\langle A\rangle_\beta^*\langle B\rangle_\beta
+=\sum_{nm} p_n A_{mn}^* B_{mn} e^{-i(E_m-E_n)t}
+-\langle A\rangle_\beta^*\langle B\rangle_\beta .
+$$
+
+The solver keeps transitions between symmetry sectors and within
+degenerate eigenspaces. It subtracts the product of the two thermal means
+**on each finite cluster** before subtracting embedded child weights.
+The result can include genuine time-independent fluctuations. This ordered
+product is generally complex, even for an autocorrelation. It satisfies
+$C_{AB}(t)^*=C_{BA}(-t)$. The real part and the magnitude can differ.
+
+- `equilibrium.time_correlation(first, second=None, per="site")` returns
+  a complex curve with `orders`, `times`, `increments`, `values`, `.real`
+  and `.imag`. Use `per="cell"` for a cell sum. A matrix model without a
+  physical spin count requires this option.
+- Times are in inverse energy units. Negative times, duplicates and input
+  order are preserved. Other equilibrium quantities keep their temperature
+  axis. `equilibrium.time_pairs` lists the requested pairs.
+- At $t=0$ the result equals the ordered covariance at zero momentum.
+  To request static susceptibility separately, use `add_observable` or
+  `add_susceptibility`. The static derivative uses the Kubo integral.
+- The signed derivatives are $C_{AB}^{(k)}(0)=(-i)^k M_k^{AB}$ in the
+  [frequency moment convention](frequency-moments.md). Check cluster
+  order convergence separately at each time.
+
+In general, a $D$-state trace requires the full eigenbasis, with operator
+columns processed in batches. The phase sum costs up to $D^2$ terms per
+time and ordered pair. A probe certified constant on each Hamiltonian
+component makes the pair time independent. The planner can then use the
+diagonal of the other probe. Use `trace.plan()` before increasing the order.
+This interface provides time samples only. It performs no frequency
+broadening, continuation or transport extrapolation.
 
 ## Inspect the calculation
+
+`calc.plan()` returns a `glc.NLCEPlan`. The result of `calc.run()` is a
+`glc.NLCEResult`. Each type has its own `save` and `load` methods.
 
 `describe()` is a quick summary. `plan()` enumerates the geometry, counts
 embeddings and estimates workspace without building the many-body Hamiltonians.
 `run()` builds a fresh plan. Both accept `threads=` and optional `progress=`.
-A result can be saved without any original site handles.
+After a run, `r.plan` reads the recorded geometry and resource statistics
+directly from the result. It works after loading, without repeating planning
+or diagonalization. `r.plan.orders` contains the statistics for each order.
+`r.orders` gives just the order labels, including zero when present.
 
 ```python
 r.save("thermal.json")
-loaded = ex.NLCEResult.load("thermal.json")
+loaded = glc.NLCEResult.load("thermal.json")
 assert loaded.energy == r.energy
-print(loaded["plan"]["orders"][-1])
+print(loaded.plan.orders[-1])
 ```
 
 `glc.run(calc.request())` gives the same calculation. The native JSON
 request has `expansion.kind="nlce"`, a tagged `scheme`, an integer
 `order` and one of `betas`, `temperatures` or `ground_state=true`. The CLI accepts this via
 `glc run request.json` after serialization with `glc.native_input`.
-C++ callers can pass a physical `glc::OperatorModel` and an
-`NLCERequest` to `glc::experimental::nlce` from `glc/nlce.hpp`.
-C++ requests use inverse temperatures or set `ground_state` with an empty
-`betas` vector. They return increments per cell.
+In C++, include `glc/nlce.hpp` and pass a physical `glc::OperatorModel`
+and a `glc::NLCERequest` to `glc::nlce`. For example, given a model `m`,
+compute thermal increments per cell on site clusters with
+
+```cpp
+glc::NLCERequest request;
+request.order = 4;
+request.scheme.kind = glc::NLCEScheme::Kind::sites;
+request.betas = {0, 0.5, 1};
+glc::NLCEResult result = glc::nlce(m, request);
+```
+
+For zero temperature, leave `betas` empty and set `request.ground_state = true`.
+Choose the solver with `glc::NLCESolver::automatic`, `ed` or `xdiag`.
+
+For thermal time correlations set a single entry in `request.betas`.
+Populate `request.time_probes` with named local probes, `request.time_pairs`
+with ordered pairs of their zero-based indices, and `request.times` with
+the common time grid. Each `glc::NLCEQuantity::time_correlation` channel
+uses the same indices and one complex column per time. Recompile C++
+callers using the extended request type. In native JSON the top-level
+`time_correlations` object contains `probes`, `pairs` of names and `times`.
 
 Each row of `plan.orders` counts just that order. `translated` counts shapes
 per cell, `representatives` counts spatial orbits and `solves` counts newly
 encountered finite Hamiltonians. `site_counts` gives the translated
-multiplicity by number of model sites. `plan.units` gives the resolved
+multiplicity by number of model sites. `weights` counts distinct linked
+weights evaluated and `subtractions` counts the child contributions
+after combining their multiplicities. Each contribution acts on all
+temperatures and requested channels. The older `children` count includes
+repeated child embeddings. It counts all parent orientations when probes
+are present and one parent per spatial orbit for thermodynamics alone.
+
+`plan.units` gives the resolved
 endpoint pairs as basis indices with cell offsets, and
 `plan.unit_incidence` counts the groups touching each basis site.
 Inspect `largest_dimension` and `workspace_bound_bytes` before increasing
 the order. Actual results add the largest sector dimension, sector count,
 number of solves using projections and number using conserved labels.
+
+### Composite sites and memory
+
+One link between blocks of dimensions $d_1$ and $d_2$ acts on
+$D=d_1d_2$ states. For $D>64$ the planner retains the sum of products
+of the two local matrices. This applies to exchange, expectation,
+susceptibility and static correlation operators. A pair of six-spin
+blocks with spin one half has $D=4096$. Storing the full complex matrix
+of **each** link would cost 512 MiB at 32 bytes per entry.
+
+Graph matching checks both endpoint orders, the exact coefficients and
+the local matrices. Reordering summands does not affect the match.
+Algebraically equivalent factorizations written with different factors
+may be solved separately. The same conservative rule applies to symmetry
+tests on individual factors. Small links use their full matrix as before.
+
+`calc.plan()["plan"]["factored_operators"]` counts distinct ordered
+product operators retained in factored form. A plan never caches their
+columns. A run may cache the summed nonzero columns once per operator
+across jobs. The cache uses at most the remaining cluster storage budget
+and `kernel_cache_bytes`. If a table would be too large, the solver
+computes each column when needed. Inspect
+`result["plan"]["operator_cache_bytes"]` for the reserved column storage.
+These counters are separate from the ED workspace estimates.
+GLC shares the underlying matrices of named block operators across links
+and probe components. Large sparse operators use compressed columns.
+For example, a spin-one hexagon has 729 local states. A constituent
+$S^z$ has 486 nonzero entries out of 531,441. Only exact zeros are
+discarded. In the physical basis there is no change of basis to apply.
+
+The local Hamiltonian, basis matrices, genuinely dense operators and
+eigenspaces can still require substantial memory. A successful plan
+establishes the cluster geometry and estimates resources. It does not
+establish that the largest eigensolve is practical.
 
 ### Symmetries and memory
 
@@ -323,8 +504,24 @@ With spglib available, the solver checks spatial permutations against the
 physical onsite and oriented bond matrices and the chosen covering, with
 spin axes fixed. Otherwise it uses translations. Set `symmetry=False` to
 disable spatial reduction. Different embeddings can share a spectrum
-when the full decorated graphs agree. Measured operators retain their
-site maps and phases. On a finite graph the solver uses connected
+when the full decorated graphs agree.
+
+For thermodynamics, expectations and static susceptibilities, the solver
+also reuses linked weights. Each spatial operation must preserve every
+named operator, including its site weights, bond orientation and matrix
+entries. For example, a uniform magnetization on the square lattice can
+keep the quarter turns. Measuring the horizontal bonds alone removes
+those rotations. Reversing a bond exchanges the two local tensor factors.
+
+Two graphs can share a weight when they have the same order, finite
+Hamiltonian, operator assignments and subtraction rule. For site and bond
+expansions the graph determines the connected subclusters. For cells,
+units and rectangles the solver additionally compares the list of child
+weights and their multiplicities. Ordered equal-time correlations retain
+explicit placements for the entire request so displacements and Fourier
+phases survive. These rules apply at positive and zero temperature.
+
+On a finite graph the solver uses connected
 components of product states and a bounded search for commuting
 involutions, including verified site permutations and basis reversal.
 The search keeps up to six independent site permutations. When a symmetry
@@ -350,9 +547,28 @@ transported (`reused_components`, `reused_states`). `dense_blocks` lists the
 dimensions and counts of matrices actually diagonalized. Direct diagonal
 reads do not enter that histogram. `sectors` counts blocks solved or read.
 
-The thermal solver applies operators to batches of eigenvectors. All
-temperatures share the same batch. Each nonconserved response still
-includes every final state, including states in other symmetry sectors.
+For means and equal-time correlations, the thermal solver can measure
+each connected component of product states and release its eigenvectors
+before the next component. It applies each operator to batches of
+eigenvectors and keeps every product state reached by any operator,
+including states in other components. All temperatures share the same
+batch. The complete spectrum sets one partition function for the trace.
+
+A susceptibility can use this reduction if at least one of its operators
+has a certified scalar value on each component. A request with a
+susceptibility between two nonconserved operators needs the full basis
+for that Hamiltonian. The solver can also keep the full basis when that
+costs less memory, for example when many measurement assignments share
+a small cluster on a long temperature grid.
+
+`streamed_solves` counts finite Hamiltonians measured one component
+at a time. `largest_streamed_component` gives the largest number of
+product states retained together for that purpose. It can exceed
+`largest_sector` because several projected symmetry sectors can belong
+to the same component. Both streaming counters are zero when this route
+is unused.
+
+Each nonconserved response still includes every final state, including states in other symmetry sectors.
 For equal-time correlations, the two orientations are complex conjugates
 before spatial embedding. The result retains both orientations.
 
@@ -372,12 +588,14 @@ Supply an ordinary `limits` dictionary to the constructor.
 
 | Key | Effect |
 |---|---|
-| `nlce_graphs=False` | Disable reuse between isomorphic finite Hamiltonians. |
+| `nlce_graphs=False` | Disable graph reuse for finite solves and weights. Spatial reduction remains independent. |
+| `nlce_weight_reuse=False` | Keep the original subtraction for each placement, including every spatial image for measured operators. This leaves spectral graph reuse available. |
 | `sector_blocks=False` | Force one unsplit sector, including for diagonal Hamiltonians. |
 | `nlce_automorphisms=False` | Keep component splitting and skip the involution search. |
 | `nlce_pair_sectors=False` | Solve equivalent components independently while retaining parity projections. |
 | `thermal_real_arithmetic=False` | Force complex arithmetic in the eigensolver. |
-| `max_clusters`, `max_support_workspace_bytes` | Bound enumeration and estimated storage for the cluster records. |
+| `max_clusters`, `max_support_workspace_bytes` | Bound enumeration and estimated storage for cluster records and optional column tables. |
+| `kernel_cache_bytes` | Cap the shared factored operator column cache. The default is 64 MiB. Set zero to disable it. |
 | `max_states` | Optional explicit cap on the full product dimension for a solve. |
 | `nlce_max_iterations` | Positive bound per XDiag start (default 500). Requires iterative ground-state selection. |
 | `nlce_batch_columns` | Positive integer upper bound on thermal measurement columns per batch. Omit for automatic sizing. |
@@ -385,9 +603,9 @@ Supply an ordinary `limits` dictionary to the constructor.
 
 For an unreduced control set `symmetry=False` and both
 `nlce_graphs=False` and `sector_blocks=False`. The planning estimate uses
-the full dimension before sector reductions. At run time the solver can
-refine an over-budget estimate using product-state components for
-eigenvalue-only jobs. Workspace estimates exclude Python, allocator
+the full dimension before sector reductions. At run time the solver checks the actual connected components
+before admitting eligible measurements. A large preflight estimate can
+therefore drop substantially in the completed plan. Workspace estimates exclude Python, allocator
 overhead and some temporary data. They are not hard process memory limits.
 A failing run raises an exception. It never silently lowers the order.
 
@@ -458,7 +676,7 @@ The latter sequence is unusable as a low-temperature estimate.
 Full ED controls the finite-cluster trace. It provides no guarantee that
 the cluster sequence converges. There is no automatic extrapolation.
 
-The experimental solver supports finite-range quantum onsite and two-site
+NLCE supports finite-range quantum onsite and two-site
 interactions and ordinary floating arithmetic. Classical spin descriptors,
 partial thermal spectra, frequency-dependent response,
 higher derivatives, rational and quad NLCE, combined spin-space rotations

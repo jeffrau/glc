@@ -67,7 +67,7 @@ Atom spin(const json &s) {
         a.onsite = matrix(s.at("onsite"), a.twice_spin + 1);
     return a;
 }
-OperatorModel parse_local_model(const json &j, int max_d) {
+OperatorModel parse_local_model(const json &j, int max_d, bool compact=false) {
     keys(j, {"name", "dimension", "lattice", "field", "mu_b", "sites", "products", "bonds"});
     OperatorModel m;
     m.dimension = option(j, "dimension", 1);
@@ -94,7 +94,8 @@ OperatorModel parse_local_model(const json &j, int max_d) {
             if (s.contains("operators")) {
                 need(s.at("operators").is_object(), "operators must be named matrices");
                 for (auto &[name, v] : s.at("operators").items())
-                    system.operators[name] = matrix(v, d);
+                    if(compact) system.packed.emplace(name,matrix(v,d));
+                    else system.operators[name] = matrix(v, d);
             }
             if (s.contains("offsets"))
                 for (auto &[name, v] : s.at("offsets").items())
@@ -129,7 +130,7 @@ OperatorModel parse_local_model(const json &j, int max_d) {
                 bonds("internal_bonds", b.internal_bonds);
                 bonds("weak_bonds", b.weak_bonds);
             }
-            system = b.compile(field, mu, max_d);
+            system = b.compile(field, mu, max_d, compact);
         }
         if (s.contains("position"))
             system.position = vec(s.at("position"));
@@ -185,7 +186,11 @@ LocalProbe probe(const json &q, const OperatorModel &m, Real mu) {
                     d = mu * atom.g.transpose() * spin.direction;
                 Matrix op = Matrix::Zero(s.dimension(), s.dimension());
                 for (int k = 0; k < 3; k++)
-                    op += d[k] * s.operators.at(LocalSystem::spin_name(l, k));
+                    if(d[k]!=0) {
+                    auto spinop=s.named(LocalSystem::spin_name(l,k));
+                    for(int j=0;j<spinop.cols();++j)
+                        spinop.column(j,[&](int x,Complex z){op(x,j)+=d[k]*z;});
+                }
                 if (!spin.weights.empty())
                     op *= spin.weights[i];
                 add(a, op, s.position + atom.position, "spin_" + std::to_string(i++));
@@ -226,7 +231,7 @@ LocalProbe probe(const json &q, const OperatorModel &m, Real mu) {
             int a = integer(x.at("a"));
             auto &sa = m.sites.at(a);
             auto l = x.at("left").get<std::string>();
-            auto &A = sa.operators.at(l);
+            auto A = sa.named(l);
             auto pos = location(sa, l);
             auto id = x.value("id", "component_" + std::to_string(out.components.size()));
             Real factor = x.value("coefficient", Real(1));
@@ -234,7 +239,7 @@ LocalProbe probe(const json &q, const OperatorModel &m, Real mu) {
                 int b = integer(x.at("b"));
                 auto &sb = m.sites.at(b);
                 auto r = x.at("right").get<std::string>();
-                auto &B = sb.operators.at(r);
+                auto B = sb.named(r);
                 auto d = cell(x.at("delta"));
                 pos += location(sb, r);
                 for (int k = 0; k < 3; k++)
@@ -243,7 +248,7 @@ LocalProbe probe(const json &q, const OperatorModel &m, Real mu) {
                 if (x.contains("position"))
                     pos = vec(x.at("position"));
                 if (a == b && d == Cell{})
-                    add(a, factor * A * B, pos, id);
+                    add(a, factor * A.dense() * B.dense(), pos, id);
                 else
                     out.components.push_back({{{{{}, a}, {d, b}}, {{factor, A, B}}, {}}, pos, id});
             } else {
@@ -251,7 +256,7 @@ LocalProbe probe(const json &q, const OperatorModel &m, Real mu) {
                      "probe product needs a second endpoint");
                 if (x.contains("position"))
                     pos = vec(x.at("position"));
-                add(a, factor * A, pos, id);
+                out.components.push_back({{{{{},a}}, {{factor,A,{}}}, {}},pos,id});
             }
         }
     }
@@ -430,7 +435,7 @@ FrequencyResult local_frequency_moments(const json &input, int n, std::size_t by
 
 #ifndef GLC_QUAD
 OperatorModel nlce_model(const json &j, int max_dim) {
-    return parse_local_model(j, max_dim);
+    return parse_local_model(j, max_dim, true);
 }
 LocalProbe nlce_probe(const json &q, const OperatorModel &m, Real mu) {
     return probe(q, m, mu);
@@ -528,8 +533,10 @@ json run_local_json(const json &input, int override_order, Progress progress,
                     const std::string &version, bool inspect, bool covariance_only, bool coupled,
                     bool inspect_internal) {
     check_thermal_request(input);
-    keys(input, {"model", "expansion", "limits", "observable", "observables", "susceptibilities", "dynamics", "symmetry",
-                 "static_response", "static_structure", "thermal_frequency_moments", "experimental", "ground_frequency_moments", "renyi_entropy"});
+    keys(input, {"model", "expansion", "limits", "observable", "observables", "susceptibilities",
+                 "spatial_susceptibilities", "dynamics", "symmetry", "static_response",
+                 "static_structure", "thermal_frequency_moments", "experimental",
+                 "ground_frequency_moments", "renyi_entropy"});
     const auto &e = input.at("expansion");
     auto kind = e.at("kind").get<std::string>();
     need(kind == "local_product" || kind == "high_temperature",
@@ -903,6 +910,10 @@ json run_local_json(const json &input, int override_order, Progress progress,
         if (result.thermal_response) {
             const auto &t = *result.thermal_response;
             thermal_output(out, t, add);
+            quantum_spatial_response<LocalProbe>(
+                out, input, cm, n, limits, cm.physical_spins,
+                [&](const json &q) { return probe(q, cm.model, j.value("mu_b", Real(1))); },
+                progress);
             if (!t.work_seconds.empty())
                 out["thermal_work_seconds"] = t.work_seconds;
             out["cluster_orbits"] = t.cluster_orbits;

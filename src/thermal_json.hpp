@@ -3,10 +3,10 @@
 #include "json_values.hpp"
 
 namespace glc {
-inline ThermalPairs thermal_pairs(const json &input) {
-    if (!input.contains("susceptibilities"))
+inline ThermalPairs thermal_pairs(const json &input, const char *field = "susceptibilities") {
+    if (!input.contains(field))
         return {};
-    const auto &pairs = input.at("susceptibilities");
+    const auto &pairs = input.at(field);
     const auto &e = input.at("expansion");
     if (!pairs.is_array() || !input.contains("observables") ||
         (e.at("kind") != "high_temperature" && e.at("kind") != "nlce") ||
@@ -39,9 +39,19 @@ inline std::string susceptibility_key(std::size_t i, std::size_t j) {
 
 inline void check_thermal_request(const json &input) {
     const auto &e = input.at("expansion");
-    if (input.contains("susceptibilities"))
-        thermal_pairs(input);
-    if (e.contains("susceptibilities"))
+    const auto selected = thermal_pairs(input);
+    if (input.contains("spatial_susceptibilities")) {
+        const auto spatial = thermal_pairs(input, "spatial_susceptibilities");
+        if (e.at("kind") != "high_temperature" || e.value("algorithm", "clusters") != "clusters" ||
+            !selected || spatial->empty() || e.value("excitations", false))
+            throw std::invalid_argument(
+                "spatial_susceptibilities requires selected high_temperature cluster responses");
+        for (auto &pair : *spatial)
+            if (std::find(selected->begin(), selected->end(), pair) != selected->end())
+                throw std::invalid_argument(
+                    "a spatial susceptibility already includes its uniform response");
+    }
+    if (e.contains("spatial_susceptibilities") || e.contains("susceptibilities"))
         throw std::invalid_argument("place susceptibilities at the top level");
     if (input.contains("thermal_frequency_moments") &&
         (e.at("kind") != "high_temperature" || e.value("arithmetic","floating") != "floating" ||
