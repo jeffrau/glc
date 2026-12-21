@@ -1,5 +1,4 @@
 """Magnetic, staggered and bond responses of a two-sublattice spin chain."""
-import argparse
 import glc
 
 
@@ -27,11 +26,7 @@ def request(order=6):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--order", type=int, default=6)
-    parser.add_argument("--save")
-    args = parser.parse_args()
-    r = calculation(args.order).run()
+    r = calculation(6).run()
     beta = 0.05
     print("Truncated series per spin at beta =", beta)
     print("log Z order", r.log_partition().order,
@@ -44,5 +39,3 @@ if __name__ == "__main__":
         print(" ".join(f"{s.evaluate(beta): .8f}" for s in row))
     print("d<B>/dH_z", r.susceptibility("B", "Mz").evaluate(beta))
     print("Staggered spin susceptibility coefficients", r.susceptibility("Lz").coefficients)
-    if args.save:
-        r.save(args.save)

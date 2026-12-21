@@ -32,12 +32,16 @@
     <details open>
       <summary>On this page</summary>
       <nav aria-label="Chapter sections">
-<a href="#edit-and-export-an-input">Edit and export an input</a><a href="#from-block-requests-to-physical-sites">From block requests to physical sites</a><a href="#thermal-response-matrix">Thermal response matrix</a><a href="#from-literal-keys-to-accessors">From literal keys to accessors</a><a href="#cli-coverage-in-python">CLI coverage in Python</a>      </nav>
+<a href="#state-measurements-in-0300">State measurements in 0.30.0</a><a href="#reusing-requests">Reusing requests</a><a href="#numerical-cluster-sums-in-029">Numerical cluster sums in 0.29</a><a href="#edit-and-export-an-input">Edit and export an input</a><a href="#from-block-requests-to-physical-sites">From block requests to physical sites</a><a href="#thermal-response-matrix">Thermal response matrix</a><a href="#from-literal-keys-to-accessors">From literal keys to accessors</a><a href="#cli-coverage-in-python">CLI coverage in Python</a>      </nav>
     </details>
   </aside>
   <article class="prose"><h1 id="requests-and-native-input">Requests and native input</h1>
 <p><a href="guide.html">Python guide</a> · <a href="api.html">API index</a> · <a href="results.html">Reading results</a></p>
 <p>Use Python dictionaries and native JSON to inspect, edit and save a calculation.</p>
+<h2 id="state-measurements-in-0300">State measurements in 0.30.0</h2>
+<p>Use <code>glc.spin_product</code> or <code>glc.product_state</code> to prepare the initial state for <code>glc.quench_nlce</code> and <code>glc.diagonal_ensemble_nlce</code>. Use <code>glc.renyi_entropy</code> with a ground-state <code>glc.nlce</code> calculation. The <a href="nlce-states.html">examples</a> use only <code>import glc</code>.</p>
+<p>Earlier <code>glc.experimental</code> calls for these measurements still work. <code>glc.Result.load</code> reads their saved results and plans without conversion. New state files carry <code>nlce_state_schema=1</code>. The <a href="renyi.html">perturbative Rényi series</a> stays in <code>glc.experimental</code>.</p>
+<h2 id="reusing-requests">Reusing requests</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -69,6 +73,8 @@
 </tbody>
 </table></div>
 <p>The examples below use small orders. Run the blocks in order in a fresh directory.</p>
+<h2 id="numerical-cluster-sums-in-029">Numerical cluster sums in 0.29</h2>
+<p>Use <code>glc.nlce</code> for <a href="nlce.html">numerical linked-cluster expansions</a>. Replace <code>glc.experimental.nlce</code> with <code>glc.nlce</code> and use the same arguments. Scheme constructors such as <code>glc.bonds()</code> and <code>glc.sites()</code> and the readers <code>glc.NLCEPlan</code> and <code>glc.NLCEResult</code> are available directly under <code>glc</code>. The previous imports remain aliases. Saved requests, plans and results require no conversion.</p>
 <h2 id="edit-and-export-an-input">Edit and export an input</h2>
 <p>Use the spin-half square-lattice antiferromagnet with nearest-neighbor exchange 1. Change the order, give the packaged source a name and disable spatial reduction so the example also works without spglib.</p>
 <pre class="python"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>

@@ -1,0 +1,17 @@
+{
+  "id": "P0104",
+  "doi": "10.48550/arXiv.2602.05912",
+  "title": "Thermal-Drift Sampling: Generating Thermal Ensembles for Learning Many-Body Systems",
+  "version": "2602.05912v3",
+  "paper_url": "https://arxiv.org/pdf/2602.05912v3",
+  "sha256": "a13657e67020a2eb24972a19c5d13fc44232e4c80c7e51508a086c2bb10071e9",
+  "location": "Table S4(a), n = 4. All four regional and broad third-order NLCE errors. The temperature column denotes β = 2.",
+  "model": "Use open chains with independent uniform ZZ and X terms, adding Z for the mixed-field family. Regional half-width is 2/√L for L Pauli terms. The broad box has unit half-width.",
+  "cluster_scheme": "Each of four new ensembles has 8,192 chains. For each field and bond compare the order-three GLC expectation per cell to its full four-site value. Average squared errors over all terms and all chains, as in Eqs. (D1–D4). No clipping or resummation.",
+  "units": "Each of four new ensembles has 8,192 chains. For each field and bond compare the order-three GLC expectation per cell to its full four-site value. Average squared errors over all terms and all chains, as in Eqs. (D1–D4). No clipping or resummation.",
+  "category": "Independent ensemble comparison",
+  "grading": "Use half a printed last place plus three estimated combined standard errors. Estimate the variance from the per-chain losses of this fixed run and freeze it for later checks. The factor √((1+1/3)/8192) accounts for our single ensemble and the paper’s three repetitions.",
+  "resummation": "None",
+  "temperature_input": "The inverse temperature is fixed directly in reproduce.py.",
+  "temperatures": "data/temperatures.json"
+}

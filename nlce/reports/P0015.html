@@ -31,9 +31,144 @@
   <h1>Quenching the Anisotropic Heisenberg Chain: Exact Solution and Generalized Gibbs Ensemble Predictions</h1>
   <p>B. Wouters, J. De Nardis, M. Brockmann, D. Fioretto, M. Rigol, J.-S. Caux</p>
   <p class="pub">Phys. Rev. Lett. 113, 117202 (2014)</p>
-<p>XXZ chain after a Néel-state quench. Use the diagonal-ensemble cluster results for spin correlations to distinguish predictions of the steady-state ensembles.</p><p class="pub">Awaiting comparison in Quantum NLCE.</p>  <div class="sources">
+<p>XXZ chain after a Néel-state quench. Use the diagonal-ensemble cluster results for spin correlations to distinguish predictions of the steady-state ensembles.</p>  <div class="sources">
     <a href="https://doi.org/10.1103/physrevlett.113.117202">DOI</a><a href="https://arxiv.org/abs/1405.0172">arXiv</a>
   </div>
+<section class="coverage">
+  <h2>What was checked</h2>
+  <table>
+    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Néel quench in the XXZ chain
+<small>Figs. 4 and 5, bare next-nearest-neighbour correlations for the displayed orders 10–12</small>        </th>
+        <td>23 curves</td>
+        <td>0</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="points"><strong>Figure data</strong> · 28 sampled points, 0 outside tolerance. Counted separately.</p>
+    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
+  </p>
+
+</section>
+  <section class="report-code">
+    <h2>Python scripts</h2>
+    <p>With <a href="../../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
+
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">18 lines</span>
+  </summary>
+  <pre class="python" data-script="P0015/neel-ensemble/reproduce.py"><code><span class="sd">"""P0015 Figs. 4 and 5, dephased next-nearest-neighbour Pauli correlation."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">delta</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.01</span><span class="p">,</span> <span class="mf">1.1</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mi">3</span><span class="p">]:</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">.5</span><span class="p">)</span>
+    <span class="c1"># A pi rotation about x on alternate sites makes the Néel state uniform.</span>
+    <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">s</span><span class="p">,[</span><span class="mi">1</span><span class="p">],[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="n">delta</span><span class="p">]])</span>
+    <span class="n">link</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">s</span><span class="p">,[</span><span class="mi">2</span><span class="p">],</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># measure ZZ only, without adding J2</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">diagonal_ensemble_nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">spin_product</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]),</span>
+                                     <span class="n">order</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">rectangles</span><span class="p">())</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="s2">"ZZ"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">(</span><span class="n">link</span><span class="o">.</span><span class="n">bond</span><span class="p">,</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">4</span><span class="p">]]))</span>
+    <span class="n">out</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">delta</span><span class="p">)]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="n">f</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">60 lines</span>
+  </summary>
+  <pre class="python" data-script="P0015/neel-ensemble/compare.py"><code><span class="sd">"""Compare to the publication and separately detect changes from the reviewed calculation."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">comb</span><span class="p">,</span> <span class="n">cos</span><span class="p">,</span> <span class="n">isfinite</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">if</span> <span class="s2">"input"</span> <span class="ow">in</span> <span class="n">raw</span><span class="p">:</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"single"</span><span class="p">:</span> <span class="n">raw</span><span class="p">}</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/requests.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">raw</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">expected</span><span class="p">),</span> <span class="s2">"Model grid changed"</span><span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">raw</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">spec</span> <span class="o">=</span> <span class="n">expected</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"nlce_state_schema"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Unsupported state result"</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">({</span><span class="n">k</span><span class="p">:</span><span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">record</span><span class="p">[</span><span class="s2">"input"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="o">!=</span> <span class="s2">"limits"</span><span class="p">}</span> <span class="o">==</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"input"</span><span class="p">],</span>
+            <span class="s2">"Check the model, state, observables, grid and order"</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"backend"</span><span class="p">]</span> <span class="o">==</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"backend"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">record</span><span class="p">[</span><span class="s2">"solver"</span><span class="p">]</span> <span class="o">==</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"solver"</span><span class="p">],</span>
+            <span class="s2">"Different measurement or solver"</span><span class="p">)</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">DiagonalEnsembleResult</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">([</span><span class="n">x</span><span class="p">[</span><span class="s2">"translated"</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">orders</span><span class="p">]</span> <span class="o">==</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"counts"</span><span class="p">],</span> <span class="s2">"Cluster counts changed"</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">order</span> <span class="o">==</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"input"</span><span class="p">][</span><span class="s2">"expansion"</span><span class="p">][</span><span class="s2">"order"</span><span class="p">],</span> <span class="s2">"Incomplete run"</span><span class="p">)</span>
+    <span class="n">results</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span>
+
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="c1"># The constant in the Hamiltonian is dropped because it cancels in dephasing.</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">all</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">j</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span><span class="nb">float</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">/</span><span class="mi">4</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-11</span>
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">13</span><span class="p">)),</span> <span class="s2">"Unexpected Néel energy"</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">prediction</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">p</span><span class="p">[</span><span class="s2">"delta"</span><span class="p">]]</span>
+    <span class="k">return</span> <span class="n">r</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"ZZ"</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"order"</span><span class="p">]))[</span><span class="mi">0</span><span class="p">],</span> <span class="p">{}</span>
+
+<span class="n">reference</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">baseline</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/curve.csv"</span><span class="p">)</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">baseline</span><span class="p">)</span> <span class="o">==</span> <span class="mi">28</span><span class="p">,</span> <span class="s2">"Point coverage changed"</span><span class="p">)</span>
+<span class="n">rows</span><span class="p">,</span> <span class="n">scores</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">p</span><span class="p">,</span> <span class="n">old</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">reference</span><span class="p">,</span> <span class="n">baseline</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">all</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">==</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">p</span><span class="o">.</span><span class="n">items</span><span class="p">()),</span> <span class="s2">"Reference changed"</span><span class="p">)</span>
+    <span class="n">y</span><span class="p">,</span> <span class="n">diagnostics</span> <span class="o">=</span> <span class="n">prediction</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">isfinite</span><span class="p">(</span><span class="n">y</span><span class="p">),</span> <span class="s2">"Nonfinite result"</span><span class="p">)</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">y</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"reference"</span><span class="p">])</span>
+    <span class="n">ratio</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">/</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">ratio</span><span class="o">=</span><span class="n">ratio</span><span class="p">,</span>
+                     <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">ratio</span> <span class="o">&lt;=</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"disputed"</span><span class="p">,</span>
+                     <span class="o">**</span><span class="n">diagnostics</span><span class="p">,</span> <span class="n">change</span><span class="o">=</span><span class="n">y</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">old</span><span class="p">[</span><span class="s2">"actual"</span><span class="p">])))</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"curve"</span><span class="p">],</span> <span class="s2">"maximum_error_in_plot_units"</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"order"</span><span class="p">]))</span>
+    <span class="n">scores</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">ratio</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"curve.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">archive</span><span class="p">)</span> <span class="o">==</span> <span class="mi">23</span> <span class="ow">and</span> <span class="nb">set</span><span class="p">(</span><span class="n">scores</span><span class="p">)</span> <span class="o">==</span> <span class="p">{</span>
+    <span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">q</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">q</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]))</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">archive</span><span class="p">},</span> <span class="s2">"Group coverage changed"</span><span class="p">)</span>
+<span class="n">checks</span> <span class="o">=</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">m</span><span class="p">,</span> <span class="n">observable</span><span class="o">=</span><span class="n">q</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+               <span class="n">residual</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">y</span><span class="o">&lt;=</span><span class="mi">1</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+          <span class="k">for</span> <span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">q</span><span class="p">,</span><span class="n">n</span><span class="p">),</span><span class="n">y</span> <span class="ow">in</span> <span class="n">scores</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">checks</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">roundoff</span><span class="o">=</span><span class="p">{</span><span class="n">k</span><span class="p">:</span><span class="mf">1e-7</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">})</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">all</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"change"</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="mf">1e-10</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">),</span> <span class="s2">"Review the numerical changes in curve.csv"</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">5 data files and 1 Python module</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>P0015/neel-ensemble/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/P0015/neel-ensemble/data/curve.csv" download>data/curve.csv</a></li><li><a href="../inputs/P0015/neel-ensemble/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/P0015/neel-ensemble/data/requests.json" download>data/requests.json</a></li><li><a href="../inputs/P0015/neel-ensemble/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Saved GLC results</h3>
+    <ul>
+<li><a href="../inputs/P0015/neel-ensemble/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>P0015/neel-ensemble/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </section>
 </article>
 </main>
 <footer>

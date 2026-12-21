@@ -36,7 +36,7 @@
     </details>
   </aside>
   <article class="prose"><h1 id="glc-python-guide">GLC Python guide</h1>
-<p>GLC calculates linked-cluster series for quantum and classical lattice models. Define the Hamiltonian once, choose an expansion and request the measurements you need. The Python package runs the native solver in the same process.</p>
+<p>GLC calculates perturbative series and <a href="nlce.html">numerical cluster sums</a>. Define the Hamiltonian once, choose an expansion and request the measurements you need. The Python package runs the native solver in the same process.</p>
 <p><strong><a href="getting-started.html">Install and run the first example</a></strong> · <a href="api.html">API index</a> · <a href="api.html#keyword-index">Keyword index</a> · <a href="examples.html">Example scripts</a></p>
 <div class="table-wrap"><table>
 <thead>
@@ -79,8 +79,16 @@
 <td>Calculate finite-cluster thermal and ground-state properties with dense ED or optional XDiag ground-state iteration.</td>
 </tr>
 <tr>
-<td><a href="renyi.html">Rényi entropy</a></td>
-<td>Calculate ground-state entanglement per interface, edge or corner in <code>glc.experimental</code>.</td>
+<td><a href="nlce.html#equilibrium-time-correlations">Equilibrium time correlations</a></td>
+<td>Read ordered complex NLCE traces at zero momentum for a single temperature, including infinite temperature.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html">Quenches and entanglement</a></td>
+<td>Evolve product states, dephase by energy and calculate numerical ground-state entropies with NLCE.</td>
+</tr>
+<tr>
+<td><a href="renyi.html">Perturbative Rényi entropy</a></td>
+<td>Expand ground-state entanglement per interface, edge or corner in <code>glc.experimental</code>.</td>
 </tr>
 <tr>
 <td><a href="ground-moments.html">Ground-state frequency moments</a></td>

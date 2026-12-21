@@ -31,9 +31,121 @@
   <h1>Thermodynamics of the Heisenberg antiferromagnet on the maple-leaf lattice</h1>
   <p>Robin Schäfer, Paul L. Ebert, Noah Hassan, Johannes Reuther, David J. Luitz, Alexander Wietek</p>
   <p class="pub">Zeitschrift für Naturforschung A 81, 471–488 (2026)</p>
-<p>Maple-leaf Heisenberg antiferromagnet. Figs. 2–4 report specific heat, entropy and energy. Table I compares ground-state estimates.</p><p class="pub">Awaiting comparison in Quantum NLCE.</p>  <div class="sources">
+<p>Maple-leaf Heisenberg antiferromagnet. Figs. 2–4 report specific heat, entropy and energy. Table I compares ground-state estimates.</p>  <div class="sources">
     <a href="https://doi.org/10.1515/zna-2025-0382">DOI</a><a href="https://arxiv.org/abs/2511.21806">arXiv</a>
   </div>
+<section class="coverage">
+  <h2>What was checked</h2>
+  <table>
+    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Maple-leaf ground-state energy
+<small>Appendix A, Table III, p. 15</small>        </th>
+        <td>3 values</td>
+        <td>0</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="points"><strong>Figure data</strong> · 3 sampled points, 0 outside tolerance. Counted separately.</p>
+    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
+  </p>
+
+</section>
+  <section class="report-code">
+    <h2>Python scripts</h2>
+    <p>With <a href="../../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
+
+    <div class="calculation">
+<details class="script" open>
+  <summary>
+    <span>Reproduction</span>
+    <code>reproduce.py</code>
+    <span class="lines">15 lines</span>
+  </summary>
+  <pre class="python" data-script="P0089/maple-leaf/reproduce.py"><code><span class="sd">"""Schäfer et al., Table III. Maple-leaf antiferromagnet in units of J."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="c1"># Each cell is the six spins surrounding one vacancy of a triangular lattice.</span>
+<span class="n">x</span> <span class="o">=</span> <span class="mi">3</span><span class="o">**</span><span class="mf">.5</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">3</span><span class="o">*</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="mf">.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">x</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">],</span> <span class="n">coordinates</span><span class="o">=</span><span class="s2">"cartesian"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="mf">.5</span><span class="p">],</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="mf">.5</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">x</span><span class="p">,</span> <span class="o">-</span><span class="mf">.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="n">x</span><span class="p">,</span> <span class="mf">.5</span><span class="p">]):</span>
+    <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># An order counts occupied hexagons. Keep all bonds between them.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">cells</span><span class="p">(),</span> <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">ground_state</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="script" >
+  <summary>
+    <span>Comparison</span>
+    <code>compare.py</code>
+    <span class="lines">40 lines</span>
+  </summary>
+  <pre class="python" data-script="P0089/maple-leaf/compare.py"><code><span class="sd">"""Compare the maple-leaf ground-state energy per spin with Table III."""</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
+
+<span class="n">r</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">NLCEResult</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span>
+<span class="n">require</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">ground_state</span> <span class="ow">and</span> <span class="n">r</span><span class="o">.</span><span class="n">order</span> <span class="o">==</span> <span class="mi">3</span> <span class="ow">and</span> <span class="n">r</span><span class="p">[</span><span class="s2">"sites_per_cell"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">6</span><span class="p">,</span>
+        <span class="s2">"Use three hexagons and the ground-state solver"</span><span class="p">)</span>
+<span class="n">plan</span> <span class="o">=</span> <span class="p">[(</span><span class="n">z</span><span class="p">[</span><span class="s2">"translated"</span><span class="p">],</span> <span class="n">z</span><span class="p">[</span><span class="s2">"solves"</span><span class="p">],</span> <span class="n">z</span><span class="p">[</span><span class="s2">"largest_sites"</span><span class="p">])</span> <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">orders</span><span class="p">]</span>
+<span class="n">require</span><span class="p">(</span><span class="n">plan</span> <span class="o">==</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">12</span><span class="p">),</span> <span class="p">(</span><span class="mi">11</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="mi">18</span><span class="p">)],</span> <span class="s2">"Hexagon plan changed"</span><span class="p">)</span>
+
+<span class="c1"># At three hexagons Euler averages adjacent bare sums twice.</span>
+<span class="n">bare</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">energy</span>
+<span class="n">euler</span> <span class="o">=</span> <span class="n">bare</span><span class="o">.</span><span class="n">euler</span><span class="p">(</span><span class="n">start</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"bare"</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span> <span class="n">bare</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">k</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)}</span>
+<span class="n">values</span><span class="p">[</span><span class="s2">"euler"</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">euler</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
+<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">references</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">archive</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"Incomplete Table III comparison"</span><span class="p">)</span>
+<span class="n">checks</span><span class="p">,</span> <span class="n">rows</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
+    <span class="n">label</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"curve"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"order"</span><span class="p">])</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">((</span><span class="n">label</span><span class="p">,</span> <span class="n">k</span><span class="p">))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">Decimal</span><span class="o">.</span><span class="n">from_float</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">-</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"reference"</span><span class="p">])</span>
+    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Decimal</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">residual</span><span class="p">),</span> <span class="n">ratio</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">residual</span><span class="p">))</span><span class="o">/</span><span class="n">tolerance</span><span class="p">,</span>
+                     <span class="n">half_place</span><span class="o">=</span><span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Decimal</span><span class="p">(</span><span class="s2">"5e-17"</span><span class="p">),</span> <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="s2">"disputed"</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">label</span> <span class="o">==</span> <span class="s2">"euler"</span><span class="p">:</span>
+        <span class="c1"># This value is derived from the same three bare sums. Check it separately.</span>
+        <span class="n">require</span><span class="p">(</span><span class="n">match</span><span class="p">,</span> <span class="s2">"Euler value outside the Table III tolerance"</span><span class="p">)</span>
+        <span class="n">write_csv</span><span class="p">(</span><span class="s2">"euler.csv"</span><span class="p">,</span> <span class="p">[</span><span class="n">rows</span><span class="o">.</span><span class="n">pop</span><span class="p">()])</span>
+        <span class="k">continue</span>
+    <span class="n">checks</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"hexagon_"</span><span class="o">+</span><span class="n">label</span><span class="p">,</span> <span class="n">observable</span><span class="o">=</span><span class="s2">"energy_per_spin"</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="n">k</span><span class="p">,</span>
+                       <span class="n">source</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"reference"</span><span class="p">],</span> <span class="n">tolerance</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">y</span><span class="p">,</span>
+                       <span class="n">residual</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">residual</span><span class="p">),</span> <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">))</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"curve.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
+<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">checks</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+</code></pre>
+</details>
+<details class="files">
+  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
+  <div class="file-list">
+    <p>Save the scripts in <code>P0089/maple-leaf/</code>. Keep the data paths below relative to that folder.
+    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
+</p>
+    <h3>Source and reference data</h3>
+    <ul>
+<li><a href="../inputs/P0089/maple-leaf/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/P0089/maple-leaf/data/source.json" download>data/source.json</a></li>    </ul>
+    <h3>Saved GLC results</h3>
+    <ul>
+<li><a href="../inputs/P0089/maple-leaf/coefficients.csv" download>coefficients.csv</a></li>    </ul>
+<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>P0089/maple-leaf/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
+  </div>
+</details>
+</div>
+
+  </section>
 </article>
 </main>
 <footer>

@@ -76,8 +76,10 @@
 </tr>
 </tbody>
 </table></div>
-<p>For <a href="nlce.html">experimental quantum numerical linked-cluster expansions</a>, use <code>glc.experimental.nlce(model, order=..., temperatures=..., expansion=...)</code>. Use <code>ground_state=True</code> in place of a thermal grid for zero temperature. Use <code>plan()</code> to inspect the finite spaces and <code>run()</code> to compute observables.</p>
-<p>For <a href="renyi.html">spatial Rényi entropy</a>, use <code>glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))</code>. It returns a <code>glc.experimental.RenyiResult</code> with <code>series</code>, <code>save</code> and <code>load</code>.</p>
+<p>For <a href="nlce.html">quantum numerical linked-cluster expansions</a>, use <code>glc.nlce(model, order=..., temperatures=..., expansion=...)</code>. Use <code>ground_state=True</code> in place of a thermal grid for zero temperature. Use <code>calc.plan()</code> to inspect the finite spaces before a run. On a live or saved result, <code>r.plan.orders</code> gives the recorded cluster counts. Use <code>r.connected_correlation(a, b, delta)</code> for real-space pairs, <code>r.variance(a, momentum=q)</code> for a real diagonal fluctuation and <code>r.covariance(a, b, momentum=q)</code> for the ordered complex product.</p>
+<p>For <a href="nlce.html#equilibrium-time-correlations">equilibrium time correlations</a>, use <code>calc.add_time_correlations(probes, times=..., pairs=...)</code> on a thermal NLCE calculation. Use <code>r.time_correlation(first, second)</code> to read the ordered complex correlation at zero momentum.</p>
+<p>For <a href="nlce-states.html">product-state evolution</a>, use <code>glc.quench_nlce</code> for time samples and <code>glc.diagonal_ensemble_nlce</code> for dephased averages. For <a href="nlce-states.html#ground-state-cuts">numerical ground-state entanglement</a>, use <code>glc.renyi_entropy</code> with a ground-state NLCE calculation.</p>
+<p>For a <a href="renyi.html">perturbative Rényi series</a>, use <code>glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))</code>. It returns a <code>glc.experimental.RenyiResult</code> with <code>series</code>, <code>save</code> and <code>load</code>.</p>
 <p>For <a href="classical.html">classical spins</a> use <code>glc.classical_spin</code> or convert a quantum model with <code>glc.as_classical</code> before calling <code>glc.high_temperature</code>. The <a href="classical.html#experimental-vertex-renormalized-series">experimental vertex-renormalized solver</a> uses <code>glc.experimental.renormalized_high_temperature(model, order=...)</code>.</p>
 <p>For <a href="ground-moments.html">experimental zero-temperature frequency moments</a>, use <code>glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)</code>. It returns a <code>glc.experimental.GroundMomentsResult</code> with <code>frequency_moment</code>, <code>frequency_moment_at</code>, <code>save</code> and <code>load</code>.</p>
 <p>The <a href="experimental.html">experimental coupled calculation</a> has a separate entry point, <code>glc.experimental.coupled(calc, *, threads=None, progress=None)</code>. It returns a <code>glc.experimental.CoupledResult</code> with the joint Hamiltonian, conversion amplitudes and a <code>spectrum</code> method. Its API and saved format may change.</p>
@@ -134,12 +136,20 @@
 <td>Specify one tensor or a separate tensor per oriented bond.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#choose-what-grows"><code>glc.bonds</code></a></td>
+<td>Grow connected bonds from an isolated-site baseline.</td>
+</tr>
+<tr>
 <td><a href="migration.html#thermal-response-matrix"><code>glc.cartesian_moments</code></a></td>
 <td>Build a named mapping of the three magnetic moment components.</td>
 </tr>
 <tr>
 <td><a href="correlations.html#real-space-pairs"><code>glc.cartesian_spins</code></a></td>
 <td>Build a named mapping of the three Cartesian spin components.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#choose-what-grows"><code>glc.cells</code></a></td>
+<td>Grow connected whole translation cells.</td>
 </tr>
 <tr>
 <td><a href="classical.html#choose-a-spin-space"><code>glc.classical_heisenberg</code></a></td>
@@ -168,6 +178,14 @@
 <tr>
 <td><a href="hamiltonians.html#infinite-cylinders"><code>glc.cylinder</code></a></td>
 <td>Wrap a layer, keeping translation along the cylinder axis.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#diagonal-ensemble"><code>glc.diagonal_ensemble_nlce</code></a></td>
+<td>Dephase a product state by energy eigenspace on each cluster.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#diagonal-ensemble"><code>glc.DiagonalEnsembleResult</code></a></td>
+<td>Read dephased means and the energy resolution used.</td>
 </tr>
 <tr>
 <td><a href="extrapolation.html#integrated-differential-approximants"><code>glc.differential_approximant</code></a></td>
@@ -298,6 +316,22 @@
 <td>List each link in a distance shell once per cell.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#a-first-calculation"><code>glc.nlce</code></a></td>
+<td>Calculate thermal or ground-state observables on open quantum clusters.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#ground-state-cuts"><code>glc.NLCEEntanglement</code></a></td>
+<td>Read entropy increments and partial sums by index and cluster order.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#inspect-the-calculation"><code>glc.NLCEPlan</code></a></td>
+<td>Read cluster counts and workspace estimates by order.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#inspect-the-calculation"><code>glc.NLCEResult</code></a></td>
+<td>Read numerical increments, partial sums and the recorded plan.</td>
+</tr>
+<tr>
 <td><a href="observables.html#spin-and-magnetic-moment"><code>glc.onsite</code></a></td>
 <td>Supply onsite probe matrices in the physical basis.</td>
 </tr>
@@ -330,6 +364,26 @@
 <td>Define a product of two named operators on an oriented link.</td>
 </tr>
 <tr>
+<td><a href="nlce-states.html#quench-from-a-product-state"><code>glc.product_state</code></a></td>
+<td>Prepare a product of local kets in cell order.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#quench-from-a-product-state"><code>glc.quench_nlce</code></a></td>
+<td>Evolve a product state on open clusters at specified times.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#quench-from-a-product-state"><code>glc.QuenchResult</code></a></td>
+<td>Read time-dependent expectations and energy by cluster order.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#choose-what-grows"><code>glc.rectangles</code></a></td>
+<td>Use open boxes ordered by volume, extent or arithmetic order.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#ground-state-cuts"><code>glc.renyi_entropy</code></a></td>
+<td>Calculate spatial Rényi or von Neumann entropies from ground-state NLCE.</td>
+</tr>
+<tr>
 <td><a href="results.html#the-result-mapping"><code>glc.Result</code></a></td>
 <td>Read, save and analyze a completed expansion.</td>
 </tr>
@@ -342,6 +396,14 @@
 <td>Build a floating Taylor series with a known truncation order.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#triangles-tetrahedra-and-custom-groups"><code>glc.simplices</code></a></td>
+<td>Identify complete groups of linked sites, such as triangles and tetrahedra.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#choose-what-grows"><code>glc.sites</code></a></td>
+<td>Grow connected model sites with all internal interactions.</td>
+</tr>
+<tr>
 <td><a href="observables.html#spin-and-magnetic-moment"><code>glc.spin</code></a></td>
 <td>Project onto a Cartesian axis or vector, optionally with <code>site=</code> or <code>weights=</code>.</td>
 </tr>
@@ -352,6 +414,10 @@
 <tr>
 <td><a href="performance.html#inspect-an-onsite-anisotropy"><code>glc.spin_multipoles</code></a></td>
 <td>Decompose an onsite operator by irreducible rank and component.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#quench-from-a-product-state"><code>glc.spin_product</code></a></td>
+<td>Prepare spin-coherent states from one direction or one per spin.</td>
 </tr>
 <tr>
 <td><a href="hamiltonians.html#mix-a-spin-with-a-three-level-site"><code>glc.spin_site</code></a></td>
@@ -370,12 +436,24 @@
 <td>Inspect verified operations and rejected candidates for a request.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#triangles-tetrahedra-and-custom-groups"><code>glc.tiles</code></a></td>
+<td>Find all occurrences of a seed pattern.</td>
+</tr>
+<tr>
 <td><a href="results.html#pair-interaction-and-source-records"><code>glc.TwoParticle</code></a></td>
 <td>Read the irreducible pair interaction, transition amplitudes and grades.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#triangles-tetrahedra-and-custom-groups"><code>glc.unit</code></a></td>
+<td>Specify a cluster building block by its placed links.</td>
+</tr>
+<tr>
 <td><a href="#cells-and-links"><code>glc.unit_cell</code></a></td>
 <td>Define primitive vectors, dimension, coordinates and basis sites.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#triangles-tetrahedra-and-custom-groups"><code>glc.units</code></a></td>
+<td>Grow clusters from a family of building blocks.</td>
 </tr>
 <tr>
 <td><a href="extrapolation.html#euler-and-wynn-transformations"><code>glc.wynn</code></a></td>
@@ -482,7 +560,7 @@
 </table></div>
 <p>The final argument can be positional or supplied as <code>j=</code> or <code>coefficient=</code>. The exchange is required. A product defaults to coefficient 1. An exchange returns one term handle for endpoints or one bond and a tuple for a collection, even a one-element collection. Keep those handles for <code>strong=</code>, <code>reference_exchanges=</code> or <code>glc.bond_energy</code>. The product method adds terms in place and returns <code>None</code>. For a measurement use <code>glc.product</code> to construct a probe. Include the adjoint of a non-Hermitian interaction when needed to make the Hamiltonian Hermitian.</p>
 <h2 id="calculations">Calculations</h2>
-<p>All four <a href="references.html#which-constructor-fits-the-model">expansion constructors</a> return a calculation with a snapshot of the model. Add measurements before <code>calc.run()</code>. Energy is automatic. Some requests imply additional <a href="excitations.html">excitation sectors</a>.</p>
+<p>The four <a href="references.html#which-constructor-fits-the-model">perturbative expansion constructors</a> return a calculation with a snapshot of the model. Add measurements before <code>calc.run()</code>. Energy is automatic. Some requests imply additional <a href="excitations.html">excitation sectors</a>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -595,7 +673,7 @@
 <td><a href="frequency-moments.html#what-is-returned">Momentum and real-space frequency moments</a></td>
 </tr>
 <tr>
-<td><code>variance</code>, <code>covariance</code>, <code>covariance_tensor</code></td>
+<td><code>static_structure_factor</code>, <code>variance</code>, <code>covariance</code>, <code>covariance_tensor</code></td>
 <td><a href="response.html#ordered-products">Ordered connected products</a></td>
 </tr>
 <tr>
@@ -771,6 +849,33 @@
 </tr>
 </tbody>
 </table></div>
+<h3 id="numerical-linked-cluster-expansions">Numerical linked-cluster expansions</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Keywords</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>temperatures</code>, <code>betas</code>, <code>ground_state</code></td>
+<td>Choose <a href="nlce.html#a-first-calculation">positive temperatures or inverse temperatures</a>, or the <a href="nlce.html#zero-temperature">unique ground state</a> of every cluster.</td>
+</tr>
+<tr>
+<td><code>solver</code></td>
+<td><a href="nlce.html#optional-xdiag-solver">Ground-state selection</a> with <code>"auto"</code>, <code>"ed"</code> or <code>"xdiag"</code>. <a href="nlce-states.html#matrix-free-propagation">Quenches</a> support <code>"ed"</code> and <code>"krylov"</code>.</td>
+</tr>
+<tr>
+<td><code>expansion</code>, <code>ordering</code></td>
+<td>Specify <a href="nlce.html#choose-what-grows">which clusters enter each order</a>. The default is <code>glc.sites()</code>.</td>
+</tr>
+<tr>
+<td><code>bonds</code>, <code>links</code>, <code>remaining</code></td>
+<td>Select the <a href="nlce.html#triangles-tetrahedra-and-custom-groups">network or template</a> and how to treat uncovered bonds.</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="reference-measurement-and-execution">Reference, measurement and execution</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -872,8 +977,16 @@
 <td><a href="ground-moments.html#calling-conventions">Translation of the second probe</a> in unit cells.</td>
 </tr>
 <tr>
-<td><code>planes</code>, <code>indices</code></td>
-<td><a href="renyi.html#calling-conventions">Spatial cuts and integer Rényi indices</a>.</td>
+<td><code>planes</code>, <code>indices</code>, <code>plan_only</code></td>
+<td><a href="renyi.html#calling-conventions">Perturbative Rényi series</a> or <a href="nlce-states.html#ground-state-cuts">numerical ground-state entanglement</a> including the von Neumann entropy and optional planning.</td>
+</tr>
+<tr>
+<td><code>initial</code>, <code>times</code>, <code>krylov_dimension</code>, <code>max_steps</code>, <code>tolerance</code></td>
+<td><a href="nlce-states.html#quench-from-a-product-state">Quench preparation and propagation</a>.</td>
+</tr>
+<tr>
+<td><code>energy_tolerance</code></td>
+<td><a href="nlce-states.html#diagonal-ensemble">Diagonal ensemble</a> resolution in energy units.</td>
 </tr>
 <tr>
 <td><code>powers</code></td>
@@ -882,6 +995,10 @@
 <tr>
 <td><code>per</code>, <code>connected</code></td>
 <td><a href="observables.html#normalization-and-known-order">Physical spin or cell normalization</a> and <a href="correlations.html#real-space-pairs">subtraction of disconnected products</a>.</td>
+</tr>
+<tr>
+<td><code>spatial</code></td>
+<td>Save the <a href="response.html#static-susceptibility-at-any-momentum">static thermal susceptibility by displacement</a> for later Fourier queries.</td>
 </tr>
 <tr>
 <td><code>momentum</code>, <code>momenta</code>, <code>at</code></td>

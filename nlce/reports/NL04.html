@@ -58,25 +58,24 @@
     <p>With <a href="../../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
 
     <div class="calculation">
+  <p>Before running <code>reproduce.py</code>, save <a href="../inputs/NL04/yb-thermodynamics/data/temperatures.json" download>data/temperatures.json</a> in the calculation folder, keeping the subdirectory shown.</p>
 <details class="script" open>
   <summary>
     <span>Reproduction</span>
     <code>reproduce.py</code>
-    <span class="lines">32 lines</span>
+    <span class="lines">30 lines</span>
   </summary>
   <pre class="python" data-script="NL04/yb-thermodynamics/reproduce.py"><code><span class="sd">"""Yb₂Ti₂O₇. Applegate et al., Figs. 2 and 3."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cmath</span><span class="w"> </span><span class="kn">import</span> <span class="n">exp</span><span class="p">,</span> <span class="n">pi</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">os.path</span><span class="w"> </span><span class="kn">import</span> <span class="n">dirname</span><span class="p">,</span> <span class="n">join</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">glc</span><span class="w"> </span><span class="kn">import</span> <span class="n">experimental</span> <span class="k">as</span> <span class="n">ex</span>
 
 <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">.5</span><span class="p">,</span> <span class="mf">.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">coordinates</span><span class="o">=</span><span class="s2">"fractional"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mf">.5</span><span class="p">]):</span>
     <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
 <span class="n">bonds</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
-<span class="n">tetrahedra</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">simplices</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">bonds</span><span class="o">=</span><span class="n">bonds</span><span class="p">)</span>
+<span class="n">tetrahedra</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">simplices</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">bonds</span><span class="o">=</span><span class="n">bonds</span><span class="p">)</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 <span class="c1"># Local pseudospin axes, couplings in meV. Eq. (1) assigns γ by sublattice pair.</span>
 <span class="n">Jpm</span><span class="p">,</span> <span class="n">Jpp</span><span class="p">,</span> <span class="n">Jzz</span><span class="p">,</span> <span class="n">Jzpm</span> <span class="o">=</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.166</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.14</span>
@@ -92,9 +91,9 @@
     <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">bond</span><span class="p">,</span> <span class="n">exchange</span><span class="p">)</span>
 
 <span class="c1"># Convert kelvin to meV for the Ross parameter set.</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">join</span><span class="p">(</span><span class="n">dirname</span><span class="p">(</span><span class="vm">__file__</span><span class="p">),</span> <span class="s2">"data/temperatures.json"</span><span class="p">))</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/temperatures.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">temperatures</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.08617333262</span> <span class="o">*</span> <span class="n">T</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)]</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">tetrahedra</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">temperatures</span><span class="p">)</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">tetrahedra</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">temperatures</span><span class="p">)</span>
 <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span>
 </code></pre>
 </details>
@@ -108,7 +107,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isfinite</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">glc</span><span class="w"> </span><span class="kn">import</span> <span class="n">experimental</span> <span class="k">as</span> <span class="n">ex</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/temperatures.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
@@ -119,7 +118,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
     <span class="n">require</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">order</span> <span class="o">==</span> <span class="n">order</span> <span class="ow">and</span> <span class="nb">list</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">temperatures</span><span class="p">)</span> <span class="o">==</span> <span class="n">energies</span><span class="p">,</span> <span class="s2">"Cutoff or temperature grid changed"</span><span class="p">)</span>
-    <span class="n">sizes</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span><span class="p">[</span><span class="s2">"translated"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"largest_sites"</span><span class="p">])</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">r</span><span class="p">[</span><span class="s2">"plan"</span><span class="p">][</span><span class="s2">"orders"</span><span class="p">]]</span>
+    <span class="n">sizes</span> <span class="o">=</span> <span class="p">[(</span><span class="n">p</span><span class="p">[</span><span class="s2">"translated"</span><span class="p">],</span> <span class="n">p</span><span class="p">[</span><span class="s2">"largest_sites"</span><span class="p">])</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">plan</span><span class="o">.</span><span class="n">orders</span><span class="p">]</span>
     <span class="n">require</span><span class="p">(</span><span class="n">sizes</span> <span class="o">==</span> <span class="p">[(</span><span class="mi">4</span><span class="p">,</span><span class="mi">1</span><span class="p">),(</span><span class="mi">2</span><span class="p">,</span><span class="mi">4</span><span class="p">),(</span><span class="mi">4</span><span class="p">,</span><span class="mi">7</span><span class="p">),(</span><span class="mi">12</span><span class="p">,</span><span class="mi">10</span><span class="p">),(</span><span class="mi">44</span><span class="p">,</span><span class="mi">13</span><span class="p">)][:</span><span class="n">order</span><span class="o">+</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"Tetrahedron plan changed"</span><span class="p">)</span>
 
 
@@ -133,7 +132,7 @@
     <span class="k">return</span> <span class="n">values</span>
 
 
-<span class="n">r</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">NLCEResult</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">NLCEResult</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span>
 <span class="n">check</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="k">for</span> <span class="n">label</span><span class="p">,</span><span class="n">series</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"C"</span><span class="p">,</span><span class="n">r</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">()),</span> <span class="p">(</span><span class="s2">"S"</span><span class="p">,</span><span class="n">r</span><span class="o">.</span><span class="n">entropy</span><span class="p">())]:</span>

@@ -40,7 +40,7 @@
 <p>Suppose you want the magnetization of a chain with two magnetic ions per cell and unequal magnetic moments. The total spin, the magnetic moment and the difference between the sublattice spins are three different operators. You can measure all three in one floating-point high-temperature calculation, then combine their series without solving any more clusters.</p>
 <p>This chapter starts with a lookup table. The <a href="#spin-and-magnetic-moment">chain example</a> shows how the normalization works. Continue with <a href="response.html">response functions</a> to calculate derivatives with respect to a source, or <a href="correlations.html">equal-time correlations</a> for real space, momentum space, correlation lengths and integrated neutron weights. Each page runs independently, from top to bottom.</p>
 <h2 id="find-a-measurement">Find a measurement</h2>
-<p>Let <code>calc</code> be a <a href="references.html#which-constructor-fits-the-model">calculation</a> and <code>r = calc.run()</code> its result. The <code>add_</code> methods change the calculation and return <code>None</code>. Attach all desired measurements before running. On a saved result, start with <code>print(r.describe())</code>. Use <code>r.series_names</code> for every stored scalar key.</p>
+<p>Let <code>calc</code> be a <a href="references.html#which-constructor-fits-the-model">calculation</a> and <code>r = calc.run()</code> its result. The <code>add_</code> methods change the calculation and return <code>None</code>. Attach all desired measurements before running. For a saved series calculation, start with <code>print(r.describe())</code> and <code>r.series_names</code>. For NLCE, use <code>.at_order(n)</code> on the selected quantity to read a partial sum.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -71,7 +71,22 @@
 <td><code>r.frequency_correlation(a, b, delta)</code>, <code>r.frequency_moments(a, b, momentum=q)</code></td>
 </tr>
 <tr>
-<td><a href="renyi.html">Experimental Rényi entropy</a></td>
+<td><a href="nlce.html#equilibrium-time-correlations">Thermal NLCE time trace</a></td>
+<td><code>calc.add_time_correlations(probes, times=times, pairs=[("a", "b")])</code></td>
+<td><code>r.time_correlation("a", "b").at_order(n)</code></td>
+</tr>
+<tr>
+<td><a href="nlce-states.html">Quench or diagonal ensemble</a></td>
+<td><code>calc.add_expectation(name, op)</code> on <code>glc.quench_nlce</code> or <code>glc.diagonal_ensemble_nlce</code></td>
+<td><code>r.expectation(name).at_order(n)</code></td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#ground-state-cuts">Numerical ground-state entanglement</a></td>
+<td><code>r = glc.renyi_entropy(ground, planes=cuts, indices=[1, 2])</code></td>
+<td><code>r.entropy(index=1).at_order(n)</code></td>
+</tr>
+<tr>
+<td><a href="renyi.html">Experimental Rényi series</a></td>
 <td><code>r = glc.experimental.renyi_entropy(calc, planes=cuts, indices=[2, 6])</code></td>
 <td><code>r.series(2)</code></td>
 </tr>
@@ -89,6 +104,11 @@
 <td><a href="response.html#higher-field-derivatives">Higher field derivatives</a></td>
 <td><code>glc.high_temperature(m, order=n, field_order=k)</code> and one <code>calc.add_observable(name, op)</code></td>
 <td><code>r.field_derivative(name, k)</code></td>
+</tr>
+<tr>
+<td><a href="response.html#static-susceptibility-at-any-momentum">Thermal susceptibility at arbitrary momentum</a></td>
+<td>Register the sources, then <code>calc.add_susceptibility(a, b, spatial=True)</code></td>
+<td><code>r.susceptibility(a, b, momentum=q)</code></td>
 </tr>
 <tr>
 <td><a href="response.html#ground-state-derivatives">Ground-state susceptibility</a></td>
@@ -150,6 +170,7 @@
 <p>Here <code>q</code> is one momentum in reciprocal lattice units. <code>[q]</code> is a list of momenta. <code>delta</code> translates the <strong>second</strong> endpoint in integer cells. Names in <code>r.observable_names</code> refer to source operators. Equal-time and dynamical probes have their own names. Reusing a name across these families is allowed. Request each family whose data you need.</p>
 <p>For a single ordered moment, an expectation suffices. A susceptibility needs the response of the state to a source. A structure factor needs products at different positions, and a resolved spectrum also needs transition amplitudes and excitation energies. If you only need a gap, request <code>add_excitations()</code> alone. See <a href="correlations.html#cost-of-reading-a-result">cost of reading a result</a> before adding probes or evaluating a new spectrum.</p>
 <h2 id="which-expansions-support-it">Which expansions support it?</h2>
+<p>For <a href="nlce.html#measurements">numerical cluster sums</a>, <code>glc.nlce</code> supports energy, means, connected correlations and static susceptibility for quantum models. Thermal runs also give entropy and heat capacity. At zero temperature, request <code>solver="ed"</code> for static susceptibility. The series tables below describe perturbative calculations.</p>
 <p>For <a href="classical.html#read-thermodynamics-and-responses">classical spins</a>, use <code>glc.high_temperature</code> with spin, moment, onsite polynomial or bond probes. Floating calculations support multiple sources and spatial covariances. Rational calculations support one source. The table below covers quantum models.</p>
 <p>The <a href="frequency-moments.html">infinite-temperature frequency moments</a> use a separate calculation for spin, matrix and grouped sites. The <a href="ground-moments.html">experimental ground-state moments</a> take a floating Ising, high-field or local-product calculation without other measurements. The table covers the general floating expansion routes. Use interaction clusters for the broadest choice of zero-temperature measurements. Restrictions below depend on the reference, the operators and the algorithm.</p>
 <div class="table-wrap"><table>
@@ -361,8 +382,8 @@ Q_{\rm moment}=\mu_B\sum_i w_i\,(g_i^{\mathsf T}\mathbf d)\cdot\mathbf S_i.
 <h3 id="source-names-and-combinations">Source names and combinations</h3>
 <p>Use <code>calc.add_observable(name, op)</code> for one source or <code>calc.add_observable(mapping)</code> for a collection. Names must be unique nonempty strings. A mapping is validated as a whole before the calculation changes. A one-entry mapping works on single-source routes.</p>
 <pre class="text"><code><span class="n">r</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span>
-<span class="n">r</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span>
-<span class="n">r</span><span class="o">.</span><span class="n">susceptibility_tensor</span><span class="p">(</span><span class="n">names</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span></code></pre>
+<span class="n">r</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span>
+<span class="n">r</span><span class="o">.</span><span class="n">susceptibility_tensor</span><span class="p">(</span><span class="n">names</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span></code></pre>
 <p>Named expectations and thermal responses accept <strong>real</strong> linear combinations of complete source channels. To isolate spin <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> from the uniform and odd channels use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>+</mo><msub><mi>Q</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow></msub><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(Q_{\rm spin}+Q_{\rm odd})/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">spin</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathrm mtight">odd</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">/2</span></span></span></span>.</p>
 <pre class="python"><code><span class="n">only_a</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"spin"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span> <span class="s2">"odd"</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">}</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">only_a</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># 0.25</span>

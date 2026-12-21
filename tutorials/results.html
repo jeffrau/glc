@@ -37,7 +37,9 @@
   </aside>
   <article class="prose"><h1 id="reading-and-reusing-results">Reading and reusing results</h1>
 <p><a href="guide.html">Python guide</a> · <a href="api.html">API index</a> · <a href="migration.html">Requests and native input</a></p>
-<p>Use <code>glc.Result.load(path)</code> to read a completed calculation. If you already have a result file, start with <code>r.describe()</code> and <code>r.series_names</code>. The first reports the measurements and sectors available. The second gives every key accepted by <code>r.series(name)</code>. Both read metadata only.</p>
+<p>Use <code>glc.Result.load(path)</code> to read a completed calculation. For <a href="nlce.html#inspect-the-calculation">equilibrium cluster sums</a> this returns a <code>glc.NLCEResult</code>. Read <code>r.orders</code> and <code>r.energy.values</code> for the bare sequence or <code>r.energy.increments</code> for individual orders.</p>
+<p>For <a href="nlce-states.html">state measurements</a>, the same loader returns a <code>glc.QuenchResult</code> or <code>glc.DiagonalEnsembleResult</code> with <code>r.expectation(name)</code>, or a <code>glc.NLCEEntanglement</code> with <code>r.entropy(index)</code>. Use <code>.at_order(n)</code> on the chosen quantity to read the partial sum. A saved plan loads as a <code>glc.NLCEPlan</code> without running the solver.</p>
+<p>For a perturbative calculation, start with <code>r.describe()</code> and <code>r.series_names</code>. The first reports the measurements and sectors available. The second gives every key accepted by <code>r.series(name)</code>. Both read metadata only.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -176,6 +178,10 @@
 <tr>
 <td><code>r.coefficients_hex</code></td>
 <td>Map of named floating series to hexadecimal strings. <code>s.coefficients_hex</code> reads one tuple. This preserves the serialized values and cannot recover precision already lost in serialization.</td>
+</tr>
+<tr>
+<td><code>spatial_susceptibilities</code></td>
+<td>Saved <a href="response.html#static-susceptibility-at-any-momentum">Kubo response</a> by component pair and displacement, through one power below the thermal order.</td>
 </tr>
 <tr>
 <td><code>static_structure</code></td>

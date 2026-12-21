@@ -39,12 +39,12 @@
 <p><a href="guide.html">Python guide</a> · <a href="api.html">API index</a> · <a href="migration.html">Native input</a></p>
 <p>Start with the <a download="heisenberg_square.py" href="examples/heisenberg_square.py">square magnet</a> for a neighbor shell, the <a download="neel_square_sites.py" href="examples/neel_square_sites.py">Néel reference</a> for an excitation spectrum or the <a download="custom_unit_cell.py" href="examples/custom_unit_cell.py">mixed-spin cell</a> for exchange tensors and local fields. The <a download="local_ladder.py" href="examples/local_ladder.py">ladder</a> and <a download="alternating_triplets.py" href="examples/alternating_triplets.py">alternating chain</a> group physical spins at expansion time. The <a download="local_matrices.py" href="examples/local_matrices.py">matrix example</a> uses complex hopping without specifying a spin.</p>
 <p>The <a href="pairs.html">pair examples</a> use <code>glc.pairs</code> to read bound-state energies and select weights by probe name.</p>
-<p>After <a href="getting-started.html#install-and-check-the-package">installing GLC</a>, run these commands from the repository root. Choose a fresh output path.</p>
-<pre class="sh"><code>python<span class="w"> </span>examples/python/heisenberg_square.py<span class="w"> </span>--order<span class="w"> </span><span class="m">4</span>
-python<span class="w"> </span>examples/python/tfim_chain_dynamics.py<span class="w"> </span>--order<span class="w"> </span><span class="m">4</span><span class="w"> </span>--save<span class="w"> </span>dynamics.json
-python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> </span>dynamics.json</code></pre>
+<p>After <a href="getting-started.html#install-and-check-the-package">installing GLC</a>, run the scripts from the repository root. Each example has fixed inputs. Change the order, fields or other parameters directly in the script. The second command writes <code>dynamics.json</code> in the working directory.</p>
+<pre class="sh"><code>python<span class="w"> </span>examples/python/heisenberg_square.py
+python<span class="w"> </span>examples/python/tfim_chain_dynamics.py
+python<span class="w"> </span>examples/python/saved_spectrum.py</code></pre>
 <p>The third command reads the previous result and evaluates a new path. For a different input, keep the <a href="results.html#save-the-physical-site-map">site map</a> with a grouped result. Some build a Hamiltonian and some use <code>glc.load_example</code> to read an editable request from the installed package. The <a href="migration.html#edit-and-export-an-input">input guide</a> shows how to modify that request and export it for the CLI.</p>
-<p>The <a download="nlce.py" href="examples/nlce.py">numerical linked-cluster example</a> compares open clusters of a square or kagome quantum magnet. Use <code>--scheme triangles --order 4</code> for kagome or add <code>--plan</code> to inspect the expansion without diagonalization. Use <code>--ground-state</code> to measure the polarized moment and the transverse susceptibility at zero temperature and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mi mathvariant="normal">/</mi><mi>J</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">h/J=5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>. See the <a href="nlce.html">NLCE guide</a>.</p>
+<p>The <a download="nlce.py" href="examples/nlce.py">numerical linked-cluster example</a> prints the energy, heat capacity and susceptibility of the square antiferromagnet through four sites. See the <a href="nlce.html">NLCE guide</a> for kagome triangles, other cluster families, planning and ground states.</p>
 <p>The <a download="coupled.py" href="examples/coupled.py">experimental coupled example</a> needs a build with <a href="experimental.html">glc.experimental</a>. It evaluates a joint one- and two-particle Hamiltonian through order eight. The <a download="coupled_kitaev_111.py" href="examples/coupled_kitaev_111.py">Kitaev field scan</a> uses the same experimental solver for the <a href="coupled-kitaev.html">honeycomb comparison</a>.</p>
 <h2 id="choosing-a-calculation">Choosing a calculation</h2>
 <div class="table-wrap"><table>
@@ -57,7 +57,7 @@ python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> 
 <tbody>
 <tr>
 <td>How do I compare Ising, planar and Heisenberg unit spins?</td>
-<td><a download="classical_square.py" href="examples/classical_square.py">Classical square lattice</a> with <code>--components 1</code>, <code>2</code> or <code>3</code></td>
+<td><a download="classical_square.py" href="examples/classical_square.py">Classical square lattice</a> with <code>components = 1</code>, <code>2</code> or <code>3</code></td>
 </tr>
 <tr>
 <td>How do I mix uniform moments, a staggered spin and bond order?</td>
@@ -90,7 +90,7 @@ python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> 
 </tbody>
 </table></div>
 <h2 id="model-scripts">Model scripts</h2>
-<p>The table gives the default requested order. Individual observables can have different <a href="observables.html#normalization-and-known-order">known orders</a>. Scripts in the table accept <code>--order N</code> and <code>--save result.json</code> unless marked <strong>fixed</strong>. The last column flags spatial discovery enabled by the script or its input. A dash means the example runs without spglib. For input parameters see the script or the corresponding packaged model.</p>
+<p>The table gives the default requested order. Individual observables can have different <a href="observables.html#normalization-and-known-order">known orders</a>. To save a calculation, add <code>result.save("result.json")</code> after the call that produces <code>result</code>. The last column flags spatial discovery enabled by the script or its input. A dash means the example runs without spglib. For input parameters see the script or the corresponding packaged model.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -254,7 +254,7 @@ python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> 
 <tr>
 <td><a download="ising_pairs.py" href="examples/ising_pairs.py">ising_pairs.py</a></td>
 <td>Ising-reference bound energy and bond spectral weight</td>
-<td style="text-align: right;">4 <strong>fixed</strong></td>
+<td style="text-align: right;">4</td>
 <td>—</td>
 </tr>
 <tr>
@@ -266,7 +266,7 @@ python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> 
 <tr>
 <td><a download="pair_bound_series.py" href="examples/pair_bound_series.py">pair_bound_series.py</a></td>
 <td>high_field, anisotropic pole energy and residue series</td>
-<td style="text-align: right;">6 <strong>fixed</strong></td>
+<td style="text-align: right;">6</td>
 <td>—</td>
 </tr>
 <tr>
@@ -386,12 +386,12 @@ python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> 
 <tr>
 <td><a download="saved_spectrum.py" href="examples/saved_spectrum.py">saved_spectrum.py</a></td>
 <td>Evaluate another momentum path using saved hopping and amplitudes.</td>
-<td>Optional result path.</td>
+<td>Reads <code>dynamics.json</code> from the chain dynamics example.</td>
 </tr>
 <tr>
 <td><a download="compass_angle_sweep.py" href="examples/compass_angle_sweep.py">compass_angle_sweep.py</a></td>
 <td>Sweep the spin-one ferromagnetic Heisenberg-compass couplings.</td>
-<td>spglib, two workers, <code>--order</code> and <code>--points</code>.</td>
+<td>spglib, two workers, three angles at order four.</td>
 </tr>
 <tr>
 <td><a download="extrapolation.py" href="examples/extrapolation.py">extrapolation.py</a></td>
@@ -406,12 +406,12 @@ python<span class="w"> </span>examples/python/saved_spectrum.py<span class="w"> 
 <tr>
 <td><a download="entropy_spin_one.py" href="examples/entropy_spin_one.py">entropy_spin_one.py</a></td>
 <td>Use an independent ground energy and assumed <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>T</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">T^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> heat capacity.</td>
-<td>Two workers, <code>--order</code> defaults to 8. Inspect rejected fits.</td>
+<td>Two workers, order 8. Inspect rejected fits.</td>
 </tr>
 <tr>
 <td><a download="xx_chain_high_temperature.py" href="examples/xx_chain_high_temperature.py">xx_chain_high_temperature.py</a></td>
 <td>Compute spin-half XX coefficients.</td>
-<td>spglib, <code>--order</code> defaults to 8.</td>
+<td>spglib, order 8.</td>
 </tr>
 </tbody>
 </table></div>

@@ -1,8 +1,5 @@
 """One excitation coupled to an adjacent pair on a chain. See docs/python/experimental.md."""
 
-import argparse
-from pathlib import Path
-
 import glc
 
 
@@ -27,43 +24,37 @@ def chain(order, g=0.05):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--order", type=int, default=8)
-    parser.add_argument("--threads", type=int, default=4 if glc.has_openmp else 1)
-    parser.add_argument("--cutoff", type=int, default=128)
-    parser.add_argument("--eta", type=float, default=0.02)
-    parser.add_argument("--save", type=Path)
-    parser.add_argument("--plot", type=Path)
-    args = parser.parse_args()
-    result = glc.experimental.coupled(chain(args.order), threads=args.threads)
-    if args.save:
-        result.save(args.save)
+    result = glc.experimental.coupled(chain(order=8), threads=4 if glc.has_openmp else 1)
+    cutoff = 128
+    eta = 0.02
     pair = (0, 0, (1, 0, 0))
     print("Adjacent conversion coefficients", result.conversion.get((pair, 0, (0, 0, 0))))
     omega = [1.3 + i / 2000 for i in range(401)]
-    point, = result.spectrum([[0]], cutoff=args.cutoff, frequencies=omega, eta=args.eta)
+    point, = result.spectrum([[0]], cutoff=cutoff, frequencies=omega, eta=eta)
     response = point["response"]
     intensity = [a[0][0][0] for a in response["structure_factor"]]
-    print("Order", result.order, "at q=0, radius", point["cutoff"], "eta", args.eta)
+    print("Order", result.order, "at q=0, radius", point["cutoff"], "eta", eta)
     print("Pair continuum estimate", point["continuum"])
     print("Peak grid energy", omega[intensity.index(max(intensity))])
     print("Sum rule residual", response["sum_rule_residual"])
-    if args.plot:
-        import math
-        import matplotlib.pyplot as plt
-        style = Path(__file__).resolve().parents[2] / "scripts" / "default.mplstyle"
-        if style.exists():
-            plt.style.use(style)
-        fig, ax = plt.subplots(figsize=(4.8, 3.45))
-        # With g=0 this source excites one exact pole at 1+2t.
-        free = [args.eta / (math.pi * ((w - 1.4)**2 + args.eta**2)) for w in omega]
-        ax.plot(omega, free, "--", color="0.4", label=r"$g=0$")
-        ax.plot(omega, intensity, label=r"$g=0.05$")
-        ax.set(xlabel=r"Energy $\omega$", ylabel=r"$S^{xx}(0,\omega)$",
-               title=rf"Order {result.order}, $q=0$, $R={args.cutoff}$, $\eta={args.eta:g}$",
-               xlim=(1.34, 1.46), ylim=(0, None))
-        ax.legend()
-        fig.savefig(args.plot, dpi=220)
+    # plot(omega, intensity, result.order, cutoff, eta)
+
+
+def plot(omega, intensity, order, cutoff, eta):
+    import math
+    import matplotlib.pyplot as plt
+
+    plt.style.use("scripts/default.mplstyle")
+    fig, ax = plt.subplots(figsize=(4.8, 3.45))
+    # With g=0 this source excites one exact pole at 1+2t.
+    free = [eta / (math.pi * ((w - 1.4)**2 + eta**2)) for w in omega]
+    ax.plot(omega, free, "--", color="0.4", label=r"$g=0$")
+    ax.plot(omega, intensity, label=r"$g=0.05$")
+    ax.set(xlabel=r"Energy $\omega$", ylabel=r"$S^{xx}(0,\omega)$",
+           title=rf"Order {order}, $q=0$, $R={cutoff}$, $\eta={eta:g}$",
+           xlim=(1.34, 1.46), ylim=(0, None))
+    ax.legend()
+    fig.savefig("spectrum.png", dpi=220)
 
 
 if __name__ == "__main__":

@@ -1,16 +1,11 @@
 """Spin-half diamond Heisenberg antiferromagnet.
-Quick interface example: order 4; use --order to request a longer series.
-Full Hamiltonian and parameters: examples/native/diamond_heisenberg_thermal.json.
+
+See examples/native/diamond_heisenberg_thermal.json.
 """
-import argparse
 import glc
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--order", type=int, default=4)
-parser.add_argument("--save", help="write the complete result as JSON")
-args = parser.parse_args()
 config = glc.load_example("diamond_heisenberg_thermal")
-result = glc.run(config, order=args.order)
+result = glc.run(config, order=4)
 print(result)
 for name in result.series_names:
     series = result.series(name)
@@ -19,5 +14,3 @@ for name in result.series_names:
 beta = 0.2  # inverse temperature in the input energy units
 print("e(beta=0.2) =", result.energy(beta))
 print("C/kB(beta=0.2) =", result.heat_capacity()(beta))
-if args.save:
-    result.save(args.save)
