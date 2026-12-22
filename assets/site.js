@@ -1,3 +1,18 @@
+// Queue the visit on the public site, then load Analytics after the page's own files.
+if (location.origin === "https://jeffrau.ca") {
+    const measurementId = "G-ZH40EKV8PE";
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", measurementId);
+    window.addEventListener("load", () => {
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+        document.head.append(tag);
+    }, {once: true});
+}
+
 // A compact outline on phones. All scripts are readable without JavaScript.
 const outline = document.querySelector(".manual aside details");
 if (outline && matchMedia("(max-width: 800px)").matches) outline.open = false;
