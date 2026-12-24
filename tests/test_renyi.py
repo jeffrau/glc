@@ -240,3 +240,160 @@ def test_incompatible_requests():
     for bad in [glc.high_temperature(m,order=2),glc.ising(m,axes=[Z],order=2,arithmetic="rational")]:
         with pytest.raises(ValueError,match="floating"):
             renyi_entropy(bad,planes=planes(1))
+
+
+def bilayer(n, anisotropy=1, **limits):
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]))
+    pair = [m.add_spin(.5, [0, 0]) for _ in range(2)]
+    m.add_exchange(*pair, [0, 0], 1)
+    for site in pair:
+        for shift in ([1, 0], [0, 1]):
+            m.add_exchange(site, site, shift, [[1, 0, 0], [0, 1, 0], [0, 0, anisotropy]])
+    return glc.local_product(m, blocks=[pair], order=n, limits=limits)
+
+
+def same_series(left, right, *, tol=3e-13):
+    for i in left.indices:
+        expected = right.series(i).coefficients
+        assert left.series(i).coefficients[:len(expected)] == pytest.approx(
+            expected, rel=tol, abs=tol)
+
+
+@pytest.mark.parametrize("p", [1, 2])
+def test_bilayer_replicas(p):
+    # Independent enumeration of square-lattice supports, then subtraction
+    # on finite graphs with marked bipartitions through six exchanges.
+    expected = [
+        [[0, 0, .375, .375, .796875, -.1171875, -.17724609375],
+         [0, 0, .28125, .28125, .6064453125, -.0703125, -.0146484375]],
+        [[0, 0, 0, 0, -.28125, -.1640625, -.6123046875],
+         [0, 0, 0, 0, -.193359375, -.087890625, -.38232421875]],
+    ][p-1]
+    options = dict(indices=[2, 3], planes=planes(2, p))
+    result = renyi_entropy(bilayer(6), **options)
+    assert result["bridge_rule"] and result["pruned_bridges"] and result["rejected_extensions"]
+    assert result["cluster_count"] == 41
+    assert result["cut_clusters"] == [38, 35][p-1]
+    assert result["cut_masks"] == [54, 208][p-1]
+    assert result["finite_solves"] == [7, 6][p-1]
+    assert result["cut_contractions"] < result["cut_masks"]
+    assert result["largest_cluster_states"] <= 472
+    assert result["largest_density_block"] < 64
+    for i, ref in zip(result.indices, expected):
+        assert result.series(i).coefficients == pytest.approx(ref, abs=3e-15, rel=0)
+    uncached = renyi_entropy(bilayer(6, kernel_cache_bytes=0), **options)
+    assert uncached["finite_solves"] == result["cut_clusters"]
+    assert uncached["cut_contractions"] == result["cut_masks"]
+    same_series(result, uncached)
+    dense = renyi_entropy(bilayer(6, compact_states=False), **options)
+    assert dense["largest_cluster_states"] == 4**6
+    same_series(result, dense)
+    if glc.has_openmp:
+        parallel = renyi_entropy(bilayer(6, compact_states=True), threads=3, **options)
+        same_series(result, parallel, tol=0)
+
+
+@pytest.mark.parametrize("lam", [.4, 1, 1.6])
+def test_bilayer_including_unpruned_trees(lam):
+    for cut in [planes(2), planes(2, 2), [([1, 1], .25), ([-1, 1], .75)]]:
+        options = dict(planes=cut, indices=[2, 3, 5])
+        actual = renyi_entropy(bilayer(4, lam), **options)
+        reference = renyi_entropy(bilayer(4, lam, selection_rules=False), **options)
+        assert reference["cluster_count"] == 118 and not reference["bridge_rule"]
+        assert actual["cluster_count"] == 9
+        same_series(actual, reference)
+
+
+def mixed_chain(order, *, breaking=0, onsite=False, **limits):
+    # Direction matters, and two different dimensions can exchange their
+    # role as the smaller side for different cuts of one cluster.
+    m = glc.model()
+    x = [[breaking, 1j], [-1j, 0]]
+    y = [[0, 1, 0], [1, 0, -.5j], [0, .5j, 0]]
+    a = m.add_local([[0, 0], [0, 1.4]], {"x": x}, v=x if onsite else None)
+    b = m.add_local([[0, 0, 0], [0, 1.3, 0], [0, 0, 2.7]], {"y": y}, position=[.5])
+    m.add_product(a, "x", b, "y", [0], .73)
+    m.add_product(b, "y", a, "x", [1], -.39)
+    return glc.local_product(m, order=order, limits=limits)
+
+
+@pytest.mark.parametrize("breaking,site", [(0, False), (1e-12, False), (.21, False), (0, True)])
+def test_mixed_complex_local_replicas(breaking, site):
+    def run(**limits):
+        return renyi_entropy(mixed_chain(5, breaking=breaking, onsite=site, **limits),
+                             planes=[([1], .75)], indices=[2, 3, 4, 7, 10])
+    fast = run()
+    assert fast["bridge_rule"] == (not breaking and not site)
+    same_series(fast, run(selection_rules=False))
+    same_series(fast, run(worker_batch_size=1, compact_states=False))
+    same_series(fast, run(kernel_cache_bytes=1))
+
+
+def test_directed_interactions_and_cut_embeddings():
+    # The two directed edge colors must stay distinct under reversal.
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]))
+    a = m.add_local([[0, 0], [0, 1]], {"x": [[.4, 1], [1, -.1]],
+                                       "y": [[-.1, .6j], [-.6j, .25]]})
+    for d in ([1, 0], [0, 1], [1, -1]):
+        m.add_product(a, "x", a, "y", d, .61)
+    for cut in [[([1, 2], .1)], [([1, 1], .7), ([1, -1], .2)]]:
+        def run(**limits):
+            return renyi_entropy(glc.local_product(m, order=4, limits=limits),
+                                 planes=cut, indices=[2, 3, 6])
+        fast = run()
+        assert not fast["bridge_rule"]
+        assert fast["finite_solves"] < fast["cut_clusters"]
+        same_series(fast, run(selection_rules=False))
+        same_series(fast, run(worker_batch_size=7, kernel_cache_bytes=8192))
+
+
+def test_local_order_eleven_many_indices_and_limits():
+    # The entropy of a line of disjoint dimers equals the full two-site
+    # result. Odd powers need not vanish for a non-symmetric exchange.
+    m = glc.model()
+    a = m.add_local([[0, 0], [0, 1]], {"p": [[.2, .7], [.7, .1]]})
+    b = m.add_local([[0, 0], [0, 1]], {"r": [[.5, .3j], [-.3j, 0]]})
+    m.add_product(a, "p", b, "r", [2], .8)
+    def calc(**limits):
+        return renyi_entropy(glc.local_product(m, order=11, limits=limits),
+                             planes=planes(1), indices=[2, 3, 4, 5, 7, 9, 15])
+    assert abs(calc().series(3).coefficients[11]) > 1e-12
+    same_series(calc(), calc(selection_rules=False), tol=1e-16)
+    for key in ("max_local_workspace_bytes", "max_support_workspace_bytes", "max_states"):
+        with pytest.raises((RuntimeError, ValueError), match=key):
+            calc(**{key: 1})
+    with pytest.raises((RuntimeError, ValueError), match="max_clusters"):
+        renyi_entropy(bilayer(6, max_clusters=2), planes=planes(2))
+
+
+def test_bilayer_higher_order_corner():
+    # Rung singlet/triplet matrices with explicit total Sz and triplet
+    # parity, independent graph enumeration and marked-cut subtraction.
+    r = renyi_entropy(bilayer(9), planes=planes(2, 2), indices=[2, 3],
+                      threads=2 if glc.has_openmp else 1)
+    assert r["cluster_count"] == 243
+    assert r.series(2).coefficients[-3:] == pytest.approx(
+        [-.056396484375, -4.4207305908203125, -6.430009841918945], rel=0, abs=1e-13)
+    assert r.series(3).coefficients[-3:] == pytest.approx(
+        [.01263427734375, -3.139251708984375, -4.524194240570068], rel=0, abs=1e-13)
+
+
+def test_replicas_beyond_product_rank_range():
+    # The longest retained path spans eight sites. The nominal 32**8
+    # product requires tuple keys, yet only 128 rows are reachable.
+    def run(d, **limits):
+        m = glc.model()
+        y = [[0] * d for _ in range(d)]
+        y[0][1], y[1][0] = 1j, -1j
+        h = [[2*i if i == j else 0 for j in range(d)] for i in range(d)]
+        a = m.add_local(h, {"y": y})
+        m.add_product(a, "y", a, "y", [1], 1)
+        return renyi_entropy(glc.local_product(m, order=14, limits=limits),
+                             planes=planes(1), indices=[2, 3, 4, 10, 100])
+
+    small = run(2, compact_states=False)
+    large = run(32, max_states=128)
+    assert large["largest_cluster_states"] == 128
+    same_series(large, small, tol=1e-15)
+    with pytest.raises((RuntimeError, ValueError), match="max_states"):
+        run(32, max_states=127)

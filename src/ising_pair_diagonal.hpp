@@ -1,5 +1,6 @@
 #pragma once
 #include "glc/expansions.hpp"
+#include "particle_grading.hpp"
 #include "reference_diagonal.hpp"
 #include <algorithm>
 #include <array>
@@ -142,19 +143,10 @@ class IsingDiagonal {
         : terms(reference_terms(p, sites, frozen)), offset(shift), top(2 - int(frozen.size())) {
         for (auto s : sites)
             dims.push_back(p.model->atoms[s.basis].twice_spin + 1);
-        // Every nonzero matrix element counts, even if a cancellation
-        // between terms might restore a symmetry. Probes can change grade.
         for (auto instance : cluster) {
-            const auto &t = p.terms.at(instance.term);
-            const int da = p.model->atoms[t.sites[0].basis].twice_spin + 1;
-            auto grade = [da](int k) { return k % da + k / da; };
-            for (int j = 0; j < t.h.cols(); ++j)
-                for (int i = 0; i < t.h.rows(); ++i)
-                    if (t.h(i, j) != Complex{}) {
-                        int delta = grade(i) - grade(j);
-                        conserving &= delta == 0;
-                        parity &= delta % 2 == 0;
-                    }
+            auto symmetry = particle_conservation(p, p.terms.at(instance.term));
+            conserving &= symmetry.number;
+            parity &= symmetry.parity;
         }
     }
 

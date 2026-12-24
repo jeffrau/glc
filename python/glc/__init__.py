@@ -189,6 +189,7 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
     optional scalar weights per physical spin. For different axes on
     different sites, use kind="onsite" and one matrix per site or block.
 
+    With arithmetic="double" NLCE uses binary64 dense diagonalization.
     With arithmetic="quad" the optional binary128 solver preserves all
     digits in saved series and spectra. Use Series.coefficients_decimal or
     Result.to_decimal_dict() for round-trip values. The default is floating.
@@ -213,8 +214,8 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
     file = isinstance(configuration, (str, Path))
     config = {} if file else _configuration(configuration)
     if arithmetic is not None:
-        if arithmetic not in ("floating", "quad", "rational"):
-            raise ValueError("arithmetic must be floating, quad or rational")
+        if arithmetic not in ("floating", "quad", "rational", "double"):
+            raise ValueError("arithmetic must be floating, quad, rational or double (NLCE)")
         config.setdefault("expansion", {})["arithmetic"] = arithmetic
     if order is not None:
         config.setdefault("expansion", {})["order"] = _order(order)
@@ -597,7 +598,7 @@ def _pade_row(s, m, n, at, dlog):
                    near_pole_zero_cancellations=fit.near_cancellations,
                    dlog=fit.is_dlog, origin_power=fit.origin_power)
         if at is not None:
-            interval_pole = any(abs(z.imag) < 1e-9*(1+abs(z.real)) and
+            interval_pole = any(abs(z.imag) <= 1e-9*abs(z) and
                                 z.real*at > 0 and abs(z.real) <= abs(at) for z in fit.poles)
             value = fit.evaluate(float(at))
             allowed = (not interval_pole and fit.near_cancellations == 0 and
@@ -624,10 +625,7 @@ def pade_table(coefficients, *, at=None, max_degree=6, dlog=False):
     s = _series(coefficients)
     available = s.order
     if dlog:
-        first = next((i for i,c in enumerate(s.coefficients) if c != 0), len(s.coefficients))
-        if first == len(s.coefficients):
-            raise ValueError("Dlog of a zero series is undefined")
-        available -= first + 1
+        available -= _native._dlog_origin(s, 2 * max_degree) + 1
     items, eligible = [], []
     for n in range(1, max_degree + 1):
         for m in range(max_degree + 1):
@@ -804,6 +802,8 @@ class Result(_measure._moment_series, Mapping):
     def __init__(self, data):
         self._data = dict(data)
         if "experimental" in data:
+            if data["experimental"] == "thermal_renyi_v1":
+                raise ValueError("use glc.experimental.ThermalRenyiResult.load for mutual information")
             if data["experimental"] == "renyi_v1":
                 raise ValueError("use glc.experimental.RenyiResult.load for Rényi entropy")
             if data["experimental"] == "ground_moments_v1":
@@ -865,6 +865,9 @@ class Result(_measure._moment_series, Mapping):
                             ("entropy_over_kB", "entropy"), ("log_partition", "log_partition")):
             if any(f"{key}_per_{per}" in data["series"] for per in ("cell", "site")):
                 methods.append(method)
+        if "quantum_fisher_information" in data:
+            lines.append("QFI generators " + ", ".join(data["quantum_fisher_information"]["channels"]))
+            methods.extend(("qfi", "qfi_at"))
         if "thermal_frequency_moments" in data:
             lines.append("frequency powers in beta series: " + ", ".join(map(str, self._moment_powers())))
             methods.extend(("frequency_moment", "frequency_moment_at"))
@@ -1053,6 +1056,26 @@ class Result(_measure._moment_series, Mapping):
             raise ValueError(f"susceptibility of {first!r} and {second or first!r} was not requested")
         return self._thermal_series(response["susceptibility_keys"][i][j], per)
 
+    def susceptibility_at(self, first, second=None, *, delta=(0,)):
+        """Connected Kubo series for a pair in two cells, without a cell divisor.
+
+        Request the spatial susceptibility of both channels before running.
+        Supply a channel name, (name, site), component index or linear combination.
+        """
+        return _measure.susceptibility_at(self, first, second, delta)
+
+    def cumulant(self, name, order, *, per="site"):
+        """Read the connected equal-time cumulant of one translated onsite sum.
+
+        Includes the order factorial. Use per="cell" for the extensive
+        contribution per translation cell.
+        """
+        info = self._data.get("thermal_cumulants", {})
+        k = _order(order, "cumulant order")
+        if name not in info.get("names", ()) or k not in info.get("orders", ()):
+            raise ValueError("cumulant name or order was not requested")
+        return self._thermal_series(f"cumulant_{info['names'].index(name)}_{k}", per)
+
     def field_derivative(self, name, order, *, per="site"):
         """Return d^order log Z(H-sQ)/ds^order at s=0, including the factorial.
 
@@ -1144,6 +1167,46 @@ class Result(_measure._moment_series, Mapping):
         Loaded results only use saved data. Momentum is in reciprocal units.
         """
         return _measure.covariance(self, first, second, momentum, per)
+
+    def quantum_variance(self, name, *, momentum=(0,), per="site"):
+        """Symmetrized equal-time variance minus isothermal susceptibility / beta.
+
+        Requires the same named thermal probe in the equal-time table and
+        the response. A nonzero momentum needs spatial susceptibility.
+        """
+        data = self["input"]
+        if (self.get("backend") != "high_temperature" or "classical_schema" in data["model"]
+                or not isinstance(name, str)):
+            raise ValueError("quantum variance requires a named quantum thermal source")
+        equal = data.get("static_structure", {}).get("probes", ())
+        sources = data.get("observables", ())
+        probe = next((op for op in equal if op.get("name") == name), None)
+        if probe is None or probe not in sources:
+            raise ValueError("quantum variance requires matching static and response probes")
+        q = tuple(momentum)
+        chi = self.susceptibility(name, momentum=q, per=per).coefficients
+        plus = self.variance(name, momentum=q, per=per)
+        minus = self.variance(name, momentum=tuple(-x for x in q), per=per)
+        if len(chi) < 2:
+            raise ValueError("quantum variance requires susceptibility through beta")
+        values = [(a + b)/2 - c for a, b, c in zip(plus.coefficients, minus.coefficients, chi[1:])]
+        if isinstance(plus, ExactSeries) and isinstance(minus, ExactSeries):
+            return ExactSeries("quantum_variance", dict(known_order=len(values)-1, variable="beta",
+                               normalization=f"per {per}", coefficients=list(map(_fraction_text, values))))
+        return Series(values, variable="beta", normalization=f"per {per}", name="quantum_variance")
+
+    def qfi(self, first, second=None, *, momentum=(0,), per="site"):
+        """SLD quantum Fisher information for a unitary generator.
+
+        At arbitrary q sum the cosine and sine quadratures. A second
+        generator selects the cross term. For a pure ground state use
+        four times the symmetrized connected equal-time table.
+        """
+        return _measure.fisher(self, first, second, momentum, per)
+
+    def qfi_at(self, first, second=None, *, delta=(0,)):
+        """Fisher matrix element with the second generator translated by delta."""
+        return _measure.fisher(self, first, second, (0,), "cell", delta=delta)
 
     def static_structure_factor(self, first, second=None, *, momentum=(0,), per="site"):
         """Connected equal-time structure factor at any reciprocal wavevector.
@@ -1536,7 +1599,7 @@ class ExactSeries:
         return Series(values, variable=self.variable, normalization=self.normalization, name=self.name)
 
 
-class ExactResult(Result):
+class ExactResult(_measure._exact_spatial, Result):
     """Rational results support exact source weights and loading without GMP."""
     def __init__(self, data):
         super().__init__(data)
@@ -1552,6 +1615,7 @@ class ExactResult(Result):
             if (s.log_offset is not None) != name.startswith(("log_partition_", "entropy_over_kB_")):
                 raise ValueError("inconsistent logarithmic offset")
 
+        self._read_exact_rows()
         self._hopping = {}
         if "hopping" in data:
             count = data["sites_per_cell"]
@@ -1689,6 +1753,9 @@ class ExactResult(Result):
 
 
 def _result(data):
+    if data.get("experimental") == "thermal_renyi_v1":
+        from .experimental import ThermalRenyiResult
+        return ThermalRenyiResult(data)
     if data.get("backend") in ("nlce_quench", "nlce_diagonal_ensemble"):
         return (QuenchResult if data["backend"] == "nlce_quench" else DiagonalEnsembleResult)(data)
     if data.get("backend") == "nlce_entanglement":

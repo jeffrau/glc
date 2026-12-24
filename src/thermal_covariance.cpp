@@ -3,6 +3,7 @@
 #include "local_space.hpp"
 #include "local_subsets.hpp"
 #include "thermal_blocks.hpp"
+#include "thermal_fisher.hpp"
 #include "thermal_graph.hpp"
 #include "thermal_leaf_bound.hpp"
 #include "thermal_path.hpp"
@@ -11,6 +12,7 @@
 #include "thermal_spin_flip.hpp"
 #include "thermal_sum.hpp"
 #include "workspace.hpp"
+#include <array>
 #include <utility>
 #ifdef GLC_HAVE_OPENMP
 #include <omp.h>
@@ -55,12 +57,13 @@ struct Weight {
         for (const auto *rows : {&means, &pairs})
             for (const auto &row : *rows)
                 for (auto n = terms; n < minimum && n < row.size(); ++n)
-                    visit(std::abs(row[n]));
+                    visit(n, std::abs(row[n]));
     }
     void clear_prefix(std::size_t terms, std::size_t minimum, const std::vector<Real> &raw) {
         std::size_t i = 0;
-        endpoint_powers(terms, minimum, [&](Real residual) {
-            if (!(residual <= 1e-9L * (1 + raw.at(i++))))
+        endpoint_powers(terms, minimum, [&](std::size_t, Real residual) {
+            const Real scale = raw.at(i++);
+            if (!std::isfinite(scale) || !(residual <= 1e-9L * scale))
                 throw std::runtime_error("thermal covariance linked-cluster cancellation failed");
         });
         for (auto *rows : {&means, &pairs})
@@ -70,22 +73,27 @@ struct Weight {
 };
 
 // Form Tr(A^dagger B P) directly by walking two sparse columns. There is no
-// intermediate Hamiltonian, cyclic averaging, or projection onto real values.
+// intermediate Hamiltonian or cyclic averaging. Keep cross traces complex.
 // A is Hermitian, hence column k of A is also column k of A^dagger.
-Complex adjacent(const Sparse &a, const Sparse &b, const Matrix &p) {
+Complex adjacent(const Sparse &a, const Sparse &b, const Matrix &p, bool diagonal) {
     Complex result = 0;
+    Real size = 0;
     for (int j = 0; j < b.outerSize(); ++j)
         for (Sparse::InnerIterator y(b, j); y; ++y)
-            for (Sparse::InnerIterator x(a, y.row()); x; ++x)
-                result += x.value() * y.value() * p(j, x.row());
-    return result;
+            for (Sparse::InnerIterator x(a, y.row()); x; ++x) {
+                const Complex term = x.value() * y.value() * p(j, x.row());
+                result += term;
+                if (diagonal)
+                    size += std::abs(term);
+            }
+    return diagonal ? real_trace(result, size, "thermal variance") : result;
 }
 
 // Sum normalized traces across sectors *before* the power-series division.
 // In particular the denominator and both means refer to the entire cluster.
 void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left, std::size_t right,
              bool same, std::size_t order, const Limits &limits,
-             const std::vector<ThermalParity> &parity, std::size_t power) {
+             const std::vector<ThermalParity> &parity, std::size_t power, bool qfi) {
     Series z(order);
     std::vector<Series> means(ops.size(), Series(order));
     const bool compensate = limits.thermal_compensated_sums && limits.sector_blocks;
@@ -94,21 +102,28 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
     std::vector<TraceCorrection<Complex>> ep(w.pairs.size(), {order, compensate});
     trace_blocks(h, ops, limits.sector_blocks, [&](const Sparse &block, const Operators &local) {
         w.bytes = std::max(w.bytes, local_detail::square_workspace(
-                                        block.rows(), 2 * sizeof(Complex),
+                                        block.rows(), (qfi ? 3 : 2) * sizeof(Complex),
                                         limits.dense_bytes_per_worker(), "thermal covariance"));
         Matrix p = Matrix::Identity(block.rows(), block.rows()), next;
         Real scale = Real(1) / h.rows();
         for (std::size_t n = 0; n <= order; ++n) {
-            ez.add(z.c, n, scale * checked_real(p.trace(), "thermal covariance trace"));
-            if (!power)
+            ez.add(z.c, n,
+                   scale * real_trace(p.trace(), p.diagonal().cwiseAbs().sum(),
+                                      "thermal covariance trace"));
+            if (!power && !qfi)
                 for (const auto &[i, a] : local) {
                     if (!parity[i].is_odd()) {
                         Complex value = 0;
+                        Real size = 0;
                         for (int k = 0; k < a.outerSize(); ++k)
-                            for (Sparse::InnerIterator x(a, k); x; ++x)
-                                value += x.value() * p(k, x.row());
-                        em[i].add(means[i].c, n,
-                                  scale * checked_real(value, "thermal component mean"));
+                            for (Sparse::InnerIterator x(a, k); x; ++x) {
+                                const Complex term = x.value() * p(k, x.row());
+                                value += term;
+                                size += std::abs(term);
+                            }
+                        em[i].add(
+                            means[i].c, n,
+                            scale * real_contraction(value, a, p, "thermal component mean", size));
                     }
                     if (i >= left)
                         continue;
@@ -117,7 +132,7 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
                             parity[i].reversal.odd_product(parity[j].reversal))
                             continue;
                         const auto index = i * right + j - (same ? 0 : left);
-                        ep[index].add(w.pairs[index], n, scale * adjacent(a, b, p));
+                        ep[index].add(w.pairs[index], n, scale * adjacent(a, b, p, same && i == j));
                     }
                 }
             if (n == order || !block.nonZeros())
@@ -125,6 +140,45 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
             advance_power(block, p, next);
             p.swap(next);
             scale /= n + 1;
+        }
+        if (qfi && block.nonZeros()) {
+            // P=-H. Keep the central split P^r B P^r, then advance only
+            // the right leg. Swapping the legs conjugates the trace, so
+            // one triangle suffices for Hermitian real-space generators.
+            Matrix middle;
+            for (const auto &[j, b] : local) {
+                if (!same && j < left)
+                    continue;
+                middle = b;
+                for (std::size_t r = 0; 2 * r <= order; ++r) {
+                    p = middle;
+                    Real norm = Real(1) / h.rows() / fisher::scale;
+                    for (std::size_t k = 2; k <= 2 * r; ++k)
+                        norm /= k;
+                    for (std::size_t n = 2 * r; n <= order; ++n) {
+                        if (auto weight = fisher::weights[n][r]) {
+                            Real factor = norm * Real(weight) * (n == 2 * r ? 1 : 2);
+                            for (const auto &[i, a] : local) {
+                                if (i >= left || (same && i > j))
+                                    continue;
+                                Real value = 0;
+                                for (int col = 0; col < a.outerSize(); ++col)
+                                    for (Sparse::InnerIterator x(a, col); x; ++x)
+                                        value += (std::conj(x.value()) * p(x.row(), col)).real();
+                                const auto index = i * right + j - (same ? 0 : left);
+                                ep[index].add(w.pairs[index], n, factor * value);
+                            }
+                        }
+                        if (n == order)
+                            break;
+                        next.noalias() = p * block;
+                        if (n == 2 * r && n + 2 <= order)
+                            middle.noalias() = block * next;
+                        p.swap(next);
+                        norm /= n + 1;
+                    }
+                }
+            }
         }
         if (!power || !block.nonZeros())
             return;
@@ -147,9 +201,19 @@ void moments(Weight &w, const Sparse &h, const Operators &ops, std::size_t left,
                     if (i >= left || (same && i > j))
                         continue;
                     Complex value = 0;
+                    Real size = 0;
+                    const bool diagonal = same && i == j;
                     for (int col = 0; col < a.outerSize(); ++col)
-                        for (Sparse::InnerIterator x(a, col); x; ++x)
-                            value += std::conj(x.value()) * p(x.row(), col);
+                        for (Sparse::InnerIterator x(a, col); x; ++x) {
+                            const Complex term = std::conj(x.value()) * p(x.row(), col);
+                            value += term;
+                            if (diagonal)
+                                size += std::abs(term);
+                        }
+                    // In an energy basis each diagonal term is an absolute
+                    // square times a real energy difference to this power.
+                    if (diagonal)
+                        value = real_contraction(value, a, p, "thermal diagonal moment", size);
                     const auto index = i * right + j - (same ? 0 : left);
                     ep[index].add(w.pairs[index], n, scale * value);
                 }
@@ -222,8 +286,9 @@ void integrated(Weight &w, const Sparse &h, const Operators &ops, std::size_t le
     });
 }
 
+enum class Measurement { moment, kubo, fisher };
 struct ThermalInsertions {
-    bool kubo;
+    bool kubo, qfi;
     Prepared p;
     Limits limits;
     std::size_t order, power, total;
@@ -234,9 +299,9 @@ struct ThermalInsertions {
 
     template <class T>
     ThermalInsertions(Prepared graph, std::size_t n, std::size_t k, const StaticRequest<T> &request,
-                      bool integrated)
-        : kubo(integrated), p(std::move(graph)), limits(request.limits), order(n), power(k),
-          total(n + k), first(int(p.terms.size())) {
+                      Measurement kind)
+        : kubo(kind == Measurement::kubo), qfi(kind == Measurement::fisher), p(std::move(graph)),
+          limits(request.limits), order(n), power(k), total(n + k), first(int(p.terms.size())) {
         if (power > 32 || order > 32 - power)
             throw std::invalid_argument("thermal order plus frequency power exceeds 32");
         if (request.A || request.B || request.correlations.empty())
@@ -309,7 +374,9 @@ struct ThermalInsertions {
                         break;
                     }
                     for (std::size_t n = c.size() - 2; n <= order; ++n)
-                        w.pairs[i * right + j][n] = s->c[n + 2];
+                        // On a leading simple path all splits have the same
+                        // trace. Their Fisher weights sum to zero.
+                        w.pairs[i * right + j][n] = qfi ? 0 : s->c[n + 2];
                 }
             if (path)
                 return w; // already a reduced weight
@@ -317,6 +384,12 @@ struct ThermalInsertions {
             w = Weight(left, right, false, order);
         }
         Basis basis(*p.model, cluster_sites(p, c), limits);
+        finite(w, basis, c, count, rules, left, right, count == 1);
+        return w;
+    }
+
+    void finite(Weight &w, const Basis &basis, const Cluster &c, std::size_t count,
+                const ThermalReversal &rules, std::size_t left, std::size_t right, bool same) const {
         w.states = basis.size;
         detail::check_support(basis.size, 8 * sizeof(int), basis.support_bytes);
         Cluster terms(c.begin(), c.end() - count);
@@ -340,10 +413,9 @@ struct ThermalInsertions {
             }
         }
         if (kubo)
-            integrated(w, h, ops, left, right, count == 1, order, limits, parity);
+            integrated(w, h, ops, left, right, same, order, limits, parity);
         else
-            moments(w, h, ops, left, right, count == 1, order, limits, parity, power);
-        return w;
+            moments(w, h, ops, left, right, same, order, limits, parity, power, qfi);
     }
 
     void accumulate(const Cluster &c, std::size_t count, const Weight &w) {
@@ -364,6 +436,176 @@ struct ThermalInsertions {
         }
     }
 
+    // Keep both endpoints of a directed marker. A child may have a different
+    // canonical labelling from the parent. Its rows must be remapped before
+    // subtraction, and translated to physical displacements only afterwards.
+    StaticResult graph_run(const ThermalReversal &rules, Progress progress) {
+        struct Mark {
+            int a, b, component;
+            bool operator==(const Mark &) const = default;
+        };
+        struct Table {
+            std::vector<Mark> marks;
+            Weight w;
+        };
+        struct Job {
+            std::size_t id;
+            Cluster terms;
+            std::exception_ptr error;
+        };
+        bool bonds = std::any_of(supports.begin(), supports.end(),
+                                 [](auto &s) { return s.first.size() == 2; });
+        const bool products = limits.thermal_products;
+        if (products) {
+            if (qfi || total > Products::max_order)
+                throw std::invalid_argument(
+                    "thermal products require spatial or moment order plus power <= 12");
+            out.method = "local_product_graph";
+        }
+        // Each H or commutator can add one vertex, as can each bond marker.
+        // With onsite probes a spanning tree at total+1 has both
+        // probes on leaves of trace degree two, or an unmarked leaf.
+        // A positive commutator cancels in either case.
+        int bound = int(total) + 1 + 2 * bonds - (products && power && !bonds);
+        topology::Catalogue cat(ThermalGraphModel(p).lattice(first), bound, limits, progress);
+        const auto bytes = sizeof(Row) + (order + 1) * sizeof(Complex);
+        detail::check_support(cat.nodes.size(), sizeof(Table), cat.available());
+        cat.charge(cat.nodes.size() * sizeof(Table));
+        std::vector<Table> tables(cat.nodes.size());
+        std::size_t reserved = 0;
+        auto make = [&](std::size_t id) {
+            const auto &sites = cat.nodes[id].sites;
+            auto c = topology::internal(p, sites);
+            auto &marks = tables[id].marks;
+            for (auto &instance : c) {
+                if (instance.term < first)
+                    continue;
+                auto vertex = [&](Site a) {
+                    a.cell = a.cell + instance.origin;
+                    return int(std::find(sites.begin(), sites.end(), a) - sites.begin());
+                };
+                auto &ends = p.terms[instance.term].sites;
+                for (int comp : roots[instance.term - first].components)
+                    marks.push_back({vertex(ends.front()), vertex(ends.back()), comp});
+            }
+            auto k = marks.size();
+            if (k)
+                detail::check_support(k + 1, bytes, cat.available());
+            detail::check_support(k, (k + 1) * bytes + sizeof(Mark), cat.available());
+            const auto space = k * ((k + 1) * bytes + sizeof(Mark));
+            if (products) {
+                // Linked product rows live only to the end of this job batch.
+                detail::check_support(1, space, cat.available() - reserved);
+                reserved += space;
+            } else
+                cat.charge(space);
+            return Job{id, std::move(c), {}};
+        };
+        auto solve = [&](Job &job) {
+            auto &node = cat.nodes[job.id];
+            auto &[marks, w] = tables[job.id];
+            const auto k = marks.size();
+            if (!k)
+                return;
+#ifndef GLC_QUAD
+            if (products) {
+                std::vector<ProductMark> probes;
+                for (auto &instance : job.terms) {
+                    if (instance.term < first)
+                        continue;
+                    for (auto &q : roots[instance.term - first].matrices) {
+                        auto &m = marks.at(probes.size());
+                        probes.push_back({m.a, m.b, &q});
+                    }
+                }
+                if (probes.size() != k)
+                    throw std::logic_error("missing thermal product marker");
+                w.bytes = product_pairs(p, job.terms, node.sites, probes, int(order),
+                                        int(power), kubo, limits, w.means, w.pairs);
+                return; // the trace cumulant is already the linked weight
+            }
+#endif
+            Basis basis(*p.model, node.sites, limits);
+            w = Weight(k, k, true, order);
+            finite(w, basis, job.terms, markers(job.terms), rules, k, k, true);
+            Real scale = 0;
+            for (auto rows : {&w.means, &w.pairs})
+                for (auto &row : *rows)
+                    scale = std::max(scale, topology::largest(row));
+            cat.children(node, [&](const topology::Child &child) {
+                const auto &sub = tables[child.index];
+                std::vector<std::size_t> into;
+                for (auto m : sub.marks) {
+                    m.a = child.into[m.a];
+                    m.b = child.into[m.b];
+                    auto it = std::find(marks.begin(), marks.end(), m);
+                    if (it == marks.end())
+                        throw std::logic_error("missing thermal subgraph marker");
+                    into.push_back(it - marks.begin());
+                }
+                auto subtract = [](Row &a, const Row &b) {
+                    for (std::size_t n = 0; n < a.size(); ++n)
+                        a[n] -= b[n];
+                };
+                for (std::size_t i = 0; i < into.size(); ++i) {
+                    subtract(w.means[into[i]], sub.w.means[i]);
+                    for (std::size_t j = 0; j < into.size(); ++j)
+                        subtract(w.pairs[into[i] * k + into[j]], sub.w.pairs[i * into.size() + j]);
+                }
+            });
+            auto clean = [&](Row &row, std::size_t free_edges) {
+                auto low = node.sites.size() - 1;
+                topology::forbid_powers(row, low > free_edges ? low - free_edges : 0, scale);
+            };
+            for (std::size_t i = 0; i < k; ++i) {
+                auto extra = power + (marks[i].a != marks[i].b);
+                clean(w.means[i], extra);
+                for (std::size_t j = 0; j < k; ++j)
+                    clean(w.pairs[i * k + j], extra + (marks[j].a != marks[j].b));
+            }
+        };
+        auto emit = [&](Job &, std::size_t id) {
+            const auto &[marks, w] = tables[id];
+            out.max_states = std::max(out.max_states, w.states);
+            out.max_workspace = std::max(out.max_workspace, w.bytes);
+            out.clusters += products ? !marks.empty() : w.states != 0;
+            cat.visit(cat.nodes[id], [&](const topology::Sites &image) {
+                ++out.abstract_embeddings;
+                for (std::size_t i = 0; i < marks.size(); ++i) {
+                    auto a = marks[i];
+                    for (std::size_t n = 0; n <= order; ++n)
+                        out.means[a.component][n] += w.means[i][n];
+                    for (std::size_t j = 0; j < marks.size(); ++j) {
+                        auto b = marks[j];
+                        HoppingKey key{a.component, b.component, image[b.a].cell - image[a.a].cell};
+                        auto &row = w.pairs[i * marks.size() + j];
+                        if (std::all_of(row.begin(), row.end(),
+                                        [](auto z) { return z == Complex{}; }))
+                            continue;
+                        auto [it, inserted] = out.covariance.try_emplace(key, order + 1);
+                        if (inserted) {
+                            // The output and the pending batch coexist until emit finishes.
+                            detail::check_support(1, sizeof(HoppingKey) + bytes,
+                                                  cat.available() - reserved);
+                            cat.charge(sizeof(HoppingKey) + bytes);
+                        }
+                        for (std::size_t n = 0; n <= order; ++n)
+                            it->second[n] += row[n];
+                    }
+                }
+            });
+            if (products) {
+                reserved -= marks.size() * ((marks.size() + 1) * bytes + sizeof(Mark));
+                tables[id] = {};
+            }
+        };
+        topology::execute<Job>(cat, limits, make, solve, emit);
+        out.workers = cat.workers;
+        if (power || qfi)
+            out.means.clear();
+        return std::move(out);
+    }
+
     StaticResult run(Progress progress) {
         if (limits.symmetry && limits.symmetry->inspect_only)
             return std::move(out);
@@ -371,6 +613,8 @@ struct ThermalInsertions {
         for (std::size_t i = 0; i < roots.size(); ++i)
             for (const auto &q : roots[i].matrices)
                 roots[i].signs.push_back(rules.signs(p.terms[first + i], q));
+        if (limits.abstract_graphs)
+            return graph_run(rules, std::move(progress));
         // Every term of beta^n contains n + power copies of H, in addition
         // to the two zero-cost roots. Endpoint trace bounds count all of them.
         std::vector<bool> flags(p.terms.size());
@@ -398,6 +642,13 @@ struct ThermalInsertions {
         std::vector<ThermalPrefixTerm> metadata;
         if (limits.thermal_exact_zeros && limits.thermal_order_bound_zeros)
             metadata = thermal_metadata(p);
+        // A beta^n coefficient has n + power Hamiltonian insertions. Even
+        // the unsubtracted trace can vanish, so give its absolute error
+        // allowance the same energy units, using only terms in this cluster.
+        std::vector<Real> energy;
+        if (!metadata.empty())
+            for (int i = 0; i < first; ++i)
+                energy.push_back(p.terms[i].h.cwiseAbs().maxCoeff());
         std::map<Cluster, Weight> previous;
         const auto cap = limits.worker_batch_size ? limits.worker_batch_size : 8 * limits.threads;
         for (std::size_t begin = 0; begin < clusters.size();) {
@@ -438,7 +689,18 @@ struct ThermalInsertions {
                     const auto terms = beta(c.size() - count);
                     const auto minimum = beta(thermal_reduced_minimum(p, c, metadata, count));
                     std::vector<Real> raw;
-                    w.endpoint_powers(terms, minimum, [&](Real value) { raw.push_back(value); });
+                    if (minimum > terms && terms <= order) {
+                        Real unit = 0;
+                        for (std::size_t i = 0; i < c.size() - count; ++i)
+                            unit = std::max(unit, energy.at(c[i].term));
+                        std::array<Real, 33> scale;
+                        scale[0] = 1;
+                        for (std::size_t i = 1; i <= std::min(total, minimum + power); ++i)
+                            scale[i] = scale[i - 1] * unit;
+                        w.endpoint_powers(terms, minimum, [&](std::size_t n, Real value) {
+                            raw.push_back(scale[n + power] + value);
+                        });
+                    }
                     for (auto &sub : local_detail::local_children(p, c)) {
                         if (markers(sub) != count)
                             continue;
@@ -475,16 +737,18 @@ struct ThermalInsertions {
             }
             begin = end;
         }
-        if (power)
+        if (power || qfi)
             out.means.clear();
         return std::move(out);
     }
 };
 } // namespace
 
-static StaticResult insertions(const Model &m, std::size_t n, std::size_t power, bool kubo,
+static StaticResult insertions(const Model &m, std::size_t n, std::size_t power, Measurement kind,
                                const StaticRequest<Observable> &request, Progress progress) {
-    ThermalInsertions driver(prepare_high_temperature(m, {}), n, power, request, kubo);
+    if (request.limits.thermal_products && !request.limits.abstract_graphs)
+        throw std::invalid_argument("thermal products require quantum spin abstract_graphs");
+    ThermalInsertions driver(prepare_high_temperature(m, {}), n, power, request, kind);
     for (int k = 0; k < int(request.correlations.size()); ++k) {
         auto &q = request.correlations[k];
         if (!q.enabled)
@@ -507,8 +771,11 @@ static StaticResult insertions(const Model &m, std::size_t n, std::size_t power,
     return driver.run(std::move(progress));
 }
 
-static StaticResult insertions(const CompiledModel &m, std::size_t n, std::size_t power, bool kubo,
-                               const StaticRequest<LocalProbe> &request, Progress progress) {
+static StaticResult insertions(const CompiledModel &m, std::size_t n, std::size_t power,
+                               Measurement kind, const StaticRequest<LocalProbe> &request,
+                               Progress progress) {
+    if (request.limits.thermal_products)
+        throw std::invalid_argument("thermal products require quantum spin abstract_graphs");
     if (!m.thermal)
         throw std::invalid_argument("thermal covariance requires compile_local with thermal=true");
     auto geometry = m.geometry();
@@ -522,7 +789,7 @@ static StaticResult insertions(const CompiledModel &m, std::size_t n, std::size_
         if (!exact_zero(h))
             p.terms.push_back({-1, term.sites, h, Matrix::Zero(h.rows(), h.cols())});
     }
-    ThermalInsertions driver(std::move(p), n, power, request, kubo);
+    ThermalInsertions driver(std::move(p), n, power, request, kind);
     driver.limits.thermal_graphs = request.limits.high_field_graphs;
     for (int k = 0; k < int(request.correlations.size()); ++k) {
         auto &q = request.correlations[k];
@@ -536,21 +803,29 @@ static StaticResult insertions(const CompiledModel &m, std::size_t n, std::size_
     }
     return driver.run(std::move(progress));
 }
+StaticResult thermal_qfi(const Model &m, std::size_t n, const StaticRequest<Observable> &req,
+                         Progress progress) {
+    return insertions(m, n, 0, Measurement::fisher, req, std::move(progress));
+}
+StaticResult thermal_qfi(const CompiledModel &m, std::size_t n,
+                         const StaticRequest<LocalProbe> &req, Progress progress) {
+    return insertions(m, n, 0, Measurement::fisher, req, std::move(progress));
+}
 StaticResult thermal_frequency_moment(const Model &m, std::size_t n, std::size_t power,
                                       const StaticRequest<Observable> &req, Progress progress) {
-    return insertions(m, n, power, false, req, std::move(progress));
+    return insertions(m, n, power, Measurement::moment, req, std::move(progress));
 }
 StaticResult thermal_kubo(const Model &m, std::size_t n, const StaticRequest<Observable> &req,
                           Progress progress) {
-    return insertions(m, n, 0, true, req, std::move(progress));
+    return insertions(m, n, 0, Measurement::kubo, req, std::move(progress));
 }
 StaticResult thermal_frequency_moment(const CompiledModel &m, std::size_t n, std::size_t power,
                                       const StaticRequest<LocalProbe> &req, Progress progress) {
-    return insertions(m, n, power, false, req, std::move(progress));
+    return insertions(m, n, power, Measurement::moment, req, std::move(progress));
 }
 StaticResult thermal_kubo(const CompiledModel &m, std::size_t n,
                           const StaticRequest<LocalProbe> &req, Progress progress) {
-    return insertions(m, n, 0, true, req, std::move(progress));
+    return insertions(m, n, 0, Measurement::kubo, req, std::move(progress));
 }
 StaticResult thermal_covariance(const Model &m, std::size_t n,
                                 const StaticRequest<Observable> &request, Progress progress) {

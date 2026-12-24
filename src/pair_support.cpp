@@ -750,10 +750,15 @@ FinitePair pair_cluster_kernel(const Prepared &p, const Cluster &cluster,
             op.setFromTriplets(entries.begin(), entries.end());
         }
         ++stats.full_solves;
-        auto result = stats.coupled
-                          ? experimental::finite_coupled(basis, diagonal, v, order, operators)
-                      : target ? target->active(basis, diagonal, v, order, operators, stats)
-                               : finite_pair(basis, diagonal, v, order, std::move(operators));
+        std::size_t *skipped = nullptr;
+        if (stats.reduction.enabled) {
+            skipped = &stats.reduction.skipped_columns;
+            ++stats.reduction.wave_solves;
+        }
+        auto result =
+            stats.coupled ? experimental::finite_coupled(basis, diagonal, v, order, operators)
+            : target      ? target->active(basis, diagonal, v, order, operators, stats)
+                          : finite_pair(basis, diagonal, v, order, std::move(operators), skipped);
         record(stats, basis.size, result.pairs.size(),
                target ? 0 : result.pairs.size() + order * basis.size);
         return result;

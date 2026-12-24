@@ -13,6 +13,9 @@ struct RenyiRequest {
 struct RenyiResult {
     std::vector<Series> values;
     std::size_t clusters = 0, solves = 0, masks = 0, states = 0, workspace = 0;
+    std::size_t finite_solves = 0, contractions = 0, largest_block = 0;
+    std::size_t rejected_extensions = 0, pruned_bridges = 0;
+    bool bridge_rule = false;
     int workers = 1;
     Real residual = 0;
 };

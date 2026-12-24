@@ -9,9 +9,12 @@ template <class Probe> struct StaticRequest {
     int a_power = 0, b_power = 0;
     // Modulate A at its first endpoint by (-1)^(parity . cell).
     Cell parity{};
+    std::optional<Vec3> wavevector; // cell Fourier mode for abstract graphs
     std::vector<Probe> correlations;
     Limits limits;
     std::size_t workspace_bytes = Limits::default_workspace_bytes;
+    // Select the curvature calculation within the chosen expansion.
+    std::string method = "auto";
 };
 struct StaticComponent {
     int channel;
@@ -19,6 +22,7 @@ struct StaticComponent {
     Vec3 position;
 };
 struct StaticResult {
+    std::size_t abstract_embeddings = 0, abstract_subtractions = 0;
     Series derivative, second_derivative;
     std::vector<StaticComponent> components;
     std::vector<std::string> channels;
@@ -34,6 +38,7 @@ struct StaticResult {
     EnumerationStats enumeration;
     // Cell totals. Normalize the tensor by the requested number of physical spins.
     std::vector<Matrix> tensor(Vec3 momentum) const;
+    std::string method = "direct";
 };
 StaticResult static_response(const Model &, const Reference &, std::size_t,
                              const StaticRequest<Observable> &, Progress = {});
@@ -51,6 +56,11 @@ StaticResult thermal_kubo(const Model &, std::size_t order, const StaticRequest<
                           Progress = {});
 StaticResult thermal_kubo(const CompiledModel &, std::size_t order,
                           const StaticRequest<LocalProbe> &, Progress = {});
+// SLD Fisher matrix of translated Hermitian generators through beta^order.
+StaticResult thermal_qfi(const Model &, std::size_t order, const StaticRequest<Observable> &,
+                         Progress = {});
+StaticResult thermal_qfi(const CompiledModel &, std::size_t order,
+                         const StaticRequest<LocalProbe> &, Progress = {});
 // Ordered thermal <A^dagger ad_H^power B>. At power zero return the
 // connected covariance. Positive powers have no disconnected part or means.
 StaticResult thermal_frequency_moment(const Model &, std::size_t order, std::size_t power,

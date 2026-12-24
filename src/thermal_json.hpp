@@ -8,9 +8,11 @@ inline ThermalPairs thermal_pairs(const json &input, const char *field = "suscep
         return {};
     const auto &pairs = input.at(field);
     const auto &e = input.at("expansion");
+    const bool nlce = e.at("kind") == "nlce";
+    const auto arithmetic = e.value("arithmetic", "floating");
     if (!pairs.is_array() || !input.contains("observables") ||
-        (e.at("kind") != "high_temperature" && e.at("kind") != "nlce") ||
-        e.value("field_order", 2) != 2 || e.value("arithmetic", "floating") != "floating")
+        (e.at("kind") != "high_temperature" && !nlce) || e.value("field_order", 2) != 2 ||
+        (arithmetic != "floating" && !(nlce && arithmetic == "double")))
         throw std::invalid_argument("susceptibilities needs named floating thermal observables "
                                     "and field_order=2");
     std::map<std::string,std::size_t> index;
@@ -53,6 +55,10 @@ inline void check_thermal_request(const json &input) {
     }
     if (e.contains("spatial_susceptibilities") || e.contains("susceptibilities"))
         throw std::invalid_argument("place susceptibilities at the top level");
+    if (input.contains("quantum_fisher_information") &&
+        (e.at("kind") != "high_temperature" || e.value("arithmetic", "floating") != "floating" ||
+         e.value("algorithm", "clusters") != "clusters" || e.value("excitations", false)))
+        throw std::invalid_argument("quantum Fisher information requires thermal clusters");
     if (input.contains("thermal_frequency_moments") &&
         (e.at("kind") != "high_temperature" || e.value("arithmetic","floating") != "floating" ||
          e.value("algorithm","clusters") != "clusters" || e.value("excitations",false)))

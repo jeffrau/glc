@@ -56,7 +56,13 @@ Fourier probe returns a real `Series`. Mixed and real-space calls return
 `ComplexSeries`. Use `per="cell"` when no physical spin count is defined.
 Saving the result preserves the component pairs for new momenta.
 
-Each requested power runs a marked cluster calculation. A coefficient at
+The optional [abstract graph solver](abstract-graphs.md#exact-spatial-rows-and-frequency-moments)
+shares the trace across powers. It supports spin and moment probes with
+floating or rational arithmetic on its zero-field exchange models.
+Rational real-space results keep exact coefficients. The limit on $N+k$
+is 16 for spin ½ and 12 for spin 1.
+
+With the default solver each requested power runs a marked cluster calculation. A coefficient at
 $\beta^n$ uses $n+k$ Hamiltonian factors, plus the two probes. The combined
 order limit is 32. Dense finite traces and support growth usually limit the
 calculation much earlier. Request only the powers needed. Floating and
@@ -64,6 +70,98 @@ quad quantum calculations are supported. For $\beta=0$ alone the dedicated
 infinite-temperature calculation below is substantially cheaper.
 [Tests](../../tests/test_thermal_moments.py) compare the thermal series to
 Boltzmann-weighted spectral sums on a seven-site ring and a three-level site.
+
+## Quantum Fisher information
+
+For a thermal state and a Hermitian generator $A$, GLC uses the
+symmetric logarithmic derivative (SLD) convention for a unitary rotation.
+With $p_i=e^{-\beta E_i}/Z$ the extensive quantity is
+
+$$
+F_Q(A)=2\sum_{i,j}\frac{(p_i-p_j)^2}{p_i+p_j}\,|A_{ij}|^2.
+$$
+
+The default result is per spin. A conserved generator gives zero even
+when its static susceptibility is nonzero. See
+[Hauke et al.](https://doi.org/10.1038/nphys3700) for the connection to
+the dissipative response.
+
+```python
+import glc
+
+chain = glc.model()
+a = chain.add_spin(.5)
+chain.add_exchange(a, a, [1], 1)
+calc = glc.high_temperature(chain, order=8, algorithm="abstract_graphs",
+                            arithmetic="rational")
+calc.add_quantum_fisher_information({"z": glc.spin("z")})
+result = calc.run()
+staggered = result.qfi("z", momentum=[.5])
+assert staggered.coefficients_text[:5] == ("0", "0", "1/2", "1/8", "-19/96")
+assert not any(result.qfi("z").coefficients)
+neighbours = result.qfi_at("z", delta=[1])
+```
+
+To see how far this series takes you on cooling, follow the
+[staggered QFI tutorial](thermal-qfi.md). It compares partial sums and
+individual Padé fits from a single order-16 calculation.
+
+```text
+calc.add_quantum_fisher_information(probes)
+r.qfi(first, second=None, *, momentum=(0,), per='site')
+r.qfi_at(first, second=None, *, delta=(0,))
+r.quantum_variance(name, *, momentum=(0,), per='site')
+```
+
+Supply the probes once as a mapping of names to Hermitian generators.
+`r.qfi` uses the same component selectors and Fourier convention as the moments.
+For a general Fourier operator $A_q=C+iD$, with $C,D$ Hermitian, the
+result is $F_Q(C)+F_Q(D)$. A real staggered generator counts once.
+With two channels, the result is the sesquilinear Fisher matrix element,
+with the first channel conjugated. `r.qfi_at`
+returns the displacement row without a cell divisor. The second operator
+is displaced. Saved results can be projected at new momenta.
+
+Use the default solver for arbitrary exchange, fields, local spaces,
+blocks and bond operators. Use `per="cell"` when the number of physical
+spins is unspecified. Floating and quad thermal clusters accept the same
+Hermitian probes as thermal moments. The optional
+[abstract graph solver](abstract-graphs.md) accepts spin and magnetic
+moment probes with floating or rational arithmetic. Exact displacement
+rows and real sign projections retain rational coefficients. General
+Fourier phases are evaluated numerically.
+
+The returned series includes $\beta^N$ for a request of order $N$. The
+constant and linear coefficients vanish. GLC weights the traces
+$\mathrm{Tr}[(-H)^r A(-H)^s B]$ by the coefficients of
+$2(e^x-e^y)^2/(e^x+e^y)$ at $r+s\le N$, then divides by the cluster
+partition function before linked subtraction. Only the final series in
+$\beta$ is stored. This avoids both a spectrum reconstruction and a
+separate solve for each moment. On ordinary clusters the trace uses
+three dense matrices per active block. The work to advance the two
+powers grows quadratically in $N$ for a fixed block.
+
+An independent check with the raw moments above gives
+
+$$
+F_Q=\beta^2 M_2-\frac{\beta^4}{6}M_4
++\frac{17\beta^6}{720}M_6-\frac{31\beta^8}{10080}M_8+O(\beta^{10}).
+$$
+
+For a real-space Hermitian channel at general $q$, average the moments at
+$q$ and $-q$ first. Only terms through $\beta^{N-k}$ are needed from
+$M_k$. The static Kubo response by itself cannot determine the QFI.
+
+For [quantum variance](https://arxiv.org/abs/1509.06741), request a
+named source with `add_expectation({name: probe})`, then call
+`add_covariances()` and `add_susceptibility(name, spatial=True)`.
+Then `r.quantum_variance(name, momentum=q)` returns the symmetrized
+connected variance minus $\chi(q)/\beta$ through $\beta^{N-2}$. For
+$q=0$ a uniform susceptibility suffices. This is a separate quantity.
+
+For pure ground states, request `add_static_structure_factor(probes)`.
+The same `qfi` and `qfi_at` readers then use four times the symmetrized
+connected covariance. No additional ground-state calculation is needed.
 
 ## Spin autocorrelation and pair correlations
 

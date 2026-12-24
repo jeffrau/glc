@@ -184,6 +184,15 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
                   {"largest_sites", row.largest_sites},
                   {"largest_dimension", row.dimension},
                   {"workspace_bound_bytes", row.workspace}};
+        if (row.sector_streams) {
+            j["sector_streams"] = row.sector_streams;
+            j["density_solves"] = row.density_solves;
+            j["permutation_solves"] = row.permutation_solves;
+            j["max_permutation_sites"] = row.max_permutation_sites;
+            j["sector_dimensions"] = json::array();
+            for (auto [d, count] : row.planned_blocks)
+                j["sector_dimensions"].push_back({{"dimension", d}, {"count", count}});
+        }
         j["site_counts"] = json::array();
         for (auto [sites, count] : row.sizes)
             j["site_counts"].push_back({{"sites", sites}, {"translated", count}});
@@ -239,7 +248,9 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     const auto &e = input.at("expansion");
     allowed(e, {"kind", "order", "temperatures", "betas", "arithmetic", "scheme", "plan_only",
                 "solver", "ground_state", "state"});
-    check(e.value("arithmetic", "floating") == "floating", "requires floating arithmetic");
+    const auto arithmetic = e.value("arithmetic", "floating");
+    check(arithmetic == "floating" || arithmetic == "double",
+          "expected floating or double arithmetic");
     const auto solver = e.value("solver", "auto");
     const bool krylov = solver == "krylov";
     if (krylov)
@@ -253,6 +264,8 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     check(s.value("action", "fixed") == "fixed",
           "only fixed spin axes are supported for spatial enumeration");
     NLCERequest r;
+    r.double_precision = arithmetic == "double";
+    check(!krylov || !r.double_precision, "double arithmetic requires dense ED, not Krylov");
     if (solver == "xdiag")
         r.solver = NLCESolver::xdiag;
     if (solver == "ed")
@@ -269,6 +282,7 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                 "max_local_workspace_bytes", "max_support_workspace_bytes", "kernel_cache_bytes",
                 "parallel_enumeration", "sector_blocks", "nlce_graphs", "nlce_weight_reuse",
                 "nlce_automorphisms", "nlce_pair_sectors", "nlce_batch_columns",
+                "nlce_sector_streaming", "nlce_permutations", "nlce_plan_sectors",
                 "nlce_max_iterations", "thermal_real_arithmetic"});
     auto bound = [&](const char *name, std::size_t fallback) {
         if (!l.contains(name))
@@ -299,6 +313,10 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     r.weight_reuse = l.value("nlce_weight_reuse", true);
     r.automorphisms = l.value("nlce_automorphisms", true);
     r.pair_sectors = l.value("nlce_pair_sectors", true);
+    if (l.contains("nlce_sector_streaming"))
+        r.sector_streaming = l.at("nlce_sector_streaming").get<bool>();
+    r.permutation_symmetry = l.value("nlce_permutations", true);
+    r.plan_sectors = l.value("nlce_plan_sectors", false);
     r.ground_state = e.value("ground_state", false);
     if (l.contains("nlce_max_iterations")) {
         check(r.ground_state && r.solver != NLCESolver::ed,
@@ -419,10 +437,11 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     json out = {{"version", version},
                 {"input", input},
                 {"backend", r.inspect ? "nlce_plan" : "nlce"},
-                {"arithmetic", "floating"},
+                {"arithmetic", arithmetic},
                 {"solver", r.ground_state ? "ground_ed" : "full_ed"},
                 {"ground_state", r.ground_state},
-                {"precision_bits", std::numeric_limits<Real>::digits},
+                {"precision_bits", r.double_precision ? std::numeric_limits<double>::digits
+                                                       : std::numeric_limits<Real>::digits},
                 {"plan", encode(r, result)},
                 {"betas", r.betas},
                 {"components", components},
@@ -430,6 +449,8 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                  {{"planning", result.planning_seconds},
                   {"ed", result.solve_seconds},
                   {"subtraction", result.subtraction_seconds}}}};
+    if (r.double_precision)
+        out["accumulation_precision_bits"] = std::numeric_limits<Real>::digits;
     if (r.ground_state) {
         out["plan"]["solver_request"] = solver;
         out["plan"]["xdiag_available"] = has_xdiag();

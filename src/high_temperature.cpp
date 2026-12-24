@@ -76,9 +76,170 @@ struct ThermalWeight {
     bool analytic_prefix = false, bridge_response = false;
     Real prefix_residual = 0, prefix_relative_residual = 0;
 };
+static void finish_responses(ThermalResult &r, const thermal_detail::Batch &batch,
+                             std::vector<Series> &responses, const std::vector<Series> &errors) {
+    r.names = batch.names;
+    const auto size = r.names.size();
+    if (batch.field_order > 2) {
+        Real factorial = 1;
+        for (std::size_t k = 0; k < batch.count(); ++k) {
+            factorial *= k + 1;
+            r.field_derivatives.push_back(factorial * (responses[k] + errors[k]));
+        }
+        r.has_observable = true;
+        r.expectation = r.field_derivatives[0].shifted(-1);
+        r.susceptibility = r.field_derivatives[1].shifted(-1);
+        responses[0] = r.expectation;
+        responses[1] = r.susceptibility;
+    } else {
+        for (std::size_t k = 0; k < batch.count(); ++k)
+            responses[k] = (responses[k] + errors[k]).shifted(-1);
+    }
+    r.expectations.assign(responses.begin(), responses.begin() + size);
+    if (!batch.selected)
+        r.susceptibilities.resize(size, std::vector<Series>(size));
+    batch.each_pair([&](auto i, auto j, auto k) {
+        if (batch.selected)
+            r.selected_susceptibilities.emplace(std::make_pair(i, j), responses[k]);
+        else
+            r.susceptibilities[i][j] = r.susceptibilities[j][i] = responses[k];
+    });
+}
+
+// A thermal series on induced supports needs at most N+1 vertices at
+// power N. Without a marked bond a tree with N edges used once has an
+// unmarked, traceless leaf. Onsite terms also consume a power of beta.
+static ThermalResult graph_response(const Prepared &p, const thermal_detail::Batch &batch,
+                                    std::size_t order, const Limits &limits, Progress progress) {
+    using namespace thermal_detail;
+    if (order > 23)
+        throw std::invalid_argument("general abstract_graphs requires at most 23 vertices");
+    bool marked_bond = false;
+    for (std::size_t i = 0; i < p.terms.size(); ++i)
+        marked_bond |= p.terms[i].sites.size() == 2 && !batch.sources[i].empty();
+    const bool products = limits.thermal_products;
+    if (products && order > Products::max_order)
+        throw std::invalid_argument(
+            "thermal_graph_kernel=products requires order <=12");
+    auto start = Clock::now();
+    topology::Catalogue cat(ThermalGraphModel(p, &batch.sources).lattice(),
+                            int(order) + marked_bond, limits, progress);
+    ThermalResult r;
+    r.phase_seconds["enumeration"] = seconds_since(start);
+    start = Clock::now();
+    const std::size_t channels = batch.count();
+    const auto bytes = sizeof(Series) + (order + 1) * sizeof(Real);
+    detail::check_support(channels + 1, bytes, cat.available());
+    const auto stride = (channels + 1) * bytes;
+    const auto cap = limits.worker_batch_size ? limits.worker_batch_size
+                                              : std::size_t(2 * limits.threads);
+    const auto retained = products ? std::min(cat.nodes.size(), cap) : cat.nodes.size();
+    detail::check_support(retained + 2, stride, cat.available());
+    cat.charge((retained + 2) * stride);
+    std::optional<TracePlan> rules;
+    if (!products)
+        rules.emplace(p, &batch, limits);
+    std::vector<Trace> weights(products ? 0 : cat.nodes.size());
+    std::vector<Series> sums(channels, Series(order)), errors = sums;
+    Series log_z(order), correction(order);
+    for (auto &a : p.model->atoms)
+        log_z.c[0] += std::log(Real(a.twice_spin + 1));
+    struct Job {
+        std::size_t id, states = 0, placements = 0, children = 0;
+        Real residual = 0;
+        Products result;
+        std::exception_ptr error;
+    };
+    auto solve = [&](Job &job) {
+        auto &node = cat.nodes[job.id];
+        if (products) {
+#ifndef GLC_QUAD
+            job.result = product_weight(p, batch, topology::internal(p, node.sites), node.sites,
+                                        order, limits);
+            cat.visit(node, [&](const auto &) { ++job.placements; });
+            return;
+#else
+            throw std::invalid_argument("thermal products require floating arithmetic");
+#endif
+        }
+        Basis basis(*p.model, node.sites, limits);
+        detail::check_support(basis.size, 8 * sizeof(int), basis.support_bytes);
+        job.states = basis.size;
+        auto c = topology::internal(p, node.sites);
+        WorkTimer timer(nullptr, &Work::assembly);
+        auto &w = weights[job.id];
+        w = trace(p, batch, *rules, c, basis, order, limits, timer);
+        Real scale = topology::largest(w.log_z.c);
+        for (auto &row : w.derivatives)
+            scale = std::max(scale, topology::largest(row.c));
+        cat.children(node, [&](const topology::Child &sub) {
+            const auto &child = weights[sub.index];
+            ++job.children;
+            for (std::size_t n = 0; n <= order; ++n) {
+                w.log_z.c[n] -= child.log_z.c[n];
+                for (std::size_t i = 0; i < channels; ++i)
+                    w.derivatives[i].c[n] -= child.derivatives[i].c[n];
+            }
+        });
+        const auto low = node.sites.size() - 1;
+        job.residual = topology::forbid_powers(w.log_z.c, low, scale);
+        for (std::size_t i = 0; i < channels; ++i) {
+            const auto degree = batch.field_order > 2 ? i + 1 : (i < batch.names.size() ? 1u : 2u);
+            job.residual = std::max(
+                job.residual,
+                topology::forbid_powers(w.derivatives[i].c,
+                                        marked_bond ? std::max(low, degree) : low + degree, scale));
+        }
+        cat.visit(node, [&](const auto &) { ++job.placements; });
+    };
+    auto emit = [&](Job &job, std::size_t id) {
+        const auto &w = products ? job.result.weight : weights[id];
+        if (!products || job.result.orderings)
+            ++r.finite_traces;
+        r.product_multisets += job.result.multisets;
+        r.product_orderings += job.result.orderings;
+        r.cluster_orbits += job.placements;
+        r.enumeration.candidates += job.children;
+        r.largest_cluster_states = std::max(r.largest_cluster_states, job.states);
+        r.peak_dense_workspace = std::max(r.peak_dense_workspace, w.workspace);
+        r.forbidden_weight_residual = std::max(r.forbidden_weight_residual, job.residual);
+        for (std::size_t n = 0; n <= order; ++n) {
+            add_compensated(log_z.c[n], correction.c[n], Real(job.placements) * w.log_z.c[n]);
+            for (std::size_t i = 0; i < channels; ++i)
+                add_compensated(sums[i].c[n], errors[i].c[n],
+                                Real(job.placements) * w.derivatives[i].c[n]);
+        }
+    };
+    topology::execute<Job>(
+        cat, limits,
+        [](auto id) {
+            Job job{};
+            job.id = id;
+            return job;
+        },
+        solve, emit);
+    r.worker_threads = cat.workers;
+    r.clusters = cat.nodes.size();
+    r.log_partition = log_z + correction;
+    r.energy = Real(-1) * r.log_partition.derivative();
+    r.heat_capacity = r.log_partition.derivative().derivative().shifted(2);
+    r.entropy = r.log_partition + r.energy.shifted(1);
+    finish_responses(r, batch, sums, errors);
+    if (r.names.size() == 1) {
+        r.has_observable = true;
+        r.expectation = r.expectations.front();
+        if (!r.susceptibilities.empty())
+            r.susceptibility = r.susceptibilities.front().front();
+    }
+    r.phase_seconds["solve"] = seconds_since(start);
+    return r;
+}
+
 ThermalResult high_temperature(const Model &m, const Observable &q, std::size_t order,
                                Limits limits, Progress progress, std::size_t field_order) {
-    if (field_order != 2) {
+    if (limits.abstract_graphs && !q.enabled && field_order == 2)
+        return thermal_response(m, {}, order, limits, std::move(progress));
+    if (field_order != 2 || limits.abstract_graphs) {
         if (!q.enabled)
             throw std::invalid_argument("field_order requires a thermal observable");
         auto source = q;
@@ -119,6 +280,10 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
     if (field_order < 2 || field_order > order || (field_order > 2 && batch->names.size() != 1))
         throw std::invalid_argument(
             "field_order requires 2 <= field_order <= order and a single source above two");
+    if (limits.thermal_products && (!limits.abstract_graphs || !batch || batch->local))
+        throw std::invalid_argument("thermal products require quantum spin abstract_graphs");
+    if (limits.abstract_graphs && batch && !batch->local)
+        return graph_response(p, *batch, order, limits, std::move(progress));
     const auto channels = batch ? batch->count() : 0;
     const auto source_degree = batch && batch->selected && batch->selected->empty()
                                    ? std::size_t{1} : field_order;
@@ -355,6 +520,11 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                         // Frobenius contraction keeps both traversals contiguous.
                         return left.cwiseProduct(right.conjugate()).sum();
                     };
+                    auto real_pair = [&](const Dense &left, const Dense &right,
+                                         const char *context) {
+                        return thermal_detail::real_contraction(trace_pair(left, right), left,
+                                                                right, context);
+                    };
                     Dense current(size, size);
                     for (std::size_t k = 1; 2 * k - 1 <= order; ++k) {
                         if (k == 1)
@@ -362,16 +532,16 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                         else
                             advance_power(h, previous, current);
                         const std::size_t odd = 2 * k - 1;
-                        sector_z.c[odd] =
-                            factor[odd] *
-                            checked_real(trace_pair(previous, current), "odd half-power trace") / trace_dimension;
+                        sector_z.c[odd] = factor[odd] *
+                                          real_pair(previous, current, "odd half-power trace") /
+                                          trace_dimension;
                         e0.add(z0.c, odd, sector_z.c[odd]);
                         if (general_source) {
                             if (!odd_trace)
                                 e1.add(z1.c, odd,
                                        factor[odd] * odd *
-                                           checked_real(trace_pair(source_previous, previous),
-                                                        "odd half-power source trace") /
+                                           real_pair(source_previous, previous,
+                                                     "odd half-power source trace") /
                                            trace_dimension);
                             e2.add(z2.c, odd,
                                    factor[odd] * odd *
@@ -386,8 +556,8 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                                 if (!odd_trace)
                                     e1.add(z1.c, even,
                                            factor[even] * even *
-                                               checked_real(trace_pair(source_previous, current),
-                                                            "even half-power source trace") /
+                                               real_pair(source_previous, current,
+                                                         "even half-power source trace") /
                                                trace_dimension);
                                 // P_(k-1) is no longer needed. Reuse its buffer
                                 // for F_k, then the old A P_(k-1) buffer for A P_k.
@@ -435,18 +605,24 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                         // This retains noncommuting response without a second matrix.
                         if (!odd_trace)
                             e1.add(z1.c, n,
-                                   factor * n * checked_real(trace_product(a, power), "source trace") /
+                                   factor * n *
+                                       thermal_detail::real_contraction(trace_product(a, power), a,
+                                                                        power, "source trace") /
                                        trace_dimension);
                         e2.add(z2.c, n,
                                factor * (Real(n) / 2) *
-                                   checked_real(trace_product(a, first), "second source trace") /
+                                   thermal_detail::real_contraction(trace_product(a, first), a,
+                                                                    first, "second source trace") /
                                    trace_dimension);
                         if (n < order)
                             first = Dense(h * first + a * power);
                     }
                     power = Dense(h * power);
                     sector_z.c[n] =
-                        factor * checked_real(power.trace(), "trace moment") / trace_dimension;
+                        factor *
+                        thermal_detail::real_trace(power.trace(), power.diagonal().cwiseAbs().sum(),
+                                                   "trace moment") /
+                        trace_dimension;
                     e0.add(z0.c, n, sector_z.c[n]);
                 }
                 if (has_source && scalar_source)
@@ -940,32 +1116,7 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
         r.max_components = max_components;
         r.peak_dense_workspace = peak;
         r.batch_dense_workspace_bound = parallel ? batch_peak : peak;
-        r.names = batch->names;
-        const auto size = r.names.size();
-        if (field_order > 2) {
-            Real factorial = 1;
-            for (std::size_t k = 0; k < channels; ++k) {
-                factorial *= k + 1;
-                r.field_derivatives.push_back(factorial * (responses[k] + errors[k]));
-            }
-            r.has_observable = true;
-            r.expectation = r.field_derivatives[0].shifted(-1);
-            r.susceptibility = r.field_derivatives[1].shifted(-1);
-            responses[0] = r.expectation;
-            responses[1] = r.susceptibility;
-        } else {
-            for (std::size_t k = 0; k < channels; ++k)
-                responses[k] = (responses[k] + errors[k]).shifted(-1);
-        }
-        r.expectations.assign(responses.begin(), responses.begin() + size);
-        if (!batch->selected)
-            r.susceptibilities.resize(size, std::vector<Series>(size));
-        batch->each_pair([&](auto i, auto j, auto k) {
-            if (batch->selected)
-                r.selected_susceptibilities.emplace(std::make_pair(i,j), responses[k]);
-            else
-                r.susceptibilities[i][j] = r.susceptibilities[j][i] = responses[k];
-        });
+        finish_responses(r,*batch,responses,errors);
     }
     if (profile) {
         for (const auto &w : work) {

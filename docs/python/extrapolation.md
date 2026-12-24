@@ -107,7 +107,7 @@ Keep the rejected rows when assessing the evidence for a result.
 - The table considers $0\le m\le$ `max_degree` and
   $1\le n\le$ `max_degree` with $|m-n|\le2$ and enough coefficients.
   The degree cap can be 1 through 64. A `"fit"` row contains polynomials,
-  poles, zeros and a reciprocal condition estimate for the linear solve.
+  poles, zeros and a reciprocal condition estimate for the scaled linear solve.
 - Supply `at` to request `value` and `eligible`. The eligibility test
   screens intervening real poles, nearby pole-zero cancellations, very
   ill-conditioned fits and nonfinite values. A rejected fit has a
@@ -116,6 +116,18 @@ Keep the rejected rows when assessing the evidence for a result.
   across **all** included degrees. For a comparison at a particular
   order, filter the rows by degree sum first. The fits share input
   coefficients. Their spread has no statistical confidence level.
+
+### Series units
+
+GLC scales the fitting variable
+for each Padé, Dlog Padé and integrated differential approximant. If you
+replace $c_k$ by $J^k c_k$ for positive $J$, divide the evaluation point,
+pole positions and interval bounds by $J$ for the same physical comparison.
+GLC tries multiple scales when the rate of coefficient growth changes.
+A small nonzero constant stays in the Padé or differential fit.
+The returned polynomials use the input units. The reported
+`reciprocal_condition` refers to the scaled system, so its value can differ
+from earlier releases even for unchanged inputs.
 
 ## Integrated differential approximants
 
@@ -254,6 +266,16 @@ heat_log = heat.dlog_pade(1, 2)
 print(heat_log.origin_power, glc.pade_residue(heat_log, 0))   # 2, 2+0j
 print(glc.pade_residue(dlog, closure.position))              # 0.125+0j
 ```
+
+Dlog divides by the first nonzero coefficient. GLC raises an error if
+that term is negligible at the scale set by later terms. The check compares
+its magnitude with double precision epsilon relative to the dominant term
+at the second hull edge.
+It requires at least two nonzero terms beyond the first edge, so a single
+tiny final coefficient cannot trigger it. A table uses the prefix for its
+largest requested degrees. Check the indicated order against the physics
+of the series. Set it to exactly zero only if it is roundoff. If the term
+is physical, ordinary Padé and integrated differential approximants retain it.
 
 For a simple pole $z$ of $P/Q$, `pade_residue` returns the complex
 number $P(z)/Q'(z)$. It also accepts a `pade_table` row and a pole

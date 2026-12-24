@@ -532,3 +532,37 @@ def test_state_schema_and_pilot_replay(kind, plan, tmp_path):
     assert replay["plan"] == saved["plan"]
     if not plan:
         assert replay["increments"] == saved["increments"]
+
+
+@pytest.mark.parametrize("real", [True, False])
+def test_double_state_measurements(real):
+    options = dict(order=1, expansion=glc.cells(), arithmetic="double",
+                   limits=dict(thermal_real_arithmetic=real))
+    m = singlet()
+    c = glc.nlce(m, ground_state=True, solver="ed", **options)
+    cut = glc.renyi_entropy(c, planes=[([1], .25)], indices=(1, 2))
+    for alpha in cut.indices:
+        assert cut.entropy(alpha).at_order(1) == pytest.approx([math.log(2)], abs=2e-14)
+    for make, extra in [(glc.quench_nlce, {"times": [-.2, 0., 1.1]}),
+                        (glc.diagonal_ensemble_nlce, {})]:
+        # Superposition across equivalent components of the triplet.
+        calc = make(m, initial=glc.spin_product([1, 2, 2]), **options, **extra)
+        calc.add_expectation("y", glc.spin("y"))
+        out = calc.run()
+        assert out["precision_bits"] == 53
+        assert out.expectation("y").at_order(1) == pytest.approx(
+            [1/3]*len(extra.get("times", [0])), abs=2e-14, rel=0)
+
+
+def test_double_resolution_and_krylov_guard():
+    m = glc.model()
+    m.add_local([[0, 0, 0], [0, 1e-14, 0], [0, 0, 3]], {})
+    c = glc.nlce(m, order=1, arithmetic="double", ground_state=True,
+                 limits={"sector_blocks": False})
+    with pytest.raises((ValueError, RuntimeError), match="unresolved"):
+        c.run()
+    args = dict(order=1, times=[.1], initial=glc.spin_product([1, 0, 0]), solver="krylov")
+    with pytest.raises(ValueError, match="Krylov"):
+        glc.quench_nlce(singlet(), arithmetic="double", **args)
+    with pytest.raises((ValueError, RuntimeError), match="Krylov"):
+        glc.run(glc.quench_nlce(singlet(), **args).request(), arithmetic="double")

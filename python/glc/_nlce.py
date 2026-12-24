@@ -281,9 +281,13 @@ def _time_pairs(names, pairs):
 
 class _nlce(_calculation):
     def __init__(self, model, order, temperatures, betas, expansion, symmetry, limits, backend, ground_state, *,
-                 initial_state=False):
+                 initial_state=False, arithmetic=None):
         super().__init__(model, "high_temperature", order=order, symmetry=symmetry,
                          limits=limits, backend=backend)
+        if arithmetic is not None:
+            if arithmetic not in ("floating", "double"):
+                raise ValueError("NLCE arithmetic must be 'floating' or 'double'")
+            self.exp["arithmetic"] = arithmetic
         if self.classical:
             raise ValueError("NLCE requires quantum sites")
         if type(ground_state) is not bool:
@@ -346,7 +350,8 @@ class _nlce(_calculation):
 
 
 def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
-         symmetry=None, limits=None, backend=None, solver="auto", ground_state=False):
+         symmetry=None, limits=None, backend=None, solver="auto", ground_state=False,
+         arithmetic=None):
     """Quantum NLCE by open-cluster diagonalization.
 
     Supply temperatures in energy units or inverse temperatures (including zero).
@@ -354,6 +359,9 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     With XDiag enabled, "auto" can iterate large ground-state sectors for
     energies, means and equal-time correlations. Use "ed" to force dense
     solves or "xdiag" to require the optional backend for eligible sectors.
+    Set arithmetic="double" for binary64 dense ED and projected Gibbs products.
+    The default "floating" uses extended precision where available. Trace sums
+    and linked subtraction retain that precision with either setting.
     At a single temperature or beta, use add_time_correlations for ordered
     connected equilibrium traces at zero momentum.
     The default expansion counts connected model sites. Use bonds(), cells(),
@@ -363,7 +371,8 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
         raise ValueError("NLCE solver must be 'auto', 'ed' or 'xdiag'")
     if solver == "xdiag" and not ground_state:
         raise ValueError("XDiag requires ground_state=True")
-    calc = _nlce(model, order, temperatures, betas, expansion, symmetry, limits, backend, ground_state)
+    calc = _nlce(model, order, temperatures, betas, expansion, symmetry, limits, backend,
+                 ground_state, arithmetic=arithmetic)
     if solver != "auto":
         calc.exp["solver"] = solver
     return calc

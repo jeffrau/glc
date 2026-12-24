@@ -1,5 +1,6 @@
 #include "local_json.hpp"
 #ifndef GLC_QUAD
+#include "inverse_response.hpp"
 #include "nlce_json.hpp"
 #endif
 #include "glc/local_clusters.hpp"
@@ -535,16 +536,24 @@ json run_local_json(const json &input, int override_order, Progress progress,
     check_thermal_request(input);
     keys(input, {"model", "expansion", "limits", "observable", "observables", "susceptibilities",
                  "spatial_susceptibilities", "dynamics", "symmetry", "static_response",
-                 "static_structure", "thermal_frequency_moments", "experimental",
-                 "ground_frequency_moments", "renyi_entropy"});
+                 "static_structure", "thermal_frequency_moments", "quantum_fisher_information",
+                 "experimental", "ground_frequency_moments", "renyi_entropy"});
     const auto &e = input.at("expansion");
     auto kind = e.at("kind").get<std::string>();
     need(kind == "local_product" || kind == "high_temperature",
          "local systems require local_product or high_temperature");
     keys(e, {"kind", "arithmetic", "order", "field_order", "algorithm", "excitations", "excitation_levels",
              "evaluate_at", "momenta", "two_particle", "internal_symmetry"});
+    const bool graphs = e.value("algorithm", "clusters") == "abstract_graphs";
+    const bool inverse = e.value("algorithm", "clusters") == "inverse_response" ||
+                         (graphs && input.contains("static_response") &&
+                          input.at("static_response").value("gap", false));
+    if (graphs)
+        need(kind == "local_product" && !coupled && !inspect && !inspect_internal &&
+                 !covariance_only && !input.contains("renyi_entropy"),
+             "abstract_graphs requires local_product without entropy or inspection");
     need(e.value("arithmetic", "floating") == "floating" &&
-             e.value("algorithm", "clusters") == "clusters",
+             (graphs || inverse || e.value("algorithm", "clusters") == "clusters"),
          "local systems require floating arithmetic and clusters");
     int n = override_order < 0 ? option(e, "order", 4) : override_order;
     need(n >= 0 && n <= 32, "invalid local order");
@@ -562,8 +571,11 @@ json run_local_json(const json &input, int override_order, Progress progress,
              "kernel_cache_bytes",
              "reuse_response",
              "require_vacuum_bridge",
+             "conserved_onsite",
+             "endpoint_symmetry",
              "local_graphs",
              "split_components",
+             "pair_reduction",
              "sparse_waves",
              "wave_storage",
              "matrix_free_vacuum",
@@ -614,6 +626,10 @@ json run_local_json(const json &input, int override_order, Progress progress,
         }
     }
     auto &limits = request.limits;
+    limits.abstract_graphs = graphs;
+    if (l.contains("pair_reduction") && (!graphs || !request.pairs))
+        throw std::invalid_argument("pair_reduction requires abstract_graphs and two_particle");
+    limits.pair_reduction = l.value("pair_reduction", true);
     if (l.contains("max_states")) {
         int states = integer(l.at("max_states"));
         need(states > 0, "max_states must be a positive integer");
@@ -658,6 +674,8 @@ json run_local_json(const json &input, int override_order, Progress progress,
     }
     auto storage = request.storage_mode();
     request.require_vacuum_bridge = l.value("require_vacuum_bridge", false);
+    request.conserved_onsite = l.value("conserved_onsite", true);
+    request.endpoint_symmetry = l.value("endpoint_symmetry", true);
     limits.high_field_graphs = l.value("local_graphs", true);
     if (l.contains("kernel_cache_bytes")) {
         auto &v = l.at("kernel_cache_bytes");
@@ -695,6 +713,81 @@ json run_local_json(const json &input, int override_order, Progress progress,
         need(!request.probes.empty(), "dynamics needs a local probe");
     }
     json reports;
+    if (inverse) {
+#ifdef GLC_QUAD
+        throw std::invalid_argument("inverse_response requires floating arithmetic");
+#else
+        need(
+            kind == "local_product" && !inspect && !inspect_internal && !covariance_only &&
+                !coupled && input.contains("static_response") && !request.excitations,
+            "inverse_response requires local_product with a static field and no excitation sector");
+        keys(input, {"model", "expansion", "limits", "symmetry", "static_response"});
+        keys(e, {"kind", "algorithm", "order", "arithmetic"});
+        keys(l, {"max_states", "max_local_dimension", "max_clusters", "threads",
+                 "max_support_workspace_bytes", "max_local_workspace_bytes", "selection_rules",
+                 "parallel_enumeration", "local_graphs"});
+        if (input.contains("symmetry")) {
+            keys(input.at("symmetry"), {"enabled"});
+            need(!input.at("symmetry").value("enabled", false),
+                 "inverse_response uses graph reuse, omit spatial symmetry");
+        }
+        need(m.sites.size() == 1, "inverse_response requires one block per translation cell");
+        need(m.sites.front().dimension() <= 16,
+             "inverse_response supports at most 16 local levels");
+        json fields = input;
+        auto &field = fields.at("static_response");
+        need(field.is_object() && field.value("kind", "field") == "field" &&
+                 (!field.contains("gap") || field.at("gap").is_boolean()),
+             "inverse_response requires kind=field with an optional boolean gap");
+        need(!field.contains("method") || field.at("method") == "auto",
+             "inverse_response does not accept an explicit static response method");
+        const bool pole = field.value("gap", false);
+        field.erase("gap");
+        auto cm =
+            compile_local(std::move(m), {}, false, false, {}, 0, limits.support_bytes_per_worker());
+        json out = {{"schema_version", 1},
+                    {"software_version", version},
+                    {"computed_order", n},
+                    {"local_schema", 1},
+                    {"backend", kind},
+                    {"algorithm", graphs ? "abstract_graphs" : "inverse_response"},
+                    {"model", j.value("name", "local_model")},
+                    {"blocks_per_cell", cm.frames.size()},
+                    {"input", input}};
+        run_static_json<LocalProbe>(
+            out, fields, limits, cm.physical_spins,
+            [&](const json &q) { return probe(q, cm.model, j.value("mu_b", Real(1))); },
+            [&](const StaticRequest<LocalProbe> &req) {
+                auto result = local_detail::inverse_response(cm, n, req, pole, progress);
+                out["cluster_count"] = result.supports;
+                if (graphs)
+                    out["abstract_graphs"] = {
+                        {"topologies", result.topologies},
+                        {"embeddings", result.supports},
+                        {"subtractions", result.response.abstract_subtractions}};
+                out["inverse_response"] = {{"topologies", result.topologies},
+                                           {"support_workspace_estimate", result.support_bytes},
+                                           {"bridge_pruning", limits.selection_rules && n > 1},
+                                           {"local_graphs", limits.high_field_graphs},
+                                           {"gap", pole}};
+                auto &series = out["series"];
+                series["energy_per_cell"] =
+                    encode_series(result.energy, "lambda", "per translation cell");
+                out["physical_spins_per_cell"] = nullptr;
+                if (cm.physical_spins) {
+                    out["sites_per_cell"] = out["physical_spins_per_cell"] = *cm.physical_spins;
+                    series["energy_per_site"] =
+                        encode_series((Real(1) / *cm.physical_spins) * result.energy, "lambda",
+                                      "per physical spin");
+                }
+                if (pole)
+                    series["response_gap"] =
+                        encode_series(result.gap, "lambda", "excitation energy");
+                return std::move(result.response);
+            });
+        return out;
+#endif
+    }
     if (inspect_internal) {
         need(!request.thermal && !coupled, "internal_symmetry requires ordinary local_product");
         auto cm = compile_local(
@@ -727,8 +820,9 @@ json run_local_json(const json &input, int override_order, Progress progress,
         for (const auto &q : section.at("probes"))
             operators.push_back(probe(q, cm.model, j.value("mu_b", Real(1))));
         json out = {{"schema_version", 1}, {"software_version", version},
-                    {"computed_order", n}, {"local_schema", 1}, {"backend", kind},
-                    {"algorithm", "clusters"}, {"input", input}};
+                    {"computed_order", n}, {"local_schema", 1},
+                    {"backend", kind},     {"algorithm", graphs ? "abstract_graphs" : "clusters"},
+                    {"input", input}};
         if (cm.physical_spins)
             out["sites_per_cell"] = *cm.physical_spins;
         return experimental::moment_output(std::move(out), experimental::ground_moments(
@@ -789,11 +883,12 @@ json run_local_json(const json &input, int override_order, Progress progress,
                 {"input", input},
                 {"model", j.value("name", "local_model")},
                 {"backend", kind},
-                {"algorithm", "clusters"},
+                {"algorithm", graphs ? "abstract_graphs" : "clusters"},
                 {"computed_order", n},
                 {"blocks_per_cell", cm.frames.size()},
                 {"cluster_count", r.clusters},
                 {"pruned_bridge_clusters", result.pruned_bridges},
+                {"pruned_endpoint_clusters", result.pruned_endpoint_clusters},
                 {"rejected_bridge_extensions", result.rejected_extensions},
                 {"max_invariant_components", result.max_components},
                 {"response_clusters", r.response_clusters},
@@ -925,9 +1020,17 @@ json run_local_json(const json &input, int override_order, Progress progress,
         }
         return out;
     }
+    for (auto [basis, shift] : result.conserved_onsite_shifts)
+        out["conserved_onsite_shifts"].push_back({{"block", basis}, {"first_order", shift}});
     add("energy", r.energy);
     if (request.observable)
         add("observable", r.expectation);
+    if (graphs)
+        out["enumeration_reduction"] = "induced site graphs";
+    if (graphs)
+        out["abstract_graphs"] = {{"topologies", r.clusters},
+                                  {"embeddings", r.abstract_embeddings},
+                                  {"subtractions", r.abstract_subtractions}};
     run_static_json<LocalProbe>(
         out, input, limits, cm.physical_spins,
         [&](const json &q) { return probe(q, cm.model, j.value("mu_b", Real(1))); },

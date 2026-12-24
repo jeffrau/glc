@@ -26,6 +26,7 @@ struct ThermalResult {
     bool has_observable = false;
     // Named thermal sources in request order. All entries are per translation cell.
     std::size_t finite_traces = 0, largest_cluster_states = 0, max_components = 0;
+    std::size_t product_multisets = 0, product_orderings = 0;
     std::size_t peak_dense_workspace = 0, batch_dense_workspace_bound = 0;
     std::vector<std::string> names;
     // For single-field orders above two, entry k-1 is d^k log Z/ds^k per cell.
@@ -68,7 +69,10 @@ struct TransitionSeries {
     // Fractional probe centers; empty preserves the original onsite-site indexing.
     std::vector<Vec3> positions;
 };
+// All one-particle weights in a linked sum must use the same basis convention.
+enum class HoppingMethod { none, projective, parity_bloch, unitary };
 struct GroundResult {
+    std::size_t abstract_embeddings = 0, abstract_subtractions = 0;
     int normalization_sites=0; // 0 retains the one-spin-per-vertex convention.
     Series energy, expectation;
     std::map<std::string, double> phase_seconds;
@@ -106,6 +110,7 @@ struct GroundResult {
     EnumerationStats enumeration;
     // Symmetry images retaining a representative's excitation matrices for subtraction.
     std::size_t shared_response_weights = 0;
+    HoppingMethod hopping_method = HoppingMethod::none;
 };
 GroundResult zero_temperature(const Model &, const Observable &, const Reference &,
                               std::size_t order, Limits = {}, bool excitations = false,

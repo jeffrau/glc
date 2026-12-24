@@ -248,6 +248,28 @@ def test_saved_truncation_matches_recalculation():
     with pytest.raises(ValueError): glc.Result(malformed).spectrum(path)
 
 
+def test_series_shift_preserves_known_coefficients_and_order():
+    assert glc.Series([0, 2e-12, 3e-12]).shifted(-1).coefficients == (2e-12, 3e-12)
+    s = glc.Series([5e-13, -2., 0.], variable="beta")
+    shifted = s.shifted(2)
+    assert shifted.coefficients == (0., 0., *s.coefficients)
+    restored = shifted.shifted(-2)
+    assert restored.coefficients == s.coefficients
+    assert restored.order == s.order and restored.variable == s.variable
+
+
+@pytest.mark.parametrize("leading", [(5e-13,), (-1e-17,), (0., 1e-12), (-0., math.ulp(0.))])
+def test_negative_shift_requires_exact_zeros(leading):
+    s = glc.Series([*leading, 2e-12, 3e-12])
+    with pytest.raises(ValueError, match="negative shift would discard a nonzero coefficient"):
+        s.shifted(-len(leading))
+
+
+def test_series_rejects_nan_before_shifting():
+    with pytest.raises(ValueError, match="finite"):
+        glc.Series([math.nan, 2., 3.])
+
+
 def test_series_and_extrapolation():
     s = glc.Series([1,1,1,1,1], variable="beta")
     assert s.order == 4
@@ -269,6 +291,96 @@ def test_series_and_extrapolation():
     with pytest.raises(ValueError): glc.Series([])
     with pytest.raises(ValueError): glc.Series([math.nan])
     with pytest.raises(ValueError): s + glc.Series([1,1])
+
+
+def mixed_parity_ladder(zz=0, xz=1, xx=0):
+    cell = glc.unit_cell([1])
+    a, b = cell.add_site([0, 0]), cell.add_site([0, 1])
+    m = glc.model(cell, spin=.5, field=[0, 0, 1])
+    for site in (a, b):
+        m.add_exchange(site, site, [1], [[1, 0, 0], [0, 0, 0], [0, 0, zz]])
+    m.add_exchange(a, b, [0], [[xx, 0, xz], [0, 0, 0], [xz, 0, 0]])
+    return m
+
+
+@pytest.mark.parametrize("couplings, expected", [
+    ((0, 1, 0), [2, 1, 1/4, -3/2, 109/192, -9/16]),
+    ((.3, .7, .4), [2, 2/5, 53/400, -93/160, 25717/1920000, -14878399/28800000]),
+])
+@pytest.mark.parametrize("order", [4, 5])
+def test_ladder_hopping_method(couplings, expected, order):
+    # Exact perturbation theory on periodic six- and seven-rung ladders,
+    # tracing the k=0 doublet and subtracting twice the vacuum energy.
+    # Mixing bases used to change the fourth coefficient at cutoff five.
+    m = mixed_parity_ladder(*couplings)
+    results = []
+    for limits in ({}, {"parity_bloch": False}, {"projective_bloch": False}):
+        calc = glc.high_field(m, order=order, limits=limits)
+        calc.add_excitations()
+        r = calc.run(threads=1)
+        results.append(r)
+        trace = [sum(c[n] for (a, b, _), c in r.hopping.items() if a == b)
+                 for n in range(order + 1)]
+        assert trace == pytest.approx(expected[:order+1], rel=0, abs=1e-12)
+    projective, unitary, fallback = results
+    assert fallback["excitation_method"] == unitary["excitation_method"] == "unitary"
+    assert fallback.hopping == unitary.hopping
+    # Different valid conventions may rotate the hopping matrix. Compare
+    # the band series themselves at a generic wave vector.
+    for a, b in zip(projective.branches([.173]), fallback.branches([.173]), strict=True):
+        assert a.multiplicity == b.multiplicity
+        assert a.energy.coefficients == pytest.approx(b.energy.coefficients, rel=0, abs=1e-11)
+
+
+@pytest.mark.parametrize("options", [
+    {}, {"compact_states": False}, {"site_graphs": False},
+    {"sector_blocks": False, "kernel_cache_bytes": 0},
+])
+def test_site_hopping_method(options):
+    # With no diagonal interactions this Ising reference has the same H0.
+    calc = glc.ising(mixed_parity_ladder(), axes=[[0, 0, 1]]*2, algorithm="sites",
+                     order=4, limits=dict(options, projective_bloch=False))
+    calc.add_excitations()
+    r = calc.run(threads=1)
+    assert r["excitation_method"] == "unitary"
+    assert sum(c[4] for (a, b, _), c in r.hopping.items() if a == b) == pytest.approx(109/192)
+
+
+@pytest.mark.parametrize("spins", [(.5, 1), (1, .5)])
+def test_hopping_parity_in_prepared_basis(spins):
+    # The first local dimension sets the stride. Sy Sx changes the total
+    # level by zero or two even for unequal spins and imaginary entries.
+    m = glc.model(field=[0, 0, 1])
+    a, b = (m.add_spin(s) for s in spins)
+    m.add_exchange(a, b, [0], [[0, 0, 0], [1, 0, 0], [0, 0, 0]])
+    def solve(**options):
+        c = glc.high_field(m, order=3, limits=options, reference_fields=[[0, 0, 1]]*2)
+        c.add_excitations()
+        return c.run(threads=1)
+    fast = solve(projective_bloch=False, max_local_workspace_bytes=1)
+    assert fast["excitation_method"] == "parity Bloch"
+    assert fast.hopping == solve().hopping
+    assert solve(projective_bloch=False, sector_blocks=False)["excitation_method"] == "unitary"
+    # Even a tiny onsite term breaks parity. A threshold on the exchange
+    # scale, or testing bond terms alone, would select the wrong method.
+    m.set_field(a, [1e-22, 0, 1])
+    mixed = solve(projective_bloch=False)
+    assert mixed["excitation_method"] == "unitary"
+    assert mixed.hopping == solve(parity_bloch=False).hopping
+
+
+@pytest.mark.parametrize("second_axis, method", [
+    ([0, 0, 1], "unitary"), ([1, 0, 0], "parity Bloch"),
+])
+def test_hopping_parity_follows_local_fields(second_axis, method):
+    # XZ flips one level for parallel z fields and two for z and x fields.
+    m = glc.model()
+    a = m.add_spin(.5, field=[0, 0, 1])
+    b = m.add_spin(.5, field=second_axis)
+    m.add_exchange(a, b, [0], [[0, 0, 1], [0, 0, 0], [0, 0, 0]])
+    c = glc.high_field(m, order=3, limits={"projective_bloch": False})
+    c.add_excitations()
+    assert c.run()["excitation_method"] == method
 
 
 def test_numerical_hopping(tmp_path):
@@ -712,7 +824,7 @@ def test_ising_pair_hidden_levels():
     # the requested series has no virtual rows. Check instability as well.
     with pytest.raises(RuntimeError, match="two-particle resonance in sector 1"):
         isolated([0, 1, 2, 3, 1])
-    with pytest.raises(RuntimeError, match="unstable Ising pair reference"):
+    with pytest.raises(ValueError, match="unstable Ising reference"):
         isolated([0, 1, 2, 3, -1])
     # Overlapping odd and retained intervals, without an actual degeneracy.
     r = isolated([0, 1, 2, 1.5, 4, 3])

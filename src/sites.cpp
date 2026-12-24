@@ -1,11 +1,12 @@
-#include "support_workspace.hpp"
+#include "abstract_sites.hpp"
 #include "finite_kernels.hpp"
 #include "glc/timing.hpp"
 #include "linked_graphs.hpp"
 #include "reference_diagonal.hpp"
 #include "site_measurements.hpp"
-#include "site_pruning.hpp"
 #include "site_order.hpp"
+#include "site_pruning.hpp"
+#include "support_workspace.hpp"
 #include "symmetry_internal.hpp"
 #include <algorithm>
 #include <bit>
@@ -111,6 +112,22 @@ class GraphModel {
                 reverse_.push_back(color(std::move(reversed)));
             }
         }
+    }
+    topology::Lattice lattice(const std::vector<Prepared> &probes) const {
+        std::map<KernelKey, int> types;
+        std::vector<int> vertices;
+        for (int i = 0; i < int(vertices_.size()); ++i) {
+            KernelKey key{Real(vertices_[i])};
+            for (auto &q : probes)
+                append_matrix(key, q.q_onsite[i]);
+            vertices.push_back(types.try_emplace(key, int(types.size())).first->second);
+        }
+        topology::Lattice l(std::move(vertices));
+        for (int i = 0; i < int(forward_.size()); ++i) {
+            auto &b = p_.model->bonds[i];
+            l.link(b.a, b.b, b.displacement, forward_[i], reverse_[i]);
+        }
+        return l;
     }
     Graph operator()(const std::vector<Site> &sites) const {
         return induced_graph(*p_.model,sites,vertices_,forward_,reverse_);
@@ -332,7 +349,7 @@ struct Weight {
     Series energy, observable;
     std::optional<Series> curvature;
     Matrix means; // Rows are powers, columns are canonical vertices.
-    std::vector<Sparse> matrix;
+    std::vector<Sparse> matrix, amplitudes;
 };
 struct Embedded {
     std::shared_ptr<const Weight> weight;
@@ -350,6 +367,8 @@ struct Job {
     bool certified = false;
     std::size_t workspace = 0;
     int workers = 1;
+    std::size_t id = 0, children = 0;
+    std::vector<int> inverse{};
 };
 struct Pending {
     const Cluster *cluster;
@@ -370,9 +389,16 @@ std::size_t weight_budget(int size, std::size_t order, bool excitations) {
 }
 } // namespace
 
+topology::Lattice topology::spin_lattice(const Prepared &p) {
+    auto l = GraphModel(p).lattice({});
+    std::iota(l.colors.begin(), l.colors.end(), 0);
+    return l;
+}
+
 GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, std::size_t order,
                                  const Limits &limits, bool excitations, bool observable_extra,
-                                 Progress progress, SiteMeasurements *measurement) {
+                                 Progress progress, SiteMeasurements *measurement,
+                                 const std::vector<Prepared> &probes) {
     const bool curvature = measurement && measurement->curvature;
     const bool covariance = measurement && !curvature;
     const bool matrix_weights = excitations || covariance;
@@ -399,7 +425,10 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         throw std::invalid_argument("require_site_certificate needs a diagonal observable");
     GroundResult result;
     result.used_sites = true;
-    const bool restrict_states = limits.compact_states && (!observable_extra || covariance);
+    if (excitations)
+        result.hopping_method = hopping_method(p, limits);
+    const bool restrict_states =
+        probes.empty() && limits.compact_states && (!observable_extra || covariance);
     result.compact_site_ground = restrict_states;
     if (!p.bounded_frames.empty())
         for (const auto &a : p.model->atoms)
@@ -422,11 +451,25 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         limits.use_symmetry && limits.site_orbits && symmetry.operations.size() > 1;
     Limits generation = limits;
     generation.selection_rules = false;
-    auto filter = limits.selection_rules && limits.site_charge_pruning
+    // A column is a probe on a vertex or a directed bond starting there.
+    // Bond columns are transported by the initial vertex. A marked colour
+    // fixes the second endpoint, including on a zero-exchange link.
+    struct Column {
+        int channel, bond;
+    };
+    std::vector<Column> columns;
+    for (int i = 0; i < int(probes.size()); ++i) {
+        columns.push_back({i, -1});
+        for (int b = 0; b < int(probes[i].q_bonds.size()); ++b)
+            if (!probes[i].q_bonds[b].isZero(0))
+                columns.push_back({i, b});
+    }
+    bool links = columns.size() != probes.size();
+    auto filter = probes.empty() && limits.selection_rules && limits.site_charge_pruning
                       ? pair_creation_filter(p, order, excitations)
                       : ClusterFilter{};
     result.site_pair_creation_bound = bool(filter);
-    if (!filter && limits.selection_rules && limits.site_charge_pruning &&
+    if (!links && !filter && limits.selection_rules && limits.site_charge_pruning &&
         limits.site_independent_set_pruning) {
         filter = independent_set_filter(p, order, excitations);
         result.site_independent_set_bound = bool(filter);
@@ -442,18 +485,66 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         filter = independent_set_filter(plain, order, true);
         result.site_independent_set_bound = bool(filter);
     }
-    const auto bound = site_order(p, limits, order, excitations || observable_extra ? 2 : 0,
+    const auto bound = site_order(p, limits, order,
+                                  links                             ? 4
+                                  : excitations || observable_extra ? 2
+                                                                    : 0,
                                   excitations);
     result.site_onsite_bound = bound.onsite;
     result.site_support_limit = bound.limit;
-    auto clusters = enumerate_clusters(inventory, bound.limit,
-                                       generation, progress, true, excitations,
-                                       use_orbits ? &symmetry : nullptr, std::move(filter),
-                                       {.concurrent_filter = true, .stats = &result.enumeration});
+    GraphModel graph_model(p);
+    std::optional<topology::Catalogue> catalogue;
+    std::vector<std::shared_ptr<const Weight>> reduced;
+    if (limits.abstract_graphs) {
+        if (!limits.site_graphs || limits.use_symmetry || measurement)
+            throw std::invalid_argument("abstract_graphs requires site graphs, dedicated static "
+                                        "measurements and no symmetry override");
+        auto lattice = graph_model.lattice(probes);
+        for (auto col : columns)
+            if (col.bond >= 0) {
+                auto &b = p.model->bonds[col.bond];
+                lattice.mark({{{}, b.a}, {b.displacement, b.b}});
+            }
+        catalogue.emplace(std::move(lattice), std::max<std::size_t>(1, bound.limit), limits,
+                          progress, std::move(filter));
+        result.enumeration.candidates = catalogue->candidates;
+        result.enumeration.accepted = catalogue->nodes.size();
+        reduced.resize(catalogue->nodes.size());
+        for (auto &node : catalogue->nodes) {
+            auto size = node.sites.size();
+            catalogue->charge(weight_budget(size, order, matrix_weights) * (1 + columns.size()) +
+                              (order + 1) *
+                                  (sizeof(Real) + (covariance ? size * sizeof(Complex) : 0)));
+        }
+        for (auto &probe : probes) {
+            auto &t = result.transitions.emplace_back();
+            if (links) {
+                for (const auto &a : p.model->atoms)
+                    t.positions.push_back(a.position);
+                for (const auto &b : p.model->bonds) {
+                    Vec3 center = p.model->atoms[b.a].position + p.model->atoms[b.b].position;
+                    for (int k = 0; k < 3; ++k)
+                        center[k] += b.displacement[k];
+                    t.positions.push_back(center / 2);
+                }
+                continue; // include the bare columns in subtraction below
+            }
+            for (int i = 0; i < int(p.model->atoms.size()); ++i) {
+                auto &a = t.amplitudes[{i, i, {}}];
+                a.resize(order + 1);
+                a[0] = probe.q_onsite[i](1, 0);
+            }
+        }
+    }
+    auto clusters =
+        catalogue
+            ? std::vector<Cluster>{}
+            : enumerate_clusters(inventory, bound.limit, generation, progress, true, excitations,
+                                 use_orbits ? &symmetry : nullptr, std::move(filter),
+                                 {.concurrent_filter = true, .stats = &result.enumeration});
     result.clusters = use_orbits ? 0 : clusters.size();
     result.cluster_orbits = use_orbits ? clusters.size() : 0;
     result.phase_seconds["enumeration"] = seconds_since(started);
-    GraphModel graph_model(p);
     std::map<Cluster, Embedded> weights;
     std::unordered_map<GraphKey, std::shared_ptr<const Weight>, GraphHash> cache;
     if (excitations)
@@ -542,13 +633,42 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             w->energy = std::move(ground.first);
             w->observable = std::move(ground.second);
         }
-        std::vector<Matrix> matrix;
-        if (excitations) {
+        std::vector<Matrix> matrix, amplitudes;
+        if (!probes.empty()) {
+            ScopedTiming excitation_time(job.seconds, "excitation_kernels");
+            std::vector<Sparse> ops;
+            for (auto col : columns)
+                for (auto site : sites) {
+                    auto &probe = probes[col.channel];
+                    std::vector<Eigen::Triplet<Complex>> entries;
+                    if (col.bond < 0)
+                        add_embedded(entries, basis, {site}, probe.q_onsite[site.basis]);
+                    else {
+                        auto &b = p.model->bonds[col.bond];
+                        Site end{site.cell + b.displacement, b.b};
+                        if (site.basis == b.a && basis.index(end) >= 0)
+                            add_embedded(entries, basis, {site, end}, probe.q_bonds[col.bond]);
+                    }
+                    Sparse op(basis.size, basis.size);
+                    op.setFromTriplets(entries.begin(), entries.end());
+                    ops.push_back(std::move(op));
+                }
+            long double wave_bytes =
+                sizeof(Complex) * (order + 1.L) * basis.size * (4.L + 3.L * size + ops.size());
+            if (wave_bytes > limits.dense_bytes_per_worker())
+                throw std::length_error("abstract_graphs transition workspace exceeds dense limit");
+            auto f = finite_response(basis, diagonal, v, w->energy, order, ops);
+            matrix = std::move(f.hopping);
+            matrix.front().setZero(); // bare levels already entered once per basis site
+            amplitudes = std::move(f.transitions);
+            w->amplitudes.resize(order + 1);
+        } else if (excitations) {
             ScopedTiming excitation_time(job.seconds, "excitation_kernels");
             matrix = restricted_states.empty()
-                         ? finite_hopping(basis, diagonal, v, w->energy, order, limits)
+                         ? finite_hopping(basis, diagonal, v, w->energy, order, limits,
+                                          result.hopping_method)
                          : finite_hopping_restricted(basis, restricted_states, diagonal, v,
-                                                     w->energy, order, limits);
+                                                     w->energy, order, limits, result.hopping_method);
         }
         std::vector<Vector> means;
         if (covariance) {
@@ -557,51 +677,74 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             w->means = Matrix::Zero(order + 1, size);
         }
         ScopedTiming subtraction(job.seconds, "subcluster_subtraction");
-        each_site_subset(sites, graph, [&](Cluster sub, const std::vector<Site> &subset) {
-            auto normalized = canonicalize(inventory, std::move(sub));
-            auto representative = use_orbits
-                                      ? canonicalize_symmetry(inventory, normalized.terms, symmetry)
-                                      : SymmetryCanonical{normalized.terms, 0, {}};
-            auto it = weights.find(representative.cluster);
-            if (it == weights.end())
-                return;
-            const auto &embedded = it->second;
-            const auto &sw = *embedded.weight;
-            w->energy = w->energy - sw.energy;
-            w->observable = w->observable - sw.observable;
-            if (curvature)
-                *w->curvature = *w->curvature - *sw.curvature;
-            if (matrix_weights) {
-                std::vector<int> mapping(subset.size());
-                auto representative_sites = cluster_sites(inventory, representative.cluster);
-                for (std::size_t i = 0; i < representative_sites.size(); ++i) {
-                    Site original = representative_sites[i];
-                    if (use_orbits)
-                        original =
-                            inverse_transform_site(symmetry.operations[representative.operation],
-                                                   original, representative.shift);
-                    original.cell = original.cell + normalized.shift;
-                    auto at = std::lower_bound(sites.begin(), sites.end(), original);
-                    if (at == sites.end() || *at != original)
-                        throw std::logic_error("symmetry-mapped subcluster site is missing");
-                    mapping[embedded.permutation[i]] = at - sites.begin();
-                }
-                if (covariance)
+        if (catalogue) {
+            const auto &cat = *catalogue;
+            cat.children(cat.nodes[job.id], [&](const topology::Child &c) {
+                ++job.children;
+                auto &sw = *reduced.at(c.index);
+                w->energy = w->energy - sw.energy;
+                w->observable = w->observable - sw.observable;
+                auto map = [&](int i) { return job.inverse.at(c.into.at(i)); };
+                if (matrix_weights)
+                    for (std::size_t n = links ? 0 : 1; n <= order; ++n) {
+                        for (int j = 0; n && j < sw.matrix[n].outerSize(); ++j)
+                            for (Sparse::InnerIterator e(sw.matrix[n], j); e; ++e)
+                                matrix[n](map(e.row()), map(j)) -= e.value();
+                        if (!probes.empty()) {
+                            int width = c.into.size();
+                            for (int j = 0; j < sw.amplitudes[n].outerSize(); ++j)
+                                for (Sparse::InnerIterator e(sw.amplitudes[n], j); e; ++e)
+                                    amplitudes[n](map(e.row()),
+                                                  size * (j / width) + map(j % width)) -= e.value();
+                        }
+                    }
+            });
+        } else
+            each_site_subset(sites, graph, [&](Cluster sub, const std::vector<Site> &subset) {
+                auto normalized = canonicalize(inventory, std::move(sub));
+                auto representative =
+                    use_orbits ? canonicalize_symmetry(inventory, normalized.terms, symmetry)
+                               : SymmetryCanonical{normalized.terms, 0, {}};
+                auto it = weights.find(representative.cluster);
+                if (it == weights.end())
+                    return;
+                const auto &embedded = it->second;
+                const auto &sw = *embedded.weight;
+                w->energy = w->energy - sw.energy;
+                w->observable = w->observable - sw.observable;
+                if (curvature)
+                    *w->curvature = *w->curvature - *sw.curvature;
+                if (matrix_weights) {
+                    std::vector<int> mapping(subset.size());
+                    auto representative_sites = cluster_sites(inventory, representative.cluster);
+                    for (std::size_t i = 0; i < representative_sites.size(); ++i) {
+                        Site original = representative_sites[i];
+                        if (use_orbits)
+                            original = inverse_transform_site(
+                                symmetry.operations[representative.operation], original,
+                                representative.shift);
+                        original.cell = original.cell + normalized.shift;
+                        auto at = std::lower_bound(sites.begin(), sites.end(), original);
+                        if (at == sites.end() || *at != original)
+                            throw std::logic_error("symmetry-mapped subcluster site is missing");
+                        mapping[embedded.permutation[i]] = at - sites.begin();
+                    }
+                    if (covariance)
+                        for (std::size_t n = 1; n <= order; ++n)
+                            for (int j = 0; j < int(mapping.size()); ++j)
+                                means[n][mapping[j]] -= sw.means(n, j);
                     for (std::size_t n = 1; n <= order; ++n)
-                        for (int j = 0; j < int(mapping.size()); ++j)
-                            means[n][mapping[j]] -= sw.means(n, j);
-                for (std::size_t n = 1; n <= order; ++n)
-                    for (int col = 0; col < sw.matrix[n].outerSize(); ++col)
-                        for (Sparse::InnerIterator entry(sw.matrix[n], col); entry; ++entry)
-                            matrix[n](mapping[entry.row()], mapping[entry.col()]) -=
-                                use_orbits ? symmetry_detail::transfer(
-                                                 symmetry.operations[representative.operation],
-                                                 sites[mapping[entry.row()]].basis,
-                                                 sites[mapping[entry.col()]].basis, entry.value(),
-                                                 true, covariance)
-                                           : entry.value();
-            }
-        });
+                        for (int col = 0; col < sw.matrix[n].outerSize(); ++col)
+                            for (Sparse::InnerIterator entry(sw.matrix[n], col); entry; ++entry)
+                                matrix[n](mapping[entry.row()], mapping[entry.col()]) -=
+                                    use_orbits ? symmetry_detail::transfer(
+                                                     symmetry.operations[representative.operation],
+                                                     sites[mapping[entry.row()]].basis,
+                                                     sites[mapping[entry.col()]].basis,
+                                                     entry.value(), true, covariance)
+                                               : entry.value();
+                }
+            });
         subtraction.stop();
         const Real tolerance = 1e-9L * (1 + v.norm());
         auto forbid = [&](Real magnitude) {
@@ -631,6 +774,21 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                     for (int j = 0; j < size; ++j)
                         w->means(n, permutation[j]) = means[n][j];
             }
+            if (!probes.empty() && (n || links)) {
+                if (bound.sites(n, links ? 4 : 2) < std::size_t(size)) {
+                    forbid(amplitudes[n].norm());
+                    amplitudes[n].setZero();
+                }
+                std::vector<Eigen::Triplet<Complex>> entries;
+                for (int i = 0; i < size; ++i)
+                    for (int j = 0; j < amplitudes[n].cols(); ++j)
+                        if (amplitudes[n](i, j) != Complex{})
+                            entries.emplace_back(permutation[i],
+                                                 size * (j / size) + permutation[j % size],
+                                                 amplitudes[n](i, j));
+                w->amplitudes[n].resize(size, size * columns.size());
+                w->amplitudes[n].setFromTriplets(entries.begin(), entries.end());
+            }
             if (matrix_weights) {
                 if (bound.sites(n, excitations || off_diagonal ? 2 : 0) < std::size_t(size)) {
                     forbid(matrix[n].norm());
@@ -646,6 +804,78 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             }
         }
     };
+    if (catalogue) {
+        auto make = [&](std::size_t id) {
+            Job j;
+            j.id = id;
+            auto &node = catalogue->nodes[id];
+            j.permutation = topology::sorted_indices(node.sites);
+            j.inverse.resize(node.sites.size());
+            for (auto v : j.permutation) {
+                j.inverse[v] = j.sites.size();
+                j.sites.push_back(node.sites[v]);
+            }
+            j.weight = std::make_shared<Weight>();
+            return j;
+        };
+        auto emit = [&](Job &job, std::size_t id) {
+            auto &node = catalogue->nodes[id];
+            auto &w = *job.weight;
+            ++result.clusters;
+            ++result.batched_kernels;
+            result.abstract_subtractions += job.children;
+            result.worker_threads = std::max(result.worker_threads, job.workers);
+            result.largest_cluster_states = std::max(result.largest_cluster_states, job.largest);
+            result.forbidden_weight_residual =
+                std::max(job.residual, result.forbidden_weight_residual);
+            for (auto &[phase, t] : job.seconds)
+                result.phase_seconds[phase] += t;
+            ScopedTiming embedding(result.phase_seconds, "embeddings");
+            std::size_t count = 0;
+            catalogue->visit(node, [&](const topology::Sites &s) {
+                ++count;
+                if (!excitations)
+                    return;
+                auto insert = [&](auto &table, int i, int j, int n, Complex x) {
+                    auto &row = table[{s[i].basis, s[j].basis, s[j].cell - s[i].cell}];
+                    if (row.empty())
+                        row.resize(order + 1);
+                    row[n] += x;
+                };
+                for (std::size_t n = links ? 0 : std::max<std::size_t>(1, s.size() - 1); n <= order;
+                     ++n) {
+                    for (int j = 0; n && j < w.matrix[n].outerSize(); ++j)
+                        for (Sparse::InnerIterator e(w.matrix[n], j); e; ++e)
+                            insert(result.hopping, e.row(), j, n, e.value());
+                    if (!probes.empty())
+                        for (int j = 0; j < w.amplitudes[n].outerSize(); ++j)
+                            for (Sparse::InnerIterator e(w.amplitudes[n], j); e; ++e) {
+                                auto col = columns[j / s.size()];
+                                auto a = s[e.row()], b = s[j % s.size()];
+                                int component =
+                                    col.bond < 0 ? b.basis : int(p.model->atoms.size()) + col.bond;
+                                auto &t = result.transitions[col.channel].amplitudes;
+                                t.try_emplace(HoppingKey{a.basis, component, b.cell - a.cell},
+                                              order + 1)
+                                    .first->second[n] += e.value();
+                            }
+                }
+            });
+            if (!count)
+                throw std::logic_error("missing graph embedding");
+            result.abstract_embeddings += count;
+            result.energy = result.energy + Real(count) * w.energy;
+            result.expectation = result.expectation + Real(count) * w.observable;
+            if (node.sites.size() < bound.limit)
+                reduced[id] = std::move(job.weight);
+        };
+        topology::execute<Job>(*catalogue, limits, make, evaluate, emit);
+        result.cluster_batch_limit = catalogue->batch_limit;
+        result.worker_batches = catalogue->batches;
+        result.largest_worker_batch = catalogue->largest_batch;
+        result.phase_seconds["total"] = seconds_since(started);
+        return result;
+    }
     if (limits.worker_batch_size > 65536)
         throw std::invalid_argument("worker_batch_size must be <=65536 (zero selects automatic)");
     const std::size_t batch_size = limits.worker_batch_size

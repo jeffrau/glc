@@ -1,0 +1,106 @@
+#pragma once
+#include "linked_graphs.hpp"
+#include <algorithm>
+#include <unordered_map>
+
+// Induced supports. Colours describe the entire finite Hamiltonian and its
+// insertions. An edge colour determines the colour of its reverse. No spatial
+// operation, tolerance or embedding-dependent change of spin basis is used.
+namespace glc::topology {
+using Sites = std::vector<Site>;
+struct Arc {
+    Site step;
+    int color, reverse;
+};
+struct Lattice {
+    std::vector<int> colors;
+    std::vector<std::vector<Arc>> links;
+    explicit Lattice(std::vector<int> v) : colors(std::move(v)), links(colors.size()) {}
+    // A measured edge has a fixed orientation and physical origin. Distinguish
+    // it even if the interaction is absent or matches an unmeasured neighbour.
+    void mark(const Sites &);
+    void link(int a, int b, Cell d, int forward, int reverse);
+};
+struct Node {
+    Graph graph; // in canonical order
+    Sites sites; // a single representative, in canonical order
+    std::vector<int> sequence;
+    std::vector<unsigned> less;
+};
+struct Child {
+    std::size_t index;
+    // Map a canonical child vertex to the parent vertex.
+    std::vector<int> into;
+};
+class Catalogue {
+    Lattice lattice;
+    std::unordered_map<GraphKey, std::size_t, GraphHash> index;
+    std::size_t remaining;
+
+  public:
+    std::vector<Node> nodes;
+    std::size_t candidates = 0, batches = 0, largest_batch = 0, batch_limit = 0;
+    int workers = 1;
+    Catalogue(Lattice, int size, const Limits &, Progress, ClusterFilter = {});
+    void visit(const Node &, const std::function<void(const Sites &)> &) const;
+    void children(const Node &, const std::function<void(const Child &)> &) const;
+    void charge(std::size_t);
+    std::size_t available() const {
+        return remaining;
+    }
+};
+// The finite kernels work in sorted physical order. Every saved reduced
+// table is indexed by canonical vertices. Only preceding levels are visible.
+template <class Job, class Make, class Solve, class Emit>
+void execute(Catalogue &cat, const Limits &limits, Make make, Solve solve, Emit emit) {
+    auto cap = limits.worker_batch_size ? limits.worker_batch_size
+                                        : std::max<std::size_t>(2, limits.threads * 2);
+    if (cap > 65536)
+        throw std::invalid_argument("worker_batch_size must be <=65536");
+    cat.batch_limit = cap;
+    for (std::size_t i = 0; i < cat.nodes.size();) {
+        std::vector<Job> jobs;
+        while (jobs.size() < cap && i + jobs.size() < cat.nodes.size() &&
+               cat.nodes[i + jobs.size()].sites.size() == cat.nodes[i].sites.size()) {
+            jobs.push_back(make(i + jobs.size()));
+        }
+        ++cat.batches;
+        cat.largest_batch = std::max(cat.largest_batch, jobs.size());
+        cat.workers = std::max(cat.workers, std::min<int>(limits.threads, jobs.size()));
+        evaluate_jobs(jobs, limits, solve);
+        for (auto &j : jobs)
+            if (j.error)
+                std::rethrow_exception(j.error);
+        for (auto &j : jobs) {
+            auto id = i++;
+            emit(j, id);
+        }
+    }
+}
+template <class Row> Real largest(const Row &row) {
+    Real x = 0;
+    for (auto &v : row) {
+        Real a = std::abs(v);
+        if (!std::isfinite(a))
+            throw std::runtime_error("nonfinite abstract_graphs coefficient");
+        x = std::max(x, a);
+    }
+    return x;
+}
+// Subtraction must cancel every power too small for this support. Verify that
+// before discarding the roundoff. Otherwise a wrong subgraph map stays hidden.
+template <class Row> Real forbid_powers(Row &row, std::size_t minimum, Real scale) {
+    Real residual = 0;
+    for (std::size_t k = 0; k < std::min(minimum, row.size()); ++k) {
+        Real a = std::abs(row[k]);
+        residual = std::max(residual, a);
+        if (!std::isfinite(a) || !std::isfinite(scale) || !(residual <= 1e-9L * (1 + scale)))
+            throw std::runtime_error("abstract_graphs subtraction left a forbidden coefficient");
+        row[k] = 0;
+    }
+    return residual;
+}
+Lattice spin_lattice(const Prepared &);
+Cluster internal(const Prepared &, const Sites &);
+std::vector<int> sorted_indices(const Sites &);
+} // namespace glc::topology

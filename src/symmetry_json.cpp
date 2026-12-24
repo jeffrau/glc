@@ -85,10 +85,13 @@ bool extended_symmetry(const json &input) {
            s.contains("generators") || s.contains("require_reduction") ||
            s.contains("max_operations") || s.contains("max_bytes");
 }
-void parse_symmetry(const json &input, Limits &l, json &reports, bool inspect) {
-    const auto s = input.value("symmetry", json::object());
+void check_symmetry_keys(const json &s) {
     keys(s, {"action", "enabled", "antiunitary", "probes", "generators", "require_reduction",
              "geometry_tolerance", "tensor_tolerance", "max_operations", "max_bytes"});
+}
+void parse_symmetry(const json &input, Limits &l, json &reports, bool inspect) {
+    const auto s = input.value("symmetry", json::object());
+    check_symmetry_keys(s);
     l.use_symmetry = inspect || s.value("enabled", false);
     l.symmetry_geometry_tolerance = s.value("geometry_tolerance", 1e-6L);
     l.symmetry_tensor_tolerance = s.value("tensor_tolerance", 1e-12L);

@@ -34,15 +34,20 @@ struct LocalRequest {
     InternalSymmetry internal_symmetry{InternalSymmetry::Mode::automatic, {}};
     std::size_t field_order = 2; // one thermal observable when greater than two
     ThermalPairs thermal_pairs;
+    bool conserved_onsite = true;
+    bool endpoint_symmetry = true;
     WaveStorage storage_mode() const;
 };
 struct LocalResult : PairResult {
     CompiledModel compiled;
     Series log_partition;
     std::optional<ThermalResult> thermal_response;
+    // First-order energy contributions restored once per translation cell.
+    std::map<int, Real> conserved_onsite_shifts;
     bool vacuum_bridge = false;
     std::size_t rejected_extensions = 0;
     std::size_t pruned_bridges = 0, max_components = 0;
+    std::size_t pruned_endpoint_clusters = 0;
     std::size_t support_limit = 0, peak_batch_workspace = 0;
     std::size_t energy_sum_certificates = 0, removed_source_rows = 0;
     std::size_t charge_certificates = 0, charge_limit_fallbacks = 0, peak_charge_entries = 0;

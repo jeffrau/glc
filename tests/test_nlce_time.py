@@ -290,7 +290,8 @@ def test_beta_zero_derivatives_match_thermal_frequency_moments():
             close(val, expected, 1e-10)
 
 
-def test_cli_and_python_equilibrium(tmp_path):
+@pytest.mark.parametrize("arithmetic", ["floating", "double"])
+def test_cli_and_python_equilibrium(tmp_path, arithmetic):
     import json
     import os
     import subprocess
@@ -303,11 +304,13 @@ def test_cli_and_python_equilibrium(tmp_path):
                             pairs=[("J", "z"), ("z", "J"), ("J", "J")])
     path = tmp_path / "request.json"
     path.write_text(json.dumps(glc.native_input(c.request())))
-    raw = subprocess.check_output([os.environ["GLC_TEST_BINARY"], "run", str(path)])
+    raw = subprocess.check_output([os.environ["GLC_TEST_BINARY"], "run", str(path),
+                                   "--arithmetic", arithmetic])
     output = tmp_path / "result.json"
     output.write_bytes(raw)
     loaded = glc.Result.load(output)
-    direct = c.run(threads=1)
+    direct = glc.run(c.request(), threads=1, arithmetic=arithmetic)
+    assert loaded["arithmetic"] == arithmetic
     assert loaded.time_pairs == direct.time_pairs
     for pair in loaded.time_pairs:
         for x, y in zip(loaded.time_correlation(*pair).increments,

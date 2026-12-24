@@ -268,6 +268,7 @@ PYBIND11_MODULE(_native, m) {
              "Evaluate the fitted function at real x. For Dlog fits this gives f'/f.");
     bind_pade_analysis(m, pade_class);
     m.def("pade", &pade, py::call_guard<py::gil_scoped_release>());
+    m.def("_dlog_origin", &dlog_origin);
     m.def("dlog_pade", &dlog_pade, py::call_guard<py::gil_scoped_release>());
     py::class_<DifferentialApproximant>(m, "DifferentialApproximant",
         "A fit to P f' + Q f = R. Construct with glc.differential_approximant.\n\n"

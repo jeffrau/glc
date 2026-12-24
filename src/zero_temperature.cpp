@@ -10,6 +10,7 @@
 #include "high_field_graph.hpp"
 #include "high_field_orbits.hpp"
 #include "local_subsets.hpp"
+#include "particle_grading.hpp"
 #include "site_measurements.hpp"
 #include "site_order.hpp"
 #include "spin_graph.hpp"
@@ -339,11 +340,29 @@ static std::vector<Matrix> effective_block(const std::vector<Real> &energy, cons
             throw std::runtime_error("effective Hamiltonian lost Hermiticity");
     return h;
 }
+HoppingMethod hopping_method(const Prepared &p, const Limits &limits) {
+    if (!limits.parity_bloch)
+        return HoppingMethod::unitary;
+    if (limits.projective_bloch)
+        return HoppingMethod::projective;
+    // A unitary solve and a Bloch solve can rotate the one-particle space
+    // differently. Never choose between them inside a cluster or component.
+    // Without sector splitting the component also contains the vacuum.
+    if (!limits.sector_blocks)
+        return HoppingMethod::unitary;
+    for (const auto &term : p.terms)
+        if (!particle_conservation(p, term).parity)
+            return HoppingMethod::unitary;
+    return HoppingMethod::parity_bloch;
+}
+
 static std::vector<Matrix> effective_hopping(const Basis &basis, const std::vector<Real> &energy,
                                              const Sparse &v, const Series &ground_energy,
-                                             std::size_t order, const Limits &limits,
+                                             std::size_t order, const Limits &limits, HoppingMethod method,
                                              const std::vector<int> *states = nullptr) {
-    const bool sector_blocks = limits.sector_blocks, use_bloch = limits.parity_bloch;
+    if (method == HoppingMethod::none)
+        throw std::logic_error("missing one-particle hopping method");
+    const bool bloch = method != HoppingMethod::unitary;
     const int d = energy.size(), sites = basis.sites.size();
     std::vector<int> number(d), parent(d);
     std::iota(parent.begin(), parent.end(), 0);
@@ -366,7 +385,7 @@ static std::vector<Matrix> effective_hopping(const Basis &basis, const std::vect
     for (int i : single)
         if (i < 0)
             throw std::logic_error("restricted basis omitted a one-particle state");
-    if (sector_blocks) {
+    if (limits.sector_blocks) {
         // Exact graph components of V are invariant under all BCH commutators.
         // No numerical threshold: even a tiny allowed transition joins blocks.
         for (int col = 0; col < v.outerSize(); ++col)
@@ -393,13 +412,13 @@ static std::vector<Matrix> effective_hopping(const Basis &basis, const std::vect
             counts[i] = number[indices[i]];
         }
         const bloch_detail::Operator perturbation{v, indices, local};
-        bool odd_block = use_bloch;
-        for (int count : counts)
-            if (count % 2 == 0)
-                odd_block = false;
-        bool bloch = use_bloch && (odd_block || limits.projective_bloch);
         std::vector<Matrix> h;
         if (bloch) {
+            // The projective overlap correction vanishes in an odd block.
+            const bool odd_block = std::all_of(counts.begin(), counts.end(),
+                                               [](int n) { return n % 2 != 0; });
+            if (!odd_block && method == HoppingMethod::parity_bloch)
+                throw std::logic_error("parity Bloch requires an invariant odd component");
             h = finite_bloch_block(diagonal, perturbation, counts, order, limits.compact_states,
                                    !odd_block);
         } else {
@@ -439,14 +458,14 @@ std::pair<Series, Series> finite_ground(const std::vector<Real> &diagonal, const
 }
 std::vector<Matrix> finite_hopping(const Basis &basis, const std::vector<Real> &diagonal,
                                    const Sparse &v, const Series &energy, std::size_t order,
-                                   const Limits &limits) {
-    return effective_hopping(basis, diagonal, v, energy, order, limits);
+                                   const Limits &limits, HoppingMethod method) {
+    return effective_hopping(basis, diagonal, v, energy, order, limits, method);
 }
 std::vector<Matrix> finite_hopping_restricted(const Basis &basis, const std::vector<int> &states,
                                               const std::vector<Real> &diagonal, const Sparse &v,
                                               const Series &energy, std::size_t order,
-                                              const Limits &limits) {
-    return effective_hopping(basis, diagonal, v, energy, order, limits, &states);
+                                              const Limits &limits, HoppingMethod method) {
+    return effective_hopping(basis, diagonal, v, energy, order, limits, method, &states);
 }
 using detail::ExactDyadic;
 std::optional<Real> affine_reference_observable(const Model &m, const Observable &q,
@@ -752,7 +771,12 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                       (!q.enabled && (!q.onsite.empty() || !q.bonds.empty()))))
         throw std::invalid_argument("auxiliary_field requires Ising sites with energy, "
                                     "an observable or level-one excitations");
-    if (limits.site_clusters && !ising && (!vacuum || reference.fields.empty()))
+    if (limits.abstract_graphs && (!limits.site_graphs || !limits.site_clusters ||
+                                   multiple_levels || auxiliary || limits.use_symmetry))
+        throw std::invalid_argument(
+            "abstract_graphs requires site graphs, first-level excitations and translations only");
+    if (!limits.abstract_graphs && limits.site_clusters && !ising &&
+        (!vacuum || reference.fields.empty()))
         throw std::invalid_argument("high-field sites require reference_fields and energy only");
     const bool strict = limits.require_site_certificate;
     if (vacuum && limits.automatic_site_levels && limits.site_clusters && limits.site_graphs &&
@@ -828,7 +852,7 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
         if (!limits.parity_bloch || !limits.projective_bloch)
             throw std::invalid_argument(
                 "dynamical probes require the projective/Bloch excitation solver");
-        if (bond_probes) {
+        if (bond_probes && !limits.abstract_graphs) {
             auto result = zero_temperature(m, q, reference, order, limits, true, progress);
             std::vector<std::string> names;
             for (const auto &probe : probes)
@@ -840,7 +864,8 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
         }
         // Response contractions need full waveoperators. Use geometric site
         // subtraction until graph-cache probe colors and response bounds exist.
-        limits.site_graphs = false;
+        if (!limits.abstract_graphs)
+            limits.site_graphs = false;
     }
     SymmetryInfo symmetry;
     if (limits.use_symmetry && !probes.empty()) {
@@ -911,7 +936,9 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
     if (sites_mode && limits.site_graphs) {
         try {
             auto result = induced_site_graphs(p, inventory, order, limits, excitations,
-                                              observable_extra, progress);
+                                              observable_extra, progress, nullptr, probe_data);
+            for (std::size_t i = 0; i < probes.size(); ++i)
+                result.transitions.at(i).name = probes[i].name;
             if (order)
                 result.energy.c[1] += first;
             return result;
@@ -929,6 +956,8 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
     auto enumeration_started = Clock::now();
     GroundResult result;
     result.used_sites = sites_mode;
+    if (excitations)
+        result.hopping_method = hopping_method(p, limits);
     const auto bound = sites_mode
                            ? site_order(p, limits, order, excitations || observable_extra ? 2 : 0,
                                         excitations)
@@ -1015,7 +1044,8 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                                     const Sparse &v, const Series &ground_energy) {
         FiniteResponse value;
         if (probes.empty())
-            value.hopping = finite_hopping(basis, diagonal, v, ground_energy, order, limits);
+            value.hopping = finite_hopping(basis, diagonal, v, ground_energy, order, limits,
+                                           result.hopping_method);
         else {
             std::vector<Sparse> operators;
             for (const auto &probe : probe_data)

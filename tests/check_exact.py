@@ -76,6 +76,10 @@ def static_checks():
     response = coefficients(exact(p, "--order", "15"), "observable", 15)
     assert response == [(k + 1) * energy[k + 1] for k in range(16)]
     p["model"]["field"] = [0, 0, 0]
+    exact(p, failure="unstable Ising reference")
+    # A degenerate ground pattern passes the cell screen but a reachable
+    # zero denominator still has to fail in the recursion.
+    p["model"]["bonds"][0]["J"][2][2] = -1
     exact(p, failure="zero energy denominator")
     p = static(3, [bond(0, 1, 1), bond(1, 2, 1), bond(0, 2)], 2)
     p["observable"] = {"kind": "bond", "bond_indices": [2], "tensor": tensor(1)}
@@ -89,7 +93,7 @@ def static_checks():
         exact(p, failure="zero energy denominator")
     p = static(2, [bond(0, 1, 1)], 2)
     p["model"]["field"] = [0, 0, -1]
-    exact(p, failure="unstable reference")
+    exact(p, failure="unstable Ising reference")
     for key, val in [
         ("algorithm", "clusters"),
         ("excitation_levels", "all"),

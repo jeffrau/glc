@@ -1,5 +1,7 @@
 #pragma once
+#include "abstract_sites.hpp"
 #include "thermal_insertions.hpp"
+#include <numeric>
 
 namespace glc {
 // A thermal interaction cluster contains selected onsite and bond terms.
@@ -64,6 +66,27 @@ class ThermalGraphModel {
                 reverse_.push_back(color(std::move(reversed)));
             }
         }
+    }
+    // The induced graph includes every onsite term on a selected vertex and
+    // every internal exchange. For spatial measurements preserve the basis
+    // label as well, so that translated components have unambiguous anchors.
+    topology::Lattice lattice(std::optional<std::size_t> markers = {}) const {
+        const auto end = markers.value_or(p_.terms.size());
+        topology::Lattice result(bare_);
+        if (markers)
+            std::iota(result.colors.begin(), result.colors.end(), 1);
+        for (std::size_t i = 0; i < end; ++i) {
+            const auto &s = p_.terms[i].sites;
+            if (s.size() == 1) {
+                if (!markers)
+                    result.colors[s[0].basis] = onsite_[i];
+            } else
+                result.link(s[0].basis, s[1].basis, s[1].cell - s[0].cell,
+                            forward_[i], reverse_[i]);
+        }
+        for (auto i = end; i < p_.terms.size(); ++i)
+            result.mark(p_.terms[i].sites);
+        return result;
     }
     KernelKey operator()(const Cluster &cluster, const std::vector<Site> &sites,
                          std::size_t markers = 0) const {

@@ -23,12 +23,14 @@ struct SectorFrame {
     // Omega^dagger times the normalized source columns, before the PCAT rotation.
     std::vector<Matrix> transitions;
 };
-SectorFrame
-finite_sector_frame(const std::vector<Real> &, const Sparse &, const std::vector<int> &retained,
-                    const std::vector<int> &projected, std::size_t order,
-                    const std::vector<Matrix> &sources = {}, const std::vector<int> &distance = {},
-                    const std::vector<int> &domain = {}, const std::vector<int> &source_index = {},
-                    std::vector<Vector> *vacuum_on_domain = nullptr, bool protected_shells = false);
+SectorFrame finite_sector_frame(const std::vector<Real> &, const Sparse &,
+                                const std::vector<int> &retained, const std::vector<int> &projected,
+                                std::size_t order, const std::vector<Matrix> &sources = {},
+                                const std::vector<int> &distance = {},
+                                const std::vector<int> &domain = {},
+                                const std::vector<int> &source_index = {},
+                                std::vector<Vector> *vacuum_on_domain = nullptr,
+                                bool protected_shells = false, std::size_t *skipped = nullptr);
 std::vector<Matrix> hermitian_sector(const std::vector<Matrix> &effective,
                                      const std::vector<Matrix> &metric_delta,
                                      std::vector<Matrix> *inverse_root = nullptr);
@@ -47,7 +49,7 @@ struct FinitePair {
     Stage stage = Stage::finite;
 };
 FinitePair finite_pair(const Basis &, const std::vector<Real> &, const Sparse &, std::size_t,
-                       std::vector<Sparse> probes = {});
+                       std::vector<Sparse> probes = {}, std::size_t *skipped = nullptr);
 // Retain only the active grades allowed by the fixed exterior occupation.
 FinitePair conditioned_pair(const Basis &, const std::vector<Real> &, const Sparse &,
                             std::size_t order, int frozen_grade);
@@ -67,11 +69,13 @@ Series projected_ground_energy(const std::vector<Real> &, const Eigen::SparseMat
 std::pair<Series, Series> finite_ground(const std::vector<Real> &, const Sparse &, const Sparse &,
                                         std::size_t, bool, bool sector_blocks = true,
                                         std::size_t support_bytes = Limits::default_workspace_bytes);
+HoppingMethod hopping_method(const Prepared &, const Limits &);
 std::vector<Matrix> finite_hopping(const Basis &, const std::vector<Real> &, const Sparse &,
-                                   const Series &, std::size_t, const Limits &);
+                                   const Series &, std::size_t, const Limits &, HoppingMethod);
 std::vector<Matrix> finite_hopping_restricted(const Basis &, const std::vector<int> &,
                                               const std::vector<Real> &, const Sparse &,
-                                              const Series &, std::size_t, const Limits &);
+                                              const Series &, std::size_t, const Limits &,
+                                              HoppingMethod);
 struct PairInteraction;
 // A joint solve contributes both the Hamiltonian and every translated probe.
 // Extra supports introduced by bond probes only contribute to the response.
@@ -92,6 +96,7 @@ struct InvariantPart {
 // A distance array is a support bound, never a proof of separation.
 enum class Separation { exhaustive, spin, interval, sums, charges, representations };
 struct PairBasis {
+    std::size_t *skipped = nullptr; // opt in to exact endpoint support propagation
     Separation separation = Separation::exhaustive;
     // A full-domain representation proof is independent of distance cuts.
     bool protected_shells = false;
@@ -145,5 +150,6 @@ void rooted_probe_response(const Prepared &, const std::vector<Prepared> &,
                            const pair_detail::Target * = nullptr);
 struct SiteMeasurements;
 GroundResult induced_site_graphs(const Prepared &, const Prepared &, std::size_t, const Limits &,
-                                 bool, bool, Progress, SiteMeasurements * = nullptr);
+                                 bool, bool, Progress, SiteMeasurements * = nullptr,
+                                 const std::vector<Prepared> &probes = {});
 } // namespace glc

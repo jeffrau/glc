@@ -1,8 +1,9 @@
-#include "glc/clusters.hpp"
-#include "support_workspace.hpp"
 #include "exact_zero.hpp"
-#include "reference_diagonal.hpp"
+#include "glc/clusters.hpp"
+#include "ising_reference.hpp"
 #include "particle_grading.hpp"
+#include "reference_diagonal.hpp"
+#include "support_workspace.hpp"
 #include <Eigen/Eigenvalues>
 #include <algorithm>
 #include <bit>
@@ -361,6 +362,84 @@ Prepared prepare_pair_operators(const Model &m, const Observable &input, const R
                                Matrix::Zero(v.rows(), v.cols())});
     }
     return p;
+}
+void check_ising_reference(const Model &m, const Reference &r) {
+    // Only projections on the axes enter H0. Do not build spin matrices for
+    // the couplings. Large spins have compact levels and no onsite matrix.
+    const std::size_t n = m.atoms.size();
+    if (r.kind != Reference::Kind::Ising || r.axes.size() != n)
+        return;
+    m.validate_site_input();
+    r.has_auxiliary_field();
+    auto axes = r.axes;
+    for (auto &axis : axes) {
+        if (!axis.allFinite() || std::abs(axis.norm() - 1) > 1e-10L)
+            throw std::invalid_argument("reference axes must be unit vectors");
+        axis.normalize();
+    }
+    std::vector<std::vector<Real>> spin(n), onsite(n);
+    std::vector<int> levels;
+    Real scale = 0;
+    for (std::size_t a = 0; a < n; ++a) {
+        const auto &atom = m.atoms[a];
+        const Real S = Real(atom.twice_spin) / 2;
+        Real field = atom.spin_field(m.field, m.mu_b).dot(axes[a]);
+        if (!r.auxiliary_field.empty())
+            field += r.auxiliary_field[a];
+        if (!atom.onsite.size()) {
+            // The energy is linear in this projection, so |m|=S is enough,
+            // unless the site couples to its own copies. Then it is quadratic.
+            const bool own = std::any_of(m.bonds.begin(), m.bonds.end(), [&](const Bond &b) {
+                return b.a == int(a) && b.b == int(a);
+            });
+            if (own && atom.twice_spin < 65536)
+                for (int k = 0; k <= atom.twice_spin; ++k)
+                    spin[a].push_back(S - k);
+            else if (own)
+                spin[a] = {S, S - 1, -S};
+            else
+                spin[a] = {S, -S};
+            for (Real x : spin[a])
+                onsite[a].push_back(-field * x);
+        } else {
+            auto s = spin_matrices(atom.twice_spin);
+            Matrix axis = -axes[a][0] * s[0] - axes[a][1] * s[1] - axes[a][2] * s[2];
+            Eigen::SelfAdjointEigenSolver<Matrix> solver(axis);
+            if (solver.info() != Eigen::Success)
+                throw std::runtime_error("onsite eigensolver failed");
+            const auto &u = solver.eigenvectors();
+            Matrix h = u.adjoint() * atom.onsite * u;
+            for (int k = 0; k < h.rows(); ++k) {
+                spin[a].push_back(S - k);
+                onsite[a].push_back(h(k, k).real() - field * (S - k));
+            }
+        }
+        levels.push_back(int(spin[a].size()));
+        Real center = onsite[a].front(), extent = 0;
+        for (Real &e : onsite[a]) {
+            e -= center;
+            extent = std::max(extent, std::abs(e));
+        }
+        scale += extent;
+    }
+    std::vector<Real> j;
+    for (auto &b : m.bonds) {
+        j.push_back(axes.at(b.a).dot(b.exchange * axes.at(b.b)));
+        scale += std::abs(j.back() * spin[b.a][0] * spin[b.b][0]);
+    }
+    check_ising_reference<Real>(
+        levels, std::vector<int>(n),
+        [&](const std::vector<int> &s) {
+            Real e = 0;
+            for (std::size_t a = 0; a < n; ++a)
+                e += onsite[a][s[a]];
+            for (std::size_t i = 0; i < j.size(); ++i) {
+                const auto &b = m.bonds[i];
+                e += j[i] * spin[b.a][s[b.a]] * spin[b.b][s[b.b]];
+            }
+            return e;
+        },
+        1e-12L * scale);
 }
 Basis::Basis(const Model &m, std::vector<Site> s, const Limits &limits)
     : Basis(m, std::move(s), limits.max_states) {

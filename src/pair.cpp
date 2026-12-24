@@ -24,11 +24,83 @@ Polynomial solve_unit(const Polynomial &a, Polynomial y) {
     return y;
 }
 
+// Solve the PCAT normalization and intertwining equations directly. If
+// B is the Schur pivot and G = Omega^* Omega, the same gauge as project()
+// is R = S B, S = sqrt(B^-* G B^-1). R^* R = G fixes the Hermitian
+// part at each order. The anti-Hermitian part is already fixed by
+// R_n - S_n, which contains only lower S and known B. This avoids three
+// polynomial inversions and forming powers of a mostly empty metric.
+template <class Scalar>
+Polynomial endpoint_project(const SectorFrame &frame, const Polynomial &pivot) {
+    using M = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
+    int d = frame.effective.front().rows(), order = frame.effective.size() - 1;
+    auto convert = [](const Matrix &x) -> M {
+        if constexpr (std::is_same_v<Scalar, Real>)
+            return x.real();
+        else
+            return x;
+    };
+    std::vector<M> b, a, r(order + 1), h(order + 1), s(order + 1);
+    for (auto &x : pivot)
+        b.push_back(convert(x));
+    for (auto &x : frame.effective)
+        a.push_back(convert(x));
+    // The bare energies are diagonal. Remove the common energy exactly
+    // from the intertwiner, particularly important for degenerate bands.
+    h[0] = a[0];
+    r[0] = s[0] = M::Identity(d, d);
+    std::vector<bool> active(order + 1);
+    auto nonzero = [](const M &x) { return (x.array() != Scalar{}).any(); };
+    bool degenerate = (a[0].diagonal().array() == a[0](0, 0)).all();
+    for (int n = 1; n <= order; ++n) {
+        // For a degenerate H0 the last rotation cancels identically.
+        if (n < order || !degenerate) {
+            M gram = convert(frame.metric_delta[n]);
+            M known = b.empty() ? M::Zero(d, d).eval() : b[n];
+            for (int k = 1; k < n; ++k) {
+                if (active[k] && active[n - k])
+                    gram.noalias() -= r[k].adjoint() * r[n - k];
+                if (!b.empty() && nonzero(b[n - k]) && nonzero(s[k]))
+                    known.noalias() += s[k] * b[n - k];
+            }
+            r[n] = (gram + known - known.adjoint()) * Scalar(.5);
+            active[n] = nonzero(r[n]);
+            if (!b.empty())
+                s[n] = r[n] - known;
+        }
+        h[n] = a[n];
+        if (!degenerate)
+            for (int j = 0; j < d; ++j)
+                for (int i = 0; i < d; ++i)
+                    h[n](i, j) += r[n](i, j) * (a[0](j, j) - a[0](i, i));
+        for (int k = 1; k < n; ++k)
+            if (active[k]) {
+                h[n].noalias() += r[k] * a[n - k];
+                h[n].noalias() -= h[n - k] * r[k];
+            }
+        if ((h[n] - h[n].adjoint()).norm() > 1e-9L * (1 + h[n].norm()))
+            throw std::runtime_error("endpoint effective Hamiltonian lost Hermiticity");
+    }
+    Polynomial result;
+    for (auto &x : h)
+        result.emplace_back(x.template cast<Complex>());
+    return result;
+}
+
+Polynomial endpoint_project(const SectorFrame &frame, const Polynomial &pivot) {
+    auto real = [](const Polynomial &p) {
+        return std::all_of(p.begin(), p.end(),
+                           [](auto &x) { return (x.imag().array() == 0).all(); });
+    };
+    if (real(frame.effective) && real(frame.metric_delta) && real(pivot))
+        return endpoint_project<Real>(frame, pivot);
+    return endpoint_project<Complex>(frame, pivot);
+}
 } // namespace
 
 // The physical columns are F B^-1, with B the Schur complement of the
 // combined lower-sector block. Only the overlap uses lower dressed states.
-Polynomial pair_detail::project(SectorFrame &f, const Polynomial &lower, int offset) {
+Polynomial pair_detail::project(SectorFrame &f, const Polynomial &lower, int offset, bool reduce) {
     const auto count = f.effective[0].rows();
     Polynomial ll, ls, sl;
     for (std::size_t n = 0; n < lower.size(); ++n) {
@@ -39,14 +111,15 @@ Polynomial pair_detail::project(SectorFrame &f, const Polynomial &lower, int off
     // Some components contain no lower states. When either transfer
     // vanishes identically, the Schur complement is the identity.
     auto zero = [](const Polynomial &p) {
-        return std::all_of(p.begin(), p.end(), [](const Matrix &x) {
-            return (x.array() == Complex{}).all();
-        });
+        return std::all_of(p.begin(), p.end(),
+                           [](const Matrix &x) { return (x.array() == Complex{}).all(); });
     };
     if (offset == 0 || zero(sl) || zero(ls)) {
+        if (reduce && f.transitions.empty())
+            return endpoint_project(f, {});
         Polynomial root;
-        auto h = hermitian_sector(f.effective, f.metric_delta,
-                                  f.transitions.empty() ? nullptr : &root);
+        auto h =
+            hermitian_sector(f.effective, f.metric_delta, f.transitions.empty() ? nullptr : &root);
         if (!f.transitions.empty()) {
             for (auto &x : root)
                 x.adjointInPlace();
@@ -58,6 +131,8 @@ Polynomial pair_detail::project(SectorFrame &f, const Polynomial &lower, int off
     for (auto &x : pivot)
         x = -x;
     pivot[0].setIdentity();
+    if (reduce && f.transitions.empty())
+        return endpoint_project(f, pivot);
     Polynomial identity(lower.size(), Matrix::Zero(count, count));
     identity[0].setIdentity();
     auto inverse = solve_unit(pivot, std::move(identity));
@@ -151,7 +226,7 @@ void subtract_lift(Matrix &w, const Matrix &h, const std::vector<std::pair<int, 
 }
 
 FinitePair finite_pair(const Basis &basis, const std::vector<Real> &energy, const Sparse &v,
-                       std::size_t order, std::vector<Sparse> probes) {
+                       std::size_t order, std::vector<Sparse> probes, std::size_t *skipped) {
     if (basis.sites.empty() || energy.size() != std::size_t(basis.size))
         throw std::invalid_argument("finite pair needs a matching nonempty product basis");
     PairBasis full;
@@ -162,6 +237,32 @@ FinitePair finite_pair(const Basis &basis, const std::vector<Real> &energy, cons
             full.pairs.emplace_back(i, j);
             full.states[2].push_back(basis.strides[i] + basis.strides[j]);
         }
+    if (skipped) {
+        full.skipped = skipped;
+        partition_sectors(full, v);
+        if (probes.empty()) {
+            // Prove separation on the entire product space BEFORE trimming.
+            // Each folded segment returns through a retained state. Include
+            // lower sectors too, since PCAT needs their cross overlaps.
+            screen(energy, v, full.states, order);
+            full.separation = Separation::spin;
+            full.distance.assign(basis.size, basis.size + 1);
+            std::vector<int> queue;
+            for (auto &sector : full.states)
+                for (int i : sector) {
+                    queue.push_back(i);
+                    full.distance[i] = 0;
+                }
+            for (std::size_t k = 0; k < queue.size(); ++k) {
+                int i = queue[k];
+                for (Sparse::InnerIterator e(v, i); e; ++e)
+                    if (e.value() != Complex{} && full.distance[e.row()] > full.distance[i] + 1) {
+                        full.distance[e.row()] = full.distance[i] + 1;
+                        queue.push_back(e.row());
+                    }
+            }
+        }
+    }
     return finite_pair(full, energy, v, order, std::move(probes));
 }
 
@@ -280,11 +381,12 @@ FinitePair finite_pair(const PairBasis &basis, const std::vector<Real> &energy, 
         if (basis.parts.empty()) {
             auto full =
                 finite_sector_frame(energy, v, all, projected, order, sources, basis.distance, {},
-                                    {}, nullptr, basis.protected_shells);
+                                    {}, nullptr, basis.protected_shells, basis.skipped);
             result.peak_forbidden_rhs =
                 std::max(result.peak_forbidden_rhs, full.peak_forbidden_rhs);
             if (lower)
-                full.effective = pair_detail::project(full, *lower, lower->front().cols());
+                full.effective =
+                    pair_detail::project(full, *lower, lower->front().cols(), basis.skipped);
             return full;
         }
         SectorFrame combined;
@@ -308,7 +410,8 @@ FinitePair finite_pair(const PairBasis &basis, const std::vector<Real> &energy, 
                              ? provider->solve(sector, retained, projected, part.rows)
                              : finite_sector_frame(energy, v, retained, projected, order, sources,
                                                    distance, part.rows, basis.source_index,
-                                                   !sector && reuse_vacuum ? &ground : nullptr);
+                                                   !sector && reuse_vacuum ? &ground : nullptr,
+                                                   false, basis.skipped);
             result.peak_forbidden_rhs =
                 std::max(result.peak_forbidden_rhs, block.peak_forbidden_rhs);
             if (lower) {
@@ -331,7 +434,7 @@ FinitePair finite_pair(const PairBasis &basis, const std::vector<Real> &energy, 
                         combined.overlap[n](Eigen::placeholders::all, cols) = block.overlap[n];
                     block.overlap[n] = block.overlap[n](below, Eigen::placeholders::all).eval();
                 }
-                block.effective = pair_detail::project(block, local, below.size());
+                block.effective = pair_detail::project(block, local, below.size(), basis.skipped);
             }
             for (std::size_t n = 0; n <= order; ++n) {
                 combined.effective[n](cols, cols) = block.effective[n];

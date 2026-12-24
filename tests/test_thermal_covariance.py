@@ -223,3 +223,90 @@ def test_budget_validation_and_exact_rejection():
         glc.run(duplicate)
     with pytest.raises(ValueError):
         glc.run(dict(cfg, static_response=dict(A={"kind": "spin"})))
+
+
+@pytest.mark.parametrize("lattice", ["square", "honeycomb"])
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"])
+def test_endpoint_cancellation_scales_with_energy(lattice, arithmetic):
+    if arithmetic == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+
+    def solve(unit, **options):
+        m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[.2*unit, 0, .4*unit])
+        a = m.add_spin(.5)
+        b = a
+        if lattice == "honeycomb":
+            b = m.add_spin(.5, [.25, .25])
+            m.add_exchange(a, b, [0, 0], unit)
+        for d in ([1, 0], [0, 1]):
+            m.add_exchange(a, b, d, unit)
+        c = glc.high_temperature(m, order=5, arithmetic=arithmetic, **options)
+        c.add_static_structure_factor({"y": glc.spin("y")})
+        r = c.run(threads=1)
+        return [complex(v)/unit**i for i, v in enumerate(
+            r.covariance("y", "y", momentum=[.17, .19]).coefficients)]
+
+    # The reference has no endpoint pruning. Keep the guard on for both unit changes.
+    ref = solve(1, limits={"thermal_order_bound_zeros": False})
+    for unit in (1e-3, 1e3):
+        assert solve(unit) == pytest.approx(ref, rel=3e-11, abs=2e-13)
+    if arithmetic == "floating":
+        assert solve(1e3, algorithm="abstract_graphs") == pytest.approx(ref, rel=3e-11, abs=2e-13)
+
+
+@pytest.mark.parametrize("options", [{}, {"algorithm": "abstract_graphs"}])
+@pytest.mark.parametrize("power", [0, 1, 2])
+def test_diagonal_trace_scale_preserves_complex_cross_terms(options, power):
+    def solve(u):
+        m = glc.model(field=[.2*u, 0, .4*u])
+        a, b = m.add_spin(1), m.add_spin(.5, [.5])
+        m.add_exchange(a, b, [0], u)
+        c = glc.high_temperature(m, order=4, **options)
+        probes = {"a": glc.spin([.3, .6, -.2]), "y": glc.spin("y")}
+        if power:
+            c.add_frequency_moments(probes, powers=[power])
+        else:
+            c.add_static_structure_factor(probes)
+        r = c.run(threads=1)
+        for x, y in product(probes, repeat=2):
+            q = [.23]
+            row = (r.frequency_moment(x, power, y, momentum=q) if power else
+                   r.covariance(x, y, momentum=q))
+            yield [z/u**(i+power) for i, z in enumerate(row.coefficients)]
+
+    reference = list(solve(1.))
+    assert any(abs(v.imag) > 1e-5 for v in reference[1])
+    for actual, expected in zip(solve(1000.), reference):
+        assert actual == pytest.approx(expected, rel=3e-11, abs=2e-13)
+
+
+@pytest.mark.parametrize("seed", [1, 4])
+def test_scaled_half_power_and_sparse_mean(seed):
+    # In the anisotropic case a half-power contraction cancels. For real
+    # exchange the y probe can sample only vanishing entries of H^n.
+    np = pytest.importorskip("numpy")
+
+    def solve(unit, **options):
+        rng = np.random.default_rng(seed)
+        field = rng.uniform(-.5, .5, 3)
+        if seed == 4:
+            field[1] = 0
+        m = glc.model(field=(field * unit).tolist())
+        sites = [m.add_spin(1.5)]
+        for i in (1, 2):
+            sites.append(m.add_spin(float(rng.choice([.5, 1, 1.5])), [i/4]))
+        for a, b in zip(sites, sites[1:]):
+            j = rng.uniform(-.5, .5, (3, 3)) if seed == 1 else np.eye(3)
+            m.add_exchange(a, b, [int(rng.choice([-1, 0, 1]))], (unit*j).tolist())
+        c = glc.high_temperature(m, order=5, **options)
+        probes = {"y": glc.spin("y"), "a": glc.spin([.3, .6, -.2])}
+        c.add_static_structure_factor(probes)
+        c.add_frequency_moments(probes, powers=[1, 2])
+        r = c.run(threads=1)
+        return [z / unit**(i+k) for k in (1, 2)
+                for x, y in product(probes, repeat=2)
+                for i, z in enumerate(r.frequency_moment(x, k, y, momentum=[.23]).coefficients)]
+
+    expected = pytest.approx(solve(1.), rel=3e-11, abs=2e-13)
+    assert solve(1e3) == expected
+    assert solve(1e3, algorithm="abstract_graphs") == expected

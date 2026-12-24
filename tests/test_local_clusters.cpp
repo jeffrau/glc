@@ -1,10 +1,12 @@
+#include "../src/abstract_sites.hpp"
 #include "glc/local_clusters.hpp"
 #include "glc/nlce.hpp"
-#include <type_traits>
 #include "glc/static_response.hpp"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <limits>
+#include <type_traits>
 using namespace glc;
 void check(bool ok, const char *name) {
     if (!ok)
@@ -98,7 +100,22 @@ void check_nlce_api() {
     check(glc::has_xdiag() == glc::experimental::has_xdiag(), "XDiag capability");
 }
 
+static void forbidden_powers() {
+    std::vector<glc::Real> row{0, 1e-18L, 2, 3};
+    if (glc::topology::forbid_powers(row, 2, 3) != 1e-18L || row[1] != 0 || row[2] != 2)
+        throw std::logic_error("forbid_powers must remove roundoff only");
+    for (Real x : {Real(1e-6L), std::numeric_limits<Real>::quiet_NaN()}) {
+        row[1] = x;
+        try {
+            glc::topology::forbid_powers(row, 2, 3);
+        } catch (const std::runtime_error &) {
+            continue;
+        }
+        throw std::logic_error("forbid_powers missed a nonzero or nonfinite coefficient");
+    }
+}
 int main() {
+    forbidden_powers();
     check_nlce_api();
     check_transition_support();
     {

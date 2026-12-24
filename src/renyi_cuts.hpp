@@ -70,11 +70,14 @@ class CutGeometry {
 
     // At fixed offsets, average over all orthants for each nonempty subset
     // of planes. Lower-dimensional faces cancel before summing placements.
-    void accumulate(CutWeights &weights, Mask all, const std::array<Mask, 3> &side,
-                    Real count) const {
+    template <class T>
+    void accumulate(std::map<Mask, T> &weights, Mask all, const std::array<Mask, 3> &side,
+                    T count) const {
         const int end = 1 << p;
         for (int subset = 1; subset < end; ++subset) {
-            const Real factor = ((p - std::popcount(unsigned(subset))) % 2 ? -count : count) / end;
+            T factor = (p - std::popcount(unsigned(subset))) % 2 ? -count : count;
+            if constexpr (std::is_same_v<T, Real>)
+                factor /= end;
             for (int signs = subset;; signs = (signs - 1) & subset) {
                 Mask part = all;
                 for (int j = 0; j < p; ++j)
@@ -122,7 +125,8 @@ class CutGeometry {
             throw std::invalid_argument("cut planes must be independent");
     }
 
-    CutWeights weights(const std::vector<Site> &sites) const {
+    // Integral weights have a common denominator 2^p.
+    template <class T = Real> std::map<Mask, T> weights(const std::vector<Site> &sites) const {
         if (sites.size() >= std::numeric_limits<Mask>::digits)
             throw std::length_error("cluster exceeds bipartition mask width");
         const Mask all = (Mask(1) << sites.size()) - 1;
@@ -147,10 +151,10 @@ class CutGeometry {
             if (layers[j].size() < 2)
                 return {};
         }
-        CutWeights out;
+        std::map<Mask, T> out;
         std::array<Mask, 3> side{};
         Column shift{};
-        auto visit = [&](auto &self, int j, Real count) -> void {
+        auto visit = [&](auto &self, int j, T count) -> void {
             if (j == p) {
                 if (allowed(shift))
                     accumulate(out, all, side, count);

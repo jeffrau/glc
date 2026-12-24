@@ -253,9 +253,11 @@ before `calc.run()`. Energy is automatic. Some requests imply additional
 |---|---|
 | [`calc.add_observable`](observables.md#source-names-and-combinations) | Accepts `(name, op)` or a mapping. Read expectations and thermal source derivatives. |
 | [`calc.add_static_response`](response.md#ground-state-derivatives) | Request an energy derivative at zero temperature. Read its named series. |
+| [`calc.add_cumulants`](response.md#equal-time-cumulants) | Request connected equal-time cumulants of translated onsite sums. |
 | [`calc.add_covariances`](response.md#when-does-a-query-start-a-calculation) | Save equal-time data for named thermal sources. |
 | [`calc.add_expectation`](response.md#selecting-means-and-responses) | Request just the mean of one or more thermal operators. |
 | [`calc.add_susceptibility`](response.md#selecting-means-and-responses) | Add one diagonal or mixed response by name. |
+| [`calc.add_quantum_fisher_information`](frequency-moments.md#quantum-fisher-information) | Expand the unitary Fisher matrix. Read with `qfi` and `qfi_at`. |
 | [`calc.add_frequency_moments`](frequency-moments.md#thermal-series) | Expand chosen spectral moments through the full thermal order. Read with `frequency_moment` and `frequency_moment_at`. |
 | [`calc.add_static_structure_factor`](response.md#ordered-products) | Choose explicit equal-time probes and optional pairs and momenta. |
 | [`calc.add_excitations`](excitations.md#a-magnon-on-a-polarized-chain) | Retain one-particle hopping. |
@@ -286,8 +288,11 @@ r.log_partition(*, per='site')
 | `energy`, `energy_per_cell`, `heat_capacity()`, `entropy()`, `log_partition()` | [Thermal orders and units](observables.md#normalization-and-known-order) |
 | `field_derivative(name, order, *, per="site")` | [Higher field derivatives](response.md#higher-field-derivatives) |
 | `observable_names`, `expectation`, `susceptibility`, `susceptibility_tensor` | [Source derivatives](observables.md#source-names-and-combinations) |
-| `static_response(per="site")` | [Ground-state energy derivatives, susceptibility and stiffness](response.md#ground-state-derivatives) |
+| `static_response(per="site")` | [Ground-state energy derivatives, susceptibility and stiffness](response.md#ground-state-derivatives), [selected gap](response.md#susceptibility-and-a-selected-gap-from-inverse-response) |
+| `qfi`, `qfi_at`, `quantum_variance` | [Fisher information and the separate quantum variance](frequency-moments.md#quantum-fisher-information) |
 | `frequency_moments`, `frequency_correlation` | [Momentum and real-space frequency moments](frequency-moments.md#what-is-returned) |
+| `cumulant` | [Equal-time cumulants](response.md#equal-time-cumulants) |
+| `susceptibility_at` | [Connected static response at a specified displacement](response.md#static-susceptibility-at-any-momentum) |
 | `static_structure_factor`, `variance`, `covariance`, `covariance_tensor` | [Ordered connected products](response.md#ordered-products) |
 | `correlation`, `physical_correlation`, `connected_correlation`, `connected_correlations` | [Cell displacements and site selectors](correlations.md#real-space-pairs) |
 | `correlation_length_squared`, `correlation_length` | [Second moments around a chosen momentum](correlations.md#second-moment-length) |
@@ -418,6 +423,9 @@ have their own references.
 | `algorithm`, `backend`, `arithmetic` | [Expansion and arithmetic choices](references.md#algorithm-and-arithmetic-choices). The thermal backend selects spin or general local calculations. |
 | `axis`, `normal`, `embedding` | [Local classical spin spaces](classical.md#choose-a-spin-space) in the physical coordinates of the model. |
 | `axis`, `wrap`, `tol` | [Cylinder translations and transverse momentum tolerance](hamiltonians.md#infinite-cylinders). |
+| `orders` | [Cumulant orders to compute](response.md#equal-time-cumulants). |
+| `reference_branch` | [Explicit continuation of a specified Ising phase](references.md#ising-axes-and-a-longitudinal-shift). |
+| `gap` | [Include a selected gap in the inverse response](response.md#susceptibility-and-a-selected-gap-from-inverse-response). |
 | `axes`, `auxiliary_field` | [Ising axes and optional signed longitudinal shift](references.md#ising-axes-and-a-longitudinal-shift). |
 | `field_order` | [Highest field derivative](response.md#higher-field-derivatives) in a thermal calculation. The default is two. |
 | `reference_fields` | [Independent vector fields](references.md#physical-and-independent-fields) in energy units in the high-field reference. |
@@ -431,6 +439,7 @@ have their own references.
 | `site`, `weights`, `prefix`, `direction` | [Select one spin or give all spin weights](observables.md#spin-and-magnetic-moment). Use a Cartesian axis or a vector. A spin projection retains its magnitude. |
 | `tensor`, `tensors` | [One shared or several ordered bond tensors](observables.md#bond-order-and-exchange-energy). Supply exactly one form. |
 | `kind`, `contact`, `a_power`, `b_power`, `wavevector` | [Energy derivatives](response.md#ground-state-derivatives), quadratic insertion, powers of the expansion parameter and modulation of the linear insertion. |
+| `method` | Select `"auto"`, `"direct"` or `"inverse_moment"` for a [static response](response.md#ground-state-derivatives). |
 | `levels`, `particle_grading` | [Excited levels](sectors.md#choose-the-local-states) or [local number assignments](sectors.md#how-spin-grading-works). A grading changes the physical sector. |
 | `bare_energy` | [Unperturbed excitation energy](pairs.md#select-one-family-directly) selecting an isolated pair family. |
 | `momenta`, `evaluate_at`, `pairs` | [Initial spectral evaluation](excitations.md#a-magnon-on-a-polarized-chain) or [static momenta and real-space pair selection](correlations.md#preselecting-pairs). |

@@ -30,8 +30,8 @@ Series Series::shifted(int p) const {
     if (k > order())
         throw std::invalid_argument("not enough known orders to divide series by x");
     for (std::size_t i = 0; i < k; ++i)
-        if (std::abs(c[i]) > 1e-12L)
-            throw std::invalid_argument("division by x would produce a Laurent series");
+        if (c[i] != 0)
+            throw std::invalid_argument("negative shift would discard a nonzero coefficient");
     Series r(order() - k);
     std::copy(c.begin() + k, c.end(), r.c.begin());
     return r;

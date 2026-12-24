@@ -1,8 +1,10 @@
 #include "glc/local_clusters.hpp"
+#include "abstract_pairs.hpp"
 #include "coupled.hpp"
 #include "finite_kernels.hpp"
 #include "local_bridge.hpp"
 #include "local_graphs.hpp"
+#include "local_scalar.hpp"
 #include "local_space.hpp"
 #include "local_subsets.hpp"
 #include "local_waves.hpp"
@@ -60,7 +62,15 @@ void add_hopping(Hops &sum, Hops &correction, const Hops &source, Real sign,
 }
 // Keys already contain translation-invariant displacements. Projecting onto
 // these keys commutes with each child injection, including repeated embeddings.
+// Retain both vertices until the graph is embedded. The source index has
+// a different meaning from a particle flavour, even on a one-block cell.
+struct Mark {
+    int a, b, channel, row, column;
+    auto operator<=>(const Mark &) const = default;
+};
 struct Weight {
+    std::map<Mark, Coefficients> marked;
+    topology::PairRows marked_pairs;
     Series scalar, expectation;
     std::map<HoppingKey, Coefficients> hopping;
     std::map<PairKey, Coefficients> interaction;
@@ -197,7 +207,7 @@ struct Problem {
     Model geometry;
     Prepared graph;
     BondTables tables;
-    std::vector<std::vector<Component>> roots;
+    std::vector<std::vector<Component>> roots, links;
     std::map<int, std::vector<Component>> onsite;
     mutable Workspace workspace;
     int count;
@@ -218,7 +228,11 @@ struct Problem {
             int idx = 0;
             for (auto &component : channel.components) {
                 auto op = rotate_component(m, component, geometry.dimension);
-                if (r.limits.reuse_response && op.sites.size() == 1) {
+                if (r.limits.abstract_graphs && op.sites.size() == 2) {
+                    links.push_back({Component{p, idx++, std::move(op)}});
+                    continue;
+                }
+                if ((r.limits.reuse_response || r.limits.abstract_graphs) && op.sites.size() == 1) {
                     onsite[op.sites[0].basis].push_back({p, idx++, std::move(op)});
                     continue;
                 }
@@ -238,9 +252,10 @@ struct Problem {
     bool marker(const Instance &instance) const {
         return instance.term >= count;
     }
-    Weight solve(const Cluster &cluster, int isolated = -1,
-                 std::span<const Image> images = {}) const {
-        auto sites = cluster_sites(graph, cluster);
+    Weight solve(const Cluster &cluster, int isolated = -1, std::span<const Image> images = {},
+                 std::span<const int> vertices = {}, const topology::Sites &support = {},
+                 topology::PairRows *pair_rows = nullptr) const {
+        auto sites = support.empty() ? cluster_sites(graph, cluster) : support;
         if (isolated >= 0)
             sites.push_back({{}, isolated});
         std::vector<Action> bonds, probes;
@@ -251,6 +266,8 @@ struct Problem {
         std::vector<Source> channels;
         bool rooted = false, dynamic = false;
         Weight w(order);
+        if (pair_rows)
+            w.marked_pairs = std::move(*pair_rows);
         auto place = [&](const std::vector<Component> &list, Cell origin) {
             ++w.placements;
             for (const auto &q : list) {
@@ -273,12 +290,26 @@ struct Problem {
             for (auto s : sites)
                 if (auto it = onsite.find(s.basis); it != onsite.end())
                     place(it->second, s.cell);
-        const int begin = rooted || isolated >= 0 ? 0 : 1;
+        // Each marked bond is inserted exactly once at its own origin.
+        // Its endpoints need not be linked by the Hamiltonian.
+        for (const auto &list : links) {
+            const auto &ends = list.front().op.sites;
+            for (auto site : sites)
+                if (site.basis == ends.front().basis &&
+                    std::binary_search(sites.begin(), sites.end(),
+                                       Site{site.cell + ends.back().cell, ends.back().basis}))
+                    place(list, site.cell);
+        }
+        const int begin = rooted || isolated >= 0 || !links.empty() ? 0 : 1;
         int requested = (rooted || isolated >= 0) && !dynamic ? 0 : sectors;
         const bool energy_only = !sectors && !request.thermal && !request.observable &&
                                  !rooted && isolated < 0;
         Space s(model, sites, bonds, probes, requested, order, request.limits, request.thermal,
                 1, false, request.max_local_workspace_bytes, energy_only);
+        if (w.marked_pairs.stats.enabled && !s.singles.empty() && !s.basis.protected_shells) {
+            w.marked_pairs.stats.wave_solves = 1;
+            s.basis.skipped = &w.marked_pairs.stats.skipped_columns;
+        }
         w.rooted = rooted || isolated >= 0;
         w.size = s.size();
         w.compact = s.compact;
@@ -506,6 +537,11 @@ struct Problem {
                 labels.push_back({flavor(i), flavor(j), site(j).cell - site(i).cell});
                 anchors.push_back(site(i).cell);
             }
+            auto marked_pair = [&](int a) {
+                auto [i, j] = s.basis.pairs[a];
+                return topology::PairEnd{vertices[s.singles[i].site], vertices[s.singles[j].site],
+                                         flavor(i), flavor(j)};
+            };
             auto pair = [&](int a) { return labels[a]; };
             auto anchor = [&](int a) { return anchors[a]; };
             if (!dest.rooted)
@@ -521,10 +557,16 @@ struct Problem {
                             continue;
                         }
                         for (int i = 0; i < int(s.singles.size()); ++i)
-                            increment(dest.singles,
-                                      std::pair{q.channel, HoppingKey{flavor(i), q.index,
-                                                                      origin - site(i).cell}},
-                                      n, f.single_transitions[n](i, k), order);
+                            if (!vertices.empty())
+                                increment(dest.marked,
+                                          Mark{vertices[s.singles[i].site], vertices[probes[k].a],
+                                               q.channel, flavor(i), q.index},
+                                          n, f.single_transitions[n](i, k), order);
+                            else
+                                increment(dest.singles,
+                                          std::pair{q.channel, HoppingKey{flavor(i), q.index,
+                                                                          origin - site(i).cell}},
+                                          n, f.single_transitions[n](i, k), order);
                         for (int i = 0; i < int(s.basis.pairs.size()); ++i)
                             increment(dest.pairs,
                                       std::pair{q.channel, PairTransitionKey{pair(i), q.index,
@@ -550,14 +592,26 @@ struct Problem {
                     // Bare hopping already belongs to the empty cluster once.
                     for (int i = 0; i < int(s.singles.size()); ++i)
                         for (int j = 0; j < int(s.singles.size()); ++j)
-                            increment(dest.hopping,
-                                      HoppingKey{flavor(i), flavor(j), site(j).cell - site(i).cell},
-                                      n, f.hopping[n](i, j), order);
+                            if (!vertices.empty())
+                                increment(dest.marked,
+                                          Mark{vertices[s.singles[i].site],
+                                               vertices[s.singles[j].site], -1, flavor(i),
+                                               flavor(j)},
+                                          n, f.hopping[n](i, j), order);
+                            else
+                                increment(
+                                    dest.hopping,
+                                    HoppingKey{flavor(i), flavor(j), site(j).cell - site(i).cell},
+                                    n, f.hopping[n](i, j), order);
                     for (int i = 0; i < int(s.basis.pairs.size()); ++i)
                         for (int j = 0; j < int(s.basis.pairs.size()); ++j)
-                            increment(dest.interaction,
-                                      PairKey{pair(i), pair(j), anchor(j) - anchor(i)}, n,
-                                      f.interaction[n](i, j), order);
+                            if (!vertices.empty())
+                                dest.marked_pairs.add(marked_pair(i), marked_pair(j), n,
+                                                      f.interaction[n](i, j), order);
+                            else
+                                increment(dest.interaction,
+                                          PairKey{pair(i), pair(j), anchor(j) - anchor(i)}, n,
+                                          f.interaction[n](i, j), order);
                 }
             }
         };
@@ -668,10 +722,18 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
         out.ground.symmetry.candidates = symmetry.candidates;
         out.ground.symmetry.operations = symmetry.operations.size();
     }
+    OnsiteReduction reduction;
+    if (request.conserved_onsite && limits.selection_rules && !request.thermal && !request.pairs)
+        reduction = remove_conserved_onsite(m, symmetry, request.excitations || !request.probes.empty(),
+                                            limits.support_bytes_per_worker());
     Problem problem(m, int(n), options ? *options : request);
     problem.tables = bond_tables(m, limits.kernel_cache_bytes);
     bool bridges = limits.selection_rules && !request.thermal && !rooted && problem.sectors <= 1 &&
                    odd_bridge_factors(m);
+    EndpointMasks endpoints;
+    if (bridges && request.endpoint_symmetry && request.excitations && !request.pairs &&
+        !request.coupled && !request.observable && request.probes.empty())
+        endpoints = endpoint_masks(m, limits.support_bytes_per_worker());
     out.vacuum_bridge = bridges && !problem.sectors && lifted_forest(m);
     if (request.require_vacuum_bridge && !out.vacuum_bridge)
         throw std::invalid_argument("vacuum bridge certificate failed: require a forest, invariant "
@@ -686,7 +748,7 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
     rooted = !problem.roots.empty();
     if (rooted && n > 19)
         throw std::invalid_argument("local order limit is 19 for probes with separate markers");
-    out.support_limit = out.vacuum_bridge ? n / 2 : n + rooted;
+    out.support_limit = out.vacuum_bridge ? n / 2 : n + (rooted || !problem.links.empty());
     auto &r = out.ground;
     r.normalization_sites = m.physical_spins.value_or(1);
     r.energy = Series(n);
@@ -730,11 +792,20 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
             std::count_if(c.begin(), c.end(), [&](auto i) { return problem.marker(i); });
         return markers <= 1 && c.size() - markers <= n;
     };
-    auto clusters = enumerate_clusters(problem.graph, out.support_limit, limits, progress,
-                                       !request.thermal, problem.sectors, nullptr, filter,
-                                       {.concurrent_filter = true, .stats = &r.enumeration});
+    if (limits.abstract_graphs &&
+        (rooted || request.thermal || (request.pairs && !request.probes.empty()) ||
+         request.coupled || limits.use_symmetry || !limits.high_field_graphs))
+        throw std::invalid_argument(
+            "abstract_graphs requires product blocks, local "
+            "graphs and no pair weights, coupled sector or spatial override");
+    auto clusters = limits.abstract_graphs
+                        ? std::vector<Cluster>{}
+                        : enumerate_clusters(problem.graph, out.support_limit, limits, progress,
+                                             !request.thermal, problem.sectors, nullptr, filter,
+                                             {.concurrent_filter = true, .stats = &r.enumeration});
     if (bridges && !out.vacuum_bridge)
-        out.pruned_bridges = prune_bridges(clusters, problem.graph, n, problem.sectors == 1);
+        out.pruned_bridges = prune_bridges(clusters, problem.graph, n, problem.sectors == 1,
+                                           endpoints, &out.pruned_endpoint_clusters);
     // The local graph stores only supports. Certify the operator factors
     // separately without allocating a dense two-block matrix.
     std::vector<ThermalPrefixTerm> metadata;
@@ -793,7 +864,7 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
             const std::size_t vacuum = bridges ? bridge_minimum(problem.graph, c, false) : minimum;
             MinimumPowers powers;
             if (bridges && problem.sectors)
-                minimum = bridge_minimum(problem.graph, c, true, &powers);
+                minimum = bridge_minimum(problem.graph, c, true, &powers, endpoints);
             auto clear = [](auto &v, std::size_t through) {
                 std::fill_n(v.begin(), std::min(v.size(), through), 0);
             };
@@ -841,8 +912,9 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
         else if (w.reused)
             ++r.cache.hits;
         else {
-            out.compact += w.compact;
-            out.exhaustive += !w.compact;
+            // A singleton with no onsite term can be an empty graph node.
+            out.compact += w.size && w.compact;
+            out.exhaustive += w.size && !w.compact;
             out.energy_sum_certificates += w.separation == Separation::sums;
             out.charge_certificates += w.separation == Separation::charges;
             out.charge_limit_fallbacks += w.charges.limited;
@@ -899,8 +971,145 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
             previous.emplace(c, std::move(w));
         }
     };
-    for (const auto &[basis, list] : problem.onsite)
-        reduce({}, problem.solve({}, basis));
+    // With only onsite probes the isolated pass owns order zero. For a
+    // measured edge keep order zero inside the same marked subtraction,
+    // since neither endpoint by itself represents the inserted operator.
+    if (problem.links.empty())
+        for (const auto &[basis, list] : problem.onsite)
+            reduce({}, problem.solve({}, basis));
+    if (limits.abstract_graphs) {
+        auto lattice = LocalGraphs(m).lattice();
+        const bool reduced_pairs = request.pairs && limits.pair_reduction;
+        topology::PairRules rules;
+        rules.centered = rules.linear = reduced_pairs && !request.observable;
+        for (auto &frame : m.frames) {
+            if (!rules.linear)
+                break;
+            // Excluded local flavours could mediate a higher-order
+            // interaction even with a conserved number of occupied blocks.
+            if (frame.retained.size() + 1 != std::size_t(frame.energies.size()))
+                rules.centered = rules.linear = false;
+            for (auto i : frame.retained)
+                rules.gap((frame.energies[i] - frame.energies[0]).real());
+        }
+        if (rules.linear)
+            for (auto &op : m.terms) {
+                int d = op.left_dimension();
+                auto count = d * std::size_t(m.frames[op.sites.back().basis].energies.size());
+                if (op.sites.size() == 1)
+                    count = d;
+                if (count > 1024) {
+                    rules.centered = rules.linear = false;
+                    break;
+                }
+                for (int i = 0; i < int(count); ++i)
+                    for (auto [j, z] : op.column(i))
+                        if (z != Complex{})
+                            rules.transition(i, j, d, op.sites.size() == 2);
+            }
+        if (rules.linear) {
+            out.pairs.reduction.linear = true;
+            out.support_limit = std::min<std::size_t>(out.support_limit, 1);
+        }
+        for (auto &link : problem.links)
+            lattice.mark(link.front().op.sites);
+        topology::Catalogue cat(std::move(lattice), out.support_limit + 1, limits, progress);
+        r.enumeration.candidates = cat.candidates;
+        r.enumeration.accepted = cat.nodes.size();
+        struct Task {
+            std::size_t id;
+            Weight w;
+            std::exception_ptr error;
+            std::size_t children = 0;
+            Real residual = 0;
+        };
+        std::vector<std::optional<Weight>> reduced(cat.nodes.size());
+        auto solve = [&](Task &t) {
+            auto &node = cat.nodes[t.id];
+            topology::PairRows plan;
+            if (reduced_pairs && !plan.prepare(node, n, rules)) {
+                t.w.marked_pairs = std::move(plan);
+                return;
+            }
+            auto vertices = topology::sorted_indices(node.sites);
+            topology::Sites sites;
+            for (int v : vertices)
+                sites.push_back(node.sites[v]);
+            auto c = topology::internal(problem.graph, sites);
+            auto &w = t.w;
+            if (!c.empty() || !problem.links.empty())
+                w = problem.solve(c, -1, {}, vertices, sites, &plan);
+            else
+                w.marked_pairs = std::move(plan);
+            Real scale =
+                std::max(topology::largest(w.scalar.c), topology::largest(w.expectation.c));
+            for (auto &[k, row] : w.marked)
+                scale = std::max(scale, topology::largest(row));
+            for (auto &[k, row] : w.marked_pairs.rows)
+                scale = std::max(scale, topology::largest(row));
+            cat.children(node, [&](const topology::Child &child) {
+                ++t.children;
+                auto &sub = reduced[child.index].value();
+                w.scalar = w.scalar - sub.scalar;
+                w.expectation = w.expectation - sub.expectation;
+                w.marked_pairs.subtract(sub.marked_pairs, child);
+                for (auto &[key, row] : sub.marked) {
+                    auto k = key;
+                    k.a = child.into[k.a];
+                    k.b = child.into[k.b];
+                    for (std::size_t p = 0; p <= n; ++p)
+                        increment(w.marked, k, p, -row[p], n);
+                }
+            });
+            // A connected support needs a spanning tree of perturbations.
+            auto minimum = sites.size() - 1;
+            if (out.vacuum_bridge)
+                minimum *= 2;
+            auto clear = [&](auto &row, std::size_t power) {
+                t.residual = std::max(t.residual, topology::forbid_powers(row, power, scale));
+            };
+            auto source_min = minimum - (minimum && !problem.links.empty());
+            clear(w.scalar.c, minimum);
+            clear(w.expectation.c, source_min);
+            for (auto &[k, row] : w.marked)
+                clear(row, k.channel < 0 ? minimum : source_min);
+            t.residual = std::max(t.residual, w.marked_pairs.clean(minimum, scale));
+        };
+        auto emit = [&](Task &t, std::size_t id) {
+            r.forbidden_weight_residual = std::max(r.forbidden_weight_residual, t.residual);
+            auto &node = cat.nodes[id];
+            auto &w = t.w;
+            r.abstract_subtractions += t.children;
+            w.marked_pairs.count(out.pairs);
+            if (node.sites.size() <= out.support_limit) {
+                cat.charge(1024 + w.marked_pairs.bytes() + 2 * (n + 1) * sizeof(Real) +
+                           (w.marked.size() + w.marked_pairs.rows.size()) *
+                               (144 + (n + 1) * sizeof(Complex)));
+                reduced[id] = w;
+            }
+            std::size_t count = 0;
+            cat.visit(node, [&](const topology::Sites &sites) {
+                ++count;
+                w.marked_pairs.emit(sites, reduced_pairs ? out.pairs.coefficients : w.interaction);
+                for (auto &[key, row] : w.marked) {
+                    HoppingKey k{key.row, key.column, sites[key.b].cell - sites[key.a].cell};
+                    for (std::size_t p = 0; p <= n; ++p) {
+                        if (key.channel < 0)
+                            increment(w.hopping, k, p, row[p], n);
+                        else
+                            increment(w.singles, std::pair{key.channel, k}, p, row[p], n);
+                    }
+                }
+            });
+            r.abstract_embeddings += count;
+            w.scalar = Real(count) * w.scalar;
+            w.expectation = Real(count) * w.expectation;
+            reduce({}, std::move(w));
+        };
+        topology::execute<Task>(
+            cat, limits, [&](std::size_t i) { return Task{i, Weight(n), {}}; }, solve, emit);
+        r.worker_threads = cat.workers;
+    }
     int workers = 1;
 #ifdef GLC_HAVE_OPENMP
     workers = limits.threads;
@@ -1013,6 +1222,27 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
 
     partition_error.finish(out.log_partition.c);
     combine(r.hopping, correction, 1);
+    if (!reduction.vacuum.empty()) {
+        // These are extensive cell terms, independent of the number of
+        // clusters. The eigenvectors and one-point insertions are unchanged.
+        m.terms = std::move(reduction.original);
+        out.conserved_onsite_shifts = std::move(reduction.vacuum);
+        if (n) {
+            for (auto [basis, shift] : out.conserved_onsite_shifts)
+                r.energy.c[1] += shift;
+            int first = 0;
+            for (int a = 0; a < int(m.frames.size()); ++a) {
+                if (auto it = reduction.gaps.find(a); it != reduction.gaps.end()) {
+                    const auto &gap = it->second;
+                    for (int j = 0; j < gap.cols(); ++j)
+                        for (int i = 0; i < gap.rows(); ++i)
+                            increment(r.hopping, HoppingKey{first + i, first + j, {}}, 1,
+                                      gap(i, j), n);
+                }
+                first += int(m.frames[a].retained.size());
+            }
+        }
+    }
     symmetry_detail::reused(limits, "local", r.symmetry.clusters_reused);
     out.peak_batch_workspace = problem.workspace.peak();
     out.pairs.clusters = r.clusters;

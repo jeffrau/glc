@@ -145,6 +145,21 @@ scale is to rescale the entire perturbation by a factor $k$ and divide
 each coefficient of order $n$ by $k^n$. This check requires scaling
 every term in the perturbation, including any counterterm.
 
+For thermal equal-time correlations, rescale all energies together,
+including the fields, and keep the probes fixed. The coefficient of
+$\beta^n$ scales as $k^n$. For frequency moment $p$ it scales as
+$k^{n+p}$ because each commutator inserts one more Hamiltonian.
+Compare the rescaled coefficients at the same momentum.
+
+A real expectation can vanish by symmetry even when its individual
+trace terms are large. GLC checks the imaginary residue of a thermal
+component mean or a diagonal moment against the sum of the term
+magnitudes. If symmetry cancels even the sampled matrix entries, the
+check allows roundoff at the precision of the matrix contraction. When the
+endpoint trace rule predicts an exact zero after cluster subtraction,
+the cancellation check includes the corresponding power of the local
+energy scale. Ordered cross correlations can still be complex.
+
 ## Check the coefficients exactly
 
 ```python
@@ -185,9 +200,10 @@ fractions directly before converting.
 | `arithmetic="rational"` | Requires a build with `glc.has_exact` for new solves. A saved exact result can also be read by the minimal build. |
 | Input couplings | Use integers, `Fraction`, finite `Decimal` or rational strings. Numerical positions and `spin=0.5` are allowed. A floating exchange such as `0.1` is rejected. |
 | [Classical thermal](classical.md#read-thermodynamics-and-responses) | Unit spins of any dimension with rational couplings, onsite polynomials and embeddings. Use at most one uniform source. Spatial covariances require floating point. |
-| Quantum thermal | Spin halves with diagonal XYZ exchanges, restricted real onsite terms and at most one source. The energy and source derivatives are known through $\beta^{n-1}$ at requested order $n$. |
+| [Quantum thermal abstract graphs](abstract-graphs.md#exact-spatial-rows-and-frequency-moments) | Uniform spin ½ or 1, zero field, diagonal XYZ exchange. Exact spin and moment correlations, Kubo responses and thermal frequency moments by displacement. |
+| Quantum thermal default | Spin halves with diagonal XYZ exchanges, restricted real onsite terms and at most one source. The energy and source derivatives are known through $\beta^{n-1}$ at requested order $n$. |
 | Ising | Spin halves with `algorithm="sites"`, axes along $\pm z$, diagonal XYZ exchange and longitudinal fields. Supports selected expectations and one-flip energies. |
-| Other requests | Use floating arithmetic for general fields and tensors, arbitrary local spaces, equal-time tensors, dynamical weights and interacting pairs. |
+| Other requests | Use floating arithmetic for general fields and tensors, arbitrary local spaces, general equal-time tensors, dynamical weights and interacting pairs. |
 
 For example, write `Fraction(1, 10)` for a tenth of the exchange
 energy. Converting a binary float to a fraction after the calculation
@@ -247,9 +263,11 @@ coefficient can still become important at large $\beta$.
   or normalization. Convert per-cell results to the same convention
   before comparing. Derived expressions can lose their original names.
 - `shifted(k)` multiplies by $x^k$ and changes the known order by $k$.
-  For negative $k$ the discarded coefficients must vanish. A reciprocal
-  needs a nonzero constant. Divide out any known common power of $x$
-  first.
+  For negative $k$ every discarded coefficient must be exactly zero.
+  Even a small roundoff residue raises `ValueError`. If you know a term
+  vanishes, set it to zero explicitly before shifting.
+  A reciprocal needs a nonzero constant. Divide out any known common
+  power of $x$ first.
 - `logarithm()` and `power(p)` need a positive constant for a real
   expansion about zero. For example, `(8 * reduced).power(-0.5)`
   begins at 1. Applying the same transformation to `heat` would

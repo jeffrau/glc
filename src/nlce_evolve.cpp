@@ -67,7 +67,7 @@ struct Eigenspaces {
     std::vector<int> order, labels;
     Eigenspaces(const Energies &e, Job &job) : order(e.size()), labels(e.size()) {
         const Real tol = job.state->energy_tolerance.value_or(
-            64 * std::numeric_limits<Real>::epsilon() * std::max<Size>(1, job.largest) *
+            64 * job.dense_epsilon * std::max<Size>(1, job.largest) *
             e.cwiseAbs().maxCoeff());
         std::iota(order.begin(), order.end(), 0);
         std::sort(order.begin(), order.end(), [&](int i, int j) { return e[i] < e[j]; });

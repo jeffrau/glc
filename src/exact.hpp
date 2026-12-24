@@ -84,6 +84,14 @@ inline void reserve_workspace(const Plan &p, Stats &s, size_t count, size_t byte
 // Row-major matrix at each power r, indexed by (r * sites + i) * sites + j.
 Poly one_particle(const Plan &, const std::vector<Site> &, const Poly &vacuum, Stats &);
 Weight ground(const Plan &, const std::vector<Site> &, Stats &);
+template <class T> struct Hop {
+    int col;
+    T a, b;
+};
+using Step = Hop<Z>;
+using Rows = std::vector<std::vector<Step>>;
+
+Rows thermal_rows(const Plan &, const Prepared &, const Cluster &, const Basis &, Z &, Stats &);
 Weight thermal(const Plan &, const Prepared &, const Cluster &, Stats &);
 Result calculate(const Plan &, Progress);
 std::map<std::string, Poly> observables(const Plan &, const Weight &);

@@ -198,11 +198,21 @@ coefficient of $\xi^2$.
 The length itself can start as $\sqrt{\beta}$. `correlation_length`
 evaluates the truncated squared series and takes its square root.
 The result above uses all five orders. Specify `order=` to test the
-effect of truncation. Shared leading zeros are cancelled before division,
-which can lower the known order. A vanishing denominator through every
-available order or a pole at the expansion point prevents a regular
-series. If the evaluated square is negative, check the peak and the
-truncation before interpreting a length.
+effect of truncation.
+
+Before division GLC checks the curvature and $S(Q)$ separately at each
+order. It treats a sum as zero for this ratio if its magnitude is at most
+$10^{-13}$ times the sum of the magnitudes of its weighted real-space
+terms. This relative test keeps small coefficients that are well resolved,
+even when the couplings are small. It also applies at momenta requested
+in the calculation. The saved data and the values returned by
+`static_structure_factor` are unchanged.
+
+Shared leading zeros cancel, which can lower the known order. If $S(Q)$
+vanishes through the last available order or the curvature starts before
+$S(Q)$, both length methods raise `ValueError`. This can occur for a
+conserved total spin at zero momentum. If the evaluated square is negative,
+check the peak and the truncation before interpreting a length.
 
 ## Integrated neutron weight
 

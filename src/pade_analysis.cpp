@@ -265,10 +265,9 @@ PadeAnalysis pade_analysis(const Series &s, const PadeAnalysisOptions &o) {
     int loss = 0;
     Series logarithmic;
     if (o.dlog) {
-        auto first = std::find_if(s.c.begin(), s.c.end(), [](Real c) { return c != 0; });
-        if (first == s.c.end())
-            throw std::invalid_argument("Dlog of a zero series is undefined");
-        loss = int(first - s.c.begin()) + 1;
+        const auto origin = dlog_origin(s, 2 * o.max_degree);
+        auto first = s.c.begin() + origin;
+        loss = int(origin) + 1;
         // Only the prefix needed by the largest fit enters the derivative.
         // The origin term is analytic bookkeeping, never an additional vote.
         if (s.order() > size_t(loss)) {

@@ -90,7 +90,7 @@ The four perturbative constructors are
 ```text
 glc.high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None, symmetry=None, limits=None, backend=None)
 glc.high_field(m, *, order, reference_fields=None, algorithm=None, arithmetic=None, symmetry=None, limits=None)
-glc.ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=None, symmetry=None, limits=None)
+glc.ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=None, symmetry=None, limits=None, reference_branch=None)
 glc.local_product(m, *, order, blocks=None, strong=None, block_origins=None, symmetry=None, limits=None, wave_storage=None, algorithm=None, reference_exchanges=None, internal_symmetry=None, arithmetic=None)
 ```
 
@@ -151,6 +151,24 @@ Supply unit three-vectors in site order or a mapping keyed by site handles.
 Use a cell large enough to repeat the chosen pattern. GLC keeps the
 diagonal part of the physical Hamiltonian in those local bases,
 including the diagonal exchange with the surrounding spins.
+
+Before expansion, GLC checks whether another pattern repeating in this
+cell has lower energy under $H_0$. If so, it rejects the reference even at
+order zero. Equal-energy patterns are allowed. Up to 65,536 candidate
+patterns the comparison is exhaustive. For a projection that enters only
+linearly it suffices to check its two extreme values. In larger searches
+GLC checks global reversal and single-site relaxation. This screen can miss
+lower states in a larger cell or other minima of a large search. The
+finite-cluster stability and resonance checks still apply. With an
+auxiliary field the screen uses the shifted $H_0$.
+
+To follow the **same ordered phase** on both sides of a field derivative
+or to compare competing phases, explicitly pass `reference_branch="formal"`.
+The JSON key belongs in `expansion`. This skips only the cell screen for
+floating Ising energies and expectations. Finite-cluster stability and
+denominator checks still apply. The result records `reference_branch` as
+`"formal"` and may describe a metastable phase. Do not interpret such
+a series as an unconditional ground-state prediction.
 
 The optional `auxiliary_field=t` changes the split. With
 $A=\sum_i t_i\mathbf n_i\cdot\mathbf S_i$,
@@ -222,6 +240,10 @@ that a separated pole survives to $\lambda=1$.
 system at $\lambda=0$. Each must have a unique ground state. Their
 product is the ground state of $H_0$, even when the spins within a block
 are entangled.
+
+For a single block per cell, [inverse response](response.md#susceptibility-and-a-selected-gap-from-inverse-response)
+is an optional algorithm for the susceptibility and the isolated excitation
+selected by one onsite field. It checks the symmetry of every interaction.
 
 For the [alternating chain](#compare-three-ground-state-expansions),
 `blocks=[[a, b]]` puts the strong exchange inside each dimer. The

@@ -530,6 +530,166 @@ def test_bridge_certificate():
         glc.run(m.request(order=23))
 
 
+def conserved_chain(order, permutation=(0, 1, 2, 3), *, perturb=0., limits=None, **opts):
+    cell = glc.unit_cell([1])
+    spins = [cell.add_site([0]) for _ in range(4)]
+    a, b, c, d = spins
+    m = glc.model(cell, spin=.5)
+    for u in (a, b):
+        for v in (c, d):
+            m.add_exchange(u, v, [0], 1 + (perturb if u == a and v == c else 0))
+    weak = m.add_exchange(a, b, [0], 1)
+    m.add_exchange(d, c, [1], 1)
+    return glc.local_product(m, blocks=[[spins[i] for i in permutation]], order=order,
+                             reference_exchanges={weak: 0}, limits=limits, **opts)
+
+
+@pytest.mark.parametrize("permutation", [(0, 1, 2, 3), (0, 2, 1, 3)])
+def test_conserved_onsite_restores_once_per_cell(permutation):
+    result = conserved_chain(4, permutation, limits={"require_vacuum_bridge": True}).run()
+    full = conserved_chain(4, permutation, limits={"conserved_onsite": False}).run()
+    assert result["conserved_onsite_shifts"] == [{"block": 0, "first_order": .25}]
+    assert result["input"]["model"]["sites"][0]["weak_bonds"]
+    assert result["vacuum_bridge_bound"] and result["cluster_count"] == 2
+    assert not full["vacuum_bridge_bound"] and full["cluster_count"] == 18
+    assert result["largest_cluster_states"] < full["largest_cluster_states"]
+    for name in ("energy_per_cell", "energy_per_site"):
+        assert result.series(name).coefficients == pytest.approx(
+            full.series(name).coefficients, abs=2e-14, rel=2e-14)
+    assert result.series("energy_per_cell").coefficients[:2] == (-2., .25)
+    assert result.series("energy_per_site").coefficients[:2] == (-.5, .0625)
+
+
+def test_conserved_onsite_needs_exact_reference_and_local_symmetry():
+    # A change smaller than common numerical tolerances still breaks the charge.
+    r = conserved_chain(2, perturb=math.ulp(1.)).run()
+    assert "conserved_onsite_shifts" not in r and not r["vacuum_bridge_bound"]
+    gen = dict(generators=[dict(name="swap", local=[dict(constituent_map=[1, 0, 2, 3])])])
+    r = conserved_chain(3, internal_symmetry=gen).run()
+    assert r["internal_symmetry"]["status"] == "verified" and r["vacuum_bridge_bound"]
+    with pytest.raises(ValueError, match="internal_symmetry"):
+        conserved_chain(2, perturb=.01, internal_symmetry=gen).run()
+
+
+@pytest.mark.parametrize("left,right", [("X", "X"), ("I", "X"), ("X", "I")])
+def test_conserved_onsite_checks_both_translated_ends(left, right):
+    # X x X is invariant under simultaneous Z conjugation only.
+    m = glc.Model()
+    a = m.add_local([[0, 0], [0, 1]], {"X": [[0, 1], [1, 0]], "I": [[1, 0], [0, 1]]},
+                    v=[[.25, 0], [0, -.75]])
+    m.add_product(a, left, a, right, [1])
+    result = glc.run(m.request(order=3))
+    assert "conserved_onsite_shifts" not in result
+    assert result.series("energy_per_cell").coefficients[3] != 0
+
+
+def test_conserved_onsite_grouped_terms_and_weak_breaking():
+    def run(eps, separation):
+        m = glc.Model()
+        x = [[0, 1], [1, 0]]
+        a = m.add_local([[0, 0], [0, 2]], {"X": x, "Z": [[1, 0], [0, -1]]},
+                        v=[[1, 0], [0, 3]])
+        m.add_product(a, "X", a, "Z", [1])
+        m.add_product(a, "Z", a, "X", [-separation], -1)
+        if eps:
+            m.add_product(a, "X", a, "Z", [1], eps)
+        return glc.run(m.request(order=2))
+
+    assert run(0., 1)["conserved_onsite_shifts"][0]["first_order"] == 1.
+    assert "conserved_onsite_shifts" not in run(2.**-100, 1)
+    assert "conserved_onsite_shifts" not in run(0., 2)
+
+
+def test_conserved_onsite_defect_and_static_response():
+    # D changes the gap by -lambda. A sector-changing insertion must still
+    # see the complete resolvent, including all powers of the altered gap.
+    m = glc.Model()
+    m.add_local([[0, 0], [0, 2]], {}, v=[[.25, 0], [0, -.75]], physical_spins=2)
+    x = dict(kind="onsite", matrices=[[[0, 1], [1, 0]]], name="x")
+    req = m.request(order=4, probes=[x], momenta=[[.23]], observable=x,
+                    static_response=dict(A=x), static_structure=dict(probes=[x]))
+    result = glc.run(req)
+    full = glc.run(dict(req, limits={"conserved_onsite": False}))
+    assert result["conserved_onsite_shifts"][0]["first_order"] == .25
+    assert result.hopping[0, 0, (0, 0, 0)] == pytest.approx((2., -1., 0., 0., 0.))
+    assert result.series("susceptibility_per_cell").coefficients == pytest.approx(
+        (1., .5, .25, .125, .0625))
+    for key in full.series_names:
+        assert result.series(key).coefficients == pytest.approx(full.series(key).coefficients)
+    assert result["dynamics"]["probes"] == full["dynamics"]["probes"]
+    assert result["dynamics"]["momenta"] == full["dynamics"]["momenta"]
+    assert result["response_clusters"] < full["response_clusters"]
+
+
+@pytest.mark.parametrize("symmetry", [False, True])
+def test_conserved_onsite_interacting_probes(symmetry):
+    # X propagates within the vacuum charge, Y creates a localized defect.
+    # Separate probe markers also exercise the spatial support map.
+    m = glc.Model()
+    x = [[0, 1, 0], [1, 0, 0], [0, 0, 0]]
+    a = m.add_local([[0, 0, 0], [0, 1, 0], [0, 0, 1]], {"X": x},
+                    v=[[.25, 0, 0], [0, .25, 0], [0, 0, -.75]])
+    m.add_product(a, "X", a, "X", [1], .25)
+    mobile = dict(kind="onsite", name="X", matrices=[x])
+    defect = dict(kind="onsite", name="Y", matrices=[[[0, 0, 1], [0, 0, 0], [1, 0, 0]]])
+    z = dict(kind="onsite", name="Z", matrices=[[[1, 0, 0], [0, -1, 0], [0, 0, 0]]])
+    req = m.request(order=4, probes=[mobile, defect], momenta=[[.23], [.5]], observable=z,
+                    static_response=dict(A=defect), static_structure=dict(probes=[mobile, defect]),
+                    limits={"reuse_response": False}, symmetry=symmetry)
+    r = glc.run(req)
+    full = glc.run(dict(req, limits={"reuse_response": False, "conserved_onsite": False}))
+    assert r["conserved_onsite_shifts"][0]["first_order"] == .25
+    assert r["cluster_count"] < full["cluster_count"]
+    for key in full.series_names:
+        assert r.series(key).coefficients == pytest.approx(
+            full.series(key).coefficients, abs=2e-14, rel=2e-14)
+    assert r.hopping == full.hopping
+    assert r["dynamics"]["probes"] == full["dynamics"]["probes"]
+    assert r["dynamics"]["momenta"] == full["dynamics"]["momenta"]
+
+
+def test_conserved_onsite_partial_reduction_and_flavor_offsets():
+    m = glc.Model()
+    for i, v in enumerate(([[1, .25], [.25, 2]], [[.25, 0], [0, -.75]], [[.5, 0], [0, 2]])):
+        m.add_local([[0, 0], [0, 2]], {}, position=[.25 * i], physical_spins=i + 1, v=v)
+    r = glc.run(m.request(order=4, excitations=True))
+    assert r["conserved_onsite_shifts"] == [
+        {"block": 1, "first_order": .25}, {"block": 2, "first_order": .5}]
+    assert r.series("energy_per_cell").coefficients[1] == 1.75
+    assert r.series("energy_per_site").coefficients[1] == pytest.approx(1.75 / 6)
+    assert r.hopping[1, 1, (0, 0, 0)][1] == -1.
+    assert r.hopping[2, 2, (0, 0, 0)][1] == 1.5
+    for setting in ("conserved_onsite", "selection_rules"):
+        full = glc.run(m.request(order=4, excitations=True, limits={setting: False}))
+        assert "conserved_onsite_shifts" not in full
+        assert r.hopping == full.hopping
+        assert r.series("energy_per_cell").coefficients == full.series("energy_per_cell").coefficients
+
+
+def test_conserved_onsite_degenerate_retained_matrix():
+    # D acts nontrivially within a two-dimensional excited eigenspace.
+    m = glc.Model()
+    m.add_local([[0, 0, 0], [0, 2, 0], [0, 0, 2]], {},
+                v=[[.5, 0, 0], [0, 1, .25j], [0, -.25j, 3]])
+    r = glc.run(m.request(order=3, excitations=True))
+    full = glc.run(m.request(order=3, excitations=True, limits={"conserved_onsite": False}))
+    assert r["conserved_onsite_shifts"][0]["first_order"] == .5
+    assert r.hopping.keys() == full.hopping.keys()
+    for key in full.hopping:
+        assert r.hopping[key] == pytest.approx(full.hopping[key])
+    assert abs(r.hopping[0, 1, (0, 0, 0)][1]) == pytest.approx(.25)
+
+
+def test_conserved_onsite_thermal_trace_and_pair_fallback():
+    m = glc.Model()
+    m.add_local([[0, 0], [0, 2]], {}, v=[[.25, 0], [0, -.75]])
+    t = glc.run(m.request(kind="high_temperature", order=3))
+    assert "conserved_onsite_shifts" not in t
+    assert t.series("energy_per_cell").coefficients[:2] == pytest.approx((.75, -.25))
+    p = glc.run(m.request(order=2, two_particle=True))
+    assert "conserved_onsite_shifts" not in p
+
+
 def test_high_order_bridge_degree_is_not_support():
     m=glc.Model()
     a=m.add_local([[0,0],[0,2]],{"X":[[0,1],[1,0]]})

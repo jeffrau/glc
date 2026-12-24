@@ -292,8 +292,17 @@ def test_streamed_estimate_and_guard():
     minimum = r["plan"]["peak_batch_estimate_bytes"]
     assert minimum < 2**21
     assert r["plan"]["orders"][-1]["largest_streamed_component"] == 70
-    same_increments(r, run(minimum))
-    for budget, kw in [(minimum-1, {}), (minimum, {"sector_blocks": False}),
+    same_increments(r, run(minimum, nlce_sector_streaming=False))
+    # The original component bound is strict on that route. Automatic
+    # admission can now fit the same observables into a smaller budget.
+    reduced = run(minimum-1)
+    same_increments(r, reduced)
+    assert reduced["plan"]["orders"][-1]["sector_streams"] == 1
+    projected = reduced["plan"]["peak_batch_estimate_bytes"]
+    assert projected < minimum
+    same_increments(r, run(projected))
+    for budget, kw in [(minimum-1, {"nlce_sector_streaming": False}),
+                       (projected-1, {}), (minimum, {"sector_blocks": False}),
                        (minimum, {"kubo": True})]:
         with pytest.raises((ValueError, RuntimeError), match="max_local_workspace_bytes"):
             run(budget, **kw)

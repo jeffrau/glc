@@ -124,11 +124,16 @@ inline bool odd_bridge_factors(const CompiledModel &m) {
 // second incident operation or an external leg, and adding a bond can
 // cover at most two such vertices. A later cycle cannot evade this cost.
 inline bool leaves_possible(const Prepared &p, const Cluster &c, std::size_t n, std::size_t legs,
-                            std::size_t &discarded) {
+                            std::size_t &discarded, bool cycle_first = false) {
     if (c.size() > n)
         return false;
     std::size_t allowed = legs + 2 * (n - c.size());
-    if (c.size() + 1 <= allowed)
+    // When every bridge must repeat, a final tree has at most n/2 edges.
+    // Every cyclic support has a growth order that starts with a simple
+    // cycle. Before closing that cycle its prefixes are paths, so we
+    // never need a *branching* tree beyond n/2, even as an intermediate.
+    const bool path_or_cycle = cycle_first && !legs && 2 * c.size() > n;
+    if (!path_or_cycle && c.size() + 1 <= allowed)
         return true;
     std::array<Site, 64> ends;
     if (c.size() > ends.size() / 2)
@@ -140,16 +145,23 @@ inline bool leaves_possible(const Prepared &p, const Cluster &c, std::size_t n, 
             ends[used++] = s;
         }
     std::sort(ends.begin(), ends.begin() + used);
+    std::size_t vertices = 0, leaves = 0;
     for (std::size_t i = 0; i < used; ++i)
-        if ((!i || ends[i - 1] != ends[i]) && (i + 1 == used || ends[i + 1] != ends[i])) {
-            if (!allowed) {
-                std::atomic_ref(discarded).fetch_add(1, std::memory_order_relaxed);
-                return false;
-            }
-            --allowed;
+        if (!i || ends[i - 1] != ends[i]) {
+            ++vertices;
+            leaves += i + 1 == used || ends[i + 1] != ends[i];
         }
+    if (leaves > allowed || (path_or_cycle && vertices == c.size() + 1 && leaves > 2)) {
+        std::atomic_ref(discarded).fetch_add(1, std::memory_order_relaxed);
+        return false;
+    }
     return true;
 }
+// Each bit identifies a local involution, independently for each basis
+// block. A set bit proves the incident interaction preserves this charge
+// at this end even when the other end transforms trivially.
+using EndpointMasks = std::vector<std::array<std::uint64_t, 2>>;
+EndpointMasks endpoint_masks(const CompiledModel &, std::size_t budget);
 // Each singly traversed bridge has to separate two external insertions.
 // For a ground energy there are none. For a static second derivative the
 // two are onsite sources. For one-particle matrix elements they are the
@@ -160,11 +172,15 @@ inline bool leaves_possible(const Prepared &p, const Cluster &c, std::size_t n, 
 // enumeration, since closing a loop can remove several bridges at once.
 using MinimumPowers = std::map<HoppingKey, std::size_t>;
 inline std::size_t bridge_minimum(const Prepared &p, const Cluster &c, bool two_ends,
-                                  MinimumPowers *powers = nullptr) {
+                                  MinimumPowers *powers = nullptr,
+                                  const EndpointMasks &masks = {}) {
     if (c.size() > 32)
         throw std::logic_error("local bridge mask requires at most 32 edges");
     auto sites = cluster_sites(p, c);
     std::vector<std::vector<std::pair<int, int>>> adj(sites.size());
+    std::vector<std::uint64_t> conserved;
+    if (!masks.empty())
+        conserved.assign(sites.size(), ~std::uint64_t(0));
     for (int i = 0; i < int(c.size()); ++i) {
         auto endpoint = [&](int j) {
             auto s = p.terms[c[i].term].sites[j];
@@ -172,6 +188,11 @@ inline std::size_t bridge_minimum(const Prepared &p, const Cluster &c, bool two_
             return int(std::lower_bound(sites.begin(), sites.end(), s) - sites.begin());
         };
         int a = endpoint(0), b = endpoint(1);
+        if (!masks.empty()) {
+            const auto &ends = masks.at(c[i].term);
+            conserved[a] &= ends[0];
+            conserved[b] &= ends[1];
+        }
         adj[a].emplace_back(b, i);
         adj[b].emplace_back(a, i);
     }
@@ -205,7 +226,11 @@ inline std::size_t bridge_minimum(const Prepared &p, const Cluster &c, bool two_
     if (two_ends)
         for (std::size_t i = 0; i < sides.size(); ++i)
             for (std::size_t j = 0; j < sides.size(); ++j) {
-                int path = std::popcount(sides[i] ^ sides[j]);
+                // A conserved local charge forbids changing the occupation
+                // at either end. Returning to the same vertex remains
+                // possible, but saves no bridge traversal.
+                bool locked = !conserved.empty() && (conserved[i] || conserved[j]);
+                int path = locked ? 0 : std::popcount(sides[i] ^ sides[j]);
                 diameter = std::max(diameter, path);
                 if (powers) {
                     // Several endpoint pairs can share a translated key.
@@ -219,9 +244,14 @@ inline std::size_t bridge_minimum(const Prepared &p, const Cluster &c, bool two_
     return c.size() + count - diameter;
 }
 inline std::size_t prune_bridges(std::vector<Cluster> &clusters, const Prepared &p, std::size_t n,
-                                 bool two_ends) {
+                                 bool two_ends, const EndpointMasks &masks = {},
+                                 std::size_t *extra = nullptr) {
     return std::erase_if(clusters, [&](const auto &c) {
-        return c.size() * 2 > n && bridge_minimum(p, c, two_ends) > n;
+        if (c.size() * 2 <= n || bridge_minimum(p, c, two_ends, nullptr, masks) <= n)
+            return false;
+        if (extra && !masks.empty() && bridge_minimum(p, c, two_ends) <= n)
+            ++*extra;
+        return true;
     });
 }
 } // namespace glc::local_detail

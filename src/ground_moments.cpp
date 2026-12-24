@@ -1,6 +1,7 @@
 #include "ground_moments.hpp"
 #include "compensated_sum.hpp"
 #include "ground_clusters.hpp"
+#include "local_graphs.hpp"
 #include "site_order.hpp"
 
 namespace glc::experimental {
@@ -109,6 +110,7 @@ struct Kernel {
     const std::vector<Action> &q;
     int markers;
     Weight &w;
+    bool include_means;
 
     void run(const std::vector<Action> &h, Workspace &pool, std::size_t budget) const {
         int m = placed.size(), d = space.size();
@@ -157,7 +159,7 @@ struct Kernel {
                     auto &mean = means[a];
                     for (int j = 0; j <= n; ++j)
                         mean.push_back(inner(psi, u.back(), j));
-                    if (zero && x == y && markers < 2) {
+                    if ((zero || include_means) && x == y && markers < 2) {
                         auto &row = w.means.try_emplace(placed[i].id, n + 1).first->second;
                         for (int j = 0; j <= n; ++j)
                             row[j] += mean[j];
@@ -260,7 +262,7 @@ FactoredOperator factor(const Prepared &p, const std::vector<Site> &sites, const
 
 struct Driver : GroundClusters {
     std::vector<int> powers;
-    bool marked = false;
+    bool marked = false, include_means = false;
     std::vector<Probe> sources;
     std::vector<std::vector<int>> roots;
     GroundMoments out;
@@ -282,7 +284,7 @@ struct Driver : GroundClusters {
     int component(int channel, std::string id, Vec3 center, Complex constant) {
         int k = out.components.size();
         out.components.push_back({channel, std::move(id), std::move(center)});
-        if (out.moments.contains(0))
+        if (include_means || out.moments.contains(0))
             out.means.emplace_back(n + 1)[0] = constant;
         return k;
     }
@@ -330,9 +332,11 @@ struct Driver : GroundClusters {
                    ? int(std::count_if(c.begin(), c.end(), [&](auto i) { return i.term >= first; }))
                    : 0;
     }
-    Weight solve(const Cluster &c, int bare = -1) const {
+    Weight solve(const Cluster &c, int bare = -1, const topology::Sites *vertices = nullptr) const {
         Weight w;
-        auto sites = cluster_sites(graph, c);
+        auto sites = vertices ? *vertices : cluster_sites(graph, c);
+        if (vertices)
+            std::sort(sites.begin(), sites.end());
         if (bare >= 0)
             sites.push_back({{}, bare});
         std::vector<Action> q, search;
@@ -342,7 +346,19 @@ struct Driver : GroundClusters {
             // Search a closed path from both ends, including complex probes.
             search.push_back(q.back());
             search.emplace_back(probe.adjoint, origin, sites);
-            placed.push_back({probe.id, origin, marker});
+            if (!vertices)
+                placed.push_back({probe.id, origin, marker});
+            else {
+                // Keep the anchor vertex through subtraction. A frozen bond
+                // piece on its far end still carries the original cell offset.
+                Site start = probe.op.sites.front();
+                Site v{origin + start.cell, start.basis};
+                auto it = std::find(vertices->begin(), vertices->end(), v);
+                if (it == vertices->end())
+                    throw std::logic_error("missing moment vertex");
+                placed.push_back({probe.id * int(vertices->size()) + int(it - vertices->begin()),
+                                  Cell{} - start.cell, marker});
+            }
         };
         int count = markers(c);
         if (marked) {
@@ -366,15 +382,120 @@ struct Driver : GroundClusters {
         finite(c, sites, order, search, [&](const Space &s, const auto &h) {
             w.states = s.size();
             w.compact = s.compact;
-            Kernel{order, powers, placed, s, q, count, w}.run(h, workspace,
-                                                              limits.max_dense_workspace_bytes);
+            Kernel{order, powers, placed, s, q, count, w, include_means}.run(
+                h, workspace, limits.max_dense_workspace_bytes);
         });
         return w;
+    }
+
+    GroundMoments induced(bool bond, Progress progress) {
+        // On spins, centering lets us count visits. A general product
+        // instead needs a spanning tree with up to two zero-cost probe edges.
+        auto lattice = spin ? topology::spin_lattice(*spin) : LocalGraphs(m).lattice();
+        for (auto &q : sources)
+            lattice.mark(q.op.sites);
+        int changes = bond ? 4 : 2;
+        SiteOrder bound;
+        if (spin)
+            bound = site_order(*spin, limits, n, changes, false);
+        int limit = spin ? int(bound.limit) : n + (bond ? 3 : 1);
+        topology::Catalogue cat(std::move(lattice), limit, limits, progress);
+        out.topologies = cat.nodes.size();
+        out.candidates = cat.candidates;
+        struct Task {
+            std::size_t id;
+            Weight w;
+            std::exception_ptr error;
+            std::size_t children = 0;
+            Real residual = 0;
+        };
+        std::vector<std::optional<Weight>> reduced(cat.nodes.size());
+        auto evaluate = [&](Task &t) {
+            auto &node = cat.nodes[t.id];
+            int width = node.sites.size();
+            auto &w = t.w;
+            w = solve(spin ? Cluster{} : topology::internal(graph, node.sites), -1, &node.sites);
+            Real scale = 0;
+            for (auto &[k, row] : w.means)
+                scale = std::max(scale, topology::largest(row));
+            for (auto &[k, row] : w.pairs)
+                scale = std::max(scale, topology::largest(row));
+            cat.children(node, [&](const topology::Child &child) {
+                ++t.children;
+                const auto &sub = reduced[child.index].value();
+                int size = child.into.size();
+                auto map = [&](int a) { return (a / size) * width + child.into.at(a % size); };
+                auto minus = [&](auto &table, auto key, const Row &row) {
+                    auto &dest = table.try_emplace(key, n + 1).first->second;
+                    for (int i = 0; i <= n; ++i)
+                        dest[i] -= row[i];
+                };
+                for (auto &[k, row] : sub.means)
+                    minus(w.means, map(k), row);
+                for (auto &[k, row] : sub.pairs)
+                    minus(w.pairs,
+                          Key{k.first, {map(k.second.a), map(k.second.b), k.second.displacement}},
+                          row);
+            });
+            auto clean = [&](auto &table, int marks) {
+                int low = 0;
+                if (spin) {
+                    while (low <= n && bound.sites(low, marks) < node.sites.size())
+                        ++low;
+                } else
+                    low = std::max(0, width - 1 - (bond ? marks / 2 : 0));
+                for (auto &[k, row] : table)
+                    t.residual = std::max(t.residual, topology::forbid_powers(row, low, scale));
+                std::erase_if(table, [](const auto &entry) {
+                    return std::all_of(entry.second.begin(), entry.second.end(),
+                                       [](auto v) { return v == Complex{}; });
+                });
+            };
+            clean(w.means, changes / 2);
+            clean(w.pairs, changes);
+        };
+        auto emit = [&](Task &t, std::size_t id) {
+            auto &node = cat.nodes[id];
+            int width = node.sites.size();
+            auto &w = t.w;
+            out.solves += w.states != 0;
+            out.compact += w.compact;
+            out.states = std::max(out.states, w.states);
+            out.residual = std::max(out.residual, t.residual);
+            out.subtractions += t.children;
+            cat.visit(node, [&](const topology::Sites &sites) {
+                ++out.embeddings;
+                for (auto &[a, row] : w.means)
+                    for (int j = 0; j <= n; ++j)
+                        out.means[a / width][j] += row[j];
+                for (auto &[k, row] : w.pairs) {
+                    auto &[power, key] = k;
+                    auto d =
+                        sites[key.b % width].cell - sites[key.a % width].cell + key.displacement;
+                    HoppingKey dest{key.a / width, key.b / width, d};
+                    auto &target = out.moments.at(power).try_emplace(dest, n + 1).first->second;
+                    for (int j = 0; j <= n; ++j)
+                        target[j] += row[j];
+                }
+            });
+            if (width < limit) {
+                cat.charge(512 +
+                           (w.means.size() + w.pairs.size()) * (128 + (n + 1) * sizeof(Complex)));
+                reduced[id] = std::move(w);
+            }
+        };
+        topology::execute<Task>(
+            cat, limits, [](std::size_t i) { return Task{i, {}, {}}; }, evaluate, emit);
+        out.workers = cat.workers;
+        out.workspace = workspace.peak();
+        return std::move(out);
     }
 
     GroundMoments run(Progress progress) {
         bool bond = std::any_of(sources.begin(), sources.end(),
                                 [](auto &s) { return s.op.sites.size() == 2; });
+        if (limits.abstract_graphs)
+            return induced(bond, std::move(progress));
         marked = !limits.site_clusters && (bond || (spin && spin->ising));
         if (marked) {
             // Zero-cost roots are essential when a probe is coupled to the
@@ -483,7 +604,7 @@ CompiledModel spin_product(const Prepared &p) {
 
 GroundMoments ground_moments(const Model &model, const Reference &ref, std::size_t n,
                              const std::vector<Observable> &ops, const std::vector<int> &powers,
-                             Limits limits, Progress progress) {
+                             Limits limits, Progress progress, bool include_means) {
     auto p = prepare_zero_temperature(model, {}, ref);
     if (limits.site_clusters)
         center_site_perturbation(p);
@@ -491,6 +612,7 @@ GroundMoments ground_moments(const Model &model, const Reference &ref, std::size
     // full frozen-boundary diagonal replaces the independent level sum.
     auto cm = spin_product(p);
     Driver d(cm, &p, model, n, limits, powers);
+    d.include_means = include_means;
     for (auto &op : ops) {
         auto q = prepare_zero_temperature(model, op, ref);
         int ch = d.out.channels.size();
@@ -514,9 +636,10 @@ GroundMoments ground_moments(const Model &model, const Reference &ref, std::size
 
 GroundMoments ground_moments(const CompiledModel &cm, std::size_t n,
                              const std::vector<LocalProbe> &ops, const std::vector<int> &powers,
-                             Limits limits, Progress progress) {
+                             Limits limits, Progress progress, bool include_means) {
     auto geometry = cm.geometry();
     Driver d(cm, nullptr, geometry, n, limits, powers);
+    d.include_means = include_means;
     for (auto &op : ops) {
         if (op.components.empty())
             throw std::invalid_argument("empty local frequency probe");

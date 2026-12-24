@@ -1,6 +1,10 @@
-# Ground-state Rényi entropy
+# Rényi series
 
 [Python guide](../python-interface.md) · [References](references.md) · [Validation](#validation)
+
+For high-temperature series see [Thermal mutual information](#thermal-mutual-information).
+
+## Ground-state Rényi entropy
 
 For numerical values including the von Neumann entropy on open clusters,
 use [`glc.renyi_entropy` with NLCE](nlce-states.md#ground-state-cuts).
@@ -91,9 +95,16 @@ ex.RenyiResult.load(path)
   distinct integer at least two. Fractional indices and the von Neumann
   limit can require nonanalytic terms. Neither is supported.
 * Use translations only. Extra observables, excitation requests, explicit
-  point-group reduction and compact state selection are unsupported. The
-  result contains `cluster_count`, `cut_clusters`, `cut_masks`,
-  `largest_cluster_states`, `worker_threads` and `forbidden_weight_residual`.
+  point-group reduction and splitting a local block are unsupported.
+  Compact states are available for `local_product` only.
+* `cluster_count` counts translated supports after selection. The numbers
+  of crossing supports and nonzero masks before graph reuse are
+  `cut_clusters` and `cut_masks`. The actual work is reported as
+  `finite_solves` and `cut_contractions` across all worker batches.
+  `largest_cluster_states` counts wavefunction rows and
+  `largest_density_block` counts rows in the largest density matrix
+  used for a single power of the expansion parameter. The result also
+  reports `worker_threads` and `forbidden_weight_residual`.
   The cuts and requested indices are in `r["input"]["renyi_entropy"]`.
   The saved format is experimental.
 
@@ -126,7 +137,7 @@ before counting such shifts.
 
 ## How the calculation works
 
-The solver uses the normalized ground-state wavefunction on the full
+The solver uses the normalized ground-state wavefunction on each
 finite cluster. For each distinct bipartition, reshape the coefficient
 at order $i$ into a matrix $M_i$ indexed by product states on the two
 sides. Then $\rho_k=\sum_{i+j=k} M_i M_j^\dagger$. The smaller subsystem
@@ -146,12 +157,70 @@ all copies. For two-level sites in a high-field interaction calculation
 the usual flip parity check therefore applies. The
 onsite visit bound applies to
 induced sites. Set `limits={"selection_rules": False}` for a control.
-The state reduction based on a single vacuum return path does not apply.
-The dense wave and contraction storage scales with the full product
-dimension times the order. The largest matrix dimension for the reduced
-density is at most the square root of that product. Check the cluster
-and workspace limits before raising the order. Dense storage, the number
-of cut masks and cluster enumeration can all become limiting.
+
+## Local product states
+
+For a bilayer with an interlayer exchange of one, group the two spins on
+each rung and expand in the intralayer exchange. A single request for
+several indices shares the ground state and the density matrices.
+
+```python
+import glc
+import glc.experimental as ex
+
+m = glc.model(glc.unit_cell([1, 0], [0, 1]))
+a, b = [m.add_spin(0.5, [0, 0]) for _ in range(2)]
+m.add_exchange(a, b, [0, 0], 1)
+for spin in (a, b):
+    m.add_exchange(spin, spin, [1, 0], 1)
+    m.add_exchange(spin, spin, [0, 1], 1)
+
+calc = glc.local_product(m, blocks=[[a, b]], order=6)
+x, y = ([1, 0], 0.5), ([0, 1], 0.5)
+bilayer_line = ex.renyi_entropy(calc, planes=[x], indices=[2, 3])
+bilayer_corner = ex.renyi_entropy(calc, planes=[x, y], indices=[2, 3])
+print(bilayer_line.series(2).coefficients)
+print(bilayer_corner.series(3).coefficients)
+```
+
+Here the second Rényi line starts at $3/8$ in order two. The third
+Rényi entropy of one corner starts at $-99/512$ in order four.
+The same code handles unequal exchanges, general finite local matrices
+and oblique cuts. Three reductions apply automatically.
+
+1. A bridge joins two pieces that disconnect when the bond is removed.
+   A single use gives zero if each product on that bond has an endpoint
+   odd under a symmetry of its detached piece. The symmetry can differ
+   between products. Applying it on every replica commutes with the cut
+   permutation of whole sites. The solver tests exact signed permutations
+   that preserve the reference and interactions. If the test succeeds,
+   a support with $m$ bonds and $b$ bridges starts no earlier than
+   $m+b$. During growth a path can still close into a cycle, so this
+   bound applies to completed supports. The counters are `bridge_rule`,
+   `rejected_extensions` during growth and `pruned_bridges` afterwards.
+2. Equivalent finite Hamiltonians share one wavefunction within a batch.
+   Vertex colors fix the local basis and onsite perturbation. Directed
+   edge colors encode the exchange factors. Entropies can be reused
+   only when an isomorphism also matches the cut, up to exchanging
+   the two sides. Every signed geometric weight and repeated subcluster
+   embedding still enters the translated sum.
+3. At order $N$ the solver keeps states reachable from the vacuum in
+   up to $N$ operations. The usual single-copy return path argument
+   would allow only half this depth and does not apply here.
+   A nonzero amplitude connects two partial product states, one per side.
+   Connected components of these pairs give orthogonal density blocks.
+   The solver sums their power traces before taking the logarithm.
+   If row $i$ first occurs at order $v_i$, an open product ending at
+   rows $i,j$ needs at least $v_i+v_j$ more powers to close the trace.
+   This bounds the intermediate matrices without a numerical cutoff.
+
+For a check on small systems set `limits={"selection_rules": False}`
+in `glc.local_product` to use the exhaustive solver. To isolate just
+graph reuse, set `kernel_cache_bytes` to zero. To keep graph reuse and
+bridge pruning but use full product states and dense contractions, set
+`compact_states` to `False`. The cluster limit applies during growth,
+before final bridge pruning. The support and local workspace limits
+remain in effect.
 
 ## Validation
 
@@ -212,3 +281,117 @@ the $h/J$ series by $4^k$ before comparing. For one crossing bond
 the area starts with $n/[16(n-1)]$ at order two in $J/h$ and
 $n/[2025(n-1)]$ at order four in $x$. These checks do not establish
 the critical behaviour inferred from longer series.
+
+## Thermal mutual information
+
+`glc.experimental.renyi_mutual_information` expands the mutual information
+of the thermal state in ordinary powers of $\beta$. For integer $n\geq 2$ it computes
+
+$$
+I_n(A:B) = S_n(\rho_A) + S_n(\rho_B) - S_n(\rho_{AB}),
+\qquad S_n(\rho) = \frac{\log \mathrm{Tr}(\rho^n)}{1-n}.
+$$
+
+The constant and linear terms vanish. Both reduced states are needed
+because the thermal state is mixed. The logarithm is natural.
+
+### A line and a corner
+
+The following square-lattice example uses spin $1/2$, exchange
+$S^x S^x + S^y S^y + 4 S^z S^z$ and zero field. The rational calculation
+requires a build with GMP. Set `arithmetic="floating"` for a numeric series.
+
+```python
+import glc
+import glc.experimental as ex
+
+cell = glc.unit_cell([1, 0], [0, 1])
+a = cell.add_site([0, 0])
+model = glc.model(cell, spin=0.5)
+exchange = [[1, 0, 0], [0, 1, 0], [0, 0, 4]]
+model.add_exchange(a, a, [1, 0], exchange)
+model.add_exchange(a, a, [0, 1], exchange)
+calc = glc.high_temperature(model, order=11, arithmetic="rational")
+
+x = ([1, 0], 0.5)
+y = ([0, 1], 0.5)
+thermal_line = ex.renyi_mutual_information(calc, planes=[x])
+thermal_corner = ex.renyi_mutual_information(calc, planes=[x, y])
+print(thermal_line.series(2).coefficients[2])       # 9/8
+print(thermal_corner.series(2).coefficients[4])     # -177/64
+thermal_corner.save("corner.json")
+restored = ex.ThermalRenyiResult.load("corner.json")
+```
+
+Pass a fresh high-temperature calculation without other measurements.
+The same calculation can be used for several cuts. The default
+`indices=(2,)` computes the purity case. Use `indices=[2, 3, 4]` to share
+the Hamiltonian powers. Read each index with `result.series(n)`. This
+returns a `Series` in `beta` or an `ExactSeries` whose `coefficients` are
+fractions and whose `coefficients_text` are reduced fraction strings.
+`glc.Result.load` also recognizes the saved result.
+
+Use one to three independent planes in the fractional coordinates of the
+unit cell. The normal must be a primitive integer vector. Points on a
+plane belong to its positive side. With one plane the answer is per
+primitive cell parallel to the interface. Two planes in two dimensions
+give **one signed corner**, averaged over the four quadrants after
+removing the two straight interfaces. In three dimensions two planes
+give an edge per primitive repeat and three give a corner. Multiplicity
+counts only simultaneous shifts realizable by lattice translations.
+A convention summing two equivalent corners gives twice this value.
+
+### Method and cost
+
+* `method="auto"` uses open rectangles for a chain or a two-dimensional
+  lattice with one spin per cell, one diagonal XYZ exchange along each
+  primitive direction between adjacent cells, and no onsite interactions.
+  Exchanges on different axes can differ. A connected term that spans a
+  $w\times h$ rectangle needs at least $2(w+h-2)$ insertions. With a single
+  insertion across a seam, rotate all spins on one side by $\pi$ about
+  an axis perpendicular to that spin component. It reverses that term and
+  preserves all internal bonds and the replica trace. The contribution
+  therefore vanishes. The solver subtracts each smaller rectangle with
+  its full placement multiplicity.
+* All other supported models use connected interaction clusters with
+  subtraction of every connected subcluster embedding. Select
+  `method="clusters"` to force this route. An explicit
+  `method="rectangles"` raises if the symmetry argument does not apply.
+  Arbitrary ordinary quantum spins, fields and mixed exchanges are
+  supported by floating and optional quad arithmetic. Rational arithmetic
+  follows the ordinary exact thermal restrictions, including spin half,
+  diagonal exchange and exact coupling inputs. Use integers or fractions.
+  Classical spins, general local spaces, grouped blocks, point-group
+  reduction and the $n=1$ limit are outside this interface.
+* On each support let $Z=\mathrm{tr}\, e^{-\beta H}$,
+  $R_X=\mathrm{tr}_{\bar X} e^{-\beta H}$ and
+  $P_X=\mathrm{tr}_X R_X^n$, where each lower-case trace is divided by
+  the traced dimension. The solver forms
+  $[\log Z(n\beta)+n\log Z(\beta)-\log P_A-\log P_B]/(n-1)$ before
+  linked subtraction. Hamiltonian powers can be split by connected
+  components in the product basis. All sectors contribute to each reduced
+  entry before products are taken. The purity uses one such entry at a
+  time. Higher indices require additional reduced matrices and can be
+  much more expensive, especially for unbalanced cuts.
+* Set `plan_only=True` to inspect `algorithm`, `cluster_count`, `cut_masks`,
+  `largest_cluster_states`, `largest_thermal_block`,
+  `peak_worker_workspace_estimate` in bytes and `fits_workspace` before
+  computing powers. The plan still enumerates supports and builds sparse
+  operators, so their limits can stop planning. The estimate covers the
+  finite calculation per worker. It excludes the full support inventory,
+  retained linked weights and allocator overhead. The example above
+  reaches 12 spins and a largest block of 924. At order 12 a $4\times4$
+  rectangle enters and the exact workspace estimate exceeds 300 GiB.
+* Set `threads` on the call or set `limits` on the calculation. Supported
+  limits are `threads`, `max_clusters`, `max_states`, `parallel_enumeration`,
+  `sector_blocks`, `max_support_workspace_bytes` and
+  `max_local_workspace_bytes`. Rational mode also accepts
+  `exact_workspace_bytes` and `exact_kernel` (`"scaled"` or `"gmp"`).
+  Worker budgets divide the byte limits among requested threads.
+  The automatic integer kernel bounds every power before choosing fixed
+  width and switches to GMP when necessary.
+
+The [thermal tests](../../tests/test_thermal_renyi.py) cover direct
+finite Gibbs states from independent diagonalization, a soluble Ising
+pair, exact and numeric arithmetic, cuts and repeated embeddings,
+and agreement between the two enumeration methods.

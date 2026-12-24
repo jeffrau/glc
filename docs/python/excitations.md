@@ -109,6 +109,76 @@ Hermiticity relates $t^{(n)}_{ab}(R)$ to $t^{(n)*}_{ba}(-R)$. Use
 the result methods for the Fourier transform. They retain the basis
 positions and the full complex hopping.
 
+## Exact product vacua
+
+For a polarized product that stays an eigenstate of the Hamiltonian at
+every coupling, use `algorithm="virtual"` to compute one-particle hopping
+directly on the infinite lattice. The default remains `"clusters"` for
+excitations. The virtual calculation includes the vacuum energy and works
+with the usual hopping, spectrum and band readers.
+
+```python
+import glc
+
+magnet = glc.model(field=[0, 0, 1])
+a = magnet.add_spin(0.5)
+magnet.add_exchange(a, a, [1], [[0.25, 0.375, 0.0625],
+                                [-0.375, 0.25, 0.125],
+                                [-0.0625, -0.125, 0.25]])
+virtual = glc.high_field(magnet, order=8, algorithm="virtual")
+virtual.add_excitations()
+result = virtual.run()
+forward = result.hopping[0, 0, (1, 0, 0)]
+assert abs(forward[1] - (0.125 - 0.1875j)) < 1e-14
+bands = result.spectrum([[0.137]], at=0.2)
+counts = result["virtual_hopping"]["cumulative_states"]
+```
+
+Here each bond can reverse a single spin. Its contributions to the vacuum
+cancel between the left and right neighbors. The solver checks this
+cancellation at every basis site, including translated bonds and onsite
+counterterms. It also checks each bond for simultaneous creation of two
+spin deviations. Both tests use exact arithmetic on the represented inputs.
+A tiny symmetry-breaking term, even from rounding a rotated tensor, can
+therefore cause refusal. Use the cluster algorithm if the vacuum check fails.
+An exact eigenstate can still cease to be the ground state at a level crossing.
+
+The reference can have different spin lengths, axes and gaps. Use an
+ordinary spin model with bilinear exchange, a nonzero local field and
+optionally `reference_fields`. Spin-half sites accept any Hermitian onsite
+matrix. Larger spins accept an additional scalar and a diagonal term
+linear in the global spin z component. The largest local flip gap must
+lie strictly below twice the smallest, with a numerical safety margin.
+This sufficient condition separates the one-flip block from every higher
+reference sector, including states outside the search. The solver rejects
+unsupported inputs without changing algorithms.
+
+Use floating or, when built, quad arithmetic. Request only
+`add_excitations()` with the default one flip per site. Optional momenta
+and `evaluate_at` are supported. Leave the Bloch options enabled and omit
+point-group symmetry, additional probes, level selection and pair requests.
+The implementation accepts orders through 32 subject to resource limits.
+
+Each virtual state records occupied sites and their spin deviations up to
+translation. A returning path of order $N$ can visit a state at distance
+$d$ from the one-flip space only if $2d\le N$. At odd order an extra
+transition within the outer shell is possible. Edge translations are
+added directly to the hopping displacements, so no Fourier grid or
+finite box is needed. The intermediate-normalized wave operator $\Omega$
+gives $A=P H\Omega$ for the vacuum-subtracted Hamiltonian. With
+$R=(\Omega^\dagger\Omega)^{1/2}$ the reported block obeys $C R=R A$.
+This uses the same normalized projective convention as the cluster solver.
+
+Inspect `result["virtual_hopping"]` for cumulative configuration counts by
+distance, the reference gap margin and the largest coefficient-level
+Hermiticity residual. The cluster count is zero. Use `limits` to bound
+`max_states` (translation classes), `max_support_workspace_bytes` (graph)
+and `max_local_workspace_bytes` (spin preparation and wave recursion).
+The latter two limits apply across all workers. The reported preparation
+estimate and peak graph and wave allocations exclude result serialization
+and allocator overhead. Allow extra memory for the process. Progress
+reports the completed distance and cumulative state count.
+
 ## Two bands from the same exchange
 
 Double the unit cell and alternate the two local fields between 3

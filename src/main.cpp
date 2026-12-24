@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
     try {
         if (argc < 3 || std::string(argv[1]) == "--help") {
             std::cout << "Usage:\n  glc symmetry MODEL.json [--internal]\n  glc run MODEL.json [--order N] "
-                         "[--arithmetic floating|quad|rational] "
+                         "[--arithmetic floating|quad|rational|double] "
                          "[--symmetry|--no-symmetry] [--no-cache] [--no-pruning]\n  glc pade "
                          "SERIES.json M N "
                          "[--series NAME] [--dlog] [--at X] [--diagnostics] [pole options]\n"
@@ -262,12 +262,8 @@ int main(int argc, char **argv) {
                 if (!std::isfinite(x))
                     throw std::invalid_argument("nonfinite series coefficient");
             int available = int(s.order());
-            if (dlog) {
-                std::size_t first = 0;
-                while (first < s.c.size() && s.c[first] == 0)
-                    ++first;
-                available -= int(first) + 1;
-            }
+            if (dlog)
+                available -= int(dlog_origin(s, 2 * degree)) + 1;
             output = {{"series", name}, {"dlog", dlog}, {"approximants", json::array()}};
             std::vector<Real> eligible;
             for (int n = 1; n <= degree; ++n)
@@ -281,8 +277,7 @@ int main(int argc, char **argv) {
                             if (eval) {
                                 bool interval_pole = false;
                                 for (auto pole : p.poles)
-                                    if (std::abs(pole.imag()) <
-                                            1e-9 * (1 + std::abs(pole.real())) &&
+                                    if (std::abs(pole.imag()) <= 1e-9 * std::abs(pole) &&
                                         pole.real() * at > 0 &&
                                         std::abs(pole.real()) <= std::abs(at))
                                         interval_pole = true;

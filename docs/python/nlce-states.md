@@ -40,7 +40,7 @@ over which the curves agree can shrink as the model parameters change.
 ```text
 glc.spin_product(direction)
 glc.product_state(kets)
-glc.quench_nlce(model, *, initial, times, order, expansion=None, limits=None, backend=None, solver='ed', krylov_dimension=None, tolerance=None, max_steps=None)
+glc.quench_nlce(model, *, initial, times, order, expansion=None, limits=None, backend=None, solver='ed', krylov_dimension=None, tolerance=None, max_steps=None, arithmetic=None)
 ```
 
 - `spin_product` takes one nonzero three-vector for all spins or a list
@@ -114,7 +114,7 @@ to 10000 windows per placement across both directions. Inspect
 ## Diagonal ensemble
 
 ```text
-glc.diagonal_ensemble_nlce(model, *, initial, order, expansion=None, limits=None, backend=None, energy_tolerance=None)
+glc.diagonal_ensemble_nlce(model, *, initial, order, expansion=None, limits=None, backend=None, energy_tolerance=None, arithmetic=None)
 ```
 
 ```python
@@ -148,8 +148,8 @@ state within a degenerate spin multiplet under arbitrary changes of
 eigenbasis.
 
 The default energy resolution per cluster is
-$64\epsilon\max(1,d_{\max})\max_i |E_i|$ with native machine epsilon
-and largest sector dimension $d_{\max}$. `energy_tolerance` overrides
+$64\epsilon\max(1,d_{\max})\max_i |E_i|$ with machine epsilon for
+the diagonalization precision and largest sector dimension $d_{\max}$. `energy_tolerance` overrides
 it in absolute energy units. Zero requires exact numerical equality.
 The solver rejects chains of overlapping near-degeneracies spanning
 more than the resolution. Inspect the maximum resolution and merged
@@ -222,8 +222,17 @@ Use `result.save("state.json")` and `glc.Result.load("state.json")`
 to retain the request and measured increments. Euler, Wynn and Padé
 operations act on the cluster-order sequence separately at each time.
 
-The implementation supports time-independent quantum Hamiltonians with
-ordinary floating arithmetic. Ramps, mixed initial states, dissipative
+The [dense precision option](nlce.md#dense-diagonalization-precision)
+applies to `glc.quench_nlce` and `glc.diagonal_ensemble_nlce` directly.
+For entanglement, set `arithmetic="double"` on the ground-state
+`glc.nlce` calculation. The Schmidt decomposition retains its ordinary
+precision. The default dephasing tolerance and ground-state resolution
+check account for the precision of the dense solve. The Krylov quench
+solver requires the default arithmetic. At long times small energy
+errors can accumulate into appreciable phase errors.
+
+The implementation supports time-independent quantum Hamiltonians.
+Ramps, mixed initial states, dissipative
 evolution, Floquet protocols and equilibrium frequency-resolved response
 are outside this interface. Krylov propagation only supplies real-time
 expectations. The diagonal ensemble needs energy projectors and ground

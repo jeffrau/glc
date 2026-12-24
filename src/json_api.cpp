@@ -1,16 +1,18 @@
 #include "glc/json_api.hpp"
-#include "quad.hpp"
-#include "classical.hpp"
 #include "affine_observable.hpp"
+#include "classical.hpp"
 #include "glc/band_series.hpp"
 #include "glc/frequency_moments.hpp"
 #include "glc/pade.hpp"
-#include "json_values.hpp"
 #include "ground_moments_json.hpp"
-#include "renyi_json.hpp"
+#include "ising_reference.hpp"
+#include "json_values.hpp"
 #include "local_json.hpp"
+#include "quad.hpp"
+#include "renyi_json.hpp"
 #ifndef GLC_QUAD
 #include "nlce_json.hpp"
+#include "abstract_json.hpp"
 #endif
 #include "pair_layout.hpp"
 #include "pair_target.hpp"
@@ -21,6 +23,10 @@
 #include "symmetry_internal.hpp"
 #include "symmetry_json.hpp"
 #include "thermal_json.hpp"
+#include "thermal_renyi.hpp"
+#include "thermal_response.hpp"
+#include "thermal_cumulants.hpp"
+#include "virtual_hopping.hpp"
 #ifdef GLC_WITH_EXACT
 namespace glc::exact {
 Json run(Json, int, Progress, const char *);
@@ -30,11 +36,15 @@ Json run(Json, int, Progress, const char *);
 #include "glc/pairs.hpp"
 #include "glc/isolated_pair.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
+#include <initializer_list>
 #include <limits>
 #include <numbers>
 #include <set>
 #include <stdexcept>
+#include <string_view>
 namespace glc {
 using json = Json;
 // Auxiliary passes and explicit interaction calculations retain their own routes.
@@ -68,8 +78,22 @@ static bool compact_spin_input(const json &input) {
            e.value("algorithm", energy ? "sites" : "clusters") == "sites";
 }
 
+static void check_spin_keys(const json &object, const std::string &where,
+                            std::initializer_list<std::string_view> allowed) {
+    if (!object.is_object())
+        throw std::invalid_argument(where + " must be an object");
+    for (const auto &[key, value] : object.items())
+        if (std::find(allowed.begin(), allowed.end(), key) == allowed.end())
+            throw std::invalid_argument("unknown " + where + " key: " + key);
+}
+
 static Model parse_model(const json &j, bool compact = false) {
     if(is_local_model(j)) throw std::invalid_argument("unsupported operation for a local-system model");
+    check_spin_keys(j, "model", {"name", "dimension", "mu_b", "field", "lattice", "sites", "bonds"});
+    if (!j.at("sites").is_array())
+        throw std::invalid_argument("model.sites must be an array");
+    if (j.contains("bonds") && !j.at("bonds").is_array())
+        throw std::invalid_argument("model.bonds must be an array");
     Model m;
     m.name = j.value("name", std::string("model"));
     m.dimension = j.value("dimension", 1);
@@ -84,6 +108,8 @@ static Model parse_model(const json &j, bool compact = false) {
         if (s.contains("spin"))
             throw std::invalid_argument(
                 "native JSON sites require twice_spin. Convert Python requests with glc.native_input");
+        check_spin_keys(s, "model.sites[" + std::to_string(m.atoms.size()) + "]",
+                        {"twice_spin", "position", "g", "onsite", "field"});
         if (s.contains("twice_spin") &&
             (!s.at("twice_spin").is_number_integer() || s.at("twice_spin") < 1 ||
              s.at("twice_spin") >= std::numeric_limits<int>::max()))
@@ -103,6 +129,8 @@ static Model parse_model(const json &j, bool compact = false) {
         m.atoms.push_back(std::move(a));
     }
     for (const auto &s : j.value("bonds", json::array())) {
+        check_spin_keys(s, "model.bonds[" + std::to_string(m.bonds.size()) + "]",
+                        {"a", "b", "delta", "J"});
         Bond b;
         b.a = s.at("a");
         b.b = s.at("b");
@@ -123,14 +151,27 @@ static Model parse_model(const json &j, bool compact = false) {
         m.validate();
     return m;
 }
-static Observable parse_observable(const json &j, const Model &m) {
-    if (!j.contains("observable"))
-        return {};
-    const auto &q = j.at("observable");
+
+static Observable parse_probe(const json &q, const Model &m, bool thermal = false) {
     std::string kind = q.value("kind", std::string("spin"));
     if (kind == "spin" || kind == "moment") {
         auto spin = parse_spin_probe(q, m.atoms.size());
         return spin_observable(m, spin.direction, spin.weights, kind == "moment");
+    }
+    const auto where = kind + (thermal ? " thermal observable" : " observable");
+    if (kind == "bond")
+        check_spin_keys(q, where, {"name", "kind", "bond_indices", "tensor", "tensors", "matrices"});
+    else if (kind == "onsite")
+        check_spin_keys(q, where, {"name", "kind", "matrices"});
+    if (thermal && kind == "bond") {
+        const auto &ids = q.at("bond_indices");
+        std::set<int> seen;
+        if (!ids.is_array() || ids.empty())
+            throw std::invalid_argument("thermal bond probe needs bond_indices");
+        for (const auto &id : ids)
+            if (!id.is_number_integer() || id < 0 || id >= m.bonds.size() ||
+                !seen.insert(id.get<int>()).second)
+                throw std::invalid_argument("invalid or duplicate thermal bond index");
     }
     if (kind == "bond" && q.contains("matrices")) {
         const auto ids = q.at("bond_indices").get<std::vector<int>>();
@@ -179,28 +220,11 @@ static Observable parse_observable(const json &j, const Model &m) {
     }
     throw std::invalid_argument("unknown observable kind");
 }
+static Observable parse_observable(const json &j, const Model &m) {
+    return j.contains("observable") ? parse_probe(j.at("observable"), m) : Observable{};
+}
 static Observable thermal_observable(const json &q, const Model &m) {
-    const auto kind = q.value("kind", "spin");
-    if (kind != "spin" && kind != "moment") {
-        for (const auto &[key, value] : q.items()) {
-            if (key == "name" || key == "kind" || (kind == "onsite" && key == "matrices") ||
-                (kind == "bond" && (key == "bond_indices" || key == "tensor" ||
-                                    key == "tensors" || key == "matrices")))
-                continue;
-            throw std::invalid_argument("unknown " + kind + " thermal observable key: " + key);
-        }
-    }
-    if (kind == "bond") {
-        const auto &ids = q.at("bond_indices");
-        std::set<int> seen;
-        if (!ids.is_array() || ids.empty())
-            throw std::invalid_argument("thermal bond probe needs bond_indices");
-        for (const auto &id : ids)
-            if (!id.is_number_integer() || id < 0 || id >= m.bonds.size() ||
-                !seen.insert(id.get<int>()).second)
-                throw std::invalid_argument("invalid or duplicate thermal bond index");
-    }
-    auto op = parse_observable(json{{"observable", q}}, m);
+    auto op = parse_probe(q, m, true);
     op.name = q.at("name").get<std::string>();
     return op;
 }
@@ -210,6 +234,136 @@ static std::vector<Observable> thermal_observables(const json &input, const Mode
         batch.push_back(thermal_observable(q, m));
     return batch;
 }
+#ifndef GLC_QUAD
+constexpr std::size_t finite_matrix_limit = 1024;
+struct FiniteComponents {
+    std::size_t states = 1, sites = 1;
+};
+
+// A shifted bond alone can describe a collection of isolated dimers.
+// Try assigning one image to each basis site in a component. A second
+// image of the same site gives a walk by a nonzero lattice translation
+// that can be repeated indefinitely. Ignore zero coupling placeholders.
+// Return component maxima, or nothing if any component is extended.
+static std::optional<FiniteComponents> finite_components(const Model &m) {
+    std::vector<std::vector<const Bond *>> edges(m.atoms.size());
+    for (auto &b : m.bonds)
+        if (!b.exchange.isZero(0)) {
+            edges[b.a].push_back(&b);
+            edges[b.b].push_back(&b);
+        }
+    using Image = std::array<std::int64_t, 3>;
+    std::vector<std::optional<Image>> images(m.atoms.size());
+    std::vector<int> queue;
+    FiniteComponents largest;
+    for (int start = 0; start < int(images.size()); ++start) {
+        if (images[start])
+            continue;
+        images[start] = Image{};
+        queue.assign(1, start);
+        std::size_t states = 1;
+        for (std::size_t i = 0; i < queue.size(); ++i) {
+            int u = queue[i];
+            // Keep looking for winding even after the matrix cutoff.
+            const auto dim = std::size_t(m.atoms[u].twice_spin) + 1;
+            states = states > finite_matrix_limit / dim ? finite_matrix_limit + 1 : states * dim;
+            for (auto *b : edges[u]) {
+                bool forward = u == b->a;
+                int v = forward ? b->b : b->a;
+                auto image = *images[u];
+                for (int j = 0; j < 3; ++j) {
+                    std::int64_t shift = b->displacement[j];
+                    image[j] += forward ? shift : -shift;
+                }
+                if (!images[v]) {
+                    images[v] = image;
+                    queue.push_back(v);
+                } else if (*images[v] != image)
+                    return std::nullopt;
+            }
+        }
+        largest.states = std::max(largest.states, states);
+        largest.sites = std::max(largest.sites, queue.size());
+    }
+    return largest;
+}
+
+// The cluster basis stops growing with the order on a finite system, while
+// the orderings in local products do not. Matrices win by orders of magnitude
+// on dimers and small rings. Isolated spins are cheap either way. Leave larger
+// systems to local products, and low orders whose dense buffers may not fit
+// one worker. At high order a clear refusal beats a run that never ends.
+static bool small_finite_system(const json &input, const Model &m, const Limits &limits,
+                                std::size_t order, std::size_t field_order) {
+    const auto finite = finite_components(m);
+    if (!finite || finite->sites == 1 || finite->states > finite_matrix_limit ||
+        (limits.max_states && finite->states > *limits.max_states))
+        return false;
+    if (order > 9)
+        return true;
+    std::size_t sources = input.contains("observable");
+    if (input.contains("observables"))
+        sources += input.at("observables").size();
+    // Bound all requested contractions before sector splitting. A spatial
+    // susceptibility may place each source on every site of a component.
+    auto buffers = thermal_detail::trace_buffers(sources, sources, field_order);
+    if (input.contains("spatial_susceptibilities")) {
+        const auto placed = sources * finite->sites;
+        buffers = std::max(buffers, thermal_detail::trace_buffers(placed, placed, 2));
+    }
+    return buffers <= limits.dense_bytes_per_worker() / sizeof(Complex) /
+                          finite->states / finite->states;
+}
+
+// Positive moments require sector traces in the integer kernel. The
+// crossover depends on the total number of Hamiltonian insertions.
+// Isotropic exchange lets all spin components share an integer trace.
+// See benchmarks/performance/thermal_dispatch.md.
+static bool prefer_product_moments(const Model &m, std::size_t total, std::size_t probes) {
+    const int spin = m.atoms.front().twice_spin; // integer eligibility implies equal spins
+    if (spin < 3 || (spin <= 4 && total < 4))
+        return false;
+    if (spin == 3 && total < 6) {
+        bool isotropic = std::all_of(m.bonds.begin(), m.bonds.end(), [](const Bond &b) {
+            return b.exchange(0, 0) == b.exchange(1, 1) &&
+                   b.exchange(1, 1) == b.exchange(2, 2);
+        });
+        if (isotropic && (total < 5 || probes > 1))
+            return false;
+    }
+    return !finite_components(m);
+}
+
+// Choose once before any graph work. Retain matrix graphs for bond
+// measurements, where the local rank depends on the supplied operator.
+static bool prefer_thermal_products(const json &input, const Model &m, const Limits &limits,
+                                    std::size_t order, std::size_t field_order, bool integer) {
+    constexpr auto cap = thermal_detail::Products::max_order;
+    if (order > cap || input.contains(qfi_key) || input.contains("thermal_cumulants") ||
+        std::none_of(m.atoms.begin(), m.atoms.end(), [](auto &a) { return a.twice_spin > 1; }))
+        return false;
+    if (!integer && small_finite_system(input, m, limits, order, field_order))
+        return false;
+    auto bond = [](const json &q) {
+        return q.is_object() && q.value("kind", "spin") == "bond";
+    };
+    auto bonds = [&](const json &ops) { return std::any_of(ops.begin(), ops.end(), bond); };
+    if ((input.contains("observable") && bond(input.at("observable"))) ||
+        (input.contains("observables") && bonds(input.at("observables"))))
+        return false;
+    if (input.contains("static_structure") && input.at("static_structure").contains("probes") &&
+        bonds(input.at("static_structure").at("probes")))
+        return false;
+    if (!input.contains("thermal_frequency_moments"))
+        return !integer;
+    auto powers = frequency_request(input, order, [](const json &) {});
+    auto &probes = input.at("thermal_frequency_moments").at("probes");
+    const auto highest = *powers.rbegin();
+    if (bonds(probes) || order + highest > cap)
+        return false;
+    return !integer || (highest > 0 && prefer_product_moments(m, order + highest, probes.size()));
+}
+#endif
 // Zero is an exact opt-out, including for route selection and pruning.
 static std::vector<Real> parse_auxiliary_field(const json &input, bool coupled) {
     const auto &e = input.at("expansion");
@@ -259,7 +413,15 @@ static std::vector<Real> parse_auxiliary_field(const json &input, bool coupled) 
 static std::vector<Real> check_expansion_request(const json &input, bool coupled = false) {
     if (input.contains("frequency_moments") || input.at("expansion").at("kind") == "frequency_moments")
         throw std::invalid_argument("use frequency_moments as a standalone calculation");
-    check_thermal_request(input);
+    if (input.at("expansion").value("algorithm", "") == "abstract_graphs") {
+        auto common = input;
+        common["expansion"].erase("algorithm");
+        // The graph parser handles exact arithmetic after shared shape checks.
+        if (common["expansion"].value("arithmetic", "floating") == "rational")
+            common["expansion"]["arithmetic"] = "floating";
+        check_thermal_request(common);
+    } else
+        check_thermal_request(input);
     auto auxiliary = parse_auxiliary_field(input, coupled);
     const auto &expansion = input.at("expansion");
     if (input.contains("internal_symmetry") || input.at("model").contains("internal_symmetry") ||
@@ -271,6 +433,17 @@ static std::vector<Real> check_expansion_request(const json &input, bool coupled
             "internal_symmetry requires the ordinary floating local_product expansion");
     const auto &e = input.at("expansion");
     const auto &model = input.at("model");
+    // An explicitly continued Ising branch can be metastable. Only scalar
+    // series can opt in, never a gap, response or excited-state calculation.
+    if (e.contains("reference_branch") &&
+        (e.at("reference_branch") != "formal" || e.at("kind") != "ising" ||
+         e.value("arithmetic", "floating") != "floating" || is_local_model(model) || coupled ||
+         e.value("excitations", false) || e.value("two_particle", false) ||
+         e.contains("isolated_pair") || input.contains("static_response") ||
+         input.contains("static_structure") || input.contains("ground_frequency_moments") ||
+         input.contains("renyi_entropy") || input.contains("dynamics")))
+        throw std::invalid_argument(
+            "reference_branch='formal' requires floating Ising energy or expectation values");
     auto misplaced = [](const json &j) {
         return j.contains("reference_fields") || j.contains("reference_field");
     };
@@ -283,10 +456,31 @@ static std::vector<Real> check_expansion_request(const json &input, bool coupled
         throw std::invalid_argument("two_particle requires clusters, including with reference_fields");
     if (e.at("kind") == "high_field" && algorithm == "sites" && !energy_sites(input))
         throw std::invalid_argument("high-field sites require reference_fields and energy only");
+    if (algorithm == "virtual") {
+        if (e.at("kind") != "high_field" || !e.value("excitations", false) ||
+            is_local_model(model) || e.value("arithmetic", "floating") != "floating")
+            throw std::invalid_argument("virtual requires ordinary high_field spin excitations");
+        check_spin_keys(input, "virtual request", {"model", "expansion", "limits", "symmetry",
+                                                  "conventions"});
+        check_spin_keys(e, "virtual expansion", {"kind", "order", "arithmetic", "algorithm",
+                                                 "reference_fields", "excitations", "momenta",
+                                                 "evaluate_at"});
+        if (input.contains("limits"))
+            check_spin_keys(input.at("limits"), "virtual limits",
+                            {"threads", "max_states", "max_support_workspace_bytes",
+                             "max_local_workspace_bytes", "parity_bloch", "projective_bloch"});
+        if (input.value("symmetry", json::object()).value("enabled", false))
+            throw std::invalid_argument("virtual hopping uses translations only");
+        const auto &options = input.value("limits", json::object());
+        if (options.contains("threads") && (!options.at("threads").is_number_integer() ||
+            options.at("threads") < 1 || options.at("threads") > 256))
+            throw std::invalid_argument("virtual threads must be an integer in [1,256]");
+    }
     if (e.contains("reference_fields") &&
         (e.at("kind") != "high_field" || e.contains("reference_axes") ||
-         (algorithm != "clusters" && algorithm != "sites") || is_local_model(input.at("model")) ||
-         e.value("arithmetic", "floating") != "floating"))
+         (algorithm != "clusters" && algorithm != "sites" && algorithm != "virtual" &&
+          algorithm != "abstract_graphs") ||
+         is_local_model(input.at("model")) || e.value("arithmetic", "floating") != "floating"))
         throw std::invalid_argument(
             "reference_fields requires floating high_field spins without reference_axes");
     if (input.contains("particle_grading") || input.at("model").contains("particle_grading"))
@@ -309,6 +503,48 @@ static std::vector<Real> check_expansion_request(const json &input, bool coupled
          e.value("arithmetic", "floating") != "floating" || is_local_model(input.at("model"))))
         throw std::invalid_argument(
             "particle_grading requires floating high_field spin pairs with two_particle=true or isolated_pair");
+    if (e.at("kind") != "local_product" && e.value("arithmetic", "floating") == "floating" &&
+        !is_local_model(model)) {
+        check_spin_keys(e, "expansion",
+                        {"kind", "order", "arithmetic", "field_order", "algorithm", "excitations",
+                         "excitation_levels", "momenta", "evaluate_at", "reference_axes",
+                         "reference_fields", "auxiliary_field", "two_particle", "particle_grading",
+                         "isolated_pair", "reference_branch"});
+        check_spin_keys(input, "request",
+                        {"model", "expansion", "limits", "symmetry", "observable", "observables",
+                         "susceptibilities", "spatial_susceptibilities", "dynamics",
+                         "static_response", "static_structure", "thermal_frequency_moments",
+                         "quantum_fisher_information", "thermal_cumulants", "experimental",
+                         "ground_frequency_moments", "renyi_entropy", "conventions"});
+        if (input.contains("limits"))
+            check_spin_keys(input.at("limits"), "limits",
+                            {"threads", "worker_batch_size", "max_clusters", "max_states",
+                             "max_local_dimension", "max_local_workspace_bytes",
+                             "max_support_workspace_bytes", "max_pair_workspace_bytes",
+                             "kernel_cache_bytes", "thermal_graph_kernel",
+                             "selection_rules", "parallel_enumeration",
+                             "sector_blocks", "compact_states", "reuse_response",
+                             "reference_certificate", "reference_observable_identity",
+                             "high_field_graphs", "high_field_orbits", "excitation_graphs",
+                             "pair_probe_pruning", "pair_reduction",
+                             "parity_bloch", "projective_bloch",
+                             "ising_boundary_reuse", "rectangle_real_arithmetic",
+                             "rectangle_order_cone", "site_graphs", "site_orbits", "site_level_bound",
+                             "site_charge_pruning", "site_independent_set_pruning",
+                             "require_site_certificate", "thermal_graphs", "thermal_orbits",
+                             "thermal_defer_sources", "thermal_profile", "thermal_parallel_prepare",
+                             "thermal_connected_subsets", "thermal_scalar_sources",
+                             "thermal_real_arithmetic", "thermal_half_powers", "thermal_spin_flip",
+                             "thermal_sparse_weights", "thermal_leaf_components", "thermal_path_weights",
+                             "thermal_bridge_responses", "thermal_pendant_cycle_weights",
+                             "thermal_bicyclic_weights", "thermal_next_cycle_weights",
+                             "thermal_next_path_weights", "thermal_exact_zeros",
+                             "thermal_order_bound_zeros", "thermal_known_prefixes",
+                             "thermal_compensated_sums"});
+        // Fixed-axis and disabled symmetry can bypass the extended parser.
+        if (input.contains("symmetry"))
+            check_symmetry_keys(input.at("symmetry"));
+    }
     return auxiliary;
 }
 
@@ -331,6 +567,8 @@ static Reference parse_reference(const json &e, const Model &m, const std::vecto
             ref.fields.push_back(vec(row));
         }
     }
+    if (!e.contains("reference_branch"))
+        check_ising_reference(m, ref);
     return ref;
 }
 
@@ -465,6 +703,12 @@ static json encode_pair_block(const PairInteraction &p, const GroundResult &grou
                                       {"largest_job_workspace_estimate", b.largest_job_bytes},
                                       {"peak_batch_workspace_estimate", b.peak_batch_bytes}};
     }
+    if (const auto &r = p.reduction; r.enabled)
+        encoded["reduction"] = {
+            {"screened_graphs", r.screened_graphs},       {"zero_graphs", r.zero_graphs},
+            {"excluded_position_pairs", r.excluded_rows}, {"representatives", r.representatives},
+            {"expanded_rows", r.expanded_rows},           {"wave_solves", r.wave_solves},
+            {"skipped_columns", r.skipped_columns},       {"linear", r.linear}};
     if (p.pruned_probe_solves)
         encoded["probe_support"] = {
             {"solves", p.pruned_probe_solves},
@@ -640,7 +884,8 @@ static json read_request(std::string_view text, const json &overrides) {
     if (duplicate)
         throw std::invalid_argument("duplicate JSON object key");
     input.merge_patch(overrides);
-    if (input.at("expansion").value("arithmetic", "floating") == "floating") {
+    const auto arithmetic = input.at("expansion").value("arithmetic", "floating");
+    if (arithmetic == "floating" || arithmetic == "double") {
         input = json::parse(text);
         input.merge_patch(overrides);
     }
@@ -683,14 +928,29 @@ static json calculate(const json &input, int override_order, Progress progress,
             throw std::invalid_argument("incompatible experimental ground moment request");
         experimental::check_moment_request(input);
     }
+    if (input.contains("thermal_cumulants")) {
+        const auto &expansion = input.at("expansion");
+        if (coupled || expansion.at("kind") != "high_temperature" ||
+            is_local_model(input.at("model")) ||
+            expansion.value("arithmetic", "floating") != "floating" ||
+            (expansion.value("algorithm", "clusters") != "clusters" &&
+             expansion.value("algorithm", "clusters") != "abstract_graphs") ||
+            expansion.value("excitations", false) || expansion.contains("excitation_levels"))
+            throw std::invalid_argument("cumulants require ordinary floating thermal spins");
+    }
     const auto auxiliary = check_expansion_request(input, coupled);
     const auto &request = input.at("expansion");
     if (request.at("kind") == "local_product" || is_local_model(input.at("model")))
         return run_local_json(input, override_order, std::move(progress), GLC_VERSION, false,
                               covariance_only, coupled);
-    if (has_static_request(input) && (request.value("arithmetic", "floating") != "floating" ||
-                                      (request.value("algorithm", "clusters") != "clusters" &&
-                                       request.value("algorithm", "clusters") != "sites")))
+    const bool rational_graphs = request.value("algorithm", "clusters") == "abstract_graphs" &&
+                                 request.at("kind") == "high_temperature" &&
+                                 request.value("arithmetic", "floating") == "rational";
+    if (has_static_request(input) && !rational_graphs &&
+        (request.value("arithmetic", "floating") != "floating" ||
+         (request.value("algorithm", "clusters") != "clusters" &&
+          request.value("algorithm", "clusters") != "sites" &&
+          request.value("algorithm", "clusters") != "abstract_graphs")))
         throw std::invalid_argument("static_response and static_structure require floating "
                                     "zero-temperature interaction or site clusters");
     const bool direct = request.contains("isolated_pair");
@@ -700,8 +960,10 @@ static json calculate(const json &input, int override_order, Progress progress,
         if (mode != "floating")
             throw std::invalid_argument("two_particle requires floating arithmetic");
         if ((request.at("kind") != "high_field" && request.at("kind") != "ising") ||
-            request.value("algorithm", "clusters") != "clusters")
-            throw std::invalid_argument("two_particle requires high_field or ising and algorithm=clusters");
+            (request.value("algorithm", "clusters") != "clusters" &&
+             request.value("algorithm", "clusters") != "abstract_graphs"))
+            throw std::invalid_argument("two_particle requires high_field or ising and "
+                                        "algorithm=clusters or abstract_graphs");
         if (request.at("kind") == "ising" && !request.contains("reference_axes"))
             throw std::invalid_argument("Ising two_particle requires reference_axes");
         if (!request.value("excitations", true))
@@ -729,7 +991,7 @@ static json calculate(const json &input, int override_order, Progress progress,
             throw std::invalid_argument(
                 "one-particle dynamical weights require a zero-temperature expansion");
         for (const auto &entry : input.at("dynamics").at("probes")) {
-            auto probe = parse_observable(json{{"observable", entry}}, m);
+            auto probe = parse_probe(entry, m);
             probe.name = entry.value("name", std::string("probe_") + std::to_string(probes.size()));
             probes.push_back(std::move(probe));
         }
@@ -773,6 +1035,13 @@ static json calculate(const json &input, int override_order, Progress progress,
     limits.high_field_graphs = l.value("high_field_graphs", true);
     limits.high_field_orbits = l.value("high_field_orbits", true);
     limits.excitation_graphs = l.value("excitation_graphs", true);
+    if (l.contains("thermal_graph_kernel") &&
+        (kind != "high_temperature" || expansion.value("algorithm", "") != "abstract_graphs"))
+        throw std::invalid_argument("thermal_graph_kernel requires thermal abstract_graphs");
+    if (l.contains("pair_reduction") && (expansion.value("algorithm", "") != "abstract_graphs" ||
+                                         !expansion.value("two_particle", false)))
+        throw std::invalid_argument("pair_reduction requires abstract_graphs and two_particle");
+    limits.pair_reduction = l.value("pair_reduction", true);
     limits.pair_probe_pruning = l.value("pair_probe_pruning", true);
     limits.thermal_orbits = l.value("thermal_orbits", true);
     limits.thermal_scalar_sources = l.value("thermal_scalar_sources", true);
@@ -836,6 +1105,113 @@ static json calculate(const json &input, int override_order, Progress progress,
         const auto field_order = expansion.value("field_order", std::size_t{2});
         if (expansion.contains("field_order") && field_order > order)
             throw std::invalid_argument("field_order exceeds thermal order");
+#ifndef GLC_QUAD
+        const bool graphs = expansion.value("algorithm", "") == "abstract_graphs";
+        const auto kernel = l.value("thermal_graph_kernel", "auto");
+        const bool automatic = graphs && kernel == "auto";
+        const bool integer = automatic && integer_thermal_model(m);
+        limits.thermal_products = graphs && (kernel == "products" ||
+            (automatic && prefer_thermal_products(input, m, limits, order, field_order, integer)));
+        limits.abstract_graphs = limits.thermal_products || (graphs && kernel == "general") ||
+                                 (automatic && !integer);
+        if (limits.thermal_products && input.contains(qfi_key))
+            throw std::invalid_argument("thermal_graph_kernel=products does not support QFI");
+        if (limits.abstract_graphs && input.contains("thermal_cumulants"))
+            throw std::invalid_argument("general thermal graphs do not support thermal_cumulants");
+        auto graph_output = [&] {
+            if (input.contains("observables"))
+                for (const auto &probe : input.at("observables"))
+                    if (probe.value("kind", "spin") == "bond")
+                        thermal_observable(probe, m).validate(m);
+            abstract_json(out, input, m, requested, limits, std::move(progress));
+        };
+        if (graphs && !limits.abstract_graphs && !input.contains("thermal_cumulants")) {
+            graph_output();
+            return out;
+        }
+#endif
+        if (input.contains("thermal_cumulants") && !covariance_only) {
+            if (field_order != 2 && !input.contains("observables") && !input.contains("observable"))
+                throw std::invalid_argument("field_order requires a thermal observable");
+            if (limits.require_site_certificate || limits.site_level_bound)
+                throw std::invalid_argument(
+                    "require_site_certificate and site_level_bound need Ising sites");
+            const auto &section = input.at("thermal_cumulants");
+            check_spin_keys(section, "thermal_cumulants", {"probes", "orders"});
+            if (!section.contains("probes") || !section.at("probes").is_array() ||
+                section.at("probes").empty() || !section.contains("orders") ||
+                !section.at("orders").is_array() || section.at("orders").empty())
+                throw std::invalid_argument("cumulants need nonempty probes and orders");
+            std::vector<int> orders;
+            std::vector<Observable> operators;
+            std::vector<std::string> names;
+            for (const auto &k : section.at("orders")) {
+                if (!k.is_number_integer() || k < 1 || k > 32 ||
+                    std::find(orders.begin(), orders.end(), k.get<int>()) != orders.end())
+                    throw std::invalid_argument(
+                        "expected distinct cumulant orders from 1 through 32");
+                orders.push_back(k.get<int>());
+            }
+            check_cumulant_storage(m, section.at("probes").size(), limits);
+            for (const auto &spec : section.at("probes")) {
+                if (!spec.is_object() || !spec.contains("name") || !spec.at("name").is_string() ||
+                    spec.at("name").get<std::string>().empty() ||
+                    spec.value("kind", "spin") == "bond")
+                    throw std::invalid_argument("cumulants need named onsite probes");
+                auto op = thermal_observable(spec, m);
+                op.validate(m);
+                if (std::find(names.begin(), names.end(), op.name) != names.end())
+                    throw std::invalid_argument("duplicate cumulant probe name");
+                names.push_back(op.name);
+                operators.push_back(std::move(op));
+            }
+#ifndef GLC_QUAD
+            if (expansion.value("algorithm", "") == "abstract_graphs") {
+                graph_output();
+                return out;
+            }
+#endif
+            auto c = thermal_cumulants(m, order, operators, orders, limits, progress);
+            out["thermal_cumulants"] = {
+                {"names", names},
+                {"orders", orders},
+                {"convention", "derivatives at t=0 of log Tr[exp(t M) exp(-beta H)]"},
+                {"site_clusters", c.clusters},
+                {"graph_count", c.graphs},
+                {"finite_traces", c.traces},
+                {"largest_trace_states", c.states},
+                {"trace_workspace_per_worker", c.bytes},
+                {"tree_classes", c.trees},
+                {"branch_classes", c.branches},
+                {"placements_by_size", c.placements},
+                {"graphs_by_size", c.unique},
+                {"forbidden_weight_residual", c.cancelled},
+                {"enumeration_seconds", c.enumeration_seconds},
+                {"solve_seconds", c.solve_seconds}};
+            for (std::size_t i = 0; i < names.size(); ++i)
+                for (std::size_t j = 0; j < orders.size(); ++j)
+                    add("cumulant_" + std::to_string(i) + "_" + std::to_string(orders[j]),
+                        c.series[i][j], "beta");
+            if (!input.contains("observables") && !input.contains("observable") &&
+                !input.contains("static_structure") &&
+                !input.contains("thermal_frequency_moments") && !input.contains(qfi_key) &&
+                !input.contains("susceptibilities") &&
+                !input.contains("spatial_susceptibilities")) {
+                out["backend"] = kind;
+                out["worker_threads"] = limits.threads;
+                out["cluster_count"] = c.clusters;
+                out["cluster_kind"] = "induced site translation classes";
+                out["phase_seconds"] = {{"enumeration", c.enumeration_seconds},
+                                        {"solve", c.solve_seconds}};
+                add("log_partition", c.log_partition, "beta");
+                auto energy = Real(-1) * c.log_partition.derivative();
+                add("energy", energy, "beta");
+                add("heat_capacity_over_kB", c.log_partition.derivative().derivative().shifted(2),
+                    "beta");
+                add("entropy_over_kB", c.log_partition + energy.shifted(1), "beta");
+                return out;
+            }
+        }
         run_static_json<Observable>(
             out, input, limits, int(m.atoms.size()),
             [&](const json &part) { return thermal_observable(part, m); },
@@ -870,6 +1246,36 @@ static json calculate(const json &input, int override_order, Progress progress,
                 [&](const json &q) { return thermal_observable(q, m); }, progress);
         }
         out["backend"] = kind;
+        add("log_partition", r.log_partition, "beta");
+        add("energy", r.energy, "beta");
+        add("heat_capacity_over_kB", r.heat_capacity, "beta");
+        add("entropy_over_kB", r.entropy, "beta");
+        if (q.enabled) {
+            add("observable", r.expectation, "beta");
+            add("susceptibility", r.susceptibility, "beta");
+            out["source_convention"] = "H(source)=H-source*Q; susceptibility=d<Q>/d(source)";
+        }
+        if (limits.abstract_graphs) {
+            out["algorithm"] = "abstract_graphs";
+            out["kernel"] = limits.thermal_products ? "local_product_graph" : "matrix_site_graph";
+            out["cluster_kind"] = "induced thermal site graphs";
+            out["cluster_count"] = r.clusters;
+            out["worker_threads"] = r.worker_threads;
+            out["finite_traces"] = r.finite_traces;
+            out["phase_seconds"] = r.phase_seconds;
+            out["forbidden_weight_residual"] = double(r.forbidden_weight_residual);
+            out["abstract_graphs"] = {{"topologies", r.clusters},
+                                      {"embeddings", r.cluster_orbits},
+                                      {"subtractions", r.enumeration.candidates},
+                                      {"largest_product_dimension", r.largest_cluster_states},
+                                      {"largest_workspace_bytes", r.peak_dense_workspace}};
+            if (limits.thermal_products) {
+                auto &stats = out["abstract_graphs"];
+                stats["connected_multisets"] = r.product_multisets;
+                stats["trace_orderings"] = r.product_orderings;
+            }
+            return out;
+        }
         out["enumeration"] = encode_enumeration(r.enumeration);
         if (r.work_seconds.empty())
             out["phase_seconds"]["enumeration"] = r.enumeration_seconds;
@@ -923,17 +1329,10 @@ static json calculate(const json &input, int override_order, Progress progress,
         out["kernel_cache"]["key_kind"] =
             limits.thermal_graphs ? "exact colored interaction graph, reduced thermal weight"
                                   : (multi || field_order > 2) ? "disabled" : "exact finite Hamiltonian and source matrices";
-        add("log_partition", r.log_partition, "beta");
-        add("energy", r.energy, "beta");
-        add("heat_capacity_over_kB", r.heat_capacity, "beta");
-        add("entropy_over_kB", r.entropy, "beta");
-        if (q.enabled) {
-            add("observable", r.expectation, "beta");
-            add("susceptibility", r.susceptibility, "beta");
-            out["source_convention"] = "H(source)=H-source*Q; susceptibility=d<Q>/d(source)";
-        }
     } else if (kind == "high_field" || kind == "ising") {
         const auto ref = parse_reference(expansion, m, auxiliary);
+        if (expansion.contains("reference_branch"))
+            out["reference_branch"] = "formal";
         if (renyi) {
             if (l.contains("max_local_dimension"))
                 throw std::invalid_argument("max_local_dimension requires a local model");
@@ -952,7 +1351,11 @@ static json calculate(const json &input, int override_order, Progress progress,
             for (const auto &entry : section.at("probes"))
                 operators.push_back(thermal_observable(entry, m));
             limits.site_clusters = expansion.value("algorithm", kind == "ising" ? "sites" : "clusters") == "sites";
-            out["algorithm"] = limits.site_clusters ? "sites" : "clusters";
+            limits.abstract_graphs = expansion.value("algorithm", "") == "abstract_graphs";
+            limits.site_clusters |= limits.abstract_graphs;
+            out["algorithm"] = limits.abstract_graphs ? "abstract_graphs"
+                               : limits.site_clusters ? "sites"
+                                                      : "clusters";
             out["backend"] = kind;
             return experimental::moment_output(std::move(out), experimental::ground_moments(
                 m, ref, order, operators, section.at("powers").get<std::vector<int>>(), limits, progress));
@@ -973,18 +1376,20 @@ static json calculate(const json &input, int override_order, Progress progress,
                            expansion.contains("excitation_levels");
         std::string algorithm = expansion.value(
             "algorithm", energy_sites(input) || !auxiliary.empty() ? "sites" : "clusters");
-        if (algorithm != "clusters" && algorithm != "rectangles" && algorithm != "sites")
+        if (algorithm != "clusters" && algorithm != "rectangles" && algorithm != "sites" &&
+            algorithm != "virtual" && algorithm != "abstract_graphs")
             throw std::invalid_argument("unknown zero-temperature algorithm");
         if (algorithm == "rectangles" && symmetry_detail::enabled(limits))
             throw std::invalid_argument("combined symmetry unavailable for rectangles");
         if (algorithm == "rectangles" && excitations)
             throw std::invalid_argument(
                 "finite rectangles currently compute ground observables only");
-        limits.site_clusters = algorithm == "sites";
+        limits.abstract_graphs = algorithm == "abstract_graphs";
+        limits.site_clusters = algorithm == "sites" || limits.abstract_graphs;
         run_static_json<Observable>(
             out, input, limits, int(m.atoms.size()),
             [&](const json &part) {
-                auto probe = parse_observable(json{{"observable", part}}, m);
+                auto probe = parse_probe(part, m);
                 probe.name = part.value("name", probe.name);
                 return probe;
             },
@@ -1075,6 +1480,19 @@ static json calculate(const json &input, int override_order, Progress progress,
                 }
                 r = std::move(pair_result.ground);
             }
+        } else if (algorithm == "virtual") {
+            VirtualStats stats;
+            r = virtual_hopping(m, ref, order, limits, progress, stats);
+            out["virtual_hopping"] = {
+                {"cumulative_states", stats.states},
+                {"configurations", stats.states.back()},
+                {"reference_gap_margin", stats.gap_margin},
+                {"max_hermiticity_residual", stats.hermiticity_error},
+                {"peak_support_bytes", stats.support_bytes},
+                {"peak_wave_bytes", stats.wave_bytes},
+                {"spin_preparation_bytes", stats.preparation_bytes},
+                {"vacuum_certificate", "zero transverse torque and no pair creation"},
+                {"representation", "translation classes with real-space displacements"}};
         } else if (algorithm == "rectangles") {
             r = ising_rectangles(m, q, ref, order, limits, progress);
         } else {
@@ -1104,10 +1522,11 @@ static json calculate(const json &input, int override_order, Progress progress,
                                            ? "verified point-group orbit representatives; all "
                                              "translation embeddings accumulated"
                                            : "translation classes";
-        out["cluster_limit_counts"] =
-            r.cluster_orbits ? "orbit representatives" : "translation classes";
+        out["cluster_limit_counts"] = limits.abstract_graphs ? "induced site graphs"
+                                      : r.cluster_orbits     ? "orbit representatives"
+                                                             : "translation classes";
         out["phase_seconds"] = r.phase_seconds;
-        if (algorithm != "rectangles")
+        if (algorithm != "rectangles" && algorithm != "virtual")
             out["enumeration"] = encode_enumeration(r.enumeration);
         out["largest_cluster_states"] = r.largest_cluster_states;
         out["largest_wavefunction_entries"] = r.largest_wavefunction_entries;
@@ -1124,17 +1543,27 @@ static json calculate(const json &input, int override_order, Progress progress,
                                   {"evaluated_kernels", r.batched_kernels},
                                   {"largest_kernel_batch", r.largest_worker_batch}};
         out["phase_timing"] = "worker phase durations are summed; total is wall time";
-        out["cluster_kind"] = algorithm == "rectangles" ? "finite rectangles"
-                              : algorithm == "sites"    ? "induced site translation classes"
-                                                        : "interaction translation classes";
+        if (limits.abstract_graphs) {
+            out["abstract_graphs"] = {{"topologies", r.clusters},
+                                      {"embeddings", r.abstract_embeddings},
+                                      {"subtractions", r.abstract_subtractions}};
+            out["enumeration_reduction"] = "induced site graphs";
+        }
+        out["cluster_kind"] = limits.abstract_graphs      ? "induced site graphs"
+                              : algorithm == "virtual"    ? "no cluster enumeration"
+                              : algorithm == "rectangles" ? "finite rectangles"
+                              : algorithm == "sites"      ? "induced site translation classes"
+                                                          : "interaction translation classes";
         out["excitation_method"] =
-            direct ? "direct isolated pair shell with energy-ordered projective normalization"
+            algorithm == "virtual" ? "normalized Bloch on exact-vacuum virtual configurations"
+            : direct ? "direct isolated pair shell with energy-ordered projective normalization"
             : pairs ? "joint projective transformation of vacuum, singles and unordered pairs"
             : r.rooted_excitations ? "rooted projective transformation, selected local levels"
-            : !limits.parity_bloch ? "unitary"
-            : limits.projective_bloch
+            : r.hopping_method == HoppingMethod::unitary ? "unitary"
+            : r.hopping_method == HoppingMethod::parity_bloch ? "parity Bloch"
+            : r.hopping_method == HoppingMethod::projective
                 ? "parity Bloch or projective cluster-additive transformation"
-                : "Bloch in invariant odd-parity components; unitary otherwise";
+                : "not requested";
         out["backend"] = kind;
         out["cluster_count"] = r.clusters;
         out["clusters_pruned"] = r.clusters_pruned;
@@ -1160,7 +1589,8 @@ static json calculate(const json &input, int override_order, Progress progress,
         graph_counts("pair", r.pair_graphs);
         out["high_field_graphs"] = r.high_field_graphs;
         out["kernel_cache"]["key_kind"] =
-            r.high_field_graphs ? "exact colored high-field graph for ground kernels"
+            r.high_field_graphs      ? "exact colored high-field graph for ground kernels"
+            : limits.abstract_graphs ? "canonical marked site graph"
             : algorithm == "sites" && limits.site_graphs && (probes.empty() || r.response_clusters)
                 ? "exact colored operator graph, reduced weight"
                 : "exact finite-matrix data";
@@ -1274,9 +1704,10 @@ static json calculate(const json &input, int override_order, Progress progress,
             dynamics["worker_threads"] = r.response_clusters ? response_workers : r.worker_threads;
             dynamics["compact_states"] = false;
             dynamics["symmetry_reduction"] = r.response_clusters ? false : limits.use_symmetry;
-            dynamics["algorithm"] = r.response_clusters
-                                        ? "probe-rooted interaction clusters"
-                                        : "onsite response with geometric subtraction";
+            dynamics["algorithm"] =
+                limits.abstract_graphs ? "marked response with canonical graph subtraction"
+                : r.response_clusters  ? "probe-rooted interaction clusters"
+                                       : "onsite response with geometric subtraction";
             dynamics["probe_positions"] =
                 "site positions for onsite components; bond midpoints for bond components";
             dynamics["probes"] = json::array();
@@ -1487,6 +1918,63 @@ LocalProbe nlce_bond_probe(const json &q, const json &model) {
 }
 #endif
 json run_json(const json &input, int override_order, Progress progress) {
+    if (input.contains("expansion") && input.at("expansion").is_object() &&
+        input.at("expansion").value("algorithm", "") == "abstract_graphs" &&
+        input.at("expansion").at("kind") != "high_temperature") {
+        const auto &e = input.at("expansion");
+        auto kind = e.at("kind");
+        if ((kind != "high_field" && kind != "ising" && kind != "local_product") ||
+            e.value("arithmetic", "floating") != "floating" || e.contains("auxiliary_field") ||
+            e.contains("isolated_pair") || input.contains("renyi_entropy") ||
+            input.at("model").contains("classical_schema") ||
+            input.value("symmetry", json::object()).value("enabled", false))
+            throw std::invalid_argument("abstract_graphs needs floating product or Ising "
+                                        "expansions without isolated pairs, "
+                                        "auxiliary field, entropy or spatial symmetry");
+    } else if (input.contains("expansion") && input.at("expansion").is_object() &&
+               input.at("expansion").value("algorithm", "") == "abstract_graphs") {
+        const auto &e = input.at("expansion");
+        const auto mode = e.value("arithmetic", "floating");
+        if (e.at("kind") != "high_temperature" || input.at("model").contains("classical_schema") ||
+            is_local_model(input.at("model")) || (mode != "floating" && mode != "rational"))
+            throw std::invalid_argument("abstract_graphs requires floating or rational thermal spins");
+        check_spin_keys(input, "abstract_graphs request",
+                        {"model", "expansion", "limits", "symmetry", "observable", "observables",
+                         "susceptibilities", "spatial_susceptibilities", "static_structure",
+                         "thermal_cumulants", "thermal_frequency_moments",
+                         "quantum_fisher_information"});
+        check_spin_keys(e, "abstract_graphs expansion",
+                        {"kind", "order", "arithmetic", "algorithm", "field_order"});
+        if (input.contains("symmetry"))
+            check_spin_keys(input.at("symmetry"), "abstract_graphs symmetry", {"enabled"});
+        if (input.contains("limits")) {
+            const auto &l = input.at("limits");
+            if (mode == "floating")
+                check_spin_keys(l, "abstract_graphs limits",
+                                {"threads", "max_states", "max_clusters", "kernel_cache_bytes",
+                                 "max_local_workspace_bytes", "max_support_workspace_bytes",
+                                 "thermal_graph_kernel"});
+            else
+                check_spin_keys(l, "abstract_graphs limits",
+                                {"threads", "max_states", "max_clusters", "kernel_cache_bytes",
+                                 "exact_workspace_bytes", "exact_retained_bytes"});
+            for (auto &[key, v] : l.items()) {
+                if (key == "thermal_graph_kernel") {
+                    if (v != "auto" && v != "general" && v != "integer" && v != "products")
+                        throw std::invalid_argument("thermal_graph_kernel must be auto, integer, general or products");
+                    continue;
+                }
+                if (!v.is_number_integer() || v < (key == "kernel_cache_bytes" ? 0 : 1) ||
+                    (key == "threads" && v > 256))
+                    throw std::invalid_argument("invalid abstract_graphs limit " + key);
+            }
+        }
+    }
+    if (input.contains("thermal_cumulants") &&
+        (input.at("expansion").at("kind") != "high_temperature" ||
+         input.at("model").contains("classical_schema") ||
+         input.contains("renyi_mutual_information") || input.contains("experimental")))
+        throw std::invalid_argument("cumulants require ordinary quantum high-temperature spins");
     if (input.at("expansion").at("kind") == "nlce") {
 #ifndef GLC_QUAD
         return nlce_json(input, override_order, std::move(progress), GLC_VERSION);
@@ -1504,6 +1992,15 @@ json run_json(const json &input, int override_order, Progress progress) {
         return json::parse(quad_json("run", input.dump(), patch.dump(), std::move(progress)));
     }
 #endif
+    if (input.contains("renyi_mutual_information") ||
+        (input.contains("experimental") && input.at("experimental") == "thermal_renyi_v1")) {
+        const auto &m = input.at("model");
+        if (m.contains("classical_schema") || is_local_model(m))
+            throw std::invalid_argument("thermal Renyi requires ordinary quantum spin sites");
+        const bool rational = input.at("expansion").value("arithmetic", "floating") == "rational";
+        return experimental::thermal_renyi_json(input, override_order, std::move(progress),
+                                                 rational ? Model{} : parse_model(m));
+    }
     if (input.at("model").contains("classical_schema"))
         return classical_json(input, override_order, std::move(progress));
     if (input.at("expansion").at("kind") == "frequency_moments")
@@ -1558,6 +2055,8 @@ json thermal_covariance_json(const json &input) {
         throw std::invalid_argument("thermal covariance requires a static_structure request");
     if (input.at("model").contains("classical_schema"))
         return classical_json(input, -1, {}, false, true);
+    if (input.at("expansion").value("algorithm", "") == "abstract_graphs")
+        return run_json(input);
     return calculate(input, -1, {}, true);
 }
 
@@ -1643,7 +2142,7 @@ json symmetry_json(const json &input) {
         std::vector<Prepared> probes;
         if (input.contains("dynamics"))
             for (auto &entry : input.at("dynamics").at("probes"))
-                probes.push_back(prepare(parse_observable(json{{"observable", entry}}, m)));
+                probes.push_back(prepare(parse_probe(entry, m)));
         ExcitationSpace space;
         if (expansion.contains("excitation_levels")) {
             auto &v = expansion.at("excitation_levels");
@@ -1697,7 +2196,7 @@ json symmetry_json(const json &input) {
         run_static_json<Observable>(
             scratch, input, l, int(m.atoms.size()),
             [&](const json &part) {
-                auto op = parse_observable(json{{"observable", part}}, m);
+                auto op = parse_probe(part, m);
                 op.name = part.value("name", op.name);
                 return op;
             },
@@ -1715,7 +2214,7 @@ json symmetry_json(const json &input) {
             throw std::invalid_argument("dynamical probes require a zero-temperature expansion");
         std::vector<Prepared> probes;
         for (const auto &entry : input.at("dynamics").at("probes")) {
-            auto probe = parse_observable(json{{"observable", entry}}, m);
+            auto probe = parse_probe(entry, m);
             probes.push_back(prepare(probe));
         }
         restrict_to_local_probes(info, probes, settings.value("tensor_tolerance", 1e-12L));

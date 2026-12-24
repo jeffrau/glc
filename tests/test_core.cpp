@@ -13,6 +13,7 @@
 #include <Eigen/Eigenvalues>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <numbers>
 #include <stdexcept>
 using namespace glc;
@@ -83,6 +84,15 @@ static Model neel() {
 static void algebra() {
     auto s = spin_matrices(2);
     near((s[0] * s[1] - s[1] * s[0] - Complex(0, 1) * s[2]).norm(), 0, 1e-16L, "spin algebra");
+    coefficients(Series{-0.L, 2e-12L, 3e-12L}.shifted(-1), {2e-12L, 3e-12L}, 0);
+    for (Real x : {Real(5e-13L), std::numeric_limits<Real>::quiet_NaN()}) {
+        try {
+            Series{0, x, 2, 3}.shifted(-2);
+            throw std::runtime_error("negative shift discarded a nonzero coefficient");
+        } catch (const std::invalid_argument &) {
+            ++checks;
+        }
+    }
     Series f{1, 1, 1, 1, 1};
     auto p = pade(f, 0, 1);
     near(p.evaluate(.2), 1.25, 1e-14L, "Pade geometric");
@@ -1814,7 +1824,7 @@ static void new_backends() {
         rl.compact_states = compact;
         bool rejected = false;
         try {
-            finite_hopping(rb, rd, rv, re, 2, rl);
+            finite_hopping(rb, rd, rv, re, 2, rl, HoppingMethod::projective);
         } catch (const std::runtime_error &) {
             rejected = true;
         }
@@ -1980,9 +1990,10 @@ static void projective_additivity() {
         auto energy = finite_ground(diagonal, v, Sparse{}, order, false).first;
         Limits limits;
         limits.sector_blocks = blocks;
-        auto hopping = finite_hopping(basis, diagonal, v, energy, order, limits);
-        limits.parity_bloch = false;
-        auto reference = finite_hopping(basis, diagonal, v, energy, order, limits);
+        auto hopping = finite_hopping(basis, diagonal, v, energy, order, limits,
+                                      HoppingMethod::projective);
+        auto reference = finite_hopping(basis, diagonal, v, energy, order, limits,
+                                        HoppingMethod::unitary);
         for (std::size_t a = 0; a < basis.sites.size(); ++a)
             hopping[0](a, a) = reference[0](a, a) = diagonal[basis.strides[a]];
         std::vector<Sparse> operators;
@@ -2064,7 +2075,7 @@ static void projective_resonance() {
         limits.sector_blocks = blocks;
         bool rejected = false;
         try {
-            finite_hopping(basis, diagonal, v, ground, 2, limits);
+            finite_hopping(basis, diagonal, v, ground, 2, limits, HoppingMethod::projective);
         } catch (const std::runtime_error &) {
             rejected = true;
         }

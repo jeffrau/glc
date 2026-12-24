@@ -508,3 +508,49 @@ def test_spatial_old_results_and_request_validation():
         c.add_observable("x", glc.spin("x"))
         with pytest.raises(ValueError, match="spatial"):
             c.add_susceptibility("x", spatial=True)
+
+
+@pytest.mark.parametrize("route", ["spin", "quad", "local", "graphs", "classical"])
+def test_spatial_kubo_displacements_by_name(route, tmp_path):
+    # The stored rows are indexed by component. Named sources must select
+    # the same rows as an explicit sum over sites, for each displacement.
+    if route == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+    spin = glc.classical_spin(3) if route == "classical" else .5
+    m = glc.model(field=[0, 0, 0] if route in ("graphs", "classical") else [.04, .01, .3])
+    a, b = m.add_spin(spin), m.add_spin(spin, [.35])
+    link = m.add_exchange(a, b, [0], .7)
+    m.add_exchange(b, a, [1], -.35)
+    kwargs = {"quad": dict(arithmetic="quad"), "local": dict(backend="local"),
+              "graphs": dict(algorithm="abstract_graphs")}.get(route, {})
+    c = glc.high_temperature(m, order=4, **kwargs)
+    c.add_observable({"x": glc.spin([.4, .3, .8]), "w": glc.spin("z", weights=[1, -.5])})
+    names = ["x", "w"]
+    if route in ("spin", "quad", "local"):
+        c.add_observable("B", glc.bond_operator(link.bond, 1))
+        names.append("B")
+    for i, u in enumerate(names):
+        for v in names[i:]:
+            c.add_susceptibility(u, v, spatial=True)
+    c.run(threads=1).save(tmp_path / "r.json")
+    r = glc.Result.load(tmp_path / "r.json")
+
+    def total(rows):
+        return [sum(row) for row in zip(*(x.coefficients for x in rows))]
+    close = lambda x, y: x == pytest.approx(y, abs=1e-14, rel=1e-12)
+    for u in names:
+        for v in names:
+            uniform = r.susceptibility(u, v, momentum=[0], per="cell").coefficients
+            assert close(total(r.susceptibility_at(u, v, delta=[d]) for d in range(-4, 5)), uniform)
+            if "B" in (u, v):
+                continue
+            for d in (-1, 0, 1):
+                sites = total(r.susceptibility_at((u, i), (v, j), delta=[d])
+                              for i in (0, 1) for j in (0, 1))
+                assert close(sites, r.susceptibility_at(u, v, delta=[d]).coefficients)
+            assert any(r.susceptibility_at(u, v, delta=[1]).coefficients)
+    assert close(r.susceptibility_at("x", delta=[1]).coefficients,
+                 r.susceptibility_at("x", "x", delta=[1]).coefficients)
+    mixed = r.susceptibility_at({"x": 2, "w": -1}, "x", delta=[1]).coefficients
+    parts = [r.susceptibility_at(n, "x", delta=[1]).coefficients for n in ("x", "w")]
+    assert close(mixed, [2*x-w for x, w in zip(*parts)])

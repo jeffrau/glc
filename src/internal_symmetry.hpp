@@ -13,6 +13,7 @@ struct VerifiedAction {
     std::vector<Labels> local;
     std::vector<InternalAction> input{};
 };
+bool overlapping_intervals(const CompiledModel &, int sectors);
 bool needs_internal(const CompiledModel &, const InternalSymmetry &, bool rules, int sectors);
 void resolve_internal(CompiledModel &, const InternalSymmetry &, const Supports &,
                       const std::vector<Matrix> &, std::size_t);

@@ -1,5 +1,6 @@
 #include "local_waves.hpp"
 #include <algorithm>
+#include <bit>
 #include <memory>
 #include <type_traits>
 
@@ -79,6 +80,8 @@ struct Kernel final : SectorProvider {
     TransposedActions links, q;
     int order;
     std::size_t fixed, limit, first_links = 0;
+    std::size_t nonzeros = 0;
+    bool reuse_rows = false;
     std::size_t &peak;
     // The normalized vacuum is the only full source-side history.
     // Both its support and its columns are indexed by exact component.
@@ -95,6 +98,7 @@ struct Kernel final : SectorProvider {
         // rotations and probe contractions. Slabs are charged on demand.
         const long double reserve =
             (n + 1.L) * sizeof(Complex) * (20.L * p * p + 6.L * p * probes + probes) +
+            (s.basis.skipped ? sizeof(std::uint64_t) * ((n + 1.L) * p + 1) * ((p + 63) / 64) : 0) +
             s.size() * (8.L * sizeof(int) + (n + 1.L) * sizeof(std::size_t));
         if (reserve > limit)
             throw SparseWorkspaceExceeded(
@@ -121,6 +125,7 @@ struct Kernel final : SectorProvider {
                     v += entries[k++].second;
                 if (v != Complex{}) {
                     edge(j);
+                    ++nonzeros;
                     first_links += std::size_t(i) < retained && std::size_t(j) >= retained;
                     real &= v.imag() == 0;
                     norm += std::norm(v);
@@ -186,12 +191,21 @@ struct Kernel final : SectorProvider {
             return true;
         return p.widest >= 4 && p.history >= (probes ? 2048 : 4096);
     }
-    std::size_t reservation(const Profile &p) const {
+    std::size_t reservation(const Profile &p) {
         // A single sector history lives at a time. Even at full occupancy
         // its slabs need at most one partly used slab per power.
         const long double slabs = std::ceil(p.max_entries / Wave<Real>::chunk) + order + 1;
         const auto slab = real ? sizeof(Wave<Real>::Slab) : sizeof(Wave<Complex>::Slab);
         const long double bound = fixed + slabs * (slab + 4 * sizeof(void *));
+        // Optional row cache. Do not reduce the slab budget to make it fit.
+        const long double cache =
+            static_cast<long double>(nonzeros) * sizeof(std::pair<int, Complex>) +
+            2.L * space.size() * sizeof(std::size_t);
+        if (space.basis.skipped && bound + cache <= limit && cache <= (64u << 20)) {
+            reuse_rows = true;
+            fixed += std::size_t(cache);
+            return std::size_t(bound + cache);
+        }
         return bound >= limit ? limit : std::size_t(bound);
     }
 
@@ -287,6 +301,18 @@ struct Kernel final : SectorProvider {
             effective[0](a, a) = space.energies[retained[a]];
         }
 
+        // Keep the incoming columns distinct even in the same symmetry
+        // component. A folded return through b may open new columns, so
+        // propagate the support of each effective row, not just V.
+        using Mask = std::uint64_t;
+        const int words = space.basis.skipped ? (count + 63) / 64 : 0;
+        std::vector<Mask> folded(std::size_t(words) * count * (order + 1)), live(words);
+        std::vector<std::pair<int, T>> cache;
+        std::vector<std::pair<std::size_t, std::size_t>> spans;
+        if (reuse_rows) {
+            cache.reserve(nonzeros);
+            spans.resize(d, {std::size_t(-1), 0});
+        }
         Dense rhs(1, count);
         std::vector<std::pair<int, T>> entries;
         const bool protected_shells = space.basis.protected_shells;
@@ -305,38 +331,70 @@ struct Kernel final : SectorProvider {
             }
             for (int i = 0; i < rows[n]; ++i) {
                 const int row = ordered[i];
-                entries.clear();
-                for (const auto &op : links.ops)
-                    space.projected(row, op, [&](int j, Complex z) {
-                        if (!omega[n - 1].active(inverse[j]))
-                            return;
-                        if constexpr (std::is_same_v<T, Real>)
-                            entries.emplace_back(inverse[j], z.real());
-                        else
-                            entries.emplace_back(inverse[j], z);
-                    });
-                // Match the summation order of the explicit V times Omega.
-                std::stable_sort(entries.begin(), entries.end(),
-                                 [](auto a, auto b) { return a.first < b.first; });
                 rhs.setZero();
-                for (std::size_t k = 0; k < entries.size();) {
-                    auto [j, v] = entries[k++];
-                    while (k < entries.size() && entries[k].first == j)
-                        v += entries[k++].second;
-                    if (v != T{})
-                        omega[n - 1].visit(j, [&](int a, T u) { rhs(0, a) += v * u; });
+                std::fill(live.begin(), live.end(), 0);
+                auto step = [&](int j, T v) {
+                    omega[n - 1].visit(j, [&](int a, T u) {
+                        if (words)
+                            live[a / 64] |= Mask(1) << (a % 64);
+                        rhs(0, a) += v * u;
+                    });
+                };
+                if (reuse_rows && spans[i].first != std::size_t(-1)) {
+                    for (auto j = spans[i].first; j < spans[i].second; ++j)
+                        step(cache[j].first, cache[j].second);
+                } else {
+                    entries.clear();
+                    for (const auto &op : links.ops)
+                        space.projected(row, op, [&](int j, Complex z) {
+                            if (inverse[j] < 0 || (!reuse_rows && !omega[n - 1].active(inverse[j])))
+                                return;
+                            if constexpr (std::is_same_v<T, Real>)
+                                entries.emplace_back(inverse[j], z.real());
+                            else
+                                entries.emplace_back(inverse[j], z);
+                        });
+                    std::stable_sort(entries.begin(), entries.end(),
+                                     [](auto a, auto b) { return a.first < b.first; });
+                    auto first = cache.size();
+                    for (std::size_t k = 0; k < entries.size();) {
+                        auto [j, v] = entries[k++];
+                        while (k < entries.size() && entries[k].first == j)
+                            v += entries[k++].second;
+                        if (v != T{}) {
+                            if (reuse_rows)
+                                cache.emplace_back(j, v);
+                            step(j, v);
+                        }
+                    }
+                    if (reuse_rows)
+                        spans[i] = {first, cache.size()};
                 }
                 if (i < count) {
                     effective[n].row(i) = rhs;
+                    if (words)
+                        for (int a = 0; a < count; ++a)
+                            if (rhs(0, a) != T{})
+                                folded[(n * count + i) * words + a / 64] |= Mask(1) << (a % 64);
                 } else {
-                    // P Omega_n vanishes for n>0. Only excluded rows
-                    // require the folded terms and energy denominators.
                     for (int k = 1; k < n; ++k)
-                        omega[n - k].visit(
-                            i, [&](int b, T u) { rhs.row(0) -= u * effective[k].row(b); });
-                    for (int a = 0; a < count; ++a) {
+                        omega[n - k].visit(i, [&](int b, T u) {
+                            if (!words) {
+                                rhs.row(0) -= u * effective[k].row(b);
+                                return;
+                            }
+                            for (int j = 0; j < words; ++j) {
+                                auto mask = folded[(k * count + b) * words + j];
+                                live[j] |= mask;
+                                for (; mask; mask &= mask - 1) {
+                                    int a = j * 64 + std::countr_zero(mask);
+                                    rhs(0, a) -= u * effective[k](b, a);
+                                }
+                            }
+                        });
+                    auto store = [&](int a) {
                         if (rhs(0, a) == T{})
-                            continue;
+                            return;
                         Real e = space.energies[retained[a]], f = space.energies[row];
                         if (protected_shells &&
                             std::abs(e - f) <=
@@ -347,7 +405,7 @@ struct Kernel final : SectorProvider {
                                 throw std::runtime_error(
                                     "leakage into a symmetry-forbidden sparse block at order " +
                                     std::to_string(n));
-                            continue;
+                            return;
                         }
                         if (std::abs(e - f) <= 1e-13L * std::max(std::abs(e), std::abs(f)))
                             throw std::runtime_error("resonance in sparse sector recursion");
@@ -355,7 +413,18 @@ struct Kernel final : SectorProvider {
                         if (protected_shells)
                             norms[n] += std::norm(x);
                         omega[n].append(allocation, a, x);
-                    }
+                    };
+                    if (words) {
+                        int skipped = count;
+                        for (int j = 0; j < words; ++j) {
+                            skipped -= std::popcount(live[j]);
+                            for (auto mask = live[j]; mask; mask &= mask - 1)
+                                store(j * 64 + std::countr_zero(mask));
+                        }
+                        *space.basis.skipped += skipped;
+                    } else
+                        for (int a = 0; a < count; ++a)
+                            store(a);
                 }
                 omega[n].next();
             }

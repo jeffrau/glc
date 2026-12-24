@@ -60,6 +60,8 @@ void spatial_response(json &out, const json &input, std::size_t n, std::optional
             {"graph_hits", result.graph_hits},
             {"max_states", result.max_states},
             {"largest_dense_workspace_estimate", result.max_workspace}};
+    if (result.method == "local_product_graph")
+        data["kernel"] = result.method;
     for (const auto &v : result.components)
         data["components"].push_back({{"channel", ids.at(v.channel)},
                                       {"id", v.id},
@@ -101,19 +103,65 @@ void quantum_spatial_response(json &out, const json &input, const ModelType &m, 
     spatial_response(out, input, n, spins, [&](const auto &probes, std::size_t order) {
         StaticRequest<Probe> request;
         request.limits = limits;
-        request.workspace_bytes = limits.dense_bytes_per_worker();
+        // The products solver divides the aggregate cap across workers.
+        request.workspace_bytes = limits.thermal_products ? limits.max_dense_workspace_bytes
+                                                         : limits.dense_bytes_per_worker();
         for (auto &q : probes)
             request.correlations.push_back(parse(q));
         return thermal_kubo(m, order, request, progress);
     });
 }
 
-template <class Probe, class ModelType, class Parse>
-void run_thermal_moments(json &out, const json &input, const ModelType &m, std::size_t n,
-                         const Limits &limits, Parse parse, Progress progress) {
+inline constexpr auto qfi_key = "quantum_fisher_information";
+inline constexpr auto qfi_convention =
+    "SLD Fisher matrix for unitary generators, cosine plus sine, beta";
+template <class Parse> void fisher_request(const json &input, Parse collect) {
+    if (!input.contains(qfi_key))
+        return;
+    const auto &spec = input.at(qfi_key);
+    if (!spec.is_object() || spec.size() != 1 || !spec.contains("probes") ||
+        !spec.at("probes").is_array() || spec.at("probes").empty())
+        throw std::invalid_argument("quantum_fisher_information requires a nonempty probes array");
+    std::set<std::string> names;
+    for (const auto &op : spec.at("probes")) {
+        if (!op.is_object() || !op.contains("name") || !op.at("name").is_string() ||
+            op.at("name") == "" || !names.insert(op.at("name").get<std::string>()).second)
+            throw std::invalid_argument("quantum Fisher probes need unique names");
+        collect(op);
+    }
+}
+
+inline void encode_fisher(json &out, const StaticResult &r) {
+    auto &data = out[qfi_key];
+    data = {{"channels", r.channels},
+            {"convention", qfi_convention},
+            {"components", json::array()},
+            {"covariance", json::array()},
+            {"finite_solves", r.clusters},
+            {"graph_hits", r.graph_hits},
+            {"worker_threads", r.workers},
+            {"max_states", r.max_states},
+            {"largest_dense_workspace_estimate", r.max_workspace}};
+    for (auto &v : r.components)
+        data["components"].push_back({{"channel", v.channel},
+                                      {"id", v.id},
+                                      {"position", {v.position[0], v.position[1], v.position[2]}}});
+    for (auto &[key, row] : r.covariance) {
+        if (std::all_of(row.begin(), row.end(), [](Complex z) { return z == Complex{}; }))
+            continue;
+        auto item = encode_moment_row(row);
+        item["a"] = key.a;
+        item["b"] = key.b;
+        item["delta"] = key.displacement;
+        data["covariance"].push_back(std::move(item));
+    }
+}
+
+template <class Parse>
+std::set<int> frequency_request(const json &input, std::size_t n, Parse collect) {
     constexpr auto key = "thermal_frequency_moments";
     if (!input.contains(key))
-        return;
+        return {};
     const auto &s = input.at(key);
     if (!s.is_object() || s.size() != 2 || !s.contains("probes") || !s.contains("powers") ||
         !s.at("probes").is_array() || s.at("probes").empty() || !s.at("powers").is_array() ||
@@ -125,22 +173,26 @@ void run_thermal_moments(json &out, const json &input, const ModelType &m, std::
             !powers.insert(k.get<int>()).second)
             throw std::invalid_argument(
                 "expected distinct nonnegative frequency powers with thermal order + power <= 32");
-    StaticRequest<Probe> req;
-    req.limits = limits;
-    req.workspace_bytes = limits.dense_bytes_per_worker();
     std::set<std::string> names;
     for (auto &op : s.at("probes")) {
         if (!op.is_object() || !op.contains("name") || !op.at("name").is_string() ||
             op.at("name") == "" || !names.insert(op.at("name").get<std::string>()).second)
             throw std::invalid_argument("thermal frequency moments need unique named probes");
-        req.correlations.push_back(parse(op));
+        collect(op);
     }
-    auto &data = out[key];
+    return powers;
+}
+
+template <class Solve>
+void encode_thermal_moments(json &out, const std::set<int> &powers, Solve solve) {
+    if (powers.empty())
+        return;
+    auto &data = out["thermal_frequency_moments"];
     data = {{"components", json::array()},
             {"means", json::array()},
             {"convention", "connected <A(0)^dagger ad_H^k B(R)> in beta, raw frequency powers"}};
     for (int power : powers) {
-        auto result = thermal_frequency_moment(m, n, power, req, progress);
+        auto result = solve(power);
         if (power == *powers.begin()) {
             data["channels"] = result.channels;
             for (auto &v : result.components)
@@ -158,6 +210,8 @@ void run_thermal_moments(json &out, const json &input, const ModelType &m, std::
                                     {"largest_dense_workspace_estimate", result.max_workspace},
                                     {"worker_threads", result.workers},
                                     {"enumeration", encode_enumeration(result.enumeration)}};
+        if (result.method == "local_product_graph")
+            data["calculations"][id]["kernel"] = result.method;
         auto &rows = data["moments"][id];
         rows = json::array();
         for (auto &[k, row] : result.covariance) {
@@ -170,5 +224,22 @@ void run_thermal_moments(json &out, const json &input, const ModelType &m, std::
             rows.push_back(std::move(item));
         }
     }
+}
+template <class Probe, class ModelType, class Parse>
+void run_thermal_moments(json &out, const json &input, const ModelType &m, std::size_t n,
+                         const Limits &limits, Parse parse, Progress progress) {
+    StaticRequest<Probe> req;
+    req.limits = limits;
+    req.workspace_bytes = limits.thermal_products ? limits.max_dense_workspace_bytes
+                                                  : limits.dense_bytes_per_worker();
+    if (input.contains(qfi_key)) {
+        fisher_request(input, [&](const json &op) { req.correlations.push_back(parse(op)); });
+        encode_fisher(out, thermal_qfi(m, n, req, progress));
+        req.correlations.clear();
+    }
+    auto powers =
+        frequency_request(input, n, [&](const json &op) { req.correlations.push_back(parse(op)); });
+    encode_thermal_moments(out, powers,
+                           [&](int k) { return thermal_frequency_moment(m, n, k, req, progress); });
 }
 } // namespace glc

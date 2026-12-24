@@ -1,3 +1,4 @@
+#include "abstract_pairs.hpp"
 #include "affine_observable.hpp"
 #include "coupled.hpp"
 #include "finite_kernels.hpp"
@@ -354,8 +355,8 @@ PairResult pair_detail::expand(const Model &model, const Observable &q, const Re
     const bool ising = reference.kind == Reference::Kind::Ising;
     if (limits.use_symmetry && !limits.symmetry && !probes.empty())
         limits.symmetry = std::make_shared<SymmetryRequest>();
-    if (limits.site_clusters || limits.site_level_bound || limits.require_site_certificate ||
-        !limits.parity_bloch || !limits.projective_bloch)
+    if ((limits.site_clusters && !limits.abstract_graphs) || limits.site_level_bound ||
+        limits.require_site_certificate || !limits.parity_bloch || !limits.projective_bloch)
         throw std::invalid_argument("two_particle requires interaction clusters and "
                                     "projective Bloch normalization");
     model.validate();
@@ -388,6 +389,14 @@ PairResult pair_detail::expand(const Model &model, const Observable &q, const Re
     auto &stats = out.pairs;
     stats.order = order;
     stats.double_occupancy = higher;
+    if (limits.abstract_graphs) {
+        if (target || coupled || !probes.empty() || !limits.site_graphs || limits.use_symmetry)
+            throw std::invalid_argument("abstract_graphs needs full pair interactions with site "
+                                        "graphs, without pair weights or spatial symmetry");
+        topology::spin_pairs(q.enabled ? prepare(q) : std::move(prepared), out, limits, progress);
+        check_pairs(stats);
+        return out;
+    }
     if (coupled)
         stats.coupled.emplace();
     // Reject an absent or unbounded bare projector before enumerating clusters.

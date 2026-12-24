@@ -1,7 +1,7 @@
 """Public calculations compile independently of solver execution."""
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from copy import deepcopy
 from decimal import Decimal
 from hashlib import sha256
@@ -47,7 +47,11 @@ class _calculation:
         self.exact = arithmetic == "rational"
         if arithmetic not in (None, "floating", "quad", "rational"):
             raise ValueError("unknown arithmetic")
-        if algorithm not in (None, "clusters", "sites", "rectangles"):
+        if algorithm == "virtual" and kind != "high_field":
+            raise ValueError("virtual requires high_field")
+        if algorithm == "inverse_response" and (kind != "local_product" or arithmetic not in (None, "floating")):
+            raise ValueError("inverse_response requires floating local_product")
+        if algorithm not in (None, "clusters", "sites", "rectangles", "virtual", "inverse_response", "abstract_graphs"):
             raise ValueError("unknown expansion algorithm")
         if backend not in (None, "spin", "local"):
             raise ValueError("backend must be spin or local")
@@ -59,13 +63,19 @@ class _calculation:
         local = not self.classical and (kind == "local_product" or not ordinary or backend == "local")
         if local and (kind in ("ising", "high_field") or backend == "spin"):
             raise ValueError("this expansion requires ordinary spin sites and exchanges")
-        if (self.thermal or local) and algorithm not in (None, "clusters"):
+        if algorithm == "abstract_graphs" and (
+                self.classical or (self.thermal and (not ordinary or local or arithmetic == "quad"))
+                or (not self.thermal and arithmetic not in (None, "floating"))):
+            raise ValueError("abstract_graphs requires floating ground states or floating or rational thermal spins")
+        if (self.thermal or local) and algorithm not in (
+                None, "clusters", "inverse_response", "abstract_graphs"):
             raise ValueError("this expansion requires clusters")
+        self._exact_graphs = self.thermal and self.exact and algorithm == "abstract_graphs"
         if self.exact and not self.classical:
-            if local or kind == "high_field" or any(_twice_spin(s["spin"]) != 1
-                                                   for s in m._spaces.values()):
+            if local or kind == "high_field" or (not self._exact_graphs and any(
+                    _twice_spin(s["spin"]) != 1 for s in m._spaces.values())):
                 raise ValueError("rational expansions require ordinary spin-half Ising or thermal input")
-            if self.thermal and algorithm is not None:
+            if self.thermal and algorithm not in (None, "abstract_graphs"):
                 raise ValueError("omit algorithm for rational thermal calculations")
             if not self.thermal:
                 if algorithm not in (None, "sites"):
@@ -110,8 +120,8 @@ class _calculation:
     def add_observable(self, name, op=_MISSING):
         """Attach an expectation and, at high temperature, its source response.
 
-        Supply (name, op) or a nonempty mapping of names to operators. Floating thermal
-        and frequency moment calculations support multiple sources. A mapping is
+        Supply (name, op) or a nonempty mapping of names to operators. Floating thermal,
+        rational thermal graph and frequency moment calculations support multiple sources. A mapping is
         added in iteration order after all entries have passed validation.
         """
         if op is _MISSING:
@@ -129,7 +139,8 @@ class _calculation:
                 raise ValueError(f"duplicate observable name {label!r}")
             if (self.obs or pending) and self.exp.get("field_order", 2) > 2:
                 raise ValueError("field_order above two requires a single thermal observable")
-            if (self.obs or pending) and (not (self.thermal or self.frequency) or self.exact):
+            if (self.obs or pending) and (not (self.thermal or self.frequency) or
+                                      (self.exact and not self._exact_graphs)):
                 raise ValueError("this expansion supports only one observable")
             data = self.layout.probe(probe)
             if self.exact and not self.classical and "tensors" in data:
@@ -143,9 +154,11 @@ class _calculation:
         Accepts (name, op) or a mapping of names to operators. Use
         add_susceptibility(first, second) for individual response pairs.
         Sources registered by add_observable keep all their mutual responses.
-        Requires floating high_temperature with field_order=2.
+        Requires field_order=2 and floating thermal or rational thermal graph input.
+        With abstract_graphs, selected bilinear bond tensors are supported
+        here as means only.
         """
-        if not self.thermal or self.exact or self.exp.get("field_order", 2) != 2:
+        if not self.thermal or (self.exact and not self._exact_graphs) or self.exp.get("field_order", 2) != 2:
             raise ValueError("add_expectation requires floating high_temperature and field_order=2")
         before = set(self.obs)
         self.add_observable(name, op)
@@ -158,7 +171,7 @@ class _calculation:
         By default at least one name must come from add_expectation.
         With spatial=True save the connected Kubo response by displacement
         for arbitrary later momenta. This also accepts pairs already implicit
-        in add_observable. Requires floating or quad high_temperature clusters.
+        in add_observable. Requires floating or quad thermal clusters, or thermal abstract graphs.
         """
         second = first if second is None else second
         for key in (first, second):
@@ -169,8 +182,8 @@ class _calculation:
         if (first, second) in self._spatial_pairs or (second, first) in self._spatial_pairs:
             raise ValueError("duplicate susceptibility pair")
         if spatial:
-            if (self.kind != "high_temperature" or self.exact or
-                    self.exp.get("algorithm", "clusters") != "clusters" or
+            if (self.kind != "high_temperature" or (self.exact and not self._exact_graphs) or
+                    self.exp.get("algorithm", "clusters") not in ("clusters", "abstract_graphs") or
                     self.exp.get("field_order", 2) != 2 or self.exp["order"] < 2):
                 raise ValueError("spatial susceptibility requires floating high_temperature "
                                  "clusters, order >= 2 and field_order=2")
@@ -185,7 +198,9 @@ class _calculation:
     def _sector(self, kind, momenta, evaluate_at, **options):
         self._zero(exact=kind == "one")
         algo = self.exp.get("algorithm", "clusters")
-        if algo == "rectangles" or (kind == "pair" and algo != "clusters"):
+        if algo == "inverse_response":
+            raise ValueError("use add_static_response(..., gap=True) for the selected pole")
+        if algo == "rectangles" or (kind == "pair" and algo not in ("clusters", "abstract_graphs")):
             raise ValueError("excitation sector incompatible with algorithm")
         if kind in self.sectors or (self.sectors and "isolated" in self.sectors | {kind}):
             raise ValueError("repeated or incompatible excitation sector")
@@ -220,7 +235,8 @@ class _calculation:
     def add_two_particle(self, *, levels=None, momenta=None, evaluate_at=None, particle_grading=None):
         """Request one-particle hopping and the full irreducible pair interaction.
 
-        Use floating interaction clusters. On the saved result, call
+        Use floating interaction clusters or algorithm="abstract_graphs".
+        Pair spectral weights require interaction clusters. On the saved result, call
         pair_bound_series(momenta) for pole series or pair_spectrum(momenta,
         cutoff=...) for levels at a given coupling. To obtain weights, add
         named probes with add_dynamical_structure_factor() before running.
@@ -252,8 +268,9 @@ class _calculation:
                      particle_grading=particle_grading)
 
     def _probes(self, section, probes, **options):
-        if not (section in ("static_structure", "thermal_frequency_moments", "time_correlations") and
-                self.thermal and not self.exact):
+        if not (section in ("static_structure", "thermal_frequency_moments",
+                            "thermal_cumulants", "quantum_fisher_information", "time_correlations") and self.thermal and
+                (not self.exact or self._exact_graphs)):
             self._zero()
         if section in self.options or not isinstance(probes, Mapping) or not probes:
             raise ValueError("expected one nonempty mapping of named probes per measurement family, "
@@ -275,15 +292,45 @@ class _calculation:
         """Ordered, connected equal-time tensors of named operators."""
         self._probes("static_structure", probes, momenta=momenta, pairs=pairs)
 
+    def add_cumulants(self, probes, *, orders):
+        """Request connected equal-time cumulants of each named onsite sum.
+
+        For ordinary quantum spin high-temperature expansions. The order in
+        the probe is independent of the order in beta. Each series is the
+        indicated derivative at zero of log Tr[exp(t M) exp(-beta H)].
+        Use result.cumulant(name, k) to read it. With abstract_graphs every
+        source must be uniform and conserved. Allow for trace order N+k.
+        """
+        if not self.thermal or self.exact or self.classical or self.layout.local:
+            raise ValueError("cumulants require ordinary floating thermal spins")
+        if not isinstance(orders, Iterable) or isinstance(orders, (str, bytes, Mapping)):
+            raise ValueError("provide a sequence of cumulant orders")
+        ks = [_order(k, "cumulant order") for k in orders]
+        if not ks or len(set(ks)) != len(ks) or min(ks) < 1 or max(ks) > 32:
+            raise ValueError("expected distinct cumulant orders from 1 through 32")
+        self._probes("thermal_cumulants", probes, orders=ks)
+
+    def add_quantum_fisher_information(self, probes):
+        """Save the SLD Fisher matrix of named unitary generators through beta^order.
+
+        Read the density with qfi() at any momentum or use qfi_at() for a
+        displacement. For pure ground states request the equal-time table.
+        """
+        if (self.kind != "high_temperature" or self.classical or
+                (self.exact and not self._exact_graphs)):
+            raise ValueError("QFI requires quantum high_temperature with floating, quad "
+                             "or rational abstract graphs")
+        self._probes("quantum_fisher_information", probes)
+
     def add_frequency_moments(self, probes, *, powers):
         """Expand selected raw frequency moments of named probes in beta.
 
         For floating quantum high_temperature calculations, including local
-        systems. Each power k returns the ordered <A† ad_H^k B> series through
+        systems, or rational thermal abstract_graphs. Each power k returns the ordered <A† ad_H^k B> series through
         the requested thermal order. Power zero is connected. Read with
         result.frequency_moment() or result.frequency_moment_at().
         """
-        if not self.thermal or self.exact or self.classical:
+        if not self.thermal or (self.exact and not self._exact_graphs) or self.classical:
             raise ValueError("thermal frequency moments require floating quantum high_temperature")
         if isinstance(powers, (str, bytes, Mapping)):
             raise ValueError("provide a sequence of frequency powers")
@@ -296,7 +343,7 @@ class _calculation:
 
     def add_covariances(self, *, momenta=None, pairs=None):
         """Compute equal-time covariances of all named thermal observables during run()."""
-        if not self.thermal or self.exact or not self.obs:
+        if not self.thermal or (self.exact and not self._exact_graphs) or not self.obs:
             raise ValueError("add_covariances requires named floating thermal observables")
         if "static_structure" in self.options:
             raise ValueError("equal-time measurements already requested")
@@ -304,25 +351,50 @@ class _calculation:
             {k: v for k, v in dict(momenta=momenta, pairs=pairs).items() if v is not None})
 
     def add_static_response(self, op=None, *, kind="field", contact=None, wavevector=None,
-                            a_power=0, b_power=0):
+                            a_power=0, b_power=0, gap=False, method="auto"):
         """Request a zero-temperature energy derivative for a field, twist or general source.
 
         Supply the linear insertion op, quadratic contact, or both. a_power
         and b_power multiply the respective terms by lambda to power 0 or 1.
         wavevector modulates the linear insertion. For kind='field' read
         result.static_response().susceptibility. For equal-time products
-        use add_static_structure_factor(). See docs/python/response.md.
+        use add_static_structure_factor(). For local_product with
+        algorithm="inverse_response" or algorithm="abstract_graphs",
+        gap=True also returns the excitation visible in this field channel
+        as result.static_response().gap. With abstract_graphs and a linear
+        source, method="auto" uses the inverse moment unless requesting a gap.
+        Use method="direct" to force energy derivatives. See docs/python/response.md.
         """
         self._zero()
         if (kind not in ("field", "derivative", "twist") or "static_response" in self.options
                 or (op is None and contact is None) or (wavevector is not None and op is None)):
             raise ValueError("invalid or repeated static response")
+        pole = (self.exp["kind"] == "local_product" and
+                self.exp.get("algorithm") in ("inverse_response", "abstract_graphs"))
+        if not isinstance(gap, bool) or (gap and not pole):
+            raise ValueError("gap=True requires algorithm='inverse_response' or local_product with abstract_graphs")
         data = dict(kind=kind)
+        if method not in ("auto", "direct", "inverse_moment"):
+            raise ValueError("static response method must be auto, direct or inverse_moment")
+        if method != "auto":
+            if gap or self.exp.get("algorithm") == "inverse_response":
+                raise ValueError("inverse_response does not accept an explicit static response method")
+            if method == "inverse_moment" and (op is None or self.exp.get("algorithm") != "abstract_graphs"):
+                raise ValueError("inverse_moment requires abstract_graphs and a linear source")
+            data["method"] = method
+        if gap:
+            data["gap"] = True
         for key, source, power in (("A", op, a_power), ("B", contact, b_power)):
             if power not in (0, 1) or (power and source is None):
                 raise ValueError("invalid static source power")
             if source is not None:
-                data[key] = self.layout.probe(source, wavevector if key == "A" else None)
+                mode = wavevector if key == "A" else None
+                if mode is not None and self.exp.get("algorithm") == "abstract_graphs" and any(
+                        not (2*float(x)).is_integer() for x in mode):
+                    if gap or any(any(offset) for _, _, offset in self.layout.location.values()):
+                        raise ValueError("generic wavevectors need unshifted blocks and no gap")
+                    mode = None
+                data[key] = self.layout.probe(source, mode)
                 if power:
                     data[key.lower()+"_power"] = power
         if wavevector is not None:
@@ -337,6 +409,9 @@ class _calculation:
         exp = dict(self.exp)
         if exp.get("field_order", 2) > 2 and len(self.obs) != 1:
             raise ValueError("field_order above two requires a single thermal observable")
+        if exp.get("algorithm") == "inverse_response" and (
+                coupled or "static_response" not in self.options or self.obs or self.sectors):
+            raise ValueError("inverse_response requires add_static_response alone")
         if "auxiliary_field" in exp and not coupled:
             if exp.setdefault("algorithm", "sites") != "sites":
                 raise ValueError("auxiliary_field with clusters requires glc.experimental.coupled")
@@ -418,7 +493,8 @@ class _calculation:
         lines.append("sectors: " + ", ".join(sorted(sectors)))
         if self.layout.local and "one" in sectors:
             lines.append("levels: " + str(self.exp.get("excitation_levels", "lowest_multiplet")))
-        for channel in ("dynamics", "static_structure", "thermal_frequency_moments"):
+        for channel in ("dynamics", "static_structure", "thermal_frequency_moments", "thermal_cumulants",
+                        "quantum_fisher_information"):
             if channel in cfg:
                 lines.append(channel + ": " + ", ".join(p["name"] for p in cfg[channel]["probes"]))
         rows = self.layout.sites
@@ -469,15 +545,31 @@ def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None
     Use add_observable() for source derivatives through order-1 and
     add_covariances() for ordered equal-time products through order.
     Use add_expectation() with optional add_susceptibility() to select
-    responses. Use add_frequency_moments() to expand quantum spectral
+    responses. Use add_cumulants() for connected equal-time moments
+    of onsite sums and add_frequency_moments() to expand quantum spectral
     moments through the full thermal order.
     For one observable Q, field_order=k also gives derivatives of log Z
     through degree k in H-sQ at s=0, with the physical field held fixed.
     Read these with result.field_derivative(name, k).
     Call run() to compute the series. Matrix sites and blocks select the
     local backend. Classical descriptors use the unit-spin
-    thermal backend with floating equal-time data. Quantum rational arithmetic
-    requires supported spin-half inputs.
+    thermal backend with floating equal-time data. The default quantum rational
+    solver requires supported spin-half inputs.
+    For quantum spins, algorithm="abstract_graphs" normally uses integer
+    traces for compatible equal-spin XYZ models. For floating positive
+    frequency moments on extended lattices with spin >= 3/2, auto can
+    select local products based on order, power, exchange and probe count.
+    Check result["kernel"]. Other floating spin Hamiltonians use induced
+    site graphs, including fields, mixed spins and directed exchange.
+    Set limits={"thermal_graph_kernel": "products"} for local
+    traces of thermodynamics, field responses, spatial correlations and
+    frequency moments (order + power <= 12). Outside the integer class,
+    auto prefers products with any spin >= 1 within these limits, except
+    for bond probes, quantum Fisher information and equal-time cumulants.
+    Small coupled systems with at most 1024 states per finite component
+    favour matrix traces subject to the basis and workspace limits.
+    "integer" and "general" force integer and finite matrix traces.
+    See docs/python/abstract-graphs.md for limits.
     See docs/python/response.md for susceptibility versus covariance.
     """
     calc = _calculation(m, "high_temperature", order=order, algorithm=algorithm,
@@ -499,16 +591,22 @@ def high_field(m, *, order, reference_fields=None, algorithm=None, arithmetic=No
     and contributes -h.S to H0 directly, without g or mu_b. The solver uses
     H(lambda) = (1-lambda) H0 + lambda Hphysical. Equal field magnitudes
     separate different total spin-deviation numbers at lambda=0.
+    Use algorithm="abstract_graphs" for floating induced graphs with
+    bond measurements, one-particle weights or the full pair interaction.
+    See docs/python/abstract-graphs.md.
     Energy-only requests with reference_fields default to induced sites.
     Set algorithm="clusters" for interaction clusters. Measurements and
-    excitation sectors continue to use the interaction algorithm.
+    excitation sectors use that algorithm by default. For an exact product
+    vacuum, algorithm="virtual" with add_excitations() computes the hopping
+    series using virtual configurations modulo translations. It requires a
+    certified vacuum and separated one-particle reference energies.
     Omit reference_fields to keep the full physical onsite terms in H0.
     """
     calc = _calculation(m, "high_field", order=order, algorithm=algorithm, arithmetic=arithmetic,
                         symmetry=symmetry, limits=limits)
     if reference_fields is not None:
-        if algorithm not in (None, "clusters", "sites"):
-            raise ValueError("reference_fields requires clusters or energy-only sites")
+        if algorithm not in (None, "clusters", "sites", "virtual", "abstract_graphs"):
+            raise ValueError("reference_fields requires clusters, virtual or energy-only sites")
         fields = []
         for row in _ordered(reference_fields, m._spaces):
             v = _plain(row)
@@ -528,9 +626,16 @@ def high_field(m, *, order, reference_fields=None, algorithm=None, arithmetic=No
 
 
 def ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=None,
-          symmetry=None, limits=None):
+          symmetry=None, limits=None, reference_branch=None):
     """Expand about the specified local spin directions.
 
+    A pattern with lower reference energy in the same cell invalidates the
+    supplied axes. Large cells are screened by reversal and local relaxation.
+    Use reference_branch="formal" only to continue a specified Ising branch
+    for floating energy or expectations. This skips the cell stability screen
+    and the results may belong to a metastable phase.
+    Select algorithm="abstract_graphs" to reuse induced graphs in floating
+    calculations without auxiliary fields. See docs/python/abstract-graphs.md.
     Numerical energy-only calculations default to induced sites, including
     mixed longitudinal/transverse exchanges. Use algorithm="clusters" for
     interaction clusters. For a site calculation, limits={"site_level_bound":
@@ -548,6 +653,10 @@ def ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=No
         raise ValueError("Ising requires a reference axis for each spin")
     calc = _calculation(m, "ising", order=order, axes=axes, algorithm=algorithm,
                         arithmetic=arithmetic, symmetry=symmetry, limits=limits)
+    if reference_branch is not None:
+        if reference_branch != "formal":
+            raise ValueError('reference_branch must be "formal" or None')
+        calc.exp["reference_branch"] = reference_branch
     if auxiliary_field is None:
         return calc
     scalar = isinstance(auxiliary_field, (Real, Decimal))
@@ -590,6 +699,12 @@ def local_product(m, *, order, blocks=None, strong=None, block_origins=None,
     method="characters" to their mapping for joint unitary actions.
     See docs/internal-symmetry.md.
     Call add_excitations() to retain local levels and run() to solve.
+    Use algorithm="abstract_graphs" to group induced block supports in
+    floating calculations. See docs/python/abstract-graphs.md.
+    For a single block per cell with a closed field channel, the optional
+    algorithm="inverse_response" takes add_static_response alone. Use
+    gap=True on the measurement to follow its isolated pole. Unsupported
+    models raise ValueError. See docs/python/response.md.
     See docs/python/references.md for translated blocks and level choices.
     """
     calc = _calculation(m, "local_product", order=order, blocks=blocks, arithmetic=arithmetic,

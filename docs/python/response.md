@@ -1,6 +1,6 @@
 # Susceptibility, fluctuations and ground-state derivatives
 
-[Observables](observables.md) · [Correlations](correlations.md) · [Python guide](../python-interface.md)
+[Observables](observables.md) · [Correlations](correlations.md) · [Python guide](../python-interface.md) · [Abstract graphs](abstract-graphs.md)
 
 A field response asks how an expectation changes when you perturb the
 Hamiltonian. An equal-time measurement asks for a product of operators
@@ -175,7 +175,16 @@ passing zero reads the ordinary real series, including on older results.
 A nonzero momentum requires saved spatial data. Reading a susceptibility
 never launches a solver.
 
-Use floating or quad arithmetic, ordinary high-temperature clusters and
+Call `result.susceptibility_at(first, second, delta=[1])` to select a
+real-space displacement. This translates the second operator by one
+cell and returns the connected series without a site divisor.
+For example, `result.susceptibility_at("x", delta=[1])` uses the named
+source on both ends. Names, weighted combinations such as
+`{"x": 2, "z": -1}` and individual sites all work on saved spatial results.
+The [abstract graph solver](abstract-graphs.md#exact-spatial-rows-and-frequency-moments)
+supports this option with floating and rational coefficients.
+
+For ordinary high-temperature clusters use floating or quad arithmetic and
 `field_order=2`. Quantum spins, general quantum sites, grouped spins and
 classical spins share this interface. Spatial queries can cost substantially
 more than uniform responses. At order $N$ the susceptibility needs
@@ -237,6 +246,74 @@ matrix powers. The quadratic bridge and analytic path shortcuts are
 disabled for these requests. Use the default if you only need the
 linear response.
 
+## Equal-time cumulants
+
+Use `add_cumulants` for fluctuations of a sum $M$ of onsite operators.
+For each name and positive integer $k$, the series returned by
+`result.cumulant(name, k)` is
+
+$$
+C_k(\beta) = \left.\frac{1}{N_s}\frac{\partial^k}{\partial t^k}
+\log \operatorname{Tr}\left[e^{tM} e^{-\beta H}\right]\right|_{t=0}.
+$$
+
+The logarithm removes disconnected parts before the division by the
+number of spins. The derivative includes the factorial. The first
+cumulant is the mean per spin and the second is the variance per spin.
+For a distribution symmetric about zero, the fourth and sixth connected
+moments of the total $M$ are $\langle M^4\rangle-3\langle M^2\rangle^2$
+and $\langle M^6\rangle-15\langle M^4\rangle\langle M^2\rangle
++30\langle M^2\rangle^3$. GLC also includes all odd moments needed
+when that symmetry is absent.
+
+```python
+import glc
+
+model = glc.model(field=[0, 0, 2])
+model.add_spin(0.5)
+calc = glc.high_temperature(model, order=8)
+calc.add_cumulants({"x": glc.spin("x"), "z": glc.spin("z")}, orders=[2, 4, 6])
+result = calc.run()
+cx6 = result.cumulant("x", 6)
+cz4 = result.cumulant("z", 4, per="cell")
+print(cx6.coefficients[0])                    # 0.25
+print(cz4.coefficients[0])                    # -0.125
+```
+
+In this example $S^x$ has equal probabilities for both outcomes at every
+temperature. Its sixth cumulant stays at $1/4$ even though the transverse
+field response changes with temperature. The identity
+$D_k=\beta^k C_k$ for the field derivatives above holds when $[H,M]=0$.
+For general probes the separate exponentials in the equal-time trace
+are essential.
+
+* Each name selects one translated sum at zero momentum. Use `spin`,
+  `moment` (including local $g$ and $\mu_B$), site weights or Hermitian
+  `onsite` matrices. Each sum has its own cumulants. Mixed derivatives
+  between names and bond probes are outside this interface.
+* Choose distinct cumulant orders 1 through 32 independently of
+  `field_order`. Each result uses the full requested thermal order
+  (2 through 19, subject to resources). Ordinary quantum spin models
+  support floating arithmetic and optional `arithmetic="quad"`.
+  When subtracting nearly equal quad values, use the saved decimal
+  coefficients from `result.to_decimal_dict()["series"]`. For example,
+  `cumulant_0_6_per_site` holds the sixth cumulant of the first probe.
+* The solver enumerates connected induced site sets through $N+1$ sites
+  for thermal order $N$. Graph reuse checks the onsite Hamiltonians,
+  oriented exchanges and all probes. It works independently of spatial
+  symmetry settings. `limits={"thermal_graphs": False}` keeps translated
+  placements separate. Requesting other response families can also
+  trigger their own cluster calculations.
+* The usual `max_clusters`, `max_states`, `max_support_workspace_bytes`
+  and `max_local_workspace_bytes` limits apply. Dense finite traces grow
+  quickly with spin and cluster size. At $N+1$ sites the leading weight
+  uses each edge of a spanning tree exactly once. For $N\le 10$ on
+  sufficiently sparse graphs GLC sums these trees, integrating the
+  relative insertion times to preserve operator ordering. Set
+  `limits={"selection_rules": False}` to use full traces on this layer
+  too. Inspect `result["thermal_cumulants"]` for placement counts, graph
+  counts, finite trace sizes and tree statistics.
+
 ## Ordered products
 
 The equal-time tensor uses $\langle A^\dagger B\rangle_c$, with the
@@ -246,6 +323,9 @@ matrix is Hermitian and an off-diagonal entry can be imaginary.
 
 ```text
 calc.add_covariances(*, momenta=None, pairs=None)
+calc.add_cumulants(probes, *, orders)
+r.cumulant(name, order, *, per='site')
+r.susceptibility_at(first, second=None, *, delta=(0,))
 calc.add_static_structure_factor(probes, *, momenta=None, pairs=None)
 r.variance(name, *, momentum=(0,), per='site')
 r.covariance(first, second, *, momentum=(0,), per='site')
@@ -287,8 +367,8 @@ take real coefficients only.
 - `add_observable` requests expectations and, for a thermal calculation,
   their source derivatives. Reading them or changing their real linear
   combination uses saved coefficients.
-- `add_covariances()` requests a separate equal-time pass for all named
-  floating thermal sources during `run()`. Add at least one source first.
+- `add_covariances()` requests equal-time data for all named
+  thermal sources on supported backends during `run()`. Add at least one source first.
 - `add_static_structure_factor(probes)` requests equal-time data for the
   explicit mapping instead. Use this if you need only correlations, want
   a different selection, or are working at zero temperature. It does not
@@ -379,7 +459,7 @@ H(\lambda,h)=H_0+\lambda V+h\lambda^p A+
 $$
 
 ```text
-calc.add_static_response(op=None, *, kind='field', contact=None, wavevector=None, a_power=0, b_power=0)
+calc.add_static_response(op=None, *, kind='field', contact=None, wavevector=None, a_power=0, b_power=0, gap=False, method='auto')
 r.static_response(*, per='site')
 ```
 
@@ -388,6 +468,17 @@ The powers `a_power` and `b_power` are independently 0 or 1. A term in
 $H_0$ usually has power zero. A derivative of an exchange multiplied by
 $\lambda$ has power one. The solver includes two linear insertions for
 the second derivative and one insertion of the contact term.
+
+With `algorithm="abstract_graphs"` and a linear source, `method="auto"`
+uses the [inverse moment](abstract-graphs.md#zero-temperature-expansions)
+for the curvature. Set `method="direct"` to differentiate the ground
+energy or `method="inverse_moment"` to require the moment calculation.
+The latter requires a linear source and abstract graphs. Contact-only
+requests and ordinary expansions use direct derivatives. The separate
+`gap=True` and `algorithm="inverse_response"` calculations require
+`method="auto"`. Read `result["static_calculation"]["method"]` for the
+method used in new results. A resource limit or an unsupported selection
+raises an error.
 
 **Sign convention.** Here the linear term is $+hA$. For the physical
 coupling $-hM$ choose $A=-M$ if the first derivative is needed.
@@ -457,8 +548,11 @@ to the chosen angle or gradient.
 ### A modulated source on dimers
 
 `wavevector` multiplies the linear insertion in cell $R$ by
-$\exp(2\pi i\,\mathbf q\cdot R)$. Each component must be integer or
-half-integer so the sign is real. A bond uses the translated cell of
+$\exp(2\pi i\,\mathbf q\cdot R)$. For the ordinary algorithms, use integer
+or half-integer components so the sign is real. The direct
+[abstract graph response](abstract-graphs.md#zero-temperature-expansions)
+also accepts arbitrary real cell wavevectors for onsite probes on
+unshifted blocks. A bond uses the translated cell of
 the first supplied endpoint. Set the signs **within** a cell with
 weights. The contact term stays uniform.
 
@@ -486,3 +580,89 @@ For a general momentum, use the [equal-time Fourier tensor](correlations.md#basi
 when that is the desired observable. Its momentum argument includes the
 physical basis positions and does not have the commensurability restriction
 of a real static derivative.
+
+### Susceptibility and a selected gap from inverse response
+
+For a single block per translation cell, `algorithm="inverse_response"`
+can compute a static field response and follow the excitation visible
+in that field at the same momentum. The default `local_product` algorithm
+remains `"clusters"`. To use induced graph enumeration for a selected
+pole, set `algorithm="abstract_graphs"` and request `gap=True` with
+the same restrictions. Without `gap=True` this uses the direct field
+response. An unsupported inverse response raises an error.
+
+Here each vertical bond is a singlet dimer at zero coupling. The source
+is staggered between cells and changes sign between the two layers.
+
+```python
+import glc
+
+bilayer = glc.model(glc.unit_cell([1, 0], [0, 1]))
+a, b = [bilayer.add_spin(0.5, [0, 0]) for _ in range(2)]
+bilayer.add_exchange(a, b, [0, 0], 1)
+for site in (a, b):
+    bilayer.add_exchange(site, site, [1, 0], 1)
+    bilayer.add_exchange(site, site, [0, 1], 1)
+
+calc = glc.local_product(bilayer, blocks=[[a, b]], order=5,
+                         algorithm="inverse_response")
+odd = glc.spin("z", weights=[1, -1])
+calc.add_static_response(odd, wavevector=[0.5, 0.5], gap=True)
+result = calc.run(threads=1)
+response = result.static_response()
+assert response.susceptibility.coefficients[:4] == (1, 4, 13, 39.5)
+assert response.gap.coefficients[:4] == (1, -2, 0, -1.5)
+```
+
+`result.energy` and `result.energy_per_cell` remain available. For
+matrix sites without a physical spin count use `static_response(per="cell")`.
+The per-cell response counts both spins on a dimer. The gap always
+has units of energy. The probe selects the branch. A lower energy
+excitation in a different symmetry sector can be invisible to it.
+
+Omit `gap=True` for the static measurement alone. A request for the gap
+also solves the frequency-dependent problem as a series. The solver
+inverts the full matrix of responses between blocks on each finite
+graph before projecting onto the signs of the source. At zero frequency
+it inverts the linked result to recover the susceptibility. At the bare
+excitation energy it follows a simple zero of the inverse response.
+This retains virtual transitions through the other states of each
+cluster. For full bands and real-space hopping use the default algorithm
+and [add_excitations](excitations.md).
+
+**When the backend applies**
+
+* Use floating arithmetic, one block of 2 to 16 levels per cell, a
+  unique local ground state, and interblock perturbations only. The
+  local Hamiltonian must be diagonal in the supplied basis or in the
+  even and odd combinations of mirror pairs of basis states. This
+  includes singlet dimers and diagonal local matrix models.
+* Request only `add_static_response` with one Hermitian onsite field,
+  zero source power and no contact. Use integer or half-integer components
+  in reciprocal lattice units. In the local energy basis the field must
+  have just one transition between the vacuum and an excited level,
+  with real or purely imaginary amplitude.
+* GLC tests the assembled bonds for a real representation and conserved
+  signs of the local levels. Each end of every interaction must be odd
+  under some conserved sign. The part in the probe's symmetry channel
+  must couple that transition directly to itself. These conditions let
+  GLC drop singly used bridges beyond the isolated bond. For the gap,
+  the selected level must also be isolated within its channel and
+  below twice the smallest local excitation energy at zero coupling.
+  This test concerns the series origin. It cannot rule out a later
+  crossing or decay at finite coupling.
+* Omit spatial and internal symmetry options. Graph reuse accounts
+  for bond direction, coupling and source signs automatically.
+  `limits={"local_graphs": False}` disables that reuse and
+  `limits={"selection_rules": False}` disables bridge pruning for
+  small controls. Both still require the channel checks.
+
+The resource limits apply to intermediate supports (`max_clusters`),
+the largest conserved sector (`max_states`), graph and product indices
+(`max_support_workspace_bytes`) and the combined wave histories of
+all retained graphs (`max_local_workspace_bytes`). The product index
+covers the whole finite basis even when a sector is small.
+`result["cluster_count"]` counts retained translated supports,
+`result["inverse_response"]["topologies"]` counts graph groups and
+`result["static_calculation"]["finite_solves"]` counts groups with
+nonzero net weight after subcluster subtraction.

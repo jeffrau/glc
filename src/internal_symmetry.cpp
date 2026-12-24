@@ -444,6 +444,10 @@ bool needs_internal(const CompiledModel &c, const InternalSymmetry &settings, bo
     }
     if (settings.mode == Mode::off || !rules || !sectors || c.thermal)
         return false;
+    return overlapping_intervals(c, sectors);
+}
+
+bool overlapping_intervals(const CompiledModel &c, int sectors) {
     // If the interval proof works for the whole unit cell it also works
     // for every subset and every translated copy, at arbitrary order.
     Real low = std::numeric_limits<Real>::infinity(), other = low, high = 0;

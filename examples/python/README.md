@@ -146,6 +146,7 @@ local-system guide for conventions and limits.
 | [saved_spectrum.py](saved_spectrum.py) | Evaluate another momentum path using saved hopping and amplitudes. | Reads `dynamics.json` from the chain dynamics example. |
 | [compass_angle_sweep.py](compass_angle_sweep.py) | Sweep the spin-one ferromagnetic Heisenberg-compass couplings. | spglib, two workers, three angles at order four. |
 | [extrapolation.py](extrapolation.py) | Compare Padé, Dlog-Padé and differential approximants. | spglib for the packaged model. |
+| [thermal_qfi.py](thermal_qfi.py) | Compare [staggered QFI on the Heisenberg chain](../../docs/python/thermal-qfi.md) at several orders and Padé degrees. | Writes `thermal-qfi.json` for the [figure script](../../docs/python/figures/plot_qfi.py). |
 | [entropy_exact.py](entropy_exact.py) | Check entropy continuation against an analytic gapless example. | Explicit low-temperature inputs. |
 | [entropy_spin_one.py](entropy_spin_one.py) | Use an independent ground energy and assumed $T^2$ heat capacity. | Two workers, order 8. Inspect rejected fits. |
 | [xx_chain_high_temperature.py](xx_chain_high_temperature.py) | Compute spin-half XX coefficients. | spglib, order 8. |

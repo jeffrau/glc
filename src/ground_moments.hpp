@@ -9,14 +9,15 @@ struct GroundMoments {
     std::vector<MomentRow> means;
     std::map<int, std::map<HoppingKey, MomentRow>> moments;
     std::size_t solves = 0, compact = 0, states = 0, workspace = 0;
+    std::size_t topologies = 0, embeddings = 0, subtractions = 0, candidates = 0;
     int workers = 1;
     Real residual = 0;
 };
 GroundMoments ground_moments(const Model &, const Reference &, std::size_t,
                              const std::vector<Observable> &, const std::vector<int> &, Limits,
-                             Progress);
+                             Progress, bool include_means = false);
 GroundMoments ground_moments(const CompiledModel &, std::size_t, const std::vector<LocalProbe> &,
-                             const std::vector<int> &, Limits, Progress);
+                             const std::vector<int> &, Limits, Progress, bool include_means = false);
 } // namespace glc::experimental
 
 namespace glc {

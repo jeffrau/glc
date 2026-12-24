@@ -1,9 +1,12 @@
 #include "glc/static_response.hpp"
+#include "compensated_sum.hpp"
+#include "ground_moments.hpp"
 #include "local_bridge.hpp"
 #include "local_graphs.hpp"
 #include "local_space.hpp"
 #include "local_subsets.hpp"
 #include "site_measurements.hpp"
+#include "site_order.hpp"
 #include "symmetry_internal.hpp"
 #include "workspace.hpp"
 #include <chrono>
@@ -93,6 +96,88 @@ struct Insertion {
     int component;
     Cell cell;
 };
+// Differentiate <psi|Oi|psi>/<psi|psi> using one first-order wave
+// history per insertion. The reference amplitude of psi is one, so its
+// derivative is zero. Do not assume the perturbed state stays normalized.
+void susceptibility_matrix(Weight &w, const std::vector<Real> &gap, const Sparse &v,
+                           const std::vector<Sparse> &ops, const std::vector<Insertion> &endpoints,
+                           int power) {
+    const int d = gap.size(), N = int(w.first.order()) - power;
+    if (N < 0)
+        return;
+    auto maximum = *std::max_element(gap.begin(), gap.end());
+    for (int i = 1; i < d; ++i)
+        if (!(gap[i] > 1e-14L * maximum))
+            throw std::domain_error(
+                "static response requires a nondegenerate reference ground state");
+    using Wave = std::vector<Vector>;
+    Wave psi(N + 1);
+    psi[0] = Vector::Unit(d, 0);
+    Coefficients e(N + 1), norm(N + 1);
+    auto divide = [&](Vector &rhs) {
+        rhs[0] = 0;
+        for (int i = 1; i < d; ++i)
+            rhs[i] /= -gap[i];
+    };
+    for (int n = 1; n <= N; ++n) {
+        psi[n] = v * psi[n - 1];
+        e[n] = psi[n][0];
+        for (int k = 1; k < n; ++k)
+            psi[n] -= e[k] * psi[n - k];
+        divide(psi[n]);
+    }
+    auto overlap = [&](const Wave &left, const Wave &right, int n) {
+        Complex z{};
+        for (int k = 0; k <= n; ++k)
+            z += left[k].dot(right[n - k]);
+        return z;
+    };
+    for (int n = 0; n <= N; ++n)
+        norm[n] = overlap(psi, psi, n);
+    std::vector<Wave> applied(ops.size(), Wave(N + 1));
+    std::vector<Coefficients> mean(ops.size(), Coefficients(N + 1));
+    for (std::size_t i = 0; i < ops.size(); ++i)
+        for (int n = 0; n <= N; ++n) {
+            applied[i][n] = ops[i] * psi[n];
+            auto &x = mean[i][n];
+            x = overlap(psi, applied[i], n);
+            for (int k = 1; k <= n; ++k)
+                x -= norm[k] * mean[i][n - k];
+            w.first.c[n + power] += checked_real(x, "first derivative");
+        }
+    for (std::size_t j = 0; j < ops.size(); ++j) {
+        Wave u(N + 1);
+        Coefficients inner(N + 1);
+        for (int n = 0; n <= N - power; ++n) {
+            u[n] = applied[j][n];
+            if (n)
+                u[n] += v * u[n - 1];
+            for (int k = 0; k <= n; ++k) {
+                if (k)
+                    u[n] -= e[k] * u[n - k];
+                u[n] -= mean[j][k] * psi[n - k];
+            }
+            divide(u[n]);
+            inner[n] = overlap(psi, u, n);
+        }
+        for (std::size_t i = 0; i < ops.size(); ++i) {
+            Coefficients row(N + power + 1);
+            for (int n = 0; n <= N - power; ++n) {
+                Complex z = overlap(applied[i], u, n);
+                for (int k = 0; k <= n; ++k)
+                    z -= mean[i][k] * inner[n - k];
+                auto &x = row[n + 2 * power];
+                x = 2 * z.real();
+                for (int k = 1; k <= n; ++k)
+                    x -= norm[k].real() * row[n - k + 2 * power];
+            }
+            HoppingKey key{endpoints[i].component, endpoints[j].component, {}};
+            auto &sum = w.covariance.try_emplace(key, row.size()).first->second;
+            for (std::size_t n = 0; n < row.size(); ++n)
+                sum[n] += row[n];
+        }
+    }
+}
 void correlate(Weight &w, const std::vector<Real> &gap, const Sparse &v,
                const std::vector<Sparse> &op, const std::vector<Insertion> &placed, bool bare) {
     const int N = bare ? 0 : int(w.first.order());
@@ -244,7 +329,8 @@ struct Driver {
     mutable Workspace workspace;
     int N, weak, first_B, a_power, b_power;
     Cell parity{};
-    bool joint = false, bridges = false;
+    Vec3 mode = Vec3::Zero();
+    bool joint = false, bridges = false, contact = false;
     std::vector<Source> derivative, components;
     std::vector<Vec3> derivative_centers;
     StaticResult out;
@@ -252,6 +338,10 @@ struct Driver {
     Driver(const StaticRequest<T> &req, std::size_t n)
         : limits(req.limits), budget(req.workspace_bytes), workspace(req.workspace_bytes),
           N(int(n)), a_power(req.a_power), b_power(req.b_power) {
+        if (req.method != "auto" && req.method != "direct" && req.method != "inverse_moment")
+            throw std::invalid_argument("static response method must be auto, direct or inverse_moment");
+        if (req.method == "inverse_moment" && (!limits.abstract_graphs || !req.A))
+            throw std::invalid_argument("inverse_moment requires abstract_graphs and a linear source");
         // Two derivative roots can add two interaction terms. An induced
         // site graph needs at most one extra vertex (23 through order 22).
         const std::size_t cap = limits.site_clusters ? 22 : (req.A || req.B ? 18 : 20);
@@ -269,6 +359,8 @@ struct Driver {
         if (!req.A && !req.B && req.correlations.empty())
             throw std::invalid_argument("missing static perturbations or correlations");
         parity = req.parity;
+        for (int i = 0; i < 3; ++i)
+            mode[i] = req.wavevector ? (*req.wavevector)[i] : Real(.5) * parity[i];
         if (parity != Cell{} && !req.A)
             throw std::invalid_argument("translation parity requires A");
         out.derivative = Series(n);
@@ -297,7 +389,7 @@ struct Driver {
             int index = int(out.channels.size());
             out.channels.push_back(group.name);
             collect(group, [&](Source s, std::string id, Vec3 position) {
-                if (s.sites.size() != 1)
+                if (s.sites.size() != 1 && !limits.abstract_graphs)
                     throw std::invalid_argument(
                         "static_structure currently requires onsite components");
                 components.push_back(std::move(s));
@@ -317,9 +409,12 @@ struct Driver {
         }
         return a + 2 * b <= 2 && v + a * a_power + b * b_power <= N;
     }
-    Weight solve(const Cluster &c, int isolated = -1) const {
+    Weight solve(const Cluster &c, int isolated = -1,
+                 const topology::Sites *vertices = nullptr) const {
         Weight w(N);
-        auto sites = cluster_sites(graph, c);
+        auto sites = vertices ? *vertices : cluster_sites(graph, c);
+        if (vertices)
+            std::sort(sites.begin(), sites.end());
         if (isolated >= 0)
             sites.push_back({{}, isolated});
         Cluster h;
@@ -335,24 +430,46 @@ struct Driver {
                 quadratic = i.term >= first_B;
             }
         }
+        auto present = [&](const Source &q, Site site) {
+            if (q.sites.front().basis != site.basis)
+                return false;
+            if (!vertices || q.sites.size() == 1)
+                return true;
+            auto end = q.sites.at(1);
+            end.cell = end.cell + site.cell;
+            return std::binary_search(sites.begin(), sites.end(), end);
+        };
         if (joint)
             for (auto site : sites)
                 for (const auto &q : derivative)
-                    if (q.sites.front().basis == site.basis) {
+                    if (present(q, site) &&
+                        (!vertices || ((&q - derivative.data() >= first_B - weak) == contact))) {
                         ops.push_back(&q);
                         placed.push_back({-1, site.cell});
                     }
         bool marker = !ops.empty();
-        if (!marker)
+        if (!marker && !(vertices && joint))
             for (auto site : sites)
                 for (int j = 0; j < int(components.size()); ++j)
-                    if (components[j].sites[0].basis == site.basis) {
+                    if (present(components[j], site)) {
                         ops.push_back(&components[j]);
                         placed.push_back({j, site.cell});
                     }
         if (ops.empty())
             return w;
         const int n = isolated >= 0 && !joint ? 0 : N;
+        auto labels = placed;
+        if (vertices)
+            for (std::size_t i = 0; i < ops.size(); ++i) {
+                auto site = ops[i]->sites.front();
+                site.cell = site.cell + placed[i].cell;
+                auto at = std::find(vertices->begin(), vertices->end(), site);
+                if (at == vertices->end())
+                    throw std::logic_error("missing graph source vertex");
+                labels[i] = {int((marker ? 0 : placed[i].component) * vertices->size() +
+                                 (at - vertices->begin())),
+                             {}};
+            }
         std::optional<Workspace::Lease> lease;
         auto check = [&](std::size_t size, bool stream = false) {
             w.states = size;
@@ -381,7 +498,7 @@ struct Driver {
             Space s(*local, sites, bonds, q, 0, n, limits, false, quadratic ? 1 : 2, !marker);
             w.removed = s.compact ? s.pre_filter_size - s.size() : 0;
             w.compact = s.compact;
-            bool stream = !marker && s.compact && (isolated >= 0 || n > 0);
+            bool stream = !vertices && !marker && s.compact && (isolated >= 0 || n > 0);
             check(s.size(), stream);
             v = s.embed(bonds);
             if (stream) {
@@ -389,7 +506,7 @@ struct Driver {
                 return w;
             }
             gap = std::move(s.energies);
-            if (marker) {
+            if (marker && !vertices) {
                 for (std::size_t i = 0; i < q.size(); ++i)
                     if (!quadratic && sign_bit(parity, placed[i].cell))
                         q[i].scale = -1;
@@ -410,9 +527,22 @@ struct Driver {
                 add_embedded(entries, basis, endpoints, ops[i]->dense);
                 auto &a = measured.emplace_back(basis.size, basis.size);
                 a.setFromTriplets(entries.begin(), entries.end());
-                if (marker && !quadratic && sign_bit(parity, placed[i].cell))
+                if (!vertices && marker && !quadratic && sign_bit(parity, placed[i].cell))
                     a *= -Real(1);
             }
+        }
+        if (vertices) {
+            if (contact) {
+                for (std::size_t i = 1; i < measured.size(); ++i)
+                    measured[0] += measured[i];
+                differentiate(w, gap, v, measured.front(), true, b_power);
+            } else if (marker)
+                susceptibility_matrix(w, gap, v, measured, labels, a_power);
+            else {
+                correlate(w, gap, v, measured, labels, false);
+                correlate(w, gap, v, measured, labels, true);
+            }
+            return w;
         }
         if (marker) {
             for (std::size_t i = 1; i < measured.size(); ++i)
@@ -501,10 +631,216 @@ struct Driver {
         }
         return target;
     }
+    // Finite source labels are (component, canonical vertex) packed with
+    // the current graph width. Curvature has only one summed field channel.
+    bool normalize_mode() {
+        bool uniform = true;
+        for (int i = 0; i < 3; ++i) {
+            if (!std::isfinite(mode[i]) || (i >= graph.model->dimension && mode[i] != 0))
+                throw std::invalid_argument("static wavevector outside periodic dimensions");
+            mode[i] = std::remainder(mode[i], Real(1));
+            if (mode[i] != 0)
+                uniform = false;
+        }
+        return uniform;
+    }
+    Real phase(Cell d) const {
+        Real x = 0;
+        for (int k = 0; k < 3; ++k)
+            x += mode[k] * d[k];
+        x = std::abs(std::remainder(x, Real(1)));
+        if (!x)
+            return 1;
+        if (x == Real(.5))
+            return -1;
+        return std::cos(2 * std::numbers::pi_v<Real> * x);
+    }
+
+    // A static real modulation averages the two opposite momenta. The
+    // source phase belongs to its original cell, even for a split bond.
+    template <class T, class Moments>
+    StaticResult inverse_run(const StaticRequest<T> &req, Progress progress, Moments moments) {
+        if (limits.use_symmetry)
+            throw std::invalid_argument("abstract_graphs requires translations only");
+        const bool uniform = normalize_mode();
+        auto opts = req.limits;
+        opts.site_clusters = !local;
+        opts.max_dense_workspace_bytes = std::min(opts.max_dense_workspace_bytes, budget);
+        // The direct passes still supply the contact and any equal-time
+        // correlations. Exclude the linear source from their catalogue.
+        derivative.erase(derivative.begin(), derivative.begin() + (first_B - weak));
+        derivative_centers.erase(derivative_centers.begin(),
+                                 derivative_centers.begin() + (first_B - weak));
+        first_B = weak;
+        StaticResult response = req.B || !components.empty() ? run(progress) : std::move(out);
+        response.periodic_dimensions = graph.model->dimension;
+        // The first derivative needs the mean only for a uniform field.
+        // Each linear insertion already contributes a_power to the order.
+        const int shift = 2 * a_power;
+        const int n = N - (uniform ? a_power : shift);
+        if (n >= 0) {
+            auto m = moments(n, opts, progress, uniform);
+            response.enumeration.candidates += m.candidates;
+            response.enumeration.accepted += m.topologies;
+            response.abstract_embeddings += m.embeddings;
+            response.abstract_subtractions += m.subtractions;
+            response.clusters += m.solves;
+            response.compact_solves += m.compact;
+            response.max_states = std::max(response.max_states, m.states);
+            response.max_workspace = std::max(response.max_workspace, m.workspace);
+            response.workers = std::max(response.workers, m.workers);
+            if (uniform)
+                for (int i = 0; i <= n; ++i) {
+                    Complex sum{}, correction{};
+                    for (const auto &row : m.means)
+                        detail::add_compensated(sum, correction, row[i]);
+                    response.derivative.c[i + a_power] =
+                        checked_real(sum + correction, "first derivative");
+                }
+            // H'' contributes separately below. The reduced resolvent
+            // (H-E0)^(-1) enters the energy curvature with a minus sign.
+            Series correction(N);
+            for (const auto &[key, row] : m.moments.at(-1)) {
+                Real f = -2 * phase(key.displacement);
+                for (int i = shift; i <= N; ++i)
+                    detail::add_compensated(response.second_derivative.c[i], correction.c[i],
+                                            f * row[i - shift].real());
+            }
+            response.second_derivative = response.second_derivative + correction;
+        }
+        response.method = "inverse_moment";
+        return response;
+    }
+
+    StaticResult graph_run(Progress progress) {
+        if (limits.use_symmetry)
+            throw std::invalid_argument("abstract_graphs requires translations only");
+        graph.terms.resize(weak);
+        auto lattice = local ? LocalGraphs(*local).lattice() : topology::spin_lattice(graph);
+        bool bond = false;
+        for (auto list : {&derivative, &components})
+            for (auto &s : *list) {
+                lattice.mark(s.sites);
+                bond |= s.sites.size() == 2;
+            }
+        // Unsplit bond insertions can each add a spectator in addition to
+        // the ordinary two external visits, even on a zero exchange.
+        int extra = bond ? 3 : 1;
+        int limit = local ? N + extra : site_order(graph, limits, N, 2 * extra, false).limit;
+        topology::Catalogue cat(std::move(lattice), limit, limits, progress);
+        out.enumeration.candidates = cat.candidates;
+        out.enumeration.accepted = cat.nodes.size();
+        bool uniform = normalize_mode();
+        struct Task {
+            std::size_t id;
+            Weight w;
+            std::exception_ptr error;
+            std::size_t children = 0;
+        };
+        bool counted = false;
+        for (int pass : {0, 1, 2}) {
+            if (pass == 0   ? first_B == weak
+                : pass == 1 ? components.empty()
+                            : first_B - weak == int(derivative.size()))
+                continue;
+            bool field = pass != 1;
+            contact = pass == 2;
+            joint = field;
+            std::vector<std::optional<Weight>> reduced(cat.nodes.size());
+            auto evaluate = [&](Task &t) {
+                auto &node = cat.nodes[t.id];
+                auto sites = node.sites;
+                std::sort(sites.begin(), sites.end());
+                int width = sites.size();
+                auto h = topology::internal(graph, sites);
+                auto &w = t.w;
+                w = solve(h, -1, &node.sites);
+                Real scale = std::max(topology::largest(w.first.c), topology::largest(w.second.c));
+                for (auto &[k, row] : w.means)
+                    scale = std::max(scale, topology::largest(row));
+                for (auto &[k, row] : w.covariance)
+                    scale = std::max(scale, topology::largest(row));
+                cat.children(node, [&](const topology::Child &child) {
+                    ++t.children;
+                    int size = child.into.size();
+                    auto map = [&](int a) { return (a / size) * width + child.into.at(a % size); };
+                    auto &sub = reduced[child.index].value();
+                    w.first = w.first - sub.first;
+                    w.second = w.second - sub.second;
+                    auto subtract = [&](auto &table, auto key, const Coefficients &row) {
+                        auto &sum = table.try_emplace(key, N + 1).first->second;
+                        for (int i = 0; i <= N; ++i)
+                            sum[i] -= row[i];
+                    };
+                    for (auto &[k, row] : sub.means)
+                        subtract(w.means, map(k), row);
+                    for (auto &[k, row] : sub.covariance)
+                        subtract(w.covariance, HoppingKey{map(k.a), map(k.b), {}}, row);
+                });
+                int minimum = std::max(0, width - extra);
+                auto clear = [&](auto &row) { topology::forbid_powers(row, minimum, scale); };
+                clear(w.first.c);
+                clear(w.second.c);
+                for (auto &[k, row] : w.means)
+                    clear(row);
+                for (auto &[k, row] : w.covariance)
+                    clear(row);
+            };
+            auto emit = [&](Task &t, std::size_t id) {
+                auto &node = cat.nodes[id];
+                auto &w = t.w;
+                int width = node.sites.size();
+                out.abstract_subtractions += t.children;
+                out.max_workspace = std::max(out.max_workspace, w.bytes);
+                out.max_states = std::max(out.max_states, w.states);
+                out.compact_solves += w.compact;
+                out.removed_source_rows += w.removed;
+                out.clusters += w.states != 0;
+                std::size_t count = 0;
+                cat.visit(node, [&](const topology::Sites &s) {
+                    ++count;
+                    for (auto &[k, row] : w.covariance) {
+                        auto d = s[k.b % width].cell - s[k.a % width].cell;
+                        if (field) {
+                            Real f = phase(d);
+                            for (int i = std::max(0, width - extra); i <= N; ++i)
+                                out.second_derivative.c[i] += f * row[i].real();
+                        } else {
+                            HoppingKey key{k.a / width, k.b / width, d};
+                            auto &dest = out.covariance.try_emplace(key, N + 1).first->second;
+                            for (int i = std::max(0, width - extra); i <= N; ++i)
+                                dest[i] += row[i];
+                        }
+                    }
+                });
+                if (!counted)
+                    out.abstract_embeddings += count;
+                if (contact)
+                    out.second_derivative = out.second_derivative + Real(count) * w.second;
+                if (uniform)
+                    out.derivative = out.derivative + Real(count) * w.first;
+                for (auto &[k, row] : w.means)
+                    for (int i = std::max(0, width - extra); i <= N; ++i)
+                        out.means[k / width][i] += Real(count) * row[i];
+                if (width < limit) {
+                    cat.charge(512 + (2 + w.covariance.size() + w.means.size()) *
+                                         (128 + (N + 1) * sizeof(Complex)));
+                    reduced[id] = std::move(w);
+                }
+            };
+            topology::execute<Task>(
+                cat, limits, [&](std::size_t i) { return Task{i, Weight(N), {}}; }, evaluate, emit);
+            counted = true;
+        }
+        out.workers = cat.workers;
+        return std::move(out);
+    }
     StaticResult run(Progress progress) {
         const auto requested = int(components.size());
         out.periodic_dimensions = graph.model->dimension;
         out.means.resize(requested, Coefficients(N + 1));
+        if (limits.abstract_graphs)
+            return graph_run(progress);
         auto add = [&](const Weight &w) {
             out.derivative = out.derivative + w.first;
             out.second_derivative = out.second_derivative + w.second;
@@ -955,6 +1291,10 @@ StaticResult static_response(const CompiledModel &m, std::size_t N,
             insert(Source{op.sites, {}, std::move(op)}, item.id, item.position);
         }
     });
+    if (req.limits.abstract_graphs && req.A && req.method != "direct")
+        return d.inverse_run(req, progress, [&](int n, Limits opts, Progress report, bool means) {
+            return experimental::ground_moments(m, n, {*req.A}, {-1}, opts, std::move(report), means);
+        });
     d.joint = req.limits.reuse_response && req.A && !req.B && req.correlations.empty() &&
               std::all_of(d.derivative.begin(), d.derivative.end(),
                           [](const Source &s) { return s.sites.size() == 1; });
@@ -966,12 +1306,14 @@ StaticResult static_response(const Model &m, const Reference &ref, std::size_t N
     if (ref.has_auxiliary_field())
         throw std::invalid_argument("auxiliary_field does not support static response");
     Driver d(req, N);
-    if (req.limits.site_clusters && req.parity != Cell{})
+    if (!req.limits.abstract_graphs && req.limits.site_clusters && req.parity != Cell{})
         throw std::invalid_argument(
             "use interaction clusters for spatially modulated Ising fields");
-    if (req.limits.site_clusters)
+    if (!req.limits.abstract_graphs && req.limits.site_clusters)
         return site_static(m, ref, N, req, progress);
     d.graph = prepare_zero_temperature(m, {}, ref);
+    if (req.limits.abstract_graphs)
+        center_site_perturbation(d.graph);
     d.sources(req, [&](const Observable &q, auto insert) {
         if (!q.enabled)
             throw std::invalid_argument("empty static probe");
@@ -990,6 +1332,10 @@ StaticResult static_response(const Model &m, const Reference &ref, std::size_t N
                            2);
             }
     });
+    if (req.limits.abstract_graphs && req.A && req.method != "direct")
+        return d.inverse_run(req, progress, [&](int n, Limits opts, Progress report, bool means) {
+            return experimental::ground_moments(m, ref, n, {*req.A}, {-1}, opts, std::move(report), means);
+        });
     return d.run(std::move(progress));
 }
 std::vector<Complex> StaticResult::correlation(int a, int b, Cell delta) const {

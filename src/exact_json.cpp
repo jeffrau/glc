@@ -1,5 +1,9 @@
+#include "abstract_json.hpp"
 #include "exact.hpp"
+#include "ising_reference.hpp"
 #include "json_values.hpp"
+#include "moment_json.hpp"
+#include "thermal_fisher.hpp"
 #include <climits>
 #include <cmath>
 #include <nlohmann/json.hpp>
@@ -140,7 +144,7 @@ void onsite(json &t, std::array<Q, 4> &out, const std::string &path, bool therma
     require(out[1] == out[2] && (thermal || out[1] == 0), path,
             "requires real symmetric onsite operator, diagonal for Ising");
 }
-void parse(json &input, int override_order, Plan &p) {
+void parse(json &input, int override_order, Plan &p, bool graphs = false) {
     allowed(input, {"model", "expansion", "limits", "symmetry", "observable"}, "input");
     auto &e = input.at("expansion");
     allowed(e,
@@ -287,6 +291,7 @@ void parse(json &input, int override_order, Plan &p) {
     if (m.contains("field"))
         field = vector3(m["field"], "model.field");
     require(field[1] == 0 && (p.thermal || field[0] == 0), "model.field");
+    require(!graphs || field == XYZ{}, "abstract_graphs", "requires zero field");
     auto &sites = m.at("sites");
     require(sites.is_array() && !sites.empty(), "model.sites");
     if (e.contains("auxiliary_field")) {
@@ -308,9 +313,13 @@ void parse(json &input, int override_order, Plan &p) {
         auto &s = sites[i];
         std::string path = "model.sites[" + std::to_string(i) + "]";
         allowed(s, {"position", "twice_spin", "g", "onsite"}, path);
-        require(count(s.value("twice_spin", json(1)), path + ".twice_spin") == 1,
-                path + ".twice_spin", "requires spin 1/2");
         Atom atom;
+        atom.twice_spin = count(s.value("twice_spin", json(1)), path + ".twice_spin");
+        require(atom.twice_spin == 1 || (graphs && atom.twice_spin >= 2 && atom.twice_spin <= 100), path + ".twice_spin",
+                graphs ? "requires spin between 1/2 and 50" : "requires spin 1/2");
+        if (graphs)
+            require(!s.contains("onsite"), path + ".onsite",
+                    "abstract_graphs requires exchange only");
         if (s.contains("position")) {
             shape(s["position"], 3, path + ".position");
             for (int j = 0; j < 3; ++j)
@@ -325,7 +334,7 @@ void parse(json &input, int override_order, Plan &p) {
                     "expected +z or -z");
             v.sign = axis[2] == 1 ? 1 : -1;
         }
-        v.g = s.contains("g") ? diagonal(s["g"], path + ".g") : XYZ{1, 1, 1};
+        v.g = !graphs && s.contains("g") ? diagonal(s["g"], path + ".g") : XYZ{1, 1, 1};
         if (s.contains("onsite"))
             onsite(s["onsite"], v.h, path + ".onsite", p.thermal);
         Q z = mu * v.g[2] * field[2] / 2, x = mu * v.g[0] * field[0] / 2;
@@ -357,6 +366,25 @@ void parse(json &input, int override_order, Plan &p) {
         p.edges.push_back(link);
     }
     model.validate();
+    if (!p.thermal) {
+        std::vector<int> up;
+        for (auto &v : p.vertices)
+            up.push_back(v.sign < 0);
+        check_ising_reference<Q>(
+            std::vector<int>(up.size(), 2), up,
+            [&](const std::vector<int> &s) {
+                Q e = 0;
+                for (size_t a = 0; a < s.size(); ++a)
+                    e += p.vertices[a].h[s[a] ? 3 : 0];
+                for (size_t i = 0; i < p.edges.size(); ++i) {
+                    const auto &b = model.bonds[i];
+                    const Q z = p.edges[i].h[2] / 4;
+                    e += s[b.a] == s[b.b] ? z : Q(-z);
+                }
+                return e;
+            },
+            Q(0));
+    }
     if ((p.source = input.contains("observable"))) {
         auto &obs = input.at("observable");
         auto kind = obs.value("kind", "spin");
@@ -531,10 +559,396 @@ void excitations(json &out, const Plan &p, const Result &r, size_t &num_bits, si
 
 Q rational_token(json v, const std::string &path) { return number(v, path); }
 
-json run(json input, int order, Progress progress, const char *version) {
+// Cut offsets follow exactly the same coordinate conversion as site positions.
+void thermal_offset(json &v) { geometry(v, "plane.offset"); }
+
+Plan thermal_plan(json input, int order) {
     Plan p;
     parse(input, order, p);
-    auto r = calculate(p, std::move(progress));
+    if (!p.thermal || p.source)
+        throw std::invalid_argument("expected an unmeasured high_temperature request");
+    return p;
+}
+
+// Keep the common-unit trace integer until after subtraction and embedding.
+// Channel amplitudes, source weights and the final physical scale are rational.
+struct GraphProbe {
+    std::string name;
+    std::vector<XYZ> axes;
+};
+using Probes = std::vector<GraphProbe>;
+using SourcePair = std::pair<size_t, size_t>;
+
+static Weight graph_weight(const Plan &p, json &input, abstract_ht::Summary &stats, json &axes,
+                           json &marked, std::map<std::string, Poly> &extra, Progress progress) {
+    const auto sites = p.vertices.size();
+    const int n = int(p.order);
+    const int spin = p.model.atoms.front().twice_spin;
+    const abstract_ht::Units units(spin);
+    const int z = units.single;
+    auto &model = input.at("model");
+    std::vector<std::array<XYZ, 3>> tensors(sites);
+    for (size_t i = 0; i < sites; ++i) {
+        auto &site = model.at("sites").at(i);
+        if (site.contains("g")) {
+            auto &g = site["g"];
+            shape(g, 3, "site.g");
+            for (int a = 0; a < 3; ++a)
+                tensors[i][a] = vector3(g[a], "site.g");
+        } else
+            for (int a = 0; a < 3; ++a)
+                tensors[i][a][a] = 1;
+    }
+    Q mu = model.contains("mu_b") ? number(model["mu_b"], "model.mu_b") : Q(1);
+    auto probe = [&](const json &source) {
+        auto q = source;
+        allowed(q, {"name", "kind", "direction", "weights"}, "abstract_graphs probe");
+        auto kind = q.value("kind", "spin");
+        require(kind == "spin" || kind == "moment", "abstract_graphs",
+                "requires a spin or moment probe");
+        auto dir =
+            q.contains("direction") ? vector3(q["direction"], "probe.direction") : XYZ{0, 0, 1};
+        GraphProbe op{q.value("name", ""), std::vector<XYZ>(sites)};
+        if (q.contains("weights"))
+            shape(q["weights"], sites, "probe.weights");
+        for (size_t i = 0; i < sites; ++i) {
+            Q w = q.contains("weights") ? number(q["weights"][i], "probe.weights") : Q(1);
+            for (int a = 0; a < 3; ++a) {
+                if (kind == "moment") {
+                    for (int b = 0; b < 3; ++b)
+                        op.axes[i][a] += w * mu * dir[b] * tensors[i][b][a];
+                } else
+                    op.axes[i][a] = w * dir[a];
+            }
+        }
+        return op;
+    };
+    Probes sources, equal, dynamic, qfi;
+    fisher_request(input, [&](const json &q) { qfi.push_back(probe(q)); });
+    if (p.source)
+        sources.push_back(probe(input.at("observable")));
+    if (input.contains("observables"))
+        for (auto &q : input.at("observables"))
+            sources.push_back(probe(q));
+    if (input.contains("static_structure")) {
+        auto &spec = input.at("static_structure");
+        allowed(spec, {"probes", "momenta", "pairs"}, "static_structure");
+        for (auto key : {"momenta", "pairs"})
+            require(
+                !spec.contains(key) || (spec[key].is_array() && spec[key].empty()),
+                "static_structure",
+                "rational graphs save all displacements. Select pairs or momenta on the result");
+        require(spec.contains("probes") && spec["probes"].is_array() && !spec["probes"].empty(),
+                "static_structure.probes");
+        std::set<std::string> names;
+        for (auto &q : spec["probes"]) {
+            equal.push_back(probe(q));
+            auto &name = equal.back().name;
+            require(!name.empty() && names.insert(name).second, "static_structure.probes",
+                    "requires unique names");
+        }
+    }
+    auto powers = frequency_request(input, n, [&](const json &q) { dynamic.push_back(probe(q)); });
+    auto common = input;
+    common["expansion"]["arithmetic"] = "floating";
+    auto selected = thermal_pairs(common),
+         spatial = thermal_pairs(common, "spatial_susceptibilities");
+    std::set<SourcePair> pairs;
+    if (selected)
+        pairs.insert(selected->begin(), selected->end());
+    else
+        for (size_t i = 0; i < sources.size(); ++i)
+            for (size_t j = i; j < sources.size(); ++j)
+                pairs.emplace(i, j);
+    if (spatial)
+        pairs.insert(spatial->begin(), spatial->end());
+    auto conserved = [&](int a) {
+        for (auto &e : p.edges)
+            if (e.h[(a + 1) % 3] != e.h[(a + 2) % 3])
+                return false;
+        return true;
+    };
+    bool uniform = p.source;
+    int active = 0, field_axis = -1;
+    Q norm = 0;
+    for (auto group : {&sources, &equal, &dynamic, &qfi})
+        for (auto &op : *group)
+            for (auto &v : op.axes)
+                for (int a = 0; a < 3; ++a)
+                    if (v[a] != 0)
+                        active |= 1 << a;
+    if (p.source) {
+        auto &v = sources.front().axes;
+        for (auto &x : v)
+            uniform &= x == v.front();
+        for (int a = 0; a < 3; ++a)
+            if (v.front()[a] != 0) {
+                uniform &= conserved(a);
+                field_axis = a;
+                norm += v.front()[a] * v.front()[a];
+            }
+    }
+    require(uniform || p.field_order <= 2, "abstract_graphs",
+            "higher derivatives require a conserved uniform source");
+    if (!active)
+        active = 4;
+    abstract_ht::Request req;
+    req.order = n;
+    req.kubo = !pairs.empty() && !uniform;
+    req.qfi = !qfi.empty();
+    req.equal = !equal.empty() || powers.contains(0);
+    for (int k : powers)
+        if (k)
+            req.powers.push_back(k);
+    req.limits = p.limits;
+    req.limits.max_dense_workspace_bytes = p.workspace_bytes;
+    req.limits.max_support_workspace_bytes = p.retained_bytes;
+    Z den = 1, divisor = 0;
+    for (auto &e : p.edges)
+        for (auto &v : e.h)
+            include_denominator(den, v);
+    for (auto &e : p.edges)
+        for (auto &v : e.h) {
+            Z j = scaled(v, den);
+            mpz_gcd(divisor.get_mpz_t(), divisor.get_mpz_t(), j.get_mpz_t());
+        }
+    if (!divisor)
+        divisor = 1;
+    bool twice = false;
+    for (auto &e : p.edges) {
+        auto &c = req.exchange.emplace_back();
+        for (int a = 0; a < 3; ++a) {
+            Z j = scaled(e.h[a], den) / divisor;
+            require(abs(j) <= 1000000, "abstract_graphs",
+                    "requires small integral exchange ratios");
+            c[a] = int(j.get_si());
+        }
+        twice |= spin == 2 && ((c[0] - c[1]) % 2 || (c[1] - c[2]) % 2);
+    }
+    if (twice)
+        for (auto &c : req.exchange)
+            for (int &x : c)
+                x *= 2;
+    const Q scale = ratio(divisor, units.exchange * (twice ? 2 : 1) * den);
+    std::vector<Q> factor(req.total() + 1, 1);
+    for (int j = 1; j <= req.total(); ++j)
+        factor[j] = factor[j - 1] * scale;
+    struct Part {
+        int mask;
+        abstract_ht::Summary data;
+    };
+    std::vector<Part> parts;
+    Weight sum(n, p.field_order);
+    for (int axis : {2, 0, 1}) {
+        if (!(active >> axis & 1))
+            continue;
+        int mask = 0;
+        std::string label;
+        for (int a = 0; a < 3; ++a)
+            if ((active >> a & 1) && std::all_of(req.exchange.begin(), req.exchange.end(),
+                                                 [&](auto &c) { return c[a] == c[axis]; })) {
+                mask |= 1 << a;
+                label += "xyz"[a];
+            }
+        active &= ~mask;
+        auto task = req;
+        if (uniform && field_axis >= 0 && (mask >> field_axis & 1))
+            task.field = int(p.field_order);
+        for (auto &c : task.exchange)
+            c = {c[(axis + 1) % 3], c[(axis + 2) % 3], c[axis]};
+        auto s = abstract_ht::solve(p.model, task, progress);
+        axes.push_back({{"axes", label},
+                        {"phases", s.seconds},
+                        {"traces", s.traces + s.words},
+                        {"hits", s.hits}});
+        Q field = 1;
+        for (int k = 0; k <= task.field; k += 2) {
+            for (int j = 0; j <= n - k; ++j)
+                sum.c[k][j + k] = field * factor[j] * Z(s.uniform[k][j].str()) /
+                                  abstract_ht::factorial(k) / abstract_ht::factorial(j);
+            field *= norm / (z * z);
+        }
+        parts.push_back({mask, std::move(s)});
+    }
+    auto metadata = [&](json &data, const Probes &probes, int last) {
+        std::vector<std::vector<int>> ids(probes.size(), std::vector<int>(sites, -1));
+        auto &components = data["components"] = json::array();
+        data["means"] = json::array();
+        for (size_t i = 0; i < probes.size(); ++i) {
+            data["channels"].push_back(probes[i].name);
+            for (size_t t = 0; t < sites; ++t)
+                if (probes[i].axes[t] != XYZ{}) {
+                    ids[i][t] = int(components.size());
+                    auto &r = p.model.atoms[t].position;
+                    components.push_back({{"channel", i},
+                                          {"id", "spin_" + std::to_string(t)},
+                                          {"position", {r[0], r[1], r[2]}}});
+                    data["means"].push_back(
+                        {{"known_order", last},
+                         {"coefficients", std::vector<std::string>(last + 1, "0")}});
+                }
+        }
+        return ids;
+    };
+    auto rows = [&](const Probes &probes, const auto &ids, int k, json *output,
+                    bool fisher_row = false) {
+        bool kubo = k < 0;
+        int last = n - int(kubo);
+        std::map<HoppingKey, Poly> table;
+        std::map<SourcePair, Poly> totals;
+        if (kubo)
+            for (auto pair : pairs)
+                totals.emplace(pair, Poly(n));
+        for (auto &[mask, s] : parts) {
+            auto &values = fisher_row ? s.qfi : kubo ? s.kubo : k ? s.moments.at(k) : s.equal;
+            for (auto &[key, row] : values) {
+                Poly coeff(last + 1);
+                for (size_t j = 0; j < row.size(); ++j)
+                    coeff[j + int(kubo)] = factor[j + std::max(k, 0)] * Z(row[j].str()) /
+                                           (fisher_row ? fisher::scale : 1) /
+                                           abstract_ht::factorial(j + (kubo ? 2 : 1)) /
+                                           (kubo ? z * z : units.pair);
+                for (size_t i = 0; i < probes.size(); ++i)
+                    for (size_t j = 0; j < probes.size(); ++j) {
+                        SourcePair ij = std::minmax(i, j);
+                        if (kubo && !pairs.contains(ij))
+                            continue;
+                        Q dot = 0;
+                        for (int a = 0; a < 3; ++a)
+                            if (mask >> a & 1)
+                                dot += probes[i].axes[key.a][a] * probes[j].axes[key.b][a];
+                        if (!dot)
+                            continue;
+                        auto add = [&](Poly &poly) {
+                            for (int l = 0; l <= last; ++l)
+                                poly[l] += dot * coeff[l];
+                        };
+                        if (kubo && i <= j)
+                            add(totals.at(ij));
+                        if (output && (!kubo || std::find(spatial->begin(), spatial->end(), ij) !=
+                                                    spatial->end())) {
+                            HoppingKey h{ids[i][key.a], ids[j][key.b], key.displacement};
+                            add(table.try_emplace(h, last + 1).first->second);
+                        }
+                    }
+            }
+        }
+        if (output) {
+            *output = json::array();
+            for (auto &[key, row] : table)
+                if (std::any_of(row.begin(), row.end(), [](auto &x) { return x != 0; })) {
+                    json c = json::array();
+                    for (auto &x : row)
+                        c.push_back(x.get_str());
+                    output->push_back({{"a", key.a},
+                                       {"b", key.b},
+                                       {"delta", key.displacement},
+                                       {"known_order", last},
+                                       {"coefficients", std::move(c)}});
+                }
+        }
+        return totals;
+    };
+    if (!equal.empty()) {
+        auto &data = marked["static_structure"];
+        data["momenta"] = json::array();
+        data["convention"] = "ordered connected <Q_a(0)^dagger Q_b(R)>";
+        auto ids = metadata(data, equal, n);
+        rows(equal, ids, 0, &data["covariance"]);
+    }
+    if (!qfi.empty()) {
+        auto &data = marked[qfi_key];
+        data["convention"] = qfi_convention;
+        data["shared_trace_order"] = req.total();
+        auto ids = metadata(data, qfi, n);
+        rows(qfi, ids, 0, &data["covariance"], true);
+    }
+    if (!dynamic.empty()) {
+        auto &data = marked["thermal_frequency_moments"];
+        data["convention"] = "connected <A(0)^dagger ad_H^k B(R)> in beta, raw frequency powers";
+        auto ids = metadata(data, dynamic, n);
+        for (int k : powers)
+            rows(dynamic, ids, k, &data["moments"][std::to_string(k)]);
+    }
+    if (req.kubo) {
+        json *output = nullptr;
+        std::vector<std::vector<int>> ids;
+        if (spatial) {
+            auto &data = marked["spatial_susceptibilities"];
+            ids = metadata(data, sources, n - 1);
+            data["pairs"] = *spatial;
+            data["known_order"] = n - 1;
+            data["convention"] =
+                "connected Kubo susceptibility per cell, phase +2 pi i q.(R+r_b-r_a)";
+            output = &data["covariance"];
+        }
+        for (auto &[pair, poly] : rows(sources, ids, -1, output)) {
+            auto [i, j] = pair;
+            if (p.source) {
+                for (int l = 1; l < n; ++l)
+                    sum.c[2][l + 1] = poly[l] / 2;
+            } else {
+                auto name = susceptibility_key(i, j);
+                marked["thermal_response"]["selected_susceptibilities"].push_back({i, j, name});
+                extra.emplace(name, std::move(poly));
+            }
+        }
+    }
+    if (input.contains("observables")) {
+        auto &data = marked["thermal_response"];
+        data["known_order"] = n - 1;
+        if (pairs.empty())
+            data["selected_susceptibilities"] = json::array();
+        for (size_t i = 0; i < sources.size(); ++i) {
+            auto name = "observable_" + std::to_string(i);
+            data["names"].push_back(sources[i].name);
+            data["expectation_keys"].push_back(name);
+            extra.emplace(name, Poly(n));
+        }
+    }
+    stats = std::move(parts.front().data);
+    for (size_t j = 1; j < parts.size(); ++j)
+        combine_graph_work(stats, parts[j].data);
+    for (int k : powers)
+        marked["thermal_frequency_moments"]["calculations"][std::to_string(k)] = {
+            {"finite_solves", stats.fits},
+            {"graph_hits", stats.hits},
+            {"max_states", stats.states},
+            {"largest_dense_workspace_estimate", stats.workspace},
+            {"worker_threads", stats.threads},
+            {"shared_trace_order", req.total()}};
+    return sum;
+}
+
+json run(json input, int order, Progress progress, const char *version) {
+    Plan p;
+    bool graphs = input.at("expansion").value("algorithm", "") == "abstract_graphs";
+    auto original = graphs ? input : json{};
+    if (graphs) {
+        input["expansion"].erase("algorithm");
+        input["expansion"].erase("field_order");
+        for (auto key :
+             {"observable", "observables", "susceptibilities", "spatial_susceptibilities",
+              "static_structure", "thermal_frequency_moments", "quantum_fisher_information"})
+            input.erase(key);
+    }
+    parse(input, order, p, graphs);
+    json marked = json::object();
+    std::map<std::string, Poly> extra;
+    abstract_ht::Summary stats;
+    json axes = json::array();
+    Result r;
+    if (graphs) {
+        input = std::move(original);
+        input["expansion"]["order"] = p.order;
+        p.source = input.contains("observable");
+        p.field_order = count(input.at("expansion").value("field_order", json(2)),
+                              "expansion.field_order", p.order);
+        require(p.field_order == 2 || p.source, "expansion.field_order",
+                "higher derivatives require a single observable");
+        r.sum = graph_weight(p, input, stats, axes, marked, extra, std::move(progress));
+    } else
+        r = calculate(p, std::move(progress));
     auto sites = p.vertices.size();
     json out = {{"schema_version", 2},
                 {"software_version", version},
@@ -588,10 +1002,27 @@ json run(json input, int order, Progress progress, const char *version) {
         out["compact_states"] = p.limits.compact_states && !p.transverse;
         out["decomposition"] = "H0 is the full diagonal Hamiltonian, V the pair-flip remainder";
     }
+    if (graphs) {
+        for (auto key : {"enumeration", "selection_bound", "workspace_serial_retries", "phase_timing",
+                         "cluster_orbits", "symmetry", "retained_weight_bytes", "largest_block",
+                         "max_kernel_integer_bits", "max_trace_bound_bits", "thermal_half_powers",
+                         "xx_path_kernels", "bridge_zero_proofs", "bridge_response_kernels",
+                         "fixed_width_kernels", "wide_accumulator_kernels"})
+            out.erase(key);
+        graph_stats(out, stats);
+        out["abstract_graphs"]["axis_passes"] = std::move(axes);
+        out["evaluated_kernels"] = stats.traces + stats.words;
+        out["largest_cluster_states"] = stats.states;
+        out["largest_estimated_workspace"] = stats.workspace;
+    }
     size_t num_bits = 0, den_bits = 0;
-    for (auto &[name, poly] : observables(p, r.sum)) {
-        size_t expected = p.order - (p.thermal && (name == "energy" || name == "observable" ||
-                                                   name == "susceptibility"));
+    out.update(marked);
+    auto series = observables(p, r.sum);
+    series.insert(extra.begin(), extra.end());
+    for (auto &[name, poly] : series) {
+        size_t expected =
+            p.order - (p.thermal && (name == "energy" || name.starts_with("observable") ||
+                                     name.starts_with("susceptibility")));
         if (poly.size() != expected + 1)
             throw std::logic_error("wrong order for " + name);
         for (bool per_site : {false, true}) {
@@ -610,7 +1041,9 @@ json run(json input, int order, Progress progress, const char *version) {
                 den_bits = std::max(den_bits, bits(q.get_den()));
             }
             if (name == "log_partition" || name == "entropy_over_kB") {
-                Z dim = Z(1) << sites;
+                Z dim = 1;
+                for (auto &atom : p.model.atoms)
+                    dim *= atom.twice_spin + 1;
                 s["log_offset"] = {{"argument", dim.get_str()}, {"multiplier", factor.get_str()}};
             }
         }

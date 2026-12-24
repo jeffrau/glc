@@ -37,6 +37,80 @@ def test_ising_chain_second_moment(sign, peak, tmp_path, monkeypatch):
     assert saved.correlation("z", "z", [7], connected=True) == (0j,)*7
 
 
+def saved_structure_factor(*orders, stored=None):
+    """Onsite and three unit displacements, starting at order two."""
+    deltas = ([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1])
+    rows = [dict(a=0, b=0, delta=d, coefficients=[[v, 0.] for v in (0., 0., *values)])
+            for d, values in zip(deltas, zip(*orders))]
+    points = [] if stored is None else [
+        dict(q=[0], tensor_series=[[[[x, 0.]]] for x in (0., 0., *stored)])]
+    order = 1 + len(orders)
+    return glc.Result(dict(
+        schema_version=1, software_version="test", backend="ising", computed_order=order,
+        sites_per_cell=1, series={},
+        input=dict(model=dict(dimension=3, sites=[dict(position=[0, 0, 0])], bonds=[]),
+                   expansion=dict(kind="ising", order=order),
+                   static_structure=dict(momenta=[p["q"] for p in points], probes=[dict(name="Sz")])),
+        static_structure=dict(channels=["Sz"], momenta=points, covariance=rows,
+                              components=[dict(channel=0, id="spin_0", position=[0, 0, 0])])))
+
+
+@pytest.mark.parametrize("stored", [None, [2e-17], [-2e-17]])
+def test_length_rejects_cancellation_in_saved_or_reconstructed_factor(stored):
+    r = saved_structure_factor([3*.1, -.1, -.1, -.1], stored=stored)
+    before = r.to_dict()
+    assert r.variance("Sz").coefficients[2] != 0
+    with pytest.raises(ValueError, match="vanishing structure factor"):
+        r.correlation_length_squared("Sz")
+    with pytest.raises(ValueError, match="vanishing structure factor"):
+        r.correlation_length("Sz", at=.1)
+    assert r.to_dict() == before
+
+
+def test_length_resolves_large_sums_before_testing_for_cancellation():
+    # Each small contribution rounds away when added directly to 1.
+    n, small = 4096, 2.**-54
+    r = saved_structure_factor([1., small, 0., -1. - n*small])
+    rows = r["static_structure"]["covariance"]
+    rows[1:3] = [dict(rows[1], delta=[k, 0, 0]) for k in range(1, n+1)]
+    with pytest.raises(ValueError, match="vanishing structure factor"):
+        r.correlation_length_squared("Sz")
+
+
+def test_length_uses_saved_fourier_value_when_resolved():
+    r = saved_structure_factor([.3 + 1e-9, -.1, -.1, -.1], stored=[1e-9])
+    assert r.correlation_length_squared("Sz").coefficients[0] == pytest.approx(-.1/2e-9, rel=1e-13)
+
+
+@pytest.mark.parametrize("scale", [1e-24, 1., 1e12])
+def test_length_keeps_resolved_small_coefficients(scale):
+    row = [(3*.1 + 1e-9)*scale] + [-.1*scale]*3
+    r = saved_structure_factor(row)
+    # A small S is meaningful even when the ratio is large.
+    assert r.correlation_length_squared("Sz").coefficients[0] == pytest.approx(-.1/2e-9, rel=1e-6)
+    # Small numerator and denominator in a complex linear combination.
+    tiny = saved_structure_factor([0., scale, 0., 0.])
+    assert tiny.correlation_length_squared({"Sz": 1e-12j}, direction=[1]).coefficients == (.5,)
+
+
+def test_length_requires_a_regular_ratio_after_cancellation():
+    r = saved_structure_factor([3*.1, -.1, -.1, -.1], [0.]*4, [1., 0., 0., 0.])
+    # The curvature starts at order two and S starts at order four.
+    with pytest.raises(ValueError, match="no regular"):
+        r.correlation_length_squared("Sz")
+
+
+def test_length_cancels_shared_leading_noise_and_preserves_known_order():
+    noise = [0., 3*.1, -.1, -2*.1]
+    r = saved_structure_factor(noise, [0., 1e-19, 0., 0.], noise)
+    length = r.correlation_length_squared("Sz")
+    assert length.variable == "lambda" and length.order == 1
+    assert length.coefficients == pytest.approx((1/6, 0.))
+    # Projecting along x removes the cancellation from the numerator.
+    with pytest.raises(ValueError, match="vanishing structure factor"):
+        r.correlation_length_squared("Sz", direction=[1])
+
+
 def test_projected_length_and_oblique_reciprocal_basis():
     cell = glc.unit_cell([2, 1], [0, 2])
     assert cell.reciprocal_vector([0, 1]) == pytest.approx([-pi/2, pi, 0])

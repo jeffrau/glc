@@ -51,6 +51,9 @@ struct Limits {
     bool parity_bloch = true;
     bool projective_bloch = true;
     bool site_clusters = false;
+    bool abstract_graphs = false;
+    // Evaluate connected local products on thermal site graphs (onsite sources only).
+    bool thermal_products = false;
     // Select induced sites for a plain Ising vacuum. Set false to force
     // interaction clusters when site_clusters is false.
     bool automatic_ising_sites = true;
@@ -83,6 +86,8 @@ struct Limits {
     bool excitation_graphs = true;
     // Tighten compact pair frames using the two ends of a probe contraction.
     bool pair_probe_pruning = true;
+    // Exact endpoint pruning and orbit reduction in abstract pair graphs.
+    bool pair_reduction = true;
     // Reuse certified zero corrections and equivalent Ising exterior problems.
     bool ising_boundary_reuse = true;
     bool parallel_enumeration = true;

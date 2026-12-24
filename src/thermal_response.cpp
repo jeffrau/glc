@@ -144,7 +144,7 @@ void moments(const Sparse &h, const Operators &ops,
         for (int col = 0; col < a.outerSize(); ++col)
             for (Sparse::InnerIterator it(a, col); it; ++it)
                 value += it.value() * b(col, it.row());
-        return checked_real(value, "mixed thermal trace");
+        return real_contraction(value, a, b, "mixed thermal trace");
     };
     for (std::size_t k = 0; k < (half ? (order + 1) / 2 : order); ++k) {
         const std::size_t n = (half ? 2 * k : k) + 1;
@@ -394,8 +394,7 @@ Trace trace_insertions(const Sparse &h, const Operators &ops, const Batch &batch
         const auto budget = batch.local ? batch.workspace_bytes : limits.dense_bytes_per_worker();
         const bool higher = batch.field_order > 2 && !local.empty();
         const Contractions plan(batch, local, skip);
-        const auto buffers = higher ? 2 * (batch.field_order + 1) + 2 :
-                                      5 + local.size() + 2 * plan.count;
+        const auto buffers = trace_buffers(local.size(), plan.count, batch.field_order);
         const auto bytes = local_detail::square_workspace(
             size, buffers * sizeof(Complex), budget, "thermal derivative");
         peak = std::max(peak, bytes);
@@ -518,7 +517,7 @@ ThermalResult local_response(const CompiledModel &cm, const LocalRequest &reques
 ThermalResult thermal_response(const Model &m, const std::vector<Observable> &observables,
                                std::size_t order, Limits limits, Progress progress, std::size_t field_order,
                                ThermalPairs pairs) {
-    if (observables.empty())
+    if (observables.empty() && !limits.abstract_graphs)
         throw std::invalid_argument("thermal observables must be nonempty");
     auto p = prepare_high_temperature(m, {});
     thermal_detail::Batch batch;

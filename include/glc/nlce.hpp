@@ -42,6 +42,12 @@ struct NLCERequest {
     std::vector<LocalProbe> time_probes;
     std::vector<std::pair<std::size_t, std::size_t>> time_pairs;
     std::vector<Real> times;
+    // Thermal ED only. Auto retains the component path on small jobs.
+    std::optional<bool> sector_streaming;
+    bool permutation_symmetry = true, plan_sectors = false;
+    // Use binary64 for dense ED and projected Gibbs matrix products only.
+    // Keep trace accumulation, embedding and linked subtraction in Real.
+    bool double_precision = false;
     std::size_t uniform_count() const {
         return means.size() + time_probes.size();
     }
@@ -84,6 +90,8 @@ struct NLCEOrder {
     std::map<std::size_t, std::size_t> sizes;
     Values increments;
     std::size_t weights = 0, subtractions = 0;
+    std::size_t sector_streams = 0, density_solves = 0, permutation_solves = 0, max_permutation_sites = 0;
+    std::map<std::size_t, std::size_t> planned_blocks;
 };
 struct NLCEResult {
     std::optional<int> physical_spins;

@@ -41,6 +41,8 @@ struct Pade {
     PoleSelection select_pole(const PoleOptions & = {}) const;
 };
 Pade pade(const Series &, std::size_t numerator_order, std::size_t denominator_order);
+// Leading power for Dlog fits up to the given total numerator + denominator degree.
+std::size_t dlog_origin(const Series &, std::size_t total_degree);
 Pade dlog_pade(const Series &, std::size_t numerator_order, std::size_t denominator_order);
 struct PadeAnalysisOptions : PoleOptions {
     bool dlog = false;

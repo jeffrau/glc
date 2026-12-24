@@ -124,8 +124,12 @@ struct Job {
     std::map<Size, Size> dense_blocks, iterative_blocks;
     Size iterative_min = 0, retry_limit = 0, max_iterations = 0, dense_retries = 0, restarts = 0;
     Real max_relative_residual = 0, uncertainty = 0;
+    Real dense_epsilon = std::numeric_limits<Real>::epsilon();
     Size label_responses = 0, batch_columns = 0, stream_block = 0;
     bool projected = false, labels = false, has_labels = false;
+    bool sector_stream = false, sector_density = false;
+    Size permutation_sites = 0, projection_entries = 0;
+    std::map<Size, Size> planned_blocks;
     int grade = 0;
     std::optional<Real> gap;
     std::exception_ptr error;

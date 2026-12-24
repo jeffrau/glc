@@ -192,7 +192,27 @@ def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=N
     return RenyiResult(data)
 
 
-class RenyiResult(Mapping):
+class _CutResult(Mapping):
+    def __getitem__(self, key):
+        return self._data[key]
+
+    def __iter__(self):
+        return iter(self._data)
+
+    def __len__(self):
+        return len(self._data)
+
+    def save(self, path):
+        """Save the input, cut geometry, coefficients and counters."""
+        Path(path).write_text(_quad.save(self._data, indent=None) + "\n")
+
+    @classmethod
+    def load(cls, path):
+        """Reload without a new solve."""
+        return cls(_quad.load_result(Path(path).read_text()))
+
+
+class RenyiResult(_CutResult):
     """Series indexed by Rényi index, with the cut, normalization and solver counters."""
 
     def __init__(self, data):
@@ -224,23 +244,92 @@ class RenyiResult(Mapping):
         return Series(s["coefficients"][str(index)], variable="lambda",
                       name=f"renyi_{index}", normalization=s["normalization"])
 
-    def __getitem__(self, key):
-        return self._data[key]
 
-    def __iter__(self):
-        return iter(self._data)
 
-    def __len__(self):
-        return len(self._data)
+def renyi_mutual_information(calculation, *, planes, indices=(2,), method="auto",
+                             threads=None, progress=None, plan_only=False):
+    """Compute high-temperature Rényi mutual information in powers of beta.
 
-    def save(self, path):
-        """Save the input, cut geometry, coefficients and counters."""
-        Path(path).write_text(_quad.save(self._data, indent=None) + "\n")
+    Pass an unmeasured high_temperature calculation on ordinary quantum
+    spins. Supply one to three (integer normal, fractional offset) planes
+    and distinct integer indices >= 2. A single plane measures an interface.
+    Intersecting planes isolate the mean signed edge or corner contribution.
+    The series uses natural logs per primitive cell along the intersection.
 
-    @classmethod
-    def load(cls, path):
-        """Reload without a new solve."""
-        return cls(_quad.load_result(Path(path).read_text()))
+    The automatic method uses rectangles on eligible nearest-neighbour
+    chains and Cartesian lattices, and interaction clusters elsewhere.
+    Use plan_only=True to inspect cluster and memory estimates.
+    """
+    from . import run
+    if not isinstance(calculation, _calculation) or not calculation.thermal:
+        raise TypeError("pass a high_temperature calculation")
+    if calculation.classical or calculation.layout.local:
+        raise ValueError("thermal Rényi mutual information requires ordinary quantum spins")
+    if (calculation.obs or calculation.sectors or
+            set(calculation.options) - {"limits", "symmetry"}):
+        raise ValueError("use a calculation without other measurements")
+    if not isinstance(plan_only, bool):
+        raise TypeError("plan_only must be bool")
+    if method not in ("auto", "clusters", "rectangles"):
+        raise ValueError("method must be auto, clusters or rectangles")
+    cfg = calculation.request()
+    cuts = _cut_planes(planes, cfg["model"]["dimension"])
+    wanted = [_order(i, "Rényi index") for i in indices]
+    if not wanted or min(wanted) < 2 or len(set(wanted)) != len(wanted):
+        raise ValueError("provide distinct integer Rényi indices >= 2")
+    cfg["experimental"] = "thermal_renyi_v1"
+    cfg["renyi_mutual_information"] = dict(planes=cuts, indices=wanted,
+                                           method=method, plan_only=plan_only)
+    return run(cfg, threads=threads, progress=progress)
+
+
+class ThermalRenyiResult(_CutResult):
+    """Thermal mutual-information series, cut geometry and resource estimates."""
+
+    def __init__(self, data):
+        if data.get("experimental") != "thermal_renyi_v1":
+            raise ValueError("expected a thermal Rényi mutual information result")
+        self._data = dict(data)
+        self.order = _order(data["computed_order"])
+        self.arithmetic = data["arithmetic"]
+        self.plan_only = data["plan_only"]
+        request = data["input"]["renyi_mutual_information"]
+        self.indices = tuple(_order(i) for i in request["indices"])
+        section = data["renyi_mutual_information"]
+        if (not self.indices or min(self.indices) < 2 or len(set(self.indices)) != len(self.indices)
+                or self.arithmetic not in ("rational", "floating", "quad")
+                or self.order != data["input"]["expansion"]["order"]
+                or self.plan_only != request.get("plan_only", False)
+                or section["codimension"] != len(request["planes"])
+                or not 1 <= section["codimension"] <= data["input"]["model"]["dimension"]
+                or set(section.get("coefficients", {})) !=
+                (set() if self.plan_only else {str(i) for i in self.indices})):
+            raise ValueError("inconsistent thermal Rényi request and result")
+        if not self.plan_only:
+            for i in self.indices:
+                if self.arithmetic == "rational":
+                    self.series(i)  # Check canonical fractions and order.
+                else:
+                    row = section["coefficients"][str(i)]
+                    if len(row) != self.order + 1 or not all(map(math.isfinite, row)):
+                        raise ValueError("invalid thermal Rényi coefficient or series length")
+
+    def series(self, index=2):
+        """Return I_index in beta as a Series, or an ExactSeries for rational arithmetic."""
+        from . import ExactSeries
+        if self.plan_only:
+            raise ValueError("plan_only results have no series")
+        index = _order(index, "Rényi index")
+        if index not in self.indices:
+            raise ValueError(f"Rényi index {index} was not requested")
+        section = self["renyi_mutual_information"]
+        row = section["coefficients"][str(index)]
+        name = f"renyi_mutual_information_{index}"
+        norm = section["normalization"]
+        if self.arithmetic == "rational":
+            return ExactSeries(name, dict(coefficients=row, variable="beta", normalization=norm,
+                                          known_order=self.order))
+        return Series(row, variable="beta", name=name, normalization=norm)
 
 
 def coupled(calculation, *, threads=None, progress=None):

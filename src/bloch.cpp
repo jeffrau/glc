@@ -2,6 +2,7 @@
 #include "finite_kernels.hpp"
 #include "ground_moments.hpp"
 #include <algorithm>
+#include <bit>
 #include <numeric>
 #include <optional>
 #include <stdexcept>
@@ -485,12 +486,104 @@ static Real bloch_coefficients(const std::vector<Real> &energy, const Operator &
     return peak;
 }
 
+// A bit is one incoming bare column. Propagate its exact support through
+// both V Omega and the folded Omega H terms. The union of retained rows
+// determines the return radius, never which columns can reach a given row.
+// Keeping the latter separate also sparsifies the Gram contractions.
+template <class Dense>
+static void endpoint_coefficients(const std::vector<Real> &energy, const Sparse &v,
+                                  const std::vector<int> &ordered, const std::vector<int> &inverse,
+                                  const std::vector<int> &rows, std::vector<Dense> &wave,
+                                  std::vector<Dense> &effective, std::vector<Dense> &metric,
+                                  std::size_t &skipped) {
+    using Scalar = typename Dense::Scalar;
+    using Mask = std::uint64_t;
+    const int count = rows[0], order = rows.size() - 1;
+    auto each = [](Mask m, auto f) {
+        for (; m; m &= m - 1)
+            f(std::countr_zero(m));
+    };
+    std::vector<std::vector<Mask>> support, folded;
+    for (int r : rows) {
+        wave.emplace_back(Dense::Zero(r, count));
+        support.emplace_back(r, 0);
+        folded.emplace_back(count, 0);
+    }
+    effective.assign(order + 1, Dense::Zero(count, count));
+    metric = effective;
+    wave[0].setIdentity();
+    for (int a = 0; a < count; ++a) {
+        support[0][a] = Mask(1) << a;
+        effective[0](a, a) = energy[ordered[a]];
+    }
+    for (int n = 1; n <= order; ++n) {
+        auto &rhs = wave[n];
+        auto &live = support[n];
+        for (int j = 0; j < rows[n - 1]; ++j) {
+            Mask cols = support[n - 1][j];
+            if (!cols)
+                continue;
+            for (Sparse::InnerIterator e(v, ordered[j]); e; ++e) {
+                int i = inverse[e.row()];
+                if (i >= rows[n] || e.value() == Complex{})
+                    continue;
+                auto z = bloch_detail::coefficient<Scalar>(e.value());
+                live[i] |= cols;
+                each(cols, [&](int a) { rhs(i, a) += z * wave[n - 1](j, a); });
+            }
+        }
+        for (int i = 0; i < count; ++i) {
+            each(live[i], [&](int a) {
+                if (rhs(i, a) != Scalar{}) {
+                    effective[n](i, a) = rhs(i, a);
+                    folded[n][i] |= Mask(1) << a;
+                }
+            });
+            live[i] = 0;
+        }
+        rhs.topRows(count).setZero();
+        for (int k = 1; k < n; ++k)
+            for (int i = count; i < std::min(rows[n], rows[n - k]); ++i)
+                each(support[n - k][i], [&](int b) {
+                    live[i] |= folded[k][b];
+                    each(folded[k][b],
+                         [&](int a) { rhs(i, a) -= wave[n - k](i, b) * effective[k](b, a); });
+                });
+        for (int i = count; i < rows[n]; ++i) {
+            skipped += count - std::popcount(live[i]);
+            each(live[i], [&](int a) {
+                if (rhs(i, a) == Scalar{}) {
+                    live[i] &= ~(Mask(1) << a);
+                    return;
+                }
+                auto x = energy[ordered[a]], y = energy[ordered[i]];
+                if (std::abs(x - y) <= 1e-13L * std::max(std::abs(x), std::abs(y)))
+                    throw std::runtime_error("resonance in endpoint Bloch recursion");
+                rhs(i, a) /= x - y;
+            });
+        }
+        for (int k = 1; 2 * k <= n; ++k) {
+            Dense gram = Dense::Zero(count, count);
+            for (int i = count; i < std::min(rows[k], rows[n - k]); ++i)
+                each(support[k][i], [&](int a) {
+                    each(support[n - k][i], [&](int b) {
+                        gram(a, b) += Eigen::numext::conj(wave[k](i, a)) * wave[n - k](i, b);
+                    });
+                });
+            metric[n] += gram;
+            if (2 * k != n)
+                metric[n] += gram.adjoint();
+        }
+    }
+}
+
 SectorFrame finite_sector_frame(const std::vector<Real> &energy, const Sparse &v,
                                 const std::vector<int> &retained, const std::vector<int> &projected,
                                 std::size_t order, const std::vector<Matrix> &sources,
                                 const std::vector<int> &distance, const std::vector<int> &domain,
                                 const std::vector<int> &source_index,
-                                std::vector<Vector> *vacuum_on_domain, bool protected_shells) {
+                                std::vector<Vector> *vacuum_on_domain, bool protected_shells,
+                                std::size_t *skipped) {
     const int full = energy.size(), count = retained.size();
     const int d = domain.empty() ? full : int(domain.size());
     // d is a sentinel beyond every active radius. Projected rows in a
@@ -541,9 +634,13 @@ SectorFrame finite_sector_frame(const std::vector<Real> &energy, const Sparse &v
     auto solve = [&]<typename Scalar>() {
         using Dense = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor>;
         std::vector<Dense> omega, effective, metric;
-        frame.peak_forbidden_rhs =
-            bloch_coefficients(energy, {v}, retained, ordered, inverse, rows, omega, effective,
-                               metric, protected_shells ? v.norm() : -1);
+        if (skipped && !protected_shells && count <= 64)
+            endpoint_coefficients(energy, v, ordered, inverse, rows, omega, effective, metric,
+                                  *skipped);
+        else
+            frame.peak_forbidden_rhs =
+                bloch_coefficients(energy, {v}, retained, ordered, inverse, rows, omega, effective,
+                                   metric, protected_shells ? v.norm() : -1);
         for (std::size_t n = 0; n <= order; ++n) {
             frame.effective.emplace_back(effective[n].template cast<Complex>());
             frame.metric_delta.emplace_back(metric[n].template cast<Complex>());

@@ -33,7 +33,12 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
     }
     if (j.contains("static_response")) {
         auto &s = j.at("static_response");
-        keys(s, {"A", "B", "a_power", "b_power", "kind", "wavevector"});
+        keys(s, {"A", "B", "a_power", "b_power", "kind", "wavevector", "method"});
+        if (s.contains("method")) {
+            if (!s.at("method").is_string())
+                throw std::invalid_argument("static response method must be a string");
+            req.method = s.at("method").get<std::string>();
+        }
         if (!s.contains("A") && !s.contains("B"))
             throw std::invalid_argument("static_response requires A or B");
         if (s.contains("A"))
@@ -51,12 +56,15 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
             Vec3 q = vec(s.at("wavevector"));
             if (!req.A)
                 throw std::invalid_argument("a static wavevector requires A");
+            if (limits.abstract_graphs)
+                req.wavevector = q;
             for (int i = 0; i < 3; ++i) {
                 Real x = std::remainder(q[i], Real(1));
-                if (!std::isfinite(x) || (x != 0 && std::abs(x) != Real(.5)))
+                if (!std::isfinite(x) ||
+                    (!limits.abstract_graphs && x != 0 && std::abs(x) != Real(.5)))
                     throw std::invalid_argument(
                         "static wavevector must be integer or half integer");
-                req.parity[i] = x != 0;
+                req.parity[i] = std::abs(x) == Real(.5);
             }
         }
         req.a_power = power("a_power");
@@ -124,8 +132,17 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
             {"largest_dense_workspace_estimate", result.max_workspace},
             {"seconds",
              std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()}};
-    if (thermal)
+    if (limits.abstract_graphs) {
+        data["enumeration_reduction"] = out.contains("inverse_response")
+                                            ? "spanning bond subsets of induced graphs"
+                                            : "induced site graphs";
+        data["embeddings"] = result.abstract_embeddings;
+        data["subtractions"] = result.abstract_subtractions;
+    }
+    if (thermal && !limits.abstract_graphs)
         data["enumeration_reduction"] = "translation classes with ordered insertions";
+    if (thermal && limits.thermal_products)
+        data["kernel"] = result.method;
     auto add = [&](std::string key, const Series &c) {
         out["series"][key + "_per_cell"] = encode_series(c, "lambda", "per translation cell");
         if (spins)
@@ -133,12 +150,20 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
                 encode_series((Real(1) / *spins) * c, "lambda", "per physical spin");
     };
     if (j.contains("static_response")) {
+        data["method"] = out.contains("inverse_response") ? "inverse_response" : result.method;
         auto kind = j.at("static_response").value("kind", "field");
         out["static_response"] = {{"kind", kind},
                                   {"a_power", req.a_power},
                                   {"translation_parity", req.parity},
                                   {"b_power", req.b_power},
                                   {"convention", "H=H0+lambda V+h lambda^a A+(h^2/2) lambda^b B"}};
+        if (req.wavevector) {
+            auto q = *req.wavevector;
+            out["static_response"]["wavevector"] = {q[0], q[1], q[2]};
+            for (int i = 0; i < 3; ++i)
+                if (std::remainder(q[i] * 2, Real(1)) != 0)
+                    out["static_response"].erase("translation_parity");
+        }
         add("energy_derivative", result.derivative);
         add("energy_second_derivative", result.second_derivative);
         if (kind == "field")

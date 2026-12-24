@@ -78,8 +78,29 @@ struct Trace {
     std::vector<Series> derivatives;
     std::size_t largest_block = 0, components = 0, workspace = 0;
 };
+// A product trace is already connected and spans the whole induced support.
+struct Products {
+    static constexpr int max_order = 12;
+    Trace weight;
+    std::size_t multisets = 0, orderings = 0;
+};
+Products product_weight(const Prepared &, const Batch &, const Cluster &, const std::vector<Site> &,
+                        std::size_t, const Limits &);
+// Pointers refer to centred Hermitian operators stored by the insertion driver.
+struct ProductMark {
+    int a, b;
+    const Matrix *matrix;
+};
+using ProductRows = std::vector<std::vector<Complex>>;
+std::size_t product_pairs(const Prepared &, const Cluster &, const std::vector<Site> &,
+                          const std::vector<ProductMark> &, int, int, bool, const Limits &,
+                          ProductRows &, ProductRows &);
 std::optional<std::vector<Series>> path(const Prepared &, const Batch &, const Cluster &,
                                         std::size_t, bool);
+// A source can contribute to many pairs but needs at most one tangent.
+inline std::size_t trace_buffers(std::size_t sources, std::size_t tangents, std::size_t field_order) {
+    return field_order > 2 && sources ? 2 * (field_order + 1) + 2 : 5 + sources + 2 * tangents;
+}
 // h is minus the physical Hamiltonian in the assembled cluster basis.
 Trace trace_insertions(const Sparse &h, const Operators &, const Batch &,
                        const std::vector<bool> &skip, std::size_t order, const Limits &);

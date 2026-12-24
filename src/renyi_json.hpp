@@ -3,15 +3,13 @@
 #include "renyi.hpp"
 
 namespace glc::experimental {
-inline RenyiRequest parse_renyi(const json &input) {
-    check_ground_options(input, true);
-    const auto &section = input.at("renyi_entropy");
+inline RenyiRequest parse_cut_request(const json &input, const json &section, bool local = false) {
     const auto &planes = section.at("planes"), &indices = section.at("indices");
     int dimension = input.at("model").value("dimension", 1);
     if (dimension < 1 || dimension > 3 || !planes.is_array() || planes.empty() ||
         planes.size() > std::size_t(dimension) || !indices.is_array() || indices.empty())
         throw std::invalid_argument("provide independent planes and integer Renyi indices");
-    if (input.value("limits", json::object()).value("compact_states", false))
+    if (!local && input.value("limits", json::object()).value("compact_states", false))
         throw std::invalid_argument("Renyi entropy needs the full cluster basis");
     RenyiRequest req;
     for (const auto &v : planes) {
@@ -39,11 +37,23 @@ inline RenyiRequest parse_renyi(const json &input) {
     return req;
 }
 
+inline RenyiRequest parse_renyi(const json &input) {
+    check_ground_options(input, true);
+    return parse_cut_request(input, input.at("renyi_entropy"),
+                             input.at("expansion").at("kind") == "local_product");
+}
+
 inline json renyi_output(json out, const RenyiRequest &req, const RenyiResult &r) {
     out["experimental"] = "renyi_v1";
     out["cluster_count"] = r.clusters;
     out["cut_clusters"] = r.solves;
     out["cut_masks"] = r.masks;
+    out["finite_solves"] = r.finite_solves;
+    out["cut_contractions"] = r.contractions;
+    out["largest_density_block"] = r.largest_block;
+    out["bridge_rule"] = r.bridge_rule;
+    out["rejected_extensions"] = r.rejected_extensions;
+    out["pruned_bridges"] = r.pruned_bridges;
     out["worker_threads"] = r.workers;
     out["largest_cluster_states"] = r.states;
     out["peak_batch_dense_workspace_estimate"] = r.workspace;

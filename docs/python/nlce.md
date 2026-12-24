@@ -12,7 +12,7 @@ The result contains numerical increments and partial sums. For Taylor
 coefficients in inverse temperature, use `glc.high_temperature` instead.
 
 ```text
-glc.nlce(model, *, order, temperatures=None, betas=None, expansion=None, symmetry=None, limits=None, backend=None, solver='auto', ground_state=False)
+glc.nlce(model, *, order, temperatures=None, betas=None, expansion=None, symmetry=None, limits=None, backend=None, solver='auto', ground_state=False, arithmetic=None)
 ```
 
 The same cluster schemes support [quenches, diagonal ensembles and spatial entanglement](nlce-states.md).
@@ -52,6 +52,37 @@ Use either `temperatures=` with $T>0$ in energy units ($k_B=1$), or `betas=`
 with $\beta\geq 0$. A scalar gives one column. The point `betas=0` gives
 the infinite-temperature trace, including the entropy. Results expose both
 `r.betas` and `r.temperatures`.
+
+## Dense diagonalization precision
+
+Set `arithmetic="double"` on `glc.nlce` to use binary64 for the dense
+Hamiltonian, Eigen diagonalization and projected Gibbs matrix products.
+This works with real and complex Hamiltonians, local models and spins.
+The default (`None` or `"floating"`) uses C++ `long double`, which has
+extra precision on some platforms. Both modes use `long double` for the
+symmetry projections, thermal sums, observable contractions and linked
+subtraction. Diagonal product energies that bypass dense ED retain this
+precision too. XDiag iterations have their own fixed precision.
+
+Double precision is useful when a few large symmetry blocks dominate the
+cost. For example, to compare both modes on the same inputs, run
+`glc.run(c.request(), arithmetic="double")` and compare each increment
+against `r`. Cancellations between clusters can magnify small eigenvalue
+errors. Check the last few orders, particularly at low temperatures or
+near degeneracies. Use the same arithmetic in planning and execution.
+A retained component basis, operator images and graph data keep their
+original sizes, so total memory need not fall by a factor of two.
+
+The result records the requested mode in `arithmetic` and the dense
+precision in `precision_bits`. With `"double"` it also reports
+`accumulation_precision_bits`. In native requests use
+`expansion.arithmetic`. C++ callers set `NLCERequest::double_precision`.
+
+When building locally, configure CMake with `-DGLC_NATIVE_ARCH=ON` to use
+the build CPU's vector instructions in Eigen. This option affects the
+whole build so that Eigen's memory alignment agrees across translation
+units. Keep it off for portable wheels or binaries intended for other
+processors. No additional numerical library is required.
 
 ## Zero temperature
 
@@ -547,30 +578,67 @@ transported (`reused_components`, `reused_states`). `dense_blocks` lists the
 dimensions and counts of matrices actually diagonalized. Direct diagonal
 reads do not enter that histogram. `sectors` counts blocks solved or read.
 
-For means and equal-time correlations, the thermal solver can measure
-each connected component of product states and release its eigenvectors
-before the next component. It applies each operator to batches of
-eigenvectors and keeps every product state reached by any operator,
-including states in other components. All temperatures share the same
-batch. The complete spectrum sets one partition function for the trace.
+### Thermal symmetry blocks
 
-A susceptibility can use this reduction if at least one of its operators
-has a certified scalar value on each component. A request with a
-susceptibility between two nonconserved operators needs the full basis
-for that Hamiltonian. The solver can also keep the full basis when that
-costs less memory, for example when many measurement assignments share
-a small cluster on a long temperature grid.
+Thermal ED can diagonalize and measure one symmetry block at a time.
+For a finite Hamiltonian the solver first finds the connected components
+of product states. It then tests for sites that can be interchanged with
+**all other sites fixed**. Their dimensions, onsite terms and both
+orientations of every affected link must agree exactly. This test applies
+to spin and general local models. For example, a triangle with identical
+sites and identical symmetric exchange tensors admits all six permutations,
+even for unequal x, y and z couplings.
 
-`streamed_solves` counts finite Hamiltonians measured one component
-at a time. `largest_streamed_component` gives the largest number of
-product states retained together for that purpose. It can exceed
-`largest_sector` because several projected symmetry sectors can belong
-to the same component. Both streaming counters are zero when this route
-is unused.
+For each such set the solver separates the rows of the permutation
+representations using the commuting sums of swaps
+$J_k=\sum_{i<k}(i\,k)$. It keeps every row, including rows with
+degenerate energies. To bound the local change of basis, a group
+uses at most 256 local product states. Larger sets can split into
+subgroups. Swaps between different connected components are handled
+by component transport. A further search for commuting operations
+can exchange entire groups and include a verified basis reversal.
+Any symmetry missed by these searches leaves a larger block.
 
-Each nonconserved response still includes every final state, including states in other symmetry sectors.
-For equal-time correlations, the two orientations are complex conjugates
-before spatial embedding. The result retains both orientations.
+The probes can distinguish every site. To compute an ordered equal-time
+product the solver contracts $\langle A\psi|B\psi\rangle$ in the
+original product basis. Both images can reach other symmetry sectors
+and other connected components. For short temperature grids with
+several small local operators the solver can instead form the Gibbs
+matrix in one block and apply $A^\dagger B$ directly. Both methods
+retain the complete intermediate space. The solver normalizes by the
+partition function of the **whole finite cluster** and subtracts the
+disconnected product once, before linked subtraction.
+
+A static susceptibility also qualifies if one operator in every
+requested pair has a certified constant value on each component.
+A general Kubo response or time correlation needs energy-resolved
+transitions and retains the full basis. Ground states, quenches and
+diagonal ensembles use their existing algorithms.
+
+The automatic thermal path considers sector streaming at 512 product
+states and above. For smaller eligible problems it also checks the projected
+blocks if the unreduced dense solve would exceed the memory budget.
+A uniform longitudinal probe on a Hamiltonian conserving total spin along
+that axis is particularly cheap. Each eigenstate inherits its magnetization
+from its component, so the trace requires only eigenvalues.
+
+To inspect a large calculation, pass
+`limits={"nlce_plan_sectors": True}` to the NLCE constructor. This
+also considers small clusters. Calling `calc.plan()` then traverses
+the product basis and constructs small local permutation tables.
+It skips dense finite-cluster diagonalization. This inspection can
+take appreciable time and memory.
+
+`sector_dimensions` lists dimensions and counts of the dense solves
+in the streamed part of each order. The completed calculation reports
+all actual dense solves in `dense_blocks`. The additional counts
+`sector_streams`, `permutation_solves` and `density_solves` describe
+finite Hamiltonians using projected blocks, interchangeable-site
+groups and block Gibbs matrices. `max_permutation_sites` is the size
+of the largest group. These fields appear on orders that use the
+projected path. `streamed_solves` counts streamed measurements on both
+the component and projected paths. `largest_streamed_component` is
+the largest parent component, which can exceed `largest_sector`.
 
 The default width targets 4 MiB of operator columns per solve, with at
 least one column. The workspace budget can reduce the width further.
@@ -582,7 +650,8 @@ stops the run.
 
 On each completed thermal order, `batched_solves` counts finite Hamiltonians
 whose measurements used more than one batch. `batch_columns` gives the
-largest width used at that order, or zero if no operators were measured.
+largest width used at that order. It is zero if no operator columns
+were needed, including for the block Gibbs matrix calculation.
 
 Supply an ordinary `limits` dictionary to the constructor.
 
@@ -592,21 +661,28 @@ Supply an ordinary `limits` dictionary to the constructor.
 | `nlce_weight_reuse=False` | Keep the original subtraction for each placement, including every spatial image for measured operators. This leaves spectral graph reuse available. |
 | `sector_blocks=False` | Force one unsplit sector, including for diagonal Hamiltonians. |
 | `nlce_automorphisms=False` | Keep component splitting and skip the involution search. |
+| `nlce_sector_streaming` | Set `True` to select projected blocks for eligible thermal problems, or `False` for the original component and full-basis algorithms. |
+| `nlce_permutations=False` | Skip interchangeable-site groups. Keep the commuting involution search. |
+| `nlce_plan_sectors=True` | Inspect eligible symmetry blocks in `plan()` and report their workspace estimates. |
 | `nlce_pair_sectors=False` | Solve equivalent components independently while retaining parity projections. |
 | `thermal_real_arithmetic=False` | Force complex arithmetic in the eigensolver. |
 | `max_clusters`, `max_support_workspace_bytes` | Bound enumeration and estimated storage for cluster records and optional column tables. |
 | `kernel_cache_bytes` | Cap the shared factored operator column cache. The default is 64 MiB. Set zero to disable it. |
 | `max_states` | Optional explicit cap on the full product dimension for a solve. |
 | `nlce_max_iterations` | Positive bound per XDiag start (default 500). Requires iterative ground-state selection. |
-| `nlce_batch_columns` | Positive integer upper bound on thermal measurement columns per batch. Omit for automatic sizing. |
+| `nlce_batch_columns` | Positive integer upper bound on thermal measurement columns per batch. An explicit width selects operator columns in place of block Gibbs matrices. |
 | `max_local_workspace_bytes` | Bound the estimated simultaneous ED and measurement workspaces across workers. |
 
 For an unreduced control set `symmetry=False` and both
-`nlce_graphs=False` and `sector_blocks=False`. The planning estimate uses
-the full dimension before sector reductions. At run time the solver checks the actual connected components
-before admitting eligible measurements. A large preflight estimate can
-therefore drop substantially in the completed plan. Workspace estimates exclude Python, allocator
-overhead and some temporary data. They are not hard process memory limits.
+`nlce_graphs=False` and `sector_blocks=False`. The default planning estimate uses
+the full dimension before sector reductions so that geometry planning
+can handle very large clusters. Use `nlce_plan_sectors=True` for a closer
+estimate. During a solve GLC automatically counts eligible projected blocks
+before applying the workspace limit. It budgets for the largest block,
+projection tables, the temperature grid and measurements. If a projected
+job exceeds the limit, the error includes its largest block dimension.
+Workspace estimates exclude Python, allocator overhead and some temporary
+data. They are not hard process memory limits.
 A failing run raises an exception. It never silently lowers the order.
 
 ## Transform a saved sequence
@@ -677,7 +753,7 @@ Full ED controls the finite-cluster trace. It provides no guarantee that
 the cluster sequence converges. There is no automatic extrapolation.
 
 NLCE supports finite-range quantum onsite and two-site
-interactions and ordinary floating arithmetic. Classical spin descriptors,
+interactions and floating-point arithmetic. Classical spin descriptors,
 partial thermal spectra, frequency-dependent response,
 higher derivatives, rational and quad NLCE, combined spin-space rotations
-and general non-Abelian sector reductions are outside this implementation.
+and arbitrary non-Abelian symmetry groups are outside this implementation.

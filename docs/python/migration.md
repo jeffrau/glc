@@ -87,6 +87,34 @@ directly. Parsing it first with the default `json.load` can turn
 physical couplings into binary floats. Changing `arithmetic` afterwards
 cannot recover the decimal input. See [rational inputs](accuracy.md#when-to-request-rational-arithmetic).
 
+### Handwritten spin requests
+
+For ordinary spin calculations, GLC rejects unknown fields in the
+objects below. An error such as `unknown model.sites[1] key: onsit`
+points to the second site. Use `onsite` there. The same model checks
+apply when a spectrum calculation reads the input from a saved result.
+
+GLC also checks the top level of a spin request and the fields in
+`limits` and `symmetry`, even when symmetry is disabled. This includes
+options passed to the Python calculation builders. For example, replace
+`max_clutsers` with `max_clusters` in `limits`. In handwritten requests,
+put `field` and `mu_b` in `model` and `order` in `expansion`. The optional
+top-level `conventions` field can hold descriptive notes.
+
+| Object | Native JSON fields |
+|---|---|
+| Model | `name`, `dimension`, `mu_b`, `field`, `lattice`, `sites`, `bonds` |
+| Site | `twice_spin`, `position`, `g`, `onsite`, `field` |
+| Bond | `a`, `b`, `delta`, `J` |
+| Expansion | `kind`, `order`, `arithmetic`, `field_order`, `algorithm`, `excitations`, `excitation_levels`, `momenta`, `evaluate_at`, `reference_axes`, `reference_fields`, `auxiliary_field`, `two_particle`, `particle_grading`, `isolated_pair` |
+| Spin or moment probe | `name`, `kind`, `direction`, `weights` |
+| Bond probe | `name`, `kind`, `bond_indices`, one of `tensor`, `tensors` or `matrices` |
+| Onsite probe | `name`, `kind`, `matrices` |
+
+The expansion and arithmetic determine which combinations are supported.
+To weight individual bonds or onsite operators, include the factors in
+their tensors or matrices. Only spin and moment probes accept `weights`.
+
 ### Physical spin and tensor conventions
 
 | Context | Spin $3/2$ |

@@ -105,13 +105,6 @@ std::optional<Weight> xx_path(const Plan &p, const Prepared &inv, const Cluster 
     return result;
 }
 
-template <class T> struct Hop {
-    int col;
-    T a, b;
-};
-using Step = Hop<Z>;
-using Rows = std::vector<std::vector<Step>>;
-
 // Construct -aH and +aQ directly. Bit 0 is up. Combine coincident
 // transitions before finding invariant components, including source edges.
 Rows operators(const Plan &p, const Prepared &inv, const Cluster &c, const Basis &basis, Z &scale,
@@ -313,6 +306,11 @@ Moments trace(const Plan &p, const Rows &rows, Stats &stats) {
     return trace_columns(p, rows, stats, bits(r));
 }
 } // namespace
+Rows thermal_rows(const Plan &p, const Prepared &inv, const Cluster &c, const Basis &basis,
+                  Z &scale, Stats &stats) {
+    return operators(p, inv, c, basis, scale, stats);
+}
+
 Weight thermal(const Plan &p, const Prepared &inv, const Cluster &c, Stats &stats) {
     Basis basis(p.model, cluster_sites(inv, c), p.limits.max_states);
     stats.states = basis.size;

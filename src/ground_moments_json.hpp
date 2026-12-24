@@ -46,7 +46,8 @@ inline void check_ground_options(const json &input, bool entropy) {
         (kind != "high_field" && kind != "ising" && kind != "local_product") ||
         (kind != "ising" && e.contains("reference_axes")) ||
         e.value("arithmetic", "floating") != "floating" ||
-        (algorithm != "sites" && algorithm != "clusters") ||
+        (algorithm != "sites" && algorithm != "clusters" &&
+         (entropy || algorithm != "abstract_graphs")) ||
         input.value("symmetry", json::object()).value("enabled", false) ||
         !order.is_number_integer() || order < 0 || order > 22)
         throw std::invalid_argument("experimental ground measurements require floating zero "
@@ -74,6 +75,10 @@ inline void check_moment_request(const json &input) {
 inline json moment_output(json out, GroundMoments result) {
     out["experimental"] = "ground_moments_v1";
     out["cluster_count"] = result.solves;
+    if (result.topologies)
+        out["abstract_graphs"] = {{"topologies", result.topologies},
+                                  {"embeddings", result.embeddings},
+                                  {"subtractions", result.subtractions}};
     out["compact_solves"] = result.compact;
     out["largest_cluster_states"] = result.states;
     out["peak_batch_dense_workspace_estimate"] = result.workspace;

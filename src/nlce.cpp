@@ -876,6 +876,14 @@ struct Planner {
             job.bytes = solver.estimate(job, r);
             auto &row = out.orders[job.grade];
             row.workspace = std::max(row.workspace, job.bytes);
+            if (job.sector_stream) {
+                ++row.sector_streams;
+                row.density_solves += job.sector_density;
+                row.permutation_solves += job.permutation_sites != 0;
+                row.max_permutation_sites = std::max(row.max_permutation_sites, job.permutation_sites);
+                for (auto [d, count] : job.planned_blocks)
+                    row.planned_blocks[d] += count;
+            }
             row.iterative_candidates += job.iterative_min != 0;
         }
         out.planning_seconds = elapsed(start);
@@ -884,11 +892,17 @@ struct Planner {
         auto started = Clock::now();
         // The job owns the complete thermal trace for a graph. Admission
         // uses the sum of all workspaces in the batch, even with OpenMP.
-        for (auto &job : jobs)
-            check(job.bytes <= r.limits.max_dense_workspace_bytes,
-                  "order " + std::to_string(job.grade) + " dimension " +
-                      std::to_string(job.h.size) + " requires an estimated " +
-                      std::to_string(job.bytes) + " bytes, exceeds max_local_workspace_bytes");
+        for (const auto &job : jobs) {
+            if (job.bytes <= r.limits.max_dense_workspace_bytes)
+                continue;
+            std::string detail = "order " + std::to_string(job.grade) + " dimension " +
+                                 std::to_string(job.h.size);
+            if (!job.planned_blocks.empty())
+                detail += " (largest projected block " +
+                          std::to_string(job.planned_blocks.rbegin()->first) + ")";
+            check(false, detail + " requires an estimated " + std::to_string(job.bytes) +
+                             " bytes, exceeds max_local_workspace_bytes");
+        }
         for (Size i = 0; i < jobs.size();) {
             Size end = i, bytes = 0;
             while (end < jobs.size() && end - i < Size(r.limits.threads) &&

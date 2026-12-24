@@ -1,6 +1,8 @@
 #pragma once
+#include "abstract_sites.hpp"
 #include "colored_graph.hpp"
 #include "glc/local_system.hpp"
+#include <numeric>
 
 namespace glc::local_detail {
 // Colors have meaning only in one calculation. The basis index fixes the
@@ -36,12 +38,33 @@ class LocalGraphs {
             colors.push_back(edge);
         }
     }
-    CanonicalGraph operator()(const Cluster &c, const std::vector<Site> &sites,
-                              Cell parity = {}) const {
+    topology::Lattice lattice() const {
+        std::vector<int> basis(model.frames.size());
+        std::iota(basis.begin(), basis.end(), 0);
+        topology::Lattice result(std::move(basis));
+        for (std::size_t j = 0; j < model.terms.size(); ++j) {
+            auto &v = model.terms[j].sites;
+            if (v.size() == 1)
+                continue;
+            if (v.size() != 2)
+                throw std::invalid_argument("abstract_graphs requires one- or two-block terms");
+            result.link(v[0].basis, v[1].basis, v[1].cell - v[0].cell, colors[j][0], colors[j][1]);
+        }
+        return result;
+    }
+    CanonicalGraph operator()(const Cluster &c, const std::vector<Site> &sites, Cell parity = {},
+                              std::uint64_t cut = 0) const {
         int n = int(sites.size());
         Graph g{{}, std::vector<std::vector<int>>(n, std::vector<int>(n)), {}};
-        for (auto &site : sites)
-            g.vertices.push_back(4 * site.basis + 2 * sign_bit(parity, site.cell));
+        for (auto &site : sites) {
+            // A cut colors the vertices in the supplied site order. Keep
+            // the onsite bit and the staggered sign independent of it.
+            int color = 4 * site.basis + 2 * sign_bit(parity, site.cell);
+            if (cut & 1)
+                color += 4 * int(model.frames.size());
+            g.vertices.push_back(color);
+            cut >>= 1;
+        }
         for (auto i : c) {
             const auto &op = model.terms.at(i.term);
             auto index = [&](Site site) {

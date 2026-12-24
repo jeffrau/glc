@@ -226,6 +226,18 @@ limits state discovery and sparse assembly. The reported
 `peak_batch_dense_workspace_estimate` excludes retained cluster weights,
 sparse storage and Python objects. It is not an RSS bound.
 
+### Optional induced graphs
+
+Choose `algorithm="abstract_graphs"` on the input calculation to reuse
+finite solves across embeddings. The [graph method](abstract-graphs.md)
+works with the same signed powers and real-space readers. For a Taylor
+order $N$, a spin support needs at most $N+1$ vertices for onsite probes
+and $N+2$ for bond probes after separating one-end contributions.
+For general blocks, each of the two inserted operators can connect a
+further block, giving up to $N+3$ vertices. These bounds must fit the
+23-vertex catalogue. Inspect `result["abstract_graphs"]` for graph,
+embedding and subtraction counts.
+
 ### Limitations
 
 - A stable, nondegenerate reference vacuum is required on the finite

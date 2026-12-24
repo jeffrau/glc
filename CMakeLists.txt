@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.31.0 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.31.27 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -8,31 +8,42 @@ find_package(Boost REQUIRED)
 find_package(nlohmann_json 3.2 REQUIRED)
 set(glc_solver_sources
   src/entropy.cpp src/series.cpp src/model.cpp
-  src/clusters.cpp src/high_temperature.cpp src/zero_temperature.cpp
+  src/clusters.cpp src/high_temperature.cpp src/zero_temperature.cpp src/virtual_hopping.cpp
   src/response.cpp src/excitation.cpp src/rectangles.cpp
   src/bloch.cpp src/pair.cpp src/pair_support.cpp
   src/pair_clusters.cpp src/pair_spectrum.cpp src/pair_series.cpp
-  src/sites.cpp src/pade.cpp src/symmetry.cpp
+  src/sites.cpp src/abstract_sites.cpp src/abstract_pairs.cpp src/pade.cpp src/symmetry.cpp
   src/symmetry_action.cpp src/symmetry_verify.cpp src/symmetry_group.cpp
   src/symmetry_spin_space.cpp src/spin_tensors.cpp src/thermal_response.cpp
   src/isolated_pair.cpp src/particle_grading.cpp src/spin_graph.cpp
   src/local_system.cpp src/internal_symmetry.cpp src/internal_frame.cpp
   src/representations.cpp src/local_symmetry.cpp src/local_axis.cpp
-  src/local_clusters.cpp src/local_waves.cpp src/local_embedding.cpp
-  src/local_vacuum.cpp src/band_series.cpp src/static_response.cpp
-  src/thermal_covariance.cpp src/frequency_moments.cpp src/ground_moments.cpp
+  src/local_clusters.cpp src/local_endpoint.cpp src/local_scalar.cpp src/local_waves.cpp src/local_embedding.cpp
+  src/local_vacuum.cpp src/band_series.cpp src/static_response.cpp src/inverse_response.cpp
+  src/thermal_covariance.cpp src/thermal_cumulants.cpp src/frequency_moments.cpp src/ground_moments.cpp
   src/renyi.cpp src/site_order.cpp src/pade_analysis.cpp
   src/coupled.cpp
 )
 set(glc_json_sources
   src/classical.cpp src/classical_symmetry.cpp src/classical_covariance.cpp src/json_api.cpp
-  src/local_json.cpp src/symmetry_json.cpp
+  src/local_json.cpp src/symmetry_json.cpp src/thermal_renyi.cpp
 )
 add_library(glc_dependencies INTERFACE)
 target_include_directories(glc_dependencies INTERFACE include)
 target_link_libraries(glc_dependencies INTERFACE Eigen3::Eigen Boost::headers)
 # Cluster workers own parallelism; avoid nested or implicit Eigen worker pools.
 target_compile_definitions(glc_dependencies INTERFACE EIGEN_DONT_PARALLELIZE=1)
+# Use the same Eigen alignment and instruction set in every translation unit
+# and in C++ consumers. Leave portable distribution builds at the toolchain default.
+option(GLC_NATIVE_ARCH "Optimize for the build CPU (local builds only)" OFF)
+if(GLC_NATIVE_ARCH)
+  include(CheckCXXCompilerFlag)
+  check_cxx_compiler_flag("-march=native" GLC_HAS_MARCH_NATIVE)
+  if(NOT GLC_HAS_MARCH_NATIVE)
+    message(FATAL_ERROR "GLC_NATIVE_ARCH requires compiler support for -march=native")
+  endif()
+  target_compile_options(glc_dependencies INTERFACE -march=native -ffp-contract=off)
+endif()
 find_package(OpenMP QUIET COMPONENTS CXX)
 if(OpenMP_CXX_FOUND)
   target_link_libraries(glc_dependencies INTERFACE OpenMP::OpenMP_CXX)
@@ -51,7 +62,8 @@ if(GLC_WITH_SPGLIB)
 endif()
 add_library(glc_core ${glc_solver_sources})
 target_sources(glc_core PRIVATE
-  src/nlce.cpp src/nlce_ed.cpp src/nlce_xdiag.cpp
+  src/abstract_thermal.cpp src/thermal_products.cpp
+  src/nlce.cpp src/nlce_ed.cpp src/nlce_sectors.cpp src/nlce_xdiag.cpp
   src/nlce_entropy.cpp src/nlce_evolve.cpp src/nlce_krylov.cpp
 )
 option(GLC_WITH_XDIAG "Enable XDiag iteration for ground-state NLCE" OFF)
@@ -62,7 +74,7 @@ if(GLC_WITH_XDIAG)
 endif()
 target_link_libraries(glc_core PUBLIC glc_dependencies)
 target_compile_options(glc_core PRIVATE -Wall -Wextra -Wpedantic)
-add_library(glc_json ${glc_json_sources} src/nlce_json.cpp)
+add_library(glc_json ${glc_json_sources} src/nlce_json.cpp src/abstract_json.cpp)
 target_link_libraries(glc_json PUBLIC glc_core nlohmann_json::nlohmann_json)
 target_compile_definitions(glc_json PRIVATE GLC_VERSION="${PROJECT_VERSION}")
 option(GLC_WITH_QUAD "Build the optional IEEE binary128 solver" OFF)
@@ -118,6 +130,10 @@ if(BUILD_TESTING)
   add_executable(glc_local_clusters_tests tests/test_local_clusters.cpp)
   target_link_libraries(glc_local_clusters_tests PRIVATE glc_core)
   add_test(NAME local_clusters COMMAND glc_local_clusters_tests)
+  add_executable(glc_abstract_tests tests/test_abstract_graph.cpp)
+  target_link_libraries(glc_abstract_tests PRIVATE glc_core)
+  target_include_directories(glc_abstract_tests PRIVATE src)
+  add_test(NAME abstract_graphs COMMAND glc_abstract_tests)
   add_executable(glc_internal_tests tests/test_internal_symmetry.cpp)
   target_link_libraries(glc_internal_tests PRIVATE glc_core)
   target_include_directories(glc_internal_tests PRIVATE src)
@@ -180,6 +196,8 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_particle_grading.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_isolated_pair.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_exact_python.py ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_local_python.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_local_endpoints.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_inverse_response.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_internal_symmetry.py ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_representations.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_calculations.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cylinder.py
@@ -188,6 +206,15 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_coupled.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ground_moments.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_renyi.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_abstract_thermal.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_abstract_ground.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ising_reference.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_abstract_inputs.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_abstract_moments.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_backend_matrix.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_cumulants.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_renyi.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_virtual_hopping.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_onsite_support.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mixed_ising.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_equal_time.py)
@@ -226,6 +253,7 @@ if(BUILD_TESTING)
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_measurements.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_sectors.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_xdiag.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_states.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_time.py
@@ -236,6 +264,7 @@ if(BUILD_TESTING)
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_response.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_covariance.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_moments.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_qfi.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_selection.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_precision.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_bridges.py

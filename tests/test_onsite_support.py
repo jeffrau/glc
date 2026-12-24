@@ -236,14 +236,14 @@ def test_onsite_capacity_and_saved_bands(spin, tmp_path):
 
 @pytest.mark.parametrize("graphs", [False, True])
 def test_high_order_keeps_unrestricted_reference_screen(graphs):
-    # A reversed domain costs 1-r/20. Sizes through 12 are stable, but
-    # the unrestricted order-24 screen must catch the degeneracy at r=20.
+    # A reversed domain costs 1-r/20. Sizes through 19 are stable. The
+    # infinite domain is not, so refuse before screening any size.
     m = glc.model(field=[.25, 0, -.05])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], zz(-1))
     c = glc.ising(m, axes=[Z], order=24, algorithm="sites",
                   limits=dict(site_graphs=graphs, max_clusters=2))
-    with pytest.raises(ValueError, match="screening 24 sites"):
+    with pytest.raises(ValueError, match="unstable Ising reference"):
         c.run()
 
     m, _ = chain(long_field=0)

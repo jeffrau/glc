@@ -53,6 +53,13 @@ struct CoupledKernels {
 };
 
 struct PairInteraction {
+    struct Reduction {
+        bool enabled = false;
+        std::size_t screened_graphs = 0, zero_graphs = 0, excluded_rows = 0;
+        std::size_t representatives = 0, expanded_rows = 0;
+        std::size_t wave_solves = 0, skipped_columns = 0;
+        bool linear = false;
+    } reduction;
     std::map<PairKey, std::vector<Complex>> coefficients;
     std::size_t order = 0, clusters = 0, largest_states = 0, largest_pair_block = 0;
     Real forbidden_weight_residual = 0;

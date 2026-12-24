@@ -111,9 +111,9 @@ def product_state(kets):
 
 
 class _prepared(_nlce):
-    def __init__(self, model, initial, order, expansion, limits, backend, state):
+    def __init__(self, model, initial, order, expansion, limits, backend, state, arithmetic):
         super().__init__(model, order, None, None, expansion, False, limits, backend, False,
-                         initial_state=True)
+                         initial_state=True, arithmetic=arithmetic)
         if not isinstance(initial, (_product_state, _spin_product)):
             raise TypeError("use spin_product or product_state for initial")
         cap = self.options.get("limits", {}).get("max_local_dimension", 4096)
@@ -131,11 +131,12 @@ class _prepared(_nlce):
 
 
 def quench_nlce(model, *, initial, times, order, expansion=None, limits=None, backend=None,
-                solver="ed", krylov_dimension=None, tolerance=None, max_steps=None):
+                solver="ed", krylov_dimension=None, tolerance=None, max_steps=None, arithmetic=None):
     """Evolve an initial product state under model with hbar=1, at the given real times.
 
     Use add_expectation for on-site and bond measurements. The time grid
     applies to every cluster, preserving the input order and duplicate times.
+    Set arithmetic="double" for binary64 dense diagonalization.
     Choose solver="krylov" for matrix-free evolution. Its defaults are 32
     basis vectors, a target state error of 1e-12 and at most 10000 steps.
     """
@@ -146,6 +147,8 @@ def quench_nlce(model, *, initial, times, order, expansion=None, limits=None, ba
         raise ValueError("provide a nonempty time grid")
     if solver not in ("ed", "krylov"):
         raise ValueError("quench solver must be 'ed' or 'krylov'")
+    if solver == "krylov" and arithmetic == "double":
+        raise ValueError("double arithmetic is unavailable for Krylov propagation")
     q = dict(kind="quench", times=grid)
     if krylov_dimension is not None:
         q["krylov_dimension"] = _order(krylov_dimension, "krylov_dimension")
@@ -161,15 +164,16 @@ def quench_nlce(model, *, initial, times, order, expansion=None, limits=None, ba
             raise ValueError("max_steps must be positive")
     if solver != "krylov" and any(x is not None for x in (krylov_dimension, tolerance, max_steps)):
         raise ValueError("Krylov options require solver='krylov'")
-    calc = _prepared(model, initial, order, expansion, limits, backend, q)
+    calc = _prepared(model, initial, order, expansion, limits, backend, q, arithmetic)
     calc.exp["solver"] = solver
     return calc
 
 
 def diagonal_ensemble_nlce(model, *, initial, order, expansion=None, limits=None,
-                           backend=None, energy_tolerance=None):
+                           backend=None, energy_tolerance=None, arithmetic=None):
     """Dephase the initial product state by finite-cluster energy eigenspace.
 
+    Set arithmetic="double" for binary64 dense diagonalization.
     A nonnegative energy_tolerance sets the absolute resolution in model
     energy units. The default estimates the roundoff floor for each cluster.
     """
@@ -178,7 +182,7 @@ def diagonal_ensemble_nlce(model, *, initial, order, expansion=None, limits=None
         q["energy_tolerance"] = _real(energy_tolerance, "energy tolerance")
         if q["energy_tolerance"] < 0:
             raise ValueError("energy_tolerance must be nonnegative")
-    return _prepared(model, initial, order, expansion, limits, backend, q)
+    return _prepared(model, initial, order, expansion, limits, backend, q, arithmetic)
 
 
 @dataclass(frozen=True)

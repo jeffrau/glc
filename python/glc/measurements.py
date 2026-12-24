@@ -76,6 +76,13 @@ class StaticResponse:
         return self._result.series(f"susceptibility_per_{self.per}")
 
     @property
+    def gap(self):
+        """Energy of the pole selected by the field, independent of normalization."""
+        if "response_gap" not in self._result.series_names:
+            raise ValueError("request add_static_response(..., gap=True) with inverse_response")
+        return self._result.series("response_gap")
+
+    @property
     def stiffness(self):
         """Second derivative for a twist."""
         if self.kind != "twist":
@@ -122,8 +129,15 @@ def physical_spin(result, site):
     return sum(len(s.get("spins", [s])) for s in model["sites"][:i]), _ZERO
 
 
+def _probe_specs(result, section):
+    # Spatial susceptibilities reuse the thermal sources.
+    data = result["input"]
+    return (data["observables"] if section == "spatial_susceptibilities" else
+            data[section]["probes"])
+
+
 def _selectors(result, op, section, names):
-    cfg = result["input"][section]["probes"]
+    cfg = _probe_specs(result, section)
     default_kind = "components" if "local_schema" in result else "spin"
     for key, weight in terms(op):
         spin, shift = None, _ZERO
@@ -136,7 +150,7 @@ def _selectors(result, op, section, names):
         elif isinstance(key, str):
             channel = channel_index(names, key)
         elif section in ("static_structure", "frequency_moments", "ground_frequency_moments",
-                         "thermal_frequency_moments"):
+                         "thermal_frequency_moments", "quantum_fisher_information", "spatial_susceptibilities"):
             # A raw component index uses the compiled cell origin.
             index = _order(key, "component")
             if index >= len(result[section]["components"]):
@@ -170,7 +184,7 @@ def _components(result, op, *, physical=False, section="static_structure"):
                            if row["channel"] == channel):
                     raise ValueError("physical spin is absent from this channel")
         if physical and channel is not None and spin is None:
-            kind = result["input"][section]["probes"][channel].get("kind")
+            kind = _probe_specs(result, section)[channel].get("kind")
             use_images = kind in ("spin", "moment")
         else:
             use_images = False
@@ -284,11 +298,33 @@ def spatial_susceptibility(result, first, second, q, per):
     return _real(series) if second is None or first == second else series
 
 
-def covariance(result, first, second, momentum, per, spatial=None):
-    divisor = _divisor(result, per)
-    q = _vec(momentum)
-    s = _ensure_static(result, [first, second], q)
-    if spatial is None and isinstance(first, str) and isinstance(second, str):
+def susceptibility_at(result, first, second, delta):
+    from . import ComplexSeries
+    d = _check_delta(result, delta, True)
+    section = "spatial_susceptibilities"
+    if section not in result:
+        raise ValueError("no saved spatial susceptibility")
+    s = result[section]
+
+    def resolve(op):
+        ids = {channel if channel is not None else s["components"][spin]["channel"]
+               for channel, spin, _, _ in _selectors(result, op, section, s["channels"])}
+        return ids, _components(result, op, physical=True, section=section)
+
+    a, left = resolve(first)
+    b, right = resolve(first if second is None else second)
+    pairs = set(map(tuple, s["pairs"]))
+    if any((min(i, j), max(i, j)) not in pairs for i in a for j in b):
+        raise ValueError("missing spatial susceptibility for requested pair")
+    table = dict(s, covariance=_expanded_rows(s["covariance"]))
+    rows = ((v, w) for r, v, w in _real_space_rows(table, left, right) if r == d)
+    values = _moment_sum(rows, result.order - 1, quad=result.get("arithmetic") == "quad")
+    return ComplexSeries(values, variable="beta", name="susceptibility",
+                         normalization="ordered pair without cell divisor")
+
+
+def _saved_covariance(result, s, first, second, q, divisor):
+    if isinstance(first, str) and isinstance(second, str):
         i, j = (channel_index(s["channels"], op) for op in (first, second))
         for point in s["momenta"]:
             if _vec(point["q"]) == q:
@@ -297,7 +333,18 @@ def covariance(result, first, second, momentum, per, spatial=None):
                 values = [scale * _complex_coefficient(t[i][j]) for t in point["tensor_series"]]
                 if len(values) != result.order + 1:
                     raise ValueError("inconsistent covariance order")
-                return _series(result, values, f"covariance({first},{second})", per)
+                return values
+    return None
+
+
+def covariance(result, first, second, momentum, per, spatial=None):
+    divisor = _divisor(result, per)
+    q = _vec(momentum)
+    s = _ensure_static(result, [first, second], q)
+    if spatial is None:
+        values = _saved_covariance(result, s, first, second, q, divisor)
+        if values is not None:
+            return _series(result, values, f"covariance({first},{second})", per)
     left = _components(result, first)
     right = _components(result, second)
     rows = _fourier_rows(s, left, right, q, divisor, spatial)
@@ -323,14 +370,35 @@ def _fourier_rows(s, left, right, q, divisor, spatial=None, *, exact_quarters=Fa
         yield row["coefficients"], weight * phase / divisor
 
 
+def _resolved_covariance(result, rows, saved=None):
+    """Resolve each order against its own weighted terms, even for saved Fourier values."""
+    from . import Series, _complex_coefficient
+    entries = list(rows)
+    if any(len(row) != result.order + 1 for row, _ in entries):
+        raise ValueError("inconsistent covariance order")
+    values, sizes = [], []
+    for k in range(result.order + 1):
+        terms = [w * _complex_coefficient(row[k]) for row, w in entries]
+        sizes.append(math.fsum(map(abs, terms)))
+        if saved is None:
+            values.append(complex(math.fsum(z.real for z in terms), math.fsum(z.imag for z in terms)))
+    series = _real(_series(result, values if saved is None else saved, "covariance", "cell"))
+    return Series((x if abs(x) > 1e-13 * size else 0.
+                   for x, size in zip(series.coefficients, sizes)), variable=series.variable)
+
+
 def length_squared(result, op, momentum, direction):
     from . import Series
     q = _vec(momentum)
     spatial = _spatial_weight(_cell(result), direction)
-    denominator = _real(covariance(result, op, op, q, "cell"))
-    numerator = _real(covariance(result, op, op, q, "cell", spatial))
+    s = _ensure_static(result, [op], q)
+    parts = _components(result, op)
+    divisor = _divisor(result, "cell")
+    saved = _saved_covariance(result, s, op, op, q, divisor)
+    denominator = _resolved_covariance(result, _fourier_rows(s, parts, parts, q, divisor), saved)
+    numerator = _resolved_covariance(result, _fourier_rows(s, parts, parts, q, divisor, spatial))
     # The connected structure factor can start above order zero at T=0.
-    # Cancel shared exact zeros and report only the remaining known order.
+    # Cancel shared leading zeros and report only the remaining known order.
     n = next((i for i, x in enumerate(denominator.coefficients) if x != 0), None)
     if n is None or any(numerator.coefficients[:n]):
         raise ValueError("vanishing structure factor, no regular correlation-length series")
@@ -407,6 +475,48 @@ def _moment_sum(rows, order, *, quad=False, divisor=1):
         values = [w * _complex_coefficient(v[k]) for v, w in entries]
         return complex(math.fsum(x.real for x in values), math.fsum(x.imag for x in values))
     return tuple(add(k) for k in range(order+1))
+
+
+def fisher(result, first, second, momentum, per, *, delta=None):
+    from . import ComplexSeries, _complex_coefficient
+    kind = result["input"]["expansion"]["kind"]
+    pure = kind in ("high_field", "ising", "local_product")
+    section = "static_structure" if pure else "quantum_fisher_information"
+    if section not in result:
+        request = "add_static_structure_factor" if pure else "add_quantum_fisher_information"
+        raise ValueError(f"no saved QFI data, request {request}() before running")
+    b = first if second is None else second
+    physical = delta is not None
+    if physical:
+        delta = _check_delta(result, delta, True)
+    if result.get("arithmetic") == "rational":
+        return result._project_exact(section, first, b, momentum, per, delta=delta,
+                                     real=second is None)
+    left = _components(result, first, physical=physical, section=section)
+    right = _components(result, b, physical=physical, section=section)
+    data = result[section]
+    def entries():
+        for row in _expanded_rows(data["covariance"]):
+            if pure:
+                # Symmetrize in the Hermitian component basis, before
+                # applying the phases or complex probe coefficients.
+                yield dict(row, coefficients=[[4*_complex_coefficient(z).real, 0]
+                                              for z in row["coefficients"]])
+            else:
+                yield row
+    table = dict(data, covariance=entries())
+    quad = result.get("arithmetic") == "quad"
+    if physical:
+        rows = ((v, w) for d, v, w in _real_space_rows(table, left, right) if d == delta)
+        return ComplexSeries(_moment_sum(rows, result.order, quad=quad),
+                             variable="lambda" if pure else "beta", name="qfi",
+                             normalization="ordered pair without cell divisor")
+    divisor = _divisor(result, per)
+    rows = _fourier_rows(table, left, right, _vec(momentum), 1 if quad else divisor,
+                         exact_quarters=True)
+    values = _moment_sum(rows, result.order, quad=quad, divisor=divisor)
+    series = _series(result, values, "qfi", per)
+    return _real(series) if second is None else series
 
 
 def _ground_power(value):
@@ -616,3 +726,167 @@ def response_data(result, probes, *, include_pairs=True, pair_key="two_particle"
     if pairs:
         data[pair_key] = dict(result[pair_key], probes=two)
     return data
+
+
+class _exact_spatial:
+    """Exact ordered spin rows for zero-field thermal graphs.
+
+    Mixed-axis expectations and one-point means vanish by pi rotations.
+    Fourier sums with non-real phases use the numerical series readers.
+    """
+    def _read_exact_rows(self):
+        from . import _canonical
+        self._exact_rows = {}
+        for key in ("static_structure", "spatial_susceptibilities", "thermal_frequency_moments",
+                    "quantum_fisher_information"):
+            if key not in self:
+                continue
+            data = self[key]
+            last = self.order - int(key == "spatial_susceptibilities")
+            if self.get("algorithm") != "abstract_graphs" or self["backend"] != "high_temperature":
+                raise ValueError("unexpected rational correlation table")
+            channels = data["channels"]
+            count = len(data["components"])
+            if len(set(channels)) != len(channels) or len(data["means"]) != count:
+                raise ValueError("invalid exact channels")
+            for item, mean in zip(data["components"], data["means"]):
+                if (_order(item["channel"]) >= len(channels) or len(item["position"]) != 3
+                        or mean["known_order"] != last or mean["coefficients"] != ["0"] * (last+1)):
+                    raise ValueError("invalid exact component or spin mean")
+                _vec(item["position"])
+            if key == "thermal_frequency_moments":
+                tables = data["moments"]
+                if set(tables) != {str(k) for k in self._moment_powers()}:
+                    raise ValueError("inconsistent saved frequency powers")
+            else:
+                tables = {None: data["covariance"]}
+            for power, rows in tables.items():
+                table = {}
+                for row in rows:
+                    i, j = _order(row["a"]), _order(row["b"])
+                    d = _check_delta(self, row["delta"], True)
+                    if (i >= count or j >= count or (i, j, d) in table or row["known_order"] != last
+                            or len(row["coefficients"]) != last+1):
+                        raise ValueError("invalid rational correlation row")
+                    table[i, j, d] = tuple(map(_canonical, row["coefficients"]))
+                for (i, j, d), values in table.items():
+                    if values != table.get((j, i, tuple(-x for x in d))):
+                        raise ValueError("nonreciprocal rational correlation")
+                self._exact_rows[key, power] = table
+
+    def _exact_components(self, section, op):
+        from fractions import Fraction
+        if section not in self:
+            raise ValueError(f"no saved {section} for this calculation")
+        if isinstance(op, Mapping):
+            if not op:
+                raise ValueError("empty operator combination")
+            entries = op.items()
+        else:
+            entries = [(op, 1)]
+        result, channels = {}, set()
+        names = self[section]["channels"]
+        for selector, value in entries:
+            (_, weight), = self._source_terms({"w": value})
+            indices = _components(self, selector, section=section)
+            if isinstance(selector, (str, tuple)):
+                name = selector[0] if isinstance(selector, tuple) else selector
+                channels.add(channel_index(names, name))
+            for i in indices:
+                channels.add(self[section]["components"][i]["channel"])
+                result[i] = result.get(i, Fraction()) + weight
+        return result, channels
+
+    def _exact_pairs(self, section, first, second, power=None):
+        left, a = self._exact_components(section, first)
+        right, b = self._exact_components(section, second)
+        if section == "spatial_susceptibilities":
+            saved = set(map(tuple, self[section]["pairs"]))
+            if any((min(i, j), max(i, j)) not in saved for i in a for j in b):
+                raise ValueError("missing spatial susceptibility for requested pair")
+        if power is not None:
+            power = str(self._moment_power(power))
+            if (section, power) not in self._exact_rows:
+                raise ValueError(f"frequency power {power} was not requested")
+        for (i, j, d), values in self._exact_rows[section, power].items():
+            if i in left and j in right:
+                yield i, j, d, values, left[i] * right[j]
+
+    def _project_exact(self, section, first, second, momentum, per, *, power=None, delta=None,
+                       real=False):
+        from fractions import Fraction
+        from . import ExactSeries, _fraction_text
+        last = self.order - int(section == "spatial_susceptibilities")
+        divisor = _divisor(self, per)
+        point = tuple(momentum)
+        _vec(point)
+        q = tuple(map(Fraction, point))
+        result = [Fraction()] * (last + 1)
+        complex_phase = False
+        for i, j, d, row, weight in self._exact_pairs(section, first, second, power):
+            if delta is not None and d != delta:
+                continue
+            components = self[section]["components"]
+            a, b = components[i]["position"], components[j]["position"]
+            turns = sum(x * (d[t] + Fraction(b[t]) - Fraction(a[t])) for t, x in enumerate(q)) % 1
+            if not turns:
+                phase = 1
+            elif turns == Fraction(1, 2):
+                phase = -1
+            else:
+                complex_phase = True
+                phase = cmath.exp(2j * math.pi * float(turns))
+            for n, c in enumerate(row):
+                result[n] += c * weight / divisor * phase
+        name = section if power is None else f"M{power}"
+        if complex_phase:
+            s = _series(self, result, name, per)
+            return _real(s) if real else s
+        return ExactSeries(name, dict(known_order=last, variable="beta", normalization=f"per {per}",
+                                     coefficients=list(map(_fraction_text, result))))
+
+    def covariance(self, first, second, *, momentum=(0,), per="site"):
+        return self._project_exact("static_structure", first, second, momentum, per)
+
+    def variance(self, name, *, momentum=(0,), per="site"):
+        return self._project_exact("static_structure", name, name, momentum, per, real=True)
+
+    def correlation(self, a, b, delta=(0,), *, connected=False):
+        d = _check_delta(self, delta, connected)
+        return self._project_exact("static_structure", a, b, (0,), "cell", delta=d).coefficients
+
+    def connected_correlations(self, a, b):
+        from fractions import Fraction
+        result = {}
+        for _, _, d, row, w in self._exact_pairs("static_structure", a, b):
+            values = result.setdefault(d, [Fraction()] * (self.order + 1))
+            for n, c in enumerate(row):
+                values[n] += c * w
+        return {d: tuple(v) for d, v in sorted(result.items()) if any(v)}
+
+    def susceptibility(self, first, second=None, *, momentum=None, per="site"):
+        if momentum is not None:
+            q = tuple(momentum)
+            _vec(q)
+            if any(q):
+                return self._project_exact("spatial_susceptibilities", first,
+                                           first if second is None else second, q, per,
+                                           real=second is None or first == second)
+        return super().susceptibility(first, second, per=per)
+
+    def susceptibility_at(self, first, second=None, *, delta=(0,)):
+        """Read the exact Kubo series between components in two specified cells."""
+        d = _check_delta(self, delta, True)
+        return self._project_exact("spatial_susceptibilities", first,
+                                   first if second is None else second, (0,), "cell", delta=d)
+
+    def frequency_moment(self, first, power, second=None, *, momentum=(0,), per="site"):
+        return self._project_exact("thermal_frequency_moments", first,
+                                   first if second is None else second, momentum, per,
+                                   power=self._moment_power(power), real=second is None)
+
+    def frequency_moment_at(self, first, power, second=None, *, delta=(0,), connected=True):
+        d = _check_delta(self, delta, connected)
+        return self._project_exact("thermal_frequency_moments", first,
+                                   first if second is None else second, (0,), "cell",
+                                   power=self._moment_power(power), delta=d)

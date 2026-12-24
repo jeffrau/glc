@@ -31,6 +31,10 @@ cluster calculation.
 | You have those data and want the spectrum at a chosen coupling. | `r.pair_spectrum([q], cutoff=R, at=x)` | Continuum estimates, discrete levels and optional intensities. |
 | You only need one family separated in the reference Hamiltonian. | `calc.add_isolated_pair(bare_energy=e, momenta=[q])` | Direct pole series and optional weights at the requested momenta. This is a separate cluster expansion. |
 
+For full interactions without pair transition probes, the optional
+[abstract graph solver](abstract-graphs.md#reducing-pair-calculations)
+can reduce the number of finite solves and independent matrix elements.
+
 A full pair calculation requires separation of the retained sector
 from external configurations coupled to it in perturbation theory.
 An exact resonance, for example between two and four spin flips in

@@ -33,6 +33,6 @@ struct Target {
 PairResult expand(const Model &, const Observable &, const Reference &, std::size_t, Limits,
                   Progress, const std::vector<Observable> &, const ParticleNumbers &, Target *,
                   bool coupled = false);
-std::vector<Matrix> project(SectorFrame &, const std::vector<Matrix> &, int);
+std::vector<Matrix> project(SectorFrame &, const std::vector<Matrix> &, int, bool reduce = false);
 std::vector<PairPole> resolve_poles(std::vector<Matrix>, const std::vector<Matrix> &);
 } // namespace glc::pair_detail
