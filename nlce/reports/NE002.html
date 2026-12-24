@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NE002 · Quantum quenches in the thermodynamic limit. II. Initial ground states · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=NE002">Quantum NLCE</a> / NE002</div>
+  <h1>Quantum quenches in the thermodynamic limit. II. Initial ground states</h1>
+  <p>Marcos Rigol</p>
+  <p class="pub">Phys. Rev. E 90, 031301(R) (2014)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/PhysRevE.90.031301">DOI</a><a href="https://arxiv.org/abs/1407.6357">arXiv</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 28 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 1(a) · Δ = 1 · separation 1</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 1(b) · Δ = 4 · separation 1</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Fig. 1(c) · Δ = 7 · separation 1</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Fig. 1(d) · Δ = 10 · separation 1</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Fig. 1(e) · Δ = 1 · separation 2</td><td>Dependent check</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td>Fig. 1(f) · Δ = 4 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td>Fig. 1(g) · Δ = 7 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td>Fig. 1(h) · Δ = 10 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Fig. 1(a–h), p. 3 of both editions</h2>
+    <p>All 32 red markers fall within their drawing widths. The four points in panel (e) also appear in the higher-resolution supplementary plot of the related quench study and count only there. The even–odd oscillations are resolved. The bare points do not determine the resummed correlations.</p>
+<p>The journal and preprint agree at graphical resolution. The allowance is the vector marker width plus 10⁻¹¹. With the rotated exchange in spin units, a dephasing tolerance of 5 × 10⁻¹² resolves overlapping numerical groups. Doubling it leaves these points unchanged. Extended precision with the default resolution through twelve sites changes the correlations by at most 5.1 × 10⁻¹³. At fourteen sites the dense dephasing workspace estimate is 30.1 GB, above the 9 GiB allowance. This leaves intervals 14–18, the one-cycle and five-cycle Wynn results and the two printed estimates unchecked. Every thermal curve and Fig. 2 temperature needs an energy match at eighteen sites. Its projected workspace estimate exceeds 19 GB. The quench-action benchmark is separate.</p>    <a href="../data/NE002-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (8)</a><a href="#derived">Dependent checks</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 198.59h5 M320 198.59h-5" stroke="currentColor"/>
+  <text x="51" y="203.39" class="ordinate">−0.45</text>
+  <path d="M58 157.583h5 M320 157.583h-5" stroke="currentColor"/>
+  <text x="51" y="162.383" class="ordinate">−0.4</text>
+  <path d="M58 116.576h5 M320 116.576h-5" stroke="currentColor"/>
+  <text x="51" y="121.376" class="ordinate">−0.35</text>
+  <path d="M58 75.57h5 M320 75.57h-5" stroke="currentColor"/>
+  <text x="51" y="80.37" class="ordinate">−0.3</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.721" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="182.596" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="5" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="53.016" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 198.59h5 M320 198.59h-5" stroke="currentColor"/>
+  <text x="51" y="203.39" class="ordinate">−0.45</text>
+  <path d="M58 157.583h5 M320 157.583h-5" stroke="currentColor"/>
+  <text x="51" y="162.383" class="ordinate">−0.4</text>
+  <path d="M58 116.576h5 M320 116.576h-5" stroke="currentColor"/>
+  <text x="51" y="121.376" class="ordinate">−0.35</text>
+  <path d="M58 75.57h5 M320 75.57h-5" stroke="currentColor"/>
+  <text x="51" y="80.37" class="ordinate">−0.3</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.248" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.751" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="182.645" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="5" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="53.066" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₂ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.722V202.278m-2,0h4M149.661,43.722m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.721V202.279m-2,0h4M228.339,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.722V202.278m-2,0h4M307.018,43.722m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 195.415h5 M320 195.415h-5" stroke="currentColor"/>
+  <text x="51" y="200.215" class="ordinate">−0.01</text>
+  <path d="M58 159.208h5 M320 159.208h-5" stroke="currentColor"/>
+  <text x="51" y="164.008" class="ordinate">−0.005</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 86.792h5 M320 86.792h-5" stroke="currentColor"/>
+  <text x="51" y="91.592" class="ordinate">0.005</text>
+  <path d="M58 50.585h5 M320 50.585h-5" stroke="currentColor"/>
+  <text x="51" y="55.385" class="ordinate">0.01</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.728" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.269" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="123.434" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="5" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.44" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(a) · Δ = 1 · separation 1. Comparison allowance on the difference plot (±0.01095).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-6">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 150.553h5 M320 150.553h-5" stroke="currentColor"/>
+  <text x="51" y="155.353" class="ordinate">−0.89</text>
+  <path d="M58 88.279h5 M320 88.279h-5" stroke="currentColor"/>
+  <text x="51" y="93.079" class="ordinate">−0.88</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="6" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.231" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="7" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.721" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="8" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="158.402" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="104.53" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 150.553h5 M320 150.553h-5" stroke="currentColor"/>
+  <text x="51" y="155.353" class="ordinate">−0.89</text>
+  <path d="M58 88.279h5 M320 88.279h-5" stroke="currentColor"/>
+  <text x="51" y="93.079" class="ordinate">−0.88</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="6" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="7" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.724" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="8" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="158.468" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="104.489" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₂ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.737V202.263m-2,0h4M70.982,43.737m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.737V202.263m-2,0h4M228.339,43.737m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.737V202.263m-2,0h4M307.018,43.737m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 205.295h5 M320 205.295h-5" stroke="currentColor"/>
+  <text x="51" y="210.095" class="ordinate">−2</text>
+  <path d="M58 164.148h5 M320 164.148h-5" stroke="currentColor"/>
+  <text x="51" y="168.948" class="ordinate">−1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 81.852h5 M320 81.852h-5" stroke="currentColor"/>
+  <text x="51" y="86.652" class="ordinate">1</text>
+  <path d="M58 40.705h5 M320 40.705h-5" stroke="currentColor"/>
+  <text x="51" y="45.505" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="6" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.318" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="7" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.021" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="8" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="123.431" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.728" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(b) · Δ = 4 · separation 1. Comparison allowance on the difference plot (±0.001926 to ±0.001927).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-10">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 204.137h5 M320 204.137h-5" stroke="currentColor"/>
+  <text x="51" y="208.937" class="ordinate">−0.961</text>
+  <path d="M58 163.304h5 M320 163.304h-5" stroke="currentColor"/>
+  <text x="51" y="168.104" class="ordinate">−0.9608</text>
+  <path d="M58 122.472h5 M320 122.472h-5" stroke="currentColor"/>
+  <text x="51" y="127.272" class="ordinate">−0.9606</text>
+  <path d="M58 81.639h5 M320 81.639h-5" stroke="currentColor"/>
+  <text x="51" y="86.439" class="ordinate">−0.9604</text>
+  <path d="M58 40.807h5 M320 40.807h-5" stroke="currentColor"/>
+  <text x="51" y="45.607" class="ordinate">−0.9602</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="10" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="11" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.93" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="12" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="153.615" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="97.018" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 204.137h5 M320 204.137h-5" stroke="currentColor"/>
+  <text x="51" y="208.937" class="ordinate">−0.961</text>
+  <path d="M58 163.304h5 M320 163.304h-5" stroke="currentColor"/>
+  <text x="51" y="168.104" class="ordinate">−0.9608</text>
+  <path d="M58 122.472h5 M320 122.472h-5" stroke="currentColor"/>
+  <text x="51" y="127.272" class="ordinate">−0.9606</text>
+  <path d="M58 81.639h5 M320 81.639h-5" stroke="currentColor"/>
+  <text x="51" y="86.439" class="ordinate">−0.9604</text>
+  <path d="M58 40.807h5 M320 40.807h-5" stroke="currentColor"/>
+  <text x="51" y="45.607" class="ordinate">−0.9602</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="10" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.017" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="11" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.721" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="12" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="153.313" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="96.993" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₂ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.737V202.263m-2,0h4M149.661,43.737m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.737V202.263m-2,0h4M228.339,43.737m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.736V202.264m-2,0h4M307.018,43.736m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 178.443h5 M320 178.443h-5" stroke="currentColor"/>
+  <text x="51" y="183.243" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 67.557h5 M320 67.557h-5" stroke="currentColor"/>
+  <text x="51" y="72.357" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="10" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.644" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="11" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="122.716" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="12" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="122.589" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.965" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(c) · Δ = 7 · separation 1. Comparison allowance on the difference plot (±0.0002859 to ±0.000286).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-14">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 176.982h5 M320 176.982h-5" stroke="currentColor"/>
+  <text x="51" y="181.782" class="ordinate">−0.9804</text>
+  <path d="M58 123.867h5 M320 123.867h-5" stroke="currentColor"/>
+  <text x="51" y="128.667" class="ordinate">−0.98035</text>
+  <path d="M58 70.752h5 M320 70.752h-5" stroke="currentColor"/>
+  <text x="51" y="75.552" class="ordinate">−0.9803</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="14" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="201.75" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.721" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="16" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="159.368" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="17" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="86.056" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₂ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 176.982h5 M320 176.982h-5" stroke="currentColor"/>
+  <text x="51" y="181.782" class="ordinate">−0.9804</text>
+  <path d="M58 123.867h5 M320 123.867h-5" stroke="currentColor"/>
+  <text x="51" y="128.667" class="ordinate">−0.98035</text>
+  <path d="M58 70.752h5 M320 70.752h-5" stroke="currentColor"/>
+  <text x="51" y="75.552" class="ordinate">−0.9803</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="14" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="44.394" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="16" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="159.332" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="17" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="85.596" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₂ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.723V202.277m-2,0h4M70.982,43.723m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.722V202.278m-2,0h4M149.661,43.722m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.721V202.279m-2,0h4M228.339,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.722V202.278m-2,0h4M307.018,43.722m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 201.691h5 M320 201.691h-5" stroke="currentColor"/>
+  <text x="51" y="206.491" class="ordinate">−1</text>
+  <path d="M58 162.345h5 M320 162.345h-5" stroke="currentColor"/>
+  <text x="51" y="167.145" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 83.655h5 M320 83.655h-5" stroke="currentColor"/>
+  <text x="51" y="88.455" class="ordinate">0.5</text>
+  <path d="M58 44.309h5 M320 44.309h-5" stroke="currentColor"/>
+  <text x="51" y="49.109" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="14" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.392" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.499" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="16" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="122.973" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="17" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.659" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(d) · Δ = 10 · separation 1. Comparison allowance on the difference plot (±0.0001007).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-18">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 208.159h5 M320 208.159h-5" stroke="currentColor"/>
+  <text x="51" y="212.959" class="ordinate">0.05</text>
+  <path d="M58 157.211h5 M320 157.211h-5" stroke="currentColor"/>
+  <text x="51" y="162.011" class="ordinate">0.1</text>
+  <path d="M58 106.262h5 M320 106.262h-5" stroke="currentColor"/>
+  <text x="51" y="111.062" class="ordinate">0.15</text>
+  <path d="M58 55.313h5 M320 55.313h-5" stroke="currentColor"/>
+  <text x="51" y="60.113" class="ordinate">0.2</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="18" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.801" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="202.225" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="63.078" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="192.995" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 208.159h5 M320 208.159h-5" stroke="currentColor"/>
+  <text x="51" y="212.959" class="ordinate">0.05</text>
+  <path d="M58 157.211h5 M320 157.211h-5" stroke="currentColor"/>
+  <text x="51" y="162.011" class="ordinate">0.1</text>
+  <path d="M58 106.262h5 M320 106.262h-5" stroke="currentColor"/>
+  <text x="51" y="111.062" class="ordinate">0.15</text>
+  <path d="M58 55.313h5 M320 55.313h-5" stroke="currentColor"/>
+  <text x="51" y="60.113" class="ordinate">0.2</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="18" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="202.279" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="63.017" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="192.992" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₃ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.752V202.248m-2,0h4M70.982,43.752m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.737V202.263m-2,0h4M228.339,43.737m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.736V202.264m-2,0h4M307.018,43.736m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 168.021h5 M320 168.021h-5" stroke="currentColor"/>
+  <text x="51" y="172.821" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 77.979h5 M320 77.979h-5" stroke="currentColor"/>
+  <text x="51" y="82.779" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="18" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.295" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.476" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="122.458" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.968" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(e) · Δ = 1 · separation 2. Comparison allowance on the difference plot (±0.008801 to ±0.008805).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-22">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 170.77h5 M320 170.77h-5" stroke="currentColor"/>
+  <text x="51" y="175.57" class="ordinate">0.76</text>
+  <path d="M58 118.302h5 M320 118.302h-5" stroke="currentColor"/>
+  <text x="51" y="123.102" class="ordinate">0.78</text>
+  <path d="M58 65.835h5 M320 65.835h-5" stroke="currentColor"/>
+  <text x="51" y="70.635" class="ordinate">0.8</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.266" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="66.078" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="195.337" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="43.721" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 170.77h5 M320 170.77h-5" stroke="currentColor"/>
+  <text x="51" y="175.57" class="ordinate">0.76</text>
+  <path d="M58 118.302h5 M320 118.302h-5" stroke="currentColor"/>
+  <text x="51" y="123.102" class="ordinate">0.78</text>
+  <path d="M58 65.835h5 M320 65.835h-5" stroke="currentColor"/>
+  <text x="51" y="70.635" class="ordinate">0.8</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="66.154" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="195.348" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="43.755" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₃ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.739V202.261m-2,0h4M70.982,43.739m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.738V202.262m-2,0h4M228.339,43.738m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.738V202.262m-2,0h4M307.018,43.738m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 203.012h5 M320 203.012h-5" stroke="currentColor"/>
+  <text x="51" y="207.812" class="ordinate">−4</text>
+  <path d="M58 163.006h5 M320 163.006h-5" stroke="currentColor"/>
+  <text x="51" y="167.806" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 82.994h5 M320 82.994h-5" stroke="currentColor"/>
+  <text x="51" y="87.794" class="ordinate">2</text>
+  <path d="M58 42.988h5 M320 42.988h-5" stroke="currentColor"/>
+  <text x="51" y="47.788" class="ordinate">4</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.104" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.579" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="123.08" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.264" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(f) · Δ = 4 · separation 2. Comparison allowance on the difference plot (±0.003962 to ±0.003963).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-26">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 201.803h5 M320 201.803h-5" stroke="currentColor"/>
+  <text x="51" y="206.603" class="ordinate">0.9</text>
+  <path d="M58 164.172h5 M320 164.172h-5" stroke="currentColor"/>
+  <text x="51" y="168.972" class="ordinate">0.91</text>
+  <path d="M58 126.541h5 M320 126.541h-5" stroke="currentColor"/>
+  <text x="51" y="131.341" class="ordinate">0.92</text>
+  <path d="M58 88.911h5 M320 88.911h-5" stroke="currentColor"/>
+  <text x="51" y="93.711" class="ordinate">0.93</text>
+  <path d="M58 51.28h5 M320 51.28h-5" stroke="currentColor"/>
+  <text x="51" y="56.08" class="ordinate">0.94</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="26" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.254" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="27" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.753" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="28" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="185.397" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="29" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="53.385" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 201.803h5 M320 201.803h-5" stroke="currentColor"/>
+  <text x="51" y="206.603" class="ordinate">0.9</text>
+  <path d="M58 164.172h5 M320 164.172h-5" stroke="currentColor"/>
+  <text x="51" y="168.972" class="ordinate">0.91</text>
+  <path d="M58 126.541h5 M320 126.541h-5" stroke="currentColor"/>
+  <text x="51" y="131.341" class="ordinate">0.92</text>
+  <path d="M58 88.911h5 M320 88.911h-5" stroke="currentColor"/>
+  <text x="51" y="93.711" class="ordinate">0.93</text>
+  <path d="M58 51.28h5 M320 51.28h-5" stroke="currentColor"/>
+  <text x="51" y="56.08" class="ordinate">0.94</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="26" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="27" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.721" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="28" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="185.328" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="29" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="53.32" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₃ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.738V202.262m-2,0h4M70.982,43.738m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.738V202.262m-2,0h4M228.339,43.738m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.738V202.262m-2,0h4M307.018,43.738m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 183.325h5 M320 183.325h-5" stroke="currentColor"/>
+  <text x="51" y="188.125" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 62.675h5 M320 62.675h-5" stroke="currentColor"/>
+  <text x="51" y="67.475" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="26" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.206" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="27" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="122.745" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="28" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="122.444" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="29" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.477" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(g) · Δ = 7 · separation 2. Comparison allowance on the difference plot (±0.002628).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-30">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 196.2h5 M320 196.2h-5" stroke="currentColor"/>
+  <text x="51" y="201.0" class="ordinate">0.95</text>
+  <path d="M58 161.039h5 M320 161.039h-5" stroke="currentColor"/>
+  <text x="51" y="165.839" class="ordinate">0.955</text>
+  <path d="M58 125.879h5 M320 125.879h-5" stroke="currentColor"/>
+  <text x="51" y="130.679" class="ordinate">0.96</text>
+  <path d="M58 90.719h5 M320 90.719h-5" stroke="currentColor"/>
+  <text x="51" y="95.519" class="ordinate">0.965</text>
+  <path d="M58 55.558h5 M320 55.558h-5" stroke="currentColor"/>
+  <text x="51" y="60.358" class="ordinate">0.97</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="30" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="31" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.721" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="32" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="186.039" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="33" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="53.262" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">⟨σ₁ᶻσ₃ᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 196.2h5 M320 196.2h-5" stroke="currentColor"/>
+  <text x="51" y="201.0" class="ordinate">0.95</text>
+  <path d="M58 161.039h5 M320 161.039h-5" stroke="currentColor"/>
+  <text x="51" y="165.839" class="ordinate">0.955</text>
+  <path d="M58 125.879h5 M320 125.879h-5" stroke="currentColor"/>
+  <text x="51" y="130.679" class="ordinate">0.96</text>
+  <path d="M58 90.719h5 M320 90.719h-5" stroke="currentColor"/>
+  <text x="51" y="95.519" class="ordinate">0.965</text>
+  <path d="M58 55.558h5 M320 55.558h-5" stroke="currentColor"/>
+  <text x="51" y="60.358" class="ordinate">0.97</text>
+  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+  <g data-lines="30" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.265" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="31" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="43.783" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="32" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="186.001" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="33" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="53.336" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Interval length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(⟨σ₁ᶻσ₃ᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.722V202.278m-2,0h4M228.339,43.722m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">10</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">11</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">12</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">13</text>
+  <path d="M58 188.509h5 M320 188.509h-5" stroke="currentColor"/>
+  <text x="51" y="193.309" class="ordinate">−1</text>
+  <path d="M58 155.754h5 M320 155.754h-5" stroke="currentColor"/>
+  <text x="51" y="160.554" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 90.246h5 M320 90.246h-5" stroke="currentColor"/>
+  <text x="51" y="95.046" class="ordinate">0.5</text>
+  <path d="M58 57.491h5 M320 57.491h-5" stroke="currentColor"/>
+  <text x="51" y="62.291" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Interval length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="30" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.866" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="31" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.58" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="32" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="122.649" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="33" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.688" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 12</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 13</span>
+</div>
+  <figcaption>Fig. 1(h) · Δ = 10 · separation 2. Comparison allowance on the difference plot (±0.00121).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="derived">
+    <h2>Dependent checks</h2>
+    <p>These reuse the series above and add no independent comparisons.</p>
+<figure class="paper-table" id="table-18">
+  <figcaption>Fig. 1(e) · Δ = 1 · separation 2.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(e) · Δ = 1 · separation 2">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-18-row-18" data-row="18"><td>10</td><td>10</td><td>0.2112983714342</td><td>0.21137669779497276</td><td>7.8326e-05</td><td>0.008801290514158</td><td>inside</td></tr>
+  <tr id="table-18-row-19" data-row="19"><td>11</td><td>11</td><td>0.05582337082921</td><td>0.055770556924957346</td><td>-5.2814e-05</td><td>0.008804763461467</td><td>inside</td></tr>
+  <tr id="table-18-row-20" data-row="20"><td>12</td><td>12</td><td>0.1923796590148</td><td>0.19243988179913268</td><td>6.0223e-05</td><td>0.008802970972533</td><td>inside</td></tr>
+  <tr id="table-18-row-21" data-row="21"><td>13</td><td>13</td><td>0.06488160162471</td><td>0.06488512329817626</td><td>3.5217e-06</td><td>0.008803083003092</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 1(a) · Δ = 1 · separation 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(a) · Δ = 1 · separation 1">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>10</td><td>10</td><td>-0.4544981965076</td><td>-0.4544606043813282</td><td>3.7592e-05</td><td>0.01094789975287</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>11</td><td>11</td><td>-0.2611663767905</td><td>-0.2612035274118255</td><td>-3.7151e-05</td><td>0.01094775960321</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>12</td><td>12</td><td>-0.430498409535</td><td>-0.43055827486074083</td><td>-5.9865e-05</td><td>0.01094789975287</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>13</td><td>13</td><td>-0.2725005594307</td><td>-0.27256138133043384</td><td>-6.0822e-05</td><td>0.01094775960321</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-6">
+  <figcaption>Fig. 1(b) · Δ = 4 · separation 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(b) · Δ = 4 · separation 1">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-6-row-6" data-row="6"><td>10</td><td>10</td><td>-0.8982986392385</td><td>-0.8983063771580956</td><td>-7.7379e-06</td><td>0.001926309103678</td><td>inside</td></tr>
+  <tr id="table-6-row-7" data-row="7"><td>11</td><td>11</td><td>-0.8728447349353</td><td>-0.8728452519902812</td><td>-5.1705e-07</td><td>0.001926703658331</td><td>inside</td></tr>
+  <tr id="table-6-row-8" data-row="8"><td>12</td><td>12</td><td>-0.8912605240261</td><td>-0.8912710049887913</td><td>-1.0481e-05</td><td>0.001926309103678</td><td>inside</td></tr>
+  <tr id="table-6-row-9" data-row="9"><td>13</td><td>13</td><td>-0.8826095680325</td><td>-0.8826029632106374</td><td>6.6048e-06</td><td>0.001926309103678</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-10">
+  <figcaption>Fig. 1(c) · Δ = 7 · separation 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(c) · Δ = 7 · separation 1">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>10</td><td>10</td><td>-0.9609909009495</td><td>-0.9609896172251619</td><td>1.2837e-06</td><td>0.0002859869331322</td><td>inside</td></tr>
+  <tr id="table-10-row-11" data-row="11"><td>11</td><td>11</td><td>-0.9602152992587</td><td>-0.9602142732067637</td><td>1.0261e-06</td><td>0.000285928638583</td><td>inside</td></tr>
+  <tr id="table-10-row-12" data-row="12"><td>12</td><td>12</td><td>-0.9607525418245</td><td>-0.960751060453672</td><td>1.4814e-06</td><td>0.000285928638583</td><td>inside</td></tr>
+  <tr id="table-10-row-13" data-row="13"><td>13</td><td>13</td><td>-0.960475325739</td><td>-0.9604752010580332</td><td>1.2468e-07</td><td>0.0002859322819923</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-14">
+  <figcaption>Fig. 1(d) · Δ = 10 · separation 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(d) · Δ = 10 · separation 1">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-14-row-14" data-row="14"><td>10</td><td>10</td><td>-0.9804233159284</td><td>-0.9804238140221657</td><td>-4.9809e-07</td><td>0.0001007453446871</td><td>inside</td></tr>
+  <tr id="table-14-row-15" data-row="15"><td>11</td><td>11</td><td>-0.9802745544893</td><td>-0.9802751887191399</td><td>-6.3423e-07</td><td>0.0001007466344181</td><td>inside</td></tr>
+  <tr id="table-14-row-16" data-row="16"><td>12</td><td>12</td><td>-0.9803834193906</td><td>-0.9803833856960984</td><td>3.3695e-08</td><td>0.0001007479241491</td><td>inside</td></tr>
+  <tr id="table-14-row-17" data-row="17"><td>13</td><td>13</td><td>-0.9803144071762</td><td>-0.9803139735505648</td><td>4.3363e-07</td><td>0.0001007466344181</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-22">
+  <figcaption>Fig. 1(f) · Δ = 4 · separation 2.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(f) · Δ = 4 · separation 2">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-22-row-22" data-row="22"><td>10</td><td>10</td><td>0.7479942106806</td><td>0.7479889876264864</td><td>-5.2231e-06</td><td>0.003962480847283</td><td>inside</td></tr>
+  <tr id="table-22-row-23" data-row="23"><td>11</td><td>11</td><td>0.7999073229465</td><td>0.7998783944339491</td><td>-2.8929e-05</td><td>0.003963389239694</td><td>inside</td></tr>
+  <tr id="table-22-row-24" data-row="24"><td>12</td><td>12</td><td>0.7506351597488</td><td>0.7506311666736615</td><td>-3.9931e-06</td><td>0.003962531313528</td><td>inside</td></tr>
+  <tr id="table-22-row-25" data-row="25"><td>13</td><td>13</td><td>0.808429507277</td><td>0.8084163137188536</td><td>-1.3194e-05</td><td>0.003962531313528</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-26">
+  <figcaption>Fig. 1(g) · Δ = 7 · separation 2.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(g) · Δ = 7 · separation 2">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-26-row-26" data-row="26"><td>10</td><td>10</td><td>0.8998802428108</td><td>0.8998734251040421</td><td>-6.8177e-06</td><td>0.002627845076274</td><td>inside</td></tr>
+  <tr id="table-26-row-27" data-row="27"><td>11</td><td>11</td><td>0.9420003184256</td><td>0.9420087716795327</td><td>8.4533e-06</td><td>0.002628416896951</td><td>inside</td></tr>
+  <tr id="table-26-row-28" data-row="28"><td>12</td><td>12</td><td>0.9043596169026</td><td>0.904378046135091</td><td>1.8429e-05</td><td>0.002627845076274</td><td>inside</td></tr>
+  <tr id="table-26-row-29" data-row="29"><td>13</td><td>13</td><td>0.9394404790736</td><td>0.9394578213644006</td><td>1.7342e-05</td><td>0.002627845076274</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-30">
+  <figcaption>Fig. 1(h) · Δ = 10 · separation 2.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(h) · Δ = 10 · separation 2">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-30-row-30" data-row="30"><td>10</td><td>10</td><td>0.9491354584805</td><td>0.9491375114830152</td><td>2.053e-06</td><td>0.001210199606978</td><td>inside</td></tr>
+  <tr id="table-30-row-31" data-row="31"><td>11</td><td>11</td><td>0.9716833459738</td><td>0.971674486867604</td><td>-8.8591e-06</td><td>0.001210207314606</td><td>inside</td></tr>
+  <tr id="table-30-row-32" data-row="32"><td>12</td><td>12</td><td>0.9514449182067</td><td>0.9514502758543765</td><td>5.3576e-06</td><td>0.00121019189935</td><td>inside</td></tr>
+  <tr id="table-30-row-33" data-row="33"><td>13</td><td>13</td><td>0.9703265567867</td><td>0.9703160613435894</td><td>-1.0495e-05</td><td>0.001210207314606</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The XXZ diagonal-ensemble correlations at distances one and two use open intervals of 10 to 13 spins for Δ = 1, 4, 7 and 10. Rotating alternate spins by π about x makes the initial Néel pattern uniform. It reverses the sign of the nearest Pauli product and leaves the distance-two product unchanged. Global spin reversal makes the two initial patterns equivalent for both observables. Each bare sum is the difference of extensive interval values at successive lengths.</summary>
+      <p class="pub">Fig. 1(a–h), p. 3 of both editions</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/NE002/calculation.zip" download="NE002.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Open XXZ intervals. Rotate alternate spins about x to make the initial Néel product uniform."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">delta</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">]:</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">.5</span><span class="p">)</span>
+    <span class="n">nn</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="n">delta</span><span class="p">]])</span>
+    <span class="n">nnn</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">diagonal_ensemble_nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">spin_product</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]),</span>
+                                     <span class="n">energy_tolerance</span><span class="o">=</span><span class="mf">5e-12</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">rectangles</span><span class="p">(),</span>
+                                     <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_local_workspace_bytes"</span><span class="p">:</span> <span class="mi">8053063680</span><span class="p">})</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="s2">"first"</span><span class="p">,</span><span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">bond</span><span class="p">,</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">4</span><span class="p">]]))</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="s2">"second"</span><span class="p">,</span><span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">(</span><span class="n">nnn</span><span class="o">.</span><span class="n">bond</span><span class="p">,</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">4</span><span class="p">]]))</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">delta</span><span class="p">)]</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">k</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="mi">14</span><span class="p">)]</span>
+                        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"first"</span><span class="p">,</span><span class="s2">"second"</span><span class="p">)}</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"3521ed384a1351fcd1e26c63471af3ebfd87a1622a09975455929b4d5fe0888c"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span> <span class="o">==</span> <span class="n">n</span>
+    <span class="n">channel</span> <span class="o">=</span> <span class="s2">"first"</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"f1a"</span><span class="p">,</span><span class="s2">"f1b"</span><span class="p">,</span><span class="s2">"f1c"</span><span class="p">,</span><span class="s2">"f1d"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"second"</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]][</span><span class="n">channel</span><span class="p">][</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/NE002.csv" download>Readings (CSV)</a><a href="../data/NE002.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

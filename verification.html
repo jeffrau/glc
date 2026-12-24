@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="index.html" >Home</a>
       <a href="tutorials.html" >Tutorials</a>
-      <a href="inventory.html" aria-current="page">Verification</a>
+      <a href="verification.html" aria-current="page">Verification</a>
       <a href="literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -28,24 +28,33 @@
 <main id="main" class="wrap inventory">
 <div class="intro">
   <h1>Verification</h1>
-  <p>The <a href="inventory.html">searchable inventory</a> separates verified comparisons from results consistent with the paper. Verified means a direct check was possible, including checks that found differences. Consistent means a calculation at the published order supports a result but the paper leaves an analysis choice open.</p>
-  <div class="overview">
-        <span><b>357</b> Verified</span>
-    <span><b>16</b> Consistent</span>
-    <span><b>40</b> Unverified</span>
-    <span><b>259</b> Out of scope</span>
-
-    <span><b>23,418</b> table and equation entries</span>
-    <span><b>38,666</b> figure samples</span>
-    <a href="coverage.csv" download>Coverage CSV</a>
-  </div>
+  <p>Choose an expansion method to search the literature by author, title or DOI. Each report shows what GLC calculated, how it compares with the paper and how to reproduce it.</p>
 </div>
+<section class="collection-list" aria-label="Verification collections">
+  <article>
+    <h2><a href="inventory.html">Quantum LCE <span aria-hidden="true">→</span></a></h2>
+    <p class="scope">Quantum linked-cluster series, frequency moments and response functions.</p>
+    <p class="stat"><strong>373</strong> reports</p>
+    <p class="totals">357 verified · 16 consistent</p>
+  </article>
+  <article>
+    <h2><a href="classical/inventory.html">Classical LCE <span aria-hidden="true">→</span></a></h2>
+    <p class="scope">High-temperature series for classical spins, including planar and three-component models.</p>
+    <p class="stat">In preparation</p>
+  </article>
+  <article>
+    <h2><a href="nlce/inventory.html">Quantum NLCE <span aria-hidden="true">→</span></a></h2>
+    <p class="scope">Numerical linked-cluster expansions of quantum models, organized by cluster family and cutoff.</p>
+    <p class="stat"><strong>62</strong> reports</p>
+    <p class="totals">55 verified · 7 consistent</p>
+  </article>
+</section>
 <section class="block">
   <h2>Reading a comparison</h2>
-  <p>Each comparison concerns a specific quantity and expansion order. Agreement within the stated precision applies to those values. Other results in the same paper may lie outside the calculation.</p>
-  <p>The difference is the calculated value minus the published value. The allowance reflects the precision of the source and the calculation. For a figure, it can include the uncertainty in reading the plotted curve.</p>
-  <p>Points outside the allowance still count as checked. The reports discuss those differences and distinguish direct comparisons from restricted limits, estimates and controls.</p>
-  <a class="text-link" href="inventory.html">Search the reports</a>
+  <p><strong>Verified</strong> means we could compare at least one result directly at the published order. The report may show differences. Its conclusions apply only to the quantities and orders checked.</p>
+  <p><strong>Consistent</strong> means the calculation supports the published result at the same order, but the paper leaves an analysis choice open. These reports count separately. Unverified and out-of-scope papers appear only in the totals.</p>
+  <p>The difference is the calculated value minus the published value. The tolerance reflects the precision of the source and the calculation, including uncertainty in reading a plotted curve. A value outside tolerance still counts as checked.</p>
+  <p>Each map counts as one panel. The mean absolute error measures the typical difference over the shared area. Positive and negative differences can cancel in the signed average. A comparison of shapes alone cannot establish agreement in amplitude.</p>
 </section>
 </main>
 <footer>

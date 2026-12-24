@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0061 · Unravelling competing microscopic interactions at a phase boundary: A single-crystal study of the metastable antiferromagnetic pyrochlore Yb2Ge2O7 · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0061">Quantum NLCE</a> / P0061</div>
+  <h1>Unravelling competing microscopic interactions at a phase boundary: A single-crystal study of the metastable antiferromagnetic pyrochlore Yb2Ge2O7</h1>
+  <p>C. L. Sarkis, J. G. Rau, L. D. Sanjeewa, M. Powell, J. Kolis, J. Marbey, S. Hill, J. A. Rodriguez-Rivera, H. S. Nair, D. R. Yahne, S. Säubert, M. J. P. Gingras, K. A. Ross</p>
+  <p class="pub">Phys. Rev. B 102, 134418 (2020)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/physrevb.102.134418">DOI</a><a href="https://arxiv.org/abs/1912.09448">arXiv</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 103 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 2(f) · Magnetic heat capacity</td><td>Paired</td><td>92</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 2(c) · Susceptibility difference</td><td>Paired</td><td>11</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Fig. 2(c,f), Table I and Appendix C</h2>
+    <p>All 47 third-order and 45 fourth-order heat points lie within the line widths. At 2.001 K the third-order value is 1.93076 against 1.93402 ± 0.02098 J/(mol Yb K). All 11 third-order susceptibility differences agree after propagating the two endpoint intervals through inversion. The common reference makes those differences correlated.</p>
+<p>Absolute susceptibility needs the unprinted offset. The fourth-order susceptibility and Fig. 4(b) scattering at 1.8 K need complex eigenvectors, with respective memory estimates of 7.53 and 7.52 GB beyond this calculation’s allocation. A quantitative map also needs the experimental intensity scale and projection. The thermal curves test the reported couplings as inputs and do not establish their joint fit.</p>    <a href="../data/P0061-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (2)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Temperature (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat capacity (J per mol Yb per K)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M111.363 35v5 M111.363 211v-5" stroke="currentColor"/>
+  <text x="111.363" y="229">5</text>
+  <path d="M178.687 35v5 M178.687 211v-5" stroke="currentColor"/>
+  <text x="178.687" y="229">10</text>
+  <path d="M246.012 35v5 M246.012 211v-5" stroke="currentColor"/>
+  <text x="246.012" y="229">15</text>
+  <path d="M313.336 35v5 M313.336 211v-5" stroke="currentColor"/>
+  <text x="313.336" y="229">20</text>
+  <path d="M58 180.901h5 M320 180.901h-5" stroke="currentColor"/>
+  <text x="51" y="185.701" class="ordinate">0.5</text>
+  <path d="M58 137.576h5 M320 137.576h-5" stroke="currentColor"/>
+  <text x="51" y="142.376" class="ordinate">1</text>
+  <path d="M58 94.252h5 M320 94.252h-5" stroke="currentColor"/>
+  <text x="51" y="99.052" class="ordinate">1.5</text>
+  <path d="M58 50.927h5 M320 50.927h-5" stroke="currentColor"/>
+  <text x="51" y="55.727" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">Temperature (K)</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,56.644 71.925,59.305 72.867,61.218 73.81,62.47 74.617,63.086 75.425,63.337 76.368,63.241 77.445,62.718 78.792,61.603 80.542,59.677 86.332,52.941 88.217,51.373 89.967,50.349 91.583,49.795 93.199,49.613 94.814,49.792 96.565,50.366 98.45,51.389 100.47,52.899 102.759,55.056 105.317,57.929 108.279,61.735 111.915,66.913 116.897,74.559 135.882,104.187 141.806,112.641 147.327,120.016 152.847,126.887 158.233,133.111 163.754,139.017 169.274,144.468 174.929,149.611 180.719,154.449 186.778,159.085 193.107,163.505 199.704,167.697 206.571,171.655 213.842,175.444 221.517,179.047 229.731,182.506 238.483,185.796 247.773,188.902 257.737,191.85 268.509,194.658 280.223,197.33 293.015,199.868 307.018,202.266 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,91.554 73.136,79.514 75.021,70.418 76.637,63.807 78.253,58.294 79.734,54.161 81.215,50.841 82.562,48.465 83.908,46.639 85.255,45.304 86.601,44.406 87.947,43.893 89.429,43.721 91.044,43.94 92.795,44.591 94.68,45.701 96.834,47.406 99.258,49.782 101.951,52.88 105.182,57.089 109.087,62.692 114.338,70.778 135.209,103.45 141.133,111.91 146.788,119.475 152.309,126.359 157.829,132.753 163.35,138.671 168.87,144.138 174.525,149.299 180.45,154.264 186.509,158.912 192.837,163.343 199.435,167.547 206.302,171.517 213.573,175.318 221.248,178.933 229.327,182.348 237.944,185.607 247.235,188.733 257.199,191.702 267.97,194.527 279.685,197.216 292.476,199.769 306.479,202.181 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Temperature (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat capacity (J per mol Yb per K)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M111.363 35v5 M111.363 211v-5" stroke="currentColor"/>
+  <text x="111.363" y="229">5</text>
+  <path d="M178.687 35v5 M178.687 211v-5" stroke="currentColor"/>
+  <text x="178.687" y="229">10</text>
+  <path d="M246.012 35v5 M246.012 211v-5" stroke="currentColor"/>
+  <text x="246.012" y="229">15</text>
+  <path d="M313.336 35v5 M313.336 211v-5" stroke="currentColor"/>
+  <text x="313.336" y="229">20</text>
+  <path d="M58 180.901h5 M320 180.901h-5" stroke="currentColor"/>
+  <text x="51" y="185.701" class="ordinate">0.5</text>
+  <path d="M58 137.576h5 M320 137.576h-5" stroke="currentColor"/>
+  <text x="51" y="142.376" class="ordinate">1</text>
+  <path d="M58 94.252h5 M320 94.252h-5" stroke="currentColor"/>
+  <text x="51" y="99.052" class="ordinate">1.5</text>
+  <path d="M58 50.927h5 M320 50.927h-5" stroke="currentColor"/>
+  <text x="51" y="55.727" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">Temperature (K)</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,56.927 71.925,59.578 72.867,61.48 73.81,62.723 74.617,63.331 75.425,63.574 76.368,63.47 77.445,62.938 78.792,61.812 80.542,59.871 86.332,53.093 88.217,51.513 89.967,50.479 91.583,49.915 93.199,49.725 94.814,49.896 96.565,50.463 98.45,51.478 100.47,52.981 102.759,55.13 105.317,57.997 108.279,61.796 111.915,66.967 116.897,74.606 135.882,104.221 141.806,112.674 147.327,120.046 152.847,126.917 158.233,133.14 163.754,139.045 169.274,144.495 174.929,149.637 180.719,154.474 186.778,159.11 193.107,163.529 199.704,167.72 206.571,171.677 213.842,175.466 221.517,179.068 229.731,182.526 238.483,185.815 247.773,188.92 257.737,191.867 268.509,194.674 280.223,197.345 293.015,199.882 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,91.761 73.136,79.713 75.021,70.61 76.637,63.992 78.253,58.471 79.734,54.329 81.215,51.001 82.562,48.618 83.908,46.784 85.255,45.442 86.601,44.536 87.947,44.017 89.429,43.837 91.044,44.049 92.795,44.693 94.68,45.796 96.834,47.493 99.258,49.862 101.951,52.952 105.182,57.154 109.087,62.748 114.338,70.827 135.209,103.484 141.133,111.942 146.788,119.506 152.309,126.389 157.829,132.782 163.35,138.699 168.87,144.165 174.525,149.326 180.45,154.289 186.509,158.936 192.837,163.367 199.435,167.57 206.302,171.539 213.573,175.34 221.248,178.953 229.327,182.368 237.944,185.626 247.235,188.751 257.199,191.718 267.97,194.543 279.685,197.231 292.476,199.783 306.479,202.194 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Temperature (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Heat capacity (J per mol Yb per K))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,74.708 71.925,74.708 72.867,83.611 73.81,91.467 74.617,97.821 75.425,102.871 76.368,100.912 77.445,97.078 78.792,94.02 80.542,93.318 86.332,93.318 88.217,97.031 89.967,99.803 91.583,102.509 93.199,105.099 94.814,102.679 96.565,100.273 98.45,97.978 100.47,95.797 102.759,93.768 105.317,91.956 108.279,90.394 111.915,89.156 116.897,88.866 135.882,88.866 141.806,90.362 147.327,91.385 152.847,92.406 158.233,93.404 163.754,94.366 169.274,95.289 174.929,96.163 180.719,96.992 186.778,97.779 193.107,98.529 199.704,99.235 206.571,99.896 213.842,100.515 221.517,101.094 229.731,101.636 238.483,102.142 247.773,102.609 257.737,103.039 268.509,103.435 280.223,103.799 293.015,104.132 307.018,104.436 307.018,141.564 293.015,141.868 280.223,142.201 268.509,142.565 257.737,142.961 247.773,143.391 238.483,143.858 229.731,144.364 221.517,144.906 213.842,145.485 206.571,146.104 199.704,146.765 193.107,147.471 186.778,148.221 180.719,149.008 174.929,149.837 169.274,150.711 163.754,151.634 158.233,152.596 152.847,153.594 147.327,154.615 141.806,155.638 135.882,157.134 116.897,157.134 111.915,156.844 108.279,155.606 105.317,154.044 102.759,152.232 100.47,150.203 98.45,148.022 96.565,145.727 94.814,143.321 93.199,140.901 91.583,143.491 89.967,146.197 88.217,148.969 86.332,152.682 80.542,152.682 78.792,151.98 77.445,148.922 76.368,145.088 75.425,143.129 74.617,148.179 73.81,154.533 72.867,162.389 71.925,171.292 70.982,171.292 "
+    fill="#482878" fill-opacity="0.12"/>
+<path d="M70.982,74.708 71.925,74.708 72.867,83.611 73.81,91.467 74.617,97.821 75.425,102.871 76.368,100.912 77.445,97.078 78.792,94.02 80.542,93.318 86.332,93.318 88.217,97.031 89.967,99.803 91.583,102.509 93.199,105.099 94.814,102.679 96.565,100.273 98.45,97.978 100.47,95.797 102.759,93.768 105.317,91.956 108.279,90.394 111.915,89.156 116.897,88.866 135.882,88.866 141.806,90.362 147.327,91.385 152.847,92.406 158.233,93.404 163.754,94.366 169.274,95.289 174.929,96.163 180.719,96.992 186.778,97.779 193.107,98.529 199.704,99.235 206.571,99.896 213.842,100.515 221.517,101.094 229.731,101.636 238.483,102.142 247.773,102.609 257.737,103.039 268.509,103.435 280.223,103.799 293.015,104.132 307.018,104.436 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,171.292 71.925,171.292 72.867,162.389 73.81,154.533 74.617,148.179 75.425,143.129 76.368,145.088 77.445,148.922 78.792,151.98 80.542,152.682 86.332,152.682 88.217,148.969 89.967,146.197 91.583,143.491 93.199,140.901 94.814,143.321 96.565,145.727 98.45,148.022 100.47,150.203 102.759,152.232 105.317,154.044 108.279,155.606 111.915,156.844 116.897,157.134 135.882,157.134 141.806,155.638 147.327,154.615 152.847,153.594 158.233,152.596 163.754,151.634 169.274,150.711 174.929,149.837 180.719,149.008 186.778,148.221 193.107,147.471 199.704,146.765 206.571,146.104 213.842,145.485 221.517,144.906 229.731,144.364 238.483,143.858 247.773,143.391 257.737,142.961 268.509,142.565 280.223,142.201 293.015,141.868 307.018,141.564 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 73.136,43.721 75.021,52.277 76.637,60.501 78.253,68.117 79.734,75.078 81.215,81.236 82.562,86.58 83.908,91.157 85.255,95.246 86.601,98.877 87.947,102.088 89.429,104.833 91.044,102.188 92.795,99.756 94.68,97.487 96.834,95.367 99.258,93.463 101.951,91.758 105.182,90.276 109.087,89.098 114.338,88.811 135.209,88.811 141.133,90.351 146.788,91.364 152.309,92.379 157.829,93.376 163.35,94.341 168.87,95.257 174.525,96.128 180.45,96.964 186.509,97.759 192.837,98.508 199.435,99.215 206.302,99.876 213.573,100.496 221.248,101.077 229.327,101.617 237.944,102.118 247.235,102.584 257.199,103.017 267.97,103.416 279.685,103.783 292.476,104.119 306.479,104.425 306.479,141.575 292.476,141.881 279.685,142.217 267.97,142.584 257.199,142.983 247.235,143.416 237.944,143.882 229.327,144.383 221.248,144.923 213.573,145.504 206.302,146.124 199.435,146.785 192.837,147.492 186.509,148.241 180.45,149.036 174.525,149.872 168.87,150.743 163.35,151.659 157.829,152.624 152.309,153.621 146.788,154.636 141.133,155.649 135.209,157.189 114.338,157.189 109.087,156.902 105.182,155.724 101.951,154.242 99.258,152.537 96.834,150.633 94.68,148.513 92.795,146.244 91.044,143.812 89.429,141.167 87.947,143.912 86.601,147.123 85.255,150.754 83.908,154.843 82.562,159.42 81.215,164.764 79.734,170.922 78.253,177.883 76.637,185.499 75.021,193.723 73.136,202.279 70.982,202.279 "
+    fill="#598613" fill-opacity="0.12"/>
+<path d="M70.982,43.721 73.136,43.721 75.021,52.277 76.637,60.501 78.253,68.117 79.734,75.078 81.215,81.236 82.562,86.58 83.908,91.157 85.255,95.246 86.601,98.877 87.947,102.088 89.429,104.833 91.044,102.188 92.795,99.756 94.68,97.487 96.834,95.367 99.258,93.463 101.951,91.758 105.182,90.276 109.087,89.098 114.338,88.811 135.209,88.811 141.133,90.351 146.788,91.364 152.309,92.379 157.829,93.376 163.35,94.341 168.87,95.257 174.525,96.128 180.45,96.964 186.509,97.759 192.837,98.508 199.435,99.215 206.302,99.876 213.573,100.496 221.248,101.077 229.327,101.617 237.944,102.118 247.235,102.584 257.199,103.017 267.97,103.416 279.685,103.783 292.476,104.119 306.479,104.425 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 73.136,202.279 75.021,193.723 76.637,185.499 78.253,177.883 79.734,170.922 81.215,164.764 82.562,159.42 83.908,154.843 85.255,150.754 86.601,147.123 87.947,143.912 89.429,141.167 91.044,143.812 92.795,146.244 94.68,148.513 96.834,150.633 99.258,152.537 101.951,154.242 105.182,155.724 109.087,156.902 114.338,157.189 135.209,157.189 141.133,155.649 146.788,154.636 152.309,153.621 157.829,152.624 163.35,151.659 168.87,150.743 174.525,149.872 180.45,149.036 186.509,148.241 192.837,147.492 199.435,146.785 206.302,146.124 213.573,145.504 221.248,144.923 229.327,144.383 237.944,143.882 247.235,143.416 257.199,142.983 267.97,142.584 279.685,142.217 292.476,141.881 306.479,141.575 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M111.363 35v5 M111.363 211v-5" stroke="currentColor"/>
+  <text x="111.363" y="229">5</text>
+  <path d="M178.687 35v5 M178.687 211v-5" stroke="currentColor"/>
+  <text x="178.687" y="229">10</text>
+  <path d="M246.012 35v5 M246.012 211v-5" stroke="currentColor"/>
+  <text x="246.012" y="229">15</text>
+  <path d="M313.336 35v5 M313.336 211v-5" stroke="currentColor"/>
+  <text x="313.336" y="229">20</text>
+  <path d="M58 169.043h5 M320 169.043h-5" stroke="currentColor"/>
+  <text x="51" y="173.843" class="ordinate">−0.02</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 76.957h5 M320 76.957h-5" stroke="currentColor"/>
+  <text x="51" y="81.757" class="ordinate">0.02</text>
+  <text x="189" y="254" class="abscissa">Temperature (K)</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="130.515" r="1.45" fill="#482878" stroke="none"/><circle cx="71.925" cy="130.235" r="1.45" fill="#482878" stroke="none"/><circle cx="72.867" cy="129.969" r="1.45" fill="#482878" stroke="none"/><circle cx="73.81" cy="129.717" r="1.45" fill="#482878" stroke="none"/><circle cx="74.617" cy="129.511" r="1.45" fill="#482878" stroke="none"/><circle cx="75.425" cy="129.312" r="1.45" fill="#482878" stroke="none"/><circle cx="76.368" cy="129.089" r="1.45" fill="#482878" stroke="none"/><circle cx="77.445" cy="128.843" r="1.45" fill="#482878" stroke="none"/><circle cx="78.792" cy="128.545" r="1.45" fill="#482878" stroke="none"/><circle cx="80.542" cy="128.174" r="1.45" fill="#482878" stroke="none"/><circle cx="86.332" cy="127.049" r="1.45" fill="#482878" stroke="none"/><circle cx="88.217" cy="126.723" r="1.45" fill="#482878" stroke="none"/><circle cx="89.967" cy="126.44" r="1.45" fill="#482878" stroke="none"/><circle cx="91.583" cy="126.197" r="1.45" fill="#482878" stroke="none"/><circle cx="93.199" cy="125.972" r="1.45" fill="#482878" stroke="none"/><circle cx="94.814" cy="125.765" r="1.45" fill="#482878" stroke="none"/><circle cx="96.565" cy="125.559" r="1.45" fill="#482878" stroke="none"/><circle cx="98.45" cy="125.359" r="1.45" fill="#482878" stroke="none"/><circle cx="100.47" cy="125.168" r="1.45" fill="#482878" stroke="none"/><circle cx="102.759" cy="124.978" r="1.45" fill="#482878" stroke="none"/><circle cx="105.317" cy="124.795" r="1.45" fill="#482878" stroke="none"/><circle cx="108.279" cy="124.617" r="1.45" fill="#482878" stroke="none"/><circle cx="111.915" cy="124.44" r="1.45" fill="#482878" stroke="none"/><circle cx="116.897" cy="124.257" r="1.45" fill="#482878" stroke="none"/><circle cx="135.882" cy="123.91" r="1.45" fill="#482878" stroke="none"/><circle cx="141.806" cy="123.859" r="1.45" fill="#482878" stroke="none"/><circle cx="147.327" cy="123.822" r="1.45" fill="#482878" stroke="none"/><circle cx="152.847" cy="123.792" r="1.45" fill="#482878" stroke="none"/><circle cx="158.233" cy="123.767" r="1.45" fill="#482878" stroke="none"/><circle cx="163.754" cy="123.744" r="1.45" fill="#482878" stroke="none"/><circle cx="169.274" cy="123.722" r="1.45" fill="#482878" stroke="none"/><circle cx="174.929" cy="123.702" r="1.45" fill="#482878" stroke="none"/><circle cx="180.719" cy="123.681" r="1.45" fill="#482878" stroke="none"/><circle cx="186.778" cy="123.66" r="1.45" fill="#482878" stroke="none"/><circle cx="193.107" cy="123.639" r="1.45" fill="#482878" stroke="none"/><circle cx="199.704" cy="123.617" r="1.45" fill="#482878" stroke="none"/><circle cx="206.571" cy="123.595" r="1.45" fill="#482878" stroke="none"/><circle cx="213.842" cy="123.572" r="1.45" fill="#482878" stroke="none"/><circle cx="221.517" cy="123.549" r="1.45" fill="#482878" stroke="none"/><circle cx="229.731" cy="123.525" r="1.45" fill="#482878" stroke="none"/><circle cx="238.483" cy="123.5" r="1.45" fill="#482878" stroke="none"/><circle cx="247.773" cy="123.475" r="1.45" fill="#482878" stroke="none"/><circle cx="257.737" cy="123.449" r="1.45" fill="#482878" stroke="none"/><circle cx="268.509" cy="123.423" r="1.45" fill="#482878" stroke="none"/><circle cx="280.223" cy="123.397" r="1.45" fill="#482878" stroke="none"/><circle cx="293.015" cy="123.371" r="1.45" fill="#482878" stroke="none"/><circle cx="307.018" cy="123.344" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="128.497" r="1.45" fill="#598613" stroke="none"/><circle cx="73.136" cy="128.291" r="1.45" fill="#598613" stroke="none"/><circle cx="75.021" cy="128.099" r="1.45" fill="#598613" stroke="none"/><circle cx="76.637" cy="127.906" r="1.45" fill="#598613" stroke="none"/><circle cx="78.253" cy="127.689" r="1.45" fill="#598613" stroke="none"/><circle cx="79.734" cy="127.475" r="1.45" fill="#598613" stroke="none"/><circle cx="81.215" cy="127.254" r="1.45" fill="#598613" stroke="none"/><circle cx="82.562" cy="127.052" r="1.45" fill="#598613" stroke="none"/><circle cx="83.908" cy="126.851" r="1.45" fill="#598613" stroke="none"/><circle cx="85.255" cy="126.656" r="1.45" fill="#598613" stroke="none"/><circle cx="86.601" cy="126.467" r="1.45" fill="#598613" stroke="none"/><circle cx="87.947" cy="126.285" r="1.45" fill="#598613" stroke="none"/><circle cx="89.429" cy="126.095" r="1.45" fill="#598613" stroke="none"/><circle cx="91.044" cy="125.901" r="1.45" fill="#598613" stroke="none"/><circle cx="92.795" cy="125.704" r="1.45" fill="#598613" stroke="none"/><circle cx="94.68" cy="125.509" r="1.45" fill="#598613" stroke="none"/><circle cx="96.834" cy="125.307" r="1.45" fill="#598613" stroke="none"/><circle cx="99.258" cy="125.104" r="1.45" fill="#598613" stroke="none"/><circle cx="101.951" cy="124.907" r="1.45" fill="#598613" stroke="none"/><circle cx="105.182" cy="124.706" r="1.45" fill="#598613" stroke="none"/><circle cx="109.087" cy="124.507" r="1.45" fill="#598613" stroke="none"/><circle cx="114.338" cy="124.302" r="1.45" fill="#598613" stroke="none"/><circle cx="135.209" cy="123.907" r="1.45" fill="#598613" stroke="none"/><circle cx="141.133" cy="123.857" r="1.45" fill="#598613" stroke="none"/><circle cx="146.788" cy="123.82" r="1.45" fill="#598613" stroke="none"/><circle cx="152.309" cy="123.791" r="1.45" fill="#598613" stroke="none"/><circle cx="157.829" cy="123.765" r="1.45" fill="#598613" stroke="none"/><circle cx="163.35" cy="123.743" r="1.45" fill="#598613" stroke="none"/><circle cx="168.87" cy="123.722" r="1.45" fill="#598613" stroke="none"/><circle cx="174.525" cy="123.701" r="1.45" fill="#598613" stroke="none"/><circle cx="180.45" cy="123.681" r="1.45" fill="#598613" stroke="none"/><circle cx="186.509" cy="123.66" r="1.45" fill="#598613" stroke="none"/><circle cx="192.837" cy="123.639" r="1.45" fill="#598613" stroke="none"/><circle cx="199.435" cy="123.618" r="1.45" fill="#598613" stroke="none"/><circle cx="206.302" cy="123.596" r="1.45" fill="#598613" stroke="none"/><circle cx="213.573" cy="123.573" r="1.45" fill="#598613" stroke="none"/><circle cx="221.248" cy="123.549" r="1.45" fill="#598613" stroke="none"/><circle cx="229.327" cy="123.526" r="1.45" fill="#598613" stroke="none"/><circle cx="237.944" cy="123.501" r="1.45" fill="#598613" stroke="none"/><circle cx="247.235" cy="123.476" r="1.45" fill="#598613" stroke="none"/><circle cx="257.199" cy="123.451" r="1.45" fill="#598613" stroke="none"/><circle cx="267.97" cy="123.425" r="1.45" fill="#598613" stroke="none"/><circle cx="279.685" cy="123.398" r="1.45" fill="#598613" stroke="none"/><circle cx="292.476" cy="123.372" r="1.45" fill="#598613" stroke="none"/><circle cx="306.479" cy="123.345" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#482878" stroke-width="1.55" /></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#598613" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Order 4</span>
+</div>
+  <figcaption>Fig. 2(f) · Magnetic heat capacity. Comparison allowance on the difference plot (±0.007776 to ±0.03444).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-94">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Temperature (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">χ(T) − χ(18.811 K) (emu per mol Yb)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M120.974 35v5 M120.974 211v-5" stroke="currentColor"/>
+  <text x="120.974" y="229">5</text>
+  <path d="M204.321 35v5 M204.321 211v-5" stroke="currentColor"/>
+  <text x="204.321" y="229">10</text>
+  <path d="M287.668 35v5 M287.668 211v-5" stroke="currentColor"/>
+  <text x="287.668" y="229">15</text>
+  <path d="M58 206.31h5 M320 206.31h-5" stroke="currentColor"/>
+  <text x="51" y="211.11" class="ordinate">0</text>
+  <path d="M58 170.994h5 M320 170.994h-5" stroke="currentColor"/>
+  <text x="51" y="175.794" class="ordinate">0.1</text>
+  <path d="M58 135.677h5 M320 135.677h-5" stroke="currentColor"/>
+  <text x="51" y="140.477" class="ordinate">0.2</text>
+  <path d="M58 100.361h5 M320 100.361h-5" stroke="currentColor"/>
+  <text x="51" y="105.161" class="ordinate">0.3</text>
+  <path d="M58 65.045h5 M320 65.045h-5" stroke="currentColor"/>
+  <text x="51" y="69.845" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">Temperature (K)</text>
+  <g data-lines="94 95 96 97 98 99 100 101 102 103 104" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,44.965 75.816,55.71 82.15,70.785 90.485,89.22 101.153,109.028 114.322,128.128 130.824,145.823 152.995,162.373 191.167,179.946 261.344,196.349 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Temperature (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">χ(T) − χ(18.811 K) (emu per mol Yb)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M120.974 35v5 M120.974 211v-5" stroke="currentColor"/>
+  <text x="120.974" y="229">5</text>
+  <path d="M204.321 35v5 M204.321 211v-5" stroke="currentColor"/>
+  <text x="204.321" y="229">10</text>
+  <path d="M287.668 35v5 M287.668 211v-5" stroke="currentColor"/>
+  <text x="287.668" y="229">15</text>
+  <path d="M58 206.31h5 M320 206.31h-5" stroke="currentColor"/>
+  <text x="51" y="211.11" class="ordinate">0</text>
+  <path d="M58 170.994h5 M320 170.994h-5" stroke="currentColor"/>
+  <text x="51" y="175.794" class="ordinate">0.1</text>
+  <path d="M58 135.677h5 M320 135.677h-5" stroke="currentColor"/>
+  <text x="51" y="140.477" class="ordinate">0.2</text>
+  <path d="M58 100.361h5 M320 100.361h-5" stroke="currentColor"/>
+  <text x="51" y="105.161" class="ordinate">0.3</text>
+  <path d="M58 65.045h5 M320 65.045h-5" stroke="currentColor"/>
+  <text x="51" y="69.845" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">Temperature (K)</text>
+  <g data-lines="94 95 96 97 98 99 100 101 102 103 104" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.816,54.666 82.15,69.945 90.485,88.577 101.153,108.56 114.322,127.8 130.824,145.604 152.995,162.237 191.167,179.88 261.344,196.33 307.018,202.272 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Temperature (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(χ(T) − χ(18.811 K) (emu per mol Yb))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 75.816,49.493 82.15,59.556 90.485,71.948 101.153,84.224 114.322,94.638 130.824,102.896 152.995,109.333 191.167,114.741 261.344,118.346 307.018,119.321 307.018,126.679 261.344,127.654 191.167,131.259 152.995,136.667 130.824,143.104 114.322,151.362 101.153,161.776 90.485,174.052 82.15,186.444 75.816,196.507 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 75.816,49.493 82.15,59.556 90.485,71.948 101.153,84.224 114.322,94.638 130.824,102.896 152.995,109.333 191.167,114.741 261.344,118.346 307.018,119.321 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.816,196.507 82.15,186.444 90.485,174.052 101.153,161.776 114.322,151.362 130.824,143.104 152.995,136.667 191.167,131.259 261.344,127.654 307.018,126.679 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M120.974 35v5 M120.974 211v-5" stroke="currentColor"/>
+  <text x="120.974" y="229">5</text>
+  <path d="M204.321 35v5 M204.321 211v-5" stroke="currentColor"/>
+  <text x="204.321" y="229">10</text>
+  <path d="M287.668 35v5 M287.668 211v-5" stroke="currentColor"/>
+  <text x="287.668" y="229">15</text>
+  <path d="M58 199.161h5 M320 199.161h-5" stroke="currentColor"/>
+  <text x="51" y="203.961" class="ordinate">−0.02</text>
+  <path d="M58 161.081h5 M320 161.081h-5" stroke="currentColor"/>
+  <text x="51" y="165.881" class="ordinate">−0.01</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 84.919h5 M320 84.919h-5" stroke="currentColor"/>
+  <text x="51" y="89.719" class="ordinate">0.01</text>
+  <path d="M58 46.839h5 M320 46.839h-5" stroke="currentColor"/>
+  <text x="51" y="51.639" class="ordinate">0.02</text>
+  <text x="189" y="254" class="abscissa">Temperature (K)</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="94 95 96 97 98 99 100 101 102 103 104" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,109.581 75.816,111.738 82.15,113.939 90.485,116.067 101.153,117.947 114.322,119.461 130.824,120.632 152.995,121.532 191.167,122.282 261.344,122.787 307.018,122.923 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 2(c) · Susceptibility difference, Order 3. Comparison allowance on the difference plot (±0.0009662 to ±0.02082).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 2(f) · Magnetic heat capacity.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 2(f) · Magnetic heat capacity">
+  <thead><tr><th scope="col">Tetrahedra</th><th scope="col">Temperature (K)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>3</td><td>2.000979964992</td><td>1.934023576584</td><td>1.9307591574245768</td><td>-0.0032644</td><td>0.020977060939124714</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>3</td><td>2.070979305886</td><td>1.903307267764</td><td>1.9001644993521474</td><td>-0.0031428</td><td>0.020977060932981455</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>3</td><td>2.140978563238</td><td>1.88123228921</td><td>1.8782049355616184</td><td>-0.0030274</td><td>0.01710964332060646</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>3</td><td>2.210977904133</td><td>1.866781975272</td><td>1.8638640803514648</td><td>-0.0029179</td><td>0.013697211079106396</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>3</td><td>2.270977303381</td><td>1.859681607206</td><td>1.8568533476970033</td><td>-0.0028283</td><td>0.010937371848566321</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>3</td><td>2.33097670263</td><td>1.85678270653</td><td>1.8540407098239964</td><td>-0.002742</td><td>0.008743608197109542</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>3</td><td>2.400975959982</td><td>1.857885071164</td><td>1.8552401244433958</td><td>-0.0026449</td><td>0.009594698295070014</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>3</td><td>2.48097515898</td><td>1.863923600865</td><td>1.8613856664953718</td><td>-0.0025379</td><td>0.01126012515430472</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>3</td><td>2.58097424127</td><td>1.876787779887</td><td>1.8743789461569362</td><td>-0.0024088</td><td>0.012588476995607556</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>3</td><td>2.710972897871</td><td>1.899023282567</td><td>1.8967759989242499</td><td>-0.0022473</td><td>0.012893396927774657</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>3</td><td>3.140968634257</td><td>1.97675669524</td><td>1.9749979473979073</td><td>-0.0017587</td><td>0.012893396943321339</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>3</td><td>3.280967232504</td><td>1.994857554529</td><td>1.9932405391515233</td><td>-0.001617</td><td>0.01128049403263151</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>3</td><td>3.410965889105</td><td>2.00666913024</td><td>2.0051748854824307</td><td>-0.0014942</td><td>0.010076427268013825</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>3</td><td>3.530964687602</td><td>2.013069157342</td><td>2.011680333623662</td><td>-0.0013888</td><td>0.00890083198341183</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>3</td><td>3.650963486099</td><td>2.015159248553</td><td>2.0138681963514804</td><td>-0.0012911</td><td>0.007775632164863849</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>3</td><td>3.770962284597</td><td>2.013096958902</td><td>2.0118960353343143</td><td>-0.0012009</td><td>0.008827156985749391</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>3</td><td>3.90096102474</td><td>2.006469313757</td><td>2.0053576547579577</td><td>-0.0011117</td><td>0.009871938830225862</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>3</td><td>4.040959622986</td><td>1.994662962888</td><td>1.9936381739559779</td><td>-0.0010248</td><td>0.010869214408022592</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>3</td><td>4.190958079337</td><td>1.977238383296</td><td>1.9762966455743567</td><td>-0.00094174</td><td>0.011816236411937677</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>3</td><td>4.360956418979</td><td>1.95235162976</td><td>1.9514925460957289</td><td>-0.00085908</td><td>0.012697925515060327</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>3</td><td>4.550954474829</td><td>1.919189805484</td><td>1.9184101982756643</td><td>-0.00077961</td><td>0.013485081602717962</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>3</td><td>4.770952272074</td><td>1.875264208122</td><td>1.8745618580562928</td><td>-0.00070235</td><td>0.014163365952852842</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>3</td><td>5.040949610463</td><td>1.815509825295</td><td>1.814884177210844</td><td>-0.00062565</td><td>0.014701020150751965</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>3</td><td>5.410945864059</td><td>1.727274344376</td><td>1.7267283220294398</td><td>-0.00054602</td><td>0.014827258424364869</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>3</td><td>6.820931788172</td><td>1.385343978563</td><td>1.3849484958268605</td><td>-0.00039548</td><td>0.014827258355978796</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>3</td><td>7.260927382662</td><td>1.287770277508</td><td>1.2873970190663095</td><td>-0.00037326</td><td>0.014177335753534056</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>3</td><td>7.670923319299</td><td>1.202665672557</td><td>1.2023084220538778</td><td>-0.00035725</td><td>0.013732902073453134</td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>3</td><td>8.080919172393</td><td>1.123364016681</td><td>1.1230198904589077</td><td>-0.00034413</td><td>0.013289493838932803</td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>3</td><td>8.480915167384</td><td>1.051531976776</td><td>1.0511988367816887</td><td>-0.00033314</td><td>0.012855950982446395</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>3</td><td>8.89091110402</td><td>0.9833748134071</td><td>0.9830517387843198</td><td>-0.00032307</td><td>0.012437930160824963</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>3</td><td>9.300907040657</td><td>0.9204653391059</td><td>0.9201515450978974</td><td>-0.00031379</td><td>0.012036948697133067</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>3</td><td>9.720902835397</td><td>0.861110068689</td><td>0.8608052965919046</td><td>-0.00030477</td><td>0.011657382987852015</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>3</td><td>10.15089848824</td><td>0.8052820103502</td><td>0.8049861455638678</td><td>-0.00029586</td><td>0.011297437969516402</td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>3</td><td>10.60089402438</td><td>0.7517699646386</td><td>0.7514831321888285</td><td>-0.00028683</td><td>0.010955422450073993</td><td>inside</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>3</td><td>11.07088927672</td><td>0.7007633369123</td><td>0.7004857509477899</td><td>-0.00027759</td><td>0.010629890869592668</td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>3</td><td>11.56088441235</td><td>0.6523867521951</td><td>0.6521186125808606</td><td>-0.00026814</td><td>0.010322964135567351</td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>3</td><td>12.0708792642</td><td>0.6067074972033</td><td>0.6064489730451892</td><td>-0.00025852</td><td>0.0100359777792315</td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>3</td><td>12.61087394098</td><td>0.5629737151829</td><td>0.562725109936246</td><td>-0.00024861</td><td>0.009767219624988744</td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>3</td><td>13.18086819207</td><td>0.5213914885722</td><td>0.5211530669978969</td><td>-0.00023842</td><td>0.009515426145602298</td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>3</td><td>13.7908621262</td><td>0.4814776640451</td><td>0.4812497622920765</td><td>-0.0002279</td><td>0.009279873605827533</td><td>inside</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>3</td><td>14.44085557629</td><td>0.4435067097082</td><td>0.44328956571756845</td><td>-0.00021714</td><td>0.009060083931014342</td><td>inside</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>3</td><td>15.13084870942</td><td>0.4076664499709</td><td>0.40746020892418305</td><td>-0.00020624</td><td>0.00885724875410529</td><td>inside</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>3</td><td>15.87084130015</td><td>0.3736357401824</td><td>0.3734405663786686</td><td>-0.00019517</td><td>0.008670688679434149</td><td>inside</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>3</td><td>16.67083329013</td><td>0.3412354125909</td><td>0.34105146061829467</td><td>-0.00018395</td><td>0.008498787867095082</td><td>inside</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>3</td><td>17.54082462101</td><td>0.310392377242</td><td>0.31021980711239905</td><td>-0.00017257</td><td>0.008340621163727475</td><td>inside</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>3</td><td>18.49081506734</td><td>0.2811076559683</td><td>0.28094658287783714</td><td>-0.00016107</td><td>0.008195703520789532</td><td>inside</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>3</td><td>19.53080473786</td><td>0.2534278481948</td><td>0.25327826635015804</td><td>-0.00014958</td><td>0.00806378450138757</td><td>inside</td></tr>
+  <tr id="table-2-row-49" data-row="49"><td>4</td><td>2.000979964992</td><td>1.531131735103</td><td>1.5287437720886266</td><td>-0.002388</td><td>0.03443731617233635</td><td>inside</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>4</td><td>2.160978362988</td><td>1.670084144551</td><td>1.667785808128936</td><td>-0.0022983</td><td>0.03443731620012683</td><td>inside</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>4</td><td>2.300976961235</td><td>1.775059403666</td><td>1.7728445363754097</td><td>-0.0022149</td><td>0.03072083465669188</td><td>inside</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>4</td><td>2.420975759732</td><td>1.851354114524</td><td>1.8492231002426232</td><td>-0.002131</td><td>0.027148315791100823</td><td>inside</td></tr>
+  <tr id="table-2-row-53" data-row="53"><td>4</td><td>2.540974558229</td><td>1.914977541371</td><td>1.9129408395807026</td><td>-0.0020367</td><td>0.023840209410425507</td><td>inside</td></tr>
+  <tr id="table-2-row-54" data-row="54"><td>4</td><td>2.650973498622</td><td>1.962681220367</td><td>1.9607373426801409</td><td>-0.0019439</td><td>0.020816204408606244</td><td>inside</td></tr>
+  <tr id="table-2-row-55" data-row="55"><td>4</td><td>2.760972439016</td><td>2.000993756008</td><td>1.9991458684871632</td><td>-0.0018479</td><td>0.01814156211172875</td><td>inside</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>4</td><td>2.860971437763</td><td>2.028412765096</td><td>2.0266527873510647</td><td>-0.00176</td><td>0.015819943615692552</td><td>inside</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>4</td><td>2.960970436511</td><td>2.04948646333</td><td>2.047813480679432</td><td>-0.001673</td><td>0.013832050674647293</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>4</td><td>3.060969435259</td><td>2.064890108573</td><td>2.063302106108441</td><td>-0.001588</td><td>0.012055706130328022</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>4</td><td>3.160968434007</td><td>2.075259415694</td><td>2.0737535588248894</td><td>-0.0015059</td><td>0.010478521741571883</td><td>inside</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>4</td><td>3.260967432754</td><td>2.081176675067</td><td>2.0797496221155707</td><td>-0.0014271</td><td>0.009083760396471335</td><td>inside</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>4</td><td>3.370966289606</td><td>2.083166318201</td><td>2.0818217275033573</td><td>-0.0013446</td><td>0.007891295024770264</td><td>inside</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>4</td><td>3.490965088103</td><td>2.080633195055</td><td>2.0793732263001763</td><td>-0.00126</td><td>0.009040214423965638</td><td>inside</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>4</td><td>3.620963828246</td><td>2.073121452587</td><td>2.0719468172531688</td><td>-0.0011746</td><td>0.01009678149747429</td><td>inside</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>4</td><td>3.760962426493</td><td>2.060310331743</td><td>2.059220326159658</td><td>-0.00109</td><td>0.011082427362652067</td><td>inside</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>4</td><td>3.920960824489</td><td>2.040635194653</td><td>2.039632995879064</td><td>-0.0010022</td><td>0.012003180760777039</td><td>inside</td></tr>
+  <tr id="table-2-row-66" data-row="66"><td>4</td><td>4.100959022235</td><td>2.013210420886</td><td>2.012296311308219</td><td>-0.00091411</td><td>0.012830436290142085</td><td>inside</td></tr>
+  <tr id="table-2-row-67" data-row="67"><td>4</td><td>4.30095701973</td><td>1.977457286842</td><td>1.9766287860823142</td><td>-0.0008285</td><td>0.013570766584111457</td><td>inside</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>4</td><td>4.540954616725</td><td>1.928882042433</td><td>1.9281409997058447</td><td>-0.00074104</td><td>0.014214615228106409</td><td>inside</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>4</td><td>4.830951671322</td><td>1.864227027323</td><td>1.8635724025367761</td><td>-0.00065462</td><td>0.014726313005315406</td><td>inside</td></tr>
+  <tr id="table-2-row-70" data-row="70"><td>4</td><td>5.220947808209</td><td>1.770907177042</td><td>1.7703414904163026</td><td>-0.00056569</td><td>0.014851092130131435</td><td>inside</td></tr>
+  <tr id="table-2-row-71" data-row="71"><td>4</td><td>6.770932330569</td><td>1.393847091503</td><td>1.3934530139318513</td><td>-0.00039408</td><td>0.014851092054719418</td><td>inside</td></tr>
+  <tr id="table-2-row-72" data-row="72"><td>4</td><td>7.210927925059</td><td>1.296208108838</td><td>1.295835869470803</td><td>-0.00037224</td><td>0.014181983885301622</td><td>inside</td></tr>
+  <tr id="table-2-row-73" data-row="73"><td>4</td><td>7.630923719799</td><td>1.208905098414</td><td>1.2085489201984199</td><td>-0.00035618</td><td>0.01374205390685102</td><td>inside</td></tr>
+  <tr id="table-2-row-74" data-row="74"><td>4</td><td>8.040919572894</td><td>1.129451324431</td><td>1.1291079449961559</td><td>-0.00034338</td><td>0.013301117347300264</td><td>inside</td></tr>
+  <tr id="table-2-row-75" data-row="75"><td>4</td><td>8.450915509531</td><td>1.0556647693</td><td>1.0553323636160712</td><td>-0.00033241</td><td>0.012868077931552953</td><td>inside</td></tr>
+  <tr id="table-2-row-76" data-row="76"><td>4</td><td>8.860911362625</td><td>0.9873624864145</td><td>0.9870399107533048</td><td>-0.00032258</td><td>0.012449019960242497</td><td>inside</td></tr>
+  <tr id="table-2-row-77" data-row="77"><td>4</td><td>9.270907299262</td><td>0.9242718199761</td><td>0.9239583310816173</td><td>-0.00031349</td><td>0.012050793780014364</td><td>inside</td></tr>
+  <tr id="table-2-row-78" data-row="78"><td>4</td><td>9.690903094002</td><td>0.864709773046</td><td>0.8644051349214152</td><td>-0.00030464</td><td>0.011672806810651954</td><td>inside</td></tr>
+  <tr id="table-2-row-79" data-row="79"><td>4</td><td>10.13089868849</td><td>0.8074132062263</td><td>0.8071175191761726</td><td>-0.00029569</td><td>0.01130955470767264</td><td>inside</td></tr>
+  <tr id="table-2-row-80" data-row="80"><td>4</td><td>10.58089422463</td><td>0.753775802856</td><td>0.7534890406730078</td><td>-0.00028676</td><td>0.01096414972037516</td><td>inside</td></tr>
+  <tr id="table-2-row-81" data-row="81"><td>4</td><td>11.05088947697</td><td>0.7026347173765</td><td>0.7023571130231177</td><td>-0.0002776</td><td>0.010638853348326944</td><td>inside</td></tr>
+  <tr id="table-2-row-82" data-row="82"><td>4</td><td>11.54088461261</td><td>0.6541198574935</td><td>0.653851604931171</td><td>-0.00026825</td><td>0.010331804866583971</td><td>inside</td></tr>
+  <tr id="table-2-row-83" data-row="83"><td>4</td><td>12.05087946445</td><td>0.6083026165339</td><td>0.6080439303981523</td><td>-0.00025869</td><td>0.010044454051320524</td><td>inside</td></tr>
+  <tr id="table-2-row-84" data-row="84"><td>4</td><td>12.59087414123</td><td>0.5644318703783</td><td>0.5641830559246782</td><td>-0.00024881</td><td>0.009775165708738374</td><td>inside</td></tr>
+  <tr id="table-2-row-85" data-row="85"><td>4</td><td>13.16086839232</td><td>0.5227165356047</td><td>0.5224778832107565</td><td>-0.00023865</td><td>0.009522742082838306</td><td>inside</td></tr>
+  <tr id="table-2-row-86" data-row="86"><td>4</td><td>13.7608623848</td><td>0.4832949259384</td><td>0.4830666135972212</td><td>-0.00022831</td><td>0.009288338201495985</td><td>inside</td></tr>
+  <tr id="table-2-row-87" data-row="87"><td>4</td><td>14.40085597679</td><td>0.4456876476265</td><td>0.44546993510506</td><td>-0.00021771</td><td>0.00907087710626253</td><td>inside</td></tr>
+  <tr id="table-2-row-88" data-row="88"><td>4</td><td>15.09084910992</td><td>0.4096074692943</td><td>0.4094006686076977</td><td>-0.0002068</td><td>0.008868141939555494</td><td>inside</td></tr>
+  <tr id="table-2-row-89" data-row="89"><td>4</td><td>15.83084170065</td><td>0.3753539614278</td><td>0.3751582391192062</td><td>-0.00019572</td><td>0.008680121027656792</td><td>inside</td></tr>
+  <tr id="table-2-row-90" data-row="90"><td>4</td><td>16.63083369063</td><td>0.342747011562</td><td>0.34256255252675205</td><td>-0.00018446</td><td>0.008506879333891403</td><td>inside</td></tr>
+  <tr id="table-2-row-91" data-row="91"><td>4</td><td>17.50082502151</td><td>0.3117132019848</td><td>0.3115401502883152</td><td>-0.00017305</td><td>0.00834749090748564</td><td>inside</td></tr>
+  <tr id="table-2-row-92" data-row="92"><td>4</td><td>18.45081546784</td><td>0.2822534774095</td><td>0.28209194310670543</td><td>-0.00016153</td><td>0.008201474676111695</td><td>inside</td></tr>
+  <tr id="table-2-row-93" data-row="93"><td>4</td><td>19.49080513836</td><td>0.2544144372609</td><td>0.2542644434257382</td><td>-0.00014999</td><td>0.008068581152226887</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-94">
+  <figcaption>Fig. 2(c) · Susceptibility difference.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 2(c) · Susceptibility difference">
+  <thead><tr><th scope="col">Tetrahedra</th><th scope="col">Temperature (K)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-94-row-94" data-row="94"><td>3</td><td>2.000979964992</td><td>0.4568573827135549</td><td>0.4603811887757766</td><td>0.0035238</td><td>0.020818791748607127</td><td>inside</td></tr>
+  <tr id="table-94-row-95" data-row="95"><td>3</td><td>2.290977103131</td><td>0.4264329057545089</td><td>0.42939030604451334</td><td>0.0029574</td><td>0.019303044848738685</td><td>inside</td></tr>
+  <tr id="table-94-row-96" data-row="96"><td>3</td><td>2.670973298372</td><td>0.38374725612210125</td><td>0.386126593338979</td><td>0.0023793</td><td>0.016660439897863148</td><td>inside</td></tr>
+  <tr id="table-94-row-97" data-row="97"><td>3</td><td>3.17096829211</td><td>0.331548416239149</td><td>0.3333691195897854</td><td>0.0018207</td><td>0.013406251031147511</td><td>inside</td></tr>
+  <tr id="table-94-row-98" data-row="98"><td>3</td><td>3.810961884096</td><td>0.2754588248832801</td><td>0.27678575001333</td><td>0.0013269</td><td>0.010182474472941018</td><td>inside</td></tr>
+  <tr id="table-94-row-99" data-row="99"><td>3</td><td>4.600954015973</td><td>0.22137689493275833</td><td>0.22230618111614803</td><td>0.00092929</td><td>0.007447908423519918</td><td>inside</td></tr>
+  <tr id="table-94-row-100" data-row="100"><td>3</td><td>5.590944061805</td><td>0.1712712999550459</td><td>0.17189311491275167</td><td>0.00062181</td><td>0.005279440332684434</td><td>inside</td></tr>
+  <tr id="table-94-row-101" data-row="101"><td>3</td><td>6.92093078692</td><td>0.1244092326124718</td><td>0.12479462423133729</td><td>0.00038539</td><td>0.003589073367824632</td><td>inside</td></tr>
+  <tr id="table-94-row-102" data-row="102"><td>3</td><td>9.210907900013</td><td>0.07465023702783885</td><td>0.07483870900649704</td><td>0.00018847</td><td>0.002168842673282339</td><td>inside</td></tr>
+  <tr id="table-94-row-103" data-row="103"><td>3</td><td>13.42086578906</td><td>0.02820380060431922</td><td>0.028259643337627108</td><td>5.5843e-05</td><td>0.0012222205979972056</td><td>inside</td></tr>
+  <tr id="table-94-row-104" data-row="104"><td>3</td><td>16.16083843829</td><td>0.011412669151317209</td><td>0.011432985220168805</td><td>2.0316e-05</td><td>0.0009662340215248914</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The four local exchange parameters are (0.128, 0.138, 0.044, −0.188) meV. The two heat curves are separate partial sums through three and four tetrahedra, normalized per mole of Yb. For Fig. 2(c) the inverse ordinates are converted to susceptibility and the value at 18.81081 K is subtracted. This removes the unknown constant offset.</summary>
+      <p class="pub">Fig. 2(c,f), Table I and Appendix C</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0061/calculation.zip" download="P0061.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glc</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"models.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span><span class="n">coordinates</span><span class="o">=</span><span class="s2">"fractional"</span><span class="p">)</span>
+<span class="n">sites</span> <span class="o">=</span> <span class="p">[</span><span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mf">.5</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mf">.5</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">.5</span><span class="p">])]</span>
+<span class="n">d</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">]]</span>
+<span class="n">units</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">units</span><span class="p">([</span><span class="n">sites</span><span class="p">,[</span><span class="n">s</span><span class="o">.</span><span class="n">at</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span><span class="n">t</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span><span class="n">d</span><span class="p">)]])</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span><span class="n">spin</span><span class="o">=</span><span class="mf">.5</span><span class="p">)</span>
+<span class="n">zz</span><span class="p">,</span><span class="n">pm</span><span class="p">,</span><span class="n">pp</span><span class="p">,</span><span class="n">zp</span> <span class="o">=</span> <span class="mf">.128</span><span class="p">,</span><span class="mf">.138</span><span class="p">,</span><span class="mf">.044</span><span class="p">,</span><span class="o">-</span><span class="mf">.188</span>
+<span class="k">for</span> <span class="n">shifts</span> <span class="ow">in</span> <span class="p">[[(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">)]</span><span class="o">*</span><span class="mi">4</span><span class="p">,</span><span class="n">d</span><span class="p">]:</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">j</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">),</span><span class="mi">2</span><span class="p">):</span>
+        <span class="c1"># The local bond phase is determined by the pair of sublattices.</span>
+        <span class="n">x</span><span class="p">,</span><span class="n">y</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">),(</span><span class="o">-</span><span class="mf">.5</span><span class="p">,</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">),(</span><span class="o">-</span><span class="mf">.5</span><span class="p">,</span><span class="o">-</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">)][(</span><span class="n">i</span><span class="o">^</span><span class="n">j</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">J</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="o">-</span><span class="n">pm</span><span class="o">+</span><span class="n">pp</span><span class="o">*</span><span class="n">x</span><span class="p">),</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">pp</span><span class="o">*</span><span class="n">y</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">zp</span><span class="o">*</span><span class="n">x</span><span class="p">],[</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">pp</span><span class="o">*</span><span class="n">y</span><span class="p">,</span><span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="o">-</span><span class="n">pm</span><span class="o">-</span><span class="n">pp</span><span class="o">*</span><span class="n">x</span><span class="p">),</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">zp</span><span class="o">*</span><span class="n">y</span><span class="p">],[</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">zp</span><span class="o">*</span><span class="n">x</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">zp</span><span class="o">*</span><span class="n">y</span><span class="p">,</span><span class="n">zz</span><span class="p">]]</span>
+        <span class="n">delta</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span><span class="o">-</span><span class="n">u</span> <span class="k">for</span> <span class="n">u</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">shifts</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">shifts</span><span class="p">[</span><span class="n">j</span><span class="p">])]</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">sites</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="n">sites</span><span class="p">[</span><span class="n">j</span><span class="p">],</span><span class="n">delta</span><span class="p">,[[</span><span class="n">a</span><span class="o">*</span><span class="mf">11.604518121550083</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">row</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">J</span><span class="p">])</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span><span class="n">p</span> <span class="ow">in</span> <span class="n">jobs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">expansion</span><span class="o">=</span><span class="n">units</span><span class="p">,</span><span class="n">solver</span><span class="o">=</span><span class="s2">"ed"</span><span class="p">,</span><span class="n">arithmetic</span><span class="o">=</span><span class="s2">"double"</span><span class="p">,</span><span class="n">dense_solver</span><span class="o">=</span><span class="s2">"auto"</span><span class="p">,</span>
+                 <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">nlce_plan_sectors</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span><span class="o">**</span><span class="n">p</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">key</span><span class="o">==</span><span class="s2">"kubo_3"</span><span class="p">:</span>
+        <span class="n">c</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"Mx"</span><span class="p">,</span><span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="mf">4.2</span><span class="o">/</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">6</span><span class="p">),</span><span class="mi">0</span><span class="p">,</span><span class="mf">1.93</span><span class="o">/</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)],</span><span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"Mx"</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span><span class="o">==</span><span class="s2">"kubo_3"</span> <span class="k">else</span> <span class="n">r</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">()</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="p">[</span><span class="s2">"order"</span><span class="p">]:</span><span class="n">grid</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="s2">"order"</span><span class="p">])}</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"8c8c7c7f61fe7fcbbb71e374726e1168f27c72c62b06c5e846aaf90e24a2b567"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"models.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">jobs</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="n">quantity</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">t</span><span class="p">):</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="n">jobs</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"temperatures"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)][</span><span class="n">j</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">quantity</span><span class="o">==</span><span class="s2">"response"</span><span class="p">:</span>
+        <span class="n">j0</span> <span class="o">=</span> <span class="n">jobs</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"temperatures"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="mf">18.81081186333</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mf">.37514809612095706</span><span class="o">*</span><span class="p">(</span><span class="n">y</span><span class="o">-</span><span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)][</span><span class="n">j0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="mf">8.31446261815324</span><span class="o">*</span><span class="n">y</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]),</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]))</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">actual</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span><span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span>
+                        <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span><span class="o">&lt;=</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">,</span><span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="n">fieldnames</span><span class="o">=</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0061.csv" download>Readings (CSV)</a><a href="../data/P0061.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

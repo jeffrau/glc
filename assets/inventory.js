@@ -26,6 +26,7 @@ function render(save = true) {
     const matches = articles.filter(({node, text}) =>
         (!topic.value || node.dataset.topics.split("|").includes(topic.value)) &&
         (!scope.value || (scope.value === "points" ? node.dataset.points === "yes" :
+            scope.value === "maps" ? node.dataset.maps === "yes" :
             scope.value === "outside" ? node.dataset.outside === "yes" :
             scope.value === "multiple" ? Number(node.dataset.count) > 1 : node.dataset.scope === scope.value)) &&
         terms.every(term => text.includes(term)));

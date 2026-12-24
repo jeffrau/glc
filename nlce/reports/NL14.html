@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NL14 · Local entanglement and confinement transitions in the random transverse-field Ising model on the pyrochlore lattice · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=NL14">Quantum NLCE</a> / NL14</div>
+  <h1>Local entanglement and confinement transitions in the random transverse-field Ising model on the pyrochlore lattice</h1>
+  <p>T. Pardini, A. Menon, S. P. Hau-Riege, R. R. P. Singh</p>
+  <p class="pub">Phys. Rev. B 100, 144437 (2019)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/PhysRevB.100.144437">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 36 figure samples · 2 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 2(a) · Transverse magnetization</td><td>Paired</td><td>18</td><td>1</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 2(b) · Tetrahedron entropy</td><td>Paired</td><td>18</td><td>1</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Phys. Rev. B 100, 144437, Fig. 2(a,b), Eqs. (6)–(7)</h2>
+    <p>At h/J = 0.43764, the fifth-order magnetization is 0.32565 versus 0.36222 in the figure. The fourth-order entropy is 1.88065 versus 1.95681 nats. Unreduced spin calculations confirm both differences. Their cause is unresolved. The other 34 vertices are within their plotted intervals.</p>
+<p>The two low-field differences are near the regime where the authors report poor convergence. The disordered calculation in Fig. 5 uses a resonating six-tetrahedron ring with pinned boundaries and 200 disorder realizations per point. The weak-field bias in Eq. (9) has a factor of 1/48. Applying it to the Gaussian mean numerator gives a crossing width near 0.895 times the squared field, consistent with 0.90. That leading law does not reproduce the disorder-averaged entropy or phase boundary.</p>    <a href="../data/NL14-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (2)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Transverse field h/J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Transverse Pauli expectation per spin</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M137.313 35v5 M137.313 211v-5" stroke="currentColor"/>
+  <text x="137.313" y="229">2</text>
+  <path d="M222.223 35v5 M222.223 211v-5" stroke="currentColor"/>
+  <text x="222.223" y="229">4</text>
+  <path d="M307.134 35v5 M307.134 211v-5" stroke="currentColor"/>
+  <text x="307.134" y="229">6</text>
+  <path d="M58 184.387h5 M320 184.387h-5" stroke="currentColor"/>
+  <text x="51" y="189.187" class="ordinate">0.4</text>
+  <path d="M58 136.259h5 M320 136.259h-5" stroke="currentColor"/>
+  <text x="51" y="141.059" class="ordinate">0.6</text>
+  <path d="M58 88.132h5 M320 88.132h-5" stroke="currentColor"/>
+  <text x="51" y="92.932" class="ordinate">0.8</text>
+  <path d="M58 40.004h5 M320 40.004h-5" stroke="currentColor"/>
+  <text x="51" y="44.804" class="ordinate">1</text>
+  <text x="189" y="254" class="abscissa">Transverse field h/J</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,198.701 78.606,140.849 89.359,103.404 104.524,80.386 125.83,65.503 155.96,55.681 198.455,49.391 258.386,45.4 307.018,43.86 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="11 12 13 14 15 16 17 18 19" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,193.478 78.606,142.533 89.359,103.404 104.524,80.386 125.83,65.503 155.96,55.681 198.455,49.391 258.386,45.4 307.018,43.86 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Transverse field h/J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Transverse Pauli expectation per spin</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M137.313 35v5 M137.313 211v-5" stroke="currentColor"/>
+  <text x="137.313" y="229">2</text>
+  <path d="M222.223 35v5 M222.223 211v-5" stroke="currentColor"/>
+  <text x="222.223" y="229">4</text>
+  <path d="M307.134 35v5 M307.134 211v-5" stroke="currentColor"/>
+  <text x="307.134" y="229">6</text>
+  <path d="M58 184.387h5 M320 184.387h-5" stroke="currentColor"/>
+  <text x="51" y="189.187" class="ordinate">0.4</text>
+  <path d="M58 136.259h5 M320 136.259h-5" stroke="currentColor"/>
+  <text x="51" y="141.059" class="ordinate">0.6</text>
+  <path d="M58 88.132h5 M320 88.132h-5" stroke="currentColor"/>
+  <text x="51" y="92.932" class="ordinate">0.8</text>
+  <path d="M58 40.004h5 M320 40.004h-5" stroke="currentColor"/>
+  <text x="51" y="44.804" class="ordinate">1</text>
+  <text x="189" y="254" class="abscissa">Transverse field h/J</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,197.758 78.606,140.925 89.359,103.362 104.524,80.324 125.83,65.55 155.96,55.724 198.455,49.325 258.386,45.334 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="11 12 13 14 15 16 17 18 19" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 78.606,142.397 89.359,103.602 104.524,80.352 125.83,65.553 155.96,55.724 198.455,49.325 258.386,45.334 307.018,43.721 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Transverse field h/J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Transverse Pauli expectation per spin)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,87.013 78.606,87.013 89.359,94.03 104.524,98.991 125.83,101.772 155.96,103.529 198.455,104.743 258.386,105.534 307.018,106.047 307.018,139.953 258.386,140.466 198.455,141.257 155.96,142.471 125.83,144.228 104.524,147.009 89.359,151.97 78.606,158.987 70.982,158.987 "
+    fill="#482878" fill-opacity="0.12"/>
+<path d="M70.982,87.013 78.606,87.013 89.359,94.03 104.524,98.991 125.83,101.772 155.96,103.529 198.455,104.743 258.386,105.534 307.018,106.047 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,158.987 78.606,158.987 89.359,151.97 104.524,147.009 125.83,144.228 155.96,142.471 198.455,141.257 258.386,140.466 307.018,139.953 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,89.388 78.606,89.388 89.359,93.451 104.524,98.991 125.83,101.772 155.96,103.529 198.455,104.743 258.386,105.534 307.018,106.047 307.018,139.953 258.386,140.466 198.455,141.257 155.96,142.471 125.83,144.228 104.524,147.009 89.359,152.549 78.606,156.612 70.982,156.612 "
+    fill="#598613" fill-opacity="0.12"/>
+<path d="M70.982,89.388 78.606,89.388 89.359,93.451 104.524,98.991 125.83,101.772 155.96,103.529 198.455,104.743 258.386,105.534 307.018,106.047 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,156.612 78.606,156.612 89.359,152.549 104.524,147.009 125.83,144.228 155.96,142.471 198.455,141.257 258.386,140.466 307.018,139.953 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M137.313 35v5 M137.313 211v-5" stroke="currentColor"/>
+  <text x="137.313" y="229">2</text>
+  <path d="M222.223 35v5 M222.223 211v-5" stroke="currentColor"/>
+  <text x="222.223" y="229">4</text>
+  <path d="M307.134 35v5 M307.134 211v-5" stroke="currentColor"/>
+  <text x="307.134" y="229">6</text>
+  <path d="M58 209.704h5 M320 209.704h-5" stroke="currentColor"/>
+  <text x="51" y="214.504" class="ordinate">−0.04</text>
+  <path d="M58 166.352h5 M320 166.352h-5" stroke="currentColor"/>
+  <text x="51" y="171.152" class="ordinate">−0.02</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 79.648h5 M320 79.648h-5" stroke="currentColor"/>
+  <text x="51" y="84.448" class="ordinate">0.02</text>
+  <path d="M58 36.296h5 M320 36.296h-5" stroke="currentColor"/>
+  <text x="51" y="41.096" class="ordinate">0.04</text>
+  <text x="189" y="254" class="abscissa">Transverse field h/J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="114.501" r="1.45" fill="#482878" stroke="none"/><circle cx="78.606" cy="123.682" r="1.45" fill="#482878" stroke="none"/><circle cx="89.359" cy="122.621" r="1.45" fill="#482878" stroke="none"/><circle cx="104.524" cy="122.441" r="1.45" fill="#482878" stroke="none"/><circle cx="125.83" cy="123.426" r="1.45" fill="#482878" stroke="none"/><circle cx="155.96" cy="123.381" r="1.45" fill="#482878" stroke="none"/><circle cx="198.455" cy="122.403" r="1.45" fill="#482878" stroke="none"/><circle cx="258.386" cy="122.4" r="1.45" fill="#482878" stroke="none"/><circle cx="307.018" cy="121.742" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="11 12 13 14 15 16 17 18 19" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="1.45" fill="#598613" stroke="none"/><circle cx="78.606" cy="121.774" r="1.45" fill="#598613" stroke="none"/><circle cx="89.359" cy="124.782" r="1.45" fill="#598613" stroke="none"/><circle cx="104.524" cy="122.696" r="1.45" fill="#598613" stroke="none"/><circle cx="125.83" cy="123.453" r="1.45" fill="#598613" stroke="none"/><circle cx="155.96" cy="123.384" r="1.45" fill="#598613" stroke="none"/><circle cx="198.455" cy="122.403" r="1.45" fill="#598613" stroke="none"/><circle cx="258.386" cy="122.4" r="1.45" fill="#598613" stroke="none"/><circle cx="307.018" cy="121.742" r="1.45" fill="#598613" stroke="none"/>  </g>
+  <path aria-label="1 outside allowance" d="M70.982,202.279m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#482878" stroke-width="1.55" /></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#598613" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 2(a) · Transverse magnetization. Comparison allowance on the difference plot (±0.007821 to ±0.0166). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-20">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Transverse field h/J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Entropy per tetrahedron (nats)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M137.313 35v5 M137.313 211v-5" stroke="currentColor"/>
+  <text x="137.313" y="229">2</text>
+  <path d="M222.223 35v5 M222.223 211v-5" stroke="currentColor"/>
+  <text x="222.223" y="229">4</text>
+  <path d="M307.134 35v5 M307.134 211v-5" stroke="currentColor"/>
+  <text x="307.134" y="229">6</text>
+  <path d="M58 210.998h5 M320 210.998h-5" stroke="currentColor"/>
+  <text x="51" y="215.798" class="ordinate">0</text>
+  <path d="M58 168.256h5 M320 168.256h-5" stroke="currentColor"/>
+  <text x="51" y="173.056" class="ordinate">0.5</text>
+  <path d="M58 125.513h5 M320 125.513h-5" stroke="currentColor"/>
+  <text x="51" y="130.313" class="ordinate">1</text>
+  <path d="M58 82.771h5 M320 82.771h-5" stroke="currentColor"/>
+  <text x="51" y="87.571" class="ordinate">1.5</text>
+  <path d="M58 40.029h5 M320 40.029h-5" stroke="currentColor"/>
+  <text x="51" y="44.829" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">Transverse field h/J</text>
+  <g data-lines="20 21 22 23 24 25 26 27 28" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 78.606,88.887 89.359,123.601 104.524,149.07 125.83,167.9 155.96,181.831 198.455,192.061 258.386,199.137 307.018,202.075 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="29 30 31 32 33 34 35 36 37" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,50.902 78.606,89.213 89.359,123.494 104.524,148.962 125.83,167.792 155.96,181.831 198.455,192.061 258.386,199.137 307.018,202.075 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Transverse field h/J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Entropy per tetrahedron (nats)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M137.313 35v5 M137.313 211v-5" stroke="currentColor"/>
+  <text x="137.313" y="229">2</text>
+  <path d="M222.223 35v5 M222.223 211v-5" stroke="currentColor"/>
+  <text x="222.223" y="229">4</text>
+  <path d="M307.134 35v5 M307.134 211v-5" stroke="currentColor"/>
+  <text x="307.134" y="229">6</text>
+  <path d="M58 210.998h5 M320 210.998h-5" stroke="currentColor"/>
+  <text x="51" y="215.798" class="ordinate">0</text>
+  <path d="M58 168.256h5 M320 168.256h-5" stroke="currentColor"/>
+  <text x="51" y="173.056" class="ordinate">0.5</text>
+  <path d="M58 125.513h5 M320 125.513h-5" stroke="currentColor"/>
+  <text x="51" y="130.313" class="ordinate">1</text>
+  <path d="M58 82.771h5 M320 82.771h-5" stroke="currentColor"/>
+  <text x="51" y="87.571" class="ordinate">1.5</text>
+  <path d="M58 40.029h5 M320 40.029h-5" stroke="currentColor"/>
+  <text x="51" y="44.829" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">Transverse field h/J</text>
+  <g data-lines="20 21 22 23 24 25 26 27 28" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,50.231 78.606,89.148 89.359,123.526 104.524,148.993 125.83,167.763 155.96,181.825 198.455,192.056 258.386,199.154 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="29 30 31 32 33 34 35 36 37" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,51.195 78.606,88.983 89.359,123.662 104.524,149.117 125.83,167.818 155.96,181.842 198.455,192.06 258.386,199.155 307.018,202.279 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Transverse field h/J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Entropy per tetrahedron (nats))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,86.574 78.606,86.574 89.359,91.433 104.524,95.73 125.83,98.788 155.96,101.094 198.455,102.814 258.386,104.28 307.018,105.354 307.018,140.646 258.386,141.72 198.455,143.186 155.96,144.906 125.83,147.212 104.524,150.27 89.359,154.567 78.606,159.426 70.982,159.426 "
+    fill="#482878" fill-opacity="0.12"/>
+<path d="M70.982,86.574 78.606,86.574 89.359,91.433 104.524,95.73 125.83,98.788 155.96,101.094 198.455,102.814 258.386,104.28 307.018,105.354 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,159.426 78.606,159.426 89.359,154.567 104.524,150.27 125.83,147.212 155.96,144.906 198.455,143.186 258.386,141.72 307.018,140.646 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,89.761 78.606,89.761 89.359,91.634 104.524,95.73 125.83,98.788 155.96,101.044 198.455,102.814 258.386,104.28 307.018,105.354 307.018,140.646 258.386,141.72 198.455,143.186 155.96,144.956 125.83,147.212 104.524,150.27 89.359,154.366 78.606,156.239 70.982,156.239 "
+    fill="#598613" fill-opacity="0.12"/>
+<path d="M70.982,89.761 78.606,89.761 89.359,91.634 104.524,95.73 125.83,98.788 155.96,101.044 198.455,102.814 258.386,104.28 307.018,105.354 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,156.239 78.606,156.239 89.359,154.366 104.524,150.27 125.83,147.212 155.96,144.956 198.455,143.186 258.386,141.72 307.018,140.646 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M137.313 35v5 M137.313 211v-5" stroke="currentColor"/>
+  <text x="137.313" y="229">2</text>
+  <path d="M222.223 35v5 M222.223 211v-5" stroke="currentColor"/>
+  <text x="222.223" y="229">4</text>
+  <path d="M307.134 35v5 M307.134 211v-5" stroke="currentColor"/>
+  <text x="307.134" y="229">6</text>
+  <path d="M58 175.048h5 M320 175.048h-5" stroke="currentColor"/>
+  <text x="51" y="179.848" class="ordinate">−0.05</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 70.952h5 M320 70.952h-5" stroke="currentColor"/>
+  <text x="51" y="75.752" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">Transverse field h/J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="20 21 22 23 24 25 26 27 28" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="1.45" fill="#482878" stroke="none"/><circle cx="78.606" cy="126.175" r="1.45" fill="#482878" stroke="none"/><circle cx="89.359" cy="122.089" r="1.45" fill="#482878" stroke="none"/><circle cx="104.524" cy="122.055" r="1.45" fill="#482878" stroke="none"/><circle cx="125.83" cy="121.343" r="1.45" fill="#482878" stroke="none"/><circle cx="155.96" cy="122.926" r="1.45" fill="#482878" stroke="none"/><circle cx="198.455" cy="122.936" r="1.45" fill="#482878" stroke="none"/><circle cx="258.386" cy="123.201" r="1.45" fill="#482878" stroke="none"/><circle cx="307.018" cy="125.478" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="29 30 31 32 33 34 35 36 37" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="126.567" r="1.45" fill="#598613" stroke="none"/><circle cx="78.606" cy="120.205" r="1.45" fill="#598613" stroke="none"/><circle cx="89.359" cy="125.057" r="1.45" fill="#598613" stroke="none"/><circle cx="104.524" cy="124.879" r="1.45" fill="#598613" stroke="none"/><circle cx="125.83" cy="123.313" r="1.45" fill="#598613" stroke="none"/><circle cx="155.96" cy="123.134" r="1.45" fill="#598613" stroke="none"/><circle cx="198.455" cy="122.989" r="1.45" fill="#598613" stroke="none"/><circle cx="258.386" cy="123.212" r="1.45" fill="#598613" stroke="none"/><circle cx="307.018" cy="125.482" r="1.45" fill="#598613" stroke="none"/>  </g>
+  <path aria-label="1 outside allowance" d="M70.982,202.279m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#482878" stroke-width="1.55" /></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#598613" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 2(b) · Tetrahedron entropy. Comparison allowance on the difference plot (±0.01695 to ±0.03499). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 2(a) · Transverse magnetization. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 2(a) · Transverse magnetization">
+  <thead><tr><th scope="col">Tetrahedra</th><th scope="col">Transverse field h/J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>4</td><td>0.43764268387343</td><td>0.34051539352866</td><td>0.34443619943417114</td><td>0.0039208</td><td>0.016601973821181077</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>4</td><td>0.61722519682246</td><td>0.58092585452643</td><td>0.5806110187540532</td><td>-0.00031484</td><td>0.01660197386926317</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>4</td><td>0.87049686263841</td><td>0.73653554180728</td><td>0.7367102095647591</td><td>0.00017467</td><td>0.013364830716217108</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>4</td><td>1.2276958098347</td><td>0.83218813945669</td><td>0.8324461230148836</td><td>0.00025798</td><td>0.011076040324979627</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>4</td><td>1.7295377606324</td><td>0.89403920220459</td><td>0.8938428933326164</td><td>-0.00019631</td><td>0.00979338948745114</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>4</td><td>2.4392325171073</td><td>0.9348527178022</td><td>0.9346770980165013</td><td>-0.00017562</td><td>0.008982628058152343</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>4</td><td>3.440145127449</td><td>0.96099222191253</td><td>0.9612677212660332</td><td>0.0002755</td><td>0.008422460884738945</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>4</td><td>4.851780550485</td><td>0.9775773271772</td><td>0.9778539965609638</td><td>0.00027667</td><td>0.008057729620589765</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>4</td><td>5.9972611374912</td><td>0.98397617420341</td><td>0.9845565405906931</td><td>0.00058037</td><td>0.007820860961046136</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>5</td><td>0.43764268387343</td><td>0.36222011143496</td><td>0.325645580768515</td><td class="outside-allowance" title="Outside the recorded allowance">-0.036575</td><td>0.015506363822137022</td><td>outside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>5</td><td>0.61722519682246</td><td>0.57392992444995</td><td>0.5744954056009153</td><td>0.00056548</td><td>0.015506363864478985</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>5</td><td>0.87049686263841</td><td>0.73653554180728</td><td>0.735713398832611</td><td>-0.00082214</td><td>0.013631892005701108</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>5</td><td>1.2276958098347</td><td>0.83218813945669</td><td>0.8323285654599175</td><td>0.00014043</td><td>0.011076040324979627</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>5</td><td>1.7295377606324</td><td>0.89403920220459</td><td>0.8938301034636238</td><td>-0.0002091</td><td>0.00979338948745114</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>5</td><td>2.4392325171073</td><td>0.9348527178022</td><td>0.9346754377906681</td><td>-0.00017728</td><td>0.008982628058152343</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>5</td><td>3.440145127449</td><td>0.96099222191253</td><td>0.9612674698444472</td><td>0.00027525</td><td>0.008422460884738945</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>5</td><td>4.851780550485</td><td>0.9775773271772</td><td>0.9778539644970623</td><td>0.00027664</td><td>0.008057729620589765</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>5</td><td>5.9972611374912</td><td>0.98397617420341</td><td>0.9845565328298838</td><td>0.00058036</td><td>0.007820860961046136</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-20">
+  <figcaption>Fig. 2(b) · Tetrahedron entropy. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 2(b) · Tetrahedron entropy">
+  <thead><tr><th scope="col">Tetrahedra</th><th scope="col">Transverse field h/J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-20-row-20" data-row="20"><td>4</td><td>0.43764268387343</td><td>1.9568089000153</td><td>1.8806489115707867</td><td class="outside-allowance" title="Outside the recorded allowance">-0.07616</td><td>0.03499241586238978</td><td>outside</td></tr>
+  <tr id="table-20-row-21" data-row="21"><td>4</td><td>0.61722519682246</td><td>1.428456371549</td><td>1.425406028134301</td><td>-0.0030503</td><td>0.034992415756719276</td><td>inside</td></tr>
+  <tr id="table-20-row-22" data-row="22"><td>4</td><td>0.87049686263841</td><td>1.0223664259385</td><td>1.0232418211057146</td><td>0.0008754</td><td>0.030325242829351284</td><td>inside</td></tr>
+  <tr id="table-20-row-23" data-row="23"><td>4</td><td>1.2276958098347</td><td>0.72443069174943</td><td>0.7253388710353307</td><td>0.00090818</td><td>0.026196584700067138</td><td>inside</td></tr>
+  <tr id="table-20-row-24" data-row="24"><td>4</td><td>1.7295377606324</td><td>0.50416577225346</td><td>0.5057579953293141</td><td>0.0015922</td><td>0.023258952743440156</td><td>inside</td></tr>
+  <tr id="table-20-row-25" data-row="25"><td>4</td><td>2.4392325171073</td><td>0.34119741875766</td><td>0.34126882902531364</td><td>7.141e-05</td><td>0.021044382899112483</td><td>inside</td></tr>
+  <tr id="table-20-row-26" data-row="26"><td>4</td><td>3.440145127449</td><td>0.2215262130294</td><td>0.2215873817616933</td><td>6.1169e-05</td><td>0.019391548768728242</td><td>inside</td></tr>
+  <tr id="table-20-row-27" data-row="27"><td>4</td><td>4.851780550485</td><td>0.13874741588642</td><td>0.1385546360175352</td><td>-0.00019278</td><td>0.017983207655939484</td><td>inside</td></tr>
+  <tr id="table-20-row-28" data-row="28"><td>4</td><td>5.9972611374912</td><td>0.10437588529817</td><td>0.10199515188536673</td><td>-0.0023807</td><td>0.01695167801362518</td><td>inside</td></tr>
+  <tr id="table-20-row-29" data-row="29"><td>5</td><td>0.43764268387343</td><td>1.8728038452704</td><td>1.869376791650927</td><td>-0.0034271</td><td>0.03193128356174777</td><td>inside</td></tr>
+  <tr id="table-20-row-30" data-row="30"><td>5</td><td>0.61722519682246</td><td>1.4246408731569</td><td>1.4273263615942084</td><td>0.0026855</td><td>0.03193128347211518</td><td>inside</td></tr>
+  <tr id="table-20-row-31" data-row="31"><td>5</td><td>0.87049686263841</td><td>1.023626864937</td><td>1.0216506624634358</td><td>-0.0019762</td><td>0.030131474971711373</td><td>inside</td></tr>
+  <tr id="table-20-row-32" data-row="32"><td>5</td><td>1.2276958098347</td><td>0.72569113074794</td><td>0.7238861112779523</td><td>-0.001805</td><td>0.026196584700319225</td><td>inside</td></tr>
+  <tr id="table-20-row-33" data-row="33"><td>5</td><td>1.7295377606324</td><td>0.50542407491468</td><td>0.5051238172368352</td><td>-0.00030026</td><td>0.023259034561171815</td><td>inside</td></tr>
+  <tr id="table-20-row-34" data-row="34"><td>5</td><td>2.4392325171073</td><td>0.34119741875766</td><td>0.3410683100452201</td><td>-0.00012911</td><td>0.021092417235076485</td><td>inside</td></tr>
+  <tr id="table-20-row-35" data-row="35"><td>5</td><td>3.440145127449</td><td>0.2215262130294</td><td>0.2215367059340435</td><td>1.0493e-05</td><td>0.019391548768728242</td><td>inside</td></tr>
+  <tr id="table-20-row-36" data-row="36"><td>5</td><td>4.851780550485</td><td>0.13874741588642</td><td>0.13854388289805936</td><td>-0.00020353</td><td>0.017983207655939484</td><td>inside</td></tr>
+  <tr id="table-20-row-37" data-row="37"><td>5</td><td>5.9972611374912</td><td>0.10437588529817</td><td>0.10199129871950482</td><td>-0.0023846</td><td>0.01695167801362518</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The four- and five-tetrahedron linked sums include every tree through the corresponding order. At positive uniform transverse field the ground state is unique and symmetric under permutations of equivalent leaves. A group of r such spins is represented by a single spin r/2. Each marked tetrahedron is cut from the remaining spins to obtain its von Neumann entropy. The linked sums count four spins and two tetrahedra per primitive cell.</summary>
+      <p class="pub">Phys. Rev. B 100, 144437, Fig. 2(a,b), Eqs. (6)–(7)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/NL14/calculation.zip" download="NL14.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glc</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"trees.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">spec</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">t</span> <span class="ow">in</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"trees"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="c1"># Equivalent leaves are symmetric in the unique positive ground state.</span>
+    <span class="n">sizes</span><span class="p">,</span><span class="n">blocks</span> <span class="o">=</span> <span class="n">t</span><span class="p">[</span><span class="s2">"sizes"</span><span class="p">],</span><span class="n">t</span><span class="p">[</span><span class="s2">"blocks"</span><span class="p">]</span>
+    <span class="n">marks</span> <span class="o">=</span> <span class="p">[]</span> <span class="k">if</span> <span class="n">t</span><span class="p">[</span><span class="s2">"order"</span><span class="p">]</span><span class="o">==</span><span class="mi">1</span> <span class="k">else</span> <span class="p">[</span><span class="n">orbit</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">orbit</span> <span class="ow">in</span> <span class="n">t</span><span class="p">[</span><span class="s2">"tetrahedron_orbits"</span><span class="p">]]</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]:</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">mark</span> <span class="ow">in</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span><span class="o">+</span><span class="n">marks</span><span class="p">:</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">],</span><span class="n">coordinates</span><span class="o">=</span><span class="s2">"fractional"</span><span class="p">),</span><span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="n">h</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+            <span class="n">sites</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">j</span><span class="p">,</span><span class="n">r</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sizes</span><span class="p">):</span>
+                <span class="n">pos</span> <span class="o">=</span> <span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">sizes</span><span class="p">)</span><span class="o">+</span><span class="mi">2</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">mark</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">j</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">[</span><span class="n">mark</span><span class="p">]:</span>
+                    <span class="n">pos</span> <span class="o">+=</span> <span class="mf">.5</span>
+                <span class="n">zz</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">r</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span><span class="o">-</span><span class="n">r</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">-</span><span class="n">r</span><span class="o">/</span><span class="mi">2</span>
+                <span class="n">sites</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="n">r</span><span class="o">/</span><span class="mi">2</span><span class="p">,[</span><span class="n">pos</span><span class="p">],</span><span class="n">onsite</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">zz</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span> <span class="k">if</span> <span class="n">r</span><span class="o">&gt;</span><span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="n">block</span><span class="p">,</span><span class="mi">2</span><span class="p">):</span>
+                    <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">sites</span><span class="p">[</span><span class="n">a</span><span class="p">],</span><span class="n">sites</span><span class="p">[</span><span class="n">b</span><span class="p">],[</span><span class="mi">0</span><span class="p">],[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">4</span><span class="p">]])</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">cells</span><span class="p">(),</span><span class="n">ground_state</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                         <span class="o">**</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">solver</span><span class="o">=</span><span class="s2">"ed"</span><span class="p">)</span> <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">sizes</span><span class="p">,</span><span class="mi">1</span><span class="p">))</span><span class="o">==</span><span class="mi">4096</span> <span class="ow">and</span> <span class="n">h</span><span class="o">&gt;</span><span class="mi">4</span> <span class="k">else</span> <span class="nb">dict</span><span class="p">(</span><span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">nlce_max_iterations</span><span class="o">=</span><span class="mi">4000</span><span class="p">))))</span>
+            <span class="k">if</span> <span class="n">mark</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">c</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="s2">"X"</span><span class="p">,</span><span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]))</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"X"</span><span class="p">,</span><span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">cut</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">renyi_entropy</span><span class="p">(</span><span class="n">c</span><span class="p">,</span><span class="n">planes</span><span class="o">=</span><span class="p">[([</span><span class="mi">1</span><span class="p">],</span><span class="mf">.5</span><span class="p">)],</span><span class="n">indices</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="n">cut</span><span class="o">.</span><span class="n">entropy</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="n">h</span><span class="p">,</span><span class="n">values</span><span class="p">,</span><span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"75318b79ffd2786b2494b1c21e415189edfed331e308ad74bc72323f95c44f35"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"trees.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">spec</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="n">quantity</span><span class="p">,</span><span class="n">n</span><span class="p">,</span><span class="n">h</span><span class="p">):</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+    <span class="c1"># Per fcc cell there are four spins and two tetrahedra.</span>
+    <span class="n">moment</span> <span class="o">=</span> <span class="n">quantity</span><span class="o">==</span><span class="s2">"mx"</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">moment</span><span class="p">)</span>
+    <span class="n">weights</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">t</span> <span class="ow">in</span> <span class="n">spec</span><span class="p">[</span><span class="s2">"trees"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">t</span><span class="p">[</span><span class="s2">"order"</span><span class="p">]</span><span class="o">&gt;</span><span class="n">n</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">x</span><span class="p">,</span><span class="o">*</span><span class="n">cuts</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="n">j</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">moment</span><span class="p">:</span>
+            <span class="n">weight</span> <span class="o">=</span> <span class="n">x</span><span class="o">-</span><span class="n">t</span><span class="p">[</span><span class="s2">"sites"</span><span class="p">]</span>  <span class="c1"># Each free Pauli spin contributes one.</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">weight</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">orbit</span><span class="p">)</span><span class="o">*</span><span class="n">s</span> <span class="k">for</span> <span class="n">orbit</span><span class="p">,</span><span class="n">s</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">t</span><span class="p">[</span><span class="s2">"tetrahedron_orbits"</span><span class="p">],</span><span class="n">cuts</span><span class="p">))</span>
+        <span class="n">weight</span> <span class="o">-=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="o">*</span><span class="n">weights</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="k">for</span> <span class="n">b</span><span class="p">,</span><span class="n">a</span> <span class="ow">in</span> <span class="n">t</span><span class="p">[</span><span class="s2">"subtract"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+        <span class="n">weights</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">weight</span>
+        <span class="n">total</span> <span class="o">+=</span> <span class="n">weight</span><span class="o">*</span><span class="n">t</span><span class="p">[</span><span class="s2">"placements_per_FCC"</span><span class="p">]</span><span class="o">/</span><span class="p">(</span><span class="mi">4</span> <span class="k">if</span> <span class="n">moment</span> <span class="k">else</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]),</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]))</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">actual</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span><span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span>
+                        <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span><span class="o">&lt;=</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">,</span><span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="n">fieldnames</span><span class="o">=</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/NL14.csv" download>Readings (CSV)</a><a href="../data/NL14.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

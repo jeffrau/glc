@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0045 · Instabilities of a U(1) Quantum Spin Liquid in Disordered Non-Kramers Pyrochlores · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0045">Quantum NLCE</a> / P0045</div>
+  <h1>Instabilities of a U(1) Quantum Spin Liquid in Disordered Non-Kramers Pyrochlores</h1>
+  <p>Owen Benton</p>
+  <p class="pub">Phys. Rev. Lett. 121, 037203 (2018)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/physrevlett.121.037203">DOI</a><a href="https://arxiv.org/abs/1706.09238">arXiv</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · Consistent · Order 2 · No graded comparisons</p>
+<p class="pilot-note">For J = 0.02 meV, Γ = 0.2 meV and effective moment 2.45 μB, each site has an independently sampled positive Lorentzian transverse field. A field remains fixed throughout its thermal Kubo trace. At zero applied field the second-order linked sum per spin is the extensive seven-site response minus 3/2 times the four-site response. The isolated-site terms cancel. The mean is converted to molar units before inversion. Sixteen independent sets of 128 stratified field vectors share the temperature grid. The source window excludes overlapping experimental symbols. The heat traces in Fig. 2(a) form a common band without separable orders. The [110] peak inset lacks an order assignment. A separate 256-draw calculation reached two tetrahedra at zero field and 1 T along [110]. Neither the heat band nor peak inset supports a unique order-specific comparison.</p>  <section class="finding">
+    <h2>Fig. 2(a,b), Eqs. (18) and (23)–(26)</h2>
+    <p>At 3.31171 K the estimate is 5.47561 mol Pr/emu against 5.47323 ± 0.05978 in the figure. All 23 adjacent columns from 3.312 to 3.373 K lie within the line width. The maximum absolute difference is below 0.00239. The simulation standard error ranges from 0.00483 to 0.00493. The two halves differ by at most 0.00851. This short segment cannot constrain the full temperature dependence.</p>
+<p>Only a short section is separated from the experimental markers. The paper used a million disorder realizations without specifying its random stream or pointwise sampling errors. The independent 2,048-realization estimate cannot establish that precision or certify the whole curve.</p>  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#estimates">Numerical estimates</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="estimates">
+    <h2>Numerical estimates</h2>
+<figure class="paper-figure" id="estimate-figure-1">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against T (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">1/χ (mol Pr/emu)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,108.319V202.279m-2,0h4M70.982,108.319m-2,0h4M81.711,102.446V196.407m-2,0h4M81.711,102.446m-2,0h4M92.44,102.446V196.407m-2,0h4M92.44,102.446m-2,0h4M103.169,96.574V190.534m-2,0h4M103.169,96.574m-2,0h4M113.898,96.574V190.534m-2,0h4M113.898,96.574m-2,0h4M124.627,90.701V184.662m-2,0h4M124.627,90.701m-2,0h4M135.355,90.701V184.662m-2,0h4M135.355,90.701m-2,0h4M146.084,84.828V178.789m-2,0h4M146.084,84.828m-2,0h4M156.813,84.828V178.789m-2,0h4M156.813,84.828m-2,0h4M167.542,78.956V172.917m-2,0h4M167.542,78.956m-2,0h4M178.271,78.956V172.917m-2,0h4M178.271,78.956m-2,0h4M189.0,73.083V167.044m-2,0h4M189.0,73.083m-2,0h4M199.729,73.083V167.044m-2,0h4M199.729,73.083m-2,0h4M210.458,67.211V161.172m-2,0h4M210.458,67.211m-2,0h4M221.187,67.211V161.172m-2,0h4M221.187,67.211m-2,0h4M231.916,61.338V155.299m-2,0h4M231.916,61.338m-2,0h4M242.645,61.338V155.299m-2,0h4M242.645,61.338m-2,0h4M253.373,55.466V149.426m-2,0h4M253.373,55.466m-2,0h4M264.102,55.466V149.426m-2,0h4M264.102,55.466m-2,0h4M274.831,49.593V143.554m-2,0h4M274.831,49.593m-2,0h4M285.56,49.593V143.554m-2,0h4M285.56,49.593m-2,0h4M296.289,43.721V137.681m-2,0h4M296.289,43.721m-2,0h4M307.018,43.721V137.681m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M103.107 35v5 M103.107 211v-5" stroke="currentColor"/>
+  <text x="103.107" y="229">3.32</text>
+  <path d="M180.601 35v5 M180.601 211v-5" stroke="currentColor"/>
+  <text x="180.601" y="229">3.34</text>
+  <path d="M258.094 35v5 M258.094 211v-5" stroke="currentColor"/>
+  <text x="258.094" y="229">3.36</text>
+  <path d="M58 173.553h5 M320 173.553h-5" stroke="currentColor"/>
+  <text x="51" y="178.353" class="ordinate">5.45</text>
+  <path d="M58 134.256h5 M320 134.256h-5" stroke="currentColor"/>
+  <text x="51" y="139.056" class="ordinate">5.5</text>
+  <path d="M58 94.959h5 M320 94.959h-5" stroke="currentColor"/>
+  <text x="51" y="99.759" class="ordinate">5.55</text>
+  <path d="M58 55.662h5 M320 55.662h-5" stroke="currentColor"/>
+  <text x="51" y="60.462" class="ordinate">5.6</text>
+  <text x="189" y="254" class="abscissa">T (K)</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="155.299" r="2.1" fill="#161616" stroke="none"/><circle cx="81.711" cy="149.426" r="2.1" fill="#161616" stroke="none"/><circle cx="92.44" cy="149.426" r="2.1" fill="#161616" stroke="none"/><circle cx="103.169" cy="143.554" r="2.1" fill="#161616" stroke="none"/><circle cx="113.898" cy="143.554" r="2.1" fill="#161616" stroke="none"/><circle cx="124.627" cy="137.681" r="2.1" fill="#161616" stroke="none"/><circle cx="135.355" cy="137.681" r="2.1" fill="#161616" stroke="none"/><circle cx="146.084" cy="131.809" r="2.1" fill="#161616" stroke="none"/><circle cx="156.813" cy="131.809" r="2.1" fill="#161616" stroke="none"/><circle cx="167.542" cy="125.936" r="2.1" fill="#161616" stroke="none"/><circle cx="178.271" cy="125.936" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="120.064" r="2.1" fill="#161616" stroke="none"/><circle cx="199.729" cy="120.064" r="2.1" fill="#161616" stroke="none"/><circle cx="210.458" cy="114.191" r="2.1" fill="#161616" stroke="none"/><circle cx="221.187" cy="114.191" r="2.1" fill="#161616" stroke="none"/><circle cx="231.916" cy="108.319" r="2.1" fill="#161616" stroke="none"/><circle cx="242.645" cy="108.319" r="2.1" fill="#161616" stroke="none"/><circle cx="253.373" cy="102.446" r="2.1" fill="#161616" stroke="none"/><circle cx="264.102" cy="102.446" r="2.1" fill="#161616" stroke="none"/><circle cx="274.831" cy="96.574" r="2.1" fill="#161616" stroke="none"/><circle cx="285.56" cy="96.574" r="2.1" fill="#161616" stroke="none"/><circle cx="296.289" cy="90.701" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="90.701" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against T (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">1/χ (mol Pr/emu)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M103.107 35v5 M103.107 211v-5" stroke="currentColor"/>
+  <text x="103.107" y="229">3.32</text>
+  <path d="M180.601 35v5 M180.601 211v-5" stroke="currentColor"/>
+  <text x="180.601" y="229">3.34</text>
+  <path d="M258.094 35v5 M258.094 211v-5" stroke="currentColor"/>
+  <text x="258.094" y="229">3.36</text>
+  <path d="M58 173.553h5 M320 173.553h-5" stroke="currentColor"/>
+  <text x="51" y="178.353" class="ordinate">5.45</text>
+  <path d="M58 134.256h5 M320 134.256h-5" stroke="currentColor"/>
+  <text x="51" y="139.056" class="ordinate">5.5</text>
+  <path d="M58 94.959h5 M320 94.959h-5" stroke="currentColor"/>
+  <text x="51" y="99.759" class="ordinate">5.55</text>
+  <path d="M58 55.662h5 M320 55.662h-5" stroke="currentColor"/>
+  <text x="51" y="60.462" class="ordinate">5.6</text>
+  <text x="189" y="254" class="abscissa">T (K)</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="153.426" r="2.1" fill="#161616" stroke="none"/><circle cx="81.711" cy="150.513" r="2.1" fill="#161616" stroke="none"/><circle cx="92.44" cy="147.599" r="2.1" fill="#161616" stroke="none"/><circle cx="103.169" cy="144.685" r="2.1" fill="#161616" stroke="none"/><circle cx="113.898" cy="141.772" r="2.1" fill="#161616" stroke="none"/><circle cx="124.627" cy="138.859" r="2.1" fill="#161616" stroke="none"/><circle cx="135.355" cy="135.945" r="2.1" fill="#161616" stroke="none"/><circle cx="146.084" cy="133.032" r="2.1" fill="#161616" stroke="none"/><circle cx="156.813" cy="130.118" r="2.1" fill="#161616" stroke="none"/><circle cx="167.542" cy="127.205" r="2.1" fill="#161616" stroke="none"/><circle cx="178.271" cy="124.292" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="121.379" r="2.1" fill="#161616" stroke="none"/><circle cx="199.729" cy="118.466" r="2.1" fill="#161616" stroke="none"/><circle cx="210.458" cy="115.552" r="2.1" fill="#161616" stroke="none"/><circle cx="221.187" cy="112.639" r="2.1" fill="#161616" stroke="none"/><circle cx="231.916" cy="109.726" r="2.1" fill="#161616" stroke="none"/><circle cx="242.645" cy="106.813" r="2.1" fill="#161616" stroke="none"/><circle cx="253.373" cy="103.9" r="2.1" fill="#161616" stroke="none"/><circle cx="264.102" cy="100.987" r="2.1" fill="#161616" stroke="none"/><circle cx="274.831" cy="98.074" r="2.1" fill="#161616" stroke="none"/><circle cx="285.56" cy="95.161" r="2.1" fill="#161616" stroke="none"/><circle cx="296.289" cy="92.248" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="89.336" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against T (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(1/χ (mol Pr/emu))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4M81.711,43.721V202.279m-2,0h4M81.711,43.721m-2,0h4M92.44,43.721V202.279m-2,0h4M92.44,43.721m-2,0h4M103.169,43.721V202.279m-2,0h4M103.169,43.721m-2,0h4M113.898,43.721V202.279m-2,0h4M113.898,43.721m-2,0h4M124.627,43.721V202.279m-2,0h4M124.627,43.721m-2,0h4M135.355,43.721V202.279m-2,0h4M135.355,43.721m-2,0h4M146.084,43.721V202.279m-2,0h4M146.084,43.721m-2,0h4M156.813,43.721V202.279m-2,0h4M156.813,43.721m-2,0h4M167.542,43.721V202.279m-2,0h4M167.542,43.721m-2,0h4M178.271,43.721V202.279m-2,0h4M178.271,43.721m-2,0h4M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4M199.729,43.721V202.279m-2,0h4M199.729,43.721m-2,0h4M210.458,43.721V202.279m-2,0h4M210.458,43.721m-2,0h4M221.187,43.721V202.279m-2,0h4M221.187,43.721m-2,0h4M231.916,43.721V202.279m-2,0h4M231.916,43.721m-2,0h4M242.645,43.721V202.279m-2,0h4M242.645,43.721m-2,0h4M253.373,43.721V202.279m-2,0h4M253.373,43.721m-2,0h4M264.102,43.721V202.279m-2,0h4M264.102,43.721m-2,0h4M274.831,43.721V202.279m-2,0h4M274.831,43.721m-2,0h4M285.56,43.721V202.279m-2,0h4M285.56,43.721m-2,0h4M296.289,43.721V202.279m-2,0h4M296.289,43.721m-2,0h4M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M103.107 35v5 M103.107 211v-5" stroke="currentColor"/>
+  <text x="103.107" y="229">3.32</text>
+  <path d="M180.601 35v5 M180.601 211v-5" stroke="currentColor"/>
+  <text x="180.601" y="229">3.34</text>
+  <path d="M258.094 35v5 M258.094 211v-5" stroke="currentColor"/>
+  <text x="258.094" y="229">3.36</text>
+  <path d="M58 189.314h5 M320 189.314h-5" stroke="currentColor"/>
+  <text x="51" y="194.114" class="ordinate">−0.05</text>
+  <path d="M58 156.157h5 M320 156.157h-5" stroke="currentColor"/>
+  <text x="51" y="160.957" class="ordinate">−0.025</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 89.843h5 M320 89.843h-5" stroke="currentColor"/>
+  <text x="51" y="94.643" class="ordinate">0.025</text>
+  <path d="M58 56.686h5 M320 56.686h-5" stroke="currentColor"/>
+  <text x="51" y="61.486" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">T (K)</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="119.84" r="1.45" fill="#161616" stroke="none"/><circle cx="81.711" cy="124.833" r="1.45" fill="#161616" stroke="none"/><circle cx="92.44" cy="119.916" r="1.45" fill="#161616" stroke="none"/><circle cx="103.169" cy="124.91" r="1.45" fill="#161616" stroke="none"/><circle cx="113.898" cy="119.993" r="1.45" fill="#161616" stroke="none"/><circle cx="124.627" cy="124.987" r="1.45" fill="#161616" stroke="none"/><circle cx="135.355" cy="120.07" r="1.45" fill="#161616" stroke="none"/><circle cx="146.084" cy="125.064" r="1.45" fill="#161616" stroke="none"/><circle cx="156.813" cy="120.148" r="1.45" fill="#161616" stroke="none"/><circle cx="167.542" cy="125.141" r="1.45" fill="#161616" stroke="none"/><circle cx="178.271" cy="120.225" r="1.45" fill="#161616" stroke="none"/><circle cx="189.0" cy="125.219" r="1.45" fill="#161616" stroke="none"/><circle cx="199.729" cy="120.303" r="1.45" fill="#161616" stroke="none"/><circle cx="210.458" cy="125.297" r="1.45" fill="#161616" stroke="none"/><circle cx="221.187" cy="120.381" r="1.45" fill="#161616" stroke="none"/><circle cx="231.916" cy="125.375" r="1.45" fill="#161616" stroke="none"/><circle cx="242.645" cy="120.459" r="1.45" fill="#161616" stroke="none"/><circle cx="253.373" cy="125.454" r="1.45" fill="#161616" stroke="none"/><circle cx="264.102" cy="120.538" r="1.45" fill="#161616" stroke="none"/><circle cx="274.831" cy="125.532" r="1.45" fill="#161616" stroke="none"/><circle cx="285.56" cy="120.617" r="1.45" fill="#161616" stroke="none"/><circle cx="296.289" cy="125.611" r="1.45" fill="#161616" stroke="none"/><circle cx="307.018" cy="120.696" r="1.45" fill="#161616" stroke="none"/>  </g>
+</svg>
+</div>
+  <figcaption>Fig. 2(b) · Inverse molar susceptibility at two tetrahedra, GLC disorder mean. Only 23 adjacent, unobscured columns are resolved. The statistical uncertainty of the calculation is separate. Drawing half-width on the difference plot (±0.05978).</figcaption>
+</figure>
+<figure class="paper-table" id="estimate-values-1">
+  <figcaption>Fig. 2(b) · Inverse molar susceptibility at two tetrahedra · GLC minus paper.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 2(b) · Inverse molar susceptibility at two tetrahedra · GLC minus paper">
+  <thead><tr><th scope="col">T (K)</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">GLC disorder mean</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-1-row-2" data-row="2"><td>3.3117089</td><td>5.4732254</td><td>0.059776</td><td>5.4756084</td><td>0.002383</td></tr>
+  <tr id="estimate-values-1-row-3" data-row="3"><td>3.3144778</td><td>5.4806974</td><td>0.059776</td><td>5.4793155</td><td>−0.0013819</td></tr>
+  <tr id="estimate-values-1-row-4" data-row="4"><td>3.3172468</td><td>5.4806974</td><td>0.059776</td><td>5.4830226</td><td>0.0023252</td></tr>
+  <tr id="estimate-values-1-row-5" data-row="5"><td>3.3200158</td><td>5.4881694</td><td>0.059776</td><td>5.4867296</td><td>−0.0014398</td></tr>
+  <tr id="estimate-values-1-row-6" data-row="6"><td>3.3227848</td><td>5.4881694</td><td>0.059776</td><td>5.4904366</td><td>0.0022672</td></tr>
+  <tr id="estimate-values-1-row-7" data-row="7"><td>3.3255538</td><td>5.4956413</td><td>0.059776</td><td>5.4941435</td><td>−0.0014979</td></tr>
+  <tr id="estimate-values-1-row-8" data-row="8"><td>3.3283228</td><td>5.4956413</td><td>0.059776</td><td>5.4978504</td><td>0.002209</td></tr>
+  <tr id="estimate-values-1-row-9" data-row="9"><td>3.3310918</td><td>5.5031133</td><td>0.059776</td><td>5.5015572</td><td>−0.0015561</td></tr>
+  <tr id="estimate-values-1-row-10" data-row="10"><td>3.3338608</td><td>5.5031133</td><td>0.059776</td><td>5.505264</td><td>0.0021507</td></tr>
+  <tr id="estimate-values-1-row-11" data-row="11"><td>3.3366297</td><td>5.5105853</td><td>0.059776</td><td>5.5089708</td><td>−0.0016145</td></tr>
+  <tr id="estimate-values-1-row-12" data-row="12"><td>3.3393987</td><td>5.5105853</td><td>0.059776</td><td>5.5126775</td><td>0.0020922</td></tr>
+  <tr id="estimate-values-1-row-13" data-row="13"><td>3.3421677</td><td>5.5180573</td><td>0.059776</td><td>5.5163841</td><td>−0.0016731</td></tr>
+  <tr id="estimate-values-1-row-14" data-row="14"><td>3.3449367</td><td>5.5180573</td><td>0.059776</td><td>5.5200908</td><td>0.0020335</td></tr>
+  <tr id="estimate-values-1-row-15" data-row="15"><td>3.3477057</td><td>5.5255293</td><td>0.059776</td><td>5.5237973</td><td>−0.0017319</td></tr>
+  <tr id="estimate-values-1-row-16" data-row="16"><td>3.3504747</td><td>5.5255293</td><td>0.059776</td><td>5.5275039</td><td>0.0019746</td></tr>
+  <tr id="estimate-values-1-row-17" data-row="17"><td>3.3532437</td><td>5.5330012</td><td>0.059776</td><td>5.5312104</td><td>−0.0017909</td></tr>
+  <tr id="estimate-values-1-row-18" data-row="18"><td>3.3560127</td><td>5.5330012</td><td>0.059776</td><td>5.5349168</td><td>0.0019156</td></tr>
+  <tr id="estimate-values-1-row-19" data-row="19"><td>3.3587816</td><td>5.5404732</td><td>0.059776</td><td>5.5386232</td><td>−0.00185</td></tr>
+  <tr id="estimate-values-1-row-20" data-row="20"><td>3.3615506</td><td>5.5404732</td><td>0.059776</td><td>5.5423296</td><td>0.0018564</td></tr>
+  <tr id="estimate-values-1-row-21" data-row="21"><td>3.3643196</td><td>5.5479452</td><td>0.059776</td><td>5.5460359</td><td>−0.0019093</td></tr>
+  <tr id="estimate-values-1-row-22" data-row="22"><td>3.3670886</td><td>5.5479452</td><td>0.059776</td><td>5.5497422</td><td>0.001797</td></tr>
+  <tr id="estimate-values-1-row-23" data-row="23"><td>3.3698576</td><td>5.5554172</td><td>0.059776</td><td>5.5534484</td><td>−0.0019688</td></tr>
+  <tr id="estimate-values-1-row-24" data-row="24"><td>3.3726266</td><td>5.5554172</td><td>0.059776</td><td>5.5571546</td><td>0.0017374</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Order 2 · </span>Fig. 2(a,b), Eqs. (18) and (23)–(26)</summary>
+      <p class="pub">Obtain the separate theoretical curves and sample uncertainties, then compare the full disorder average for the heat and magnetic response.</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+<p>Run reproduce.py with GLC and NumPy, then compare.py in the same directory.</p>    <p><a href="../code/P0045/calculation.zip" download="P0045.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glc</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"temperatures.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">))</span> <span class="o">*</span> <span class="mf">0.08617333262145</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">450002</span><span class="p">)</span>
+<span class="n">samples</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">replicate</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">):</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([(</span><span class="n">rng</span><span class="o">.</span><span class="n">permutation</span><span class="p">(</span><span class="mi">128</span><span class="p">)</span> <span class="o">+</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">128</span><span class="p">))</span> <span class="o">/</span> <span class="mi">128</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)])</span>
+    <span class="n">chi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">T</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="mf">.2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">tan</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">u</span><span class="o">.</span><span class="n">T</span> <span class="o">/</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="c1"># After subtraction the two-tetrahedron sum per spin is χ₇ − 3χ₄/2.</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">weight</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.5</span><span class="p">),</span> <span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">1</span><span class="p">)):</span>
+            <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">]))</span>
+            <span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">.5</span><span class="p">,</span> <span class="p">[</span><span class="n">i</span><span class="o">/</span><span class="n">n</span><span class="p">],</span> <span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="n">h</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+            <span class="k">for</span> <span class="n">first</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">j</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">first</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="n">first</span><span class="o">+</span><span class="mi">2</span><span class="p">],</span> <span class="mi">2</span><span class="p">):</span>
+                    <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mf">.08</span><span class="p">]])</span>
+            <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">cells</span><span class="p">(),</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">T</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"double"</span><span class="p">)</span>
+            <span class="n">calc</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">],</span> <span class="n">weights</span><span class="o">=</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="n">n</span><span class="p">])</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+            <span class="n">calc</span><span class="o">.</span><span class="n">add_susceptibility</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">)</span>
+            <span class="n">chi</span> <span class="o">+=</span> <span class="n">weight</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span><span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span> <span class="o">/</span> <span class="mi">128</span>
+    <span class="n">samples</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">chi</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">samples</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"2b96a3cf168f456a5d75cac338142e8f797ea0af8b128a3532f234041f9d1d99"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"temperatures.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">chi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="c1"># Average the response first, then invert after converting to molar units.</span>
+<span class="n">scale</span> <span class="o">=</span> <span class="mf">.37514809612095706</span> <span class="o">*</span> <span class="mf">.08617333262145</span> <span class="o">*</span> <span class="mf">2.45</span><span class="o">**</span><span class="mi">2</span>
+<span class="n">inverse</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="n">scale</span><span class="o">*</span><span class="n">chi</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="n">error</span> <span class="o">=</span> <span class="n">inverse</span> <span class="o">*</span> <span class="n">chi</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">chi</span><span class="p">))</span><span class="o">/</span><span class="n">chi</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">T</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]))</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">inverse</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">y</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span>
+                        <span class="n">simulation_se</span><span class="o">=</span><span class="n">error</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">first_half</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="n">scale</span><span class="o">*</span><span class="n">chi</span><span class="p">[:</span><span class="mi">8</span><span class="p">,</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span>
+                        <span class="n">second_half</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="n">scale</span><span class="o">*</span><span class="n">chi</span><span class="p">[</span><span class="mi">8</span><span class="p">:,</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()),</span> <span class="n">status</span><span class="o">=</span><span class="s2">"ungraded"</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <div class="pilot-nav"><a href="../overlays/P0045/curve.csv" download>Numerical comparisons (CSV)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

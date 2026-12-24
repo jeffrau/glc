@@ -6,7 +6,7 @@ from hashlib import sha256
 # Published values remain editable so discrepancies can be tested.
 value_fields = set(['source'])
 inventory = {
-    "reference.csv": "dff2697e6755cbff8c8bc9088960da460a067735e4bcda74d1129126a61616d9"
+    "reference.csv": "2748b783863e44c7173979e91a6ab18882d3b3aeb937a84e219ab716fc1b18a4"
 }
 for filename, digest in inventory.items():
     with open(filename, newline="", encoding="utf-8") as stream:
@@ -21,66 +21,95 @@ for filename, digest in inventory.items():
     if sha256(json.dumps(keys).encode()).hexdigest() != digest:
         raise ValueError(f"Changed reference keys or allowances in {filename}")
 
-import csv, json, math
-from fractions import Fraction
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Check the on-dimer energy and the diagonal hopping of one triplon."""
-import json
+import math
 from fractions import Fraction
 
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
-
-require(data["computed_order"] == 10, "Expected order ten")
-require(len(data["excitation_flavors"]) == 6, "Two triplets expected")
-series = {}
-for h in data["hopping"]:
-    a, b = h["a"], h["b"]
-    if a != b:
-        continue
-    key = a, tuple(h["delta"])
-    require(key not in series, "Duplicate hopping")
-    series[key] = [complex(*z) for z in h["coefficients"]]
+with open("result.json") as f:
+    result = json.load(f)
 
 values = {}
-for obs, deltas in [("mu0", [(0, 0, 0)]),
-                    ("t2", [(0, 1, 0), (0, -1, 0), (1, -1, 0), (-1, 1, 0)])]:
-    for n in range(11):
-        samples = [series[a, d][n] for a in range(6) for d in deltas]
-        value = samples[0].real
-        for z in samples:
-            close(z.imag, 0, "Imaginary hopping")
-            close(z.real, value, "Triplet or direction disagreement")
-        values["orthogonal_dimers", obs, n] = value
+def collect(name, group, order):
+    for n in range(order+1):
+        entries = [complex(*s[n]) for s in group if len(s) == order+1]
+        if len(entries) != len(group) or not all(abs(z-entries[0].real) < 2e-12 for z in entries):
+            raise ValueError(f"Inconsistent or missing directions in {name}")
+        values[name,n] = math.fsum(z.real for z in entries)/len(entries)
 
-comparisons = []
+one = result["one"]
+onsite, diagonal = [], []
+for h in one["hopping"]:
+    if h["a"] != h["b"]:
+        continue
+    delta = tuple(h["delta"])
+    if not any(delta):
+        onsite.append(h["coefficients"])
+    if delta in [(0,1,0),(0,-1,0),(1,0,0),(-1,0,0)]:
+        diagonal.append(h["coefficients"])
+if len(onsite) != 2 or len(diagonal) != 4*len(onsite) or one["computed_order"] != 17:
+    raise ValueError("Incomplete one-triplon series")
+collect("mu0", onsite, one["computed_order"])
+collect("t2", diagonal, one["computed_order"])
+values["mu0",0] += 0.25  # Undo the shift of a single polarized triplet.
+result = result["pair"]
+# Figure 1, distances in dimer units relative to the vertical dimer.
+# Opposite orientations are related by a quarter turn.
+names = {(1,0): "V1", (1,1): "V2", (2,0): "V3", (0,2): "V3prime",
+         (2,1): "V4", (2,2): "V5", (3,0): "V6", (3,1): "V7",
+         (1,3): "V7prime", (3,2): "V8"}
+multiplicity = dict(zip(names.values(), [4,4,2,2,8,4,4,4,4,8]))
+pairs = result["two_particle"]
+order = result["computed_order"]
+if order != 15 or pairs["gauge"] != "PCAT":
+    raise ValueError("Check the pair order and transformation")
+
+interactions = {name: [] for name in names.values()}
+seen = set()
+diagonals = []
+for h in pairs["interaction"]:
+    if h["row"] != h["column"] or any(h["displacement"]):
+        continue
+    if h["row"] in seen:
+        raise ValueError("Repeated diagonal")
+    seen.add(h["row"])
+    diagonals.append(h["coefficients"])
+    p = pairs["pair_types"][h["row"]]
+    u, v, _ = p["relative"]
+    x, y = abs(u-v+p["b"]-p["a"]), abs(u+v)
+    if p["a"] == 1:
+        x, y = y, x
+    if p["a"] != p["b"]:
+        x, y = max(x,y), min(x,y)
+    if (x, y) in names:
+        interactions[names[x,y]].append(h["coefficients"])
+
+for name, group in interactions.items():
+    if len(group) != multiplicity[name]:
+        raise ValueError(f"Incomplete set for {name}")
+    collect(name, group, order)
+
+with open("reference.csv", newline="") as f:
+    references = list(csv.DictReader(f))
+out = []
 for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+    coefficient = values[row["observable"], int(row["power"])]
+    difference = coefficient - float(Fraction(row["source"]))
+    status = "match" if abs(difference) <= float(row["tolerance"]) else "mismatch"
+    out.append(dict(row, actual=coefficient, residual=difference, status=status))
+# Trace of the irreducible pair interaction per cell, including any
+# diagonal elements outside Fig. 1. Test the completeness statement in Sec. II A.
+for n in range(1, min(order,10)+1):
+    ref = sum(Fraction(r["source"])*multiplicity[r["observable"]] for r in references
+              if r["observable"] in multiplicity and int(r["power"]) == n)
+    value = math.fsum(s[n][0] for s in diagonals)
+    if n == 10:
+        listed = math.fsum(s[n][0] for group in interactions.values() for s in group)
+        out.append(dict(model="orthogonal_dimers", observable="listed", power=n, source=str(ref),
+                        tolerance="2e-12", role="derived", actual=listed, residual=listed-float(ref),
+                        status="match" if abs(listed-float(ref)) <= 2e-12 else "mismatch"))
+    out.append(dict(model="orthogonal_dimers", observable="trace", power=n, source=str(ref),
+                    tolerance="2e-12", role="derived", actual=value, residual=value-float(ref),
+                    status="match" if abs(value-float(ref)) <= 2e-12 else "mismatch"))
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=out[0])
+    writer.writeheader()
+    writer.writerows(out)

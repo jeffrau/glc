@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0104 · Thermal-Drift Sampling: Generating Thermal Ensembles for Learning Many-Body Systems · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0104">Quantum NLCE</a> / P0104</div>
+  <h1>Thermal-Drift Sampling: Generating Thermal Ensembles for Learning Many-Body Systems</h1>
+  <p>Jiyu Jiang, Mingrui Jing, Jizhe Lai, Xin Wang, Lei Zhang</p>
+  <p class="pub">arXiv:2602.05912 (2026)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.48550/arxiv.2602.05912">DOI</a><a href="https://arxiv.org/abs/2602.05912">arXiv</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · Consistent · Order 3 · No graded comparisons</p>
+<p class="pilot-note">For each chain of four, six and eight spins, the third-order interval prediction is compared to the full chain on the same couplings. At inverse temperature two we average the squared differences across all local Pauli expectations and then over 128 independent draws for each of twelve ensembles. The regional and broad bounds are two divided by the square root of the coefficient count and one respectively. The simulation standard errors are reported in the numerical download. They measure independent sampling variability only. The paper gives averages over three repeats without the underlying samples or repeat uncertainties. The plotted intervals are printing widths only and cannot grade statistical agreement.</p>  <section class="finding">
+    <h2>Appendix D, Eqs. (D1)–(D4) and Table S4</h2>
+    <p>For four spins in the regional mixed-field model, the calculated mean squared error is 0.000599 ± 0.000101 against 0.000627. The largest standardized difference is 2.53 simulation standard errors on the six-spin broad mixed-field ensemble, with 0.00425 against 0.00543. All twelve follow the size and field dependence within three simulation standard errors.</p>
+<p>The original sample stream and repeat uncertainties are absent. Independent ensemble means can test the trend but cannot recover the printed averages.</p>  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#estimates">Numerical estimates</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="estimates">
+    <h2>Numerical estimates</h2>
+<figure class="paper-figure" id="estimate-figure-1">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,43.721V44.5m-2,0h4M70.982,43.721m-2,0h4M189.0,168.324V168.402m-2,0h4M189.0,168.324m-2,0h4M307.018,200.654V200.732m-2,0h4M307.018,200.654m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 210.82h5 M320 210.82h-5" stroke="currentColor"/>
+  <text x="51" y="215.62" class="ordinate">0</text>
+  <path d="M58 171.869h5 M320 171.869h-5" stroke="currentColor"/>
+  <text x="51" y="176.669" class="ordinate">0.5</text>
+  <path d="M58 132.918h5 M320 132.918h-5" stroke="currentColor"/>
+  <text x="51" y="137.718" class="ordinate">1</text>
+  <path d="M58 93.967h5 M320 93.967h-5" stroke="currentColor"/>
+  <text x="51" y="98.767" class="ordinate">1.5</text>
+  <path d="M58 55.016h5 M320 55.016h-5" stroke="currentColor"/>
+  <text x="51" y="59.816" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-7</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="2 4 6" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="44.11" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="168.363" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="200.693" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 210.82h5 M320 210.82h-5" stroke="currentColor"/>
+  <text x="51" y="215.62" class="ordinate">0</text>
+  <path d="M58 171.869h5 M320 171.869h-5" stroke="currentColor"/>
+  <text x="51" y="176.669" class="ordinate">0.5</text>
+  <path d="M58 132.918h5 M320 132.918h-5" stroke="currentColor"/>
+  <text x="51" y="137.718" class="ordinate">1</text>
+  <path d="M58 93.967h5 M320 93.967h-5" stroke="currentColor"/>
+  <text x="51" y="98.767" class="ordinate">1.5</text>
+  <path d="M58 55.016h5 M320 55.016h-5" stroke="currentColor"/>
+  <text x="51" y="59.816" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-7</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="2 4 6" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="103.151" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="161.13" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="202.279" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Mean squared error)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,122.477V123.523m-2,0h4M70.982,122.477m-2,0h4M189.0,122.948V123.052m-2,0h4M189.0,122.948m-2,0h4M307.018,122.948V123.052m-2,0h4M307.018,122.948m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 175.303h5 M320 175.303h-5" stroke="currentColor"/>
+  <text x="51" y="180.103" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 70.697h5 M320 70.697h-5" stroke="currentColor"/>
+  <text x="51" y="75.497" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-8</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 4 6" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="1.45" fill="#161616" stroke="none"/><circle cx="189.0" cy="113.287" r="1.45" fill="#161616" stroke="none"/><circle cx="307.018" cy="125.131" r="1.45" fill="#161616" stroke="none"/>  </g>
+  <path aria-label="3 outside allowance" d="M70.982,202.279m-2,-2l4,4m-4,0l4,-4M189.0,113.287m-2,-2l4,4m-4,0l4,-4M307.018,125.131m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <figcaption>Table S4(a) · Transverse field, regional ensemble, Independent mean. Printing precision excludes sampling uncertainty. See the comparison CSV for the simulation standard error. Printing half-unit on the difference plot (±5 × 10⁻¹¹ to ±5 × 10⁻¹⁰). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,202.012V202.279m-2,0h4M70.982,202.012m-2,0h4M189.0,127.332V127.6m-2,0h4M189.0,127.332m-2,0h4M307.018,90.394V90.661m-2,0h4M307.018,90.394m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 201.61h5 M320 201.61h-5" stroke="currentColor"/>
+  <text x="51" y="206.41" class="ordinate">2</text>
+  <path d="M58 148.076h5 M320 148.076h-5" stroke="currentColor"/>
+  <text x="51" y="152.876" class="ordinate">4</text>
+  <path d="M58 94.543h5 M320 94.543h-5" stroke="currentColor"/>
+  <text x="51" y="99.343" class="ordinate">6</text>
+  <path d="M58 41.009h5 M320 41.009h-5" stroke="currentColor"/>
+  <text x="51" y="45.809" class="ordinate">8</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-6</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="3 5 7" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.145" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="127.466" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="90.528" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 201.61h5 M320 201.61h-5" stroke="currentColor"/>
+  <text x="51" y="206.41" class="ordinate">2</text>
+  <path d="M58 148.076h5 M320 148.076h-5" stroke="currentColor"/>
+  <text x="51" y="152.876" class="ordinate">4</text>
+  <path d="M58 94.543h5 M320 94.543h-5" stroke="currentColor"/>
+  <text x="51" y="99.343" class="ordinate">6</text>
+  <path d="M58 41.009h5 M320 41.009h-5" stroke="currentColor"/>
+  <text x="51" y="45.809" class="ordinate">8</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-6</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="3 5 7" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="176.198" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="158.01" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="43.721" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Mean squared error)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,122.773V123.227m-2,0h4M70.982,122.773m-2,0h4M189.0,122.773V123.227m-2,0h4M189.0,122.773m-2,0h4M307.018,122.773V123.227m-2,0h4M307.018,122.773m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 168.336h5 M320 168.336h-5" stroke="currentColor"/>
+  <text x="51" y="173.136" class="ordinate">−1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 77.664h5 M320 77.664h-5" stroke="currentColor"/>
+  <text x="51" y="82.464" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-6</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="3 5 7" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="79.051" r="1.45" fill="#161616" stroke="none"/><circle cx="189.0" cy="174.735" r="1.45" fill="#161616" stroke="none"/><circle cx="307.018" cy="43.721" r="1.45" fill="#161616" stroke="none"/>  </g>
+  <path aria-label="3 outside allowance" d="M70.982,79.051m-2,-2l4,4m-4,0l4,-4M189.0,174.735m-2,-2l4,4m-4,0l4,-4M307.018,43.721m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <figcaption>Table S4(a) · Transverse field, broad ensemble, Independent mean. Printing precision excludes sampling uncertainty. See the comparison CSV for the simulation standard error. Printing half-unit on the difference plot (±5 × 10⁻⁹). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-3">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,43.721V44.279m-2,0h4M70.982,43.721m-2,0h4M189.0,78.879V79.437m-2,0h4M189.0,78.879m-2,0h4M307.018,195.513V196.071m-2,0h4M307.018,195.513m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 170.679h5 M320 170.679h-5" stroke="currentColor"/>
+  <text x="51" y="175.479" class="ordinate">4</text>
+  <path d="M58 114.873h5 M320 114.873h-5" stroke="currentColor"/>
+  <text x="51" y="119.673" class="ordinate">5</text>
+  <path d="M58 59.067h5 M320 59.067h-5" stroke="currentColor"/>
+  <text x="51" y="63.867" class="ordinate">6</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="8 10 12" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="44.0" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="79.158" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="195.792" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 170.679h5 M320 170.679h-5" stroke="currentColor"/>
+  <text x="51" y="175.479" class="ordinate">4</text>
+  <path d="M58 114.873h5 M320 114.873h-5" stroke="currentColor"/>
+  <text x="51" y="119.673" class="ordinate">5</text>
+  <path d="M58 59.067h5 M320 59.067h-5" stroke="currentColor"/>
+  <text x="51" y="63.867" class="ordinate">6</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="8 10 12" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="59.684" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="109.882" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="202.279" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Mean squared error)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,122.28V123.72m-2,0h4M70.982,122.28m-2,0h4M189.0,122.28V123.72m-2,0h4M189.0,122.28m-2,0h4M307.018,122.28V123.72m-2,0h4M307.018,122.28m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 194.998h5 M320 194.998h-5" stroke="currentColor"/>
+  <text x="51" y="199.798" class="ordinate">−5</text>
+  <path d="M58 158.999h5 M320 158.999h-5" stroke="currentColor"/>
+  <text x="51" y="163.799" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 87.001h5 M320 87.001h-5" stroke="currentColor"/>
+  <text x="51" y="91.801" class="ordinate">2.5</text>
+  <path d="M58 51.002h5 M320 51.002h-5" stroke="currentColor"/>
+  <text x="51" y="55.802" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-5</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="8 10 12" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="163.469" r="1.45" fill="#161616" stroke="none"/><circle cx="189.0" cy="202.279" r="1.45" fill="#161616" stroke="none"/><circle cx="307.018" cy="139.739" r="1.45" fill="#161616" stroke="none"/>  </g>
+  <path aria-label="3 outside allowance" d="M70.982,163.469m-2,-2l4,4m-4,0l4,-4M189.0,202.279m-2,-2l4,4m-4,0l4,-4M307.018,139.739m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <figcaption>Table S4(a) · Mixed fields, regional ensemble, Independent mean. Printing precision excludes sampling uncertainty. See the comparison CSV for the simulation standard error. Printing half-unit on the difference plot (±5 × 10⁻⁷). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-4">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,201.921V202.279m-2,0h4M70.982,201.921m-2,0h4M189.0,106.247V106.606m-2,0h4M189.0,106.247m-2,0h4M307.018,55.365V55.723m-2,0h4M307.018,55.365m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 193.5h5 M320 193.5h-5" stroke="currentColor"/>
+  <text x="51" y="198.3" class="ordinate">3</text>
+  <path d="M58 157.667h5 M320 157.667h-5" stroke="currentColor"/>
+  <text x="51" y="162.467" class="ordinate">4</text>
+  <path d="M58 121.835h5 M320 121.835h-5" stroke="currentColor"/>
+  <text x="51" y="126.635" class="ordinate">5</text>
+  <path d="M58 86.002h5 M320 86.002h-5" stroke="currentColor"/>
+  <text x="51" y="90.802" class="ordinate">6</text>
+  <path d="M58 50.169h5 M320 50.169h-5" stroke="currentColor"/>
+  <text x="51" y="54.969" class="ordinate">7</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="9 11 13" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.1" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="106.427" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="55.544" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Mean squared error</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 193.5h5 M320 193.5h-5" stroke="currentColor"/>
+  <text x="51" y="198.3" class="ordinate">3</text>
+  <path d="M58 157.667h5 M320 157.667h-5" stroke="currentColor"/>
+  <text x="51" y="162.467" class="ordinate">4</text>
+  <path d="M58 121.835h5 M320 121.835h-5" stroke="currentColor"/>
+  <text x="51" y="126.635" class="ordinate">5</text>
+  <path d="M58 86.002h5 M320 86.002h-5" stroke="currentColor"/>
+  <text x="51" y="90.802" class="ordinate">6</text>
+  <path d="M58 50.169h5 M320 50.169h-5" stroke="currentColor"/>
+  <text x="51" y="54.969" class="ordinate">7</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+  <g data-lines="9 11 13" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="196.074" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="148.79" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="43.721" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Chain length">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Mean squared error)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,122.665V123.335m-2,0h4M70.982,122.665m-2,0h4M189.0,122.665V123.335m-2,0h4M189.0,122.665m-2,0h4M307.018,122.665V123.335m-2,0h4M307.018,122.665m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">4</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">6</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">7</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">8</text>
+  <path d="M58 190.058h5 M320 190.058h-5" stroke="currentColor"/>
+  <text x="51" y="194.858" class="ordinate">−1</text>
+  <path d="M58 156.529h5 M320 156.529h-5" stroke="currentColor"/>
+  <text x="51" y="161.329" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 89.471h5 M320 89.471h-5" stroke="currentColor"/>
+  <text x="51" y="94.271" class="ordinate">0.5</text>
+  <path d="M58 55.942h5 M320 55.942h-5" stroke="currentColor"/>
+  <text x="51" y="60.742" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">Chain length</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="9 11 13" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="111.722" r="1.45" fill="#161616" stroke="none"/><circle cx="189.0" cy="202.279" r="1.45" fill="#161616" stroke="none"/><circle cx="307.018" cy="100.874" r="1.45" fill="#161616" stroke="none"/>  </g>
+  <path aria-label="3 outside allowance" d="M70.982,111.722m-2,-2l4,4m-4,0l4,-4M189.0,202.279m-2,-2l4,4m-4,0l4,-4M307.018,100.874m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <figcaption>Table S4(a) · Mixed fields, broad ensemble, Independent mean. Printing precision excludes sampling uncertainty. See the comparison CSV for the simulation standard error. Printing half-unit on the difference plot (±5 × 10⁻⁶). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-table" id="estimate-values-1">
+  <figcaption>Table S4(a) · Transverse field, regional ensemble · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Table S4(a) · Transverse field, regional ensemble · GLC minus paper">
+  <thead><tr><th scope="col">Chain length</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">Independent mean</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-1-row-2" data-row="2"><td>4</td><td>2.14 × 10⁻⁷</td><td>5 × 10⁻¹⁰</td><td>1.3821081 × 10⁻⁷</td><td class="outside-allowance" title="Outside the recorded allowance">−7.5789 × 10⁻⁸</td></tr>
+  <tr id="estimate-values-1-row-4" data-row="4"><td>6</td><td>5.45 × 10⁻⁸</td><td>5 × 10⁻¹¹</td><td>6.378583 × 10⁻⁸</td><td class="outside-allowance" title="Outside the recorded allowance">9.2858 × 10⁻⁹</td></tr>
+  <tr id="estimate-values-1-row-6" data-row="6"><td>8</td><td>1.3 × 10⁻⁸</td><td>5 × 10⁻¹¹</td><td>1.0963221 × 10⁻⁸</td><td class="outside-allowance" title="Outside the recorded allowance">−2.0368 × 10⁻⁹</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-2">
+  <figcaption>Table S4(a) · Transverse field, broad ensemble · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Table S4(a) · Transverse field, broad ensemble · GLC minus paper">
+  <thead><tr><th scope="col">Chain length</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">Independent mean</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-2-row-3" data-row="3"><td>4</td><td>1.98 × 10⁻⁶</td><td>5 × 10⁻⁹</td><td>2.9493951 × 10⁻⁶</td><td class="outside-allowance" title="Outside the recorded allowance">9.694 × 10⁻⁷</td></tr>
+  <tr id="estimate-values-2-row-5" data-row="5"><td>6</td><td>4.77 × 10⁻⁶</td><td>5 × 10⁻⁹</td><td>3.6288713 × 10⁻⁶</td><td class="outside-allowance" title="Outside the recorded allowance">−1.1411 × 10⁻⁶</td></tr>
+  <tr id="estimate-values-2-row-7" data-row="7"><td>8</td><td>6.15 × 10⁻⁶</td><td>5 × 10⁻⁹</td><td>7.8986894 × 10⁻⁶</td><td class="outside-allowance" title="Outside the recorded allowance">1.7487 × 10⁻⁶</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-3">
+  <figcaption>Table S4(a) · Mixed fields, regional ensemble · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Table S4(a) · Mixed fields, regional ensemble · GLC minus paper">
+  <thead><tr><th scope="col">Chain length</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">Independent mean</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-3-row-8" data-row="8"><td>4</td><td>0.000627</td><td>5 × 10⁻⁷</td><td>0.0005988957</td><td class="outside-allowance" title="Outside the recorded allowance">−2.8104 × 10⁻⁵</td></tr>
+  <tr id="estimate-values-3-row-10" data-row="10"><td>6</td><td>0.000564</td><td>5 × 10⁻⁷</td><td>0.00050894336</td><td class="outside-allowance" title="Outside the recorded allowance">−5.5057 × 10⁻⁵</td></tr>
+  <tr id="estimate-values-3-row-12" data-row="12"><td>8</td><td>0.000355</td><td>5 × 10⁻⁷</td><td>0.0003433755</td><td class="outside-allowance" title="Outside the recorded allowance">−1.1625 × 10⁻⁵</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-4">
+  <figcaption>Table S4(a) · Mixed fields, broad ensemble · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Table S4(a) · Mixed fields, broad ensemble · GLC minus paper">
+  <thead><tr><th scope="col">Chain length</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">Independent mean</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-4-row-9" data-row="9"><td>4</td><td>0.00276</td><td>5 × 10⁻⁶</td><td>0.0029281781</td><td class="outside-allowance" title="Outside the recorded allowance">0.00016818</td></tr>
+  <tr id="estimate-values-4-row-11" data-row="11"><td>6</td><td>0.00543</td><td>5 × 10⁻⁶</td><td>0.004247756</td><td class="outside-allowance" title="Outside the recorded allowance">−0.0011822</td></tr>
+  <tr id="estimate-values-4-row-13" data-row="13"><td>8</td><td>0.00685</td><td>5 × 10⁻⁶</td><td>0.0071799584</td><td class="outside-allowance" title="Outside the recorded allowance">0.00032996</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Order 3 · </span>Appendix D, Eqs. (D1)–(D4) and Table S4</summary>
+      <p class="pub">Obtain the three sets of test inputs and evaluate the local expectation vector on each one.</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+<p>Run reproduce.py with GLC and NumPy, then compare.py in the same directory.</p>    <p><a href="../code/P0104/calculation.zip" download="P0104.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">glc</span><span class="o">,</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">4919</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">8</span><span class="p">]:</span>
+    <span class="k">for</span> <span class="n">family</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"TF"</span><span class="p">,</span><span class="s2">"MF"</span><span class="p">]:</span>
+        <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span> <span class="k">if</span> <span class="n">family</span><span class="o">==</span><span class="s2">"TF"</span> <span class="k">else</span> <span class="mi">3</span><span class="p">)</span><span class="o">*</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span>
+        <span class="k">for</span> <span class="n">domain</span><span class="p">,</span> <span class="n">bound</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"regional"</span><span class="p">,</span><span class="mi">2</span><span class="o">/</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">k</span><span class="p">)),(</span><span class="s2">"broad"</span><span class="p">,</span><span class="mi">1</span><span class="p">)]:</span>
+            <span class="n">errors</span> <span class="o">=</span> <span class="p">[]</span>
+            <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">rng</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="o">-</span><span class="n">bound</span><span class="p">,</span><span class="n">bound</span><span class="p">,(</span><span class="mi">128</span><span class="p">,</span><span class="n">k</span><span class="p">)):</span>
+                <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
+                <span class="n">sites</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">.5</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+                <span class="n">probes</span> <span class="o">=</span> <span class="p">{}</span>
+                <span class="k">for</span> <span class="n">j</span><span class="p">,</span><span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sites</span><span class="p">):</span>
+                    <span class="n">z</span> <span class="o">=</span> <span class="n">h</span><span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="o">+</span><span class="n">j</span><span class="p">]</span> <span class="k">if</span> <span class="n">family</span><span class="o">==</span><span class="s2">"MF"</span> <span class="k">else</span> <span class="mi">0</span>
+                    <span class="n">m</span><span class="o">.</span><span class="n">set_field</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">h</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="o">+</span><span class="n">j</span><span class="p">],</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">z</span><span class="p">])</span>
+                    <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"xz"</span> <span class="k">if</span> <span class="n">family</span><span class="o">==</span><span class="s2">"MF"</span> <span class="k">else</span> <span class="s2">"x"</span><span class="p">):</span>
+                        <span class="n">probes</span><span class="p">[</span><span class="n">axis</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">j</span><span class="p">)]</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">axis</span><span class="p">,</span><span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="o">==</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)])</span>
+                <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+                    <span class="n">zz</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">0.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="mf">4.</span><span class="p">])</span>
+                    <span class="n">link</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">sites</span><span class="p">[</span><span class="n">j</span><span class="p">],</span><span class="n">sites</span><span class="p">[</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">],[</span><span class="mi">0</span><span class="p">],(</span><span class="n">zz</span><span class="o">*</span><span class="n">h</span><span class="p">[</span><span class="n">j</span><span class="p">])</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+                    <span class="n">probes</span><span class="p">[</span><span class="s2">"zz"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">j</span><span class="p">)]</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">([</span><span class="n">link</span><span class="o">.</span><span class="n">bond</span><span class="p">],</span><span class="n">zz</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
+                <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">sites</span><span class="p">(),</span> <span class="n">betas</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+                <span class="n">calc</span><span class="o">.</span><span class="n">add_expectation</span><span class="p">(</span><span class="n">probes</span><span class="p">)</span>
+                <span class="n">r</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+                <span class="n">vec</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="n">q</span><span class="p">,</span><span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">probes</span><span class="p">]</span>
+                <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">([(</span><span class="n">v</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="n">v</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">vec</span><span class="p">]))</span>
+            <span class="n">data</span><span class="p">[</span><span class="n">family</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="o">+</span><span class="s2">"_"</span><span class="o">+</span><span class="n">domain</span><span class="p">]</span> <span class="o">=</span> <span class="n">errors</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"6851514e6793defc46b9df6030b2681c9bda13e09d7d418df30829de58781388"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span>
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span><span class="n">r</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span><span class="o">+</span><span class="s2">"_"</span><span class="p">)</span>
+    <span class="n">errs</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">errs</span><span class="p">)</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">y</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span>
+                        <span class="n">simulation_se</span><span class="o">=</span><span class="n">statistics</span><span class="o">.</span><span class="n">stdev</span><span class="p">(</span><span class="n">errs</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">errs</span><span class="p">)</span><span class="o">**</span><span class="mf">.5</span><span class="p">,</span><span class="n">status</span><span class="o">=</span><span class="s1">'ungraded'</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <div class="pilot-nav"><a href="../overlays/P0104/curve.csv" download>Numerical comparisons (CSV)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

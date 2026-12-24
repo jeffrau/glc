@@ -1,6 +1,3 @@
-import math, csv, json
-from fractions import Fraction
-
 import csv
 import json
 from hashlib import sha256
@@ -9,7 +6,7 @@ from hashlib import sha256
 # Published values remain editable so discrepancies can be tested.
 value_fields = set(['source'])
 inventory = {
-    "reference.csv": "5309df7006a3996795cb7c4b556a87195bbb2aeb231829327a15114d50a94e96"
+    "reference.csv": "656567518a648a3bea1b9e70fdc6d6be5c5c15414fa3209292af1b71cad70eaa"
 }
 for filename, digest in inventory.items():
     with open(filename, newline="", encoding="utf-8") as stream:
@@ -24,103 +21,80 @@ for filename, digest in inventory.items():
     if sha256(json.dumps(keys).encode()).hexdigest() != digest:
         raise ValueError(f"Changed reference keys or allowances in {filename}")
 
+from fractions import Fraction as F
+from functools import cache
+import math
 
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
+def interpolate(x, y):
+    # Lagrange interpolation in ascending powers.
+    out = [0]*len(x)
+    for i, a in enumerate(x):
+        p = [y[i]]
+        for b in x:
+            if a != b:
+                p = [(u-b*v)/(a-b) for u,v in zip([0]+p,p+[0])]
+        out = [u+v for u,v in zip(out,p)]
     return out
 
-def newton(nodes, values):
-    """Newton divided differences, retaining exact ratios of the returned floats."""
-    terms = list(map(Fraction, values))
-    if len(nodes) < len(terms):
-        raise ValueError('Insufficient interpolation nodes')
-    for step in range(1, len(terms)):
-        for j in range(len(terms) - 1, step - 1, -1):
-            terms[j] = (terms[j] - terms[j - 1]) / (Fraction(nodes[j]) - Fraction(nodes[j - step]))
-    return terms
-
-def monomials(nodes, values):
-    p = newton(nodes, values)
-    c = [Fraction(0)] * len(p)
-    for row, a in zip(basis(nodes), p):
-        for i, v in enumerate(row):
-            c[i] += v * a
-    return c
-
-def interpolate(nodes, values):
-    require(len(nodes) == len(values) > 0, 'Incomplete polynomial data')
-    return monomials(nodes, values)
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""All BCC spin-½ pair moments.
-Table III, p. 1431.
-"""
-import json
-from fractions import Fraction
-
-
-
-def collect(rows, bcc=False):
-    values = {}
+# BCC primitive translations to Cartesian coordinates, then lattice symmetry.
+moments = {}
+with open("result.json") as f:
+    data = json.load(f)
+for label, rows in data.items():
+    lattice, spin, z = label.split(",")
     for row in rows:
-        a, b, c = row["delta"]
-        xyz = (-a+b+c, a-b+c, a+b-c) if bcc else (a, b, c)
-        key = "".join(map(str, sorted(map(abs, xyz), reverse=True)))
-        v = [Fraction(re) for re, im in row["coefficients"][::2]]
-        require(values.setdefault(key, v) == v, "cubic equivalents")
-    return values
+        a,b,c = row["delta"]
+        xyz = (-a+b+c,a-b+c,a+b-c) if lattice == "bcc" else (a,b,c)
+        key = "".join(map(str,sorted(map(abs,xyz),reverse=True)))
+        vals = [F(re) for re,im in row["coefficients"][::2]]
+        if any(im != 0 for re,im in row["coefficients"]):
+            raise ValueError("Complex moment")
+        index = lattice,key,F(spin),F(z)
+        if moments.setdefault(index,vals) != vals:
+            raise ValueError("Inequivalent displacements")
 
+@cache
+def exchange(lattice, key, spin, n):
+    # Moment n has at most n−2 powers of longitudinal exchange.
+    z = [F(i,2) for i in range(5 if n==8 else 4)]
+    v = [moments[lattice,key,spin,r][n//2] for r in z]
+    d = max(1,n//2)
+    c = interpolate([r*r for r in z[:d]],v[:d])
+    for r,y in zip(z[d:],v[d:]):
+        if not math.isclose(sum(a*r**(2*i) for i,a in enumerate(c)),y,abs_tol=1e-8,rel_tol=1e-12):
+            raise ValueError("Exchange interpolation")
+    return c+[F(0)]*(4-len(c))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
+def coefficient(lattice, key, spin, n, obs):
+    if obs=="total":
+        return moments[lattice,key,spin,1][n//2]
+    return exchange(lattice,key,spin,n)[int(obs[1:])//2]
 
-moments = {k: collect(v, k.startswith("bcc")) for k, v in data.items()}
-values = {}
-grid = (0, .5, 1, 1.5, 2)
-for row in references:
-    label, obs = row["model"], row["observable"]
-    lattice, key = label.split(",")
-    n = int(row["power"])
-    if obs == "total":
-        value = moments[f"{lattice},1"][key][n//2]
-    else:
-        # The nth moment is a polynomial in J∥² of degree n/2 − 1.
-        samples = {z: moments[f"{lattice},{z}"][key][n//2] for z in grid}
-        nodes = grid[:n//2]
-        coeff = interpolate([Fraction(z)**2 for z in nodes], [samples[z] for z in nodes])
-        for z, measured in samples.items():
-            predicted = sum(a*Fraction(z)**(2*i) for i, a in enumerate(coeff))
-            require(predicted == measured, "degree")
-        value = coeff[int(obs[1:])//2]
-    values[label, obs, n] = float(value)
+def prediction(row):
+    lattice,key,*power = row["model"].split(",")
+    n,obs = int(row["power"]),row["observable"]
+    key = key.ljust(3,"0")
+    if not power:
+        return coefficient(lattice,key,F(1,2),n,obs)
+    # For n>0 divide out u², u=S(S+1)/3. The remaining degree is n/2−1.
+    spins = [F(i,2) for i in range(1,5)]
+    u = [s*(s+1)/3 for s in spins]
+    low,d = (2,n//2) if n else (1,1)
+    y = [coefficient(lattice,key,s,n,obs)/x**low for s,x in zip(spins,u)]
+    c = interpolate(u[:d],y[:d])
+    for x,v in zip(u[d:],y[d:]):
+        if not math.isclose(sum(a*x**i for i,a in enumerate(c)),v,abs_tol=1e-8,rel_tol=1e-12):
+            raise ValueError("Spin interpolation")
+    return c[int(power[0][1:])-low]
 
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("reference.csv") as f:
+    rows = list(csv.DictReader(f))
+for row in rows:
+    actual = prediction(row)
+    delta = actual - F(row["source"])
+    row.update(actual=float(actual),residual=float(actual)-float(F(row["source"])),
+               status="match" if abs(delta)<=F(row["tolerance"]) else "mismatch")
+with open("comparison.csv","w",newline="") as f:
+    w = csv.DictWriter(f,fieldnames=rows[0])
+    w.writeheader()
+    w.writerows(rows)

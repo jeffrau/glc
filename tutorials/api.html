@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" aria-current="page">Tutorials</a>
-      <a href="../inventory.html" >Verification</a>
+      <a href="../verification.html" >Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -242,6 +242,10 @@
 <tr>
 <td><a href="getting-started.html#install-and-check-the-package"><code>glc.has_exact</code></a></td>
 <td>Check whether GMP rational calculations are available.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#optional-two-stage-eigenvalues"><code>glc.has_nlce_mkl</code></a></td>
+<td>Check for two-stage real double eigenvalues in thermal NLCE.</td>
 </tr>
 <tr>
 <td><a href="performance.html#read-the-timings"><code>glc.has_openmp</code></a></td>
@@ -881,6 +885,10 @@
 <tr>
 <td><code>temperatures</code>, <code>betas</code>, <code>ground_state</code></td>
 <td>Choose <a href="nlce.html#a-first-calculation">positive temperatures or inverse temperatures</a>, or the <a href="nlce.html#zero-temperature">unique ground state</a> of every cluster.</td>
+</tr>
+<tr>
+<td><code>dense_solver</code></td>
+<td><a href="nlce.html#optional-two-stage-eigenvalues">Thermal NLCE eigenvalues</a> with <code>"auto"</code>, <code>"eigen"</code> or <code>"mkl"</code>.</td>
 </tr>
 <tr>
 <td><code>solver</code></td>

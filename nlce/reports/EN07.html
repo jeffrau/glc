@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EN07 · Corner contribution to the entanglement entropy of strongly interacting O(2) quantum critical systems in 2+1 dimensions · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=EN07">Quantum NLCE</a> / EN07</div>
+  <h1>Corner contribution to the entanglement entropy of strongly interacting O(2) quantum critical systems in 2+1 dimensions</h1>
+  <p>E. M. Stoudenmire, P. Gustainis, R. Johal, S. Wessel, R. G. Melko</p>
+  <p class="pub">Phys. Rev. B 90, 235106 (2014)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/PhysRevB.90.235106">DOI</a><a href="https://arxiv.org/abs/1409.6327">arXiv</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 36 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 4(a) · XY bilayer · α = 3</td><td>Paired</td><td>3</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 4(a) · XY bilayer · α = 2</td><td>Paired</td><td>3</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Fig. 4(a) · XY bilayer · α = 1.5</td><td>Paired</td><td>3</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Fig. 4(a) · XY bilayer · α = 1</td><td>Paired</td><td>3</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Fig. 4(b) · D = 5.625 · α = 3</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td>Fig. 4(b) · D = 5.625 · α = 2</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td>Fig. 4(b) · D = 5.625 · α = 1.5</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td>Fig. 4(b) · D = 5.625 · α = 1</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td>Fig. 6 inset · D = 7 · α = 1.5</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-10" data-row="10"><td>Fig. 6 inset · D = 7 · α = 1</td><td>Paired</td><td>4</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Eqs. (5), (6), (9), Fig. 4 and Fig. 6 inset</h2>
+    <p>All 36 markers agree within the plotting intervals. The bilayer reaches ℓ = 3 and both spin-one cases reach 3.5. The critical cases use indices 1, 1.5, 2 and 3, and D = 7 uses 1 and 1.5. The two smallest lengths appear in the raw data even though the authors exclude them from the critical slope fits.</p>
+<p>The cluster entropy sums over all corner positions before rectangle subtraction. Complex arithmetic resolves the bilayer iteration at q = 4. The full critical and gapped masks through ℓ = 5 and 5.5 exceed the exact-diagonalization index range. The remaining slope comparisons and the larger Ising reference in Fig. 5 require additional rectangles.</p>    <a href="../data/EN07-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (10)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 200.895h5 M320 200.895h-5" stroke="currentColor"/>
+  <text x="51" y="205.695" class="ordinate">−5</text>
+  <path d="M58 145.547h5 M320 145.547h-5" stroke="currentColor"/>
+  <text x="51" y="150.347" class="ordinate">−4</text>
+  <path d="M58 90.199h5 M320 90.199h-5" stroke="currentColor"/>
+  <text x="51" y="94.999" class="ordinate">−3</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="128.222" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.236" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 200.895h5 M320 200.895h-5" stroke="currentColor"/>
+  <text x="51" y="205.695" class="ordinate">−5</text>
+  <path d="M58 145.547h5 M320 145.547h-5" stroke="currentColor"/>
+  <text x="51" y="150.347" class="ordinate">−4</text>
+  <path d="M58 90.199h5 M320 90.199h-5" stroke="currentColor"/>
+  <text x="51" y="94.999" class="ordinate">−3</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.764" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="128.266" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M200.882,43.721V202.279m-2,0h4M200.882,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 186.223h5 M320 186.223h-5" stroke="currentColor"/>
+  <text x="51" y="191.023" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.777h5 M320 59.777h-5" stroke="currentColor"/>
+  <text x="51" y="64.577" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.099" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="123.1" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.099" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+</div>
+  <figcaption>Fig. 4(a) · XY bilayer · α = 3. Comparison allowance on the difference plot (±0.000627).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-5">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 197.571h5 M320 197.571h-5" stroke="currentColor"/>
+  <text x="51" y="202.371" class="ordinate">−7</text>
+  <path d="M58 158.543h5 M320 158.543h-5" stroke="currentColor"/>
+  <text x="51" y="163.343" class="ordinate">−6</text>
+  <path d="M58 119.515h5 M320 119.515h-5" stroke="currentColor"/>
+  <text x="51" y="124.315" class="ordinate">−5</text>
+  <path d="M58 80.487h5 M320 80.487h-5" stroke="currentColor"/>
+  <text x="51" y="85.287" class="ordinate">−4</text>
+  <path d="M58 41.458h5 M320 41.458h-5" stroke="currentColor"/>
+  <text x="51" y="46.258" class="ordinate">−3</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="5" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="6" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="128.172" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="7" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.248" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 197.571h5 M320 197.571h-5" stroke="currentColor"/>
+  <text x="51" y="202.371" class="ordinate">−7</text>
+  <path d="M58 158.543h5 M320 158.543h-5" stroke="currentColor"/>
+  <text x="51" y="163.343" class="ordinate">−6</text>
+  <path d="M58 119.515h5 M320 119.515h-5" stroke="currentColor"/>
+  <text x="51" y="124.315" class="ordinate">−5</text>
+  <path d="M58 80.487h5 M320 80.487h-5" stroke="currentColor"/>
+  <text x="51" y="85.287" class="ordinate">−4</text>
+  <path d="M58 41.458h5 M320 41.458h-5" stroke="currentColor"/>
+  <text x="51" y="46.258" class="ordinate">−3</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="5" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.752" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="6" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="128.203" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="7" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M200.882,43.721V202.279m-2,0h4M200.882,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 186.223h5 M320 186.223h-5" stroke="currentColor"/>
+  <text x="51" y="191.023" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.777h5 M320 59.777h-5" stroke="currentColor"/>
+  <text x="51" y="64.577" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="5" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.1" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="6" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="123.099" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="7" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.1" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+</div>
+  <figcaption>Fig. 4(a) · XY bilayer · α = 2. Comparison allowance on the difference plot (±0.000627).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-8">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 197.771h5 M320 197.771h-5" stroke="currentColor"/>
+  <text x="51" y="202.571" class="ordinate">−0.012</text>
+  <path d="M58 148.012h5 M320 148.012h-5" stroke="currentColor"/>
+  <text x="51" y="152.812" class="ordinate">−0.01</text>
+  <path d="M58 98.252h5 M320 98.252h-5" stroke="currentColor"/>
+  <text x="51" y="103.052" class="ordinate">−0.008</text>
+  <path d="M58 48.492h5 M320 48.492h-5" stroke="currentColor"/>
+  <text x="51" y="53.292" class="ordinate">−0.006</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="8" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="129.896" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="10" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.259" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 197.771h5 M320 197.771h-5" stroke="currentColor"/>
+  <text x="51" y="202.571" class="ordinate">−0.012</text>
+  <path d="M58 148.012h5 M320 148.012h-5" stroke="currentColor"/>
+  <text x="51" y="152.812" class="ordinate">−0.01</text>
+  <path d="M58 98.252h5 M320 98.252h-5" stroke="currentColor"/>
+  <text x="51" y="103.052" class="ordinate">−0.008</text>
+  <path d="M58 48.492h5 M320 48.492h-5" stroke="currentColor"/>
+  <text x="51" y="53.292" class="ordinate">−0.006</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="8" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.74" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="129.916" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="10" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M200.882,43.721V202.279m-2,0h4M200.882,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 186.223h5 M320 186.223h-5" stroke="currentColor"/>
+  <text x="51" y="191.023" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.777h5 M320 59.777h-5" stroke="currentColor"/>
+  <text x="51" y="64.577" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="8" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.099" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="123.102" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="10" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.104" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+</div>
+  <figcaption>Fig. 4(a) · XY bilayer · α = 1.5. Comparison allowance on the difference plot (±0.000627).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-11">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 203.743h5 M320 203.743h-5" stroke="currentColor"/>
+  <text x="51" y="208.543" class="ordinate">−0.0375</text>
+  <path d="M58 170.856h5 M320 170.856h-5" stroke="currentColor"/>
+  <text x="51" y="175.656" class="ordinate">−0.035</text>
+  <path d="M58 137.968h5 M320 137.968h-5" stroke="currentColor"/>
+  <text x="51" y="142.768" class="ordinate">−0.0325</text>
+  <path d="M58 105.08h5 M320 105.08h-5" stroke="currentColor"/>
+  <text x="51" y="109.88" class="ordinate">−0.03</text>
+  <path d="M58 72.192h5 M320 72.192h-5" stroke="currentColor"/>
+  <text x="51" y="76.992" class="ordinate">−0.0275</text>
+  <path d="M58 39.305h5 M320 39.305h-5" stroke="currentColor"/>
+  <text x="51" y="44.105" class="ordinate">−0.025</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="11" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="12" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="133.655" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.267" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 203.743h5 M320 203.743h-5" stroke="currentColor"/>
+  <text x="51" y="208.543" class="ordinate">−0.0375</text>
+  <path d="M58 170.856h5 M320 170.856h-5" stroke="currentColor"/>
+  <text x="51" y="175.656" class="ordinate">−0.035</text>
+  <path d="M58 137.968h5 M320 137.968h-5" stroke="currentColor"/>
+  <text x="51" y="142.768" class="ordinate">−0.0325</text>
+  <path d="M58 105.08h5 M320 105.08h-5" stroke="currentColor"/>
+  <text x="51" y="109.88" class="ordinate">−0.03</text>
+  <path d="M58 72.192h5 M320 72.192h-5" stroke="currentColor"/>
+  <text x="51" y="76.992" class="ordinate">−0.0275</text>
+  <path d="M58 39.305h5 M320 39.305h-5" stroke="currentColor"/>
+  <text x="51" y="44.105" class="ordinate">−0.025</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="11" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.732" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="12" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="133.666" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M200.882,43.721V202.279m-2,0h4M200.882,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M74.971 35v5 M74.971 211v-5" stroke="currentColor"/>
+  <text x="74.971" y="229">0.7</text>
+  <path d="M133.185 35v5 M133.185 211v-5" stroke="currentColor"/>
+  <text x="133.185" y="229">0.8</text>
+  <path d="M191.399 35v5 M191.399 211v-5" stroke="currentColor"/>
+  <text x="191.399" y="229">0.9</text>
+  <path d="M249.612 35v5 M249.612 211v-5" stroke="currentColor"/>
+  <text x="249.612" y="229">1</text>
+  <path d="M307.826 35v5 M307.826 211v-5" stroke="currentColor"/>
+  <text x="307.826" y="229">1.1</text>
+  <path d="M58 186.223h5 M320 186.223h-5" stroke="currentColor"/>
+  <text x="51" y="191.023" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.777h5 M320 59.777h-5" stroke="currentColor"/>
+  <text x="51" y="64.577" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="11" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.109" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="12" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="200.882" cy="123.113" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.116" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+</div>
+  <figcaption>Fig. 4(a) · XY bilayer · α = 1. Comparison allowance on the difference plot (±0.000627).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-14">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 203.399h5 M320 203.399h-5" stroke="currentColor"/>
+  <text x="51" y="208.199" class="ordinate">−6</text>
+  <path d="M58 163.132h5 M320 163.132h-5" stroke="currentColor"/>
+  <text x="51" y="167.932" class="ordinate">−5</text>
+  <path d="M58 122.866h5 M320 122.866h-5" stroke="currentColor"/>
+  <text x="51" y="127.666" class="ordinate">−4</text>
+  <path d="M58 82.599h5 M320 82.599h-5" stroke="currentColor"/>
+  <text x="51" y="87.399" class="ordinate">−3</text>
+  <path d="M58 42.333h5 M320 42.333h-5" stroke="currentColor"/>
+  <text x="51" y="47.133" class="ordinate">−2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="14" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.773" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="103.271" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="16" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="155.795" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="17" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 203.399h5 M320 203.399h-5" stroke="currentColor"/>
+  <text x="51" y="208.199" class="ordinate">−6</text>
+  <path d="M58 163.132h5 M320 163.132h-5" stroke="currentColor"/>
+  <text x="51" y="167.932" class="ordinate">−5</text>
+  <path d="M58 122.866h5 M320 122.866h-5" stroke="currentColor"/>
+  <text x="51" y="127.666" class="ordinate">−4</text>
+  <path d="M58 82.599h5 M320 82.599h-5" stroke="currentColor"/>
+  <text x="51" y="87.399" class="ordinate">−3</text>
+  <path d="M58 42.333h5 M320 42.333h-5" stroke="currentColor"/>
+  <text x="51" y="47.133" class="ordinate">−2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="14" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="103.22" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="16" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="155.745" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="17" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.23" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M165.1,43.721V202.279m-2,0h4M165.1,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M242.0,43.721V202.279m-2,0h4M242.0,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 186.226h5 M320 186.226h-5" stroke="currentColor"/>
+  <text x="51" y="191.026" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.774h5 M320 59.774h-5" stroke="currentColor"/>
+  <text x="51" y="64.574" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="14" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.837" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="122.839" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="16" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="122.844" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="17" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.846" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 3. Comparison allowance on the difference plot (±0.0006269).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-18">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 185.855h5 M320 185.855h-5" stroke="currentColor"/>
+  <text x="51" y="190.655" class="ordinate">−8</text>
+  <path d="M58 129.6h5 M320 129.6h-5" stroke="currentColor"/>
+  <text x="51" y="134.4" class="ordinate">−6</text>
+  <path d="M58 73.346h5 M320 73.346h-5" stroke="currentColor"/>
+  <text x="51" y="78.146" class="ordinate">−4</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="18" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.756" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="103.384" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="155.999" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 185.855h5 M320 185.855h-5" stroke="currentColor"/>
+  <text x="51" y="190.655" class="ordinate">−8</text>
+  <path d="M58 129.6h5 M320 129.6h-5" stroke="currentColor"/>
+  <text x="51" y="134.4" class="ordinate">−6</text>
+  <path d="M58 73.346h5 M320 73.346h-5" stroke="currentColor"/>
+  <text x="51" y="78.146" class="ordinate">−4</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="18" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="103.349" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="155.965" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.247" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M165.1,43.721V202.279m-2,0h4M165.1,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M242.0,43.721V202.279m-2,0h4M242.0,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 186.226h5 M320 186.226h-5" stroke="currentColor"/>
+  <text x="51" y="191.026" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.774h5 M320 59.774h-5" stroke="currentColor"/>
+  <text x="51" y="64.574" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="18" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.84" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="122.843" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="122.847" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.853" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 2. Comparison allowance on the difference plot (±0.0006269).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-22">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 189.189h5 M320 189.189h-5" stroke="currentColor"/>
+  <text x="51" y="193.989" class="ordinate">−0.014</text>
+  <path d="M58 152.959h5 M320 152.959h-5" stroke="currentColor"/>
+  <text x="51" y="157.759" class="ordinate">−0.012</text>
+  <path d="M58 116.729h5 M320 116.729h-5" stroke="currentColor"/>
+  <text x="51" y="121.529" class="ordinate">−0.01</text>
+  <path d="M58 80.498h5 M320 80.498h-5" stroke="currentColor"/>
+  <text x="51" y="85.298" class="ordinate">−0.008</text>
+  <path d="M58 44.268h5 M320 44.268h-5" stroke="currentColor"/>
+  <text x="51" y="49.068" class="ordinate">−0.006</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.743" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="105.838" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="158.257" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 189.189h5 M320 189.189h-5" stroke="currentColor"/>
+  <text x="51" y="193.989" class="ordinate">−0.014</text>
+  <path d="M58 152.959h5 M320 152.959h-5" stroke="currentColor"/>
+  <text x="51" y="157.759" class="ordinate">−0.012</text>
+  <path d="M58 116.729h5 M320 116.729h-5" stroke="currentColor"/>
+  <text x="51" y="121.529" class="ordinate">−0.01</text>
+  <path d="M58 80.498h5 M320 80.498h-5" stroke="currentColor"/>
+  <text x="51" y="85.298" class="ordinate">−0.008</text>
+  <path d="M58 44.268h5 M320 44.268h-5" stroke="currentColor"/>
+  <text x="51" y="49.068" class="ordinate">−0.006</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="105.817" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="158.237" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.26" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M165.1,43.721V202.279m-2,0h4M165.1,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M242.0,43.721V202.279m-2,0h4M242.0,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 186.226h5 M320 186.226h-5" stroke="currentColor"/>
+  <text x="51" y="191.026" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.774h5 M320 59.774h-5" stroke="currentColor"/>
+  <text x="51" y="64.574" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.846" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="122.854" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="122.859" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.866" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 1.5. Comparison allowance on the difference plot (±0.0006269).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-26">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 169.255h5 M320 169.255h-5" stroke="currentColor"/>
+  <text x="51" y="174.055" class="ordinate">−0.04</text>
+  <path d="M58 119.241h5 M320 119.241h-5" stroke="currentColor"/>
+  <text x="51" y="124.041" class="ordinate">−0.035</text>
+  <path d="M58 69.227h5 M320 69.227h-5" stroke="currentColor"/>
+  <text x="51" y="74.027" class="ordinate">−0.03</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="26" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.729" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="27" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="110.323" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="28" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="162.633" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="29" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 169.255h5 M320 169.255h-5" stroke="currentColor"/>
+  <text x="51" y="174.055" class="ordinate">−0.04</text>
+  <path d="M58 119.241h5 M320 119.241h-5" stroke="currentColor"/>
+  <text x="51" y="124.041" class="ordinate">−0.035</text>
+  <path d="M58 69.227h5 M320 69.227h-5" stroke="currentColor"/>
+  <text x="51" y="74.027" class="ordinate">−0.03</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="26" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="27" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="110.315" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="28" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="162.627" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="29" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.274" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M165.1,43.721V202.279m-2,0h4M165.1,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M242.0,43.721V202.279m-2,0h4M242.0,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 186.226h5 M320 186.226h-5" stroke="currentColor"/>
+  <text x="51" y="191.026" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.774h5 M320 59.774h-5" stroke="currentColor"/>
+  <text x="51" y="64.574" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="26" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.892" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="27" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="122.908" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="28" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="122.921" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="29" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="122.929" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 1. Comparison allowance on the difference plot (±0.0006269).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-30">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 198.667h5 M320 198.667h-5" stroke="currentColor"/>
+  <text x="51" y="203.467" class="ordinate">−5</text>
+  <path d="M58 161.51h5 M320 161.51h-5" stroke="currentColor"/>
+  <text x="51" y="166.31" class="ordinate">−4.5</text>
+  <path d="M58 124.352h5 M320 124.352h-5" stroke="currentColor"/>
+  <text x="51" y="129.152" class="ordinate">−4</text>
+  <path d="M58 87.195h5 M320 87.195h-5" stroke="currentColor"/>
+  <text x="51" y="91.995" class="ordinate">−3.5</text>
+  <path d="M58 50.037h5 M320 50.037h-5" stroke="currentColor"/>
+  <text x="51" y="54.837" class="ordinate">−3</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="30" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="31" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="128.027" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="32" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="175.83" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="33" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.247" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 198.667h5 M320 198.667h-5" stroke="currentColor"/>
+  <text x="51" y="203.467" class="ordinate">−5</text>
+  <path d="M58 161.51h5 M320 161.51h-5" stroke="currentColor"/>
+  <text x="51" y="166.31" class="ordinate">−4.5</text>
+  <path d="M58 124.352h5 M320 124.352h-5" stroke="currentColor"/>
+  <text x="51" y="129.152" class="ordinate">−4</text>
+  <path d="M58 87.195h5 M320 87.195h-5" stroke="currentColor"/>
+  <text x="51" y="91.995" class="ordinate">−3.5</text>
+  <path d="M58 50.037h5 M320 50.037h-5" stroke="currentColor"/>
+  <text x="51" y="54.837" class="ordinate">−3</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="30" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.746" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="31" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="128.056" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="32" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="175.861" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="33" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M165.1,43.721V202.279m-2,0h4M165.1,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M242.0,43.721V202.279m-2,0h4M242.0,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 183.279h5 M320 183.279h-5" stroke="currentColor"/>
+  <text x="51" y="188.079" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 62.721h5 M320 62.721h-5" stroke="currentColor"/>
+  <text x="51" y="67.521" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="30" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.041" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="31" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="123.047" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="32" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="123.05" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="33" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.052" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 6 inset · D = 7 · α = 1.5. Comparison allowance on the difference plot (±0.0006576).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-34">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 187.651h5 M320 187.651h-5" stroke="currentColor"/>
+  <text x="51" y="192.451" class="ordinate">−0.022</text>
+  <path d="M58 125.982h5 M320 125.982h-5" stroke="currentColor"/>
+  <text x="51" y="130.782" class="ordinate">−0.02</text>
+  <path d="M58 64.312h5 M320 64.312h-5" stroke="currentColor"/>
+  <text x="51" y="69.112" class="ordinate">−0.018</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="34" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="35" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="131.843" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="36" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="178.636" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="37" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.243" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner entropy</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 187.651h5 M320 187.651h-5" stroke="currentColor"/>
+  <text x="51" y="192.451" class="ordinate">−0.022</text>
+  <path d="M58 125.982h5 M320 125.982h-5" stroke="currentColor"/>
+  <text x="51" y="130.782" class="ordinate">−0.02</text>
+  <path d="M58 64.312h5 M320 64.312h-5" stroke="currentColor"/>
+  <text x="51" y="69.112" class="ordinate">−0.018</text>
+  <text x="189" y="254" class="abscissa">ln ℓ</text>
+  <g data-lines="34" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.75" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="35" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="131.876" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="36" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="178.671" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="37" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against ln ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner entropy)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M165.1,43.721V202.279m-2,0h4M165.1,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M242.0,43.721V202.279m-2,0h4M242.0,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M116.051 35v5 M116.051 211v-5" stroke="currentColor"/>
+  <text x="116.051" y="229">0.8</text>
+  <path d="M200.407 35v5 M200.407 211v-5" stroke="currentColor"/>
+  <text x="200.407" y="229">1</text>
+  <path d="M284.764 35v5 M284.764 211v-5" stroke="currentColor"/>
+  <text x="284.764" y="229">1.2</text>
+  <path d="M58 183.279h5 M320 183.279h-5" stroke="currentColor"/>
+  <text x="51" y="188.079" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 62.721h5 M320 62.721h-5" stroke="currentColor"/>
+  <text x="51" y="67.521" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">ln ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="34" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.115" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="35" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="165.1" cy="123.129" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="36" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="242.0" cy="123.137" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="37" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="123.141" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 6 inset · D = 7 · α = 1. Comparison allowance on the difference plot (±0.0006576).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 4(a) · XY bilayer · α = 3.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(a) · XY bilayer · α = 3">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>0.69314718055995</td><td>-0.0021602432655121</td><td>-0.0021610228560665135</td><td>-7.7959e-07</td><td>0.0006269814213510387</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>3</td><td>0.91629073187416</td><td>-0.0036869783345684</td><td>-0.0036877686008120435</td><td>-7.9027e-07</td><td>0.0006269805405282857</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>4</td><td>1.0986122886681</td><td>-0.0050242206372589</td><td>-0.0050250066961991385</td><td>-7.8606e-07</td><td>0.0006269805407957341</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-5">
+  <figcaption>Fig. 4(a) · XY bilayer · α = 2.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(a) · XY bilayer · α = 2">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-5-row-5" data-row="5"><td>2</td><td>0.69314718055995</td><td>-0.0030579647725642</td><td>-0.003058756025394418</td><td>-7.9125e-07</td><td>0.000626981421530583</td><td>inside</td></tr>
+  <tr id="table-5-row-6" data-row="6"><td>3</td><td>0.91629073187416</td><td>-0.0052218189010409</td><td>-0.005222600408531037</td><td>-7.8151e-07</td><td>0.0006269805408352538</td><td>inside</td></tr>
+  <tr id="table-5-row-7" data-row="7"><td>4</td><td>1.0986122886681</td><td>-0.0071198393243403</td><td>-0.007120629199376306</td><td>-7.8988e-07</td><td>0.0006269805412148578</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-8">
+  <figcaption>Fig. 4(a) · XY bilayer · α = 1.5.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(a) · XY bilayer · α = 1.5">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-8-row-8" data-row="8"><td>2</td><td>0.69314718055995</td><td>-0.0058082131778493</td><td>-0.005808999207752984</td><td>-7.8603e-07</td><td>0.0006269805409525326</td><td>inside</td></tr>
+  <tr id="table-8-row-9" data-row="9"><td>3</td><td>0.91629073187416</td><td>-0.0092718925041384</td><td>-0.009272695879967513</td><td>-8.0338e-07</td><td>0.0006269805416452685</td><td>inside</td></tr>
+  <tr id="table-8-row-10" data-row="10"><td>4</td><td>1.0986122886681</td><td>-0.012180362439427</td><td>-0.012181187188998278</td><td>-8.2475e-07</td><td>0.0006269805422269625</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-11">
+  <figcaption>Fig. 4(a) · XY bilayer · α = 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(a) · XY bilayer · α = 1">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-11-row-11" data-row="11"><td>2</td><td>0.69314718055995</td><td>-0.025335689599895</td><td>-0.025336551277084313</td><td>-8.6168e-07</td><td>0.0006269805448580279</td><td>inside</td></tr>
+  <tr id="table-11-row-12" data-row="12"><td>3</td><td>0.91629073187416</td><td>-0.032172131692589</td><td>-0.0321730222449004</td><td>-8.9055e-07</td><td>0.0006269823084815164</td><td>inside</td></tr>
+  <tr id="table-11-row-13" data-row="13"><td>4</td><td>1.0986122886681</td><td>-0.037387802081729</td><td>-0.0373887181636213</td><td>-9.1608e-07</td><td>0.0006269840717808605</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-14">
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 3.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(b) · D = 5.625 · α = 3">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-14-row-14" data-row="14"><td>2</td><td>0.69314718055995</td><td>-0.0020357663200783</td><td>-0.0020344744355372444</td><td>1.2919e-06</td><td>0.0006269481860245732</td><td>inside</td></tr>
+  <tr id="table-14-row-15" data-row="15"><td>3</td><td>0.91629073187416</td><td>-0.0035133894525245</td><td>-0.0035121191008078917</td><td>1.2704e-06</td><td>0.0006269481863200979</td><td>inside</td></tr>
+  <tr id="table-14-row-16" data-row="16"><td>4</td><td>1.0986122886681</td><td>-0.0048177872114599</td><td>-0.004816555771119713</td><td>1.2314e-06</td><td>0.0006269481865809774</td><td>inside</td></tr>
+  <tr id="table-14-row-17" data-row="17"><td>5</td><td>1.2527629684954</td><td>-0.0059722031542744</td><td>-0.005970984160707486</td><td>1.219e-06</td><td>0.0006269481868118606</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-18">
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 2.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(b) · D = 5.625 · α = 2">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-18-row-18" data-row="18"><td>2</td><td>0.69314718055995</td><td>-0.0029480073358534</td><td>-0.002946740081790246</td><td>1.2673e-06</td><td>0.0006269481862070215</td><td>inside</td></tr>
+  <tr id="table-18-row-19" data-row="19"><td>3</td><td>0.91629073187416</td><td>-0.0050679351783184</td><td>-0.005066692298092631</td><td>1.2429e-06</td><td>0.000626948186631007</td><td>inside</td></tr>
+  <tr id="table-18-row-20" data-row="20"><td>4</td><td>1.0986122886681</td><td>-0.0069385595065094</td><td>-0.006937348704799498</td><td>1.2108e-06</td><td>0.0006269481870051319</td><td>inside</td></tr>
+  <tr id="table-18-row-21" data-row="21"><td>5</td><td>1.2527629684954</td><td>-0.0085839401819814</td><td>-0.008582778650929324</td><td>1.1615e-06</td><td>0.000626948187334208</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-22">
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 1.5.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(b) · D = 5.625 · α = 1.5">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-22-row-22" data-row="22"><td>2</td><td>0.69314718055995</td><td>-0.0059710138835511</td><td>-0.0059697935621889</td><td>1.2203e-06</td><td>0.0006269481868116227</td><td>inside</td></tr>
+  <tr id="table-22-row-23" data-row="23"><td>3</td><td>0.91629073187416</td><td>-0.0093988228518627</td><td>-0.009397665629207654</td><td>1.1572e-06</td><td>0.0006269481874971846</td><td>inside</td></tr>
+  <tr id="table-22-row-24" data-row="24"><td>4</td><td>1.0986122886681</td><td>-0.012292480374922</td><td>-0.012291363264346778</td><td>1.1171e-06</td><td>0.0006269481880759161</td><td>inside</td></tr>
+  <tr id="table-22-row-25" data-row="25"><td>5</td><td>1.2527629684954</td><td>-0.014722603800112</td><td>-0.014721546960534841</td><td>1.0568e-06</td><td>0.0006269481885619407</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-26">
+  <figcaption>Fig. 4(b) · D = 5.625 · α = 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4(b) · D = 5.625 · α = 1">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-26-row-26" data-row="26"><td>2</td><td>0.69314718055995</td><td>-0.027450946124676</td><td>-0.027450095766603295</td><td>8.5036e-07</td><td>0.0006269481911076293</td><td>inside</td></tr>
+  <tr id="table-26-row-27" data-row="27"><td>3</td><td>0.91629073187416</td><td>-0.034108455484963</td><td>-0.034107729226648675</td><td>7.2626e-07</td><td>0.0006269481924391212</td><td>inside</td></tr>
+  <tr id="table-26-row-28" data-row="28"><td>4</td><td>1.0986122886681</td><td>-0.039338023673196</td><td>-0.03933739690102251</td><td>6.2677e-07</td><td>0.0006269481934850349</td><td>inside</td></tr>
+  <tr id="table-26-row-29" data-row="29"><td>5</td><td>1.2527629684954</td><td>-0.043301560398251</td><td>-0.04330099701647032</td><td>5.6338e-07</td><td>0.0006269481942777521</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-30">
+  <figcaption>Fig. 6 inset · D = 7 · α = 1.5.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6 inset · D = 7 · α = 1.5">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-30-row-30" data-row="30"><td>2</td><td>0.69314718055995</td><td>-0.0029150058928435</td><td>-0.002915343062655433</td><td>-3.3717e-07</td><td>0.0006576035529019112</td><td>inside</td></tr>
+  <tr id="table-30-row-31" data-row="31"><td>3</td><td>0.91629073187416</td><td>-0.0040494492342889</td><td>-0.004049836217415061</td><td>-3.8698e-07</td><td>0.0006576035531287998</td><td>inside</td></tr>
+  <tr id="table-30-row-32" data-row="32"><td>4</td><td>1.0986122886681</td><td>-0.0046926940395024</td><td>-0.0046931098465107695</td><td>-4.1581e-07</td><td>0.0006576035532574488</td><td>inside</td></tr>
+  <tr id="table-30-row-33" data-row="33"><td>5</td><td>1.2527629684954</td><td>-0.0050481733978159</td><td>-0.005048606562785459</td><td>-4.3316e-07</td><td>0.0006576035533285446</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-34">
+  <figcaption>Fig. 6 inset · D = 7 · α = 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6 inset · D = 7 · α = 1">
+  <thead><tr><th scope="col">Cutoff q</th><th scope="col">ln ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-34-row-34" data-row="34"><td>2</td><td>0.69314718055995</td><td>-0.017332189627639</td><td>-0.017333139824860032</td><td>-9.502e-07</td><td>0.000657603555785348</td><td>inside</td></tr>
+  <tr id="table-34-row-35" data-row="35"><td>3</td><td>0.91629073187416</td><td>-0.020190102921559</td><td>-0.020191173532231946</td><td>-1.0706e-06</td><td>0.0006576035563569306</td><td>inside</td></tr>
+  <tr id="table-34-row-36" data-row="36"><td>4</td><td>1.0986122886681</td><td>-0.021707637119176</td><td>-0.02170877290004062</td><td>-1.1358e-06</td><td>0.0006576035566604375</td><td>inside</td></tr>
+  <tr id="table-34-row-37" data-row="37"><td>5</td><td>1.2527629684954</td><td>-0.022473239856659</td><td>-0.022474411299793225</td><td>-1.1714e-06</td><td>0.0006576035568135579</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The signed right-angle entropy is in nats. Both cuts keep each XY rung intact at J⊥ = 5.460 in Pauli units. The square spin-one antiferromagnet has positive single-ion anisotropy D = 5.625 or 7. The order q = width + height − 2 gives mean side ℓ = (q + 2)/2 and horizontal coordinate ln ℓ.</summary>
+      <p class="pub">Eqs. (5), (6), (9), Fig. 4 and Fig. 6 inset</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/EN07/calculation.zip" download="EN07.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span><span class="mf">.5</span><span class="p">),</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span><span class="mf">.5</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="c1"># The bilayer cut passes between rungs and does not break them.</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">d</span><span class="p">,</span><span class="n">n</span> <span class="ow">in</span> <span class="p">[(</span><span class="s1">'XY'</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s1">'S1'</span><span class="p">,</span> <span class="mf">5.625</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s1">'gapped'</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]:</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">d</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mf">.125</span><span class="p">,</span><span class="mf">.125</span><span class="p">])</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">.5</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]):</span>
+                <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span><span class="n">layer</span><span class="p">,</span><span class="n">shift</span><span class="p">,[[</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">4</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]])</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[[</span><span class="mi">4</span><span class="o">*</span><span class="mf">5.460</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">4</span><span class="o">*</span><span class="mf">5.460</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span><span class="n">spin</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">set_onsite</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">[[</span><span class="n">d</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="n">d</span><span class="p">]])</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">rectangles</span><span class="p">(</span><span class="n">ordering</span><span class="o">=</span><span class="s2">"arithmetic"</span><span class="p">),</span>
+                 <span class="n">order</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">ground_state</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                 <span class="c1"># The XY ground-state solve uses complex vectors for convergence.</span>
+                 <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"thermal_real_arithmetic"</span><span class="p">:</span><span class="kc">False</span><span class="p">}</span> <span class="k">if</span> <span class="n">d</span><span class="o">==</span><span class="mi">0</span> <span class="k">else</span> <span class="p">{})</span>
+    <span class="n">indices</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mf">1.5</span><span class="p">]</span> <span class="k">if</span> <span class="n">d</span><span class="o">==</span><span class="mi">7</span> <span class="k">else</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="mf">1.5</span><span class="p">,</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">]</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">renyi_entropy</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">planes</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">],</span> <span class="n">indices</span><span class="o">=</span><span class="n">indices</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"5d324af08f2c8db10f2837f89b5977b671e7ef7b6b40efede40e7462b0ed9c9a"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">r</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span><span class="n">glc</span><span class="o">.</span><span class="n">NLCEEntanglement</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span><span class="n">item</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]]</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span>
+    <span class="c1"># The plotted abscissa is log((n+2)/2), with n = width + height - 2.</span>
+    <span class="n">alpha</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">entropy</span><span class="p">(</span><span class="n">alpha</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span><span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span><span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span><span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/EN07.csv" download>Readings (CSV)</a><a href="../data/EN07.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>
