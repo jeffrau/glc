@@ -16,7 +16,11 @@ for key, spec in grid.items():
     rotate = h and not z
     m = glc.model(cell, spin=.5, field=[0,0,-h] if rotate else [-h,0,-z])
     m.add_exchange(bonds, [[1,0,0],[0,0,0],[0,0,0]] if rotate else [[j,0,0],[0,j,0],[0,0,1]])
-    calc = glc.nlce(m, expansion=triangles, order=spec["order"], temperatures=spec["T"])
+    # Use double precision and symmetry sectors for the XXZ temperature grids.
+    options = {}
+    if "exchange" in spec:
+        options = dict(arithmetic="double", limits={"nlce_plan_sectors": True, "nlce_sector_streaming": True})
+    calc = glc.nlce(m, expansion=triangles, order=spec["order"], temperatures=spec["T"], **options)
     if j == 1:
         calc.add_observable("z", glc.spin("z"))
     data[key] = calc.run(threads=1).to_dict()
