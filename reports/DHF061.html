@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Valence Bond Solid Phases on Deformed Kagome Lattices: Application to Rb2Cu3SnF12 · GLC</title>
+  <title>DHF061 · Valence Bond Solid Phases on Deformed Kagome Lattices: Application to Rb2Cu3SnF12 · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,42 +27,84 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF061">Quantum LCE</a> / DHF061</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF061">Inventory</a> / DHF061</div>
   <h1>Valence Bond Solid Phases on Deformed Kagome Lattices: Application to Rb2Cu3SnF12</h1>
   <p>B.-J. Yang, Y. B. Kim</p>
   <p class="pub">Physical Review B 79, 224417 (2009)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.79.224417">DOI</a><a href="https://arxiv.org/abs/0902.1752">arXiv</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">arXiv:0902.1752v2, pp. 2–5
-        </th>
-        <td>19 coefficients</td>
-        <td>1</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 19 coefficients · 1 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Ground-state energy</td><td>Paired</td><td>19</td><td>1</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Sec. II, Eqs. (1)–(2) and Sec. III</h2>
+    <p>The 36-site pattern disagrees at fifth order. The printed value is −0.0055141 and the expansion gives −0.00716485. Lower powers agree. The cause remains unresolved.</p>
+    <a href="../data/DHF061-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Ground-state energy. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Ground-state energy">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>kagome dimer</td><td>0</td><td>-0.75</td><td>-0.75</td><td>0</td><td>1.7e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>kagome hexagon</td><td>3</td><td>-0.140625</td><td>-0.140625</td><td>0</td><td>4.8125e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>kagome link</td><td>2</td><td>-0.09375</td><td>-0.09375</td><td>0</td><td>3.875e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>kagome link</td><td>3</td><td>-0.0234375</td><td>-0.0234375</td><td>0</td><td>2.46875e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>kagome link</td><td>4</td><td>-0.00146484375</td><td>-0.00146484375</td><td>0</td><td>2.029296875e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>kagome link</td><td>5</td><td>0.0018310546875</td><td>0.0018310546875</td><td>0</td><td>2.0366210937500002e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>kagome triangle</td><td>2</td><td>-0.28125</td><td>-0.28125</td><td>0</td><td>7.625e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>kagome triangle</td><td>4</td><td>0.03955078</td><td>0.03955078125</td><td>1.25e-09</td><td>5.00027910156e-09</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>kagome triangle</td><td>6</td><td>-0.01112366</td><td>-0.0111236572265625</td><td>2.7734e-09</td><td>5.00022224732e-09</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>kagome vbs12</td><td>0</td><td>-0.375</td><td>-0.375</td><td>0</td><td>9.5e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>kagome vbs12</td><td>2</td><td>-0.09375</td><td>-0.09375</td><td>0</td><td>3.875e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>kagome vbs12</td><td>3</td><td>-0.01171875</td><td>-0.01171875</td><td>0</td><td>2.234375e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>kagome vbs12</td><td>4</td><td>-0.0097656</td><td>-0.009765625</td><td>-2.5e-08</td><td>5.0000219531199995e-08</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>kagome vbs12</td><td>5</td><td>-0.0079753</td><td>-0.007975260416666666</td><td>3.9583e-08</td><td>5.0000215950599993e-08</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>kagome vbs36</td><td>0</td><td>-0.375</td><td>-0.375</td><td>0</td><td>9.5e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>kagome vbs36</td><td>2</td><td>-0.0625</td><td>-0.0625</td><td>0</td><td>3.2500000000000003e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>kagome vbs36</td><td>3</td><td>-0.01953125</td><td>-0.01953125</td><td>0</td><td>2.390625e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>kagome vbs36</td><td>4</td><td>-0.0107422</td><td>-0.0107421875</td><td>1.25e-08</td><td>5.0000221484399996e-08</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>kagome vbs36</td><td>5</td><td>-0.0055141</td><td>-0.007164849175347222</td><td class="outside-allowance" title="Outside the recorded allowance">-0.0016507</td><td>5.000021102819999e-08</td><td>outside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Energy contributions and ground-state energies for the competing valence-bond patterns.</summary>
+      <p class="pub">Sec. II, Eqs. (1)–(2) and Sec. III</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/DHF061/calculation.zip" download="DHF061.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">86 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF061/reproduce.py"><code><span class="sd">"""Valence Bond Solid Phases on Deformed Kagome Lattices: Application to Rb2Cu3SnF12"""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Valence Bond Solid Phases on Deformed Kagome Lattices: Application to Rb2Cu3SnF12"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
@@ -119,7 +161,7 @@
              <span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">35</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">21</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
              <span class="p">(</span><span class="mi">23</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]}</span>
 
-<span class="c1"># Keep the audited cluster ceiling and batch equivalent finite clusters for reuse.</span>
+<span class="c1"># Group equivalent finite clusters.</span>
 <span class="n">jobs</span> <span class="o">=</span> <span class="p">[(</span><span class="s1">'vbs12'</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">vbs12</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s1">'vbs36'</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="n">vbs36</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s1">'ideal12'</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">ideal12</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
  <span class="p">(</span><span class="s1">'ideal36'</span><span class="p">,</span> <span class="mi">36</span><span class="p">,</span> <span class="n">ideal36</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s1">'dimer'</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">dimer</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s1">'triangle'</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">triangle</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
  <span class="p">(</span><span class="s1">'link'</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">link</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s1">'perpendicular'</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">perpendicular</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
@@ -143,38 +185,80 @@
         <span class="n">terms</span> <span class="o">=</span> <span class="p">[</span><span class="n">glc</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="n">cell</span><span class="o">.</span><span class="n">bond</span><span class="p">(</span><span class="n">sites</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">sites</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">shift</span><span class="p">),</span> <span class="n">axis</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="n">size</span><span class="p">)</span>
                  <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="o">*</span><span class="n">shift</span> <span class="ow">in</span> <span class="n">probes</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"sx"</span><span class="p">,</span> <span class="s2">"sy"</span><span class="p">,</span> <span class="s2">"sz"</span><span class="p">)]</span>
         <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"correlation"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">components</span><span class="p">(</span><span class="n">terms</span><span class="p">))</span>
-    <span class="c1"># Keep the worker allocation used in the archived calculations.</span>
+    <span class="c1"># Distribute independent clusters across workers.</span>
     <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span> <span class="k">if</span> <span class="n">size</span> <span class="o">&gt;=</span> <span class="mi">12</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">67 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF061/compare.py"><code><span class="sd">"""Sections II A–B and III A, Figs. 2(d) and 4(a–c).</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"318bffb68ee2ce83d699a940c47178a60c83c6e810d9a3b672e630be27573094"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">2e-13</span><span class="p">):</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tol</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">y</span><span class="p">))),</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1"> differs (</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s1"> versus </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">condition</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="sd">"""Sections II A–B and III A, Figs. 2(d) and 4(a–c).</span>
 <span class="sd">Check both valence bond crystals, the finite cells and the weak-bond derivative.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 <span class="n">orders</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"orders"</span><span class="p">]</span>
 <span class="n">require</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"Missing or unexpected calculations"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">require</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Wrong order for </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span>
 <span class="n">keys</span> <span class="o">=</span> <span class="p">[(</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span><span class="p">]</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="n">energies</span> <span class="o">=</span> <span class="p">{}</span>
@@ -202,16 +286,14 @@
         <span class="n">slope</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"slope"</span><span class="o">+</span><span class="n">size</span><span class="p">][</span><span class="s2">"series"</span><span class="p">][</span><span class="s2">"observable_per_cell"</span><span class="p">][</span><span class="s2">"coefficients"</span><span class="p">]</span>
         <span class="n">controls</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">slope</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">/</span><span class="n">n</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="n">right</span>
 <span class="n">sums</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/DHF061.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"DHF061.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">transcription</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">ref</span> <span class="ow">in</span> <span class="n">transcription</span><span class="p">[</span><span class="s2">"data"</span><span class="p">][</span><span class="s2">"sums"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">total</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">energies</span><span class="p">[</span><span class="n">name</span><span class="p">])</span>
     <span class="n">sums</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">printed</span><span class="o">=</span><span class="n">ref</span><span class="p">,</span> <span class="n">computed</span><span class="o">=</span><span class="n">total</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">total</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">ref</span><span class="p">)))</span>
 <span class="n">write_csv</span><span class="p">(</span><span class="s2">"sums.csv"</span><span class="p">,</span> <span class="n">sums</span><span class="p">)</span>
 
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"coefficient_count"</span><span class="p">],</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">,</span>
-               <span class="n">archived_only</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"archived_controls_only"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">references</span><span class="p">)</span>
 
 <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
@@ -222,26 +304,16 @@
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
     <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>DHF061/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/DHF061/data/DHF061.json" download>data/DHF061.json</a></li><li><a href="../inputs/DHF061/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF061/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/DHF061/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>DHF061/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/DHF061.csv" download>Readings (CSV)</a><a href="../data/DHF061.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Ordering and Criticality in Spin-1 Chains · GLC</title>
+  <title>I063 · Ordering and Criticality in Spin-1 Chains · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,42 +27,577 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=I063">Quantum LCE</a> / I063</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=I063">Inventory</a> / I063</div>
   <h1>Ordering and Criticality in Spin-1 Chains</h1>
   <p>R. R. P. Singh, M. P. Gelfand</p>
   <p class="pub">Phys. Rev. Lett. 61, 2133 (1988); errata 62, 116 (1989) and 63, 1442 (1989)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevLett.61.2133">DOI</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Ordered and dimer limits of the spin-one chain
-<small>Fig. 1 and discussion on p. 2134, corrected point C in Phys. Rev. Lett. 63, 1442</small>        </th>
-        <td>10 values</td>
-        <td>3</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · Consistent · Orders 5, 18 · No graded comparisons</p>
+<p class="pilot-note">The spin-one chain has bond ratio λ, transverse anisotropy Δ and negative biquadratic term −β(Sᵢ·Sⱼ)² at Δ = 1. Expand the dimer structure factor, second moment and staggered susceptibility through λ⁵. For β = 1 and 50 evaluate [2/2] Padé fits to (1 − λ) times each logarithmic derivative at unity. Compare with [1/3]. The nine-state dimer uses explicit spin matrices in NumPy. At β = 0 its moments agree with the independent spin representation after accounting for both spins per cell and their separation. At M the exponents use the second-moment pole as a bias. At A the Δ¹⁸ Ising series gives Δc = 0.84619 and exponent 0.13574 from a [4/4] Dlog fit in Δ², compared with 0.841 ± 0.002 and 0.13 ± 0.02. The connected structure factor divided by Δ² gives 0.569 from [4/3] against 0.73 ± 0.05. These are sensitive extrapolations. The energy and dimerization exponents, crossover derivative and complete phase boundaries remain open.</p>  <section class="finding">
+    <h2>pp. 2133–2135, Eqs. (1)–(5), Figs. 1–2</h2>
+    <p>At R (β = 1) the three exponents are 0.284, 1.55990 and 0.883 against 0.15 ± 0.15, 1.56 ± 0.05 and 0.9 ± 0.1. The alternative gives 0.275, 1.56473 and 0.883. At β = 50 all three are high, 0.093, 0.821 and 0.386 against −0.15 ± 0.20, 0.75 ± 0.05 and 0.25 ± 0.05. At M the [2/2] second-moment and squared-length poles are 0.619 and 0.606 against 0.60 ± 0.04. At the corrected XY endpoint C, only the length estimate 0.4375 lies within 0.45 ± 0.05. The moment estimate is 0.3879.</p>
+<p>The authors omit the coefficients and details of their ratio and differential approximants. The support here concerns fifth-order dimer estimates at R and M. The results for β = 50 and the eighteenth-order Ising estimates at A show appreciable differences. These tests cannot identify the reported continuation.</p>  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#estimates">Numerical estimates</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="estimates">
+    <h2>Numerical estimates</h2>
+<figure class="paper-figure" id="estimate-figure-1">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Exponent</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,165.636V202.279m-2,0h4M70.982,165.636m-2,0h4M189.0,49.6V98.458m-2,0h4M189.0,49.6m-2,0h4M307.018,104.565V153.422m-2,0h4M307.018,104.565m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 196.172h5 M320 196.172h-5" stroke="currentColor"/>
+  <text x="51" y="200.972" class="ordinate">0</text>
+  <path d="M58 135.101h5 M320 135.101h-5" stroke="currentColor"/>
+  <text x="51" y="139.901" class="ordinate">1</text>
+  <path d="M58 74.029h5 M320 74.029h-5" stroke="currentColor"/>
+  <text x="51" y="78.829" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="5 6 7" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="183.958" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="74.029" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="128.993" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Exponent</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 196.172h5 M320 196.172h-5" stroke="currentColor"/>
+  <text x="51" y="200.972" class="ordinate">0</text>
+  <path d="M58 135.101h5 M320 135.101h-5" stroke="currentColor"/>
+  <text x="51" y="139.901" class="ordinate">1</text>
+  <path d="M58 74.029h5 M320 74.029h-5" stroke="currentColor"/>
+  <text x="51" y="78.829" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="5 6 7" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="170.416" r="2.1" fill="#163d65" stroke="none"/><circle cx="189.0" cy="56.619" r="2.1" fill="#163d65" stroke="none"/><circle cx="307.018" cy="114.611" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="5 6 7" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="165.784" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="43.721" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="106.855" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Exponent)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,75.075V170.925m-2,0h4M70.982,75.075m-2,0h4M189.0,59.101V186.899m-2,0h4M189.0,59.101m-2,0h4M307.018,59.101V186.899m-2,0h4M307.018,59.101m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 202.874h5 M320 202.874h-5" stroke="currentColor"/>
+  <text x="51" y="207.674" class="ordinate">−0.5</text>
+  <path d="M58 162.937h5 M320 162.937h-5" stroke="currentColor"/>
+  <text x="51" y="167.737" class="ordinate">−0.25</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 83.063h5 M320 83.063h-5" stroke="currentColor"/>
+  <text x="51" y="87.863" class="ordinate">0.25</text>
+  <path d="M58 43.126h5 M320 43.126h-5" stroke="currentColor"/>
+  <text x="51" y="47.926" class="ordinate">0.5</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="5 6 7" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="87.578" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="77.46" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="85.378" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="5 6 7" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="75.462" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="43.721" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="65.091" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <path aria-label="1 outside allowance" d="M189.0,43.721m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg>[2/2]</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg>[1/3]</span>
+</div>
+  <figcaption>Isotropic chain at M · Order 5. The second-moment pole fixes the bias in each estimate. Quoted uncertainty on the difference plot (±0.3 to ±0.4). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Exponent</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,172.734V202.279m-2,0h4M70.982,172.734m-2,0h4M189.0,43.721V53.569m-2,0h4M189.0,43.721m-2,0h4M307.018,103.796V123.492m-2,0h4M307.018,103.796m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">0</text>
+  <path d="M58 153.037h5 M320 153.037h-5" stroke="currentColor"/>
+  <text x="51" y="157.837" class="ordinate">0.5</text>
+  <path d="M58 103.796h5 M320 103.796h-5" stroke="currentColor"/>
+  <text x="51" y="108.596" class="ordinate">1</text>
+  <path d="M58 54.554h5 M320 54.554h-5" stroke="currentColor"/>
+  <text x="51" y="59.354" class="ordinate">1.5</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="12 13 14" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="187.507" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="48.645" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="113.644" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Exponent</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">0</text>
+  <path d="M58 153.037h5 M320 153.037h-5" stroke="currentColor"/>
+  <text x="51" y="157.837" class="ordinate">0.5</text>
+  <path d="M58 103.796h5 M320 103.796h-5" stroke="currentColor"/>
+  <text x="51" y="108.596" class="ordinate">1</text>
+  <path d="M58 54.554h5 M320 54.554h-5" stroke="currentColor"/>
+  <text x="51" y="59.354" class="ordinate">1.5</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="12 13 14" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="174.317" r="2.1" fill="#163d65" stroke="none"/><circle cx="189.0" cy="48.655" r="2.1" fill="#163d65" stroke="none"/><circle cx="307.018" cy="115.322" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="12 13 14" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="175.166" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="48.179" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="115.291" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Exponent)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4M189.0,96.574V149.426m-2,0h4M189.0,96.574m-2,0h4M307.018,70.147V175.853m-2,0h4M307.018,70.147m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 175.853h5 M320 175.853h-5" stroke="currentColor"/>
+  <text x="51" y="180.653" class="ordinate">−0.1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 70.147h5 M320 70.147h-5" stroke="currentColor"/>
+  <text x="51" y="74.947" class="ordinate">0.1</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="12 13 14" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="52.213" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="123.052" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="132.003" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="12 13 14" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="56.769" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="120.498" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="131.836" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg>[2/2]</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg>[1/3]</span>
+</div>
+  <figcaption>Uniform chain at R, β = 1 · Order 5. The fits use the uniform-chain singularity at λ = 1. Quoted uncertainty on the difference plot (±0.05 to ±0.15).</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-3">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Exponent</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,148.859V202.279m-2,0h4M70.982,148.859m-2,0h4M189.0,48.696V62.052m-2,0h4M189.0,48.696m-2,0h4M307.018,115.472V128.827m-2,0h4M307.018,115.472m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 188.924h5 M320 188.924h-5" stroke="currentColor"/>
+  <text x="51" y="193.724" class="ordinate">−0.25</text>
+  <path d="M58 155.537h5 M320 155.537h-5" stroke="currentColor"/>
+  <text x="51" y="160.337" class="ordinate">0</text>
+  <path d="M58 122.149h5 M320 122.149h-5" stroke="currentColor"/>
+  <text x="51" y="126.949" class="ordinate">0.25</text>
+  <path d="M58 88.762h5 M320 88.762h-5" stroke="currentColor"/>
+  <text x="51" y="93.562" class="ordinate">0.5</text>
+  <path d="M58 55.374h5 M320 55.374h-5" stroke="currentColor"/>
+  <text x="51" y="60.174" class="ordinate">0.75</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="15 16 17" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="175.569" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="55.374" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="122.149" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Exponent</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 188.924h5 M320 188.924h-5" stroke="currentColor"/>
+  <text x="51" y="193.724" class="ordinate">−0.25</text>
+  <path d="M58 155.537h5 M320 155.537h-5" stroke="currentColor"/>
+  <text x="51" y="160.337" class="ordinate">0</text>
+  <path d="M58 122.149h5 M320 122.149h-5" stroke="currentColor"/>
+  <text x="51" y="126.949" class="ordinate">0.25</text>
+  <path d="M58 88.762h5 M320 88.762h-5" stroke="currentColor"/>
+  <text x="51" y="93.562" class="ordinate">0.5</text>
+  <path d="M58 55.374h5 M320 55.374h-5" stroke="currentColor"/>
+  <text x="51" y="60.174" class="ordinate">0.75</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="15 16 17" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="143.096" r="2.1" fill="#163d65" stroke="none"/><circle cx="189.0" cy="45.949" r="2.1" fill="#163d65" stroke="none"/><circle cx="307.018" cy="104.052" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="15 16 17" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="143.268" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="43.721" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="105.148" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Exponent)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,57.79V188.21m-2,0h4M70.982,57.79m-2,0h4M189.0,106.697V139.303m-2,0h4M189.0,106.697m-2,0h4M307.018,106.697V139.303m-2,0h4M307.018,106.697m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">γₛ</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">γₛ + 2ν</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γ</text>
+  <path d="M58 188.21h5 M320 188.21h-5" stroke="currentColor"/>
+  <text x="51" y="193.01" class="ordinate">−0.2</text>
+  <path d="M58 155.605h5 M320 155.605h-5" stroke="currentColor"/>
+  <text x="51" y="160.405" class="ordinate">−0.1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 90.395h5 M320 90.395h-5" stroke="currentColor"/>
+  <text x="51" y="95.195" class="ordinate">0.1</text>
+  <path d="M58 57.79h5 M320 57.79h-5" stroke="currentColor"/>
+  <text x="51" y="62.59" class="ordinate">0.2</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="15 16 17" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="99.99" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="78.817" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="15 16 17" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="44.139" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="94.55" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="81.492" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <path aria-label="6 outside allowance" d="M70.982,43.721m-2,-2l4,4m-4,0l4,-4M189.0,99.99m-2,-2l4,4m-4,0l4,-4M307.018,78.817m-2,-2l4,4m-4,0l4,-4M70.982,44.139m-2,-2l4,4m-4,0l4,-4M189.0,94.55m-2,-2l4,4m-4,0l4,-4M307.018,81.492m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg>[2/2]</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg>[1/3]</span>
+</div>
+  <figcaption>Uniform chain at β = 50 · Order 5. Both approximants exceed the three published intervals. Quoted uncertainty on the difference plot (±0.05 to ±0.2). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-4">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Point">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">λc</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,43.721V94.031m-2,0h4M70.982,43.721m-2,0h4M307.018,131.763V194.65m-2,0h4M307.018,131.763m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">M</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">C</text>
+  <path d="M58 194.65h5 M320 194.65h-5" stroke="currentColor"/>
+  <text x="51" y="199.45" class="ordinate">0.4</text>
+  <path d="M58 131.763h5 M320 131.763h-5" stroke="currentColor"/>
+  <text x="51" y="136.563" class="ordinate">0.5</text>
+  <path d="M58 68.876h5 M320 68.876h-5" stroke="currentColor"/>
+  <text x="51" y="73.676" class="ordinate">0.6</text>
+  <text x="189" y="254" class="abscissa">Point</text>
+  <g data-lines="8 9" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="68.876" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="163.207" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Point">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">λc</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">M</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">C</text>
+  <path d="M58 194.65h5 M320 194.65h-5" stroke="currentColor"/>
+  <text x="51" y="199.45" class="ordinate">0.4</text>
+  <path d="M58 131.763h5 M320 131.763h-5" stroke="currentColor"/>
+  <text x="51" y="136.563" class="ordinate">0.5</text>
+  <path d="M58 68.876h5 M320 68.876h-5" stroke="currentColor"/>
+  <text x="51" y="73.676" class="ordinate">0.6</text>
+  <text x="189" y="254" class="abscissa">Point</text>
+  <g data-lines="8 9" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="56.87" r="2.1" fill="#163d65" stroke="none"/><circle cx="307.018" cy="202.279" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="8 9" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="45.807" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="200.164" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Point">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(λc)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,71.96V174.04m-2,0h4M70.982,71.96m-2,0h4M307.018,59.2V186.8m-2,0h4M307.018,59.2m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">M</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">C</text>
+  <path d="M58 186.8h5 M320 186.8h-5" stroke="currentColor"/>
+  <text x="51" y="191.6" class="ordinate">−0.05</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 59.2h5 M320 59.2h-5" stroke="currentColor"/>
+  <text x="51" y="64.0" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">Point</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="8 9" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="98.64" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="202.279" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="8 9" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="76.194" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="197.988" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <path aria-label="2 outside allowance" d="M307.018,202.279m-2,-2l4,4m-4,0l4,-4M307.018,197.988m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg>[2/2]</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg>[1/3]</span>
+</div>
+  <figcaption>Critical coupling from the second moment · Order 5. M is the isotropic point and C is the corrected XY endpoint. Quoted uncertainty on the difference plot (±0.04 to ±0.05). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-5">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Point">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">λc</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,43.721V96.574m-2,0h4M70.982,43.721m-2,0h4M307.018,136.213V202.279m-2,0h4M307.018,136.213m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">M</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">C</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">0.4</text>
+  <path d="M58 169.246h5 M320 169.246h-5" stroke="currentColor"/>
+  <text x="51" y="174.046" class="ordinate">0.45</text>
+  <path d="M58 136.213h5 M320 136.213h-5" stroke="currentColor"/>
+  <text x="51" y="141.013" class="ordinate">0.5</text>
+  <path d="M58 103.18h5 M320 103.18h-5" stroke="currentColor"/>
+  <text x="51" y="107.98" class="ordinate">0.55</text>
+  <path d="M58 70.147h5 M320 70.147h-5" stroke="currentColor"/>
+  <text x="51" y="74.947" class="ordinate">0.6</text>
+  <path d="M58 37.114h5 M320 37.114h-5" stroke="currentColor"/>
+  <text x="51" y="41.914" class="ordinate">0.65</text>
+  <text x="189" y="254" class="abscissa">Point</text>
+  <g data-lines="10 11" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="70.147" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="169.246" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Point">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">λc</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">M</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">C</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">0.4</text>
+  <path d="M58 169.246h5 M320 169.246h-5" stroke="currentColor"/>
+  <text x="51" y="174.046" class="ordinate">0.45</text>
+  <path d="M58 136.213h5 M320 136.213h-5" stroke="currentColor"/>
+  <text x="51" y="141.013" class="ordinate">0.5</text>
+  <path d="M58 103.18h5 M320 103.18h-5" stroke="currentColor"/>
+  <text x="51" y="107.98" class="ordinate">0.55</text>
+  <path d="M58 70.147h5 M320 70.147h-5" stroke="currentColor"/>
+  <text x="51" y="74.947" class="ordinate">0.6</text>
+  <path d="M58 37.114h5 M320 37.114h-5" stroke="currentColor"/>
+  <text x="51" y="41.914" class="ordinate">0.65</text>
+  <text x="189" y="254" class="abscissa">Point</text>
+  <g data-lines="10 11" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="66.141" r="2.1" fill="#163d65" stroke="none"/><circle cx="307.018" cy="177.508" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="10 11" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="62.953" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="162.364" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Point">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(λc)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,59.577V186.423m-2,0h4M70.982,59.577m-2,0h4M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">M</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">C</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">−0.05</text>
+  <path d="M58 162.64h5 M320 162.64h-5" stroke="currentColor"/>
+  <text x="51" y="167.44" class="ordinate">−0.025</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 83.36h5 M320 83.36h-5" stroke="currentColor"/>
+  <text x="51" y="88.16" class="ordinate">0.025</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">Point</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="10 11" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="113.386" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="142.828" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="10 11" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="105.733" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="106.482" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg>[2/2]</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg>[1/3]</span>
+</div>
+  <figcaption>Critical coupling from the correlation length · Order 5. The two series at M and C also enter the corresponding second moments. Quoted uncertainty on the difference plot (±0.04 to ±0.05).</figcaption>
+</figure>
+<figure class="paper-figure" id="estimate-figure-6">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Estimate</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,44.325V45.075m-2,0h4M70.982,44.325m-2,0h4M189.0,174.174V181.668m-2,0h4M189.0,174.174m-2,0h4M307.018,56.13V74.867m-2,0h4M307.018,56.13m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">Δc</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">β</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γₛ</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">0</text>
+  <path d="M58 164.805h5 M320 164.805h-5" stroke="currentColor"/>
+  <text x="51" y="169.605" class="ordinate">0.2</text>
+  <path d="M58 127.331h5 M320 127.331h-5" stroke="currentColor"/>
+  <text x="51" y="132.131" class="ordinate">0.4</text>
+  <path d="M58 89.856h5 M320 89.856h-5" stroke="currentColor"/>
+  <text x="51" y="94.656" class="ordinate">0.6</text>
+  <path d="M58 52.382h5 M320 52.382h-5" stroke="currentColor"/>
+  <text x="51" y="57.182" class="ordinate">0.8</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="2 3 4" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="44.7" r="2.1" fill="#161616" stroke="none"/><circle cx="189.0" cy="177.921" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="65.498" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Estimate</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">Δc</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">β</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γₛ</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">0</text>
+  <path d="M58 164.805h5 M320 164.805h-5" stroke="currentColor"/>
+  <text x="51" y="169.605" class="ordinate">0.2</text>
+  <path d="M58 127.331h5 M320 127.331h-5" stroke="currentColor"/>
+  <text x="51" y="132.131" class="ordinate">0.4</text>
+  <path d="M58 89.856h5 M320 89.856h-5" stroke="currentColor"/>
+  <text x="51" y="94.656" class="ordinate">0.6</text>
+  <path d="M58 52.382h5 M320 52.382h-5" stroke="currentColor"/>
+  <text x="51" y="57.182" class="ordinate">0.8</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.728" r="2.1" fill="#163d65" stroke="none"/><circle cx="189.0" cy="176.845" r="2.1" fill="#163d65" stroke="none"/><circle cx="307.018" cy="95.652" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="2 3 4" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="176.823" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="202.279" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Quantity">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Estimate)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,122.783V123.217m-2,0h4M70.982,122.783m-2,0h4M189.0,120.828V125.172m-2,0h4M189.0,120.828m-2,0h4M307.018,117.57V128.43m-2,0h4M307.018,117.57m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">Δc</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">β</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">γₛ</text>
+  <path d="M58 177.301h5 M320 177.301h-5" stroke="currentColor"/>
+  <text x="51" y="182.101" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 68.699h5 M320 68.699h-5" stroke="currentColor"/>
+  <text x="51" y="73.499" class="ordinate">0.5</text>
+  <text x="189" y="254" class="abscissa">Quantity</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.436" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="122.377" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="140.478" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="2 3 4" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.432" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="122.364" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="202.279" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <path aria-label="4 outside allowance" d="M70.982,122.436m-2,-2l4,4m-4,0l4,-4M307.018,140.478m-2,-2l4,4m-4,0l4,-4M70.982,122.432m-2,-2l4,4m-4,0l4,-4M307.018,202.279m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg>Primary</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg>Alternate</span>
+</div>
+  <figcaption>Ising expansion at A · Order 18. The magnetization uses [4/4] and [3/5] in Δ². After removing the leading Δ², the structure factor uses [4/3] and [3/4]. Quoted uncertainty on the difference plot (±0.002 to ±0.05). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-table" id="estimate-values-1">
+  <figcaption>Isotropic chain at M · Order 5 · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Isotropic chain at M · Order 5 · GLC minus paper">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">[2/2]</th><th scope="col">Difference</th><th scope="col">[1/3]</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-1-row-5" data-row="5"><td>γₛ</td><td>0.2</td><td>0.3</td><td>0.42173763</td><td>0.22174</td><td>0.49758097</td><td>0.29758</td></tr>
+  <tr id="estimate-values-1-row-6" data-row="6"><td>γₛ + 2ν</td><td>2</td><td>0.4</td><td>2.2850754</td><td>0.28508</td><td>2.4962754</td><td class="outside-allowance" title="Outside the recorded allowance">0.49628</td></tr>
+  <tr id="estimate-values-1-row-7" data-row="7"><td>γ</td><td>1.1</td><td>0.4</td><td>1.3355061</td><td>0.23551</td><td>1.4624979</td><td>0.3625</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-2">
+  <figcaption>Uniform chain at R, β = 1 · Order 5 · GLC minus paper.</figcaption>
+  <div class="table-wrap"><table aria-label="Uniform chain at R, β = 1 · Order 5 · GLC minus paper">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">[2/2]</th><th scope="col">Difference</th><th scope="col">[1/3]</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-2-row-12" data-row="12"><td>γₛ</td><td>0.15</td><td>0.15</td><td>0.28393246</td><td>0.13393</td><td>0.27531239</td><td>0.12531</td></tr>
+  <tr id="estimate-values-2-row-13" data-row="13"><td>γₛ + 2ν</td><td>1.56</td><td>0.05</td><td>1.5599017</td><td>−9.8326 × 10⁻⁵</td><td>1.5647339</td><td>0.0047339</td></tr>
+  <tr id="estimate-values-2-row-14" data-row="14"><td>γ</td><td>0.9</td><td>0.1</td><td>0.88296628</td><td>−0.017034</td><td>0.88328165</td><td>−0.016718</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-3">
+  <figcaption>Uniform chain at β = 50 · Order 5 · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Uniform chain at β = 50 · Order 5 · GLC minus paper">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">[2/2]</th><th scope="col">Difference</th><th scope="col">[1/3]</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-3-row-15" data-row="15"><td>γₛ</td><td>−0.15</td><td>0.2</td><td>0.093150487</td><td class="outside-allowance" title="Outside the recorded allowance">0.24315</td><td>0.091869013</td><td class="outside-allowance" title="Outside the recorded allowance">0.24187</td></tr>
+  <tr id="estimate-values-3-row-16" data-row="16"><td>γₛ + 2ν</td><td>0.75</td><td>0.05</td><td>0.82057251</td><td class="outside-allowance" title="Outside the recorded allowance">0.070573</td><td>0.83725768</td><td class="outside-allowance" title="Outside the recorded allowance">0.087258</td></tr>
+  <tr id="estimate-values-3-row-17" data-row="17"><td>γ</td><td>0.25</td><td>0.05</td><td>0.38551005</td><td class="outside-allowance" title="Outside the recorded allowance">0.13551</td><td>0.37730473</td><td class="outside-allowance" title="Outside the recorded allowance">0.1273</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-4">
+  <figcaption>Critical coupling from the second moment · Order 5 · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Critical coupling from the second moment · Order 5 · GLC minus paper">
+  <thead><tr><th scope="col">Point</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">[2/2]</th><th scope="col">Difference</th><th scope="col">[1/3]</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-4-row-8" data-row="8"><td>M</td><td>0.6</td><td>0.04</td><td>0.61909112</td><td>0.019091</td><td>0.63668202</td><td>0.036682</td></tr>
+  <tr id="estimate-values-4-row-9" data-row="9"><td>C</td><td>0.45</td><td>0.05</td><td>0.38786912</td><td class="outside-allowance" title="Outside the recorded allowance">−0.062131</td><td>0.39123193</td><td class="outside-allowance" title="Outside the recorded allowance">−0.058768</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-5">
+  <figcaption>Critical coupling from the correlation length · Order 5 · GLC minus paper.</figcaption>
+  <div class="table-wrap"><table aria-label="Critical coupling from the correlation length · Order 5 · GLC minus paper">
+  <thead><tr><th scope="col">Point</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">[2/2]</th><th scope="col">Difference</th><th scope="col">[1/3]</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-5-row-10" data-row="10"><td>M</td><td>0.6</td><td>0.04</td><td>0.60606369</td><td>0.0060637</td><td>0.61088969</td><td>0.01089</td></tr>
+  <tr id="estimate-values-5-row-11" data-row="11"><td>C</td><td>0.45</td><td>0.05</td><td>0.43749503</td><td>−0.012505</td><td>0.46041737</td><td>0.010417</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="estimate-values-6">
+  <figcaption>Ising expansion at A · Order 18 · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Ising expansion at A · Order 18 · GLC minus paper">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">Primary</th><th scope="col">Difference</th><th scope="col">Alternate</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-6-row-2" data-row="2"><td>Δc</td><td>0.841</td><td>0.002</td><td>0.84618949</td><td class="outside-allowance" title="Outside the recorded allowance">0.0051895</td><td>0.84622637</td><td class="outside-allowance" title="Outside the recorded allowance">0.0052264</td></tr>
+  <tr id="estimate-values-6-row-3" data-row="3"><td>β</td><td>0.13</td><td>0.02</td><td>0.13574024</td><td>0.0057402</td><td>0.13585968</td><td>0.0058597</td></tr>
+  <tr id="estimate-values-6-row-4" data-row="4"><td>γₛ</td><td>0.73</td><td>0.05</td><td>0.56906779</td><td class="outside-allowance" title="Outside the recorded allowance">−0.16093</td><td>−3.1417476 × 10⁻¹³</td><td class="outside-allowance" title="Outside the recorded allowance">−0.73</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Orders 5, 18 · </span>pp. 2133–2135, Eqs. (1)–(5), Figs. 1–2</summary>
+      <p class="pub">Obtain the per-observable coefficient lists and bias rules at A, M, R and β = 50. Check each input order and pole selection before assigning a specific exponent.</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/I063/calculation.zip" download="I063.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">33 lines</span>
-  </summary>
-  <pre class="python" data-script="I063/reproduce.py"><code><span class="sd">"""Ordered expansion of the uniform spin-one antiferromagnetic chain."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Ordered expansion of the uniform spin-one antiferromagnetic chain."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
@@ -93,90 +628,167 @@
         <span class="n">f</span><span class="o">.</span><span class="n">add_static_response</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
         <span class="n">data</span><span class="p">[</span><span class="n">point</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">static_response</span><span class="p">()</span><span class="o">.</span><span class="n">susceptibility</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">55 lines</span>
-  </summary>
-  <pre class="python" data-script="I063/compare.py"><code><span class="sd">"""Fig. 1 and corrected point C. Ordered and dimer limits of the spin-one XXZ chain."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="c1"># One nine-state block per strong bond. Each weak link joins right and next left.</span>
+<span class="n">plus</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span><span class="mf">1.</span><span class="p">],</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">spins</span> <span class="o">=</span> <span class="p">[(</span><span class="n">plus</span><span class="o">+</span><span class="n">plus</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="p">(</span><span class="n">plus</span><span class="o">-</span><span class="n">plus</span><span class="o">.</span><span class="n">T</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="n">j</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">([</span><span class="mf">1.</span><span class="p">,</span><span class="mf">0.</span><span class="p">,</span><span class="o">-</span><span class="mf">1.</span><span class="p">])]</span>
+<span class="n">dot</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">kron</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">spins</span><span class="p">)</span>
+<span class="n">ops</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"strong"</span><span class="p">:</span><span class="n">dot</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">spins</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">side</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"L"</span><span class="p">,</span><span class="s2">"R"</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">embed</span><span class="p">(</span><span class="n">y</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">kron</span><span class="p">(</span><span class="n">y</span><span class="p">,</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span> <span class="k">if</span> <span class="n">side</span><span class="o">==</span><span class="s2">"L"</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">kron</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="n">y</span><span class="p">)</span>
+        <span class="n">ops</span><span class="p">[</span><span class="n">side</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)]</span> <span class="o">=</span> <span class="n">embed</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">j</span><span class="p">,</span><span class="n">y</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">spins</span><span class="p">):</span>
+            <span class="n">ops</span><span class="p">[</span><span class="n">side</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">j</span><span class="p">)]</span> <span class="o">=</span> <span class="n">embed</span><span class="p">(</span><span class="n">x</span><span class="nd">@y</span><span class="p">)</span>
+<span class="n">ops</span><span class="p">[</span><span class="s2">"af"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ops</span><span class="p">[</span><span class="s2">"L2"</span><span class="p">]</span><span class="o">-</span><span class="n">ops</span><span class="p">[</span><span class="s2">"R2"</span><span class="p">]</span>
+
+<span class="k">for</span> <span class="n">beta</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">50</span><span class="p">):</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
+    <span class="n">block</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_local</span><span class="p">(</span><span class="n">dot</span><span class="o">-</span><span class="n">beta</span><span class="o">*</span><span class="p">(</span><span class="n">dot</span><span class="nd">@dot</span><span class="p">),</span><span class="n">ops</span><span class="p">)</span>
+    <span class="n">bond</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">bond</span><span class="p">(</span><span class="n">block</span><span class="p">,</span><span class="n">block</span><span class="p">,[</span><span class="mi">1</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="s2">"012"</span><span class="p">:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_product</span><span class="p">(</span><span class="n">bond</span><span class="p">,</span><span class="s2">"R"</span><span class="o">+</span><span class="n">i</span><span class="p">,</span><span class="s2">"L"</span><span class="o">+</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="s2">"012"</span><span class="p">:</span>
+            <span class="n">model</span><span class="o">.</span><span class="n">add_product</span><span class="p">(</span><span class="n">bond</span><span class="p">,</span><span class="s2">"R"</span><span class="o">+</span><span class="n">i</span><span class="o">+</span><span class="n">j</span><span class="p">,</span><span class="s2">"L"</span><span class="o">+</span><span class="n">i</span><span class="o">+</span><span class="n">j</span><span class="p">,</span><span class="o">-</span><span class="n">beta</span><span class="p">)</span>
+
+    <span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="n">order</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">c</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="n">k</span><span class="p">:</span><span class="n">glc</span><span class="o">.</span><span class="n">operator</span><span class="p">(</span><span class="n">block</span><span class="p">,</span><span class="n">k</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"L2"</span><span class="p">,</span><span class="s2">"R2"</span><span class="p">]})</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">sums</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">2</span><span class="p">,</span><span class="mi">6</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">a</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="s2">"L2"</span><span class="p">,</span><span class="s2">"R2"</span><span class="p">]):</span>
+        <span class="k">for</span> <span class="n">j</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="s2">"L2"</span><span class="p">,</span><span class="s2">"R2"</span><span class="p">]):</span>
+            <span class="k">for</span> <span class="p">(</span><span class="n">dx</span><span class="p">,</span><span class="n">_</span><span class="p">,</span><span class="n">_</span><span class="p">),</span><span class="n">series</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">connected_correlations</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+                <span class="n">d</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">dx</span><span class="o">+</span><span class="n">j</span><span class="o">-</span><span class="n">i</span>
+                <span class="n">sums</span> <span class="o">+=</span> <span class="mf">1.5</span><span class="o">*</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">**</span><span class="n">d</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mi">1</span><span class="p">],[</span><span class="n">d</span><span class="o">*</span><span class="n">d</span><span class="p">]])</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">real</span><span class="p">(</span><span class="n">series</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="s2">"corr"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">beta</span><span class="p">)]</span> <span class="o">=</span> <span class="n">sums</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+
+
+    <span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span><span class="n">order</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">c</span><span class="o">.</span><span class="n">add_static_response</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">operator</span><span class="p">(</span><span class="n">block</span><span class="p">,</span><span class="s2">"af"</span><span class="p">))</span>
+    <span class="n">data</span><span class="p">[</span><span class="s2">"chi"</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">beta</span><span class="p">)]</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">static_response</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">susceptibility</span><span class="o">.</span><span class="n">coefficients</span>
+
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"e712da3d90dae44b370090a0b3b4e6130ee2ae7c119445a0152ec883bf4ba874"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">write_comparison</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
+<span class="k">def</span><span class="w"> </span><span class="nf">first_pole</span><span class="p">(</span><span class="n">series</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">n</span><span class="p">):</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">dlog_pade</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">n</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">m</span><span class="o">+</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span> <span class="o">==</span> <span class="n">series</span><span class="o">.</span><span class="n">order</span>
+    <span class="n">poles</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">poles</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">real</span><span class="o">&gt;</span><span class="mi">0</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">1e-10</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">poles</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span><span class="kc">None</span>
+    <span class="n">pole</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">poles</span><span class="p">,</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span><span class="n">p</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pole</span><span class="o">.</span><span class="n">real</span><span class="p">,</span><span class="n">glc</span><span class="o">.</span><span class="n">pade_residue</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span><span class="n">pole</span><span class="p">)</span><span class="o">.</span><span class="n">real</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">first_pole</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
-    <span class="n">fit</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">dlog_pade</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
-    <span class="n">positive</span> <span class="o">=</span> <span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">poles</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">real</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-10</span><span class="p">)</span>
-    <span class="n">pole</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">positive</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">real</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">pole</span><span class="o">.</span><span class="n">real</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">pade_residue</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">pole</span><span class="p">)</span><span class="o">.</span><span class="n">real</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">biased</span><span class="p">(</span><span class="n">series</span><span class="p">,</span><span class="n">pole</span><span class="p">,</span><span class="n">m</span><span class="p">):</span>
+    <span class="n">derivative</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">derivative</span><span class="p">()</span><span class="o">/</span><span class="n">series</span>
+    <span class="n">shifted</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="n">pole</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span><span class="o">*</span><span class="n">derivative</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">shifted</span><span class="o">.</span><span class="n">pade</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="mi">4</span><span class="o">-</span><span class="n">m</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="mi">0</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">.</span><span class="n">real</span> <span class="o">&lt;=</span> <span class="n">pole</span> <span class="ow">and</span> <span class="nb">abs</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">1e-10</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">poles</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">return</span> <span class="n">fit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">pole</span><span class="p">)</span>
 
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-
-<span class="c1"># At A, use the even powers of Δ and take the first positive pole in Δ².</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="n">magnetization</span><span class="p">,</span> <span class="n">structure</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
-<span class="n">z</span><span class="p">,</span> <span class="n">beta</span> <span class="o">=</span> <span class="n">first_pole</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">magnetization</span><span class="p">[::</span><span class="mi">2</span><span class="p">]),</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-<span class="n">values</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"critical"</span><span class="p">,</span> <span class="mi">18</span><span class="p">]</span> <span class="o">=</span> <span class="n">sqrt</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
-<span class="n">values</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"beta"</span><span class="p">,</span> <span class="mi">18</span><span class="p">]</span> <span class="o">=</span> <span class="n">beta</span>
-<span class="n">values</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"gamma_s"</span><span class="p">,</span> <span class="mi">18</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">first_pole</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">structure</span><span class="p">[</span><span class="mi">2</span><span class="p">::</span><span class="mi">2</span><span class="p">]),</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+<span class="c1"># At A both series are even. Remove the leading Δ² of the connected structure factor.</span>
+<span class="n">magnetization</span><span class="p">,</span><span class="n">structure</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"A"</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">3</span><span class="p">):</span>
+    <span class="n">z</span><span class="p">,</span><span class="n">beta</span> <span class="o">=</span> <span class="n">first_pole</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">magnetization</span><span class="p">[::</span><span class="mi">2</span><span class="p">]),</span><span class="n">m</span><span class="p">,</span><span class="mi">8</span><span class="o">-</span><span class="n">m</span><span class="p">)</span>
+    <span class="n">z2</span><span class="p">,</span><span class="n">g</span> <span class="o">=</span> <span class="n">first_pole</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">structure</span><span class="p">[</span><span class="mi">2</span><span class="p">::</span><span class="mi">2</span><span class="p">]),</span><span class="n">m</span><span class="p">,</span><span class="mi">7</span><span class="o">-</span><span class="n">m</span><span class="p">)</span>
+    <span class="n">values</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="s2">"critical"</span><span class="p">]</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+    <span class="n">values</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="s2">"beta"</span><span class="p">]</span> <span class="o">=</span> <span class="n">beta</span>
+    <span class="n">values</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="s2">"gamma_s"</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">g</span>
+    <span class="n">values</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="s2">"other"</span><span class="p">]</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">z2</span><span class="p">)</span>
 
-<span class="c1"># At M and C, estimate the transition separately from S ξ² and ξ².</span>
-<span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"M"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">):</span>
-    <span class="n">structure</span><span class="p">,</span> <span class="n">xi_squared</span><span class="p">,</span> <span class="o">*</span><span class="n">response</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="n">point</span><span class="p">])</span>
-    <span class="n">pole</span> <span class="o">=</span> <span class="n">first_pole</span><span class="p">(</span><span class="n">structure</span> <span class="o">*</span> <span class="n">xi_squared</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="n">values</span><span class="p">[</span><span class="n">point</span><span class="p">,</span> <span class="s2">"critical moment"</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">pole</span>
-    <span class="n">values</span><span class="p">[</span><span class="n">point</span><span class="p">,</span> <span class="s2">"critical length"</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">first_pole</span><span class="p">(</span><span class="n">xi_squared</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
-    <span class="k">if</span> <span class="n">point</span> <span class="o">==</span> <span class="s2">"M"</span><span class="p">:</span>
-        <span class="c1"># Fix the pole at the second-moment estimate for all three critical exponents.</span>
-        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">((</span><span class="s2">"gamma_s"</span><span class="p">,</span> <span class="s2">"gamma_s+2nu"</span><span class="p">,</span> <span class="s2">"gamma"</span><span class="p">),</span>
-                                <span class="p">(</span><span class="n">structure</span><span class="p">,</span> <span class="n">structure</span> <span class="o">*</span> <span class="n">xi_squared</span><span class="p">,</span> <span class="n">response</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
-            <span class="n">fit</span> <span class="o">=</span> <span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="n">pole</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span> <span class="o">*</span> <span class="n">series</span><span class="o">.</span><span class="n">derivative</span><span class="p">()</span> <span class="o">/</span> <span class="n">series</span><span class="p">)</span><span class="o">.</span><span class="n">pade</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-            <span class="n">values</span><span class="p">[</span><span class="n">point</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">pole</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"M"</span><span class="p">,</span><span class="s2">"C"</span><span class="p">):</span>
+    <span class="n">s</span><span class="p">,</span><span class="n">length</span><span class="p">,</span><span class="o">*</span><span class="n">chi</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">pole</span> <span class="o">=</span> <span class="n">first_pole</span><span class="p">(</span><span class="n">s</span><span class="o">*</span><span class="n">length</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="mi">4</span><span class="o">-</span><span class="n">m</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="s2">"critical moment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pole</span>
+        <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="s2">"critical length"</span><span class="p">]</span> <span class="o">=</span> <span class="n">first_pole</span><span class="p">(</span><span class="n">length</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="mi">4</span><span class="o">-</span><span class="n">m</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">key</span><span class="o">==</span><span class="s2">"M"</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">tag</span><span class="p">,</span><span class="n">series</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">((</span><span class="s2">"gamma_s"</span><span class="p">,</span><span class="s2">"gamma_s+2nu"</span><span class="p">,</span><span class="s2">"gamma"</span><span class="p">),(</span><span class="n">s</span><span class="p">,</span><span class="n">s</span><span class="o">*</span><span class="n">length</span><span class="p">,</span><span class="n">chi</span><span class="p">[</span><span class="mi">0</span><span class="p">])):</span>
+                <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="n">biased</span><span class="p">(</span><span class="n">series</span><span class="p">,</span><span class="n">pole</span><span class="p">,</span><span class="n">m</span><span class="p">)</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="c1"># Compare the independent nine-state block against the spin model at β = 0.</span>
+<span class="n">s</span><span class="p">,</span><span class="n">length</span><span class="p">,</span><span class="n">chi</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span><span class="n">data</span><span class="p">[</span><span class="s2">"M"</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">direct</span><span class="p">,</span> <span class="n">physical</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="o">*</span><span class="n">data</span><span class="p">[</span><span class="s2">"corr0"</span><span class="p">],</span><span class="n">data</span><span class="p">[</span><span class="s2">"chi0"</span><span class="p">]],</span> <span class="p">[</span><span class="mi">3</span><span class="o">*</span><span class="n">s</span><span class="p">,</span><span class="mi">24</span><span class="o">*</span><span class="n">s</span><span class="o">*</span><span class="n">length</span><span class="p">,</span><span class="mi">2</span><span class="o">*</span><span class="n">chi</span><span class="p">]):</span>
+    <span class="k">assert</span> <span class="nb">max</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">a</span><span class="o">-</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">direct</span><span class="p">,</span><span class="n">physical</span><span class="o">.</span><span class="n">coefficients</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-9</span>
 
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+<span class="c1"># At β = 1 and 50 test the singularity on the uniform chain λ = 1.</span>
+<span class="k">for</span> <span class="n">key</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"R"</span><span class="p">,</span><span class="s2">"1"</span><span class="p">),(</span><span class="s2">"B50"</span><span class="p">,</span><span class="s2">"50"</span><span class="p">)):</span>
+    <span class="k">for</span> <span class="n">tag</span><span class="p">,</span><span class="n">series</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">((</span><span class="s2">"gamma_s"</span><span class="p">,</span><span class="s2">"gamma_s+2nu"</span><span class="p">,</span><span class="s2">"gamma"</span><span class="p">),[</span><span class="o">*</span><span class="n">data</span><span class="p">[</span><span class="s2">"corr"</span><span class="o">+</span><span class="n">b</span><span class="p">],</span><span class="n">data</span><span class="p">[</span><span class="s2">"chi"</span><span class="o">+</span><span class="n">b</span><span class="p">]]):</span>
+        <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">tag</span><span class="p">]</span> <span class="o">=</span> <span class="n">biased</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">series</span><span class="p">),</span><span class="mi">1</span><span class="p">,</span><span class="n">m</span><span class="p">)</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">key</span><span class="p">,</span><span class="n">obs</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="mi">4</span> <span class="k">if</span> <span class="n">key</span><span class="o">==</span><span class="s2">"A"</span> <span class="k">else</span> <span class="mi">2</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="n">obs</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"pole"</span><span class="p">,</span><span class="n">alternate</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="n">obs</span><span class="p">],</span><span class="n">alternate_residual</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span><span class="n">structure_pole</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+        <span class="k">continue</span>
+    <span class="n">other</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="n">m</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="n">obs</span><span class="p">]</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">alternate</span><span class="o">=</span><span class="n">other</span><span class="p">,</span><span class="n">alternate_residual</span><span class="o">=</span><span class="n">other</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span> <span class="k">if</span> <span class="n">other</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
+               <span class="n">structure_pole</span><span class="o">=</span><span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span><span class="n">m</span><span class="p">,</span><span class="s2">"other"</span><span class="p">]</span> <span class="k">if</span> <span class="n">key</span><span class="o">==</span><span class="s2">"A"</span> <span class="k">else</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">value</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span> <span class="n">status</span><span class="o">=</span><span class="s2">"ungraded"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>I063/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/I063/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/I063/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/I063/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>I063/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <div class="pilot-nav"><a href="../overlays/I063/curve.csv" download>Numerical comparisons (CSV)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

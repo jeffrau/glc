@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Dynamical structure factor for the alternating Heisenberg chain: A linked cluster calculation · GLC</title>
+  <title>DHF016 · Dynamical structure factor for the alternating Heisenberg chain: A linked cluster calculation · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,43 +27,802 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF016">Quantum LCE</a> / DHF016</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF016">Inventory</a> / DHF016</div>
   <h1>Dynamical structure factor for the alternating Heisenberg chain: A linked cluster calculation</h1>
   <p>C. J. Hamer, Weihong Zheng, R. R. P. Singh</p>
   <p class="pub">Phys. Rev. B 68, 214408 (2003)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.68.214408">DOI</a><a href="https://arxiv.org/abs/cond-mat/0307517">arXiv</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">PDF pp.23-25 · PDF p.26, Table IV
-        </th>
-        <td>617 coefficients</td>
-        <td>14</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 491 coefficients · 1 outside tolerance</p>
+<p class="pilot-note">Tables I and II give the total and one-triplet cosine series through order 13 in the exchange ratio. Table III repeats their values at π and 2π, the one-triplet average and two small-momentum limits. The continuum at π is the two-triplet total minus both bound states. These identities are shown separately. The T₂ column extends to power 14. W₂ is tested as labelled in a separate diagnostic. The frequency-resolved spectra are outside the check.</p><figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Structure factor S</td><td>Paired</td><td>197</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>One-particle structure factor S₁</td><td>Paired</td><td>209</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Integrated weight Φ₁</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Integrated weight Φ₂</td><td>Paired</td><td>14</td><td>1</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Total small-momentum coefficient R</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td>One-triplet small-momentum coefficient R₁</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td>Two-triplet small-momentum coefficient R₂</td><td>Paired</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td>S₁(2π)</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td>S₁(π)</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-10" data-row="10"><td>S₂(2π)</td><td>Paired</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-11" data-row="11"><td>S₂(π)</td><td>Paired</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-12" data-row="12"><td>Two-triplet continuum at π</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-13" data-row="13"><td>S(2π)</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-14" data-row="14"><td>S(π)</td><td>Dependent check</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-15" data-row="15"><td>First triplet bound state at π</td><td>Paired</td><td>14</td><td>0</td></tr>
+  <tr id="coverage-row-16" data-row="16"><td>Second triplet bound state at π</td><td>Paired</td><td>15</td><td>0</td></tr>
+  <tr id="coverage-row-17" data-row="17"><td>Printed W₂ versus two-particle ratio</td><td>Control</td><td>14</td><td>13</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Preprint pp. 23–25, Tables I, II and III</h2>
+    <p>The column labelled W₂ starts at 1 although the two-particle weight starts at zero. It agrees at all 14 powers with the one-particle ratio and differs at 13 powers from the literal two-particle ratio. This suggests a heading error. Separately, Φ₂ at power 13 differs by 0.506 of the final digit.</p>
+    <a href="../data/DHF016-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#derived">Dependent checks</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Structure factor S.</figcaption>
+  <div class="table-wrap"><table aria-label="Structure factor S">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>S harmonic 0</td><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>S harmonic 1</td><td>0</td><td>-1.0</td><td>-0.9999999999999999</td><td>1.1102e-16</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>S harmonic 1</td><td>1</td><td>-0.25</td><td>-0.25</td><td>0</td><td>5.0700000000000003e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>S harmonic 1</td><td>2</td><td>0.03125</td><td>0.03125000000000001</td><td>6.9389e-18</td><td>5.2624999999999994e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>S harmonic 1</td><td>3</td><td>0.02864583333</td><td>0.02864583333333333</td><td>3.3333e-12</td><td>5.257291666659999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>S harmonic 1</td><td>4</td><td>0.001247829861</td><td>0.0012478298611110945</td><td>1.1109e-13</td><td>7.02495659722e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>S harmonic 1</td><td>5</td><td>0.0004747178819</td><td>0.00047471788194442216</td><td>4.4422e-14</td><td>2.509494357638e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>S harmonic 1</td><td>6</td><td>0.002256346338</td><td>0.002256346337589199</td><td>-4.108e-13</td><td>7.04512692676e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>S harmonic 1</td><td>7</td><td>0.001115188285</td><td>0.00111518828466595</td><td>-3.3405e-13</td><td>7.022303765700001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>S harmonic 1</td><td>8</td><td>0.0004433909083</td><td>0.00044339090830994554</td><td>9.9455e-15</td><td>2.508867818166e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>S harmonic 1</td><td>9</td><td>0.000446370869</td><td>0.0004463708690300802</td><td>3.008e-14</td><td>2.50892741738e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>S harmonic 1</td><td>10</td><td>0.0003908585581</td><td>0.00039085855807383</td><td>-2.617e-14</td><td>2.507817171162e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>S harmonic 1</td><td>11</td><td>0.0002721746108</td><td>0.00027217461083216884</td><td>3.2169e-14</td><td>2.505443492216e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>S harmonic 1</td><td>12</td><td>0.000207893575</td><td>0.00020789357498109904</td><td>-1.8901e-14</td><td>2.5041578715e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>S harmonic 1</td><td>13</td><td>0.0001752731379</td><td>0.000175273137924979</td><td>2.4979e-14</td><td>2.503505462758e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>S harmonic 10</td><td>5</td><td>0.01538085938</td><td>0.015380859374999964</td><td>-5e-12</td><td>5.2307617187599995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>S harmonic 10</td><td>6</td><td>0.02759165823</td><td>0.027591658227237633</td><td>-2.7624e-12</td><td>5.25518331646e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>S harmonic 10</td><td>7</td><td>0.0276231648</td><td>0.027623164800950027</td><td>9.5003e-13</td><td>5.2552463296e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>S harmonic 10</td><td>8</td><td>0.02143434446</td><td>0.021434344457173706</td><td>-2.8263e-12</td><td>5.24286868892e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>S harmonic 10</td><td>9</td><td>0.0150955932</td><td>0.015095593203910154</td><td>3.9102e-12</td><td>5.2301911863999995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>S harmonic 10</td><td>10</td><td>0.01026773209</td><td>0.010267732093354583</td><td>3.3546e-12</td><td>5.22053546418e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>S harmonic 10</td><td>11</td><td>0.006786844453</td><td>0.006786844452606956</td><td>-3.9304e-13</td><td>7.13573688906e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>S harmonic 10</td><td>12</td><td>0.004357777095</td><td>0.004357777095470217</td><td>4.7022e-13</td><td>7.087155541900001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>S harmonic 10</td><td>13</td><td>0.002725607152</td><td>0.0027256071520328435</td><td>3.2844e-14</td><td>7.05451214304e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>S harmonic 11</td><td>5</td><td>-0.007690429688</td><td>-0.007690429687499998</td><td>5e-13</td><td>7.153808593760001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>S harmonic 11</td><td>6</td><td>-0.01887210799</td><td>-0.01887210798852236</td><td>1.4776e-12</td><td>5.2377442159799996e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>S harmonic 11</td><td>7</td><td>-0.0239720011</td><td>-0.02397200109536755</td><td>4.6325e-12</td><td>5.247944002199999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>S harmonic 11</td><td>8</td><td>-0.02190082988</td><td>-0.02190082987885416</td><td>1.1458e-12</td><td>5.2438016597599994e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>S harmonic 11</td><td>9</td><td>-0.01703925617</td><td>-0.017039256170037733</td><td>-3.7734e-14</td><td>5.23407851234e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>S harmonic 11</td><td>10</td><td>-0.01243639951</td><td>-0.012436399513928427</td><td>-3.9284e-12</td><td>5.2248727990199995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>S harmonic 11</td><td>11</td><td>-0.008818602901</td><td>-0.008818602901381813</td><td>-3.8181e-13</td><td>7.176372058020001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>S harmonic 11</td><td>12</td><td>-0.006103055681</td><td>-0.006103055681431475</td><td>-4.3148e-13</td><td>7.12206111362e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>S harmonic 11</td><td>13</td><td>-0.00413111238</td><td>-0.004131112380004519</td><td>-4.519e-15</td><td>7.0826222476e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>S harmonic 12</td><td>6</td><td>0.007049560547</td><td>0.00704956054687497</td><td>-1.2503e-13</td><td>7.140991210940001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>S harmonic 12</td><td>7</td><td>0.01552691676</td><td>0.015526916755079716</td><td>-4.9203e-12</td><td>5.231053833519999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>S harmonic 12</td><td>8</td><td>0.01896538987</td><td>0.01896538987081237</td><td>8.1237e-13</td><td>5.23793077974e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>S harmonic 12</td><td>9</td><td>0.0176440142</td><td>0.017644014200174384</td><td>1.7438e-13</td><td>5.2352880284e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>S harmonic 12</td><td>10</td><td>0.01446797193</td><td>0.014467971932000155</td><td>2.0002e-12</td><td>5.22893594386e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>S harmonic 12</td><td>11</td><td>0.01121713674</td><td>0.011217136744911989</td><td>4.912e-12</td><td>5.2224342734799995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>S harmonic 12</td><td>12</td><td>0.008435888979</td><td>0.008435888978707012</td><td>-2.9299e-13</td><td>7.168717779580001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>S harmonic 12</td><td>13</td><td>0.006212068934</td><td>0.0062120689335733266</td><td>-4.2667e-13</td><td>7.12424137868e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>S harmonic 13</td><td>6</td><td>-0.003524780273</td><td>-0.003524780273437478</td><td>-4.3748e-13</td><td>7.07049560546e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>S harmonic 13</td><td>7</td><td>-0.01010268412</td><td>-0.010102684115186136</td><td>4.8139e-12</td><td>5.2202053682399995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>S harmonic 13</td><td>8</td><td>-0.01511986766</td><td>-0.015119867662506987</td><td>-2.507e-12</td><td>5.2302397353199994e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>S harmonic 13</td><td>9</td><td>-0.01626035314</td><td>-0.016260353137184127</td><td>2.8159e-12</td><td>5.23252070628e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>S harmonic 13</td><td>10</td><td>-0.01465683078</td><td>-0.014656830776690452</td><td>3.3095e-12</td><td>5.22931366156e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>S harmonic 13</td><td>11</td><td>-0.01210970065</td><td>-0.012109700652969815</td><td>-2.9698e-12</td><td>5.224219401299999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-49" data-row="49"><td>S harmonic 13</td><td>12</td><td>-0.009584599362</td><td>-0.00958459936191403</td><td>8.5971e-14</td><td>7.191691987240001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>S harmonic 13</td><td>13</td><td>-0.007395426977</td><td>-0.007395426977381368</td><td>-3.8137e-13</td><td>7.147908539540001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>S harmonic 14</td><td>7</td><td>0.003273010254</td><td>0.00327301025390622</td><td>-9.378e-14</td><td>7.06546020508e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>S harmonic 14</td><td>8</td><td>0.008544238997</td><td>0.008544238997094396</td><td>9.4395e-14</td><td>7.170884779940001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-53" data-row="53"><td>S harmonic 14</td><td>9</td><td>0.012272293</td><td>0.012272292995935253</td><td>-4.0647e-12</td><td>5.224544585999999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-54" data-row="54"><td>S harmonic 14</td><td>10</td><td>0.01322238413</td><td>0.013222384131415034</td><td>1.415e-12</td><td>5.2264447682599995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-55" data-row="55"><td>S harmonic 14</td><td>11</td><td>0.01227668397</td><td>0.012276683965999784</td><td>-4.0002e-12</td><td>5.22455336794e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>S harmonic 14</td><td>12</td><td>0.01055795986</td><td>0.010557959857496019</td><td>-2.504e-12</td><td>5.22111591972e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>S harmonic 14</td><td>13</td><td>0.00870555318</td><td>0.008705553180152788</td><td>1.5279e-13</td><td>7.174111063600001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>S harmonic 15</td><td>7</td><td>-0.001636505127</td><td>-0.0016365051269530881</td><td>4.6912e-14</td><td>7.032730102540001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>S harmonic 15</td><td>8</td><td>-0.005362708709</td><td>-0.0053627087092039455</td><td>-2.0395e-13</td><td>7.10725417418e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>S harmonic 15</td><td>9</td><td>-0.009209089311</td><td>-0.009209089310755418</td><td>2.4458e-13</td><td>7.184181786220001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>S harmonic 15</td><td>10</td><td>-0.01132484677</td><td>-0.011324846767924788</td><td>2.0752e-12</td><td>5.222649693539999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>S harmonic 15</td><td>11</td><td>-0.01152471081</td><td>-0.011524710813537037</td><td>-3.537e-12</td><td>5.2230494216199996e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>S harmonic 15</td><td>12</td><td>-0.01055798426</td><td>-0.01055798425503817</td><td>4.9618e-12</td><td>5.22111596852e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>S harmonic 15</td><td>13</td><td>-0.009126658607</td><td>-0.009126658607151358</td><td>-1.5136e-13</td><td>7.18253317214e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>S harmonic 16</td><td>8</td><td>0.001534223557</td><td>0.0015342235565184968</td><td>-4.815e-13</td><td>7.03068447114e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-66" data-row="66"><td>S harmonic 16</td><td>9</td><td>0.004630391871</td><td>0.004630391871378584</td><td>3.7858e-13</td><td>7.09260783742e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-67" data-row="67"><td>S harmonic 16</td><td>10</td><td>0.007630811251</td><td>0.007630811251368149</td><td>3.6815e-13</td><td>7.15261622502e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>S harmonic 16</td><td>11</td><td>0.009315049401</td><td>0.00931504940091658</td><td>-8.3419e-14</td><td>7.18630098802e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>S harmonic 16</td><td>12</td><td>0.009630494889</td><td>0.009630494888639497</td><td>-3.605e-13</td><td>7.19260989778e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-70" data-row="70"><td>S harmonic 16</td><td>13</td><td>0.0090647087</td><td>0.009064708700492342</td><td>4.9234e-13</td><td>7.181294174e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-71" data-row="71"><td>S harmonic 17</td><td>8</td><td>-0.0007671117783</td><td>-0.0007671117782592345</td><td>4.0765e-14</td><td>2.515342235566e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-72" data-row="72"><td>S harmonic 17</td><td>9</td><td>-0.0028280934</td><td>-0.0028280933997812774</td><td>2.1872e-13</td><td>7.056561868000001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-73" data-row="73"><td>S harmonic 17</td><td>10</td><td>-0.005469609444</td><td>-0.005469609444136988</td><td>-1.3699e-13</td><td>7.109392188880001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-74" data-row="74"><td>S harmonic 17</td><td>11</td><td>-0.007545021498</td><td>-0.00754502149764745</td><td>3.5255e-13</td><td>7.150900429960001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-75" data-row="75"><td>S harmonic 17</td><td>12</td><td>-0.008525536617</td><td>-0.008525536617155743</td><td>-1.5574e-13</td><td>7.170510732340001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-76" data-row="76"><td>S harmonic 17</td><td>13</td><td>-0.008551663397</td><td>-0.008551663397016913</td><td>-1.6914e-14</td><td>7.17103326794e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-77" data-row="77"><td>S harmonic 18</td><td>9</td><td>0.0007244944572</td><td>0.0007244944572448392</td><td>4.4839e-14</td><td>2.514489889144e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-78" data-row="78"><td>S harmonic 18</td><td>10</td><td>0.002481638461</td><td>0.0024816384608562516</td><td>-1.4375e-13</td><td>7.04963276922e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-79" data-row="79"><td>S harmonic 18</td><td>11</td><td>0.004609868075</td><td>0.004609868074866811</td><td>-1.3319e-13</td><td>7.092197361500001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-80" data-row="80"><td>S harmonic 18</td><td>12</td><td>0.006277698444</td><td>0.006277698443631591</td><td>-3.6841e-13</td><td>7.12555396888e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-81" data-row="81"><td>S harmonic 18</td><td>13</td><td>0.007142219966</td><td>0.007142219965873981</td><td>-1.2602e-13</td><td>7.142844399320001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-82" data-row="82"><td>S harmonic 19</td><td>9</td><td>-0.0003622472286</td><td>-0.0003622472286224021</td><td>-2.2402e-14</td><td>2.507244944572e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-83" data-row="83"><td>S harmonic 19</td><td>10</td><td>-0.001483667264</td><td>-0.0014836672637279216</td><td>2.7208e-13</td><td>7.02967334528e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-84" data-row="84"><td>S harmonic 19</td><td>11</td><td>-0.003187079773</td><td>-0.003187079773085242</td><td>-8.5242e-14</td><td>7.06374159546e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-85" data-row="85"><td>S harmonic 19</td><td>12</td><td>-0.004863723272</td><td>-0.004863723271617333</td><td>3.8267e-13</td><td>7.09727446544e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-86" data-row="86"><td>S harmonic 19</td><td>13</td><td>-0.006030015201</td><td>-0.006030015200824232</td><td>1.7577e-13</td><td>7.12060030402e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-87" data-row="87"><td>S harmonic 2</td><td>1</td><td>0.5</td><td>0.49999999999999994</td><td>-5.5511e-17</td><td>5.120000000000001e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-88" data-row="88"><td>S harmonic 2</td><td>2</td><td>0.0625</td><td>0.0625</td><td>0</td><td>5.325e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-89" data-row="89"><td>S harmonic 2</td><td>3</td><td>-0.03645833333</td><td>-0.03645833333333331</td><td>-3.3333e-12</td><td>5.272916666659999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-90" data-row="90"><td>S harmonic 2</td><td>4</td><td>-0.01443142361</td><td>-0.014431423611111082</td><td>-1.1111e-12</td><td>5.22886284722e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-91" data-row="91"><td>S harmonic 2</td><td>5</td><td>-0.003861038773</td><td>-0.003861038773148124</td><td>-1.4812e-13</td><td>7.077220775460001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-92" data-row="92"><td>S harmonic 2</td><td>6</td><td>-0.004464373176</td><td>-0.0044643731764805</td><td>-4.805e-13</td><td>7.089287463520001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-93" data-row="93"><td>S harmonic 2</td><td>7</td><td>-0.003574776355</td><td>-0.0035747763551311623</td><td>-1.3116e-13</td><td>7.0714955271e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-94" data-row="94"><td>S harmonic 2</td><td>8</td><td>-0.002152545002</td><td>-0.002152545001608187</td><td>3.9181e-13</td><td>7.043050900040001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-95" data-row="95"><td>S harmonic 2</td><td>9</td><td>-0.001614262178</td><td>-0.0016142621780292146</td><td>-2.9215e-14</td><td>7.032285243560001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-96" data-row="96"><td>S harmonic 2</td><td>10</td><td>-0.001364268756</td><td>-0.0013642687563242498</td><td>-3.2425e-13</td><td>7.02728537512e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-97" data-row="97"><td>S harmonic 2</td><td>11</td><td>-0.001085128141</td><td>-0.0010851281414590577</td><td>-4.5906e-13</td><td>7.02170256282e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-98" data-row="98"><td>S harmonic 2</td><td>12</td><td>-0.0008633290964</td><td>-0.0008633290963895521</td><td>1.0448e-14</td><td>2.517266581928e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-99" data-row="99"><td>S harmonic 2</td><td>13</td><td>-0.0007178656848</td><td>-0.000717865684811765</td><td>-1.1765e-14</td><td>2.514357313696e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-100" data-row="100"><td>S harmonic 20</td><td>10</td><td>0.0003441348672</td><td>0.0003441348671912901</td><td>-8.7099e-15</td><td>2.506882697344e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-101" data-row="101"><td>S harmonic 20</td><td>11</td><td>0.001318864692</td><td>0.0013188646924311947</td><td>4.3119e-13</td><td>7.02637729384e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-102" data-row="102"><td>S harmonic 20</td><td>12</td><td>0.002724516711</td><td>0.0027245167114941285</td><td>4.9413e-13</td><td>7.05449033422e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-103" data-row="103"><td>S harmonic 20</td><td>13</td><td>0.004090782507</td><td>0.00409078250694702</td><td>-5.298e-14</td><td>7.08181565014e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-104" data-row="104"><td>S harmonic 21</td><td>10</td><td>-0.0001720674336</td><td>-0.00017206743359561954</td><td>4.3805e-15</td><td>2.503441348672e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-105" data-row="105"><td>S harmonic 21</td><td>11</td><td>-0.0007750395765</td><td>-0.0007750395764830409</td><td>1.6959e-14</td><td>2.51550079153e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-106" data-row="106"><td>S harmonic 21</td><td>12</td><td>-0.0018292667</td><td>-0.0018292666999079436</td><td>9.2056e-14</td><td>7.036585334e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-107" data-row="107"><td>S harmonic 21</td><td>13</td><td>-0.003055890338</td><td>-0.0030558903383027963</td><td>-3.028e-13</td><td>7.061117806760001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-108" data-row="108"><td>S harmonic 22</td><td>11</td><td>0.0001642461866</td><td>0.00016424618661402453</td><td>1.4025e-14</td><td>2.5032849237319997e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-109" data-row="109"><td>S harmonic 22</td><td>12</td><td>0.0006962934102</td><td>0.0006962934101985466</td><td>-1.4534e-15</td><td>2.5139258682039997e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-110" data-row="110"><td>S harmonic 22</td><td>13</td><td>0.001582696489</td><td>0.0015826964893347192</td><td>3.3472e-13</td><td>7.031653929780001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-111" data-row="111"><td>S harmonic 23</td><td>11</td><td>-8.212309331e-05</td><td>-8.212309330698616e-05</td><td>3.0138e-15</td><td>2.0516424618662002e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-112" data-row="112"><td>S harmonic 23</td><td>12</td><td>-0.0004034250937</td><td>-0.0004034250936815779</td><td>1.8422e-14</td><td>2.508068501874e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-113" data-row="113"><td>S harmonic 23</td><td>13</td><td>-0.001037148415</td><td>-0.0010371484149909061</td><td>9.0939e-15</td><td>7.020742968300001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-114" data-row="114"><td>S harmonic 24</td><td>12</td><td>7.870129775e-05</td><td>7.87012977525212e-05</td><td>2.5212e-15</td><td>2.0515740259550002e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-115" data-row="115"><td>S harmonic 24</td><td>13</td><td>0.0003656570992</td><td>0.0003656570992088127</td><td>8.8127e-15</td><td>2.507313141984e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-116" data-row="116"><td>S harmonic 25</td><td>12</td><td>-3.935064888e-05</td><td>-3.93506488762677e-05</td><td>3.7323e-15</td><td>2.0507870129776e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-117" data-row="117"><td>S harmonic 25</td><td>13</td><td>-0.0002093578942</td><td>-0.00020935789417396203</td><td>2.6038e-14</td><td>2.504187157884e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-118" data-row="118"><td>S harmonic 26</td><td>13</td><td>3.783716238e-05</td><td>3.7837162381033536e-05</td><td>1.0335e-15</td><td>2.0507567432476e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-119" data-row="119"><td>S harmonic 27</td><td>13</td><td>-1.891858119e-05</td><td>-1.891858119050759e-05</td><td>-5.0759e-16</td><td>2.0503783716238002e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-120" data-row="120"><td>S harmonic 3</td><td>1</td><td>-0.25</td><td>-0.2499999999999999</td><td>1.1102e-16</td><td>5.0700000000000003e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-121" data-row="121"><td>S harmonic 3</td><td>2</td><td>-0.1875</td><td>-0.18750000000000003</td><td>-2.7756e-17</td><td>5.0575000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-122" data-row="122"><td>S harmonic 3</td><td>3</td><td>-0.0234375</td><td>-0.023437500000000045</td><td>-4.5103e-17</td><td>5.2468749999999995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-123" data-row="123"><td>S harmonic 3</td><td>4</td><td>0.02012803819</td><td>0.02012803819444443</td><td>4.4444e-12</td><td>5.240256076379999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-124" data-row="124"><td>S harmonic 3</td><td>5</td><td>0.01035789207</td><td>0.010357892071759252</td><td>1.7593e-12</td><td>5.22071578414e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-125" data-row="125"><td>S harmonic 3</td><td>6</td><td>0.004805176346</td><td>0.004805176346390325</td><td>3.9032e-13</td><td>7.096103526920001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-126" data-row="126"><td>S harmonic 3</td><td>7</td><td>0.004284713101</td><td>0.004284713101485123</td><td>4.8512e-13</td><td>7.08569426202e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-127" data-row="127"><td>S harmonic 3</td><td>8</td><td>0.003284367466</td><td>0.0032843674664144026</td><td>4.144e-13</td><td>7.065687349320001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-128" data-row="128"><td>S harmonic 3</td><td>9</td><td>0.002260859277</td><td>0.002260859277179419</td><td>1.7942e-13</td><td>7.045217185540001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-129" data-row="129"><td>S harmonic 3</td><td>10</td><td>0.001762829643</td><td>0.001762829643385242</td><td>3.8524e-13</td><td>7.035256592860001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-130" data-row="130"><td>S harmonic 3</td><td>11</td><td>0.001451718673</td><td>0.0014517186734451025</td><td>4.451e-13</td><td>7.02903437346e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-131" data-row="131"><td>S harmonic 3</td><td>12</td><td>0.001173179929</td><td>0.0011731799294106859</td><td>4.1069e-13</td><td>7.02346359858e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-132" data-row="132"><td>S harmonic 3</td><td>13</td><td>0.0009595019662</td><td>0.0009595019661648952</td><td>-3.5105e-14</td><td>2.519190039324e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-133" data-row="133"><td>S harmonic 4</td><td>2</td><td>0.1875</td><td>0.1875</td><td>0</td><td>5.0575000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-134" data-row="134"><td>S harmonic 4</td><td>3</td><td>0.1041666667</td><td>0.10416666666666671</td><td>-3.3333e-11</td><td>5.04083333334e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-135" data-row="135"><td>S harmonic 4</td><td>4</td><td>0.01909722222</td><td>0.019097222222222262</td><td>2.2223e-12</td><td>5.23819444444e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-136" data-row="136"><td>S harmonic 4</td><td>5</td><td>-0.00390625</td><td>-0.003906249999999976</td><td>2.3852e-17</td><td>7.078125e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-137" data-row="137"><td>S harmonic 4</td><td>6</td><td>-0.003848888256</td><td>-0.003848888255931694</td><td>6.8306e-14</td><td>7.076977765120001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-138" data-row="138"><td>S harmonic 4</td><td>7</td><td>-0.003145002043</td><td>-0.0031450020432962664</td><td>-2.9627e-13</td><td>7.06290004086e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-139" data-row="139"><td>S harmonic 4</td><td>8</td><td>-0.00298576942</td><td>-0.0029857694203307343</td><td>-3.3073e-13</td><td>7.0597153884e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-140" data-row="140"><td>S harmonic 4</td><td>9</td><td>-0.002431829046</td><td>-0.0024318290459793505</td><td>2.065e-14</td><td>7.04863658092e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-141" data-row="141"><td>S harmonic 4</td><td>10</td><td>-0.001912181882</td><td>-0.001912181881960373</td><td>3.9627e-14</td><td>7.038243637640001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-142" data-row="142"><td>S harmonic 4</td><td>11</td><td>-0.001591179666</td><td>-0.0015911796658535802</td><td>1.4642e-13</td><td>7.03182359332e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-143" data-row="143"><td>S harmonic 4</td><td>12</td><td>-0.001346799079</td><td>-0.0013467990788651675</td><td>1.3483e-13</td><td>7.02693598158e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-144" data-row="144"><td>S harmonic 4</td><td>13</td><td>-0.001135073475</td><td>-0.0011350734751270455</td><td>-1.2705e-13</td><td>7.022701469500001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-145" data-row="145"><td>S harmonic 5</td><td>2</td><td>-0.09375</td><td>-0.09375000000000001</td><td>-1.3878e-17</td><td>5.3875e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-146" data-row="146"><td>S harmonic 5</td><td>3</td><td>-0.1119791667</td><td>-0.11197916666666669</td><td>3.3333e-11</td><td>5.042395833340001e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-147" data-row="147"><td>S harmonic 5</td><td>4</td><td>-0.05577256944</td><td>-0.055772569444444454</td><td>-4.4445e-12</td><td>5.311545138879999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-148" data-row="148"><td>S harmonic 5</td><td>5</td><td>-0.01284450955</td><td>-0.01284450954861112</td><td>1.3889e-12</td><td>5.2256890191e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-149" data-row="149"><td>S harmonic 5</td><td>6</td><td>0.0001543539542</td><td>0.00015435395417389574</td><td>-2.6104e-14</td><td>2.5030870790839997e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-150" data-row="150"><td>S harmonic 5</td><td>7</td><td>0.002104722325</td><td>0.0021047223252033463</td><td>2.0335e-13</td><td>7.0420944465e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-151" data-row="151"><td>S harmonic 5</td><td>8</td><td>0.002590777271</td><td>0.0025907772709966833</td><td>-3.3168e-15</td><td>7.051815545420001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-152" data-row="152"><td>S harmonic 5</td><td>9</td><td>0.002541851515</td><td>0.002541851515223785</td><td>2.2378e-13</td><td>7.0508370303e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-153" data-row="153"><td>S harmonic 5</td><td>10</td><td>0.002142535125</td><td>0.0021425351245082254</td><td>-4.9177e-13</td><td>7.042850702500001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-154" data-row="154"><td>S harmonic 5</td><td>11</td><td>0.001784799808</td><td>0.001784799808228999</td><td>2.29e-13</td><td>7.035695996160001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-155" data-row="155"><td>S harmonic 5</td><td>12</td><td>0.001526601703</td><td>0.0015266017031227614</td><td>1.2276e-13</td><td>7.03053203406e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-156" data-row="156"><td>S harmonic 5</td><td>13</td><td>0.001307569342</td><td>0.001307569341795226</td><td>-2.0477e-13</td><td>7.02615138684e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-157" data-row="157"><td>S harmonic 6</td><td>3</td><td>0.078125</td><td>0.07812499999999994</td><td>-5.5511e-17</td><td>5.35625e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-158" data-row="158"><td>S harmonic 6</td><td>4</td><td>0.07595486111</td><td>0.07595486111111113</td><td>1.1111e-12</td><td>5.35190972222e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-159" data-row="159"><td>S harmonic 6</td><td>5</td><td>0.03919813368</td><td>0.0391981336805556</td><td>5.556e-13</td><td>5.27839626736e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-160" data-row="160"><td>S harmonic 6</td><td>6</td><td>0.0148530654</td><td>0.014853065396532642</td><td>-3.4674e-12</td><td>5.2297061308e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-161" data-row="161"><td>S harmonic 6</td><td>7</td><td>0.005066873213</td><td>0.005066873212900706</td><td>-9.9294e-14</td><td>7.10133746426e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-162" data-row="162"><td>S harmonic 6</td><td>8</td><td>0.001200659217</td><td>0.0012006592170037962</td><td>3.7962e-15</td><td>7.02401318434e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-163" data-row="163"><td>S harmonic 6</td><td>9</td><td>-0.0004880865156</td><td>-0.0004880865155887184</td><td>1.1282e-14</td><td>2.509761730312e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-164" data-row="164"><td>S harmonic 6</td><td>10</td><td>-0.00106195143</td><td>-0.0010619514295405687</td><td>4.5943e-13</td><td>7.021239028600001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-165" data-row="165"><td>S harmonic 6</td><td>11</td><td>-0.001168436483</td><td>-0.0011684364826323504</td><td>3.6765e-13</td><td>7.023368729660001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-166" data-row="166"><td>S harmonic 6</td><td>12</td><td>-0.001145143702</td><td>-0.0011451437024875637</td><td>-4.8756e-13</td><td>7.022902874040001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-167" data-row="167"><td>S harmonic 6</td><td>13</td><td>-0.001075193082</td><td>-0.0010751930821129721</td><td>-1.1297e-13</td><td>7.02150386164e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-168" data-row="168"><td>S harmonic 7</td><td>3</td><td>-0.0390625</td><td>-0.039062499999999896</td><td>1.0408e-16</td><td>5.278124999999999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-169" data-row="169"><td>S harmonic 7</td><td>4</td><td>-0.06331380208</td><td>-0.06331380208333331</td><td>-3.3333e-12</td><td>5.32662760416e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-170" data-row="170"><td>S harmonic 7</td><td>5</td><td>-0.049565068</td><td>-0.04956506799768521</td><td>2.3148e-12</td><td>5.2991301359999996e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-171" data-row="171"><td>S harmonic 7</td><td>6</td><td>-0.02639009923</td><td>-0.026390099231107758</td><td>-1.1078e-12</td><td>5.25278019846e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-172" data-row="172"><td>S harmonic 7</td><td>7</td><td>-0.01199321708</td><td>-0.011993217075803168</td><td>4.1968e-12</td><td>5.22398643416e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-173" data-row="173"><td>S harmonic 7</td><td>8</td><td>-0.005185196227</td><td>-0.005185196226761674</td><td>2.3833e-13</td><td>7.103703924540001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-174" data-row="174"><td>S harmonic 7</td><td>9</td><td>-0.001776089397</td><td>-0.0017760893967961684</td><td>2.0383e-13</td><td>7.03552178794e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-175" data-row="175"><td>S harmonic 7</td><td>10</td><td>-8.192333266e-05</td><td>-8.192333266470302e-05</td><td>-4.703e-15</td><td>2.0516384666532002e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-176" data-row="176"><td>S harmonic 7</td><td>11</td><td>0.0006216205777</td><td>0.0006216205776852844</td><td>-1.4716e-14</td><td>2.512432411554e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-177" data-row="177"><td>S harmonic 7</td><td>12</td><td>0.0008737107987</td><td>0.0008737107987452748</td><td>4.5275e-14</td><td>2.517474215974e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-178" data-row="178"><td>S harmonic 7</td><td>13</td><td>0.0009485913165</td><td>0.0009485913164989625</td><td>-1.0375e-15</td><td>2.51897182633e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-179" data-row="179"><td>S harmonic 8</td><td>4</td><td>0.0341796875</td><td>0.034179687499999965</td><td>-3.4694e-17</td><td>5.268359375e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-180" data-row="180"><td>S harmonic 8</td><td>5</td><td>0.04730902778</td><td>0.04730902777777777</td><td>-2.2222e-12</td><td>5.29461805556e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-181" data-row="181"><td>S harmonic 8</td><td>6</td><td>0.03645070394</td><td>0.03645070393880209</td><td>-1.1979e-12</td><td>5.27290140788e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-182" data-row="182"><td>S harmonic 8</td><td>7</td><td>0.02204519358</td><td>0.022045193581914722</td><td>1.9147e-12</td><td>5.24409038716e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-183" data-row="183"><td>S harmonic 8</td><td>8</td><td>0.01249375691</td><td>0.012493756914662096</td><td>4.6621e-12</td><td>5.22498751382e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-184" data-row="184"><td>S harmonic 8</td><td>9</td><td>0.00686689722</td><td>0.006866897220106307</td><td>1.0631e-13</td><td>7.137337944400001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-185" data-row="185"><td>S harmonic 8</td><td>10</td><td>0.003496121257</td><td>0.0034961212569089364</td><td>-9.1063e-14</td><td>7.069922425140001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-186" data-row="186"><td>S harmonic 8</td><td>11</td><td>0.001579388581</td><td>0.0015793885808515092</td><td>-1.4849e-13</td><td>7.03158777162e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-187" data-row="187"><td>S harmonic 8</td><td>12</td><td>0.0005538137269</td><td>0.0005538137268518231</td><td>-4.8177e-14</td><td>2.511076274538e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-188" data-row="188"><td>S harmonic 8</td><td>13</td><td>4.738508965e-06</td><td>4.738508964978841e-06</td><td>-2.1159e-17</td><td>2.0050947701793e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-189" data-row="189"><td>S harmonic 9</td><td>4</td><td>-0.01708984375</td><td>-0.017089843749999986</td><td>1.3878e-17</td><td>5.2341796875e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-190" data-row="190"><td>S harmonic 9</td><td>5</td><td>-0.03485333478</td><td>-0.03485333478009258</td><td>-9.2579e-14</td><td>5.269706669559999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-191" data-row="191"><td>S harmonic 9</td><td>6</td><td>-0.03606061582</td><td>-0.036060615822120945</td><td>-2.1209e-12</td><td>5.27212123164e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-192" data-row="192"><td>S harmonic 9</td><td>7</td><td>-0.0266155965</td><td>-0.02661559650436841</td><td>-4.3684e-12</td><td>5.253231193e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-193" data-row="193"><td>S harmonic 9</td><td>8</td><td>-0.01701711998</td><td>-0.017017119981460944</td><td>-1.4609e-12</td><td>5.234034239959999e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-194" data-row="194"><td>S harmonic 9</td><td>9</td><td>-0.01047345923</td><td>-0.010473459227408355</td><td>2.5916e-12</td><td>5.22094691846e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-195" data-row="195"><td>S harmonic 9</td><td>10</td><td>-0.006243270719</td><td>-0.006243270718567557</td><td>4.3244e-13</td><td>7.12486541438e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-196" data-row="196"><td>S harmonic 9</td><td>11</td><td>-0.003511373171</td><td>-0.0035113731710339807</td><td>-3.3981e-14</td><td>7.070227463420001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-197" data-row="197"><td>S harmonic 9</td><td>12</td><td>-0.001832316909</td><td>-0.0018323169091353326</td><td>-1.3533e-13</td><td>7.036646338180001e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-198" data-row="198"><td>S harmonic 9</td><td>13</td><td>-0.0008384814283</td><td>-0.0008384814282575405</td><td>4.246e-14</td><td>2.5167696285659997e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-199">
+  <figcaption>One-particle structure factor S₁.</figcaption>
+  <div class="table-wrap"><table aria-label="One-particle structure factor S₁">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-199-row-199" data-row="199"><td>S1 harmonic 0</td><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-199-row-200" data-row="200"><td>S1 harmonic 0</td><td>2</td><td>-0.3125</td><td>-0.3125</td><td>0</td><td>5.0825e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-201" data-row="201"><td>S1 harmonic 0</td><td>3</td><td>-0.09375</td><td>-0.09375</td><td>0</td><td>5.3875e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-202" data-row="202"><td>S1 harmonic 0</td><td>4</td><td>0.01627604167</td><td>0.016276041666666675</td><td>-3.3333e-12</td><td>5.23255208334e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-203" data-row="203"><td>S1 harmonic 0</td><td>5</td><td>-0.08257378472</td><td>-0.0825737847222222</td><td>-2.2222e-12</td><td>5.36514756944e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-204" data-row="204"><td>S1 harmonic 0</td><td>6</td><td>-0.04077148438</td><td>-0.04077148437499999</td><td>5e-12</td><td>5.28154296876e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-205" data-row="205"><td>S1 harmonic 0</td><td>7</td><td>0.01841892038</td><td>0.018418920383531864</td><td>3.5319e-12</td><td>5.23683784076e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-206" data-row="206"><td>S1 harmonic 0</td><td>8</td><td>-0.04383319893</td><td>-0.04383319892673988</td><td>3.2601e-12</td><td>5.2876663978599995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-207" data-row="207"><td>S1 harmonic 0</td><td>9</td><td>-0.03392954635</td><td>-0.03392954634738448</td><td>2.6155e-12</td><td>5.2678590926999994e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-208" data-row="208"><td>S1 harmonic 0</td><td>10</td><td>0.01671238124</td><td>0.016712381241765405</td><td>1.7654e-12</td><td>5.23342476248e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-209" data-row="209"><td>S1 harmonic 0</td><td>11</td><td>-0.02402930407</td><td>-0.024029304066647352</td><td>3.3526e-12</td><td>5.2480586081399994e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-210" data-row="210"><td>S1 harmonic 0</td><td>12</td><td>-0.03094915187</td><td>-0.030949151866814528</td><td>3.1855e-12</td><td>5.26189830374e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-211" data-row="211"><td>S1 harmonic 0</td><td>13</td><td>0.01317777693</td><td>0.013177776927748455</td><td>-2.2515e-12</td><td>5.226355553859999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-212" data-row="212"><td>S1 harmonic 1</td><td>0</td><td>-1.0</td><td>-0.9999999999999999</td><td>1.1102e-16</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-199-row-213" data-row="213"><td>S1 harmonic 1</td><td>1</td><td>-0.25</td><td>-0.25</td><td>0</td><td>5.0700000000000003e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-214" data-row="214"><td>S1 harmonic 1</td><td>2</td><td>0.5</td><td>0.5</td><td>0</td><td>5.120000000000001e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-215" data-row="215"><td>S1 harmonic 1</td><td>3</td><td>0.1432291667</td><td>0.14322916666666666</td><td>-3.3333e-11</td><td>5.048645833340001e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-216" data-row="216"><td>S1 harmonic 1</td><td>4</td><td>-0.03797743056</td><td>-0.03797743055555557</td><td>4.4444e-12</td><td>5.275954861119999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-217" data-row="217"><td>S1 harmonic 1</td><td>5</td><td>0.1475604022</td><td>0.14756040219907404</td><td>-9.2595e-13</td><td>5.049512080440001e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-218" data-row="218"><td>S1 harmonic 1</td><td>6</td><td>0.06164414206</td><td>0.061644142056688826</td><td>-3.3112e-12</td><td>5.32328828412e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-219" data-row="219"><td>S1 harmonic 1</td><td>7</td><td>-0.04571135603</td><td>-0.04571135603351358</td><td>-3.5136e-12</td><td>5.291422712059999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-220" data-row="220"><td>S1 harmonic 1</td><td>8</td><td>0.07541900211</td><td>0.07541900211073897</td><td>7.3898e-13</td><td>5.3508380042199995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-221" data-row="221"><td>S1 harmonic 1</td><td>9</td><td>0.05347557773</td><td>0.05347557772553615</td><td>-4.4639e-12</td><td>5.3069511554599995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-222" data-row="222"><td>S1 harmonic 1</td><td>10</td><td>-0.04190407427</td><td>-0.04190407427308995</td><td>-3.09e-12</td><td>5.28380814854e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-223" data-row="223"><td>S1 harmonic 1</td><td>11</td><td>0.03910767511</td><td>0.03910767511453659</td><td>4.5366e-12</td><td>5.27821535022e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-224" data-row="224"><td>S1 harmonic 1</td><td>12</td><td>0.05118486369</td><td>0.051184863687444765</td><td>-2.5552e-12</td><td>5.30236972738e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-225" data-row="225"><td>S1 harmonic 1</td><td>13</td><td>-0.03356079789</td><td>-0.03356079789242124</td><td>-2.4212e-12</td><td>5.26712159578e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-226" data-row="226"><td>S1 harmonic 10</td><td>5</td><td>0.01538085938</td><td>0.015380859374999932</td><td>-5.0001e-12</td><td>5.2307617187599995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-227" data-row="227"><td>S1 harmonic 10</td><td>6</td><td>0.02725408107</td><td>0.027254081066743777</td><td>-3.2562e-12</td><td>5.254508162139999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-228" data-row="228"><td>S1 harmonic 10</td><td>7</td><td>0.02832565779</td><td>0.028325657785674672</td><td>-4.3253e-12</td><td>5.25665131558e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-229" data-row="229"><td>S1 harmonic 10</td><td>8</td><td>0.02311140563</td><td>0.023111405626082448</td><td>-3.9176e-12</td><td>5.2462228112599996e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-230" data-row="230"><td>S1 harmonic 10</td><td>9</td><td>0.01449731923</td><td>0.01449731922607525</td><td>-3.9247e-12</td><td>5.22899463846e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-231" data-row="231"><td>S1 harmonic 10</td><td>10</td><td>0.006246098908</td><td>0.006246098907735488</td><td>-2.6451e-13</td><td>7.12492197816e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-232" data-row="232"><td>S1 harmonic 10</td><td>11</td><td>0.006405727927</td><td>0.006405727926729344</td><td>-2.7066e-13</td><td>7.12811455854e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-233" data-row="233"><td>S1 harmonic 10</td><td>12</td><td>0.008071629661</td><td>0.008071629660847528</td><td>-1.5247e-13</td><td>7.16143259322e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-234" data-row="234"><td>S1 harmonic 10</td><td>13</td><td>-0.0001769051814</td><td>-0.0001769051813845375</td><td>1.5462e-14</td><td>2.503538103628e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-235" data-row="235"><td>S1 harmonic 11</td><td>5</td><td>-0.007690429688</td><td>-0.007690429687499883</td><td>5.0012e-13</td><td>7.153808593760001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-236" data-row="236"><td>S1 harmonic 11</td><td>6</td><td>-0.01875154472</td><td>-0.01875154471691738</td><td>3.0826e-12</td><td>5.23750308944e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-237" data-row="237"><td>S1 harmonic 11</td><td>7</td><td>-0.02441788701</td><td>-0.024417887008729815</td><td>1.2702e-12</td><td>5.24883577402e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-238" data-row="238"><td>S1 harmonic 11</td><td>8</td><td>-0.0221864045</td><td>-0.022186404502195514</td><td>-2.1955e-12</td><td>5.244372809e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-239" data-row="239"><td>S1 harmonic 11</td><td>9</td><td>-0.01605467746</td><td>-0.016054677463287752</td><td>-3.2878e-12</td><td>5.23210935492e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-240" data-row="240"><td>S1 harmonic 11</td><td>10</td><td>-0.0111154118</td><td>-0.011115411797983733</td><td>2.0163e-12</td><td>5.222230823599999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-241" data-row="241"><td>S1 harmonic 11</td><td>11</td><td>-0.010341657</td><td>-0.010341656995774794</td><td>4.2252e-12</td><td>5.220683314e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-242" data-row="242"><td>S1 harmonic 11</td><td>12</td><td>-0.008030332288</td><td>-0.008030332287800458</td><td>1.9954e-13</td><td>7.16060664576e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-243" data-row="243"><td>S1 harmonic 11</td><td>13</td><td>-0.001448277762</td><td>-0.0014482777615216133</td><td>4.7839e-13</td><td>7.028965555240001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-244" data-row="244"><td>S1 harmonic 12</td><td>6</td><td>0.007049560547</td><td>0.007049560546874973</td><td>-1.2503e-13</td><td>7.140991210940001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-245" data-row="245"><td>S1 harmonic 12</td><td>7</td><td>0.01559121717</td><td>0.015591217166602354</td><td>-3.3976e-12</td><td>5.231182434339999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-246" data-row="246"><td>S1 harmonic 12</td><td>8</td><td>0.0187576545</td><td>0.018757654499615164</td><td>-3.8483e-13</td><td>5.2375153089999995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-247" data-row="247"><td>S1 harmonic 12</td><td>9</td><td>0.01728643232</td><td>0.01728643231635558</td><td>-3.6444e-12</td><td>5.23457286464e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-248" data-row="248"><td>S1 harmonic 12</td><td>10</td><td>0.01481153271</td><td>0.014811532706848901</td><td>-3.1511e-12</td><td>5.2296230654199995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-249" data-row="249"><td>S1 harmonic 12</td><td>11</td><td>0.01267199966</td><td>0.012671999658747464</td><td>-1.2525e-12</td><td>5.225343999319999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-250" data-row="250"><td>S1 harmonic 12</td><td>12</td><td>0.008696286848</td><td>0.008696286848223296</td><td>2.233e-13</td><td>7.173925736960001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-251" data-row="251"><td>S1 harmonic 12</td><td>13</td><td>0.004298281913</td><td>0.004298281913484151</td><td>4.8415e-13</td><td>7.085965638260001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-252" data-row="252"><td>S1 harmonic 13</td><td>6</td><td>-0.003524780273</td><td>-0.0035247802734374827</td><td>-4.3748e-13</td><td>7.07049560546e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-253" data-row="253"><td>S1 harmonic 13</td><td>7</td><td>-0.01012679677</td><td>-0.010126796769507108</td><td>4.9289e-13</td><td>5.22025359354e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-254" data-row="254"><td>S1 harmonic 13</td><td>8</td><td>-0.01499607686</td><td>-0.01499607685866512</td><td>1.3349e-12</td><td>5.22999215372e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-255" data-row="255"><td>S1 harmonic 13</td><td>9</td><td>-0.01624052105</td><td>-0.01624052104530717</td><td>4.6928e-12</td><td>5.2324810420999996e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-256" data-row="256"><td>S1 harmonic 13</td><td>10</td><td>-0.01498198003</td><td>-0.014981980030108408</td><td>-1.0841e-13</td><td>5.22996396006e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-257" data-row="257"><td>S1 harmonic 13</td><td>11</td><td>-0.0125216924</td><td>-0.012521692404412248</td><td>-4.4122e-12</td><td>5.2250433848e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-258" data-row="258"><td>S1 harmonic 13</td><td>12</td><td>-0.009049303257</td><td>-0.009049303256657601</td><td>3.424e-13</td><td>7.18098606514e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-259" data-row="259"><td>S1 harmonic 13</td><td>13</td><td>-0.006457204366</td><td>-0.00645720436607996</td><td>-7.996e-14</td><td>7.12914408732e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-260" data-row="260"><td>S1 harmonic 14</td><td>7</td><td>0.003273010254</td><td>0.003273010253906221</td><td>-9.3779e-14</td><td>7.06546020508e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-261" data-row="261"><td>S1 harmonic 14</td><td>8</td><td>0.00853218267</td><td>0.008532182669933927</td><td>-6.6072e-14</td><td>7.1706436534e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-262" data-row="262"><td>S1 harmonic 14</td><td>9</td><td>0.01232853596</td><td>0.012328535959696865</td><td>-3.0313e-13</td><td>5.2246570719199995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-263" data-row="263"><td>S1 harmonic 14</td><td>10</td><td>0.0132804213</td><td>0.013280421296125278</td><td>-3.8747e-12</td><td>5.2265608426e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-264" data-row="264"><td>S1 harmonic 14</td><td>11</td><td>0.01213368398</td><td>0.01213368397706476</td><td>-2.9352e-12</td><td>5.2242673679599995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-265" data-row="265"><td>S1 harmonic 14</td><td>12</td><td>0.01012086983</td><td>0.010120869833299333</td><td>3.2993e-12</td><td>5.22024173966e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-266" data-row="266"><td>S1 harmonic 14</td><td>13</td><td>0.00867488316</td><td>0.008674883160071539</td><td>7.1538e-14</td><td>7.173497663200001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-267" data-row="267"><td>S1 harmonic 15</td><td>7</td><td>-0.001636505127</td><td>-0.0016365051269530762</td><td>4.6924e-14</td><td>7.032730102540001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-268" data-row="268"><td>S1 harmonic 15</td><td>8</td><td>-0.005358020138</td><td>-0.005358020137530492</td><td>4.6951e-13</td><td>7.10716040276e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-269" data-row="269"><td>S1 harmonic 15</td><td>9</td><td>-0.009241334017</td><td>-0.009241334017013532</td><td>-1.3531e-14</td><td>7.184826680340001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-270" data-row="270"><td>S1 harmonic 15</td><td>10</td><td>-0.01131045012</td><td>-0.01131045011767166</td><td>2.3283e-12</td><td>5.2226209002399994e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-271" data-row="271"><td>S1 harmonic 15</td><td>11</td><td>-0.01142877596</td><td>-0.011428775959362864</td><td>6.3714e-13</td><td>5.222857551919999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-272" data-row="272"><td>S1 harmonic 15</td><td>12</td><td>-0.01046099406</td><td>-0.010460994060286385</td><td>-2.8639e-13</td><td>5.22092198812e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-273" data-row="273"><td>S1 harmonic 15</td><td>13</td><td>-0.009327327593</td><td>-0.009327327593184605</td><td>-1.8461e-13</td><td>7.18654655186e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-274" data-row="274"><td>S1 harmonic 16</td><td>8</td><td>0.001534223557</td><td>0.0015342235565184896</td><td>-4.8151e-13</td><td>7.03068447114e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-275" data-row="275"><td>S1 harmonic 16</td><td>9</td><td>0.004632624525</td><td>0.004632624524556459</td><td>-4.4354e-13</td><td>7.092652490500001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-276" data-row="276"><td>S1 harmonic 16</td><td>10</td><td>0.007616553597</td><td>0.007616553596572405</td><td>-4.2759e-13</td><td>7.15233107194e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-277" data-row="277"><td>S1 harmonic 16</td><td>11</td><td>0.00931086286</td><td>0.00931086285996615</td><td>-3.385e-14</td><td>7.1862172572e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-278" data-row="278"><td>S1 harmonic 16</td><td>12</td><td>0.009677973448</td><td>0.00967797344802208</td><td>2.2081e-14</td><td>7.193559468960001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-279" data-row="279"><td>S1 harmonic 16</td><td>13</td><td>0.009174113955</td><td>0.009174113955489768</td><td>4.8977e-13</td><td>7.1834822791e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-280" data-row="280"><td>S1 harmonic 17</td><td>8</td><td>-0.0007671117783</td><td>-0.0007671117782591629</td><td>4.0837e-14</td><td>2.515342235566e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-281" data-row="281"><td>S1 harmonic 17</td><td>9</td><td>-0.002828986461</td><td>-0.0028289864610524075</td><td>-5.2408e-14</td><td>7.05657972922e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-282" data-row="282"><td>S1 harmonic 17</td><td>10</td><td>-0.005461641059</td><td>-0.005461641059052097</td><td>-5.2097e-14</td><td>7.109232821180001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-283" data-row="283"><td>S1 harmonic 17</td><td>11</td><td>-0.007554290412</td><td>-0.007554290412441927</td><td>-4.4193e-13</td><td>7.15108580824e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-284" data-row="284"><td>S1 harmonic 17</td><td>12</td><td>-0.008549734505</td><td>-0.008549734505013758</td><td>-1.3758e-14</td><td>7.1709946901e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-285" data-row="285"><td>S1 harmonic 17</td><td>13</td><td>-0.008565778023</td><td>-0.008565778023183451</td><td>-1.8345e-13</td><td>7.17131556046e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-286" data-row="286"><td>S1 harmonic 18</td><td>9</td><td>0.0007244944572</td><td>0.0007244944572448366</td><td>4.4837e-14</td><td>2.514489889144e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-287" data-row="287"><td>S1 harmonic 18</td><td>10</td><td>0.002481229141</td><td>0.002481229141106991</td><td>1.0699e-13</td><td>7.04962458282e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-288" data-row="288"><td>S1 harmonic 18</td><td>11</td><td>0.004613304272</td><td>0.004613304272498995</td><td>4.9899e-13</td><td>7.09226608544e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-289" data-row="289"><td>S1 harmonic 18</td><td>12</td><td>0.006275948659</td><td>0.006275948658810999</td><td>-1.89e-13</td><td>7.125518973180001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-290" data-row="290"><td>S1 harmonic 18</td><td>13</td><td>0.007129091829</td><td>0.007129091829238985</td><td>2.3899e-13</td><td>7.142581836580001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-291" data-row="291"><td>S1 harmonic 19</td><td>9</td><td>-0.0003622472286</td><td>-0.00036224722862237234</td><td>-2.2372e-14</td><td>2.507244944572e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-292" data-row="292"><td>S1 harmonic 19</td><td>10</td><td>-0.001483499815</td><td>-0.0014834998147395869</td><td>2.6041e-13</td><td>7.0296699963e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-293" data-row="293"><td>S1 harmonic 19</td><td>11</td><td>-0.003188966289</td><td>-0.0031889662891147457</td><td>-1.1475e-13</td><td>7.063779325780001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-294" data-row="294"><td>S1 harmonic 19</td><td>12</td><td>-0.004859982468</td><td>-0.004859982468031627</td><td>-3.1627e-14</td><td>7.097199649360001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-295" data-row="295"><td>S1 harmonic 19</td><td>13</td><td>-0.006025154806</td><td>-0.0060251548055025635</td><td>4.9744e-13</td><td>7.12050309612e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-296" data-row="296"><td>S1 harmonic 2</td><td>1</td><td>0.5</td><td>0.49999999999999994</td><td>-5.5511e-17</td><td>5.120000000000001e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-297" data-row="297"><td>S1 harmonic 2</td><td>2</td><td>-0.125</td><td>-0.12499999999999993</td><td>6.9389e-17</td><td>5.0450000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-298" data-row="298"><td>S1 harmonic 2</td><td>3</td><td>-0.02604166667</td><td>-0.02604166666666663</td><td>3.3334e-12</td><td>5.2520833333399995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-299" data-row="299"><td>S1 harmonic 2</td><td>4</td><td>0.01779513889</td><td>0.017795138888888905</td><td>-1.1111e-12</td><td>5.23559027778e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-300" data-row="300"><td>S1 harmonic 2</td><td>5</td><td>-0.1206416377</td><td>-0.12064163773148143</td><td>-3.1481e-11</td><td>5.044128327540001e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-301" data-row="301"><td>S1 harmonic 2</td><td>6</td><td>-0.02833321654</td><td>-0.028333216537663932</td><td>2.3361e-12</td><td>5.25666643308e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-302" data-row="302"><td>S1 harmonic 2</td><td>7</td><td>0.04500562644</td><td>0.04500562644299166</td><td>2.9917e-12</td><td>5.290011252879999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-303" data-row="303"><td>S1 harmonic 2</td><td>8</td><td>-0.06561594063</td><td>-0.06561594063035417</td><td>-3.5418e-13</td><td>5.33123188126e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-304" data-row="304"><td>S1 harmonic 2</td><td>9</td><td>-0.03427604879</td><td>-0.03427604879379598</td><td>-3.796e-12</td><td>5.268552097579999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-305" data-row="305"><td>S1 harmonic 2</td><td>10</td><td>0.04545736434</td><td>0.04545736433995894</td><td>-4.1057e-14</td><td>5.29091472868e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-306" data-row="306"><td>S1 harmonic 2</td><td>11</td><td>-0.03409665942</td><td>-0.03409665941992914</td><td>7.086e-14</td><td>5.26819331884e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-307" data-row="307"><td>S1 harmonic 2</td><td>12</td><td>-0.03879019409</td><td>-0.03879019409028955</td><td>-2.8955e-13</td><td>5.2775803881799994e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-308" data-row="308"><td>S1 harmonic 2</td><td>13</td><td>0.03772049749</td><td>0.03772049748512162</td><td>-4.8784e-12</td><td>5.275440994979999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-309" data-row="309"><td>S1 harmonic 20</td><td>10</td><td>0.0003441348672</td><td>0.0003441348671912633</td><td>-8.7367e-15</td><td>2.506882697344e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-310" data-row="310"><td>S1 harmonic 20</td><td>11</td><td>0.001318939114</td><td>0.001318939114203824</td><td>2.0382e-13</td><td>7.026378782280001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-311" data-row="311"><td>S1 harmonic 20</td><td>12</td><td>0.002723720941</td><td>0.002723720940857713</td><td>-1.4229e-13</td><td>7.05447441882e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-312" data-row="312"><td>S1 harmonic 20</td><td>13</td><td>0.004091885849</td><td>0.004091885848683767</td><td>-3.1623e-13</td><td>7.081837716980001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-313" data-row="313"><td>S1 harmonic 21</td><td>10</td><td>-0.0001720674336</td><td>-0.00017206743359561295</td><td>4.3871e-15</td><td>2.503441348672e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-314" data-row="314"><td>S1 harmonic 21</td><td>11</td><td>-0.0007750705856</td><td>-0.000775070585554975</td><td>4.5025e-14</td><td>2.5155014117119997e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-315" data-row="315"><td>S1 harmonic 21</td><td>12</td><td>-0.00182883548</td><td>-0.001828835479887939</td><td>1.1206e-13</td><td>7.0365767096e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-316" data-row="316"><td>S1 harmonic 21</td><td>13</td><td>-0.003057141912</td><td>-0.003057141911536956</td><td>4.6304e-13</td><td>7.06114283824e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-317" data-row="317"><td>S1 harmonic 22</td><td>11</td><td>0.0001642461866</td><td>0.0001642461866140141</td><td>1.4014e-14</td><td>2.5032849237319997e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-318" data-row="318"><td>S1 harmonic 22</td><td>12</td><td>0.0006962799729</td><td>0.0006962799729340469</td><td>3.4047e-14</td><td>2.513925599458e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-319" data-row="319"><td>S1 harmonic 22</td><td>13</td><td>0.001582874937</td><td>0.0015828749368753676</td><td>-1.2463e-13</td><td>7.03165749874e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-320" data-row="320"><td>S1 harmonic 23</td><td>11</td><td>-8.212309331e-05</td><td>-8.21230933070142e-05</td><td>2.9858e-15</td><td>2.0516424618662002e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-321" data-row="321"><td>S1 harmonic 23</td><td>12</td><td>-0.0004034194087</td><td>-0.0004034194086850788</td><td>1.4921e-14</td><td>2.508068388174e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-322" data-row="322"><td>S1 harmonic 23</td><td>13</td><td>-0.001037244158</td><td>-0.0010372441582000849</td><td>-2.0008e-13</td><td>7.020744883160001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-323" data-row="323"><td>S1 harmonic 24</td><td>12</td><td>7.870129775e-05</td><td>7.87012977524893e-05</td><td>2.4893e-15</td><td>2.0515740259550002e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-324" data-row="324"><td>S1 harmonic 24</td><td>13</td><td>0.000365659511</td><td>0.0003656595110255347</td><td>2.5535e-14</td><td>2.50731319022e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-325" data-row="325"><td>S1 harmonic 25</td><td>12</td><td>-3.935064888e-05</td><td>-3.935064887621756e-05</td><td>3.7824e-15</td><td>2.0507870129776e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-326" data-row="326"><td>S1 harmonic 25</td><td>13</td><td>-0.0002093589278</td><td>-0.00020935892780972953</td><td>-9.7295e-15</td><td>2.504187178556e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-327" data-row="327"><td>S1 harmonic 26</td><td>13</td><td>3.783716238e-05</td><td>3.783716238102567e-05</td><td>1.0257e-15</td><td>2.0507567432476e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-328" data-row="328"><td>S1 harmonic 27</td><td>13</td><td>-1.891858119e-05</td><td>-1.891858119037868e-05</td><td>-3.7868e-16</td><td>2.0503783716238002e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-329" data-row="329"><td>S1 harmonic 3</td><td>1</td><td>-0.25</td><td>-0.2499999999999999</td><td>1.1102e-16</td><td>5.0700000000000003e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-330" data-row="330"><td>S1 harmonic 3</td><td>2</td><td>-0.15625</td><td>-0.15625000000000014</td><td>-1.3878e-16</td><td>5.0512500000000004e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-331" data-row="331"><td>S1 harmonic 3</td><td>3</td><td>-0.0859375</td><td>-0.08593750000000007</td><td>-6.9389e-17</td><td>5.371875e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-332" data-row="332"><td>S1 harmonic 3</td><td>4</td><td>0.01372612847</td><td>0.013726128472222222</td><td>2.2222e-12</td><td>5.22745225694e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-333" data-row="333"><td>S1 harmonic 3</td><td>5</td><td>0.1005768953</td><td>0.10057689525462958</td><td>-4.537e-11</td><td>5.0401153790600006e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-334" data-row="334"><td>S1 harmonic 3</td><td>6</td><td>0.00928624471</td><td>0.00928624471028642</td><td>2.8642e-13</td><td>7.185724894200001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-335" data-row="335"><td>S1 harmonic 3</td><td>7</td><td>-0.0231236815</td><td>-0.023123681496200248</td><td>3.7998e-12</td><td>5.2462473629999995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-336" data-row="336"><td>S1 harmonic 3</td><td>8</td><td>0.06813065057</td><td>0.06813065056815557</td><td>-1.8444e-12</td><td>5.33626130114e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-337" data-row="337"><td>S1 harmonic 3</td><td>9</td><td>0.02664720824</td><td>0.026647208240474226</td><td>4.7422e-13</td><td>5.25329441648e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-338" data-row="338"><td>S1 harmonic 3</td><td>10</td><td>-0.03218290488</td><td>-0.032182904883745006</td><td>-3.745e-12</td><td>5.26436580976e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-339" data-row="339"><td>S1 harmonic 3</td><td>11</td><td>0.04070336366</td><td>0.04070336365938106</td><td>-6.1894e-13</td><td>5.28140672732e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-340" data-row="340"><td>S1 harmonic 3</td><td>12</td><td>0.03466875907</td><td>0.03466875906768195</td><td>-2.318e-12</td><td>5.269337518139999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-341" data-row="341"><td>S1 harmonic 3</td><td>13</td><td>-0.03003621683</td><td>-0.030036216833909574</td><td>-3.9096e-12</td><td>5.26007243366e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-342" data-row="342"><td>S1 harmonic 4</td><td>2</td><td>0.1875</td><td>0.1875000000000002</td><td>1.9429e-16</td><td>5.0575000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-343" data-row="343"><td>S1 harmonic 4</td><td>3</td><td>0.1458333333</td><td>0.14583333333333343</td><td>3.3333e-11</td><td>5.0491666666600005e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-344" data-row="344"><td>S1 harmonic 4</td><td>4</td><td>0.0068359375</td><td>0.0068359375000000165</td><td>1.648e-17</td><td>7.13671875e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-345" data-row="345"><td>S1 harmonic 4</td><td>5</td><td>-0.05485930266</td><td>-0.054859302662036924</td><td>-2.0369e-12</td><td>5.30971860532e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-346" data-row="346"><td>S1 harmonic 4</td><td>6</td><td>0.009334422924</td><td>0.009334422923900519</td><td>-9.9481e-14</td><td>7.186688458480001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-347" data-row="347"><td>S1 harmonic 4</td><td>7</td><td>0.007197318057</td><td>0.007197318057464461</td><td>4.6446e-13</td><td>7.14394636114e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-348" data-row="348"><td>S1 harmonic 4</td><td>8</td><td>-0.05832889946</td><td>-0.058328899458275525</td><td>1.7245e-12</td><td>5.31665779892e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-349" data-row="349"><td>S1 harmonic 4</td><td>9</td><td>-0.01281724218</td><td>-0.01281724218169081</td><td>-1.6908e-12</td><td>5.22563448436e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-350" data-row="350"><td>S1 harmonic 4</td><td>10</td><td>0.02152346878</td><td>0.02152346878473462</td><td>4.7346e-12</td><td>5.24304693756e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-351" data-row="351"><td>S1 harmonic 4</td><td>11</td><td>-0.04067856177</td><td>-0.040678561774899424</td><td>-4.8994e-12</td><td>5.2813571235399995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-352" data-row="352"><td>S1 harmonic 4</td><td>12</td><td>-0.02401466656</td><td>-0.024014666557391373</td><td>2.6086e-12</td><td>5.248029333119999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-353" data-row="353"><td>S1 harmonic 4</td><td>13</td><td>0.02523955463</td><td>0.025239554630528804</td><td>5.288e-13</td><td>5.250479109259999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-354" data-row="354"><td>S1 harmonic 5</td><td>2</td><td>-0.09375</td><td>-0.09375000000000008</td><td>-8.3267e-17</td><td>5.3875e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-355" data-row="355"><td>S1 harmonic 5</td><td>3</td><td>-0.1223958333</td><td>-0.12239583333333337</td><td>-3.3333e-11</td><td>5.0444791666600004e-11</td><td>inside</td></tr>
+  <tr id="table-199-row-356" data-row="356"><td>S1 harmonic 5</td><td>4</td><td>-0.04031032986</td><td>-0.04031032986111112</td><td>-1.1111e-12</td><td>5.2806206597199996e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-357" data-row="357"><td>S1 harmonic 5</td><td>5</td><td>-0.001652470341</td><td>-0.0016524703414352224</td><td>-4.3522e-13</td><td>7.03304940682e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-358" data-row="358"><td>S1 harmonic 5</td><td>6</td><td>-0.02680371131</td><td>-0.026803711314260244</td><td>-4.2602e-12</td><td>5.25360742262e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-359" data-row="359"><td>S1 harmonic 5</td><td>7</td><td>-0.00212072757</td><td>-0.002120727570459181</td><td>-4.5918e-13</td><td>7.0424145514e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-360" data-row="360"><td>S1 harmonic 5</td><td>8</td><td>0.03677335722</td><td>0.03677335721761273</td><td>-2.3873e-12</td><td>5.2735467144399995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-361" data-row="361"><td>S1 harmonic 5</td><td>9</td><td>-0.004177481543</td><td>-0.004177481543427756</td><td>-4.2776e-13</td><td>7.083549630860001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-362" data-row="362"><td>S1 harmonic 5</td><td>10</td><td>-0.01510927532</td><td>-0.015109275315779833</td><td>4.2202e-12</td><td>5.23021855064e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-363" data-row="363"><td>S1 harmonic 5</td><td>11</td><td>0.03391969899</td><td>0.03391969899024025</td><td>2.4025e-13</td><td>5.26783939798e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-364" data-row="364"><td>S1 harmonic 5</td><td>12</td><td>0.01090426758</td><td>0.010904267576778972</td><td>-3.221e-12</td><td>5.22180853516e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-365" data-row="365"><td>S1 harmonic 5</td><td>13</td><td>-0.02101789738</td><td>-0.02101789738233028</td><td>-2.3303e-12</td><td>5.24203579476e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-366" data-row="366"><td>S1 harmonic 6</td><td>3</td><td>0.078125</td><td>0.07812499999999994</td><td>-5.5511e-17</td><td>5.35625e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-367" data-row="367"><td>S1 harmonic 6</td><td>4</td><td>0.06727430556</td><td>0.06727430555555557</td><td>-4.4444e-12</td><td>5.3345486111199995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-368" data-row="368"><td>S1 harmonic 6</td><td>5</td><td>0.0445827908</td><td>0.04458279079861125</td><td>-1.3888e-12</td><td>5.2891655816e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-369" data-row="369"><td>S1 harmonic 6</td><td>6</td><td>0.0350416207</td><td>0.035041620701919414</td><td>1.9194e-12</td><td>5.2700832414e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-370" data-row="370"><td>S1 harmonic 6</td><td>7</td><td>0.002109803094</td><td>0.0021098030938042547</td><td>-1.9575e-13</td><td>7.04219606188e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-371" data-row="371"><td>S1 harmonic 6</td><td>8</td><td>-0.01579822777</td><td>-0.01579822777230053</td><td>-2.3005e-12</td><td>5.231596455539999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-372" data-row="372"><td>S1 harmonic 6</td><td>9</td><td>0.01297988287</td><td>0.012979882869087675</td><td>-9.1233e-13</td><td>5.22595976574e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-373" data-row="373"><td>S1 harmonic 6</td><td>10</td><td>0.006764275332</td><td>0.006764275332151487</td><td>1.5149e-13</td><td>7.13528550664e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-374" data-row="374"><td>S1 harmonic 6</td><td>11</td><td>-0.02652577291</td><td>-0.026525772907541403</td><td>2.4586e-12</td><td>5.25305154582e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-375" data-row="375"><td>S1 harmonic 6</td><td>12</td><td>-0.001873115433</td><td>-0.001873115432670153</td><td>3.2985e-13</td><td>7.03746230866e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-376" data-row="376"><td>S1 harmonic 6</td><td>13</td><td>0.0136279159</td><td>0.013627915901852078</td><td>1.8521e-12</td><td>5.2272558318e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-377" data-row="377"><td>S1 harmonic 7</td><td>3</td><td>-0.0390625</td><td>-0.03906249999999982</td><td>1.8041e-16</td><td>5.278124999999999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-378" data-row="378"><td>S1 harmonic 7</td><td>4</td><td>-0.06070963542</td><td>-0.060709635416666664</td><td>3.3333e-12</td><td>5.32141927084e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-379" data-row="379"><td>S1 harmonic 7</td><td>5</td><td>-0.05429642289</td><td>-0.054296422887731496</td><td>2.2685e-12</td><td>5.308592845779999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-380" data-row="380"><td>S1 harmonic 7</td><td>6</td><td>-0.0312050007</td><td>-0.031205000700774</td><td>-7.74e-13</td><td>5.2624100014e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-381" data-row="381"><td>S1 harmonic 7</td><td>7</td><td>-0.003188448384</td><td>-0.0031884483839749495</td><td>2.5051e-14</td><td>7.063768967680001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-382" data-row="382"><td>S1 harmonic 7</td><td>8</td><td>0.001279329754</td><td>0.0012793297536251803</td><td>-3.7482e-13</td><td>7.02558659508e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-383" data-row="383"><td>S1 harmonic 7</td><td>9</td><td>-0.01467444993</td><td>-0.01467444993311962</td><td>-3.1196e-12</td><td>5.2293488998599996e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-384" data-row="384"><td>S1 harmonic 7</td><td>10</td><td>-0.0009349685042</td><td>-0.0009349685042438114</td><td>-4.3811e-14</td><td>2.518699370084e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-385" data-row="385"><td>S1 harmonic 7</td><td>11</td><td>0.0171489175</td><td>0.01714891750141228</td><td>1.4123e-12</td><td>5.234297834999999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-386" data-row="386"><td>S1 harmonic 7</td><td>12</td><td>-0.005294607061</td><td>-0.0052946070612325214</td><td>-2.3252e-13</td><td>7.105892141220001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-387" data-row="387"><td>S1 harmonic 7</td><td>13</td><td>-0.008581846951</td><td>-0.00858184695095393</td><td>4.6069e-14</td><td>7.17163693902e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-388" data-row="388"><td>S1 harmonic 8</td><td>4</td><td>0.0341796875</td><td>0.034179687499999965</td><td>-3.4694e-17</td><td>5.268359375e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-389" data-row="389"><td>S1 harmonic 8</td><td>5</td><td>0.04904513889</td><td>0.04904513888888893</td><td>-1.1111e-12</td><td>5.29809027778e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-390" data-row="390"><td>S1 harmonic 8</td><td>6</td><td>0.0343454149</td><td>0.034345414903428816</td><td>3.4288e-12</td><td>5.268690829799999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-391" data-row="391"><td>S1 harmonic 8</td><td>7</td><td>0.01559162061</td><td>0.015591620614008652</td><td>4.0087e-12</td><td>5.2311832412199994e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-392" data-row="392"><td>S1 harmonic 8</td><td>8</td><td>0.01322605786</td><td>0.013226057862548742</td><td>2.5487e-12</td><td>5.2264521157199995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-393" data-row="393"><td>S1 harmonic 8</td><td>9</td><td>0.01580418652</td><td>0.015804186515704297</td><td>-4.2957e-12</td><td>5.23160837304e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-394" data-row="394"><td>S1 harmonic 8</td><td>10</td><td>0.0009329997203</td><td>0.0009329997202677534</td><td>-3.2247e-14</td><td>2.518659994406e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-395" data-row="395"><td>S1 harmonic 8</td><td>11</td><td>-0.006011492935</td><td>-0.006011492935208536</td><td>-2.0854e-13</td><td>7.1202298587e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-396" data-row="396"><td>S1 harmonic 8</td><td>12</td><td>0.009711804995</td><td>0.009711804994846042</td><td>-1.5396e-13</td><td>7.1942360999e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-397" data-row="397"><td>S1 harmonic 8</td><td>13</td><td>0.00471031835</td><td>0.004710318350353646</td><td>3.5365e-13</td><td>7.094206367e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-398" data-row="398"><td>S1 harmonic 9</td><td>4</td><td>-0.01708984375</td><td>-0.017089843749999972</td><td>2.7756e-17</td><td>5.2341796875e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-399" data-row="399"><td>S1 harmonic 9</td><td>5</td><td>-0.03543203848</td><td>-0.035432038483796356</td><td>-3.7964e-12</td><td>5.27086407696e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-400" data-row="400"><td>S1 harmonic 9</td><td>6</td><td>-0.03456574899</td><td>-0.034565748991789665</td><td>-1.7897e-12</td><td>5.269131497979999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-401" data-row="401"><td>S1 harmonic 9</td><td>7</td><td>-0.02518777141</td><td>-0.025187771408646184</td><td>1.3538e-12</td><td>5.2503755428199995e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-402" data-row="402"><td>S1 harmonic 9</td><td>8</td><td>-0.0198799838</td><td>-0.019879983800510686</td><td>-5.1069e-13</td><td>5.239759967599999e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-403" data-row="403"><td>S1 harmonic 9</td><td>9</td><td>-0.01377372682</td><td>-0.01377372682002935</td><td>-2.935e-14</td><td>5.22754745364e-12</td><td>inside</td></tr>
+  <tr id="table-199-row-404" data-row="404"><td>S1 harmonic 9</td><td>10</td><td>-0.001514186704</td><td>-0.001514186704448876</td><td>-4.4888e-13</td><td>7.030283734080001e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-405" data-row="405"><td>S1 harmonic 9</td><td>11</td><td>-0.0002640524172</td><td>-0.00026405241720024665</td><td>-2.4666e-16</td><td>2.505281048344e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-406" data-row="406"><td>S1 harmonic 9</td><td>12</td><td>-0.008667418864</td><td>-0.008667418863861912</td><td>1.3809e-13</td><td>7.17334837728e-13</td><td>inside</td></tr>
+  <tr id="table-199-row-407" data-row="407"><td>S1 harmonic 9</td><td>13</td><td>-0.0003106212436</td><td>-0.00031062124364575447</td><td>-4.5754e-14</td><td>2.506212424872e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-422">
+  <figcaption>Integrated weight Φ₂. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Integrated weight Φ₂">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-422-row-422" data-row="422"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-422-row-423" data-row="423"><td>1</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-422-row-424" data-row="424"><td>2</td><td>0.3125</td><td>0.3125</td><td>0</td><td>5.0825e-11</td><td>inside</td></tr>
+  <tr id="table-422-row-425" data-row="425"><td>3</td><td>0.09375</td><td>0.09375</td><td>0</td><td>5.3875e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-426" data-row="426"><td>4</td><td>-0.0263671875</td><td>-0.0263671875</td><td>0</td><td>5.252734375e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-427" data-row="427"><td>5</td><td>0.08148871528</td><td>0.08148871527777778</td><td>-2.2222e-12</td><td>5.36297743056e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-428" data-row="428"><td>6</td><td>0.05053823966</td><td>0.050538239655671294</td><td>-4.3287e-12</td><td>5.30107647932e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-429" data-row="429"><td>7</td><td>-0.0136077198</td><td>-0.013607719798146943</td><td>1.8531e-12</td><td>5.2272154396e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-430" data-row="430"><td>8</td><td>0.03967389006</td><td>0.03967389005692407</td><td>-3.0759e-12</td><td>5.27934778012e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-431" data-row="431"><td>9</td><td>0.05235992915</td><td>0.05235992914507745</td><td>-4.9225e-12</td><td>5.304719858299999e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-432" data-row="432"><td>10</td><td>0.01907595256</td><td>0.019075952559339925</td><td>-6.6008e-13</td><td>5.23815190512e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-433" data-row="433"><td>11</td><td>0.06149786123</td><td>0.06149786122681693</td><td>-3.1831e-12</td><td>5.3229957224599995e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-434" data-row="434"><td>12</td><td>0.0756851229</td><td>0.07568512290294667</td><td>2.9467e-12</td><td>5.3513702458e-12</td><td>inside</td></tr>
+  <tr id="table-422-row-435" data-row="435"><td>13</td><td>0.1267526913</td><td>0.12675269135063646</td><td class="outside-allowance" title="Outside the recorded allowance">5.0636e-11</td><td>5.04535053826e-11</td><td>outside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-464">
+  <figcaption>Two-triplet small-momentum coefficient R₂.</figcaption>
+  <div class="table-wrap"><table aria-label="Two-triplet small-momentum coefficient R₂">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-464-row-464" data-row="464"><td>0</td><td>0.0</td><td>-0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-464-row-465" data-row="465"><td>1</td><td>0.0</td><td>-0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-464-row-466" data-row="466"><td>2</td><td>0.0</td><td>4.545945743989799e-14</td><td>4.5459e-14</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-464-row-467" data-row="467"><td>3</td><td>0.0</td><td>-2.979073572636738e-15</td><td>-2.9791e-15</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-464-row-468" data-row="468"><td>4</td><td>0.004448784722</td><td>0.004448784722219236</td><td>2.1924e-13</td><td>7.08897569444e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-469" data-row="469"><td>5</td><td>-0.002305772569</td><td>-0.002305772569415843</td><td>-4.1584e-13</td><td>7.04611545138e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-470" data-row="470"><td>6</td><td>-0.0001646442178</td><td>-0.0001646442177824748</td><td>1.7525e-14</td><td>2.503292884356e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-471" data-row="471"><td>7</td><td>0.0009660760071</td><td>0.0009660760070990645</td><td>-9.3556e-16</td><td>2.519321520142e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-472" data-row="472"><td>8</td><td>0.001625177465</td><td>0.0016251774645541545</td><td>-4.4585e-13</td><td>7.0325035493e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-473" data-row="473"><td>9</td><td>-0.003020253684</td><td>-0.0030202536840133105</td><td>-1.3311e-14</td><td>7.06040507368e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-474" data-row="474"><td>10</td><td>-3.106958042e-05</td><td>-3.106958041910695e-05</td><td>8.9305e-16</td><td>2.0506213916084002e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-475" data-row="475"><td>11</td><td>0.0006937664269</td><td>0.0006937664269433377</td><td>4.3338e-14</td><td>2.513875328538e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-476" data-row="476"><td>12</td><td>-0.005289988311</td><td>-0.005289988311081305</td><td>-8.1305e-14</td><td>7.105799766220001e-13</td><td>inside</td></tr>
+  <tr id="table-464-row-477" data-row="477"><td>13</td><td>-0.006876775997</td><td>-0.006876775997490413</td><td>-4.9041e-13</td><td>7.13753551994e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-506">
+  <figcaption>S₂(2π).</figcaption>
+  <div class="table-wrap"><table aria-label="S₂(2π)">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-506-row-506" data-row="506"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-506-row-507" data-row="507"><td>1</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-506-row-508" data-row="508"><td>2</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-506-row-509" data-row="509"><td>3</td><td>0.08333333333</td><td>0.08333333333333333</td><td>3.3333e-12</td><td>5.36666666666e-12</td><td>inside</td></tr>
+  <tr id="table-506-row-510" data-row="510"><td>4</td><td>-0.09027777778</td><td>-0.09027777777777778</td><td>2.2222e-12</td><td>5.38055555556e-12</td><td>inside</td></tr>
+  <tr id="table-506-row-511" data-row="511"><td>5</td><td>0.4924768519</td><td>0.49247685185185186</td><td>-4.8148e-11</td><td>5.118495370380001e-11</td><td>inside</td></tr>
+  <tr id="table-506-row-512" data-row="512"><td>6</td><td>0.1213981723</td><td>0.12139817226080248</td><td>-3.9198e-11</td><td>5.0442796344600006e-11</td><td>inside</td></tr>
+  <tr id="table-506-row-513" data-row="513"><td>7</td><td>-0.1130861384</td><td>-0.11308613843878601</td><td>-3.8786e-11</td><td>5.0426172276800005e-11</td><td>inside</td></tr>
+  <tr id="table-506-row-514" data-row="514"><td>8</td><td>0.3319204641</td><td>0.33192046407482423</td><td>-2.5176e-11</td><td>5.0863840928200006e-11</td><td>inside</td></tr>
+  <tr id="table-506-row-515" data-row="515"><td>9</td><td>0.2095799705</td><td>0.2095799705477463</td><td>4.7746e-11</td><td>5.061915994100001e-11</td><td>inside</td></tr>
+  <tr id="table-506-row-516" data-row="516"><td>10</td><td>0.03264975567</td><td>0.032649755674641526</td><td>4.6415e-12</td><td>5.26529951134e-12</td><td>inside</td></tr>
+  <tr id="table-506-row-517" data-row="517"><td>11</td><td>0.4627752009</td><td>0.46277520085923657</td><td>-4.0763e-11</td><td>5.11255504018e-11</td><td>inside</td></tr>
+  <tr id="table-506-row-518" data-row="518"><td>12</td><td>0.4466072907</td><td>0.44660729069916455</td><td>-8.3544e-13</td><td>5.1093214581400006e-11</td><td>inside</td></tr>
+  <tr id="table-506-row-519" data-row="519"><td>13</td><td>0.7243209793</td><td>0.7243209792652631</td><td>-3.4737e-11</td><td>5.1648641958600006e-11</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-520">
+  <figcaption>S₂(π).</figcaption>
+  <div class="table-wrap"><table aria-label="S₂(π)">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-520-row-520" data-row="520"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-520-row-521" data-row="521"><td>1</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-520-row-522" data-row="522"><td>2</td><td>0.125</td><td>0.125</td><td>0</td><td>5.0450000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-520-row-523" data-row="523"><td>3</td><td>0.0625</td><td>0.0625</td><td>0</td><td>5.325e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-524" data-row="524"><td>4</td><td>0.01584201389</td><td>0.015842013888888888</td><td>-1.1111e-12</td><td>5.2316840277799994e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-525" data-row="525"><td>5</td><td>0.01725260417</td><td>0.017252604166666668</td><td>-3.3333e-12</td><td>5.23450520834e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-526" data-row="526"><td>6</td><td>0.02357124988</td><td>0.023571249879436727</td><td>-5.6327e-13</td><td>5.247142499759999e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-527" data-row="527"><td>7</td><td>0.02248861054</td><td>0.02248861053843557</td><td>-1.5644e-12</td><td>5.244977221079999e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-528" data-row="528"><td>8</td><td>0.0175365223</td><td>0.01753652229884688</td><td>-1.1531e-12</td><td>5.2350730446e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-529" data-row="529"><td>9</td><td>0.01378672204</td><td>0.013786722037363773</td><td>-2.6362e-12</td><td>5.227573444079999e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-530" data-row="530"><td>10</td><td>0.01083241128</td><td>0.010832411279967551</td><td>-3.245e-14</td><td>5.2216648225599995e-12</td><td>inside</td></tr>
+  <tr id="table-520-row-531" data-row="531"><td>11</td><td>0.009645537754</td><td>0.009645537753901442</td><td>-9.8558e-14</td><td>7.19291075508e-13</td><td>inside</td></tr>
+  <tr id="table-520-row-532" data-row="532"><td>12</td><td>0.007501091661</td><td>0.00750109166085899</td><td>-1.4101e-13</td><td>7.15002183322e-13</td><td>inside</td></tr>
+  <tr id="table-520-row-533" data-row="533"><td>13</td><td>0.007444260493</td><td>0.007444260493469914</td><td>4.6991e-13</td><td>7.14888520986e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-576">
+  <figcaption>First triplet bound state at π.</figcaption>
+  <div class="table-wrap"><table aria-label="First triplet bound state at π">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-576-row-576" data-row="576"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-576-row-577" data-row="577"><td>1</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-576-row-578" data-row="578"><td>2</td><td>0.125</td><td>0.125</td><td>0</td><td>5.0450000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-576-row-579" data-row="579"><td>3</td><td>0.0625</td><td>0.0625</td><td>0</td><td>5.325e-12</td><td>inside</td></tr>
+  <tr id="table-576-row-580" data-row="580"><td>4</td><td>0.004557291667</td><td>0.004557291666666663</td><td>-3.3334e-13</td><td>7.091145833340001e-13</td><td>inside</td></tr>
+  <tr id="table-576-row-581" data-row="581"><td>5</td><td>-0.02365451389</td><td>-0.02365451388888889</td><td>1.1111e-12</td><td>5.247309027779999e-12</td><td>inside</td></tr>
+  <tr id="table-576-row-582" data-row="582"><td>6</td><td>-0.06690809462</td><td>-0.06690809461805555</td><td>1.9444e-12</td><td>5.333816189239999e-12</td><td>inside</td></tr>
+  <tr id="table-576-row-583" data-row="583"><td>7</td><td>-0.1295114399</td><td>-0.12951143994743441</td><td>-4.7434e-11</td><td>5.0459022879800005e-11</td><td>inside</td></tr>
+  <tr id="table-576-row-584" data-row="584"><td>8</td><td>-0.1919116349</td><td>-0.1919116348886686</td><td>1.1331e-11</td><td>5.0583823269800006e-11</td><td>inside</td></tr>
+  <tr id="table-576-row-585" data-row="585"><td>9</td><td>-0.22521825</td><td>-0.22521825000500648</td><td>-5.0065e-12</td><td>5.0650436500000004e-11</td><td>inside</td></tr>
+  <tr id="table-576-row-586" data-row="586"><td>10</td><td>-0.1979558323</td><td>-0.19795583225945543</td><td>4.0545e-11</td><td>5.0595911664600005e-11</td><td>inside</td></tr>
+  <tr id="table-576-row-587" data-row="587"><td>11</td><td>-0.07313449239</td><td>-0.07313449239186613</td><td>-1.8661e-12</td><td>5.34626898478e-12</td><td>inside</td></tr>
+  <tr id="table-576-row-588" data-row="588"><td>12</td><td>0.1758607061</td><td>0.17586070610728397</td><td>7.284e-12</td><td>5.0551721412200004e-11</td><td>inside</td></tr>
+  <tr id="table-576-row-589" data-row="589"><td>13</td><td>0.5577962015</td><td>0.5577962015386501</td><td>3.865e-11</td><td>5.1315592403e-11</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-590">
+  <figcaption>Second triplet bound state at π.</figcaption>
+  <div class="table-wrap"><table aria-label="Second triplet bound state at π">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-590-row-590" data-row="590"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-590-row-591" data-row="591"><td>1</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-590-row-592" data-row="592"><td>2</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-590-row-593" data-row="593"><td>3</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-590-row-594" data-row="594"><td>4</td><td>0.002604166667</td><td>0.0026041666666666657</td><td>-3.3333e-13</td><td>7.052083333340001e-13</td><td>inside</td></tr>
+  <tr id="table-590-row-595" data-row="595"><td>5</td><td>0.005642361111</td><td>0.00564236111111111</td><td>1.1111e-13</td><td>7.11284722222e-13</td><td>inside</td></tr>
+  <tr id="table-590-row-596" data-row="596"><td>6</td><td>0.004643192998</td><td>0.004643192997685185</td><td>-3.1482e-13</td><td>7.092863859960001e-13</td><td>inside</td></tr>
+  <tr id="table-590-row-597" data-row="597"><td>7</td><td>-0.003105917095</td><td>-0.003105917094666279</td><td>3.3372e-13</td><td>7.062118341900001e-13</td><td>inside</td></tr>
+  <tr id="table-590-row-598" data-row="598"><td>8</td><td>-0.01721538889</td><td>-0.0172153888906471</td><td>-6.471e-13</td><td>5.234430777779999e-12</td><td>inside</td></tr>
+  <tr id="table-590-row-599" data-row="599"><td>9</td><td>-0.03106542706</td><td>-0.031065427055084163</td><td>4.9158e-12</td><td>5.26213085412e-12</td><td>inside</td></tr>
+  <tr id="table-590-row-600" data-row="600"><td>10</td><td>-0.03789373385</td><td>-0.0378937338485319</td><td>1.4681e-12</td><td>5.275787467699999e-12</td><td>inside</td></tr>
+  <tr id="table-590-row-601" data-row="601"><td>11</td><td>-0.03170664884</td><td>-0.03170664883999015</td><td>9.8463e-15</td><td>5.26341329768e-12</td><td>inside</td></tr>
+  <tr id="table-590-row-602" data-row="602"><td>12</td><td>-0.006069523293</td><td>-0.006069523292803432</td><td>1.9657e-13</td><td>7.12139046586e-13</td><td>inside</td></tr>
+  <tr id="table-590-row-603" data-row="603"><td>13</td><td>0.04352098881</td><td>0.043520988808394424</td><td>-1.6056e-12</td><td>5.28704197762e-12</td><td>inside</td></tr>
+  <tr id="table-590-row-604" data-row="604"><td>14</td><td>0.1144814294</td><td>0.11448142942581227</td><td>2.5812e-11</td><td>5.042896285880001e-11</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="derived">
+    <h2>Dependent checks</h2>
+    <p>These reuse the series above and add no independent comparisons.</p>
+<figure class="paper-table" id="table-408">
+  <figcaption>Integrated weight Φ₁.</figcaption>
+  <div class="table-wrap"><table aria-label="Integrated weight Φ₁">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-408-row-408" data-row="408"><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-408-row-409" data-row="409"><td>1</td><td>0.0</td><td>1.651601309419585e-18</td><td>1.6516e-18</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-408-row-410" data-row="410"><td>2</td><td>-0.3125</td><td>-0.3125</td><td>0</td><td>5.0825e-11</td><td>inside</td></tr>
+  <tr id="table-408-row-411" data-row="411"><td>3</td><td>-0.09375</td><td>-0.09375</td><td>0</td><td>5.3875e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-412" data-row="412"><td>4</td><td>0.01627604167</td><td>0.016276041666666675</td><td>-3.3333e-12</td><td>5.23255208334e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-413" data-row="413"><td>5</td><td>-0.08257378472</td><td>-0.0825737847222222</td><td>-2.2222e-12</td><td>5.36514756944e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-414" data-row="414"><td>6</td><td>-0.04077148438</td><td>-0.04077148437499999</td><td>5e-12</td><td>5.28154296876e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-415" data-row="415"><td>7</td><td>0.01841892038</td><td>0.018418920383531864</td><td>3.5319e-12</td><td>5.23683784076e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-416" data-row="416"><td>8</td><td>-0.04383319893</td><td>-0.04383319892673988</td><td>3.2601e-12</td><td>5.2876663978599995e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-417" data-row="417"><td>9</td><td>-0.03392954635</td><td>-0.03392954634738448</td><td>2.6155e-12</td><td>5.2678590926999994e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-418" data-row="418"><td>10</td><td>0.01671238124</td><td>0.016712381241765405</td><td>1.7654e-12</td><td>5.23342476248e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-419" data-row="419"><td>11</td><td>-0.02402930407</td><td>-0.024029304066647352</td><td>3.3526e-12</td><td>5.2480586081399994e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-420" data-row="420"><td>12</td><td>-0.03094915187</td><td>-0.030949151866814528</td><td>3.1855e-12</td><td>5.26189830374e-12</td><td>inside</td></tr>
+  <tr id="table-408-row-421" data-row="421"><td>13</td><td>0.01317777693</td><td>0.013177776927748455</td><td>-2.2515e-12</td><td>5.226355553859999e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-436">
+  <figcaption>Total small-momentum coefficient R.</figcaption>
+  <div class="table-wrap"><table aria-label="Total small-momentum coefficient R">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-436-row-436" data-row="436"><td>0</td><td>0.125</td><td>0.12499999999990638</td><td>-9.362e-14</td><td>5.0450000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-436-row-437" data-row="437"><td>1</td><td>0.0625</td><td>0.062499999999881595</td><td>-1.1841e-13</td><td>5.325e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-438" data-row="438"><td>2</td><td>0.09375</td><td>0.09374999999993902</td><td>-6.0979e-14</td><td>5.3875e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-439" data-row="439"><td>3</td><td>0.0703125</td><td>0.07031250000000458</td><td>4.5797e-15</td><td>5.340625e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-440" data-row="440"><td>4</td><td>0.0661078559</td><td>0.06610785590279987</td><td>2.7999e-12</td><td>5.3322157118e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-441" data-row="441"><td>5</td><td>0.0638393826</td><td>0.063839382595507</td><td>-4.493e-12</td><td>5.3276787652e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-442" data-row="442"><td>6</td><td>0.06018220642</td><td>0.06018220642468414</td><td>4.6841e-12</td><td>5.320364412839999e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-443" data-row="443"><td>7</td><td>0.05737893768</td><td>0.05737893767809776</td><td>-1.9022e-12</td><td>5.3147578753599995e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-444" data-row="444"><td>8</td><td>0.05536595911</td><td>0.05536595911115898</td><td>1.159e-12</td><td>5.310731918219999e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-445" data-row="445"><td>9</td><td>0.05357448621</td><td>0.05357448620619495</td><td>-3.8051e-12</td><td>5.30714897242e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-446" data-row="446"><td>10</td><td>0.05194887667</td><td>0.05194887667030623</td><td>3.0623e-13</td><td>5.303897753339999e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-447" data-row="447"><td>11</td><td>0.05053076987</td><td>0.050530769874692766</td><td>4.6928e-12</td><td>5.30106153974e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-448" data-row="448"><td>12</td><td>0.04927953902</td><td>0.04927953902016745</td><td>1.6745e-13</td><td>5.298559078039999e-12</td><td>inside</td></tr>
+  <tr id="table-436-row-449" data-row="449"><td>13</td><td>0.04815020988</td><td>0.0481502098811127</td><td>1.1127e-12</td><td>5.29630041976e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-450">
+  <figcaption>One-triplet small-momentum coefficient R₁.</figcaption>
+  <div class="table-wrap"><table aria-label="One-triplet small-momentum coefficient R₁">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-450-row-450" data-row="450"><td>0</td><td>0.125</td><td>0.12499999999990632</td><td>-9.3675e-14</td><td>5.0450000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-450-row-451" data-row="451"><td>1</td><td>0.0625</td><td>0.062499999999881595</td><td>-1.1841e-13</td><td>5.325e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-452" data-row="452"><td>2</td><td>0.09375</td><td>0.09375000000000341</td><td>3.4139e-15</td><td>5.3875e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-453" data-row="453"><td>3</td><td>0.0703125</td><td>0.07031249999999746</td><td>-2.5396e-15</td><td>5.340625e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-454" data-row="454"><td>4</td><td>0.06141493056</td><td>0.06141493055556953</td><td>-4.4305e-12</td><td>5.32282986112e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-455" data-row="455"><td>5</td><td>0.06599765354</td><td>0.0659976535373967</td><td>-2.6033e-12</td><td>5.33199530708e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-456" data-row="456"><td>6</td><td>0.06027503661</td><td>0.0602750366117036</td><td>1.7036e-12</td><td>5.3205500732199994e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-457" data-row="457"><td>7</td><td>0.05616068546</td><td>0.05616068545682895</td><td>-3.171e-12</td><td>5.31232137092e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-458" data-row="458"><td>8</td><td>0.05331091464</td><td>0.05331091463948141</td><td>-5.1859e-13</td><td>5.306621829279999e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-459" data-row="459"><td>9</td><td>0.05601825866</td><td>0.056018258656734266</td><td>-3.2657e-12</td><td>5.31203651732e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-460" data-row="460"><td>10</td><td>0.05101011394</td><td>0.051010113940559765</td><td>5.5977e-13</td><td>5.30202022788e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-461" data-row="461"><td>11</td><td>0.04803748655</td><td>0.04803748654844036</td><td>-1.5596e-12</td><td>5.2960749731e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-462" data-row="462"><td>12</td><td>0.05120296763</td><td>0.05120296762932806</td><td>-6.7194e-13</td><td>5.30240593526e-12</td><td>inside</td></tr>
+  <tr id="table-450-row-463" data-row="463"><td>13</td><td>0.04831429881</td><td>0.04831429881015302</td><td>1.5302e-13</td><td>5.29662859762e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-478">
+  <figcaption>S₁(2π).</figcaption>
+  <div class="table-wrap"><table aria-label="S₁(2π)">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-478-row-478" data-row="478"><td>0</td><td>2.0</td><td>2.0</td><td>0</td><td>5.042e-10</td><td>inside</td></tr>
+  <tr id="table-478-row-479" data-row="479"><td>1</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-478-row-480" data-row="480"><td>2</td><td>-0.5</td><td>-0.5</td><td>0</td><td>5.120000000000001e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-481" data-row="481"><td>3</td><td>0.2083333333</td><td>0.20833333333333331</td><td>3.3333e-11</td><td>5.0616666666600005e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-482" data-row="482"><td>4</td><td>0.2847222222</td><td>0.2847222222222222</td><td>2.2222e-11</td><td>5.0769444444400004e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-483" data-row="483"><td>5</td><td>-0.2981318721</td><td>-0.29813187210648145</td><td>-6.4815e-12</td><td>5.07962637442e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-484" data-row="484"><td>6</td><td>0.08784079846</td><td>0.08784079846040703</td><td>4.0704e-13</td><td>5.3756815969199995e-12</td><td>inside</td></tr>
+  <tr id="table-478-row-485" data-row="485"><td>7</td><td>0.2710263476</td><td>0.2710263475959684</td><td>-4.0316e-12</td><td>5.07420526952e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-486" data-row="486"><td>8</td><td>-0.2368294851</td><td>-0.236829485145943</td><td>-4.5943e-11</td><td>5.067365897020001e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-487" data-row="487"><td>9</td><td>-0.005538722908</td><td>-0.005538722908300622</td><td>-3.0062e-13</td><td>7.110774458160001e-13</td><td>inside</td></tr>
+  <tr id="table-478-row-488" data-row="488"><td>10</td><td>0.2723409199</td><td>0.2723409198689174</td><td>-3.1083e-11</td><td>5.074468183980001e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-489" data-row="489"><td>11</td><td>-0.1694460542</td><td>-0.1694460542168028</td><td>-1.6803e-11</td><td>5.0538892108400004e-11</td><td>inside</td></tr>
+  <tr id="table-478-row-490" data-row="490"><td>12</td><td>-0.07914782458</td><td>-0.07914782458314412</td><td>-3.1441e-12</td><td>5.3582956491599995e-12</td><td>inside</td></tr>
+  <tr id="table-478-row-491" data-row="491"><td>13</td><td>0.2593075729</td><td>0.25930757286294076</td><td>-3.7059e-11</td><td>5.071861514580001e-11</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-492">
+  <figcaption>S₁(π).</figcaption>
+  <div class="table-wrap"><table aria-label="S₁(π)">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-492-row-492" data-row="492"><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-492-row-493" data-row="493"><td>1</td><td>-0.5</td><td>-0.5</td><td>0</td><td>5.120000000000001e-11</td><td>inside</td></tr>
+  <tr id="table-492-row-494" data-row="494"><td>2</td><td>0.0</td><td>-1.3552527156068805e-20</td><td>-1.3553e-20</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-492-row-495" data-row="495"><td>3</td><td>0.0</td><td>-3.4762232155316486e-18</td><td>-3.4762e-18</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-492-row-496" data-row="496"><td>4</td><td>-0.02777777778</td><td>-0.027777777777777773</td><td>2.2222e-12</td><td>5.25555555556e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-497" data-row="497"><td>5</td><td>-0.02770996094</td><td>-0.027709960937499997</td><td>2.5e-12</td><td>5.25541992188e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-498" data-row="498"><td>6</td><td>-0.02400457123</td><td>-0.024004571231794947</td><td>-1.7949e-12</td><td>5.24800914246e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-499" data-row="499"><td>7</td><td>-0.02191502135</td><td>-0.02191502135476948</td><td>-4.7695e-12</td><td>5.2438300427e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-500" data-row="500"><td>8</td><td>-0.01887358236</td><td>-0.018873582359694635</td><td>3.0536e-13</td><td>5.23774716472e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-501" data-row="501"><td>9</td><td>-0.01527772889</td><td>-0.01527772889076765</td><td>-7.6765e-13</td><td>5.23055545778e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-502" data-row="502"><td>10</td><td>-0.0122883181</td><td>-0.01228831809969779</td><td>3.0221e-13</td><td>5.2245766362e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-503" data-row="503"><td>11</td><td>-0.01011208718</td><td>-0.010112087179274481</td><td>7.2552e-13</td><td>5.22022417436e-12</td><td>inside</td></tr>
+  <tr id="table-492-row-504" data-row="504"><td>12</td><td>-0.008576749497</td><td>-0.008576749497436465</td><td>-4.3647e-13</td><td>7.171534989940001e-13</td><td>inside</td></tr>
+  <tr id="table-492-row-505" data-row="505"><td>13</td><td>-0.007538604157</td><td>-0.007538604156841918</td><td>1.5808e-13</td><td>7.15077208314e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-534">
+  <figcaption>Two-triplet continuum at π.</figcaption>
+  <div class="table-wrap"><table aria-label="Two-triplet continuum at π">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-534-row-534" data-row="534"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-534-row-535" data-row="535"><td>1</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-534-row-536" data-row="536"><td>2</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-534-row-537" data-row="537"><td>3</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-534-row-538" data-row="538"><td>4</td><td>0.008680555556</td><td>0.00868055555555556</td><td>-4.4444e-13</td><td>7.17361111112e-13</td><td>inside</td></tr>
+  <tr id="table-534-row-539" data-row="539"><td>5</td><td>0.03526475694</td><td>0.03526475694444445</td><td>4.4444e-12</td><td>5.27052951388e-12</td><td>inside</td></tr>
+  <tr id="table-534-row-540" data-row="540"><td>6</td><td>0.0858361515</td><td>0.0858361514998071</td><td>-1.929e-13</td><td>5.371672303e-12</td><td>inside</td></tr>
+  <tr id="table-534-row-541" data-row="541"><td>7</td><td>0.1551059676</td><td>0.15510596758053627</td><td>-1.9464e-11</td><td>5.0510211935200004e-11</td><td>inside</td></tr>
+  <tr id="table-534-row-542" data-row="542"><td>8</td><td>0.2266635461</td><td>0.2266635460781626</td><td>-2.1837e-11</td><td>5.06533270922e-11</td><td>inside</td></tr>
+  <tr id="table-534-row-543" data-row="543"><td>9</td><td>0.2700703991</td><td>0.2700703990974544</td><td>-2.5456e-12</td><td>5.0740140798200004e-11</td><td>inside</td></tr>
+  <tr id="table-534-row-544" data-row="544"><td>10</td><td>0.2466819774</td><td>0.2466819773879549</td><td>-1.2045e-11</td><td>5.0693363954800006e-11</td><td>inside</td></tr>
+  <tr id="table-534-row-545" data-row="545"><td>11</td><td>0.114486679</td><td>0.11448667898575772</td><td>-1.4242e-11</td><td>5.0428973358000004e-11</td><td>inside</td></tr>
+  <tr id="table-534-row-546" data-row="546"><td>12</td><td>-0.1622900912</td><td>-0.16229009115362153</td><td>4.6378e-11</td><td>5.0524580182400005e-11</td><td>inside</td></tr>
+  <tr id="table-534-row-547" data-row="547"><td>13</td><td>-0.5938729299</td><td>-0.5938729298535745</td><td>4.6425e-11</td><td>5.13877458598e-11</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-548">
+  <figcaption>S(2π).</figcaption>
+  <div class="table-wrap"><table aria-label="S(2π)">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-548-row-548" data-row="548"><td>0</td><td>2.0</td><td>2.0</td><td>0</td><td>5.042e-10</td><td>inside</td></tr>
+  <tr id="table-548-row-549" data-row="549"><td>1</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-548-row-550" data-row="550"><td>2</td><td>0.5</td><td>0.5</td><td>0</td><td>5.120000000000001e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-551" data-row="551"><td>3</td><td>0.2916666667</td><td>0.2916666666666667</td><td>-3.3333e-11</td><td>5.07833333334e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-552" data-row="552"><td>4</td><td>0.2296006944</td><td>0.22960069444444445</td><td>4.4444e-11</td><td>5.065920138880001e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-553" data-row="553"><td>5</td><td>0.1882414641</td><td>0.18824146412037038</td><td>2.037e-11</td><td>5.0576482928200006e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-554" data-row="554"><td>6</td><td>0.1552634534</td><td>0.1552634533540702</td><td>-4.593e-11</td><td>5.0510526906800005e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-555" data-row="555"><td>7</td><td>0.1336307604</td><td>0.1336307604126479</td><td>1.2648e-11</td><td>5.0467261520800006e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-556" data-row="556"><td>8</td><td>0.1180685972</td><td>0.11806859718265193</td><td>-1.7348e-11</td><td>5.04361371944e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-557" data-row="557"><td>9</td><td>0.1053990124</td><td>0.10539901241830456</td><td>1.8305e-11</td><td>5.0410798024800005e-11</td><td>inside</td></tr>
+  <tr id="table-548-row-558" data-row="558"><td>10</td><td>0.09514478385</td><td>0.0951447838505385</td><td>5.385e-13</td><td>5.3902895677e-12</td><td>inside</td></tr>
+  <tr id="table-548-row-559" data-row="559"><td>11</td><td>0.08684667562</td><td>0.08684667561850784</td><td>-1.4922e-12</td><td>5.37369335124e-12</td><td>inside</td></tr>
+  <tr id="table-548-row-560" data-row="560"><td>12</td><td>0.07991574506</td><td>0.07991574506499624</td><td>4.9962e-12</td><td>5.35983149012e-12</td><td>inside</td></tr>
+  <tr id="table-548-row-561" data-row="561"><td>13</td><td>0.07400747491</td><td>0.07400747491382022</td><td>3.8202e-12</td><td>5.348014949819999e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-562">
+  <figcaption>S(π).</figcaption>
+  <div class="table-wrap"><table aria-label="S(π)">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-562-row-562" data-row="562"><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>5.022e-10</td><td>inside</td></tr>
+  <tr id="table-562-row-563" data-row="563"><td>1</td><td>-0.5</td><td>-0.5</td><td>0</td><td>5.120000000000001e-11</td><td>inside</td></tr>
+  <tr id="table-562-row-564" data-row="564"><td>2</td><td>0.125</td><td>0.125</td><td>0</td><td>5.0450000000000004e-11</td><td>inside</td></tr>
+  <tr id="table-562-row-565" data-row="565"><td>3</td><td>0.0625</td><td>0.0625</td><td>0</td><td>5.325e-12</td><td>inside</td></tr>
+  <tr id="table-562-row-566" data-row="566"><td>4</td><td>-0.008246527778</td><td>-0.008246527777777778</td><td>2.2222e-13</td><td>7.164930555560001e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-567" data-row="567"><td>5</td><td>-0.007315176505</td><td>-0.007315176504629629</td><td>3.7037e-13</td><td>7.1463035301e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-568" data-row="568"><td>6</td><td>0.001671025782</td><td>0.001671025782455633</td><td>4.5563e-13</td><td>7.03342051564e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-569" data-row="569"><td>7</td><td>0.002038836381</td><td>0.002038836381072369</td><td>7.2369e-14</td><td>7.040776727620001e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-570" data-row="570"><td>8</td><td>0.000980903252</td><td>0.00098090325199855</td><td>-1.45e-15</td><td>2.51961806504e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-571" data-row="571"><td>9</td><td>0.0007194422822</td><td>0.0007194422822075969</td><td>7.5969e-15</td><td>2.5143888456439997e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-572" data-row="572"><td>10</td><td>0.0004813229257</td><td>0.00048132292574711466</td><td>4.7115e-14</td><td>2.509626458514e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-573" data-row="573"><td>11</td><td>0.0002551816973</td><td>0.00025518169726155925</td><td>-3.8441e-14</td><td>2.505103633946e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-574" data-row="574"><td>12</td><td>0.0001953605167</td><td>0.0001953605166595663</td><td>-4.0434e-14</td><td>2.503907210334e-13</td><td>inside</td></tr>
+  <tr id="table-562-row-575" data-row="575"><td>13</td><td>0.0002020270912</td><td>0.0002020270912087983</td><td>8.7983e-15</td><td>2.504040541824e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-605">
+  <figcaption>Printed W₂ versus two-particle ratio. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Printed W₂ versus two-particle ratio">
+  <thead><tr><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-605-row-605" data-row="605"><td>0</td><td>1.0</td><td>0.0</td><td class="outside-allowance" title="Outside the recorded allowance">-1</td><td>5.022e-10</td><td>outside</td></tr>
+  <tr id="table-605-row-606" data-row="606"><td>1</td><td>0.0</td><td>0.0</td><td>0</td><td>5.002e-10</td><td>inside</td></tr>
+  <tr id="table-605-row-607" data-row="607"><td>2</td><td>-0.1875</td><td>0.1875</td><td class="outside-allowance" title="Outside the recorded allowance">0.375</td><td>5.0575000000000004e-11</td><td>outside</td></tr>
+  <tr id="table-605-row-608" data-row="608"><td>3</td><td>-0.046875</td><td>0.046875</td><td class="outside-allowance" title="Outside the recorded allowance">0.09375</td><td>5.293749999999999e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-609" data-row="609"><td>4</td><td>-0.03103298611</td><td>0.0244140625</td><td class="outside-allowance" title="Outside the recorded allowance">0.055447</td><td>5.2620659722199996e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-610" data-row="610"><td>5</td><td>-0.06538447627</td><td>0.06475151909722221</td><td class="outside-allowance" title="Outside the recorded allowance">0.13014</td><td>5.33076895254e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-611" data-row="611"><td>6</td><td>-0.01166864089</td><td>0.01508811668113426</td><td class="outside-allowance" title="Outside the recorded allowance">0.026757</td><td>5.2233372817799995e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-612" data-row="612"><td>7</td><td>0.002293814357</td><td>-0.003008324422954041</td><td class="outside-allowance" title="Outside the recorded allowance">-0.0053021</td><td>7.04587628714e-13</td><td>outside</td></tr>
+  <tr id="table-605-row-613" data-row="613"><td>8</td><td>-0.03920166318</td><td>0.035437417569965</td><td class="outside-allowance" title="Outside the recorded allowance">0.074639</td><td>5.27840332636e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-614" data-row="614"><td>9</td><td>-0.01075891724</td><td>0.020520213037647502</td><td class="outside-allowance" title="Outside the recorded allowance">0.031279</td><td>5.22151783448e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-615" data-row="615"><td>10</td><td>0.007139608316</td><td>0.006578033205879763</td><td class="outside-allowance" title="Outside the recorded allowance">-0.00056158</td><td>7.14279216632e-13</td><td>outside</td></tr>
+  <tr id="table-605-row-616" data-row="616"><td>11</td><td>-0.02797421962</td><td>0.03952812503516048</td><td class="outside-allowance" title="Outside the recorded allowance">0.067502</td><td>5.255948439239999e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-617" data-row="617"><td>12</td><td>-0.01386098936</td><td>0.028708086786809316</td><td class="outside-allowance" title="Outside the recorded allowance">0.042569</td><td>5.2277219787199994e-12</td><td>outside</td></tr>
+  <tr id="table-605-row-618" data-row="618"><td>13</td><td>0.009053856936</td><td>0.05037782455078533</td><td class="outside-allowance" title="Outside the recorded allowance">0.041324</td><td>7.181077138720001e-13</td><td>outside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Alternating-chain harmonics, pole and continuum weights and moments</summary>
+      <p class="pub">Preprint pp. 23–25, Tables I, II and III</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/DHF016/calculation.zip" download="DHF016.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-  <p>This comparison requires the <a href="../tutorials/pairs.html">pair results API</a> in <code>glc.pairs</code>.</p>
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">28 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF016/reproduce.py"><code><span class="sd">"""Dynamical structure factor for the alternating Heisenberg chain: A linked cluster calculation"""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Dynamical structure factor for the alternating Heisenberg chain: A linked cluster calculation"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
@@ -92,14 +851,47 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">188 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF016/compare.py"><code><span class="sd">"""Tables I–III.</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Require the original physical keys and tolerances, in any order. Source values remain testable.</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"8d5187e9820dac168d9934d2137e7277665fdced4f0501acf3cde4f53ede616f"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">row</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">v</span> <span class="ow">and</span> <span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                         <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"source"</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">,</span> <span class="s2">"value"</span><span class="p">,</span> <span class="s2">"printed"</span><span class="p">,</span> <span class="s2">"integer"</span><span class="p">,</span> <span class="s2">"factor"</span><span class="p">})</span>
+                  <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">condition</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="sd">"""Tables I–III.</span>
 <span class="sd">Check the full alternating-chain tables, including the extra power fixed by the pair amplitudes.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -108,7 +900,6 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">angular_average</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">harmonic</span><span class="p">):</span>
@@ -175,7 +966,7 @@
     <span class="k">for</span> <span class="n">group</span> <span class="ow">in</span> <span class="n">groups</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
         <span class="k">for</span> <span class="n">d</span><span class="p">,</span><span class="n">c</span> <span class="ow">in</span> <span class="n">group</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">f</span><span class="p">,</span><span class="n">b</span> <span class="ow">in</span> <span class="n">group</span><span class="p">:</span>
-                <span class="c1"># Two transverse components per dimer. The saved</span>
+                <span class="c1"># Two transverse components per dimer. The</span>
                 <span class="c1"># transition amplitudes have no per-site normalization.</span>
                 <span class="n">z</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">((</span><span class="n">c</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">conjugate</span><span class="p">()</span><span class="o">*</span><span class="n">b</span><span class="p">[</span><span class="n">k</span><span class="o">-</span><span class="n">j</span><span class="p">])</span><span class="o">.</span><span class="n">real</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">k</span><span class="p">))</span>
                 <span class="k">if</span> <span class="n">d</span> <span class="o">==</span> <span class="n">f</span><span class="p">:</span>
@@ -196,7 +987,7 @@
     <span class="n">weights</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="n">ratios</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">point</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">pair_weight_series</span><span class="p">(</span><span class="n">momenta</span><span class="p">)):</span>
-        <span class="c1"># The single longitudinal probe is named "spin" in the archive and "sz" now.</span>
+        <span class="c1"># Select the single longitudinal probe by its label.</span>
         <span class="n">probe</span><span class="p">,</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">probes</span>
         <span class="n">total</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">total_weight</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
         <span class="n">require</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"amplitude_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">n</span> <span class="ow">and</span> <span class="n">total</span><span class="o">.</span><span class="n">order</span> <span class="o">&gt;=</span> <span class="n">k</span><span class="p">,</span> <span class="s2">"leading power insufficient"</span><span class="p">)</span>
@@ -204,7 +995,7 @@
         <span class="n">old</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="sa">f</span><span class="s2">"two_particle_weight_q</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">_probe0"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
         <span class="n">require</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">values</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span>
                 <span class="nb">all</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">x</span><span class="o">-</span><span class="mi">4</span><span class="o">*</span><span class="n">y</span><span class="p">)</span><span class="o">&lt;</span><span class="mf">2e-13</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span><span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">values</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span><span class="n">old</span><span class="p">,</span><span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)),</span>
-                <span class="s2">"saved weights disagree"</span><span class="p">)</span>
+                <span class="s2">"inconsistent two-particle weights"</span><span class="p">)</span>
         <span class="n">weights</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="n">k</span><span class="p">])</span>
         <span class="k">if</span> <span class="n">j</span> <span class="o">&lt;</span> <span class="n">grid</span><span class="p">:</span>
             <span class="c1"># S_2/S has no constant. The product by the missing denominator</span>
@@ -246,14 +1037,14 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 <span class="n">orders</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"orders"</span><span class="p">]</span>
 <span class="n">require</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"Missing or unexpected calculations"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">require</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Wrong order for </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span>
 <span class="n">keys</span> <span class="o">=</span> <span class="p">[(</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span><span class="p">]</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="n">single</span><span class="p">,</span> <span class="n">pair</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"single"</span><span class="p">]),</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"pair"</span><span class="p">])</span>
@@ -263,7 +1054,7 @@
 <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">tail</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">paired</span><span class="p">[</span><span class="n">label</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 <span class="c1"># Odd and even relative parity isolate the two triplets at π.</span>
-<span class="c1"># Use the order-12 audit radius. At 96 the even pole is unresolved.</span>
+<span class="c1"># At radius 96 the even pole is unresolved at order 12.</span>
 <span class="n">poles</span><span class="p">(</span><span class="n">pair</span><span class="p">,</span> <span class="n">paired</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mi">160</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">ref</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">key</span>
@@ -273,9 +1064,7 @@
                 <span class="sa">f</span><span class="s2">"W1 heading check failed at </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">terms</span> <span class="k">if</span> <span class="n">obs</span> <span class="ow">in</span> <span class="n">terms</span> <span class="k">else</span> <span class="n">paired</span><span class="p">)[</span><span class="n">obs</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
 
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"coefficient_count"</span><span class="p">],</span>
-               <span class="n">archived_only</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"archived_controls_only"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">references</span><span class="p">)</span>
 
 <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
@@ -286,26 +1075,16 @@
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
     <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">5 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>DHF016/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/DHF016/data/DHF016.json" download>data/DHF016.json</a></li><li><a href="../inputs/DHF016/data/DHF016_pade.json" download>data/DHF016_pade.json</a></li><li><a href="../inputs/DHF016/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF016/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/DHF016/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>DHF016/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/DHF016.csv" download>Readings (CSV)</a><a href="../data/DHF016.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

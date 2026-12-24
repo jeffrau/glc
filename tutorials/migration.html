@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" aria-current="page">Tutorials</a>
-      <a href="../verification.html" >Verification</a>
+      <a href="../inventory.html" >Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -101,6 +101,48 @@
 <span class="n">glc</span><span class="o">.</span><span class="n">native_input</span><span class="p">(</span><span class="n">configuration</span><span class="p">)</span></code></pre>
 <p><code>example_names()</code> returns sorted stems. <code>load_example</code> also accepts a name ending in <code>.json</code>. It looks inside the installed package. <code>native_input</code> takes a <strong>complete mapping</strong> and returns a JSON-ready copy. It converts physical spins at each site or block constituent, scalar <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span> values, array data and exact couplings as appropriate.</p>
 <p>For a rational calculation use <code>load_example(name, arithmetic="rational")</code> when first loading the example. This preserves decimal literals as <code>Decimal</code>. For an existing native JSON input, pass its file path directly. Parsing it first with the default <code>json.load</code> can turn physical couplings into binary floats. Changing <code>arithmetic</code> afterwards cannot recover the decimal input. See <a href="accuracy.html#when-to-request-rational-arithmetic">rational inputs</a>.</p>
+<h3 id="handwritten-spin-requests">Handwritten spin requests</h3>
+<p>For ordinary spin calculations, GLC rejects unknown fields in the objects below. An error such as <code>unknown model.sites[1] key: onsit</code> points to the second site. Use <code>onsite</code> there. The same model checks apply when a spectrum calculation reads the input from a saved result.</p>
+<p>GLC also checks the top level of a spin request and the fields in <code>limits</code> and <code>symmetry</code>, even when symmetry is disabled. This includes options passed to the Python calculation builders. For example, replace <code>max_clutsers</code> with <code>max_clusters</code> in <code>limits</code>. In handwritten requests, put <code>field</code> and <code>mu_b</code> in <code>model</code> and <code>order</code> in <code>expansion</code>. The optional top-level <code>conventions</code> field can hold descriptive notes.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Native JSON fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td><code>name</code>, <code>dimension</code>, <code>mu_b</code>, <code>field</code>, <code>lattice</code>, <code>sites</code>, <code>bonds</code></td>
+</tr>
+<tr>
+<td>Site</td>
+<td><code>twice_spin</code>, <code>position</code>, <code>g</code>, <code>onsite</code>, <code>field</code></td>
+</tr>
+<tr>
+<td>Bond</td>
+<td><code>a</code>, <code>b</code>, <code>delta</code>, <code>J</code></td>
+</tr>
+<tr>
+<td>Expansion</td>
+<td><code>kind</code>, <code>order</code>, <code>arithmetic</code>, <code>field_order</code>, <code>algorithm</code>, <code>excitations</code>, <code>excitation_levels</code>, <code>momenta</code>, <code>evaluate_at</code>, <code>reference_axes</code>, <code>reference_fields</code>, <code>auxiliary_field</code>, <code>two_particle</code>, <code>particle_grading</code>, <code>isolated_pair</code></td>
+</tr>
+<tr>
+<td>Spin or moment probe</td>
+<td><code>name</code>, <code>kind</code>, <code>direction</code>, <code>weights</code></td>
+</tr>
+<tr>
+<td>Bond probe</td>
+<td><code>name</code>, <code>kind</code>, <code>bond_indices</code>, one of <code>tensor</code>, <code>tensors</code> or <code>matrices</code></td>
+</tr>
+<tr>
+<td>Onsite probe</td>
+<td><code>name</code>, <code>kind</code>, <code>matrices</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The expansion and arithmetic determine which combinations are supported. To weight individual bonds or onsite operators, include the factors in their tensors or matrices. Only spin and moment probes accept <code>weights</code>.</p>
 <h3 id="physical-spin-and-tensor-conventions">Physical spin and tensor conventions</h3>
 <div class="table-wrap"><table>
 <thead>

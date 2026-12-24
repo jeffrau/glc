@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Condensation of magnons and spinons in a frustrated ladder · GLC</title>
+  <title>DHF183 · Condensation of magnons and spinons in a frustrated ladder · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,124 +27,247 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF183">Quantum LCE</a> / DHF183</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF183">Inventory</a> / DHF183</div>
   <h1>Condensation of magnons and spinons in a frustrated ladder</h1>
   <p>J. -B. Fouet, F. Mila, D. Clarke, H. Youk, O. Tchernyshyov, P. Fendley, R. M. Noack</p>
   <p class="pub">arXiv:cond-mat/0603609 (2006)</p>
   <div class="sources">
-    <a href="https://doi.org/10.1103/PhysRevB.73.214405">DOI</a><a href="https://arxiv.org/abs/cond-mat/0603609v2">arXiv</a>
+    <a href="https://doi.org/10.1103/PhysRevB.73.214405">DOI</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Competing singlet and triplet instabilities
-<small>Eqs. (7)–(8)</small>        </th>
-        <td>14 values</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 6 coefficients · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Spinon energy shift · Eq. (B3)</td><td>Paired</td><td>1</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Inverse magnon mass · Eq. (C7)</td><td>Paired</td><td>2</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Magnon condensation field · Eq. (C11)</td><td>Paired</td><td>1</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Vacuum energy per rung · Eq. (C9)</td><td>Paired</td><td>1</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Staggered magnetization factor · Eq. (E4)</td><td>Paired</td><td>1</td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td>Decimal value in the text · pp. 5 and 12</td><td>Dependent check</td><td>1</td><td>1</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Eq. (11), Appendices B and C, pp. 12–13, and Appendix E, pp. 14–15</h2>
+    <p>All six coefficients agree. The paper gives two different values for the spinon energy coefficient at J = 5/8. Equation (B3) gives −3071/1496, about −2.052807. The text on pp. 5 and 12 gives −2.026. Only the formula reproduces the rounded field 1.374 in Eq. (15). This points to an error in the prose. The cause is unknown.</p>
+<p>The two middle singlets in Eq. (11) create a virtual pair on four adjacent rungs. Two choices of edge couplings give the same energy correction. For one magnon, a three-rung process moves it two sites and four vacuum bonds lose their fluctuation energy. Four-rung levels check this subtraction. In Eq. (E4), only the two exchanges touching a measured site change its staggered moment at second order. The comparison tests the amplitude at zero wall density. The spatial profile, finite-density response and half-plateau fields are outside this comparison.</p>    <a href="../data/DHF183-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#derived">Dependent checks</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Spinon energy shift · Eq. (B3).</figcaption>
+  <div class="table-wrap"><table aria-label="Spinon energy shift · Eq. (B3)">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>J</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(J)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mclose">)</span></span></span></span></td><td>2</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mn>3071</mn><mn>1496</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac{3071}{1496}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1496</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3071</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>-2.052807486631016</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-3">
+  <figcaption>Inverse magnon mass · Eq. (C7).</figcaption>
+  <div class="table-wrap"><table aria-label="Inverse magnon mass · Eq. (C7)">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msup><mi>m</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">1/m^*</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span></span></span></span></td><td>1</td><td>1</td><td>1.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-3-row-4" data-row="4"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><msup><mi>m</mi><mo>∗</mo></msup></mrow><annotation encoding="application/x-tex">1/m^*</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/</span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span></span></span></span></td><td>2</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>281</mn><mn>11</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{281}{11}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">11</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">281</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>25.545454545454547</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-5">
+  <figcaption>Magnon condensation field · Eq. (C11).</figcaption>
+  <div class="table-wrap"><table aria-label="Magnon condensation field · Eq. (C11)">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-5-row-5" data-row="5"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>c</mi><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">H_{c1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td><td>2</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mn>19</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac{19}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">19</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>-9.5</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-6">
+  <figcaption>Vacuum energy per rung · Eq. (C9).</figcaption>
+  <div class="table-wrap"><table aria-label="Vacuum energy per rung · Eq. (C9)">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-6-row-6" data-row="6"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>0</mn></msub><mi mathvariant="normal">/</mi><mi>L</mi></mrow><annotation encoding="application/x-tex">E_0/L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">L</span></span></span></span></td><td>2</td><td>-1</td><td>-1.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-7">
+  <figcaption>Staggered magnetization factor · Eq. (E4).</figcaption>
+  <div class="table-wrap"><table aria-label="Staggered magnetization factor · Eq. (E4)">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-7-row-7" data-row="7"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo stretchy="false">(</mo><mi>δ</mi><mi>J</mi><mi mathvariant="normal">/</mi><mi>J</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1-(\delta J/J)^2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0379em;">δ</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0962em;">J</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></td><td>2</td><td>-1</td><td>-1.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="derived">
+    <h2>Dependent checks</h2>
+    <p>These reuse the series above and add no independent comparisons.</p>
+<figure class="paper-table" id="table-8">
+  <figcaption>Decimal value in the text · pp. 5 and 12. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Decimal value in the text · pp. 5 and 12">
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-8-row-8" data-row="8"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mn>5</mn><mi mathvariant="normal">/</mi><mn>8</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(5/8)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mopen">(</span><span class="mord">5/8</span><span class="mclose">)</span></span></span></span></td><td>2</td><td>-2.026</td><td>-2.052807486631016</td><td class="outside-allowance" title="Outside the recorded allowance">-0.026807</td><td>0.0005</td><td>outside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The rung exchange is one. For the spinon and magnon energies the mean exchange J is 5/8 and the perturbation δJ is the leg exchange minus the diagonal exchange. The linear inverse mass uses |δJ|. The staggered moment uses δJ/J and the zero domain-wall density limit of the effective XXZ chain.</summary>
+      <p class="pub">Eq. (11), Appendices B and C, pp. 12–13, and Appendix E, pp. 14–15</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/DHF183/calculation.zip" download="DHF183.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">19 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF183/reproduce.py"><code><span class="sd">"""Competing singlet and triplet instabilities. Momenta in reciprocal cells."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Frustrated ladder in Eq. (2), then the dilute domain-wall limit of Appendix E."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="n">q</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">]]</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">])</span>
-<span class="c1"># Both spins project onto the rung centre. The first shell connects adjacent rungs.</span>
-<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">),</span> <span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">bond</span> <span class="ow">in</span> <span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cell</span><span class="p">):</span>
-    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">bond</span><span class="p">,</span> <span class="mf">0.55</span> <span class="k">if</span> <span class="n">bond</span><span class="o">.</span><span class="n">a</span> <span class="o">==</span> <span class="n">bond</span><span class="o">.</span><span class="n">b</span> <span class="k">else</span> <span class="mf">0.7</span><span class="p">)</span>
+<span class="n">J</span> <span class="o">=</span> <span class="mi">5</span> <span class="o">/</span> <span class="mi">8</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="c1"># The two edge choices select the same +ss+ configuration in Appendix B.</span>
+<span class="n">settings</span> <span class="o">=</span> <span class="p">[(</span><span class="n">n</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.52</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">edge</span> <span class="ow">in</span> <span class="n">settings</span><span class="p">:</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">field</span><span class="p">])</span>
+    <span class="n">rungs</span> <span class="o">=</span> <span class="p">[[</span><span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">leg</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rungs</span><span class="p">):</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">edge</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="c1"># In the spinon sector isolate the central pair in Eq. (B2).</span>
+        <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">left</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rungs</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]):</span>
+            <span class="k">for</span> <span class="n">v</span><span class="p">,</span> <span class="n">right</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">rungs</span><span class="p">[</span><span class="n">i</span><span class="p">]):</span>
+                <span class="n">slope</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.5</span> <span class="k">if</span> <span class="n">u</span> <span class="o">==</span> <span class="n">v</span> <span class="k">else</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">)</span> <span class="k">if</span> <span class="n">edge</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="mi">0</span>
+                <span class="n">bond</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">J</span> <span class="o">+</span> <span class="n">slope</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">slope</span><span class="p">:</span>
+                    <span class="n">reference</span><span class="p">[</span><span class="n">bond</span><span class="p">]</span> <span class="o">=</span> <span class="n">J</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="n">rungs</span><span class="p">,</span> <span class="p">[])],</span> <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                             <span class="n">reference_exchanges</span><span class="o">=</span><span class="n">reference</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">edge</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">modes</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">band_branches</span><span class="p">([[</span><span class="mi">0</span><span class="p">]])[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"branches"</span><span class="p">]</span> <span class="k">if</span> <span class="n">edge</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="n">segments</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="n">field</span><span class="p">,</span> <span class="n">edge</span><span class="o">=</span><span class="n">edge</span><span class="p">,</span>
+                         <span class="n">energy</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">energy_per_cell</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span>
+                         <span class="n">modes</span><span class="o">=</span><span class="p">[</span><span class="n">m</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">modes</span><span class="p">]))</span>
 
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_field</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>
-<span class="n">data</span><span class="p">[</span><span class="s2">"ladder"</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">band_branches</span><span class="p">(</span><span class="n">q</span><span class="p">)</span>
+<span class="c1"># Eq. (E4) at zero wall density. Set the longitudinal exchange to one.</span>
+<span class="n">chain</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
+<span class="n">up</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">down</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">])</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">up</span><span class="p">,</span> <span class="n">down</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">down</span><span class="p">,</span> <span class="n">up</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">envelope</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="p">(</span><span class="n">up</span><span class="p">,</span> <span class="n">down</span><span class="p">):</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">order</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">site</span><span class="o">=</span><span class="n">site</span><span class="p">))</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">order</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">envelope</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">state</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">output</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">ladder</span><span class="o">=</span><span class="n">segments</span><span class="p">,</span> <span class="n">moments</span><span class="o">=</span><span class="n">envelope</span><span class="p">),</span> <span class="n">output</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">37 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF183/compare.py"><code><span class="sd">"""Eqs. (7)–(8). Polarized ladder bands in units of the rung exchange at H = 4."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Recover linked contributions from the open chains and compare at fixed order."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fsum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">cos</span><span class="p">,</span> <span class="n">isclose</span><span class="p">,</span> <span class="n">pi</span><span class="p">,</span> <span class="n">sin</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">check</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">isclose</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">abs_tol</span><span class="o">=</span><span class="mf">2e-12</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Inconsistent segment or symmetry: </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">momenta</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">6</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="o">/</span><span class="mi">8</span><span class="p">]]</span>
-<span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">points</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">q</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">momenta</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span>
-        <span class="n">require</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"q"</span><span class="p">]</span> <span class="o">==</span> <span class="n">q</span><span class="p">,</span> <span class="s2">"Momentum"</span><span class="p">)</span>
-        <span class="n">levels</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="k">for</span> <span class="n">branch</span> <span class="ow">in</span> <span class="n">point</span><span class="p">[</span><span class="s2">"branches"</span><span class="p">]:</span>
-            <span class="n">energy</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">branch</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">],</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"One flip"</span><span class="p">)</span>
-            <span class="n">close</span><span class="p">(</span><span class="n">energy</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Closed one-flip sector"</span><span class="p">)</span>
-            <span class="c1"># Sum at λ = 1. Count each degenerate state before sorting.</span>
-            <span class="n">levels</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span><span class="n">fsum</span><span class="p">(</span><span class="n">energy</span><span class="p">)]</span> <span class="o">*</span> <span class="n">branch</span><span class="p">[</span><span class="s2">"multiplicity"</span><span class="p">])</span>
-        <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">level</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">levels</span><span class="p">)):</span>
-            <span class="n">values</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"q</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">_branch</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">level</span>
+<span class="n">segments</span> <span class="o">=</span> <span class="p">{(</span><span class="n">r</span><span class="p">[</span><span class="s2">"n"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]):</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"ladder"</span><span class="p">]}</span>
+<span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">"ladder"</span><span class="p">])</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">6</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected six distinct open chains"</span><span class="p">)</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">14</span><span class="p">)</span>
+<span class="c1"># The edge and field shifts cancel in the four-triplet denominator.</span>
+<span class="n">spinon</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mf">1.2</span><span class="p">][</span><span class="s2">"energy"</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.2</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="n">h</span><span class="p">]</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"edge"</span><span class="p">]</span><span class="o">/</span><span class="mi">2</span> <span class="o">-</span> <span class="mf">1.5</span> <span class="o">-</span> <span class="mi">2</span><span class="o">*</span><span class="n">h</span><span class="p">)</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">][</span><span class="mi">2</span><span class="p">],</span> <span class="n">spinon</span><span class="p">)</span>
 
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+<span class="c1"># One nearest-neighbor transfer and the vacuum correction per link.</span>
+<span class="n">g</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">][</span><span class="s2">"energy"</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">segments</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">][</span><span class="s2">"modes"</span><span class="p">])</span>
+<span class="n">linear</span> <span class="o">=</span> <span class="n">right</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">left</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="c1"># Restore both subtracted vacuum links. The symmetric mode has half its</span>
+<span class="c1"># weight on the ends, the antisymmetric mode has all its weight there.</span>
+<span class="n">even</span><span class="p">,</span> <span class="n">odd</span><span class="p">,</span> <span class="n">partner</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">segments</span><span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">][</span><span class="s2">"modes"</span><span class="p">])</span>
+<span class="n">symmetric</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">even</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">g</span><span class="p">)</span>
+<span class="n">antisymmetric</span> <span class="o">=</span> <span class="n">odd</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">g</span>
+<span class="n">a</span> <span class="o">=</span> <span class="p">(</span><span class="n">symmetric</span> <span class="o">+</span> <span class="n">antisymmetric</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">(</span><span class="n">symmetric</span> <span class="o">-</span> <span class="n">antisymmetric</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span>
+<span class="c1"># Check both coefficients against all open-chain levels, including four rungs.</span>
+<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.52</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)):</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">segments</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="n">h</span><span class="p">]</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">][</span><span class="mi">2</span><span class="p">],</span> <span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">g</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">mode</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">),</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"modes"</span><span class="p">]),</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">q</span> <span class="o">=</span> <span class="n">j</span><span class="o">*</span><span class="n">pi</span><span class="o">/</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">2</span><span class="o">/</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span><span class="o">**</span><span class="mf">0.5</span><span class="o">*</span><span class="n">sin</span><span class="p">(</span><span class="n">i</span><span class="o">*</span><span class="n">q</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">)]</span>
+        <span class="n">check</span><span class="p">(</span><span class="n">mode</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="o">-</span><span class="n">h</span><span class="p">)</span>
+        <span class="n">check</span><span class="p">(</span><span class="n">mode</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="n">linear</span><span class="o">*</span><span class="n">cos</span><span class="p">(</span><span class="n">q</span><span class="p">))</span>
+        <span class="n">predicted</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">b</span><span class="o">*</span><span class="nb">sum</span><span class="p">(</span><span class="n">x</span><span class="o">*</span><span class="n">y</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">[</span><span class="mi">2</span><span class="p">:]))</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">v</span><span class="p">):</span>
+            <span class="n">paths</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span>
+            <span class="n">blocked</span> <span class="o">=</span> <span class="n">paths</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">i</span> <span class="o">&lt;</span> <span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="n">predicted</span> <span class="o">+=</span> <span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="p">(</span><span class="n">paths</span><span class="o">*</span><span class="n">a</span> <span class="o">-</span> <span class="n">blocked</span><span class="o">*</span><span class="n">g</span><span class="p">)</span>
+        <span class="n">check</span><span class="p">(</span><span class="n">mode</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">predicted</span><span class="p">)</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="n">up</span><span class="p">,</span> <span class="n">down</span> <span class="o">=</span> <span class="n">raw</span><span class="p">[</span><span class="s2">"moments"</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">up</span><span class="p">,</span> <span class="n">down</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="n">check</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="o">-</span><span class="n">d</span><span class="p">)</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="p">(</span><span class="s2">"J=5/8"</span><span class="p">,</span> <span class="s2">"spinon_C"</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="n">spinon</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"J=5/8"</span><span class="p">,</span> <span class="s2">"spinon_C_decimal"</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="n">spinon</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"J=5/8"</span><span class="p">,</span> <span class="s2">"inverse_magnon_mass"</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="n">linear</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"J=5/8"</span><span class="p">,</span> <span class="s2">"inverse_magnon_mass"</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="o">-</span><span class="mi">8</span><span class="o">*</span><span class="n">b</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"J=5/8"</span><span class="p">,</span> <span class="s2">"magnon_condensation_field"</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">b</span><span class="p">)</span> <span class="o">-</span> <span class="mi">4</span><span class="o">*</span><span class="n">g</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"J=5/8"</span><span class="p">,</span> <span class="s2">"vacuum_energy_per_rung"</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="n">g</span><span class="p">,</span>
+    <span class="p">(</span><span class="s2">"XXZ"</span><span class="p">,</span> <span class="s2">"staggered_amplitude"</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span> <span class="p">(</span><span class="n">up</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">-</span><span class="n">down</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span><span class="o">/</span><span class="p">(</span><span class="n">up</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">-</span><span class="n">down</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<span class="p">}</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">pop</span><span class="p">((</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])))</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">values</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing references for </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>DHF183/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/DHF183/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF183/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/DHF183/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>DHF183/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/DHF183.csv" download>Readings (CSV)</a><a href="../data/DHF183.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

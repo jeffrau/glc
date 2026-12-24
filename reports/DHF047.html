@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Quantum Phase Diagram of the Bilayer Kitaev-Heisenberg Model · GLC</title>
+  <title>DHF047 · Quantum Phase Diagram of the Bilayer Kitaev-Heisenberg Model · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,43 +27,600 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF047">Quantum LCE</a> / DHF047</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF047">Inventory</a> / DHF047</div>
   <h1>Quantum Phase Diagram of the Bilayer Kitaev-Heisenberg Model</h1>
   <p>Elahe Samimi, Antonia Duft, Patrick Adelhardt, Kai P. Schmidt, Saeed S. Jahromi</p>
   <p class="pub">arXiv:2412.17495 (2024); journal publication not verified</p>
   <div class="sources">
     <a href="https://arxiv.org/abs/2412.17495">arXiv</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Kitaev–Heisenberg bilayer energy
-<small>Fig. 7</small>        </th>
-        <td>7 curves</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="points"><strong>Figure data</strong> · 287 sampled points, 0 outside tolerance. Counted separately.</p>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 287 figure samples · Within tolerance</p>
+<p class="pilot-note">All 287 vector vertices agree. The caption orders the six dotted series by opacity, 0.2 through 0.7, and identifies the solid curve as the highest order. All seven curves reuse one series. The comparison applies at the source vertices. Connecting lines do not establish a continuous error bound. The one-triplet boundary in Fig. 5 and the full two-variable series remain unchecked. Figures 3 and 4 use iPEPS.</p><figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 7 · Energy per rung, θ = 138°</td><td>Paired</td><td>287</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Appendix B, Fig. 7</h2>
+    <p>The colored partial sums use the same eighth-order series. The reference samples are vector vertices from the published perturbative curves. The tolerance is the drawing resolution in energy units. The tensor-network result is a separate method.</p>
+    <a href="../data/DHF047-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (2)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against λ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy per rung, θ = 138°</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">1</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">1.5</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">2</text>
+  <path d="M58 196.245h5 M320 196.245h-5" stroke="currentColor"/>
+  <text x="51" y="201.045" class="ordinate">−1.4</text>
+  <path d="M58 149.315h5 M320 149.315h-5" stroke="currentColor"/>
+  <text x="51" y="154.115" class="ordinate">−1.2</text>
+  <path d="M58 102.385h5 M320 102.385h-5" stroke="currentColor"/>
+  <text x="51" y="107.185" class="ordinate">−1</text>
+  <path d="M58 55.455h5 M320 55.455h-5" stroke="currentColor"/>
+  <text x="51" y="60.255" class="ordinate">−0.8</text>
+  <text x="189" y="254" class="abscissa">λ</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.717,43.785 80.455,43.977 85.19,44.297 89.927,44.743 94.662,45.319 99.4,46.02 104.138,46.85 108.873,47.807 114.398,49.087 119.925,50.539 125.451,52.167 130.976,53.967 136.503,55.941 142.029,58.089 147.554,60.408 153.081,62.905 158.607,65.575 164.131,68.417 169.659,71.433 175.185,74.625 180.709,77.99 186.237,81.528 191.762,85.24 197.287,89.126 202.815,93.184 208.34,97.419 213.865,101.825 219.393,106.408 224.918,111.162 230.443,116.09 235.971,121.193 242.286,127.237 248.601,133.508 254.917,140.005 261.231,146.73 267.547,153.684 273.862,160.863 280.177,168.27 286.495,175.904 292.81,183.764 299.125,191.852 305.44,200.165 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86" stroke="#3e4989" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.717,43.785 80.455,43.977 85.19,44.292 90.717,44.819 96.242,45.516 101.768,46.381 107.295,47.41 112.82,48.606 118.346,49.965 123.873,51.486 129.398,53.168 134.923,55.011 140.451,57.011 145.976,59.167 151.501,61.478 157.029,63.947 162.554,66.566 168.079,69.336 173.607,72.257 179.132,75.327 185.447,79.016 191.762,82.895 198.078,86.963 204.393,91.218 210.708,95.658 217.023,100.278 223.341,105.079 229.656,110.061 235.971,115.217 242.286,120.547 248.601,126.052 255.707,132.447 262.812,139.058 269.917,145.876 277.02,152.901 284.125,160.131 291.23,167.563 298.335,175.192 306.23,183.9 307.018,184.783 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123" stroke="#31688e" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.717,43.785 80.455,43.977 85.98,44.356 91.504,44.906 97.033,45.621 102.557,46.496 108.082,47.528 113.611,48.716 119.135,50.053 124.66,51.529 130.188,53.145 136.503,55.15 142.819,57.313 149.134,59.628 156.239,62.39 163.344,65.309 171.237,68.704 179.922,72.595 190.973,77.716 226.499,94.331 234.391,97.8 241.496,100.772 247.812,103.264 254.126,105.586 259.654,107.462 265.179,109.17 269.917,110.488 274.652,111.656 279.39,112.662 283.335,113.371 287.282,113.95 291.23,114.393 295.178,114.693 299.125,114.838 303.073,114.828 307.018,114.649 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+  <g data-lines="124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153" stroke="#237f8d" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.717,43.785 80.455,43.977 85.98,44.356 91.504,44.906 97.033,45.621 102.557,46.496 108.082,47.533 113.611,48.721 119.135,50.062 124.66,51.55 130.188,53.176 135.713,54.94 142.029,57.116 148.343,59.453 154.659,61.947 160.974,64.584 168.079,67.715 175.185,71.005 183.08,74.835 190.973,78.832 199.657,83.397 209.13,88.555 219.393,94.323 230.443,100.706 243.077,108.174 258.074,117.217 277.02,128.825 299.125,142.542 307.018,147.489 " stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against λ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy per rung, θ = 138°</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">1</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">1.5</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">2</text>
+  <path d="M58 196.245h5 M320 196.245h-5" stroke="currentColor"/>
+  <text x="51" y="201.045" class="ordinate">−1.4</text>
+  <path d="M58 149.315h5 M320 149.315h-5" stroke="currentColor"/>
+  <text x="51" y="154.115" class="ordinate">−1.2</text>
+  <path d="M58 102.385h5 M320 102.385h-5" stroke="currentColor"/>
+  <text x="51" y="107.185" class="ordinate">−1</text>
+  <path d="M58 55.455h5 M320 55.455h-5" stroke="currentColor"/>
+  <text x="51" y="60.255" class="ordinate">−0.8</text>
+  <text x="189" y="254" class="abscissa">λ</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.722 75.717,43.786 80.455,43.977 85.19,44.297 89.927,44.744 94.662,45.318 99.4,46.02 104.138,46.851 108.873,47.808 114.398,49.086 119.925,50.539 125.451,52.166 130.976,53.965 136.503,55.94 142.029,58.087 147.554,60.408 153.081,62.904 158.607,65.573 164.131,68.416 169.659,71.433 175.185,74.624 180.709,77.988 186.237,81.527 191.762,85.238 197.287,89.124 202.815,93.184 208.34,97.417 213.865,101.824 219.393,106.407 224.918,111.161 230.443,116.088 235.971,121.193 242.286,127.237 248.601,133.508 254.917,140.006 261.231,146.731 267.547,153.683 273.862,160.862 280.177,168.268 286.495,175.904 292.81,183.765 299.125,191.851 305.44,200.166 307.018,202.278 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86" stroke="#3e4989" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.722 75.717,43.786 80.455,43.976 85.19,44.293 90.717,44.82 96.242,45.517 101.768,46.38 107.295,47.411 112.82,48.606 118.346,49.965 123.873,51.487 129.398,53.168 134.923,55.01 140.451,57.01 145.976,59.167 151.501,61.479 157.029,63.946 162.554,66.565 168.079,69.335 173.607,72.257 179.132,75.326 185.447,79.015 191.762,82.894 198.078,86.962 204.393,91.216 210.708,95.655 217.023,100.276 223.341,105.08 229.656,110.06 235.971,115.217 242.286,120.548 248.601,126.052 255.707,132.448 262.812,139.057 269.917,145.876 277.02,152.9 284.125,160.13 291.23,167.562 298.335,175.192 306.23,183.9 307.018,184.782 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123" stroke="#31688e" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.722 75.717,43.786 80.455,43.976 85.98,44.357 91.504,44.905 97.033,45.619 102.557,46.495 108.082,47.529 113.611,48.716 119.135,50.051 124.66,51.529 130.188,53.144 136.503,55.149 142.819,57.314 149.134,59.626 156.239,62.39 163.344,65.308 171.237,68.703 179.922,72.595 190.973,77.715 226.499,94.331 234.391,97.799 241.496,100.771 247.812,103.262 254.126,105.586 259.654,107.462 265.179,109.17 269.917,110.487 274.652,111.655 279.39,112.663 283.335,113.37 287.282,113.949 291.23,114.392 295.178,114.691 299.125,114.839 303.073,114.827 307.018,114.648 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+  <g data-lines="124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153" stroke="#237f8d" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.722 75.717,43.786 80.455,43.976 85.98,44.357 91.504,44.905 97.033,45.62 102.557,46.497 108.082,47.532 113.611,48.722 119.135,50.063 124.66,51.549 130.188,53.177 135.713,54.94 142.029,57.116 148.343,59.453 154.659,61.945 160.974,64.583 168.079,67.714 175.185,71.005 183.08,74.835 190.973,78.83 199.657,83.396 209.13,88.554 219.393,94.323 230.443,100.706 243.077,108.175 258.074,117.217 277.02,128.823 299.125,142.543 307.018,147.487 " stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against λ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Energy per rung, θ = 138°)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 75.717,43.721 80.455,43.721 85.19,43.721 89.927,43.721 94.662,43.721 99.4,43.721 104.138,43.721 108.873,43.721 114.398,43.721 119.925,43.721 125.451,43.721 130.976,43.721 136.503,43.721 142.029,43.721 147.554,43.721 153.081,43.721 158.607,43.721 164.131,43.721 169.659,43.721 175.185,43.721 180.709,43.721 186.237,43.721 191.762,43.721 197.287,43.721 202.815,43.721 208.34,43.721 213.865,43.721 219.393,43.721 224.918,43.721 230.443,43.721 235.971,43.721 242.286,43.721 248.601,43.721 254.917,43.721 261.231,43.721 267.547,43.721 273.862,43.721 280.177,43.721 286.495,43.721 292.81,43.721 299.125,43.721 305.44,43.721 307.018,43.721 307.018,202.279 305.44,202.279 299.125,202.279 292.81,202.279 286.495,202.279 280.177,202.279 273.862,202.279 267.547,202.279 261.231,202.279 254.917,202.279 248.601,202.279 242.286,202.279 235.971,202.279 230.443,202.279 224.918,202.279 219.393,202.279 213.865,202.279 208.34,202.279 202.815,202.279 197.287,202.279 191.762,202.279 186.237,202.279 180.709,202.279 175.185,202.279 169.659,202.279 164.131,202.279 158.607,202.279 153.081,202.279 147.554,202.279 142.029,202.279 136.503,202.279 130.976,202.279 125.451,202.279 119.925,202.279 114.398,202.279 108.873,202.279 104.138,202.279 99.4,202.279 94.662,202.279 89.927,202.279 85.19,202.279 80.455,202.279 75.717,202.279 70.982,202.279 "
+    fill="#482878" fill-opacity="0.12"/>
+<path d="M70.982,43.721 75.717,43.721 80.455,43.721 85.19,43.721 89.927,43.721 94.662,43.721 99.4,43.721 104.138,43.721 108.873,43.721 114.398,43.721 119.925,43.721 125.451,43.721 130.976,43.721 136.503,43.721 142.029,43.721 147.554,43.721 153.081,43.721 158.607,43.721 164.131,43.721 169.659,43.721 175.185,43.721 180.709,43.721 186.237,43.721 191.762,43.721 197.287,43.721 202.815,43.721 208.34,43.721 213.865,43.721 219.393,43.721 224.918,43.721 230.443,43.721 235.971,43.721 242.286,43.721 248.601,43.721 254.917,43.721 261.231,43.721 267.547,43.721 273.862,43.721 280.177,43.721 286.495,43.721 292.81,43.721 299.125,43.721 305.44,43.721 307.018,43.721 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.717,202.279 80.455,202.279 85.19,202.279 89.927,202.279 94.662,202.279 99.4,202.279 104.138,202.279 108.873,202.279 114.398,202.279 119.925,202.279 125.451,202.279 130.976,202.279 136.503,202.279 142.029,202.279 147.554,202.279 153.081,202.279 158.607,202.279 164.131,202.279 169.659,202.279 175.185,202.279 180.709,202.279 186.237,202.279 191.762,202.279 197.287,202.279 202.815,202.279 208.34,202.279 213.865,202.279 219.393,202.279 224.918,202.279 230.443,202.279 235.971,202.279 242.286,202.279 248.601,202.279 254.917,202.279 261.231,202.279 267.547,202.279 273.862,202.279 280.177,202.279 286.495,202.279 292.81,202.279 299.125,202.279 305.44,202.279 307.018,202.279 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 75.717,43.721 80.455,43.721 85.19,43.721 90.717,43.721 96.242,43.721 101.768,43.721 107.295,43.721 112.82,43.721 118.346,43.721 123.873,43.721 129.398,43.721 134.923,43.721 140.451,43.721 145.976,43.721 151.501,43.721 157.029,43.721 162.554,43.721 168.079,43.721 173.607,43.721 179.132,43.721 185.447,43.721 191.762,43.721 198.078,43.721 204.393,43.721 210.708,43.721 217.023,43.721 223.341,43.721 229.656,43.721 235.971,43.721 242.286,43.721 248.601,43.721 255.707,43.721 262.812,43.721 269.917,43.721 277.02,43.721 284.125,43.721 291.23,43.721 298.335,43.721 306.23,43.721 307.018,43.721 307.018,202.279 306.23,202.279 298.335,202.279 291.23,202.279 284.125,202.279 277.02,202.279 269.917,202.279 262.812,202.279 255.707,202.279 248.601,202.279 242.286,202.279 235.971,202.279 229.656,202.279 223.341,202.279 217.023,202.279 210.708,202.279 204.393,202.279 198.078,202.279 191.762,202.279 185.447,202.279 179.132,202.279 173.607,202.279 168.079,202.279 162.554,202.279 157.029,202.279 151.501,202.279 145.976,202.279 140.451,202.279 134.923,202.279 129.398,202.279 123.873,202.279 118.346,202.279 112.82,202.279 107.295,202.279 101.768,202.279 96.242,202.279 90.717,202.279 85.19,202.279 80.455,202.279 75.717,202.279 70.982,202.279 "
+    fill="#3e4989" fill-opacity="0.12"/>
+<path d="M70.982,43.721 75.717,43.721 80.455,43.721 85.19,43.721 90.717,43.721 96.242,43.721 101.768,43.721 107.295,43.721 112.82,43.721 118.346,43.721 123.873,43.721 129.398,43.721 134.923,43.721 140.451,43.721 145.976,43.721 151.501,43.721 157.029,43.721 162.554,43.721 168.079,43.721 173.607,43.721 179.132,43.721 185.447,43.721 191.762,43.721 198.078,43.721 204.393,43.721 210.708,43.721 217.023,43.721 223.341,43.721 229.656,43.721 235.971,43.721 242.286,43.721 248.601,43.721 255.707,43.721 262.812,43.721 269.917,43.721 277.02,43.721 284.125,43.721 291.23,43.721 298.335,43.721 306.23,43.721 307.018,43.721 " fill="none"
+    stroke="#3e4989" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.717,202.279 80.455,202.279 85.19,202.279 90.717,202.279 96.242,202.279 101.768,202.279 107.295,202.279 112.82,202.279 118.346,202.279 123.873,202.279 129.398,202.279 134.923,202.279 140.451,202.279 145.976,202.279 151.501,202.279 157.029,202.279 162.554,202.279 168.079,202.279 173.607,202.279 179.132,202.279 185.447,202.279 191.762,202.279 198.078,202.279 204.393,202.279 210.708,202.279 217.023,202.279 223.341,202.279 229.656,202.279 235.971,202.279 242.286,202.279 248.601,202.279 255.707,202.279 262.812,202.279 269.917,202.279 277.02,202.279 284.125,202.279 291.23,202.279 298.335,202.279 306.23,202.279 307.018,202.279 " fill="none"
+    stroke="#3e4989" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 136.503,43.721 142.819,43.721 149.134,43.721 156.239,43.721 163.344,43.721 171.237,43.721 179.922,43.721 190.973,43.721 226.499,43.721 234.391,43.721 241.496,43.721 247.812,43.721 254.126,43.721 259.654,43.721 265.179,43.721 269.917,43.721 274.652,43.721 279.39,43.721 283.335,43.721 287.282,43.721 291.23,43.721 295.178,43.721 299.125,43.721 303.073,43.721 307.018,43.721 307.018,202.279 303.073,202.279 299.125,202.279 295.178,202.279 291.23,202.279 287.282,202.279 283.335,202.279 279.39,202.279 274.652,202.279 269.917,202.279 265.179,202.279 259.654,202.279 254.126,202.279 247.812,202.279 241.496,202.279 234.391,202.279 226.499,202.279 190.973,202.279 179.922,202.279 171.237,202.279 163.344,202.279 156.239,202.279 149.134,202.279 142.819,202.279 136.503,202.279 130.188,202.279 124.66,202.279 119.135,202.279 113.611,202.279 108.082,202.279 102.557,202.279 97.033,202.279 91.504,202.279 85.98,202.279 80.455,202.279 75.717,202.279 70.982,202.279 "
+    fill="#31688e" fill-opacity="0.12"/>
+<path d="M70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 136.503,43.721 142.819,43.721 149.134,43.721 156.239,43.721 163.344,43.721 171.237,43.721 179.922,43.721 190.973,43.721 226.499,43.721 234.391,43.721 241.496,43.721 247.812,43.721 254.126,43.721 259.654,43.721 265.179,43.721 269.917,43.721 274.652,43.721 279.39,43.721 283.335,43.721 287.282,43.721 291.23,43.721 295.178,43.721 299.125,43.721 303.073,43.721 307.018,43.721 " fill="none"
+    stroke="#31688e" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.717,202.279 80.455,202.279 85.98,202.279 91.504,202.279 97.033,202.279 102.557,202.279 108.082,202.279 113.611,202.279 119.135,202.279 124.66,202.279 130.188,202.279 136.503,202.279 142.819,202.279 149.134,202.279 156.239,202.279 163.344,202.279 171.237,202.279 179.922,202.279 190.973,202.279 226.499,202.279 234.391,202.279 241.496,202.279 247.812,202.279 254.126,202.279 259.654,202.279 265.179,202.279 269.917,202.279 274.652,202.279 279.39,202.279 283.335,202.279 287.282,202.279 291.23,202.279 295.178,202.279 299.125,202.279 303.073,202.279 307.018,202.279 " fill="none"
+    stroke="#31688e" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 168.079,43.721 175.185,43.721 183.08,43.721 190.973,43.721 199.657,43.721 209.13,43.721 219.393,43.721 230.443,43.721 243.077,43.721 258.074,43.721 277.02,43.721 299.125,43.721 307.018,43.721 307.018,202.279 299.125,202.279 277.02,202.279 258.074,202.279 243.077,202.279 230.443,202.279 219.393,202.279 209.13,202.279 199.657,202.279 190.973,202.279 183.08,202.279 175.185,202.279 168.079,202.279 160.974,202.279 154.659,202.279 148.343,202.279 142.029,202.279 135.713,202.279 130.188,202.279 124.66,202.279 119.135,202.279 113.611,202.279 108.082,202.279 102.557,202.279 97.033,202.279 91.504,202.279 85.98,202.279 80.455,202.279 75.717,202.279 70.982,202.279 "
+    fill="#237f8d" fill-opacity="0.12"/>
+<path d="M70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 168.079,43.721 175.185,43.721 183.08,43.721 190.973,43.721 199.657,43.721 209.13,43.721 219.393,43.721 230.443,43.721 243.077,43.721 258.074,43.721 277.02,43.721 299.125,43.721 307.018,43.721 " fill="none"
+    stroke="#237f8d" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.717,202.279 80.455,202.279 85.98,202.279 91.504,202.279 97.033,202.279 102.557,202.279 108.082,202.279 113.611,202.279 119.135,202.279 124.66,202.279 130.188,202.279 135.713,202.279 142.029,202.279 148.343,202.279 154.659,202.279 160.974,202.279 168.079,202.279 175.185,202.279 183.08,202.279 190.973,202.279 199.657,202.279 209.13,202.279 219.393,202.279 230.443,202.279 243.077,202.279 258.074,202.279 277.02,202.279 299.125,202.279 307.018,202.279 " fill="none"
+    stroke="#237f8d" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">1</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">1.5</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">2</text>
+  <path d="M58 198.69h5 M320 198.69h-5" stroke="currentColor"/>
+  <text x="51" y="203.49" class="ordinate">−2</text>
+  <path d="M58 160.845h5 M320 160.845h-5" stroke="currentColor"/>
+  <text x="51" y="165.645" class="ordinate">−1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 85.155h5 M320 85.155h-5" stroke="currentColor"/>
+  <text x="51" y="89.955" class="ordinate">1</text>
+  <path d="M58 47.31h5 M320 47.31h-5" stroke="currentColor"/>
+  <text x="51" y="52.11" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">λ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.21" r="1.45" fill="#482878" stroke="none"/><circle cx="75.717" cy="123.142" r="1.45" fill="#482878" stroke="none"/><circle cx="80.455" cy="123.068" r="1.45" fill="#482878" stroke="none"/><circle cx="85.19" cy="122.949" r="1.45" fill="#482878" stroke="none"/><circle cx="89.927" cy="123.164" r="1.45" fill="#482878" stroke="none"/><circle cx="94.662" cy="122.89" r="1.45" fill="#482878" stroke="none"/><circle cx="99.4" cy="123.078" r="1.45" fill="#482878" stroke="none"/><circle cx="104.138" cy="123.152" r="1.45" fill="#482878" stroke="none"/><circle cx="108.873" cy="123.127" r="1.45" fill="#482878" stroke="none"/><circle cx="114.398" cy="122.869" r="1.45" fill="#482878" stroke="none"/><circle cx="119.925" cy="123.057" r="1.45" fill="#482878" stroke="none"/><circle cx="125.451" cy="122.759" r="1.45" fill="#482878" stroke="none"/><circle cx="130.976" cy="122.758" r="1.45" fill="#482878" stroke="none"/><circle cx="136.503" cy="122.818" r="1.45" fill="#482878" stroke="none"/><circle cx="142.029" cy="122.785" r="1.45" fill="#482878" stroke="none"/><circle cx="147.554" cy="123.038" r="1.45" fill="#482878" stroke="none"/><circle cx="153.081" cy="122.97" r="1.45" fill="#482878" stroke="none"/><circle cx="158.607" cy="122.779" r="1.45" fill="#482878" stroke="none"/><circle cx="164.131" cy="122.867" r="1.45" fill="#482878" stroke="none"/><circle cx="169.659" cy="123.096" r="1.45" fill="#482878" stroke="none"/><circle cx="175.185" cy="122.747" r="1.45" fill="#482878" stroke="none"/><circle cx="180.709" cy="122.666" r="1.45" fill="#482878" stroke="none"/><circle cx="186.237" cy="122.873" r="1.45" fill="#482878" stroke="none"/><circle cx="191.762" cy="122.789" r="1.45" fill="#482878" stroke="none"/><circle cx="197.287" cy="122.542" r="1.45" fill="#482878" stroke="none"/><circle cx="202.815" cy="123.046" r="1.45" fill="#482878" stroke="none"/><circle cx="208.34" cy="122.807" r="1.45" fill="#482878" stroke="none"/><circle cx="213.865" cy="122.815" r="1.45" fill="#482878" stroke="none"/><circle cx="219.393" cy="122.855" r="1.45" fill="#482878" stroke="none"/><circle cx="224.918" cy="122.792" r="1.45" fill="#482878" stroke="none"/><circle cx="230.443" cy="122.737" r="1.45" fill="#482878" stroke="none"/><circle cx="235.971" cy="122.981" r="1.45" fill="#482878" stroke="none"/><circle cx="242.286" cy="122.887" r="1.45" fill="#482878" stroke="none"/><circle cx="248.601" cy="123.038" r="1.45" fill="#482878" stroke="none"/><circle cx="254.917" cy="123.123" r="1.45" fill="#482878" stroke="none"/><circle cx="261.231" cy="123.031" r="1.45" fill="#482878" stroke="none"/><circle cx="267.547" cy="122.762" r="1.45" fill="#482878" stroke="none"/><circle cx="273.862" cy="122.858" r="1.45" fill="#482878" stroke="none"/><circle cx="280.177" cy="122.65" r="1.45" fill="#482878" stroke="none"/><circle cx="286.495" cy="123.023" r="1.45" fill="#482878" stroke="none"/><circle cx="292.81" cy="123.139" r="1.45" fill="#482878" stroke="none"/><circle cx="299.125" cy="122.941" r="1.45" fill="#482878" stroke="none"/><circle cx="305.44" cy="123.142" r="1.45" fill="#482878" stroke="none"/><circle cx="307.018" cy="122.841" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86" stroke="#3e4989" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.21" r="1.45" fill="#3e4989" stroke="none"/><circle cx="75.717" cy="123.119" r="1.45" fill="#3e4989" stroke="none"/><circle cx="80.455" cy="122.885" r="1.45" fill="#3e4989" stroke="none"/><circle cx="85.19" cy="123.179" r="1.45" fill="#3e4989" stroke="none"/><circle cx="90.717" cy="123.17" r="1.45" fill="#3e4989" stroke="none"/><circle cx="96.242" cy="123.099" r="1.45" fill="#3e4989" stroke="none"/><circle cx="101.768" cy="122.908" r="1.45" fill="#3e4989" stroke="none"/><circle cx="107.295" cy="123.175" r="1.45" fill="#3e4989" stroke="none"/><circle cx="112.82" cy="123.006" r="1.45" fill="#3e4989" stroke="none"/><circle cx="118.346" cy="122.922" r="1.45" fill="#3e4989" stroke="none"/><circle cx="123.873" cy="123.092" r="1.45" fill="#3e4989" stroke="none"/><circle cx="129.398" cy="123.09" r="1.45" fill="#3e4989" stroke="none"/><circle cx="134.923" cy="122.742" r="1.45" fill="#3e4989" stroke="none"/><circle cx="140.451" cy="122.872" r="1.45" fill="#3e4989" stroke="none"/><circle cx="145.976" cy="122.983" r="1.45" fill="#3e4989" stroke="none"/><circle cx="151.501" cy="123.059" r="1.45" fill="#3e4989" stroke="none"/><circle cx="157.029" cy="122.879" r="1.45" fill="#3e4989" stroke="none"/><circle cx="162.554" cy="122.845" r="1.45" fill="#3e4989" stroke="none"/><circle cx="168.079" cy="122.973" r="1.45" fill="#3e4989" stroke="none"/><circle cx="173.607" cy="123.067" r="1.45" fill="#3e4989" stroke="none"/><circle cx="179.132" cy="122.936" r="1.45" fill="#3e4989" stroke="none"/><circle cx="185.447" cy="122.84" r="1.45" fill="#3e4989" stroke="none"/><circle cx="191.762" cy="122.929" r="1.45" fill="#3e4989" stroke="none"/><circle cx="198.078" cy="122.881" r="1.45" fill="#3e4989" stroke="none"/><circle cx="204.393" cy="122.722" r="1.45" fill="#3e4989" stroke="none"/><circle cx="210.708" cy="122.584" r="1.45" fill="#3e4989" stroke="none"/><circle cx="217.023" cy="122.71" r="1.45" fill="#3e4989" stroke="none"/><circle cx="223.341" cy="123.131" r="1.45" fill="#3e4989" stroke="none"/><circle cx="229.656" cy="122.926" r="1.45" fill="#3e4989" stroke="none"/><circle cx="235.971" cy="123.068" r="1.45" fill="#3e4989" stroke="none"/><circle cx="242.286" cy="123.144" r="1.45" fill="#3e4989" stroke="none"/><circle cx="248.601" cy="123.006" r="1.45" fill="#3e4989" stroke="none"/><circle cx="255.707" cy="123.192" r="1.45" fill="#3e4989" stroke="none"/><circle cx="262.812" cy="122.932" r="1.45" fill="#3e4989" stroke="none"/><circle cx="269.917" cy="123.041" r="1.45" fill="#3e4989" stroke="none"/><circle cx="277.02" cy="122.838" r="1.45" fill="#3e4989" stroke="none"/><circle cx="284.125" cy="122.813" r="1.45" fill="#3e4989" stroke="none"/><circle cx="291.23" cy="122.724" r="1.45" fill="#3e4989" stroke="none"/><circle cx="298.335" cy="122.946" r="1.45" fill="#3e4989" stroke="none"/><circle cx="306.23" cy="123.081" r="1.45" fill="#3e4989" stroke="none"/><circle cx="307.018" cy="122.863" r="1.45" fill="#3e4989" stroke="none"/>  </g>
+  <g data-lines="87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.21" r="1.45" fill="#31688e" stroke="none"/><circle cx="75.717" cy="123.118" r="1.45" fill="#31688e" stroke="none"/><circle cx="80.455" cy="122.856" r="1.45" fill="#31688e" stroke="none"/><circle cx="85.98" cy="123.115" r="1.45" fill="#31688e" stroke="none"/><circle cx="91.504" cy="122.805" r="1.45" fill="#31688e" stroke="none"/><circle cx="97.033" cy="122.79" r="1.45" fill="#31688e" stroke="none"/><circle cx="102.557" cy="122.796" r="1.45" fill="#31688e" stroke="none"/><circle cx="108.082" cy="123.086" r="1.45" fill="#31688e" stroke="none"/><circle cx="113.611" cy="123.06" r="1.45" fill="#31688e" stroke="none"/><circle cx="119.135" cy="122.739" r="1.45" fill="#31688e" stroke="none"/><circle cx="124.66" cy="122.927" r="1.45" fill="#31688e" stroke="none"/><circle cx="130.188" cy="122.929" r="1.45" fill="#31688e" stroke="none"/><circle cx="136.503" cy="122.884" r="1.45" fill="#31688e" stroke="none"/><circle cx="142.819" cy="123.038" r="1.45" fill="#31688e" stroke="none"/><circle cx="149.134" cy="122.794" r="1.45" fill="#31688e" stroke="none"/><circle cx="156.239" cy="123.016" r="1.45" fill="#31688e" stroke="none"/><circle cx="163.344" cy="122.816" r="1.45" fill="#31688e" stroke="none"/><circle cx="171.237" cy="122.94" r="1.45" fill="#31688e" stroke="none"/><circle cx="179.922" cy="123.008" r="1.45" fill="#31688e" stroke="none"/><circle cx="190.973" cy="122.871" r="1.45" fill="#31688e" stroke="none"/><circle cx="226.499" cy="123.071" r="1.45" fill="#31688e" stroke="none"/><circle cx="234.391" cy="122.904" r="1.45" fill="#31688e" stroke="none"/><circle cx="241.496" cy="122.757" r="1.45" fill="#31688e" stroke="none"/><circle cx="247.812" cy="122.81" r="1.45" fill="#31688e" stroke="none"/><circle cx="254.126" cy="123.079" r="1.45" fill="#31688e" stroke="none"/><circle cx="259.654" cy="123.003" r="1.45" fill="#31688e" stroke="none"/><circle cx="265.179" cy="122.991" r="1.45" fill="#31688e" stroke="none"/><circle cx="269.917" cy="122.883" r="1.45" fill="#31688e" stroke="none"/><circle cx="274.652" cy="122.89" r="1.45" fill="#31688e" stroke="none"/><circle cx="279.39" cy="123.118" r="1.45" fill="#31688e" stroke="none"/><circle cx="283.335" cy="122.734" r="1.45" fill="#31688e" stroke="none"/><circle cx="287.282" cy="122.763" r="1.45" fill="#31688e" stroke="none"/><circle cx="291.23" cy="122.765" r="1.45" fill="#31688e" stroke="none"/><circle cx="295.178" cy="122.747" r="1.45" fill="#31688e" stroke="none"/><circle cx="299.125" cy="123.114" r="1.45" fill="#31688e" stroke="none"/><circle cx="303.073" cy="122.794" r="1.45" fill="#31688e" stroke="none"/><circle cx="307.018" cy="122.815" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.21" r="1.45" fill="#237f8d" stroke="none"/><circle cx="75.717" cy="123.118" r="1.45" fill="#237f8d" stroke="none"/><circle cx="80.455" cy="122.856" r="1.45" fill="#237f8d" stroke="none"/><circle cx="85.98" cy="123.12" r="1.45" fill="#237f8d" stroke="none"/><circle cx="91.504" cy="122.831" r="1.45" fill="#237f8d" stroke="none"/><circle cx="97.033" cy="122.877" r="1.45" fill="#237f8d" stroke="none"/><circle cx="102.557" cy="123.023" r="1.45" fill="#237f8d" stroke="none"/><circle cx="108.082" cy="122.749" r="1.45" fill="#237f8d" stroke="none"/><circle cx="113.611" cy="123.232" r="1.45" fill="#237f8d" stroke="none"/><circle cx="119.135" cy="123.024" r="1.45" fill="#237f8d" stroke="none"/><circle cx="124.66" cy="122.766" r="1.45" fill="#237f8d" stroke="none"/><circle cx="130.188" cy="123.218" r="1.45" fill="#237f8d" stroke="none"/><circle cx="135.713" cy="123.043" r="1.45" fill="#237f8d" stroke="none"/><circle cx="142.029" cy="122.936" r="1.45" fill="#237f8d" stroke="none"/><circle cx="148.343" cy="123.013" r="1.45" fill="#237f8d" stroke="none"/><circle cx="154.659" cy="122.734" r="1.45" fill="#237f8d" stroke="none"/><circle cx="160.974" cy="122.889" r="1.45" fill="#237f8d" stroke="none"/><circle cx="168.079" cy="122.753" r="1.45" fill="#237f8d" stroke="none"/><circle cx="175.185" cy="123.043" r="1.45" fill="#237f8d" stroke="none"/><circle cx="183.08" cy="123.03" r="1.45" fill="#237f8d" stroke="none"/><circle cx="190.973" cy="122.671" r="1.45" fill="#237f8d" stroke="none"/><circle cx="199.657" cy="122.816" r="1.45" fill="#237f8d" stroke="none"/><circle cx="209.13" cy="122.81" r="1.45" fill="#237f8d" stroke="none"/><circle cx="219.393" cy="122.966" r="1.45" fill="#237f8d" stroke="none"/><circle cx="230.443" cy="122.895" r="1.45" fill="#237f8d" stroke="none"/><circle cx="243.077" cy="123.142" r="1.45" fill="#237f8d" stroke="none"/><circle cx="258.074" cy="123.093" r="1.45" fill="#237f8d" stroke="none"/><circle cx="277.02" cy="122.764" r="1.45" fill="#237f8d" stroke="none"/><circle cx="299.125" cy="123.092" r="1.45" fill="#237f8d" stroke="none"/><circle cx="307.018" cy="122.768" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#482878" stroke-width="1.55" /></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#3e4989" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#31688e" stroke-width="1.55" stroke-dasharray="2 2.6"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#237f8d" stroke-width="1.55" stroke-dasharray="8 3 2 3"/></svg>Order 5</span>
+</div>
+  <figcaption>Fig. 7 · Energy per rung, θ = 138°. Comparison allowance on the difference plot (±0.002095).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-154">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against λ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy per rung, θ = 138°</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">1</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">1.5</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">2</text>
+  <path d="M58 160.315h5 M320 160.315h-5" stroke="currentColor"/>
+  <text x="51" y="165.115" class="ordinate">−1.2</text>
+  <path d="M58 108.496h5 M320 108.496h-5" stroke="currentColor"/>
+  <text x="51" y="113.296" class="ordinate">−1</text>
+  <path d="M58 56.677h5 M320 56.677h-5" stroke="currentColor"/>
+  <text x="51" y="61.477" class="ordinate">−0.8</text>
+  <text x="189" y="254" class="abscissa">λ</text>
+  <g data-lines="154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199" stroke="#159277" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.717,43.792 80.455,44.004 85.98,44.422 91.504,45.03 97.033,45.819 102.557,46.786 108.082,47.93 113.611,49.245 119.135,50.726 124.66,52.372 130.188,54.172 135.713,56.128 142.029,58.545 148.343,61.149 154.659,63.933 160.974,66.893 167.291,70.022 173.607,73.322 179.922,76.787 186.237,80.417 192.552,84.211 198.868,88.177 205.183,92.316 211.498,96.635 217.813,101.153 224.128,105.873 229.656,110.193 235.181,114.699 240.706,119.408 246.234,124.345 250.969,128.769 255.707,133.391 260.442,138.227 265.179,143.299 269.917,148.627 273.862,153.278 277.809,158.137 281.757,163.22 285.705,168.543 289.652,174.126 293.597,179.989 297.545,186.149 301.492,192.628 305.44,199.45 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245" stroke="#4aa95b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.717,43.792 80.455,44.004 85.98,44.422 91.504,45.03 97.033,45.819 102.557,46.786 108.082,47.93 113.611,49.245 119.135,50.726 124.66,52.369 130.188,54.166 135.713,56.117 142.029,58.525 148.343,61.112 154.659,63.871 160.974,66.791 168.079,70.254 175.185,73.893 183.08,78.113 191.762,82.936 202.025,88.822 232.023,106.17 239.129,110.021 244.654,112.853 250.179,115.496 254.917,117.574 258.864,119.149 262.812,120.559 266.757,121.781 269.917,122.603 273.074,123.276 276.232,123.782 279.39,124.104 282.547,124.226 284.915,124.175 287.282,123.994 289.652,123.672 292.02,123.203 294.387,122.574 296.755,121.778 299.125,120.805 301.492,119.644 303.86,118.281 306.23,116.706 307.018,116.132 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.717,43.792 80.455,44.004 85.98,44.422 91.504,45.03 97.033,45.819 102.557,46.786 108.082,47.93 113.611,49.245 119.135,50.726 124.66,52.369 130.188,54.169 135.713,56.12 142.029,58.528 148.343,61.12 154.659,63.888 160.974,66.822 168.079,70.311 175.185,73.992 182.29,77.851 189.395,81.879 197.287,86.546 205.183,91.408 213.078,96.459 220.97,101.703 228.866,107.151 235.971,112.242 243.077,117.534 249.391,122.433 254.917,126.894 260.442,131.545 265.969,136.418 270.704,140.797 275.442,145.396 279.39,149.419 283.335,153.64 287.282,158.081 291.23,162.767 295.178,167.738 298.335,171.932 301.492,176.351 304.65,181.009 307.018,184.673 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against λ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy per rung, θ = 138°</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">1</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">1.5</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">2</text>
+  <path d="M58 160.315h5 M320 160.315h-5" stroke="currentColor"/>
+  <text x="51" y="165.115" class="ordinate">−1.2</text>
+  <path d="M58 108.496h5 M320 108.496h-5" stroke="currentColor"/>
+  <text x="51" y="113.296" class="ordinate">−1</text>
+  <path d="M58 56.677h5 M320 56.677h-5" stroke="currentColor"/>
+  <text x="51" y="61.477" class="ordinate">−0.8</text>
+  <text x="189" y="254" class="abscissa">λ</text>
+  <g data-lines="154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199" stroke="#159277" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.722 75.717,43.792 80.455,44.003 85.98,44.423 91.504,45.029 97.033,45.818 102.557,46.786 108.082,47.929 113.611,49.245 119.135,50.726 124.66,52.37 130.188,54.173 135.713,56.128 142.029,58.544 148.343,61.147 154.659,63.931 160.974,66.891 167.291,70.024 173.607,73.323 179.922,76.787 186.237,80.416 192.552,84.211 198.868,88.175 205.183,92.314 211.498,96.635 217.813,101.15 224.128,105.874 229.656,110.193 235.181,114.698 240.706,119.408 246.234,124.344 250.969,128.768 255.707,133.392 260.442,138.227 265.179,143.3 269.917,148.628 273.862,153.276 277.809,158.136 281.757,163.22 285.705,168.545 289.652,174.129 293.597,179.987 297.545,186.147 301.492,192.627 305.44,199.451 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245" stroke="#4aa95b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.722 75.717,43.792 80.455,44.003 85.98,44.423 91.504,45.029 97.033,45.818 102.557,46.786 108.082,47.929 113.611,49.244 119.135,50.725 124.66,52.368 130.188,54.168 135.713,56.118 142.029,58.524 148.343,61.112 154.659,63.871 160.974,66.791 168.079,70.255 175.185,73.891 183.08,78.112 191.762,82.936 202.025,88.821 232.023,106.171 239.129,110.021 244.654,112.851 250.179,115.494 254.917,117.574 258.864,119.149 262.812,120.559 266.757,121.78 269.917,122.603 273.074,123.275 276.232,123.78 279.39,124.102 282.547,124.225 284.915,124.174 287.282,123.992 289.652,123.671 292.02,123.201 294.387,122.574 296.755,121.779 299.125,120.804 301.492,119.642 303.86,118.28 306.23,116.704 307.018,116.131 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.722 75.717,43.792 80.455,44.003 85.98,44.423 91.504,45.029 97.033,45.818 102.557,46.786 108.082,47.929 113.611,49.244 119.135,50.725 124.66,52.368 130.188,54.169 135.713,56.12 142.029,58.529 148.343,61.121 154.659,63.888 160.974,66.821 168.079,70.311 175.185,73.99 182.29,77.849 189.395,81.879 197.287,86.546 205.183,91.408 213.078,96.46 220.97,101.703 228.866,107.15 235.971,112.241 243.077,117.534 249.391,122.433 254.917,126.894 260.442,131.544 265.969,136.417 270.704,140.797 275.442,145.397 279.39,149.421 283.335,153.638 287.282,158.078 291.23,162.768 295.178,167.737 298.335,171.934 301.492,176.351 304.65,181.009 307.018,184.672 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against λ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Energy per rung, θ = 138°)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 167.291,43.721 173.607,43.721 179.922,43.721 186.237,43.721 192.552,43.721 198.868,43.721 205.183,43.721 211.498,43.721 217.813,43.721 224.128,43.721 229.656,43.721 235.181,43.721 240.706,43.721 246.234,43.721 250.969,43.721 255.707,43.721 260.442,43.721 265.179,43.721 269.917,43.721 273.862,43.721 277.809,43.721 281.757,43.721 285.705,43.721 289.652,43.721 293.597,43.721 297.545,43.721 301.492,43.721 305.44,43.721 307.018,43.721 307.018,202.279 305.44,202.279 301.492,202.279 297.545,202.279 293.597,202.279 289.652,202.279 285.705,202.279 281.757,202.279 277.809,202.279 273.862,202.279 269.917,202.279 265.179,202.279 260.442,202.279 255.707,202.279 250.969,202.279 246.234,202.279 240.706,202.279 235.181,202.279 229.656,202.279 224.128,202.279 217.813,202.279 211.498,202.279 205.183,202.279 198.868,202.279 192.552,202.279 186.237,202.279 179.922,202.279 173.607,202.279 167.291,202.279 160.974,202.279 154.659,202.279 148.343,202.279 142.029,202.279 135.713,202.279 130.188,202.279 124.66,202.279 119.135,202.279 113.611,202.279 108.082,202.279 102.557,202.279 97.033,202.279 91.504,202.279 85.98,202.279 80.455,202.279 75.717,202.279 70.982,202.279 "
+    fill="#159277" fill-opacity="0.12"/>
+<path d="M70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 167.291,43.721 173.607,43.721 179.922,43.721 186.237,43.721 192.552,43.721 198.868,43.721 205.183,43.721 211.498,43.721 217.813,43.721 224.128,43.721 229.656,43.721 235.181,43.721 240.706,43.721 246.234,43.721 250.969,43.721 255.707,43.721 260.442,43.721 265.179,43.721 269.917,43.721 273.862,43.721 277.809,43.721 281.757,43.721 285.705,43.721 289.652,43.721 293.597,43.721 297.545,43.721 301.492,43.721 305.44,43.721 307.018,43.721 " fill="none"
+    stroke="#159277" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.717,202.279 80.455,202.279 85.98,202.279 91.504,202.279 97.033,202.279 102.557,202.279 108.082,202.279 113.611,202.279 119.135,202.279 124.66,202.279 130.188,202.279 135.713,202.279 142.029,202.279 148.343,202.279 154.659,202.279 160.974,202.279 167.291,202.279 173.607,202.279 179.922,202.279 186.237,202.279 192.552,202.279 198.868,202.279 205.183,202.279 211.498,202.279 217.813,202.279 224.128,202.279 229.656,202.279 235.181,202.279 240.706,202.279 246.234,202.279 250.969,202.279 255.707,202.279 260.442,202.279 265.179,202.279 269.917,202.279 273.862,202.279 277.809,202.279 281.757,202.279 285.705,202.279 289.652,202.279 293.597,202.279 297.545,202.279 301.492,202.279 305.44,202.279 307.018,202.279 " fill="none"
+    stroke="#159277" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 168.079,43.721 175.185,43.721 183.08,43.721 191.762,43.721 202.025,43.721 232.023,43.721 239.129,43.721 244.654,43.721 250.179,43.721 254.917,43.721 258.864,43.721 262.812,43.721 266.757,43.721 269.917,43.721 273.074,43.721 276.232,43.721 279.39,43.721 282.547,43.721 284.915,43.721 287.282,43.721 289.652,43.721 292.02,43.721 294.387,43.721 296.755,43.721 299.125,43.721 301.492,43.721 303.86,43.721 306.23,43.721 307.018,43.721 307.018,202.279 306.23,202.279 303.86,202.279 301.492,202.279 299.125,202.279 296.755,202.279 294.387,202.279 292.02,202.279 289.652,202.279 287.282,202.279 284.915,202.279 282.547,202.279 279.39,202.279 276.232,202.279 273.074,202.279 269.917,202.279 266.757,202.279 262.812,202.279 258.864,202.279 254.917,202.279 250.179,202.279 244.654,202.279 239.129,202.279 232.023,202.279 202.025,202.279 191.762,202.279 183.08,202.279 175.185,202.279 168.079,202.279 160.974,202.279 154.659,202.279 148.343,202.279 142.029,202.279 135.713,202.279 130.188,202.279 124.66,202.279 119.135,202.279 113.611,202.279 108.082,202.279 102.557,202.279 97.033,202.279 91.504,202.279 85.98,202.279 80.455,202.279 75.717,202.279 70.982,202.279 "
+    fill="#4aa95b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 168.079,43.721 175.185,43.721 183.08,43.721 191.762,43.721 202.025,43.721 232.023,43.721 239.129,43.721 244.654,43.721 250.179,43.721 254.917,43.721 258.864,43.721 262.812,43.721 266.757,43.721 269.917,43.721 273.074,43.721 276.232,43.721 279.39,43.721 282.547,43.721 284.915,43.721 287.282,43.721 289.652,43.721 292.02,43.721 294.387,43.721 296.755,43.721 299.125,43.721 301.492,43.721 303.86,43.721 306.23,43.721 307.018,43.721 " fill="none"
+    stroke="#4aa95b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.717,202.279 80.455,202.279 85.98,202.279 91.504,202.279 97.033,202.279 102.557,202.279 108.082,202.279 113.611,202.279 119.135,202.279 124.66,202.279 130.188,202.279 135.713,202.279 142.029,202.279 148.343,202.279 154.659,202.279 160.974,202.279 168.079,202.279 175.185,202.279 183.08,202.279 191.762,202.279 202.025,202.279 232.023,202.279 239.129,202.279 244.654,202.279 250.179,202.279 254.917,202.279 258.864,202.279 262.812,202.279 266.757,202.279 269.917,202.279 273.074,202.279 276.232,202.279 279.39,202.279 282.547,202.279 284.915,202.279 287.282,202.279 289.652,202.279 292.02,202.279 294.387,202.279 296.755,202.279 299.125,202.279 301.492,202.279 303.86,202.279 306.23,202.279 307.018,202.279 " fill="none"
+    stroke="#4aa95b" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 168.079,43.721 175.185,43.721 182.29,43.721 189.395,43.721 197.287,43.721 205.183,43.721 213.078,43.721 220.97,43.721 228.866,43.721 235.971,43.721 243.077,43.721 249.391,43.721 254.917,43.721 260.442,43.721 265.969,43.721 270.704,43.721 275.442,43.721 279.39,43.721 283.335,43.721 287.282,43.721 291.23,43.721 295.178,43.721 298.335,43.721 301.492,43.721 304.65,43.721 307.018,43.721 307.018,202.279 304.65,202.279 301.492,202.279 298.335,202.279 295.178,202.279 291.23,202.279 287.282,202.279 283.335,202.279 279.39,202.279 275.442,202.279 270.704,202.279 265.969,202.279 260.442,202.279 254.917,202.279 249.391,202.279 243.077,202.279 235.971,202.279 228.866,202.279 220.97,202.279 213.078,202.279 205.183,202.279 197.287,202.279 189.395,202.279 182.29,202.279 175.185,202.279 168.079,202.279 160.974,202.279 154.659,202.279 148.343,202.279 142.029,202.279 135.713,202.279 130.188,202.279 124.66,202.279 119.135,202.279 113.611,202.279 108.082,202.279 102.557,202.279 97.033,202.279 91.504,202.279 85.98,202.279 80.455,202.279 75.717,202.279 70.982,202.279 "
+    fill="#598613" fill-opacity="0.12"/>
+<path d="M70.982,43.721 75.717,43.721 80.455,43.721 85.98,43.721 91.504,43.721 97.033,43.721 102.557,43.721 108.082,43.721 113.611,43.721 119.135,43.721 124.66,43.721 130.188,43.721 135.713,43.721 142.029,43.721 148.343,43.721 154.659,43.721 160.974,43.721 168.079,43.721 175.185,43.721 182.29,43.721 189.395,43.721 197.287,43.721 205.183,43.721 213.078,43.721 220.97,43.721 228.866,43.721 235.971,43.721 243.077,43.721 249.391,43.721 254.917,43.721 260.442,43.721 265.969,43.721 270.704,43.721 275.442,43.721 279.39,43.721 283.335,43.721 287.282,43.721 291.23,43.721 295.178,43.721 298.335,43.721 301.492,43.721 304.65,43.721 307.018,43.721 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.717,202.279 80.455,202.279 85.98,202.279 91.504,202.279 97.033,202.279 102.557,202.279 108.082,202.279 113.611,202.279 119.135,202.279 124.66,202.279 130.188,202.279 135.713,202.279 142.029,202.279 148.343,202.279 154.659,202.279 160.974,202.279 168.079,202.279 175.185,202.279 182.29,202.279 189.395,202.279 197.287,202.279 205.183,202.279 213.078,202.279 220.97,202.279 228.866,202.279 235.971,202.279 243.077,202.279 249.391,202.279 254.917,202.279 260.442,202.279 265.969,202.279 270.704,202.279 275.442,202.279 279.39,202.279 283.335,202.279 287.282,202.279 291.23,202.279 295.178,202.279 298.335,202.279 301.492,202.279 304.65,202.279 307.018,202.279 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.5</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">1</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">1.5</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">2</text>
+  <path d="M58 198.69h5 M320 198.69h-5" stroke="currentColor"/>
+  <text x="51" y="203.49" class="ordinate">−2</text>
+  <path d="M58 160.845h5 M320 160.845h-5" stroke="currentColor"/>
+  <text x="51" y="165.645" class="ordinate">−1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 85.155h5 M320 85.155h-5" stroke="currentColor"/>
+  <text x="51" y="89.955" class="ordinate">1</text>
+  <path d="M58 47.31h5 M320 47.31h-5" stroke="currentColor"/>
+  <text x="51" y="52.11" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">λ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.21" r="1.45" fill="#159277" stroke="none"/><circle cx="75.717" cy="123.118" r="1.45" fill="#159277" stroke="none"/><circle cx="80.455" cy="122.856" r="1.45" fill="#159277" stroke="none"/><circle cx="85.98" cy="123.121" r="1.45" fill="#159277" stroke="none"/><circle cx="91.504" cy="122.834" r="1.45" fill="#159277" stroke="none"/><circle cx="97.033" cy="122.888" r="1.45" fill="#159277" stroke="none"/><circle cx="102.557" cy="123.059" r="1.45" fill="#159277" stroke="none"/><circle cx="108.082" cy="122.846" r="1.45" fill="#159277" stroke="none"/><circle cx="113.611" cy="123.031" r="1.45" fill="#159277" stroke="none"/><circle cx="119.135" cy="123.064" r="1.45" fill="#159277" stroke="none"/><circle cx="124.66" cy="122.81" r="1.45" fill="#159277" stroke="none"/><circle cx="130.188" cy="123.128" r="1.45" fill="#159277" stroke="none"/><circle cx="135.713" cy="122.92" r="1.45" fill="#159277" stroke="none"/><circle cx="142.029" cy="122.745" r="1.45" fill="#159277" stroke="none"/><circle cx="148.343" cy="122.732" r="1.45" fill="#159277" stroke="none"/><circle cx="154.659" cy="122.695" r="1.45" fill="#159277" stroke="none"/><circle cx="160.974" cy="122.75" r="1.45" fill="#159277" stroke="none"/><circle cx="167.291" cy="123.214" r="1.45" fill="#159277" stroke="none"/><circle cx="173.607" cy="123.181" r="1.45" fill="#159277" stroke="none"/><circle cx="179.922" cy="122.993" r="1.45" fill="#159277" stroke="none"/><circle cx="186.237" cy="122.915" r="1.45" fill="#159277" stroke="none"/><circle cx="192.552" cy="123.015" r="1.45" fill="#159277" stroke="none"/><circle cx="198.868" cy="122.756" r="1.45" fill="#159277" stroke="none"/><circle cx="205.183" cy="122.735" r="1.45" fill="#159277" stroke="none"/><circle cx="211.498" cy="122.923" r="1.45" fill="#159277" stroke="none"/><circle cx="217.813" cy="122.645" r="1.45" fill="#159277" stroke="none"/><circle cx="224.128" cy="123.093" r="1.45" fill="#159277" stroke="none"/><circle cx="229.656" cy="123.052" r="1.45" fill="#159277" stroke="none"/><circle cx="235.181" cy="122.845" r="1.45" fill="#159277" stroke="none"/><circle cx="240.706" cy="123.003" r="1.45" fill="#159277" stroke="none"/><circle cx="246.234" cy="122.981" r="1.45" fill="#159277" stroke="none"/><circle cx="250.969" cy="122.968" r="1.45" fill="#159277" stroke="none"/><circle cx="255.707" cy="123.139" r="1.45" fill="#159277" stroke="none"/><circle cx="260.442" cy="123.003" r="1.45" fill="#159277" stroke="none"/><circle cx="265.179" cy="123.118" r="1.45" fill="#159277" stroke="none"/><circle cx="269.917" cy="123.051" r="1.45" fill="#159277" stroke="none"/><circle cx="273.862" cy="122.808" r="1.45" fill="#159277" stroke="none"/><circle cx="277.809" cy="122.779" r="1.45" fill="#159277" stroke="none"/><circle cx="281.757" cy="123.044" r="1.45" fill="#159277" stroke="none"/><circle cx="285.705" cy="123.309" r="1.45" fill="#159277" stroke="none"/><circle cx="289.652" cy="123.31" r="1.45" fill="#159277" stroke="none"/><circle cx="293.597" cy="122.672" r="1.45" fill="#159277" stroke="none"/><circle cx="297.545" cy="122.747" r="1.45" fill="#159277" stroke="none"/><circle cx="301.492" cy="122.811" r="1.45" fill="#159277" stroke="none"/><circle cx="305.44" cy="123.165" r="1.45" fill="#159277" stroke="none"/><circle cx="307.018" cy="122.984" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245" stroke="#4aa95b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.21" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="75.717" cy="123.118" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="80.455" cy="122.856" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="85.98" cy="123.121" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="91.504" cy="122.833" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="97.033" cy="122.886" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="102.557" cy="123.05" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="108.082" cy="122.816" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="113.611" cy="122.952" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="119.135" cy="122.879" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="124.66" cy="122.837" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="130.188" cy="123.187" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="135.713" cy="123.144" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="142.029" cy="122.888" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="148.343" cy="122.904" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="154.659" cy="122.931" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="160.974" cy="122.918" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="168.079" cy="123.093" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="175.185" cy="122.817" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="183.08" cy="122.782" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="191.762" cy="123.014" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="202.025" cy="122.973" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="232.023" cy="123.173" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="239.129" cy="123.014" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="244.654" cy="122.74" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="250.179" cy="122.691" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="254.917" cy="122.962" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="258.864" cy="123.089" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="262.812" cy="123.051" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="266.757" cy="122.852" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="269.917" cy="123.117" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="273.074" cy="122.913" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="276.232" cy="122.797" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="279.39" cy="122.712" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="282.547" cy="122.799" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="284.915" cy="122.913" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="287.282" cy="122.828" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="289.652" cy="122.917" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="292.02" cy="122.817" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="294.387" cy="122.913" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="296.755" cy="123.145" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="299.125" cy="122.89" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="301.492" cy="122.792" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="303.86" cy="122.863" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="306.23" cy="122.701" r="1.45" fill="#4aa95b" stroke="none"/><circle cx="307.018" cy="122.836" r="1.45" fill="#4aa95b" stroke="none"/>  </g>
+  <g data-lines="246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.21" r="1.45" fill="#598613" stroke="none"/><circle cx="75.717" cy="123.118" r="1.45" fill="#598613" stroke="none"/><circle cx="80.455" cy="122.856" r="1.45" fill="#598613" stroke="none"/><circle cx="85.98" cy="123.121" r="1.45" fill="#598613" stroke="none"/><circle cx="91.504" cy="122.833" r="1.45" fill="#598613" stroke="none"/><circle cx="97.033" cy="122.886" r="1.45" fill="#598613" stroke="none"/><circle cx="102.557" cy="123.051" r="1.45" fill="#598613" stroke="none"/><circle cx="108.082" cy="122.82" r="1.45" fill="#598613" stroke="none"/><circle cx="113.611" cy="122.963" r="1.45" fill="#598613" stroke="none"/><circle cx="119.135" cy="122.909" r="1.45" fill="#598613" stroke="none"/><circle cx="124.66" cy="122.908" r="1.45" fill="#598613" stroke="none"/><circle cx="130.188" cy="122.923" r="1.45" fill="#598613" stroke="none"/><circle cx="135.713" cy="123.042" r="1.45" fill="#598613" stroke="none"/><circle cx="142.029" cy="123.14" r="1.45" fill="#598613" stroke="none"/><circle cx="148.343" cy="123.075" r="1.45" fill="#598613" stroke="none"/><circle cx="154.659" cy="122.892" r="1.45" fill="#598613" stroke="none"/><circle cx="160.974" cy="122.843" r="1.45" fill="#598613" stroke="none"/><circle cx="168.079" cy="122.952" r="1.45" fill="#598613" stroke="none"/><circle cx="175.185" cy="122.78" r="1.45" fill="#598613" stroke="none"/><circle cx="182.29" cy="122.84" r="1.45" fill="#598613" stroke="none"/><circle cx="189.395" cy="123.062" r="1.45" fill="#598613" stroke="none"/><circle cx="197.287" cy="122.991" r="1.45" fill="#598613" stroke="none"/><circle cx="205.183" cy="122.938" r="1.45" fill="#598613" stroke="none"/><circle cx="213.078" cy="123.037" r="1.45" fill="#598613" stroke="none"/><circle cx="220.97" cy="122.909" r="1.45" fill="#598613" stroke="none"/><circle cx="228.866" cy="122.868" r="1.45" fill="#598613" stroke="none"/><circle cx="235.971" cy="122.855" r="1.45" fill="#598613" stroke="none"/><circle cx="243.077" cy="123.019" r="1.45" fill="#598613" stroke="none"/><circle cx="249.391" cy="122.914" r="1.45" fill="#598613" stroke="none"/><circle cx="254.917" cy="122.96" r="1.45" fill="#598613" stroke="none"/><circle cx="260.442" cy="122.92" r="1.45" fill="#598613" stroke="none"/><circle cx="265.969" cy="122.926" r="1.45" fill="#598613" stroke="none"/><circle cx="270.704" cy="122.936" r="1.45" fill="#598613" stroke="none"/><circle cx="275.442" cy="123.1" r="1.45" fill="#598613" stroke="none"/><circle cx="279.39" cy="123.237" r="1.45" fill="#598613" stroke="none"/><circle cx="283.335" cy="122.789" r="1.45" fill="#598613" stroke="none"/><circle cx="287.282" cy="122.665" r="1.45" fill="#598613" stroke="none"/><circle cx="291.23" cy="123.097" r="1.45" fill="#598613" stroke="none"/><circle cx="295.178" cy="122.836" r="1.45" fill="#598613" stroke="none"/><circle cx="298.335" cy="123.259" r="1.45" fill="#598613" stroke="none"/><circle cx="301.492" cy="122.948" r="1.45" fill="#598613" stroke="none"/><circle cx="304.65" cy="122.893" r="1.45" fill="#598613" stroke="none"/><circle cx="307.018" cy="122.777" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#159277" stroke-width="1.55" /></svg>Order 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#4aa95b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Order 7</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#598613" stroke-width="1.55" stroke-dasharray="2 2.6"/></svg>Order 8</span>
+</div>
+  <figcaption>Fig. 7 · Energy per rung, θ = 138°. Comparison allowance on the difference plot (±0.002095).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 7 · Energy per rung, θ = 138°.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 7 · Energy per rung, θ = 138°">
+  <thead><tr><th scope="col">Order</th><th scope="col">λ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>0.0</td><td>-0.749994443496</td><td>-0.75</td><td>-5.5565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>2</td><td>0.040121248676</td><td>-0.750268170206</td><td>-0.7502719259601287</td><td>-3.7558e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>2</td><td>0.080264968174</td><td>-0.751086528413</td><td>-0.7510883131192007</td><td>-1.7847e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>2</td><td>0.120386297681</td><td>-0.752449598742</td><td>-0.7524482508041962</td><td>1.3479e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>2</td><td>0.160530017179</td><td>-0.75434891542</td><td>-0.7543532568607554</td><td>-4.3414e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>2</td><td>0.200651346685</td><td>-0.75680411098</td><td>-0.7568012062705511</td><td>2.9047e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>2</td><td>0.240795066183</td><td>-0.759792771277</td><td>-0.759794831224584</td><td>-2.0599e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>2</td><td>0.280938704851</td><td>-0.763328884994</td><td>-0.7633329097907273</td><td>-4.0248e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>2</td><td>0.321060034358</td><td>-0.767409670521</td><td>-0.7674130274430215</td><td>-3.3569e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>2</td><td>0.36787378899</td><td>-0.772864693138</td><td>-0.7728612240369496</td><td>3.4691e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>2</td><td>0.414710014445</td><td>-0.779051481181</td><td>-0.7790529899942567</td><td>-1.5088e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>2</td><td>0.461529346368</td><td>-0.785989626873</td><td>-0.7859832536776623</td><td>6.3732e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>2</td><td>0.508343181831</td><td>-0.793659578305</td><td>-0.7936531708007881</td><td>6.4075e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>2</td><td>0.555179326456</td><td>-0.802072502237</td><td>-0.802067695952211</td><td>4.8063e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>2</td><td>0.601998658379</td><td>-0.811225617058</td><td>-0.8112199309717585</td><td>5.6861e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>2</td><td>0.648812655502</td><td>-0.821110577932</td><td>-0.8211115940144683</td><td>-1.0161e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>2</td><td>0.695648638466</td><td>-0.831749637752</td><td>-0.831748852969277</td><td>7.8478e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>2</td><td>0.74246813205</td><td>-0.843128928774</td><td>-0.8431230998771874</td><td>5.8289e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>2</td><td>0.789281967513</td><td>-0.855239944911</td><td>-0.8552364405228947</td><td>3.5044e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>2</td><td>0.836118112137</td><td>-0.86809397386</td><td>-0.8680965067128213</td><td>-2.5329e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>2</td><td>0.88293744406</td><td>-0.881699360458</td><td>-0.8816926869618062</td><td>6.6735e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>2</td><td>0.929751279523</td><td>-0.896036552796</td><td>-0.8960277380903537</td><td>8.8147e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>2</td><td>0.976587424148</td><td>-0.911113936022</td><td>-0.9111105735208962</td><td>3.3625e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>2</td><td>1.023406756071</td><td>-0.926934291749</td><td>-0.9269287251060229</td><td>5.5666e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>2</td><td>1.070220591534</td><td>-0.943497579662</td><td>-0.9434854867174262</td><td>1.2093e-05</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>2</td><td>1.117056897819</td><td>-0.960789932017</td><td>-0.9607911523995255</td><td>-1.2204e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>2</td><td>1.163876229742</td><td>-0.978836383319</td><td>-0.9788312778779638</td><td>5.1054e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>2</td><td>1.210690065205</td><td>-0.997614640361</td><td>-0.9976097525290927</td><td>4.8878e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>2</td><td>1.25753170629</td><td>-1.017144295365</td><td>-1.0171404642455724</td><td>3.8311e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>2</td><td>1.304345541753</td><td>-1.037405715795</td><td>-1.0374002258130015</td><td>5.49e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>2</td><td>1.351159377216</td><td>-1.058407367428</td><td>-1.0584004109469862</td><td>6.9565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>2</td><td>1.398001179961</td><td>-1.080154732858</td><td>-1.0801542291128727</td><td>5.0375e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>2</td><td>1.45150744055</td><td>-1.105913101646</td><td>-1.1059101074121804</td><td>2.9942e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>2</td><td>1.50501935926</td><td>-1.132635117457</td><td>-1.132636117751356</td><td>-1.0003e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>2</td><td>1.558531116309</td><td>-1.160326262889</td><td>-1.160329502549616</td><td>-3.2397e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>2</td><td>1.612037538559</td><td>-1.188986618567</td><td>-1.188987435553279</td><td>-8.1699e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>2</td><td>1.665549295608</td><td>-1.218621908968</td><td>-1.2186156313777463</td><td>6.2776e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>2</td><td>1.719061214318</td><td>-1.249215121916</td><td>-1.249211374831916</td><td>3.7471e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>2</td><td>1.772567474908</td><td>-1.280780447662</td><td>-1.2807711893699152</td><td>9.2583e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>2</td><td>1.826101702779</td><td>-1.313314903029</td><td>-1.3133155134630383</td><td>-6.1043e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>2</td><td>1.879613621489</td><td>-1.34681026412</td><td>-1.3468139367064171</td><td>-3.6726e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>2</td><td>1.933119720418</td><td>-1.381277576757</td><td>-1.381276018533314</td><td>1.5582e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>2</td><td>1.986631962449</td><td>-1.416705714492</td><td>-1.4167094727369975</td><td>-3.7582e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>2</td><td>2.0</td><td>-1.425716443047</td><td>-1.4257122310230552</td><td>4.212e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>3</td><td>0.0</td><td>-0.749994443496</td><td>-0.75</td><td>-5.5565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>3</td><td>0.040121248676</td><td>-0.750268170206</td><td>-0.7502713240206806</td><td>-3.1538e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>3</td><td>0.080264968174</td><td>-0.751086528413</td><td>-0.7510834935569238</td><td>3.0349e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-49" data-row="49"><td>3</td><td>0.120386297681</td><td>-0.752427265223</td><td>-0.7524319893021352</td><td>-4.7241e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>3</td><td>0.167222523135</td><td>-0.754675734631</td><td>-0.7546802154948209</td><td>-4.4809e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>3</td><td>0.214036277768</td><td>-0.75764484302</td><td>-0.7576474639601153</td><td>-2.6209e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>3</td><td>0.260855690521</td><td>-0.761331808777</td><td>-0.7613293903107992</td><td>2.4185e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-53" data-row="53"><td>3</td><td>0.307691835146</td><td>-0.765716999369</td><td>-0.765721635046671</td><td>-4.6357e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-54" data-row="54"><td>3</td><td>0.354505670609</td><td>-0.77081452442</td><td>-0.7708146705582528</td><td>-1.4614e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-55" data-row="55"><td>3</td><td>0.401325002532</td><td>-0.776607452381</td><td>-0.7766054038871415</td><td>2.0485e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>3</td><td>0.448161227987</td><td>-0.783087559356</td><td>-0.783090001934873</td><td>-2.4426e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>3</td><td>0.494974982619</td><td>-0.790254764719</td><td>-0.7902571513116828</td><td>-2.3866e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>3</td><td>0.541794314543</td><td>-0.798111850082</td><td>-0.7981050356410772</td><td>6.8144e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>3</td><td>0.588630620828</td><td>-0.806633700313</td><td>-0.8066303137434827</td><td>3.3866e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>3</td><td>0.63544429463</td><td>-0.815820355726</td><td>-0.8158199143173345</td><td>4.4141e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>3</td><td>0.682263788214</td><td>-0.825671776008</td><td>-0.8256733230873939</td><td>-1.5471e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>3</td><td>0.729099932838</td><td>-0.83619074277</td><td>-0.8361875538502908</td><td>3.1889e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>3</td><td>0.775913768301</td><td>-0.847352100567</td><td>-0.8473480015875725</td><td>4.099e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>3</td><td>0.822733100224</td><td>-0.859155930026</td><td>-0.8591552049780689</td><td>7.2505e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>3</td><td>0.869569244849</td><td>-0.871604972447</td><td>-0.8716067363956719</td><td>-1.7639e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-66" data-row="66"><td>3</td><td>0.916383080312</td><td>-0.884688020754</td><td>-0.8846863427603218</td><td>1.678e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-67" data-row="67"><td>3</td><td>0.969894999022</td><td>-0.900410616941</td><td>-0.9004063843872401</td><td>4.2326e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>3</td><td>1.023406756071</td><td>-0.916940404575</td><td>-0.9169385219030485</td><td>1.8827e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>3</td><td>1.076918674781</td><td>-0.93427742397</td><td>-0.9342742861750974</td><td>3.1378e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-70" data-row="70"><td>3</td><td>1.130425097031</td><td>-0.952410508364</td><td>-0.9524031566102904</td><td>7.3518e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-71" data-row="71"><td>3</td><td>1.18393685408</td><td>-0.971331232298</td><td>-0.9713202311560664</td><td>1.1001e-05</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-72" data-row="72"><td>3</td><td>1.237448611129</td><td>-0.991022825475</td><td>-0.9910151728145788</td><td>7.6527e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-73" data-row="73"><td>3</td><td>1.290977504201</td><td>-1.011482627223</td><td>-1.0114860881665855</td><td>-3.4609e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-74" data-row="74"><td>3</td><td>1.344489261251</td><td>-1.0327132579</td><td>-1.0327112993912777</td><td>1.9585e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-75" data-row="75"><td>3</td><td>1.398001179961</td><td>-1.054686941704</td><td>-1.0546887356113712</td><td>-1.7939e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-76" data-row="76"><td>3</td><td>1.45150744055</td><td>-1.077403517382</td><td>-1.0774073233769508</td><td>-3.806e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-77" data-row="77"><td>3</td><td>1.50501935926</td><td>-1.100863146186</td><td>-1.1008632992407212</td><td>-1.5305e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-78" data-row="78"><td>3</td><td>1.565223703096</td><td>-1.128115683869</td><td>-1.1281207683276406</td><td>-5.0845e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-79" data-row="79"><td>3</td><td>1.625428046932</td><td>-1.156287362789</td><td>-1.1562855600335595</td><td>1.8028e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-80" data-row="80"><td>3</td><td>1.685632390769</td><td>-1.185344400475</td><td>-1.1853454714262834</td><td>-1.071e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-81" data-row="81"><td>3</td><td>1.745814263783</td><td>-1.215281233703</td><td>-1.2152769604428588</td><td>4.2733e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-82" data-row="82"><td>3</td><td>1.80601876928</td><td>-1.246095201801</td><td>-1.2460902635966413</td><td>4.9382e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-83" data-row="83"><td>3</td><td>1.866223274776</td><td>-1.27776937322</td><td>-1.2777620867706234</td><td>7.2864e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-84" data-row="84"><td>3</td><td>1.926427618613</td><td>-1.310281575693</td><td>-1.3102801384924432</td><td>1.4372e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-85" data-row="85"><td>3</td><td>1.993324064254</td><td>-1.347388436209</td><td>-1.3473905889714963</td><td>-2.1528e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-86" data-row="86"><td>3</td><td>2.0</td><td>-1.351153528972</td><td>-1.3511499011721704</td><td>3.6278e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-87" data-row="87"><td>4</td><td>0.0</td><td>-0.749994443496</td><td>-0.75</td><td>-5.5565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-88" data-row="88"><td>4</td><td>0.040121248676</td><td>-0.750268170206</td><td>-0.7502712756158709</td><td>-3.1054e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-89" data-row="89"><td>4</td><td>0.080264968174</td><td>-0.751086528413</td><td>-0.7510827182120757</td><td>3.8102e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-90" data-row="90"><td>4</td><td>0.127078803637</td><td>-0.752700991933</td><td>-0.7527040241602452</td><td>-3.0322e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-91" data-row="91"><td>4</td><td>0.17389255827</td><td>-0.755047220881</td><td>-0.7550420619766184</td><td>5.1589e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-92" data-row="92"><td>4</td><td>0.220734361015</td><td>-0.75809175529</td><td>-0.7580862056960757</td><td>5.5496e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-93" data-row="93"><td>4</td><td>0.267548115648</td><td>-0.761823388086</td><td>-0.7618179894595595</td><td>5.3986e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-94" data-row="94"><td>4</td><td>0.314361951111</td><td>-0.766219785751</td><td>-0.7662220678808629</td><td>-2.2821e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-95" data-row="95"><td>4</td><td>0.361203753856</td><td>-0.771280948285</td><td>-0.771282527316972</td><td>-1.579e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-96" data-row="96"><td>4</td><td>0.408017508489</td><td>-0.776978938631</td><td>-0.7769720299719883</td><td>6.9087e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-97" data-row="97"><td>4</td><td>0.454831263121</td><td>-0.783271911675</td><td>-0.7832699844543358</td><td>1.9272e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-98" data-row="98"><td>4</td><td>0.501673065866</td><td>-0.790156964867</td><td>-0.790155101519903</td><td>1.8633e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-99" data-row="99"><td>4</td><td>0.555179326456</td><td>-0.798701188931</td><td>-0.7986981153760739</td><td>3.0736e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-100" data-row="100"><td>4</td><td>0.608691245166</td><td>-0.807921384936</td><td>-0.8079223939271092</td><td>-1.009e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-101" data-row="101"><td>4</td><td>0.662203002215</td><td>-0.817783931664</td><td>-0.8177784929778086</td><td>5.4387e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-102" data-row="102"><td>4</td><td>0.722407346051</td><td>-0.829557002143</td><td>-0.8295574202398458</td><td>-4.181e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-103" data-row="103"><td>4</td><td>0.782611689887</td><td>-0.84199483749</td><td>-0.8419899858487644</td><td>4.8516e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-104" data-row="104"><td>4</td><td>0.849486311349</td><td>-0.85646332996</td><td>-0.8564617564480915</td><td>1.5735e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-105" data-row="105"><td>4</td><td>0.923081163559</td><td>-0.873046210094</td><td>-0.8730464303455164</td><td>-2.2025e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-106" data-row="106"><td>4</td><td>1.016714330945</td><td>-0.894869001545</td><td>-0.8948656015922369</td><td>3.4e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-107" data-row="107"><td>4</td><td>1.317736050126</td><td>-0.965677908991</td><td>-0.9656797733434849</td><td>-1.8644e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-108" data-row="108"><td>4</td><td>1.384610509927</td><td>-0.980462013599</td><td>-0.9804594767826018</td><td>2.5368e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-109" data-row="109"><td>4</td><td>1.444815015424</td><td>-0.993128908618</td><td>-0.9931224813880417</td><td>6.4272e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-110" data-row="110"><td>4</td><td>1.498326772473</td><td>-1.003745554293</td><td>-1.0037405429843633</td><td>5.0113e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-111" data-row="111"><td>4</td><td>1.551833194723</td><td>-1.01364172224</td><td>-1.0136438084896688</td><td>-2.0862e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-112" data-row="112"><td>4</td><td>1.598674835807</td><td>-1.021638492883</td><td>-1.0216385631202909</td><td>-7.0237e-08</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-113" data-row="113"><td>4</td><td>1.64548867127</td><td>-1.028917365843</td><td>-1.0289171263138497</td><td>2.3953e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-114" data-row="114"><td>4</td><td>1.685632390769</td><td>-1.034534366946</td><td>-1.034531274394073</td><td>3.0926e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-115" data-row="115"><td>4</td><td>1.725753639445</td><td>-1.039511758625</td><td>-1.0395088403069719</td><td>2.9183e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-116" data-row="116"><td>4</td><td>1.765897358943</td><td>-1.043799229991</td><td>-1.0438023351346555</td><td>-3.1051e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-117" data-row="117"><td>4</td><td>1.799326182493</td><td>-1.046821350253</td><td>-1.0468143254568778</td><td>7.0248e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-118" data-row="118"><td>4</td><td>1.832771818744</td><td>-1.049287712573</td><td>-1.049281448532656</td><td>6.264e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-119" data-row="119"><td>4</td><td>1.866223274776</td><td>-1.051175983431</td><td>-1.0511697803171993</td><td>6.2031e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-120" data-row="120"><td>4</td><td>1.899674084166</td><td>-1.052452380354</td><td>-1.0524456927104544</td><td>6.6876e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-121" data-row="121"><td>4</td><td>1.933119720418</td><td>-1.053072478183</td><td>-1.0530754910145728</td><td>-3.0128e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-122" data-row="122"><td>4</td><td>1.96657117645</td><td>-1.053030552443</td><td>-1.053025114188769</td><td>5.4383e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-123" data-row="123"><td>4</td><td>2.0</td><td>-1.052265246423</td><td>-1.0522603472718972</td><td>4.8992e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-124" data-row="124"><td>5</td><td>0.0</td><td>-0.749994443496</td><td>-0.75</td><td>-5.5565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-125" data-row="125"><td>5</td><td>0.040121248676</td><td>-0.750268170206</td><td>-0.7502712760705458</td><td>-3.1059e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-126" data-row="126"><td>5</td><td>0.080264968174</td><td>-0.751086528413</td><td>-0.7510827327820558</td><td>3.7956e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-127" data-row="127"><td>5</td><td>0.127078803637</td><td>-0.752700991933</td><td>-0.7527041691022817</td><td>-3.1772e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-128" data-row="128"><td>5</td><td>0.17389255827</td><td>-0.755047220881</td><td>-0.7550427573751269</td><td>4.4635e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-129" data-row="129"><td>5</td><td>0.220734361015</td><td>-0.75809175529</td><td>-0.7580884975054384</td><td>3.2578e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-130" data-row="130"><td>5</td><td>0.267548115648</td><td>-0.761823388086</td><td>-0.7618239851369104</td><td>-5.9705e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-131" data-row="131"><td>5</td><td>0.314361951111</td><td>-0.766242119271</td><td>-0.7662354948703527</td><td>6.6244e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-132" data-row="132"><td>5</td><td>0.361203753856</td><td>-0.771303281805</td><td>-0.771309417270189</td><td>-6.1355e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-133" data-row="133"><td>5</td><td>0.408017508489</td><td>-0.777020864372</td><td>-0.7770214864025646</td><td>-6.2203e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-134" data-row="134"><td>5</td><td>0.454831263121</td><td>-0.783361286067</td><td>-0.7833551139996492</td><td>6.1721e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-135" data-row="135"><td>5</td><td>0.501673065866</td><td>-0.790288305312</td><td>-0.790294075244131</td><td>-5.7699e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-136" data-row="136"><td>5</td><td>0.548486901329</td><td>-0.797807364391</td><td>-0.797808500331987</td><td>-1.1359e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-137" data-row="137"><td>5</td><td>0.601998658379</td><td>-0.807080612583</td><td>-0.8070789224936897</td><td>1.6901e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-138" data-row="138"><td>5</td><td>0.655505080629</td><td>-0.817040959164</td><td>-0.8170412982403744</td><td>-3.3908e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-139" data-row="139"><td>5</td><td>0.709016999339</td><td>-0.827668852225</td><td>-0.8276618113776508</td><td>7.0408e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-140" data-row="140"><td>5</td><td>0.762528756388</td><td>-0.838905676356</td><td>-0.8389027442445711</td><td>2.9321e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-141" data-row="141"><td>5</td><td>0.822733100224</td><td>-0.852251284614</td><td>-0.8522447654675499</td><td>6.5191e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-142" data-row="142"><td>5</td><td>0.88293744406</td><td>-0.866270042889</td><td>-0.8662711692683411</td><td>-1.1264e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-143" data-row="143"><td>5</td><td>0.949834374683</td><td>-0.882593144685</td><td>-0.8825939352799056</td><td>-7.9059e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-144" data-row="144"><td>5</td><td>1.016714330945</td><td>-0.899625718701</td><td>-0.8996170224156667</td><td>8.6963e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-145" data-row="145"><td>5</td><td>1.090303686694</td><td>-0.919079947684</td><td>-0.9190750977564665</td><td>4.8499e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-146" data-row="146"><td>5</td><td>1.170568654868</td><td>-0.941064757935</td><td>-0.9410597334993791</td><td>5.0244e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-147" data-row="147"><td>5</td><td>1.25753170629</td><td>-0.965644368399</td><td>-0.9656434623487729</td><td>9.0605e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-148" data-row="148"><td>5</td><td>1.351159377216</td><td>-0.992846756446</td><td>-0.9928439854487806</td><td>2.771e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-149" data-row="149"><td>5</td><td>1.458205523797</td><td>-1.024671820218</td><td>-1.0246755595648087</td><td>-3.7393e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-150" data-row="150"><td>5</td><td>1.585284327434</td><td>-1.063208832249</td><td>-1.0632112972813585</td><td>-2.465e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-151" data-row="151"><td>5</td><td>1.745814263783</td><td>-1.112678061778</td><td>-1.1126718323307463</td><td>6.2294e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-152" data-row="152"><td>5</td><td>1.933119720418</td><td>-1.171138427642</td><td>-1.1711408595831472</td><td>-2.4319e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-153" data-row="153"><td>5</td><td>2.0</td><td>-1.192218367533</td><td>-1.1922122313102812</td><td>6.1362e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-154" data-row="154"><td>6</td><td>0.0</td><td>-0.749994443496</td><td>-0.75</td><td>-5.5565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-155" data-row="155"><td>6</td><td>0.040121248676</td><td>-0.750268170206</td><td>-0.750271276081609</td><td>-3.1059e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-156" data-row="156"><td>6</td><td>0.080264968174</td><td>-0.751086528413</td><td>-0.7510827334912971</td><td>3.7949e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-157" data-row="157"><td>6</td><td>0.127078803637</td><td>-0.752700991933</td><td>-0.7527041802728811</td><td>-3.1883e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-158" data-row="158"><td>6</td><td>0.17389255827</td><td>-0.755047220881</td><td>-0.7550428307122303</td><td>4.3902e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-159" data-row="159"><td>6</td><td>0.220734361015</td><td>-0.75809175529</td><td>-0.7580888043069065</td><td>2.951e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-160" data-row="160"><td>6</td><td>0.267548115648</td><td>-0.761823388086</td><td>-0.7618249579942303</td><td>-1.5699e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-161" data-row="161"><td>6</td><td>0.314361951111</td><td>-0.766242119271</td><td>-0.7662380547386688</td><td>4.0645e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-162" data-row="162"><td>6</td><td>0.361203753856</td><td>-0.771314488878</td><td>-0.7713153077585508</td><td>-8.1888e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-163" data-row="163"><td>6</td><td>0.408017508489</td><td>-0.777032031131</td><td>-0.7770337244059454</td><td>-1.6933e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-164" data-row="164"><td>6</td><td>0.454831263121</td><td>-0.783383619586</td><td>-0.7833785962450777</td><td>5.0233e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-165" data-row="165"><td>6</td><td>0.501673065866</td><td>-0.790332972351</td><td>-0.790336357921702</td><td>-3.3856e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-166" data-row="166"><td>6</td><td>0.548486901329</td><td>-0.797882830724</td><td>-0.7978807166487146</td><td>2.1141e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-167" data-row="167"><td>6</td><td>0.601998658379</td><td>-0.807211912715</td><td>-0.8072051665417307</td><td>6.7462e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-168" data-row="168"><td>6</td><td>0.655505080629</td><td>-0.817258811763</td><td>-0.817251721694003</td><td>7.0901e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-169" data-row="169"><td>6</td><td>0.709016999339</td><td>-0.828006838196</td><td>-0.8279987708419324</td><td>8.0674e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-170" data-row="170"><td>6</td><td>0.762528756388</td><td>-0.839430755944</td><td>-0.8394241491705271</td><td>6.6068e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-171" data-row="171"><td>6</td><td>0.816057326139</td><td>-0.851508312114</td><td>-0.8515139721933472</td><td>-5.6601e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-172" data-row="172"><td>6</td><td>0.869569244849</td><td>-0.864242248004</td><td>-0.8642470317809383</td><td>-4.7838e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-173" data-row="173"><td>6</td><td>0.923081163559</td><td>-0.877618574931</td><td>-0.8776183950790637</td><td>1.7985e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-174" data-row="174"><td>6</td><td>0.976587424148</td><td>-0.891626206759</td><td>-0.8916239494121112</td><td>2.2573e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-175" data-row="175"><td>6</td><td>1.030099342858</td><td>-0.906270626087</td><td>-0.9062710332419438</td><td>-4.0715e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-176" data-row="176"><td>6</td><td>1.083611261568</td><td>-0.921577028672</td><td>-0.9215705767194288</td><td>6.452e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-177" data-row="177"><td>6</td><td>1.137123018617</td><td>-0.937550977736</td><td>-0.937543980358914</td><td>6.9974e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-178" data-row="178"><td>6</td><td>1.190629440867</td><td>-0.954223272575</td><td>-0.9542212277450538</td><td>2.0448e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-179" data-row="179"><td>6</td><td>1.244141197916</td><td>-0.971658011196</td><td>-0.9716486266283942</td><td>9.3846e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-180" data-row="180"><td>6</td><td>1.297653116626</td><td>-0.989877688371</td><td>-0.9898801456705072</td><td>-2.4573e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-181" data-row="181"><td>6</td><td>1.344489261251</td><td>-1.006549902583</td><td>-1.006551266214278</td><td>-1.3636e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-182" data-row="182"><td>6</td><td>1.391303096714</td><td>-1.023942796089</td><td>-1.0239387125507855</td><td>4.0835e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-183" data-row="183"><td>6</td><td>1.438122428637</td><td>-1.042117765912</td><td>-1.0421178321638274</td><td>-6.6252e-08</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-184" data-row="184"><td>6</td><td>1.484958573261</td><td>-1.061169789978</td><td>-1.0611692796906935</td><td>5.1029e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-185" data-row="185"><td>6</td><td>1.525079983598</td><td>-1.078244209108</td><td>-1.0782433558112798</td><td>8.533e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-186" data-row="186"><td>6</td><td>1.565223703096</td><td>-1.096084095511</td><td>-1.0960877776749944</td><td>-3.6822e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-187" data-row="187"><td>6</td><td>1.605344951772</td><td>-1.114750564015</td><td>-1.1147506551255477</td><td>-9.1111e-08</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-188" data-row="188"><td>6</td><td>1.64548867127</td><td>-1.134324886058</td><td>-1.1343280040407173</td><td>-3.118e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-189" data-row="189"><td>6</td><td>1.685632390769</td><td>-1.154890832493</td><td>-1.1548921700682537</td><td>-1.3376e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-190" data-row="190"><td>6</td><td>1.719061214318</td><td>-1.172839483943</td><td>-1.1728344216783442</td><td>5.0623e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-191" data-row="191"><td>6</td><td>1.75250685057</td><td>-1.191595447778</td><td>-1.191589603685753</td><td>5.8441e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-192" data-row="192"><td>6</td><td>1.785957983281</td><td>-1.211211695562</td><td>-1.2112128525046781</td><td>-1.1569e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-193" data-row="193"><td>6</td><td>1.819409277653</td><td>-1.231758049776</td><td>-1.2317662164972578</td><td>-8.1667e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-194" data-row="194"><td>6</td><td>1.852854913904</td><td>-1.253307074203</td><td>-1.2533152572589277</td><td>-8.1831e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-195" data-row="195"><td>6</td><td>1.886283737454</td><td>-1.275934315802</td><td>-1.2759256593857355</td><td>8.6564e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-196" data-row="196"><td>6</td><td>1.919734870165</td><td>-1.299709516431</td><td>-1.2997028391686984</td><td>6.6773e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-197" data-row="197"><td>6</td><td>1.953180506416</td><td>-1.32471652757</td><td>-1.3247115270862848</td><td>5.0005e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-198" data-row="198"><td>6</td><td>1.986631962449</td><td>-1.351044602672</td><td>-1.3510489681708653</td><td>-4.3655e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-199" data-row="199"><td>6</td><td>2.0</td><td>-1.361965774352</td><td>-1.36196534361101</td><td>4.3074e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-200" data-row="200"><td>7</td><td>0.0</td><td>-0.749994443496</td><td>-0.75</td><td>-5.5565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-201" data-row="201"><td>7</td><td>0.040121248676</td><td>-0.750268170206</td><td>-0.7502712760811744</td><td>-3.1059e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-202" data-row="202"><td>7</td><td>0.080264968174</td><td>-0.751086528413</td><td>-0.7510827334355452</td><td>3.795e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-203" data-row="203"><td>7</td><td>0.127078803637</td><td>-0.752700991933</td><td>-0.752704178882644</td><td>-3.1869e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-204" data-row="204"><td>7</td><td>0.17389255827</td><td>-0.755047220881</td><td>-0.7550428182227592</td><td>4.4027e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-205" data-row="205"><td>7</td><td>0.220734361015</td><td>-0.75809175529</td><td>-0.7580887379835229</td><td>3.0173e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-206" data-row="206"><td>7</td><td>0.267548115648</td><td>-0.761823388086</td><td>-0.7618247030821925</td><td>-1.315e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-207" data-row="207"><td>7</td><td>0.314361951111</td><td>-0.766242119271</td><td>-0.7662372666285605</td><td>4.8526e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-208" data-row="208"><td>7</td><td>0.361203753856</td><td>-0.771314488878</td><td>-0.7713132240217849</td><td>1.2649e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-209" data-row="209"><td>7</td><td>0.408017508489</td><td>-0.777032031131</td><td>-0.7770288341829267</td><td>3.1969e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-210" data-row="210"><td>7</td><td>0.454831263121</td><td>-0.783372452826</td><td>-0.783368136304229</td><td>4.3165e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-211" data-row="211"><td>7</td><td>0.501673065866</td><td>-0.790310638831</td><td>-0.7903155838051635</td><td>-4.945e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-212" data-row="212"><td>7</td><td>0.548486901329</td><td>-0.797838123372</td><td>-0.7978419247629815</td><td>-3.8014e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-213" data-row="213"><td>7</td><td>0.601998658379</td><td>-0.807133705084</td><td>-0.807130736933607</td><td>2.9682e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-214" data-row="214"><td>7</td><td>0.655505080629</td><td>-0.817119166796</td><td>-0.8171166359548039</td><td>2.5308e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-215" data-row="215"><td>7</td><td>0.709016999339</td><td>-0.827766611765</td><td>-0.8277647936070862</td><td>1.8182e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-216" data-row="216"><td>7</td><td>0.762528756388</td><td>-0.839036936174</td><td>-0.8390347718489315</td><td>2.1643e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-217" data-row="217"><td>7</td><td>0.822733100224</td><td>-0.852402096341</td><td>-0.8524045597037452</td><td>-2.4634e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-218" data-row="218"><td>7</td><td>0.88293744406</td><td>-0.86644601006</td><td>-0.8664411857649384</td><td>4.8243e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-219" data-row="219"><td>7</td><td>0.949834374683</td><td>-0.882735611576</td><td>-0.8827298404381244</td><td>5.7711e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-220" data-row="220"><td>7</td><td>1.023406756071</td><td>-0.90134910852</td><td>-0.9013494786967122</td><td>-3.7018e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-221" data-row="221"><td>7</td><td>1.110364311032</td><td>-0.924065684198</td><td>-0.9240649750259544</td><td>7.0917e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-222" data-row="222"><td>7</td><td>1.364549885589</td><td>-0.991022825475</td><td>-0.9910273956803906</td><td>-4.5702e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-223" data-row="223"><td>7</td><td>1.424754229425</td><td>-1.005885218341</td><td>-1.005885589173194</td><td>-3.7083e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-224" data-row="224"><td>7</td><td>1.471568064888</td><td>-1.016817516467</td><td>-1.016810636698747</td><td>6.8798e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-225" data-row="225"><td>7</td><td>1.518387396811</td><td>-1.027018049166</td><td>-1.027009893052195</td><td>8.1561e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-226" data-row="226"><td>7</td><td>1.558531116309</td><td>-1.035037153328</td><td>-1.0350361374638628</td><td>1.0159e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-227" data-row="227"><td>7</td><td>1.591976914221</td><td>-1.041115015072</td><td>-1.0411173663843236</td><td>-2.3513e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-228" data-row="228"><td>7</td><td>1.625428046932</td><td>-1.046558830616</td><td>-1.046560175741993</td><td>-1.3451e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-229" data-row="229"><td>7</td><td>1.658856870482</td><td>-1.051273702657</td><td>-1.0512697789645353</td><td>3.9237e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-230" data-row="230"><td>7</td><td>1.685632390769</td><td>-1.05444667496</td><td>-1.0544497554162793</td><td>-3.0805e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-231" data-row="231"><td>7</td><td>1.712385601893</td><td>-1.057044297098</td><td>-1.057041994839838</td><td>2.3023e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-232" data-row="232"><td>7</td><td>1.739144147818</td><td>-1.058996746589</td><td>-1.0589913706193894</td><td>5.376e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-233" data-row="233"><td>7</td><td>1.765897358943</td><td>-1.060242424845</td><td>-1.0602348208656633</td><td>7.604e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-234" data-row="234"><td>7</td><td>1.792650570068</td><td>-1.060711670635</td><td>-1.0607063619704444</td><td>5.3087e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-235" data-row="235"><td>7</td><td>1.812711032745</td><td>-1.060513410257</td><td>-1.0605111164280359</td><td>2.2938e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-236" data-row="236"><td>7</td><td>1.832771818744</td><td>-1.059815104796</td><td>-1.0598105710811907</td><td>4.5337e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-237" data-row="237"><td>7</td><td>1.852854913904</td><td>-1.058572167839</td><td>-1.0585699667240143</td><td>2.2011e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-238" data-row="238"><td>7</td><td>1.872915376581</td><td>-1.056762265866</td><td>-1.0567574191369165</td><td>4.8467e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-239" data-row="239"><td>7</td><td>1.89297616258</td><td>-1.054337829287</td><td>-1.0543355223292346</td><td>2.307e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-240" data-row="240"><td>7</td><td>1.913036948579</td><td>-1.051262495584</td><td>-1.0512663323549951</td><td>-3.8368e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-241" data-row="241"><td>7</td><td>1.933119720418</td><td>-1.047508529268</td><td>-1.0475056172928041</td><td>2.912e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-242" data-row="242"><td>7</td><td>1.953180506416</td><td>-1.043025538823</td><td>-1.0430200305788278</td><td>5.5082e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-243" data-row="243"><td>7</td><td>1.973241292415</td><td>-1.037766035286</td><td>-1.0377624117396886</td><td>3.6235e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-244" data-row="244"><td>7</td><td>1.993324064254</td><td>-1.031688173541</td><td>-1.0316802598666934</td><td>7.9137e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-245" data-row="245"><td>7</td><td>2.0</td><td>-1.029473204413</td><td>-1.0294688740301166</td><td>4.3304e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-246" data-row="246"><td>8</td><td>0.0</td><td>-0.749994443496</td><td>-0.75</td><td>-5.5565e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-247" data-row="247"><td>8</td><td>0.040121248676</td><td>-0.750268170206</td><td>-0.7502712760811813</td><td>-3.1059e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-248" data-row="248"><td>8</td><td>0.080264968174</td><td>-0.751086528413</td><td>-0.7510827334373255</td><td>3.795e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-249" data-row="249"><td>8</td><td>0.127078803637</td><td>-0.752700991933</td><td>-0.7527041789529245</td><td>-3.187e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-250" data-row="250"><td>8</td><td>0.17389255827</td><td>-0.755047220881</td><td>-0.7550428190867291</td><td>4.4018e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-251" data-row="251"><td>8</td><td>0.220734361015</td><td>-0.75809175529</td><td>-0.7580887438073727</td><td>3.0115e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-252" data-row="252"><td>8</td><td>0.267548115648</td><td>-0.761823388086</td><td>-0.7618247302131916</td><td>-1.3421e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-253" data-row="253"><td>8</td><td>0.314361951111</td><td>-0.766242119271</td><td>-0.7662373651862282</td><td>4.7541e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-254" data-row="254"><td>8</td><td>0.361203753856</td><td>-0.771314488878</td><td>-0.771313523433407</td><td>9.6544e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-255" data-row="255"><td>8</td><td>0.408017508489</td><td>-0.777032031131</td><td>-0.7770296279279394</td><td>2.4032e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-256" data-row="256"><td>8</td><td>0.454831263121</td><td>-0.783372452826</td><td>-0.783370028879153</td><td>2.4239e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-257" data-row="257"><td>8</td><td>0.501673065866</td><td>-0.790321765278</td><td>-0.7903197296867426</td><td>2.0356e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-258" data-row="258"><td>8</td><td>0.548486901329</td><td>-0.797849290131</td><td>-0.7978503888612456</td><td>-1.0987e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-259" data-row="259"><td>8</td><td>0.601998658379</td><td>-0.807144871844</td><td>-0.8071485613287032</td><td>-3.6895e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-260" data-row="260"><td>8</td><td>0.655505080629</td><td>-0.817149885463</td><td>-0.817151861612467</td><td>-1.9761e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-261" data-row="261"><td>8</td><td>0.709016999339</td><td>-0.827833652636</td><td>-0.8278307875074077</td><td>2.8651e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-262" data-row="262"><td>8</td><td>0.762528756388</td><td>-0.839157029233</td><td>-0.8391528855896911</td><td>4.1436e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-263" data-row="263"><td>8</td><td>0.822733100224</td><td>-0.852622770864</td><td>-0.852621491081622</td><td>1.2798e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-264" data-row="264"><td>8</td><td>0.88293744406</td><td>-0.86682866307</td><td>-0.8668228575824691</td><td>5.8055e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-265" data-row="265"><td>8</td><td>0.943141787897</td><td>-0.881721693977</td><td>-0.8817174565208385</td><td>4.2375e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-266" data-row="266"><td>8</td><td>1.003346293393</td><td>-0.897268322993</td><td>-0.8972699609237084</td><td>-1.6379e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-267" data-row="267"><td>8</td><td>1.070220591534</td><td>-0.915281274016</td><td>-0.9152810314253742</td><td>2.4259e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-268" data-row="268"><td>8</td><td>1.137123018617</td><td>-0.934048364298</td><td>-0.9340467275260744</td><td>1.6368e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-269" data-row="269"><td>8</td><td>1.20401994924</td><td>-0.953544519022</td><td>-0.953545493561371</td><td>-9.7454e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-270" data-row="270"><td>8</td><td>1.270894409041</td><td>-0.973783605934</td><td>-0.9737811954830439</td><td>2.4105e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-271" data-row="271"><td>8</td><td>1.337796674464</td><td>-0.994810332384</td><td>-0.9948068426473995</td><td>3.4897e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-272" data-row="272"><td>8</td><td>1.398001179961</td><td>-1.014460080446</td><td>-1.0144562428918604</td><td>3.8376e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-273" data-row="273"><td>8</td><td>1.458205523797</td><td>-1.034883479363</td><td>-1.034883991663428</td><td>-5.123e-07</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-274" data-row="274"><td>8</td><td>1.511711784386</td><td>-1.053793117164</td><td>-1.0537908572736376</td><td>2.2599e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-275" data-row="275"><td>8</td><td>1.558531116309</td><td>-1.071010003186</td><td>-1.071008953168712</td><td>1.05e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-276" data-row="276"><td>8</td><td>1.605344951772</td><td>-1.088958654635</td><td>-1.088956529119026</td><td>2.1255e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-277" data-row="277"><td>8</td><td>1.652181258057</td><td>-1.107767751285</td><td>-1.1077657916438337</td><td>1.9596e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-278" data-row="278"><td>8</td><td>1.692302506733</td><td>-1.124669065482</td><td>-1.1246673622705947</td><td>1.7032e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-279" data-row="279"><td>8</td><td>1.732446226232</td><td>-1.142419456554</td><td>-1.1424220887040524</td><td>-2.6322e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-280" data-row="280"><td>8</td><td>1.765897358943</td><td>-1.157946493349</td><td>-1.1579527532982155</td><td>-6.2599e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-281" data-row="281"><td>8</td><td>1.799326182493</td><td>-1.174236094865</td><td>-1.17423051942323</td><td>5.5754e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-282" data-row="282"><td>8</td><td>1.832771818744</td><td>-1.19137759518</td><td>-1.1913687339571486</td><td>8.8612e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-283" data-row="283"><td>8</td><td>1.866223274776</td><td>-1.209465972222</td><td>-1.2094685269853034</td><td>-2.5548e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-284" data-row="284"><td>8</td><td>1.899674084166</td><td>-1.228649256107</td><td>-1.2286449229770873</td><td>4.3331e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-285" data-row="285"><td>8</td><td>1.926427618613</td><td>-1.244838235845</td><td>-1.2448450803879523</td><td>-6.8445e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-286" data-row="286"><td>8</td><td>1.953180506416</td><td>-1.261893143381</td><td>-1.2618917565135765</td><td>1.3869e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-287" data-row="287"><td>8</td><td>1.979939214001</td><td>-1.279872594124</td><td>-1.2798697753935646</td><td>2.8187e-06</td><td>0.002094854968</td><td>inside</td></tr>
+  <tr id="table-2-row-288" data-row="288"><td>8</td><td>2.0</td><td>-1.294014307697</td><td>-1.29400840451905</td><td>5.9032e-06</td><td>0.002094854968</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Ground-state energy per rung at θ = 138° for the seven bare orders two through eight.</summary>
+      <p class="pub">Appendix B, Fig. 7</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/DHF047/calculation.zip" download="DHF047.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">24 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF047/reproduce.py"><code><span class="sd">"""Bilayer Kitaev–Heisenberg model, bare dimer energy at 138 degrees."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Bilayer Kitaev–Heisenberg model, bare dimer energy at 138 degrees."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
@@ -83,29 +640,66 @@
     <span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="p">(</span><span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">):</span>
         <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">layer</span><span class="p">],</span> <span class="n">b</span><span class="p">[</span><span class="n">layer</span><span class="p">],</span> <span class="n">shift</span><span class="p">,</span> <span class="n">exchange</span><span class="p">)</span>
 <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-<span class="n">data</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">54 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF047/compare.py"><code><span class="sd">"""The seven bare pCUT approximations in Fig. 7."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'reference'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"figure.csv"</span><span class="p">:</span> <span class="s2">"82c069c565d4c81ff3d13fd27c66b355fbe3319d0740d20bc1376aeee8020979"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">condition</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="sd">"""The seven bare pCUT approximations in Fig. 7."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
 
 <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="mi">9</span><span class="p">,</span> <span class="s2">"Order eight"</span><span class="p">)</span>
 
@@ -117,57 +711,27 @@
     <span class="k">return</span> <span class="mi">2</span><span class="o">*</span><span class="n">energy</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="n">n</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">lower</span><span class="o">=</span><span class="mi">2</span><span class="o">*</span><span class="n">energy</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
 
 
-<span class="c1"># One primary grade per curve. Keep each coordinate and its own resolution.</span>
-<span class="n">rows</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/figure.csv"</span><span class="p">):</span>
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"figure.csv"</span><span class="p">):</span>
     <span class="n">label</span> <span class="o">=</span> <span class="n">point</span><span class="p">[</span><span class="s2">"curve"</span><span class="p">]</span>
     <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">tol</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">,</span> <span class="s2">"tolerance"</span><span class="p">))</span>
     <span class="n">value</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">details</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
     <span class="n">error</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="n">y</span>
     <span class="n">require</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">tol</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">point</span><span class="p">)</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="n">label</span><span class="p">,</span> <span class="s2">"maximum_error_in_plot_units"</span><span class="p">,</span> <span class="n">order</span>
     <span class="n">units</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">/</span><span class="n">tol</span>
-    <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">units</span><span class="p">)</span>
     <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="o">**</span><span class="n">point</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">error</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="n">units</span><span class="p">,</span>
                      <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">units</span> <span class="o">&lt;=</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"disputed"</span><span class="p">,</span> <span class="o">**</span><span class="n">details</span><span class="p">))</span>
 <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">==</span> <span class="mi">287</span><span class="p">,</span> <span class="s2">"Figure coverage changed"</span><span class="p">)</span>
 <span class="n">write_csv</span><span class="p">(</span><span class="s2">"curve.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
-
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
-
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="c1"># One unit is the plot resolution specified for each point.</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">source</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">tolerance</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>DHF047/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/DHF047/data/figure.csv" download>data/figure.csv</a></li><li><a href="../inputs/DHF047/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF047/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/DHF047/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>DHF047/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/DHF047.csv" download>Readings (CSV)</a><a href="../data/DHF047.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

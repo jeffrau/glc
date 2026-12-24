@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>High temperature expansion for frustrated and unfrustrated S=1/2 spin chains · GLC</title>
+  <title>HT033 · High temperature expansion for frustrated and unfrustrated S=1/2 spin chains · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,340 +27,140 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=HT033">Quantum LCE</a> / HT033</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=HT033">Inventory</a> / HT033</div>
   <h1>High temperature expansion for frustrated and unfrustrated S=1/2 spin chains</h1>
   <p>Alexander Bühler, Norbert Elstner, Götz S. Uhrig</p>
   <p class="pub">European Physical Journal B 16, 475–486 (2000)</p>
   <div class="sources">
     <a href="https://doi.org/10.1007/s100510070206">DOI</a><a href="https://arxiv.org/abs/cond-mat/0003221">arXiv</a>
   </div>
-  <section class="coverage grouped">
-  <h2>What was checked</h2>
-  <p>Open a calculation for its Python scripts and data.</p>
-  <div class="count-row headings" aria-hidden="true">
-    <span>Calculation and source</span><span>Compared</span><span>Differences</span>
-  </div>
-  <details class="case" id="HT033">
-    <summary class="count-row">
-      <span class="case-name">Per-spin series from the printed coefficients aₙ
-<small>Appendix A3</small>      </span>
-        <span class="compared">39 coefficients<span class="count-label"> compared</span></span>
-  <span class="differences">0<span class="count-label"> differences</span>
-  </span>
-
-    </summary>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 47 coefficients · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Heat capacity per spin</td><td>Paired</td><td>23</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Susceptibility per spin</td><td>Control</td><td>1</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Susceptibility per spin</td><td>Paired</td><td>24</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Sec. II and Appendix A.3</h2>
+    <p>The uniform heat capacity agrees through power 24.</p>
+<p>Appendix A.2 at nonzero frustration is untested.</p>    <a href="../data/HT033-findings.json" download>Finding (JSON)</a>
+  </section>
+  <section class="finding">
+    <h2>Sec. II and Appendix A.3</h2>
+    <p>The susceptibility agrees through power 25.</p>
+<p>The leading power is the Curie normalization. Frustration is zero.</p>    <a href="../data/HT033-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (2)</a>
+<a href="#tables">Table comparisons</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Heat capacity per spin.</figcaption>
+  <div class="table-wrap"><table aria-label="Heat capacity per spin">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Uniform chain</td><td>16</td><td>9.783571554666664e-05</td><td>9.783571554666665e-05</td><td>1.3553e-20</td><td>2.0019567143109335e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Uniform chain</td><td>17</td><td>5.079679575150844e-05</td><td>5.079679575150845e-05</td><td>6.7763e-21</td><td>2.0010159359150301e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Uniform chain</td><td>18</td><td>-1.6422875499578728e-05</td><td>-1.642287549957872e-05</td><td>6.7763e-21</td><td>2.0003284575099916e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Uniform chain</td><td>19</td><td>-1.924205529423759e-05</td><td>-1.9242055294237593e-05</td><td>-3.3881e-21</td><td>2.0003848411058847e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Uniform chain</td><td>20</td><td>3.594293012083833e-08</td><td>3.594293012084422e-08</td><td>5.8895e-21</td><td>2.0000007188586025e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Uniform chain</td><td>21</td><td>5.692565992626751e-06</td><td>5.692565992626749e-06</td><td>-1.6941e-21</td><td>2.0001138513198526e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Uniform chain</td><td>22</td><td>1.4141090927129266e-06</td><td>1.4141090927128956e-06</td><td>-3.0917e-20</td><td>2.0000282821818542e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Uniform chain</td><td>23</td><td>-1.3184657926649812e-06</td><td>-1.3184657926649954e-06</td><td>-1.4188e-20</td><td>2.0000263693158534e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Uniform chain</td><td>24</td><td>-7.434391064887092e-07</td><td>-7.434391064888717e-07</td><td>-1.6242e-19</td><td>2.0000148687821297e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>Uniform chain</td><td>2</td><td>0.1875</td><td>0.1875</td><td>0</td><td>2.375e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>Uniform chain</td><td>3</td><td>0.09375</td><td>0.09375</td><td>0</td><td>2.1875e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>Uniform chain</td><td>4</td><td>-0.05859375</td><td>-0.05859375</td><td>0</td><td>2.1171875e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>Uniform chain</td><td>5</td><td>-0.05859375</td><td>-0.05859375</td><td>0</td><td>2.1171875e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>Uniform chain</td><td>6</td><td>0.005126953125</td><td>0.005126953125</td><td>0</td><td>2.01025390625e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>Uniform chain</td><td>7</td><td>0.0223876953125</td><td>0.0223876953125</td><td>0</td><td>2.0447753906249998e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>Uniform chain</td><td>8</td><td>0.0043243408203125</td><td>0.0043243408203125</td><td>0</td><td>2.008648681640625e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>Uniform chain</td><td>9</td><td>-0.006253197079613095</td><td>-0.006253197079613095</td><td>0</td><td>2.0125063941592262e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Uniform chain</td><td>10</td><td>-0.0030375253586542037</td><td>-0.0030375253586542037</td><td>0</td><td>2.0060750507173084e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Uniform chain</td><td>11</td><td>0.0011934598286946615</td><td>0.0011934598286946615</td><td>0</td><td>2.0023869196573892e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Uniform chain</td><td>12</td><td>0.0012575656017929158</td><td>0.0012575656017929158</td><td>0</td><td>2.002515131203586e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Uniform chain</td><td>13</td><td>-4.636733218877003e-05</td><td>-4.636733218877003e-05</td><td>0</td><td>2.0000927346643774e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>Uniform chain</td><td>14</td><td>-0.00039697021654501967</td><td>-0.00039697021654501967</td><td>0</td><td>2.00079394043309e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Uniform chain</td><td>15</td><td>-8.684837713004543e-05</td><td>-8.684837713004543e-05</td><td>0</td><td>2.00017369675426e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-26">
+  <figcaption>Susceptibility per spin.</figcaption>
+  <div class="table-wrap"><table aria-label="Susceptibility per spin">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-26-row-26" data-row="26"><td>Uniform chain</td><td>2</td><td>-0.125</td><td>-0.125</td><td>0</td><td>2.25e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-27" data-row="27"><td>Uniform chain</td><td>3</td><td>0.0</td><td>8.470329472543003e-22</td><td>8.4703e-22</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-28" data-row="28"><td>Uniform chain</td><td>4</td><td>0.010416666666666666</td><td>0.010416666666666666</td><td>0</td><td>2.0208333333333332e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-29" data-row="29"><td>Uniform chain</td><td>5</td><td>0.0032552083333333335</td><td>0.0032552083333333335</td><td>0</td><td>2.0065104166666666e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-30" data-row="30"><td>Uniform chain</td><td>6</td><td>-0.0013671875</td><td>-0.0013671875</td><td>0</td><td>2.002734375e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-31" data-row="31"><td>Uniform chain</td><td>7</td><td>-0.0010823567708333334</td><td>-0.0010823567708333334</td><td>0</td><td>2.0021647135416667e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-32" data-row="32"><td>Uniform chain</td><td>8</td><td>6.200396825396825e-05</td><td>6.200396825396825e-05</td><td>0</td><td>2.000124007936508e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-33" data-row="33"><td>Uniform chain</td><td>9</td><td>0.00027662004743303573</td><td>0.00027662004743303573</td><td>0</td><td>2.0005532400948662e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-34" data-row="34"><td>Uniform chain</td><td>10</td><td>5.0284034150407845e-05</td><td>5.028403415040787e-05</td><td>2.7105e-20</td><td>2.0001005680683006e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-35" data-row="35"><td>Uniform chain</td><td>11</td><td>-5.713484695138544e-05</td><td>-5.713484695138545e-05</td><td>-6.7763e-21</td><td>2.0001142696939026e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-36" data-row="36"><td>Uniform chain</td><td>12</td><td>-2.6205795897263182e-05</td><td>-2.6205795897263182e-05</td><td>0</td><td>2.0000524115917944e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-37" data-row="37"><td>Uniform chain</td><td>13</td><td>8.344217226204692e-06</td><td>8.344217226204687e-06</td><td>-5.0822e-21</td><td>2.0000166884344523e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-38" data-row="38"><td>Uniform chain</td><td>14</td><td>8.701690272697047e-06</td><td>8.701690272697042e-06</td><td>-5.0822e-21</td><td>2.0000174033805453e-12</td><td>inside</td></tr>
+  <tr id="table-26-row-39" data-row="39"><td>Uniform chain</td><td>15</td><td>-9.068031798481634e-08</td><td>-9.068031798480681e-08</td><td>9.5291e-21</td><td>2.0000018136063597e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-40" data-row="40"><td>Uniform chain</td><td>16</td><td>-2.2814804589702014e-06</td><td>-2.2814804589701993e-06</td><td>2.1176e-21</td><td>2.0000456296091794e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-41" data-row="41"><td>Uniform chain</td><td>17</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mn>258645079463</mn><mn>498616712036352000</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac{258645079463}{498616712036352000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">498616712036352000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">258645079463</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>-5.187252517202895e-07</td><td>4.2352e-22</td><td>2.0000103745050346e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-42" data-row="42"><td>Uniform chain</td><td>18</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1228965600979</mn><mn>2590036809744384000</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{1228965600979}{2590036809744384000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2590036809744384000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1228965600979</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>4.7449734936402627e-07</td><td>-1.1964e-20</td><td>2.0000094899469873e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-43" data-row="43"><td>Uniform chain</td><td>19</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1116582102301823</mn><mn>4475583607238295552000</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{1116582102301823}{4475583607238295552000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4475583607238295552000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1116582102301823</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>2.4948301725298907e-07</td><td>8.4703e-22</td><td>2.000004989660345e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-44" data-row="44"><td>Uniform chain</td><td>20</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mn>479324499596581</mn><mn>7288807588930938470400</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac{479324499596581}{7288807588930938470400}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7288807588930938470400</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">479324499596581</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>-6.576171667975885e-08</td><td>3.9043e-21</td><td>2.0000013152343336e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-45" data-row="45"><td>Uniform chain</td><td>21</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mn>5295672430596073</mn><mn>64789400790497230848000</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac{5295672430596073}{64789400790497230848000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">64789400790497230848000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5295672430596073</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>-8.173670949233175e-08</td><td>1.4691e-20</td><td>2.00000163473419e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-46" data-row="46"><td>Uniform chain</td><td>22</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mn>4017679877443439</mn><mn>1948099482859723554816000</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac{4017679877443439}{1948099482859723554816000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1948099482859723554816000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4017679877443439</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>-2.062358679723047e-09</td><td>1.9038e-21</td><td>2.0000000412471737e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-47" data-row="47"><td>Uniform chain</td><td>23</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>9717209629565426423</mn><mn>457154011977748460863488000</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{9717209629565426423}{457154011977748460863488000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">457154011977748460863488000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">9717209629565426423</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>2.125587739570888e-08</td><td>-2.1821e-20</td><td>2.000000425117548e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-48" data-row="48"><td>Uniform chain</td><td>24</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>232679074008559095301</mn><mn>41307130367989414499450880000</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{232679074008559095301}{41307130367989414499450880000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">41307130367989414499450880000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">232679074008559095301</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>5.632903373724343e-09</td><td>3.8671e-21</td><td>2.0000001126580676e-13</td><td>inside</td></tr>
+  <tr id="table-26-row-49" data-row="49"><td>Uniform chain</td><td>25</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac><mn>58192921188374278930932090091759</mn><mn>13433899956002100690634343259832320000000</mn></mfrac></mrow><annotation encoding="application/x-tex">-\frac{58192921188374278930932090091759}{13433899956002100690634343259832320000000}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord">−</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">13433899956002100690634343259832320000000</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">58192921188374278930932090091759</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>-4.3317965281095965e-09</td><td>-5.418e-22</td><td>2.0000000866359305e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-25">
+  <figcaption>Susceptibility per spin.</figcaption>
+  <div class="table-wrap"><table aria-label="Susceptibility per spin">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-25-row-25" data-row="25"><td>Uniform chain</td><td>1</td><td>0.25</td><td>0.25</td><td>0</td><td>2.5e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Heat capacity</summary>
+      <p class="pub">Sec. II and Appendix A.3</p>
+    </details>
+    <details id="result-2">
+      <summary><span>Paired · </span>Uniform susceptibility</summary>
+      <p class="pub">Sec. II and Appendix A.3</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/HT033/calculation.zip" download="HT033.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">38 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/reproduce.py"><code><span class="sd">"""High temperature expansion for frustrated and unfrustrated S=1/2 spin chains"""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-
-<span class="c1"># The uniform chain uses separate high-order runs for heat capacity and susceptibility.</span>
-<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
-<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
-<span class="n">data</span><span class="p">[</span><span class="s1">'heisenberg_chain'</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
-
-<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
-<span class="c1"># Keep the archived cluster allowance for this expansion above the default 100,000.</span>
-<span class="n">limits</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">1_500_000</span><span class="p">)</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
-<span class="n">data</span><span class="p">[</span><span class="s1">'heat_heisenberg'</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
-
-<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">dimension</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">coordinates</span><span class="o">=</span><span class="s2">"fractional"</span><span class="p">)</span>
-<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="p">[</span><span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">[[</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">]]]</span>
-<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
-<span class="c1"># Keep the archived cluster allowance for this expansion above the default 100,000.</span>
-<span class="c1"># Retain the original kernel cache to reuse repeated clusters.</span>
-<span class="n">limits</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">5_000_000</span><span class="p">,</span> <span class="n">kernel_cache_bytes</span><span class="o">=</span><span class="mi">512</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">17</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
-<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
-<span class="c1"># Share independent clusters across the workers used for the archived run.</span>
-<span class="n">data</span><span class="p">[</span><span class="s1">'frustrated_0_0'</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">37 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/compare.py"><code><span class="sd">"""Appendix A3. Per-spin series from the printed coefficients aₙ."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">series_value</span>
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-
-<span class="n">orders</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'heisenberg_chain'</span><span class="p">:</span> <span class="mi">15</span><span class="p">,</span> <span class="s1">'heat_heisenberg'</span><span class="p">:</span> <span class="mi">32</span><span class="p">,</span> <span class="s1">'frustrated_0_0'</span><span class="p">:</span> <span class="mi">17</span><span class="p">}</span>
-<span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="n">require</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"Missing or unexpected model"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Wrong order for </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">model</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
-    <span class="n">name</span> <span class="o">=</span> <span class="n">model</span>
-    <span class="k">if</span> <span class="n">obs</span> <span class="o">==</span> <span class="s2">"susceptibility"</span> <span class="ow">and</span> <span class="n">n</span> <span class="o">&gt;</span> <span class="mi">14</span><span class="p">:</span>
-        <span class="n">name</span> <span class="o">=</span> <span class="s2">"frustrated_0_0"</span>  <span class="c1"># The uniform limit reaches the last two powers.</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="n">series_value</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
-    <span class="n">values</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">x</span>
-
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">39</span><span class="p">)</span>
-
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 2 Python modules</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>HT033/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/HT033/data/HT033.json" download>data/HT033.json</a></li><li><a href="../inputs/HT033/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT033/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/HT033/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>HT033/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
-  </details>
-  <details class="case" id="HT033-chi">
-    <summary class="count-row">
-      <span class="case-name">Uniform chain susceptibility through β²¹
-<small>Appendix A3, uniform chain, susceptibility indices 16–20</small>      </span>
-        <span class="compared">5 values<span class="count-label"> compared</span></span>
-  <span class="differences">0<span class="count-label"> differences</span>
-  </span>
-
-    </summary>
-    <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">13 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/chi/reproduce.py"><code><span class="sd">"""Uniform spin-half Heisenberg chain. Susceptibility per spin for J = 1."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Antiferromagnetic nearest-neighbor exchange.</span>
-<span class="c1"># Two field insertions in log Z give χ through β²¹ at thermal order 22.</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">22</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">35 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/chi/compare.py"><code><span class="sd">"""Check the signed exchange convention and all β powers through 21."""</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">factorial</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">chi</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)[</span><span class="s2">"series"</span><span class="p">][</span><span class="s2">"susceptibility_per_site"</span><span class="p">][</span><span class="s2">"coefficients"</span><span class="p">]</span>
-<span class="n">vector</span><span class="p">(</span><span class="n">chi</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="s2">"Susceptibility per spin"</span><span class="p">)</span>
-<span class="n">close</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Zero at infinite temperature"</span><span class="p">)</span>
-
-<span class="n">printed</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/printed.csv"</span><span class="p">)</span>
-<span class="n">require</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"index"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">printed</span><span class="p">]</span> <span class="o">==</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">21</span><span class="p">)),</span> <span class="s2">"Source indices"</span><span class="p">)</span>
-<span class="n">targets</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">printed</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="c1"># Appendix A3 uses J &gt; 0 for antiferromagnetic exchange.</span>
-    <span class="n">targets</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"raw"</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="mi">4</span><span class="o">**</span><span class="n">n</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">16</span><span class="p">:</span>
-        <span class="n">close</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">targets</span><span class="p">[</span><span class="n">n</span><span class="p">]),</span> <span class="sa">f</span><span class="s2">"Earlier power </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="n">values</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"heisenberg_chain"</span><span class="p">,</span> <span class="s2">"susceptibility"</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span> <span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">22</span><span class="p">)}</span>
-
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">target</span> <span class="o">==</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span> <span class="s2">"Normalization changed"</span><span class="p">)</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>HT033/chi/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/HT033/chi/data/printed.csv" download>data/printed.csv</a></li><li><a href="../inputs/HT033/chi/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT033/chi/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/HT033/chi/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>HT033/chi/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
-  </details>
-  <details class="case" id="HT033-chi23">
-    <summary class="count-row">
-      <span class="case-name">Uniform chain susceptibility through β²³
-<small>Appendix A3, uniform chain, susceptibility indices 21–22</small>      </span>
-        <span class="compared">2 values<span class="count-label"> compared</span></span>
-  <span class="differences">0<span class="count-label"> differences</span>
-  </span>
-
-    </summary>
-    <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">13 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/chi23/reproduce.py"><code><span class="sd">"""Uniform spin-half Heisenberg chain. Susceptibility per spin for J = 1."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
-<span class="n">a</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>  <span class="c1"># Antiferromagnetic nearest-neighbor exchange.</span>
-<span class="c1"># Two field insertions in log Z give χ through β²³ at thermal order 24.</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">24</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">35 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/chi23/compare.py"><code><span class="sd">"""Check the signed exchange convention and all β powers through 23."""</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">factorial</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">chi</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)[</span><span class="s2">"series"</span><span class="p">][</span><span class="s2">"susceptibility_per_site"</span><span class="p">][</span><span class="s2">"coefficients"</span><span class="p">]</span>
-<span class="n">vector</span><span class="p">(</span><span class="n">chi</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="s2">"Susceptibility per spin"</span><span class="p">)</span>
-<span class="n">close</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Zero at infinite temperature"</span><span class="p">)</span>
-
-<span class="n">printed</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/printed.csv"</span><span class="p">)</span>
-<span class="n">require</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"index"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">printed</span><span class="p">]</span> <span class="o">==</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">23</span><span class="p">)),</span> <span class="s2">"Source indices"</span><span class="p">)</span>
-<span class="n">targets</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">printed</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="c1"># Appendix A3 uses J &gt; 0 for antiferromagnetic exchange.</span>
-    <span class="n">targets</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"raw"</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="mi">4</span><span class="o">**</span><span class="n">n</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">21</span><span class="p">:</span>
-        <span class="n">close</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">targets</span><span class="p">[</span><span class="n">n</span><span class="p">]),</span> <span class="sa">f</span><span class="s2">"Earlier power </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="n">values</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"heisenberg_chain"</span><span class="p">,</span> <span class="s2">"susceptibility"</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span> <span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">22</span><span class="p">,</span> <span class="mi">24</span><span class="p">)}</span>
-
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">target</span> <span class="o">==</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span> <span class="s2">"Normalization changed"</span><span class="p">)</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>HT033/chi23/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/HT033/chi23/data/printed.csv" download>data/printed.csv</a></li><li><a href="../inputs/HT033/chi23/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT033/chi23/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/HT033/chi23/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>HT033/chi23/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
-  </details>
-  <details class="case" id="HT033-chi25">
-    <summary class="count-row">
-      <span class="case-name">Uniform chain susceptibility through β²⁵
-<small>Appendix A3, uniform chain, susceptibility indices 23–24</small>      </span>
-        <span class="compared">2 values<span class="count-label"> compared</span></span>
-  <span class="differences">0<span class="count-label"> differences</span>
-  </span>
-
-    </summary>
-    <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">13 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/chi25/reproduce.py"><code><span class="sd">"""Uniform spin-half Heisenberg chain. Susceptibility per spin for J = 1."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Uniform spin-half Heisenberg chain. Susceptibility per spin for J = 1."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
@@ -371,82 +171,77 @@
 <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">26</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">heat</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">1_500_000</span><span class="p">))</span>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">C</span><span class="o">=</span><span class="n">heat</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">()</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span>
+                   <span class="n">chi</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">),</span> <span class="n">f</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">35 lines</span>
-  </summary>
-  <pre class="python" data-script="HT033/chi25/compare.py"><code><span class="sd">"""Check the signed exchange convention and all β powers through 25."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"c9b520160cb58c2f72f3e2d0b0e018738ce4e5d4456815500d5446bc5b6eb349"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="sd">"""Compare ordinary series coefficients at identical powers."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">factorial</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">chi</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)[</span><span class="s2">"series"</span><span class="p">][</span><span class="s2">"susceptibility_per_site"</span><span class="p">][</span><span class="s2">"coefficients"</span><span class="p">]</span>
-<span class="n">vector</span><span class="p">(</span><span class="n">chi</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="s2">"Susceptibility per spin"</span><span class="p">)</span>
-<span class="n">close</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Zero at infinite temperature"</span><span class="p">)</span>
-
-<span class="n">printed</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/printed.csv"</span><span class="p">)</span>
-<span class="n">require</span><span class="p">([</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"index"</span><span class="p">])</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">printed</span><span class="p">]</span> <span class="o">==</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">25</span><span class="p">)),</span> <span class="s2">"Source indices"</span><span class="p">)</span>
-<span class="n">targets</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">printed</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="c1"># Appendix A3 uses J &gt; 0 for antiferromagnetic exchange.</span>
-    <span class="n">targets</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"raw"</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="mi">4</span><span class="o">**</span><span class="n">n</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
-    <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="mi">23</span><span class="p">:</span>
-        <span class="n">close</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">targets</span><span class="p">[</span><span class="n">n</span><span class="p">]),</span> <span class="sa">f</span><span class="s2">"Earlier power </span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="n">values</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"heisenberg_chain"</span><span class="p">,</span> <span class="s2">"susceptibility"</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span> <span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">24</span><span class="p">,</span> <span class="mi">26</span><span class="p">)}</span>
-
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">target</span> <span class="o">=</span> <span class="n">targets</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">target</span> <span class="o">==</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span> <span class="s2">"Normalization changed"</span><span class="p">)</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="s1">'chi'</span> <span class="k">if</span> <span class="n">observable</span><span class="o">==</span><span class="s1">'susceptibility'</span> <span class="k">else</span> <span class="s1">'C'</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
+    <span class="n">expected</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">tol</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">tol</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">residual</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="n">expected</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+        <span class="n">residual</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="n">residual</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">residual</span><span class="p">),</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tol</span> <span class="k">else</span> <span class="s2">"outside"</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>HT033/chi25/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/HT033/chi25/data/printed.csv" download>data/printed.csv</a></li><li><a href="../inputs/HT033/chi25/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT033/chi25/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/HT033/chi25/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>HT033/chi25/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
-  </details>
-  <div class="count-row total"><span>Total</span>  <span class="compared">48<span class="count-label"> compared</span></span>
-  <span class="differences">0<span class="count-label"> differences</span>
-  </span>
-</div>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-  <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
-</section>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/HT033.csv" download>Readings (CSV)</a><a href="../data/HT033.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
 </article>
 </main>
 <footer>

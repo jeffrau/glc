@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Susceptibility and specific-heat studies on the directionally anisotropic Heisenberg antiferromagnets · GLC</title>
+  <title>HT137 · Susceptibility and specific-heat studies on the directionally anisotropic Heisenberg antiferromagnets · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,50 +27,508 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=HT137">Quantum LCE</a> / HT137</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=HT137">Inventory</a> / HT137</div>
   <h1>Susceptibility and specific-heat studies on the directionally anisotropic Heisenberg antiferromagnets</h1>
   <p>A. N. Das, P. Mandal, P. Choudhury, B. Ghosh</p>
   <p class="pub">Physical Review B 38, 4716–4724 (1988)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.38.4716">DOI</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Apparent Curie–Weiss intercepts of a layered antiferromagnet
-<small>Table I, spin 1 column τCW, Eqs. (1) and (9)</small>        </th>
-        <td>8 values</td>
-        <td>8</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 55 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 1 · R = 1.0</td><td>Paired</td><td>24</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 1 · R = 0.4</td><td>Paired</td><td>15</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Fig. 1 · R = 0.0</td><td>Paired</td><td>6</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Fig. 1 · R = -0.4</td><td>Paired</td><td>10</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Fig. 1, curves B and C, p. 4717</h2>
+    <p>All 55 resolved positions agree under denominator-first indexing. On p. 4717 the authors place their unplotted [1,4] curve between B and C. This holds at all 55 positions with this convention and at none with numerator-first indexing. The latter also misses 54 plotted points. The largest difference under the supported convention is 0.062385 against a graphical allowance of 0.068795. A four-pixel allowance would leave one point outside.</p>
+<p>For B the printed [2,3] has numerator degree 3 and denominator degree 2. For C the printed [3,2] has numerator degree 2 and denominator degree 3. At 432 dpi the reduced temperature and inverse susceptibility scales are 149.5 and 72.68 pixels per unit. Five vertical pixels cover stroke, registration and sampling. Positions on a curve are correlated. The graphical extrapolation in A, Fig. 2 and Table I lacks a unique prescription.</p>    <a href="../data/HT137-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (4)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M65.671 35v5 M65.671 211v-5" stroke="currentColor"/>
+  <text x="65.671" y="229">2.4</text>
+  <path d="M124.483 35v5 M124.483 211v-5" stroke="currentColor"/>
+  <text x="124.483" y="229">2.6</text>
+  <path d="M183.296 35v5 M183.296 211v-5" stroke="currentColor"/>
+  <text x="183.296" y="229">2.8</text>
+  <path d="M242.108 35v5 M242.108 211v-5" stroke="currentColor"/>
+  <text x="242.108" y="229">3</text>
+  <path d="M300.92 35v5 M300.92 211v-5" stroke="currentColor"/>
+  <text x="300.92" y="229">3.2</text>
+  <path d="M58 167.285h5 M320 167.285h-5" stroke="currentColor"/>
+  <text x="51" y="172.085" class="ordinate">24.8</text>
+  <path d="M58 114.551h5 M320 114.551h-5" stroke="currentColor"/>
+  <text x="51" y="119.351" class="ordinate">25</text>
+  <path d="M58 61.816h5 M320 61.816h-5" stroke="currentColor"/>
+  <text x="51" y="66.616" class="ordinate">25.2</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="110.321,90.389 129.991,108.43 149.661,119.216 169.33,124.56 189.0,124.462 208.67,120.736 228.339,115.196 248.009,102.401 267.679,89.605 287.348,73.182 307.018,54.945 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="13 14 15 16 17 18 19 20 21 22 23 24 25" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,174.025 90.652,190.252 110.321,197.41 129.991,199.126 149.661,197.214 169.33,191.674 189.0,184.321 208.67,173.339 228.339,158.73 248.009,144.121 267.679,125.884 287.348,104.019 307.018,80.34 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M65.671 35v5 M65.671 211v-5" stroke="currentColor"/>
+  <text x="65.671" y="229">2.4</text>
+  <path d="M124.483 35v5 M124.483 211v-5" stroke="currentColor"/>
+  <text x="124.483" y="229">2.6</text>
+  <path d="M183.296 35v5 M183.296 211v-5" stroke="currentColor"/>
+  <text x="183.296" y="229">2.8</text>
+  <path d="M242.108 35v5 M242.108 211v-5" stroke="currentColor"/>
+  <text x="242.108" y="229">3</text>
+  <path d="M300.92 35v5 M300.92 211v-5" stroke="currentColor"/>
+  <text x="300.92" y="229">3.2</text>
+  <path d="M58 167.285h5 M320 167.285h-5" stroke="currentColor"/>
+  <text x="51" y="172.085" class="ordinate">24.8</text>
+  <path d="M58 114.551h5 M320 114.551h-5" stroke="currentColor"/>
+  <text x="51" y="119.351" class="ordinate">25</text>
+  <path d="M58 61.816h5 M320 61.816h-5" stroke="currentColor"/>
+  <text x="51" y="66.616" class="ordinate">25.2</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="110.321,82.152 129.991,103.241 149.661,116.299 169.33,122.614 189.0,123.209 208.67,118.906 228.339,110.376 248.009,98.17 267.679,82.746 287.348,64.489 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="13 14 15 16 17 18 19 20 21 22 23 24 25" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,175.791 90.652,190.569 110.321,199.125 129.991,202.279 149.661,200.715 169.33,195.004 189.0,185.631 208.67,173.008 228.339,157.488 248.009,139.375 267.679,118.932 287.348,96.386 307.018,71.939 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Reduced inverse susceptibility)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="110.321,43.721 129.991,43.721 149.661,43.721 169.33,43.721 189.0,43.721 208.67,43.721 228.339,43.721 248.009,43.721 267.679,43.721 287.348,43.721 307.018,43.721 307.018,202.279 287.348,202.279 267.679,202.279 248.009,202.279 228.339,202.279 208.67,202.279 189.0,202.279 169.33,202.279 149.661,202.279 129.991,202.279 110.321,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M110.321,43.721 129.991,43.721 149.661,43.721 169.33,43.721 189.0,43.721 208.67,43.721 228.339,43.721 248.009,43.721 267.679,43.721 287.348,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M110.321,202.279 129.991,202.279 149.661,202.279 169.33,202.279 189.0,202.279 208.67,202.279 228.339,202.279 248.009,202.279 267.679,202.279 287.348,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 90.652,43.721 110.321,43.721 129.991,43.721 149.661,43.721 169.33,43.721 189.0,43.721 208.67,43.721 228.339,43.721 248.009,43.721 267.679,43.721 287.348,43.721 307.018,43.721 307.018,202.279 287.348,202.279 267.679,202.279 248.009,202.279 228.339,202.279 208.67,202.279 189.0,202.279 169.33,202.279 149.661,202.279 129.991,202.279 110.321,202.279 90.652,202.279 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 90.652,43.721 110.321,43.721 129.991,43.721 149.661,43.721 169.33,43.721 189.0,43.721 208.67,43.721 228.339,43.721 248.009,43.721 267.679,43.721 287.348,43.721 307.018,43.721 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 90.652,202.279 110.321,202.279 129.991,202.279 149.661,202.279 169.33,202.279 189.0,202.279 208.67,202.279 228.339,202.279 248.009,202.279 267.679,202.279 287.348,202.279 307.018,202.279 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M65.671 35v5 M65.671 211v-5" stroke="currentColor"/>
+  <text x="65.671" y="229">2.4</text>
+  <path d="M124.483 35v5 M124.483 211v-5" stroke="currentColor"/>
+  <text x="124.483" y="229">2.6</text>
+  <path d="M183.296 35v5 M183.296 211v-5" stroke="currentColor"/>
+  <text x="183.296" y="229">2.8</text>
+  <path d="M242.108 35v5 M242.108 211v-5" stroke="currentColor"/>
+  <text x="242.108" y="229">3</text>
+  <path d="M300.92 35v5 M300.92 211v-5" stroke="currentColor"/>
+  <text x="300.92" y="229">3.2</text>
+  <path d="M58 180.62h5 M320 180.62h-5" stroke="currentColor"/>
+  <text x="51" y="185.42" class="ordinate">−0.05</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 65.38h5 M320 65.38h-5" stroke="currentColor"/>
+  <text x="51" y="70.18" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="110.321" cy="87.0" r="1.45" fill="#163d65" stroke="none"/><circle cx="129.991" cy="100.32" r="1.45" fill="#163d65" stroke="none"/><circle cx="149.661" cy="110.254" r="1.45" fill="#163d65" stroke="none"/><circle cx="169.33" cy="114.499" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="117.525" r="1.45" fill="#163d65" stroke="none"/><circle cx="208.67" cy="115.002" r="1.45" fill="#163d65" stroke="none"/><circle cx="228.339" cy="101.932" r="1.45" fill="#163d65" stroke="none"/><circle cx="248.009" cy="104.508" r="1.45" fill="#163d65" stroke="none"/><circle cx="267.679" cy="93.021" r="1.45" fill="#163d65" stroke="none"/><circle cx="287.348" cy="85.003" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="73.943" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="13 14 15 16 17 18 19 20 21 22 23 24 25" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="130.717" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="90.652" cy="124.382" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="110.321" cy="130.495" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="129.991" cy="136.782" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="149.661" cy="138.299" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="169.33" cy="137.55" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="128.725" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="208.67" cy="121.552" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="228.339" cy="117.572" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="248.009" cy="102.259" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="267.679" cy="92.615" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="287.348" cy="89.641" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="86.281" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Curve B · [2,3] · Order 5</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Curve C · [3,2] · Order 5</span>
+</div>
+  <figcaption>Fig. 1 · R = 1.0. Comparison allowance on the difference plot (±0.06879).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-26">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M62.552 35v5 M62.552 211v-5" stroke="currentColor"/>
+  <text x="62.552" y="229">2</text>
+  <path d="M112.963 35v5 M112.963 211v-5" stroke="currentColor"/>
+  <text x="112.963" y="229">2.1</text>
+  <path d="M163.373 35v5 M163.373 211v-5" stroke="currentColor"/>
+  <text x="163.373" y="229">2.2</text>
+  <path d="M213.784 35v5 M213.784 211v-5" stroke="currentColor"/>
+  <text x="213.784" y="229">2.3</text>
+  <path d="M264.194 35v5 M264.194 211v-5" stroke="currentColor"/>
+  <text x="264.194" y="229">2.4</text>
+  <path d="M314.605 35v5 M314.605 211v-5" stroke="currentColor"/>
+  <text x="314.605" y="229">2.5</text>
+  <path d="M58 175.362h5 M320 175.362h-5" stroke="currentColor"/>
+  <text x="51" y="180.162" class="ordinate">20.3</text>
+  <path d="M58 127.684h5 M320 127.684h-5" stroke="currentColor"/>
+  <text x="51" y="132.484" class="ordinate">20.4</text>
+  <path d="M58 80.005h5 M320 80.005h-5" stroke="currentColor"/>
+  <text x="51" y="84.805" class="ordinate">20.5</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="26 27 28 29 30 31 32" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="104.701,43.721 138.421,76.344 172.14,95.847 205.86,105.51 239.579,102.053 273.299,95.316 307.018,82.018 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="33 34 35 36 37 38 39 40" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,161.979 104.701,184.762 138.421,191.145 172.14,190.968 205.86,184.231 239.579,167.654 273.299,147.796 307.018,121.379 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M62.552 35v5 M62.552 211v-5" stroke="currentColor"/>
+  <text x="62.552" y="229">2</text>
+  <path d="M112.963 35v5 M112.963 211v-5" stroke="currentColor"/>
+  <text x="112.963" y="229">2.1</text>
+  <path d="M163.373 35v5 M163.373 211v-5" stroke="currentColor"/>
+  <text x="163.373" y="229">2.2</text>
+  <path d="M213.784 35v5 M213.784 211v-5" stroke="currentColor"/>
+  <text x="213.784" y="229">2.3</text>
+  <path d="M264.194 35v5 M264.194 211v-5" stroke="currentColor"/>
+  <text x="264.194" y="229">2.4</text>
+  <path d="M314.605 35v5 M314.605 211v-5" stroke="currentColor"/>
+  <text x="314.605" y="229">2.5</text>
+  <path d="M58 175.362h5 M320 175.362h-5" stroke="currentColor"/>
+  <text x="51" y="180.162" class="ordinate">20.3</text>
+  <path d="M58 127.684h5 M320 127.684h-5" stroke="currentColor"/>
+  <text x="51" y="132.484" class="ordinate">20.4</text>
+  <path d="M58 80.005h5 M320 80.005h-5" stroke="currentColor"/>
+  <text x="51" y="84.805" class="ordinate">20.5</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="26 27 28 29 30 31 32" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="104.701,44.917 138.421,82.868 172.14,104.285 205.86,112.173 239.579,108.839 273.299,96.084 307.018,75.341 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="33 34 35 36 37 38 39 40" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,165.904 104.701,190.102 138.421,201.583 172.14,202.279 205.86,193.75 239.579,177.27 273.299,153.888 307.018,124.479 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Reduced inverse susceptibility)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="104.701,43.721 138.421,43.721 172.14,43.721 205.86,43.721 239.579,43.721 273.299,43.721 307.018,43.721 307.018,202.279 273.299,202.279 239.579,202.279 205.86,202.279 172.14,202.279 138.421,202.279 104.701,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M104.701,43.721 138.421,43.721 172.14,43.721 205.86,43.721 239.579,43.721 273.299,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M104.701,202.279 138.421,202.279 172.14,202.279 205.86,202.279 239.579,202.279 273.299,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 104.701,43.721 138.421,43.721 172.14,43.721 205.86,43.721 239.579,43.721 273.299,43.721 307.018,43.721 307.018,202.279 273.299,202.279 239.579,202.279 205.86,202.279 172.14,202.279 138.421,202.279 104.701,202.279 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 104.701,43.721 138.421,43.721 172.14,43.721 205.86,43.721 239.579,43.721 273.299,43.721 307.018,43.721 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 104.701,202.279 138.421,202.279 172.14,202.279 205.86,202.279 239.579,202.279 273.299,202.279 307.018,202.279 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M62.552 35v5 M62.552 211v-5" stroke="currentColor"/>
+  <text x="62.552" y="229">2</text>
+  <path d="M112.963 35v5 M112.963 211v-5" stroke="currentColor"/>
+  <text x="112.963" y="229">2.1</text>
+  <path d="M163.373 35v5 M163.373 211v-5" stroke="currentColor"/>
+  <text x="163.373" y="229">2.2</text>
+  <path d="M213.784 35v5 M213.784 211v-5" stroke="currentColor"/>
+  <text x="213.784" y="229">2.3</text>
+  <path d="M264.194 35v5 M264.194 211v-5" stroke="currentColor"/>
+  <text x="264.194" y="229">2.4</text>
+  <path d="M314.605 35v5 M314.605 211v-5" stroke="currentColor"/>
+  <text x="314.605" y="229">2.5</text>
+  <path d="M58 180.62h5 M320 180.62h-5" stroke="currentColor"/>
+  <text x="51" y="185.42" class="ordinate">−0.05</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 65.38h5 M320 65.38h-5" stroke="currentColor"/>
+  <text x="51" y="70.18" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="26 27 28 29 30 31 32" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="104.701" cy="125.892" r="1.45" fill="#163d65" stroke="none"/><circle cx="138.421" cy="138.768" r="1.45" fill="#163d65" stroke="none"/><circle cx="172.14" cy="143.396" r="1.45" fill="#163d65" stroke="none"/><circle cx="205.86" cy="139.105" r="1.45" fill="#163d65" stroke="none"/><circle cx="239.579" cy="139.401" r="1.45" fill="#163d65" stroke="none"/><circle cx="273.299" cy="124.858" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="106.861" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="33 34 35 36 37 38 39 40" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="132.487" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="104.701" cy="135.906" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="138.421" cy="148.229" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="172.14" cy="150.339" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="205.86" cy="146.007" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="239.579" cy="146.242" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="273.299" cy="137.724" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="130.493" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Curve B · [2,3] · Order 5</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Curve C · [3,2] · Order 5</span>
+</div>
+  <figcaption>Fig. 1 · R = 0.4. Comparison allowance on the difference plot (±0.06879).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-41">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M59.18 35v5 M59.18 211v-5" stroke="currentColor"/>
+  <text x="59.18" y="229">2</text>
+  <path d="M129.755 35v5 M129.755 211v-5" stroke="currentColor"/>
+  <text x="129.755" y="229">2.1</text>
+  <path d="M200.33 35v5 M200.33 211v-5" stroke="currentColor"/>
+  <text x="200.33" y="229">2.2</text>
+  <path d="M270.904 35v5 M270.904 211v-5" stroke="currentColor"/>
+  <text x="270.904" y="229">2.3</text>
+  <path d="M58 189.489h5 M320 189.489h-5" stroke="currentColor"/>
+  <text x="51" y="194.289" class="ordinate">18.2</text>
+  <path d="M58 132.756h5 M320 132.756h-5" stroke="currentColor"/>
+  <text x="51" y="137.556" class="ordinate">18.25</text>
+  <path d="M58 76.024h5 M320 76.024h-5" stroke="currentColor"/>
+  <text x="51" y="80.824" class="ordinate">18.3</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="41 42 43 44 45 46" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,179.059 118.189,194.249 165.396,201.634 212.604,193.406 259.811,161.762 307.018,114.505 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M59.18 35v5 M59.18 211v-5" stroke="currentColor"/>
+  <text x="59.18" y="229">2</text>
+  <path d="M129.755 35v5 M129.755 211v-5" stroke="currentColor"/>
+  <text x="129.755" y="229">2.1</text>
+  <path d="M200.33 35v5 M200.33 211v-5" stroke="currentColor"/>
+  <text x="200.33" y="229">2.2</text>
+  <path d="M270.904 35v5 M270.904 211v-5" stroke="currentColor"/>
+  <text x="270.904" y="229">2.3</text>
+  <path d="M58 189.489h5 M320 189.489h-5" stroke="currentColor"/>
+  <text x="51" y="194.289" class="ordinate">18.2</text>
+  <path d="M58 132.756h5 M320 132.756h-5" stroke="currentColor"/>
+  <text x="51" y="137.556" class="ordinate">18.25</text>
+  <path d="M58 76.024h5 M320 76.024h-5" stroke="currentColor"/>
+  <text x="51" y="80.824" class="ordinate">18.3</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="41 42 43 44 45 46" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,188.748 118.189,202.279 165.396,191.254 212.604,159.284 259.811,109.302 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Reduced inverse susceptibility)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 118.189,43.721 165.396,43.721 212.604,43.721 259.811,43.721 307.018,43.721 307.018,202.279 259.811,202.279 212.604,202.279 165.396,202.279 118.189,202.279 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 118.189,43.721 165.396,43.721 212.604,43.721 259.811,43.721 307.018,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 118.189,202.279 165.396,202.279 212.604,202.279 259.811,202.279 307.018,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M59.18 35v5 M59.18 211v-5" stroke="currentColor"/>
+  <text x="59.18" y="229">2</text>
+  <path d="M129.755 35v5 M129.755 211v-5" stroke="currentColor"/>
+  <text x="129.755" y="229">2.1</text>
+  <path d="M200.33 35v5 M200.33 211v-5" stroke="currentColor"/>
+  <text x="200.33" y="229">2.2</text>
+  <path d="M270.904 35v5 M270.904 211v-5" stroke="currentColor"/>
+  <text x="270.904" y="229">2.3</text>
+  <path d="M58 180.62h5 M320 180.62h-5" stroke="currentColor"/>
+  <text x="51" y="185.42" class="ordinate">−0.05</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 65.38h5 M320 65.38h-5" stroke="currentColor"/>
+  <text x="51" y="70.18" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="41 42 43 44 45 46" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,132.84 118.189,131.155 165.396,112.458 212.604,88.343 259.811,69.72 307.018,51.108 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 1 · R = 0.0, Order 5. Comparison allowance on the difference plot (±0.06879).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-47">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M144.448 35v5 M144.448 211v-5" stroke="currentColor"/>
+  <text x="144.448" y="229">2.1</text>
+  <path d="M232.667 35v5 M232.667 211v-5" stroke="currentColor"/>
+  <text x="232.667" y="229">2.2</text>
+  <path d="M58 202.071h5 M320 202.071h-5" stroke="currentColor"/>
+  <text x="51" y="206.871" class="ordinate">17</text>
+  <path d="M58 158.692h5 M320 158.692h-5" stroke="currentColor"/>
+  <text x="51" y="163.492" class="ordinate">17.1</text>
+  <path d="M58 115.312h5 M320 115.312h-5" stroke="currentColor"/>
+  <text x="51" y="120.112" class="ordinate">17.2</text>
+  <path d="M58 71.933h5 M320 71.933h-5" stroke="currentColor"/>
+  <text x="51" y="76.733" class="ordinate">17.3</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="47 48 49 50 51" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,44.597 129.991,89.2 189.0,118.881 248.009,136.626 307.018,151.386 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="52 53 54 55 56" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,157.999 129.991,178.728 189.0,190.503 248.009,202.279 307.018,202.118 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Reduced inverse susceptibility</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M144.448 35v5 M144.448 211v-5" stroke="currentColor"/>
+  <text x="144.448" y="229">2.1</text>
+  <path d="M232.667 35v5 M232.667 211v-5" stroke="currentColor"/>
+  <text x="232.667" y="229">2.2</text>
+  <path d="M58 202.071h5 M320 202.071h-5" stroke="currentColor"/>
+  <text x="51" y="206.871" class="ordinate">17</text>
+  <path d="M58 158.692h5 M320 158.692h-5" stroke="currentColor"/>
+  <text x="51" y="163.492" class="ordinate">17.1</text>
+  <path d="M58 115.312h5 M320 115.312h-5" stroke="currentColor"/>
+  <text x="51" y="120.112" class="ordinate">17.2</text>
+  <path d="M58 71.933h5 M320 71.933h-5" stroke="currentColor"/>
+  <text x="51" y="76.733" class="ordinate">17.3</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+  <g data-lines="47 48 49 50 51" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 129.991,88.075 189.0,115.652 248.009,129.583 307.018,132.253 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="52 53 54 55 56" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,171.185 129.991,191.824 189.0,200.96 248.009,200.363 307.018,191.459 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Reduced temperature τ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Reduced inverse susceptibility)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 129.991,43.721 189.0,43.721 248.009,43.721 307.018,43.721 307.018,202.279 248.009,202.279 189.0,202.279 129.991,202.279 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 129.991,43.721 189.0,43.721 248.009,43.721 307.018,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 129.991,202.279 189.0,202.279 248.009,202.279 307.018,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M144.448 35v5 M144.448 211v-5" stroke="currentColor"/>
+  <text x="144.448" y="229">2.1</text>
+  <path d="M232.667 35v5 M232.667 211v-5" stroke="currentColor"/>
+  <text x="232.667" y="229">2.2</text>
+  <path d="M58 180.62h5 M320 180.62h-5" stroke="currentColor"/>
+  <text x="51" y="185.42" class="ordinate">−0.05</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 65.38h5 M320 65.38h-5" stroke="currentColor"/>
+  <text x="51" y="70.18" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">Reduced temperature τ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="47 48 49 50 51" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="120.671" r="1.45" fill="#163d65" stroke="none"/><circle cx="129.991" cy="120.011" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="114.422" r="1.45" fill="#163d65" stroke="none"/><circle cx="248.009" cy="104.29" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="72.171" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="52 53 54 55 56" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="158.029" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="129.991" cy="157.791" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="150.778" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="248.009" cy="117.91" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="94.684" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Curve B · [2,3] · Order 5</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Curve C · [3,2] · Order 5</span>
+</div>
+  <figcaption>Fig. 1 · R = -0.4. Comparison allowance on the difference plot (±0.06879).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 1 · R = 1.0.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1 · R = 1.0">
+  <thead><tr><th scope="col">Term</th><th scope="col">Order</th><th scope="col">Reduced temperature τ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Curve B · [2,3]</td><td>5</td><td>2.5518395</td><td>25.0916353</td><td>25.12287467183727</td><td>0.031239</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Curve B · [2,3]</td><td>5</td><td>2.6187291</td><td>25.023212</td><td>25.04289285022383</td><td>0.019681</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Curve B · [2,3]</td><td>5</td><td>2.6856187</td><td>24.9823067</td><td>24.99336735817956</td><td>0.011061</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Curve B · [2,3]</td><td>5</td><td>2.7525084</td><td>24.9620398</td><td>24.969416746473932</td><td>0.0073769</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Curve B · [2,3]</td><td>5</td><td>2.819398</td><td>24.9624113</td><td>24.96716228299248</td><td>0.004751</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Curve B · [2,3]</td><td>5</td><td>2.8862876</td><td>24.9765417</td><td>24.98348188283036</td><td>0.0069402</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Curve B · [2,3]</td><td>5</td><td>2.9531773</td><td>24.9975516</td><td>25.015833541213766</td><td>0.018282</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Curve B · [2,3]</td><td>5</td><td>3.0200669</td><td>25.0460794</td><td>25.062125693483186</td><td>0.016046</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Curve B · [2,3]</td><td>5</td><td>3.0869565</td><td>25.0946072</td><td>25.120621354086452</td><td>0.026014</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>Curve B · [2,3]</td><td>5</td><td>3.1538462</td><td>25.1568939</td><td>25.189865564553465</td><td>0.032972</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>Curve B · [2,3]</td><td>5</td><td>3.2207358</td><td>25.2260601</td><td>25.268629643822894</td><td>0.04257</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>Curve C · [3,2]</td><td>5</td><td>2.4180602</td><td>24.7744366</td><td>24.76774045982988</td><td>-0.0066961</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>Curve C · [3,2]</td><td>5</td><td>2.4849498</td><td>24.7128928</td><td>24.71169359417051</td><td>-0.0011992</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>Curve C · [3,2]</td><td>5</td><td>2.5518395</td><td>24.6857464</td><td>24.679242787317488</td><td>-0.0065036</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>Curve C · [3,2]</td><td>5</td><td>2.6187291</td><td>24.6792384</td><td>24.66727921629951</td><td>-0.011959</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>Curve C · [3,2]</td><td>5</td><td>2.6856187</td><td>24.6864894</td><td>24.673213690604072</td><td>-0.013276</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>Curve C · [3,2]</td><td>5</td><td>2.7525084</td><td>24.7074993</td><td>24.69487321848011</td><td>-0.012626</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Curve C · [3,2]</td><td>5</td><td>2.819398</td><td>24.7353887</td><td>24.730420877207706</td><td>-0.0049678</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Curve C · [3,2]</td><td>5</td><td>2.8862876</td><td>24.777037</td><td>24.778293769377846</td><td>0.0012568</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Curve C · [3,2]</td><td>5</td><td>2.9531773</td><td>24.8324443</td><td>24.837154049876002</td><td>0.0047097</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Curve C · [3,2]</td><td>5</td><td>3.0200669</td><td>24.8878515</td><td>24.905849716396098</td><td>0.017998</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>Curve C · [3,2]</td><td>5</td><td>3.0869565</td><td>24.9570177</td><td>24.983384032229694</td><td>0.026366</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Curve C · [3,2]</td><td>5</td><td>3.1538462</td><td>25.0399429</td><td>25.06889022621055</td><td>0.028947</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Curve C · [3,2]</td><td>5</td><td>3.2207358</td><td>25.1297475</td><td>25.16161065623705</td><td>0.031863</td><td>0.0687947</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-26">
+  <figcaption>Fig. 1 · R = 0.4.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1 · R = 0.4">
+  <thead><tr><th scope="col">Term</th><th scope="col">Order</th><th scope="col">Reduced temperature τ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-26-row-26" data-row="26"><td>Curve B · [2,3]</td><td>5</td><td>2.083612</td><td>20.5761014</td><td>20.57359173584749</td><td>-0.0025097</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-27" data-row="27"><td>Curve B · [2,3]</td><td>5</td><td>2.1505017</td><td>20.5076782</td><td>20.493995560398208</td><td>-0.013683</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-28" data-row="28"><td>Curve B · [2,3]</td><td>5</td><td>2.2173913</td><td>20.4667728</td><td>20.449074429061366</td><td>-0.017698</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-29" data-row="29"><td>Curve B · [2,3]</td><td>5</td><td>2.2842809</td><td>20.4465059</td><td>20.432530671992954</td><td>-0.013975</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-30" data-row="30"><td>Curve B · [2,3]</td><td>5</td><td>2.3511706</td><td>20.4537569</td><td>20.439525042442572</td><td>-0.014232</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-31" data-row="31"><td>Curve B · [2,3]</td><td>5</td><td>2.4180602</td><td>20.4678873</td><td>20.46627544390292</td><td>-0.0016119</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-32" data-row="32"><td>Curve B · [2,3]</td><td>5</td><td>2.4849498</td><td>20.4957767</td><td>20.509781650682786</td><td>0.014005</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-33" data-row="33"><td>Curve C · [3,2]</td><td>5</td><td>2.0167224</td><td>20.3280689</td><td>20.31983685053267</td><td>-0.008232</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-34" data-row="34"><td>Curve C · [3,2]</td><td>5</td><td>2.083612</td><td>20.2802841</td><td>20.269084685363275</td><td>-0.011199</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-35" data-row="35"><td>Curve C · [3,2]</td><td>5</td><td>2.1505017</td><td>20.2668967</td><td>20.245004252109656</td><td>-0.021892</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-36" data-row="36"><td>Curve C · [3,2]</td><td>5</td><td>2.2173913</td><td>20.2672682</td><td>20.24354484714227</td><td>-0.023723</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-37" data-row="37"><td>Curve C · [3,2]</td><td>5</td><td>2.2842809</td><td>20.2813986</td><td>20.26143387732894</td><td>-0.019965</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-38" data-row="38"><td>Curve C · [3,2]</td><td>5</td><td>2.3511706</td><td>20.3161674</td><td>20.29599947430829</td><td>-0.020168</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-39" data-row="39"><td>Curve C · [3,2]</td><td>5</td><td>2.4180602</td><td>20.3578158</td><td>20.345038973300227</td><td>-0.012777</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-26-row-40" data-row="40"><td>Curve C · [3,2]</td><td>5</td><td>2.4849498</td><td>20.413223</td><td>20.406720863125233</td><td>-0.0065021</td><td>0.0687947</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-41">
+  <figcaption>Fig. 1 · R = 0.0.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1 · R = 0.0">
+  <thead><tr><th scope="col">Order</th><th scope="col">Reduced temperature τ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-41-row-41" data-row="41"><td>5</td><td>2.0167224</td><td>18.2091917</td><td>18.200652689285587</td><td>-0.008539</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-41-row-42" data-row="42"><td>5</td><td>2.083612</td><td>18.1958042</td><td>18.188727268772205</td><td>-0.0070769</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-41-row-43" data-row="43"><td>5</td><td>2.1505017</td><td>18.1892962</td><td>18.198443802140474</td><td>0.0091476</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-41-row-44" data-row="44"><td>5</td><td>2.2173913</td><td>18.1965472</td><td>18.22662044147372</td><td>0.030073</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-41-row-45" data-row="45"><td>5</td><td>2.2842809</td><td>18.2244366</td><td>18.27067043109459</td><td>0.046234</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-41-row-46" data-row="46"><td>5</td><td>2.3511706</td><td>18.2660849</td><td>18.328469534625746</td><td>0.062385</td><td>0.0687947</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-47">
+  <figcaption>Fig. 1 · R = -0.4.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1 · R = -0.4">
+  <thead><tr><th scope="col">Term</th><th scope="col">Order</th><th scope="col">Reduced temperature τ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-47-row-47" data-row="47"><td>Curve B · [2,3]</td><td>5</td><td>2.0167224</td><td>17.3630166</td><td>17.365037247087674</td><td>0.0020206</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-48" data-row="48"><td>Curve B · [2,3]</td><td>5</td><td>2.083612</td><td>17.2601961</td><td>17.26278958241551</td><td>0.0025935</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-49" data-row="49"><td>Curve B · [2,3]</td><td>5</td><td>2.1505017</td><td>17.1917728</td><td>17.19921614991132</td><td>0.0074433</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-50" data-row="50"><td>Curve B · [2,3]</td><td>5</td><td>2.2173913</td><td>17.1508675</td><td>17.167103481858376</td><td>0.016236</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-51" data-row="51"><td>Curve B · [2,3]</td><td>5</td><td>2.2842809</td><td>17.1168416</td><td>17.160948262320268</td><td>0.044107</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-52" data-row="52"><td>Curve C · [3,2]</td><td>5</td><td>2.0167224</td><td>17.1015967</td><td>17.07119995265484</td><td>-0.030397</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-53" data-row="53"><td>Curve C · [3,2]</td><td>5</td><td>2.083612</td><td>17.0538119</td><td>17.02362203827277</td><td>-0.03019</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-54" data-row="54"><td>Curve C · [3,2]</td><td>5</td><td>2.1505017</td><td>17.0266655</td><td>17.002561518945214</td><td>-0.024104</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-55" data-row="55"><td>Curve C · [3,2]</td><td>5</td><td>2.2173913</td><td>16.9995191</td><td>17.003936144738596</td><td>0.004417</td><td>0.0687947</td><td>inside</td></tr>
+  <tr id="table-47-row-56" data-row="56"><td>Curve C · [3,2]</td><td>5</td><td>2.2842809</td><td>16.9998906</td><td>17.024461839734553</td><td>0.024571</td><td>0.0687947</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Fig. 1, spin 5/2. The fifth-order reduced inverse susceptibility is evaluated at 55 locations on curves B and C for R = −0.4, 0, 0.4 and 1. The merged high-temperature portions and the unresolved B branch at R = 0 are omitted. Curve A and the lower-spin predictions in Fig. 2 and Table I involve an unspecified graphical extrapolation. The reciprocal series of Tχ through degree five is evaluated at β = 1/(8.75τ), then divided by β. Neither Padé has a pole on the path to the sampled points.</summary>
+      <p class="pub">Fig. 1, curves B and C, p. 4717</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/HT137/calculation.zip" download="HT137.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">19 lines</span>
-  </summary>
-  <pre class="python" data-script="HT137/reproduce.py"><code><span class="sd">"""Uniform susceptibility of a layered Heisenberg antiferromagnet."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Uniform susceptibility of a layered Heisenberg antiferromagnet."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
 <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
 <span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
 <span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">6</span><span class="p">):</span>
-    <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span><span class="n">spin</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span><span class="n">spin</span><span class="o">=</span><span class="mf">2.5</span><span class="p">)</span>
     <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">a</span><span class="p">,[</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">a</span><span class="p">,[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span><span class="mi">2</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">j</span><span class="p">:</span>
@@ -82,71 +540,62 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">39 lines</span>
-  </summary>
-  <pre class="python" data-script="HT137/compare.py"><code><span class="sd">"""Table I, spin 1. Fit the apparent Curie–Weiss intercept over 5τmax to 6τmax."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fsum</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
 
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"5cfbca9b84ceb006c96067cd4cbdc4636a37439b92044b9c6eee37a827de4ade"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="sd">"""Fig. 1 uses [denominator degree, numerator degree]."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">susceptibility</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-
-<span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="c1"># Table I gives τmax for J₂/J₁ = j/5, from −0.4 to 1.</span>
-<span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">peak</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">[</span><span class="mf">2.42</span><span class="p">,</span> <span class="mf">2.32</span><span class="p">,</span> <span class="mf">2.22</span><span class="p">,</span> <span class="mf">2.32</span><span class="p">,</span> <span class="mf">2.45</span><span class="p">,</span> <span class="mf">2.6</span><span class="p">,</span> <span class="mf">2.8</span><span class="p">,</span> <span class="mf">3.0</span><span class="p">]):</span>
-    <span class="n">inverse</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">susceptibility</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">j</span><span class="p">)][</span><span class="mi">1</span><span class="p">:])</span><span class="o">.</span><span class="n">reciprocal</span><span class="p">()</span>
-    <span class="n">require</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">inverse</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">/</span><span class="mi">3</span> <span class="o">-</span> <span class="p">(</span><span class="mi">8</span> <span class="o">+</span> <span class="mi">4</span><span class="o">*</span><span class="n">j</span><span class="o">/</span><span class="mi">5</span><span class="p">)</span><span class="o">/</span><span class="mi">3</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-12</span><span class="p">,</span> <span class="s2">"Curie-Weiss limit"</span><span class="p">)</span>
-    <span class="n">temperatures</span> <span class="o">=</span> <span class="p">[</span><span class="n">peak</span><span class="o">*</span><span class="p">(</span><span class="mi">5</span> <span class="o">+</span> <span class="n">i</span><span class="o">/</span><span class="mi">100</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">101</span><span class="p">)]</span>
-    <span class="n">response</span> <span class="o">=</span> <span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="n">t</span><span class="o">*</span><span class="n">inverse</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">t</span><span class="p">))</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">temperatures</span><span class="p">]</span>
-    <span class="n">mean</span> <span class="o">=</span> <span class="n">fsum</span><span class="p">(</span><span class="n">temperatures</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">temperatures</span><span class="p">)</span>
-    <span class="n">slope</span> <span class="o">=</span> <span class="p">(</span><span class="n">fsum</span><span class="p">((</span><span class="n">t</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span><span class="o">*</span><span class="n">y</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">temperatures</span><span class="p">,</span> <span class="n">response</span><span class="p">))</span>
-             <span class="o">/</span> <span class="n">fsum</span><span class="p">((</span><span class="n">t</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">temperatures</span><span class="p">))</span>
-    <span class="c1"># Report the magnitude of the negative temperature intercept.</span>
-    <span class="n">values</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">j</span><span class="p">),</span> <span class="s2">"intercept"</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span> <span class="o">=</span> <span class="n">fsum</span><span class="p">(</span><span class="n">response</span><span class="p">)</span><span class="o">/</span><span class="nb">len</span><span class="p">(</span><span class="n">response</span><span class="p">)</span><span class="o">/</span><span class="n">slope</span> <span class="o">-</span> <span class="n">mean</span>
-
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
-
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">chi</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">beta</span> <span class="o">=</span> <span class="mi">1</span><span class="o">/</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span><span class="o">*</span><span class="mf">2.5</span><span class="o">*</span><span class="mf">3.5</span><span class="p">)</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]][</span><span class="mi">1</span><span class="p">:])</span><span class="o">.</span><span class="n">reciprocal</span><span class="p">()</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">coefficients</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span>
+    <span class="n">den</span><span class="p">,</span> <span class="n">num</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"B"</span> <span class="k">else</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">pade</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">num</span><span class="p">,</span> <span class="n">den</span><span class="p">)</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">beta</span><span class="p">)</span><span class="o">/</span><span class="n">beta</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span><span class="o">&lt;=</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">,</span><span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>HT137/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/HT137/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT137/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/HT137/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>HT137/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/HT137.csv" download>Readings (CSV)</a><a href="../data/HT137.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

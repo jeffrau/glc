@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Unusual corrections to scaling and convergence of universal Renyi properties at quantum critical points · GLC</title>
+  <title>EN11 · Unusual corrections to scaling and convergence of universal Renyi properties at quantum critical points · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,142 +27,393 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=EN11">Quantum LCE</a> / EN11</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=EN11">Inventory</a> / EN11</div>
   <h1>Unusual corrections to scaling and convergence of universal Renyi properties at quantum critical points</h1>
   <p>S. Sahoo, E. M. Stoudenmire, J.-M. Stephan, T. Devakul, R. R. P. Singh, R. G. Melko</p>
   <p class="pub">Phys. Rev. B 93, 085120 (2016)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.93.085120">DOI</a><a href="https://arxiv.org/abs/1509.00468">arXiv</a>
   </div>
-  <p class="related-collection">Also listed in <a href="../nlce/reports/EN11.html">Quantum NLCE</a> · Numerical linked-cluster expansions of quantum models, organized by cluster family and cutoff.</p>
-  <div class="reference-types">
-    <p><strong>Analytic check</strong> · Expansion of the bulk Ising determinant and magnetization (46 checks)</p>
-  </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Rényi chain at α = 1 on both sides of the transition
-<small>Eqs. (9), (22)–(24) and (30)–(31), Figs. 3–4</small>        </th>
-        <td>46 values</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 65 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 6(a) · Corner slope</td><td>Paired</td><td>61</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 6(b) · Corner slope</td><td>Paired</td><td>4</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Fig. 6(a,b), Eq. (33)</h2>
+    <p>All 65 readings agree at graphical resolution. Four repeated points use panel (b) once.</p>
+<p>The slope is the difference of the two corner sums divided by log(4/3). Allowances follow stroke widths. Larger windows, extrapolations and the scalar model remain untested.</p>    <a href="../data/EN11-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (2)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against α">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner slope</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M85.734 35v5 M85.734 211v-5" stroke="currentColor"/>
+  <text x="85.734" y="229">1</text>
+  <path d="M159.495 35v5 M159.495 211v-5" stroke="currentColor"/>
+  <text x="159.495" y="229">2</text>
+  <path d="M233.257 35v5 M233.257 211v-5" stroke="currentColor"/>
+  <text x="233.257" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 210.093h5 M320 210.093h-5" stroke="currentColor"/>
+  <text x="51" y="214.893" class="ordinate">0.0025</text>
+  <path d="M58 176.623h5 M320 176.623h-5" stroke="currentColor"/>
+  <text x="51" y="181.423" class="ordinate">0.005</text>
+  <path d="M58 143.153h5 M320 143.153h-5" stroke="currentColor"/>
+  <text x="51" y="147.953" class="ordinate">0.0075</text>
+  <path d="M58 109.683h5 M320 109.683h-5" stroke="currentColor"/>
+  <text x="51" y="114.483" class="ordinate">0.01</text>
+  <path d="M58 76.213h5 M320 76.213h-5" stroke="currentColor"/>
+  <text x="51" y="81.013" class="ordinate">0.0125</text>
+  <path d="M58 42.743h5 M320 42.743h-5" stroke="currentColor"/>
+  <text x="51" y="47.543" class="ordinate">0.015</text>
+  <text x="189" y="254" class="abscissa">α</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 27 28 29 31 32 33 34 35 37 38 39 40 41 42 43 44 45 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 74.67,53.504 78.358,62.742 82.046,71.639 85.734,80.304 89.422,88.687 93.11,96.764 96.798,104.517 100.486,111.889 104.175,118.801 107.863,125.304 111.551,131.394 115.239,137.072 118.927,142.284 122.615,147.11 126.303,151.569 129.991,155.68 133.679,159.411 137.367,162.84 141.055,165.989 144.743,168.878 148.431,171.49 152.119,173.886 155.807,176.083 163.184,179.93 166.872,181.607 170.56,183.143 177.936,185.845 181.624,187.024 185.312,188.114 189.0,189.122 192.688,190.054 200.064,191.716 203.752,192.454 207.44,193.159 211.128,193.788 214.816,194.39 218.505,194.951 222.193,195.473 225.881,195.969 229.569,196.43 236.945,197.283 240.633,197.667 244.321,198.05 248.009,198.386 251.697,198.722 255.385,199.041 259.073,199.335 262.761,199.629 266.449,199.901 270.137,200.157 273.825,200.414 277.514,200.657 281.202,200.879 284.89,201.102 288.578,201.324 292.266,201.523 295.954,201.715 299.642,201.907 303.33,202.1 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against α">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner slope</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M85.734 35v5 M85.734 211v-5" stroke="currentColor"/>
+  <text x="85.734" y="229">1</text>
+  <path d="M159.495 35v5 M159.495 211v-5" stroke="currentColor"/>
+  <text x="159.495" y="229">2</text>
+  <path d="M233.257 35v5 M233.257 211v-5" stroke="currentColor"/>
+  <text x="233.257" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 210.093h5 M320 210.093h-5" stroke="currentColor"/>
+  <text x="51" y="214.893" class="ordinate">0.0025</text>
+  <path d="M58 176.623h5 M320 176.623h-5" stroke="currentColor"/>
+  <text x="51" y="181.423" class="ordinate">0.005</text>
+  <path d="M58 143.153h5 M320 143.153h-5" stroke="currentColor"/>
+  <text x="51" y="147.953" class="ordinate">0.0075</text>
+  <path d="M58 109.683h5 M320 109.683h-5" stroke="currentColor"/>
+  <text x="51" y="114.483" class="ordinate">0.01</text>
+  <path d="M58 76.213h5 M320 76.213h-5" stroke="currentColor"/>
+  <text x="51" y="81.013" class="ordinate">0.0125</text>
+  <path d="M58 42.743h5 M320 42.743h-5" stroke="currentColor"/>
+  <text x="51" y="47.543" class="ordinate">0.015</text>
+  <text x="189" y="254" class="abscissa">α</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 27 28 29 31 32 33 34 35 37 38 39 40 41 42 43 44 45 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.761 74.67,53.539 78.358,62.769 82.046,71.68 85.734,80.335 89.422,88.723 93.11,96.805 96.798,104.539 100.486,111.889 104.175,118.827 107.863,125.339 111.551,131.419 115.239,137.072 118.927,142.308 122.615,147.141 126.303,151.591 129.991,155.68 133.679,159.429 137.367,162.864 141.055,166.006 144.743,168.878 148.431,171.503 152.119,173.902 155.807,176.094 163.184,179.93 166.872,181.607 170.56,183.143 177.936,185.845 181.624,187.033 185.312,188.128 189.0,189.136 192.688,190.068 200.064,191.728 203.752,192.469 207.44,193.158 211.128,193.801 214.816,194.4 218.505,194.961 222.193,195.486 225.881,195.979 229.569,196.443 236.945,197.292 240.633,197.681 244.321,198.05 248.009,198.4 251.697,198.732 255.385,199.048 259.073,199.349 262.761,199.636 266.449,199.91 270.137,200.171 273.825,200.422 277.514,200.663 281.202,200.893 284.89,201.114 288.578,201.327 292.266,201.532 295.954,201.729 299.642,201.919 303.33,202.102 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against α">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner slope)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 74.67,46.845 78.358,49.232 82.046,51.099 85.734,52.725 89.422,54.35 93.11,56.219 96.798,58.102 100.486,59.914 104.175,63.783 107.863,65.777 111.551,67.772 115.239,69.746 118.927,73.557 122.615,75.368 126.303,77.103 129.991,78.757 133.679,81.808 137.367,83.204 141.055,84.514 144.743,85.74 148.431,87.953 152.119,88.946 155.807,89.868 163.184,91.609 166.872,92.509 170.56,93.324 177.936,94.731 181.624,95.391 185.312,96.034 189.0,96.604 192.688,97.148 200.064,97.66 203.752,98.136 207.44,98.136 211.128,98.572 214.816,98.967 218.505,98.967 222.193,99.34 225.881,99.34 229.569,99.684 236.945,99.994 240.633,99.994 244.321,99.994 248.009,100.27 251.697,100.27 255.385,100.512 259.073,100.512 262.761,100.512 266.449,100.729 270.137,100.729 273.825,100.729 277.514,100.926 281.202,100.926 284.89,100.926 288.578,100.926 292.266,101.1 295.954,101.1 299.642,101.1 303.33,101.1 307.018,101.197 307.018,144.803 303.33,144.9 299.642,144.9 295.954,144.9 292.266,144.9 288.578,145.074 284.89,145.074 281.202,145.074 277.514,145.074 273.825,145.271 270.137,145.271 266.449,145.271 262.761,145.488 259.073,145.488 255.385,145.488 251.697,145.73 248.009,145.73 244.321,146.006 240.633,146.006 236.945,146.006 229.569,146.316 225.881,146.66 222.193,146.66 218.505,147.033 214.816,147.033 211.128,147.428 207.44,147.864 203.752,147.864 200.064,148.34 192.688,148.852 189.0,149.396 185.312,149.966 181.624,150.609 177.936,151.269 170.56,152.676 166.872,153.491 163.184,154.391 155.807,156.132 152.119,157.054 148.431,158.047 144.743,160.26 141.055,161.486 137.367,162.796 133.679,164.192 129.991,167.243 126.303,168.897 122.615,170.632 118.927,172.443 115.239,176.254 111.551,178.228 107.863,180.223 104.175,182.217 100.486,186.086 96.798,187.898 93.11,189.781 89.422,191.65 85.734,193.275 82.046,194.901 78.358,196.768 74.67,199.155 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 74.67,46.845 78.358,49.232 82.046,51.099 85.734,52.725 89.422,54.35 93.11,56.219 96.798,58.102 100.486,59.914 104.175,63.783 107.863,65.777 111.551,67.772 115.239,69.746 118.927,73.557 122.615,75.368 126.303,77.103 129.991,78.757 133.679,81.808 137.367,83.204 141.055,84.514 144.743,85.74 148.431,87.953 152.119,88.946 155.807,89.868 163.184,91.609 166.872,92.509 170.56,93.324 177.936,94.731 181.624,95.391 185.312,96.034 189.0,96.604 192.688,97.148 200.064,97.66 203.752,98.136 207.44,98.136 211.128,98.572 214.816,98.967 218.505,98.967 222.193,99.34 225.881,99.34 229.569,99.684 236.945,99.994 240.633,99.994 244.321,99.994 248.009,100.27 251.697,100.27 255.385,100.512 259.073,100.512 262.761,100.512 266.449,100.729 270.137,100.729 273.825,100.729 277.514,100.926 281.202,100.926 284.89,100.926 288.578,100.926 292.266,101.1 295.954,101.1 299.642,101.1 303.33,101.1 307.018,101.197 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 74.67,199.155 78.358,196.768 82.046,194.901 85.734,193.275 89.422,191.65 93.11,189.781 96.798,187.898 100.486,186.086 104.175,182.217 107.863,180.223 111.551,178.228 115.239,176.254 118.927,172.443 122.615,170.632 126.303,168.897 129.991,167.243 133.679,164.192 137.367,162.796 141.055,161.486 144.743,160.26 148.431,158.047 152.119,157.054 155.807,156.132 163.184,154.391 166.872,153.491 170.56,152.676 177.936,151.269 181.624,150.609 185.312,149.966 189.0,149.396 192.688,148.852 200.064,148.34 203.752,147.864 207.44,147.864 211.128,147.428 214.816,147.033 218.505,147.033 222.193,146.66 225.881,146.66 229.569,146.316 236.945,146.006 240.633,146.006 244.321,146.006 248.009,145.73 251.697,145.73 255.385,145.488 259.073,145.488 262.761,145.488 266.449,145.271 270.137,145.271 273.825,145.271 277.514,145.074 281.202,145.074 284.89,145.074 288.578,145.074 292.266,144.9 295.954,144.9 299.642,144.9 303.33,144.9 307.018,144.803 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M85.734 35v5 M85.734 211v-5" stroke="currentColor"/>
+  <text x="85.734" y="229">1</text>
+  <path d="M159.495 35v5 M159.495 211v-5" stroke="currentColor"/>
+  <text x="159.495" y="229">2</text>
+  <path d="M233.257 35v5 M233.257 211v-5" stroke="currentColor"/>
+  <text x="233.257" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 175.41h5 M320 175.41h-5" stroke="currentColor"/>
+  <text x="51" y="180.21" class="ordinate">−1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 70.59h5 M320 70.59h-5" stroke="currentColor"/>
+  <text x="51" y="75.39" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">α</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 27 28 29 31 32 33 34 35 37 38 39 40 41 42 43 44 45 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,124.58 74.67,124.345 78.358,124.054 82.046,124.595 85.734,124.236 89.422,124.419 93.11,124.623 96.798,123.894 100.486,122.999 104.175,124.005 107.863,124.352 111.551,124.008 115.239,122.999 118.927,123.939 122.615,124.199 126.303,123.856 129.991,123.0 133.679,123.733 137.367,123.914 141.055,123.64 144.743,123.0 148.431,123.525 152.119,123.646 155.807,123.447 163.184,122.999 166.872,122.999 170.56,122.999 177.936,122.999 181.624,123.379 185.312,123.541 189.0,123.543 192.688,123.535 200.064,123.456 203.752,123.601 207.44,122.999 211.128,123.507 214.816,123.412 218.505,123.399 222.193,123.517 225.881,123.382 229.569,123.49 236.945,123.337 240.633,123.574 244.321,122.999 248.009,123.542 251.697,123.396 255.385,123.268 259.073,123.534 262.761,123.255 266.449,123.35 270.137,123.561 273.825,123.334 277.514,123.23 281.202,123.542 284.89,123.496 288.578,123.114 292.266,123.362 295.954,123.549 299.642,123.457 303.33,123.101 307.018,123.018 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 6(a) · Corner slope, Sides 3 and 4. Comparison allowance on the difference plot (±4.16 × 10⁻⁵ to ±0.0001513).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-26">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against α">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner slope</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 200.803h5 M320 200.803h-5" stroke="currentColor"/>
+  <text x="51" y="205.603" class="ordinate">3.5</text>
+  <path d="M58 144.292h5 M320 144.292h-5" stroke="currentColor"/>
+  <text x="51" y="149.092" class="ordinate">4</text>
+  <path d="M58 87.781h5 M320 87.781h-5" stroke="currentColor"/>
+  <text x="51" y="92.581" class="ordinate">4.5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">α</text>
+  <g data-lines="26 30 36 46" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 118.189,98.206 189.0,152.049 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against α">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Corner slope</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 200.803h5 M320 200.803h-5" stroke="currentColor"/>
+  <text x="51" y="205.603" class="ordinate">3.5</text>
+  <path d="M58 144.292h5 M320 144.292h-5" stroke="currentColor"/>
+  <text x="51" y="149.092" class="ordinate">4</text>
+  <path d="M58 87.781h5 M320 87.781h-5" stroke="currentColor"/>
+  <text x="51" y="92.581" class="ordinate">4.5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">α</text>
+  <g data-lines="26 30 36 46" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 118.189,98.206 189.0,152.049 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against α">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Corner slope)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,109.787 118.189,43.721 189.0,109.787 307.018,109.787 307.018,136.213 189.0,136.213 118.189,202.279 70.982,136.213 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,109.787 118.189,43.721 189.0,109.787 307.018,109.787 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,136.213 118.189,202.279 189.0,136.213 307.018,136.213 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 175.08h5 M320 175.08h-5" stroke="currentColor"/>
+  <text x="51" y="179.88" class="ordinate">−1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 70.92h5 M320 70.92h-5" stroke="currentColor"/>
+  <text x="51" y="75.72" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-5</tspan></text>  <text x="189" y="254" class="abscissa">α</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="26 30 36 46" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,122.993 118.189,122.993 189.0,122.994 307.018,122.994 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 6(b) · Corner slope, Sides 3 and 4. Comparison allowance on the difference plot (±2.537 × 10⁻⁶ to ±1.522 × 10⁻⁵).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 6(a) · Corner slope.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6(a) · Corner slope">
+  <thead><tr><th scope="col">Order</th><th scope="col">α</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>4</td><td>0.8</td><td>0.01492696767855756</td><td>0.01492395366862738</td><td>-3.014e-06</td><td>0.00015126790200105708</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>4</td><td>0.85</td><td>0.01419618078537421</td><td>0.014193614597926361</td><td>-2.5662e-06</td><td>0.00014530700756126605</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>4</td><td>0.9</td><td>0.013506171643037848</td><td>0.01350415992715227</td><td>-2.0117e-06</td><td>0.00014075240493681648</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>4</td><td>0.95</td><td>0.012841606314325077</td><td>0.012838562186052466</td><td>-3.0441e-06</td><td>0.0001371894650695152</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>4</td><td>1.0</td><td>0.0121944552193373</td><td>0.012192096290402132</td><td>-2.3589e-06</td><td>0.00013408663546622828</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>4</td><td>1.05</td><td>0.011568283636989404</td><td>0.011565576031714491</td><td>-2.7076e-06</td><td>0.00013098630202215998</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>4</td><td>1.1</td><td>0.01096497034548183</td><td>0.01096187278612701</td><td>-3.0976e-06</td><td>0.00012742141401749486</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>4</td><td>1.15</td><td>0.010385891110111817</td><td>0.010384185490644045</td><td>-1.7056e-06</td><td>0.00012382728798829529</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>4</td><td>1.2</td><td>0.009835243187635682</td><td>0.009835244456586584</td><td>1.269e-09</td><td>0.00012037070328420141</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>4</td><td>1.25</td><td>0.009318924224050621</td><td>0.009317007365139489</td><td>-1.9169e-06</td><td>0.00011298847726760846</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>4</td><td>1.3</td><td>0.008833186167732323</td><td>0.00883060702426902</td><td>-2.5791e-06</td><td>0.00010918381638516714</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>4</td><td>1.35</td><td>0.008378343625763464</td><td>0.008376419881106939</td><td>-1.9237e-06</td><td>0.00010537648748553801</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>4</td><td>1.4</td><td>0.007954183319487213</td><td>0.007954184517060673</td><td>1.1976e-09</td><td>0.00010161057030279984</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>4</td><td>1.45</td><td>0.007564924127563573</td><td>0.007563132783954692</td><td>-1.7913e-06</td><td>9.433832942016566e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>4</td><td>1.5</td><td>0.007204402621068693</td><td>0.007202114837377748</td><td>-2.2878e-06</td><td>9.088316737444338e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>4</td><td>1.55</td><td>0.006871342328172006</td><td>0.006869709608953488</td><td>-1.6327e-06</td><td>8.757250711407988e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>4</td><td>1.6</td><td>0.0065643170203565845</td><td>0.006564317847164195</td><td>8.2681e-10</td><td>8.441699208101399e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>4</td><td>1.65</td><td>0.006285636298915823</td><td>0.006284237781036449</td><td>-1.3985e-06</td><td>7.859534324834773e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>4</td><td>1.7</td><td>0.006029468880621381</td><td>0.006027724881386419</td><td>-1.744e-06</td><td>7.593184737608048e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>4</td><td>1.75</td><td>0.00579425806155635</td><td>0.0057930377761617</td><td>-1.2203e-06</td><td>7.343208863216396e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>4</td><td>1.8</td><td>0.005578471927733802</td><td>0.0055784725035057745</td><td>5.7577e-10</td><td>7.109260053138431e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>4</td><td>1.85</td><td>0.005383388424292324</td><td>0.00538238717929527</td><td>-1.0012e-06</td><td>6.687076362734856e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>4</td><td>1.9</td><td>0.005204452437600825</td><td>0.005203218940840219</td><td>-1.2335e-06</td><td>6.497654843919103e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>4</td><td>1.95</td><td>0.00504034742716623</td><td>0.005039494775415223</td><td>-8.5265e-07</td><td>6.321674607093645e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>4</td><td>2.05</td><td>0.004752967166990676</td><td>0.004752968636521517</td><td>1.4695e-09</td><td>5.989436302993893e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>4</td><td>2.1</td><td>0.004627705223188109</td><td>0.004627707225713309</td><td>2.0025e-09</td><td>5.817861390117879e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>4</td><td>2.15</td><td>0.0045129673549270995</td><td>0.00451296843117237</td><td>1.0762e-09</td><td>5.6622875199742845e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>4</td><td>2.25</td><td>0.004311173677725879</td><td>0.004311174715314062</td><td>1.0376e-09</td><td>5.393928376219438e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>4</td><td>2.3</td><td>0.004223114069398624</td><td>0.004222391156004229</td><td>-7.2291e-07</td><td>5.2679117316245993e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>4</td><td>2.35</td><td>0.0041416949764782095</td><td>0.004140662155934621</td><td>-1.0328e-06</td><td>5.1452057480074704e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>4</td><td>2.4</td><td>0.004066348498949899</td><td>0.004065312139022089</td><td>-1.0364e-06</td><td>5.036491711211415e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>4</td><td>2.45</td><td>0.003996751708427739</td><td>0.003995730900719712</td><td>-1.0208e-06</td><td>4.9327187456033264e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>4</td><td>2.55</td><td>0.0038725989974860756</td><td>0.003871728220254669</td><td>-8.7078e-07</td><td>4.834901516758525e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>4</td><td>2.6</td><td>0.0038175109908057804</td><td>0.0038163652076078592</td><td>-1.1458e-06</td><td>4.7442376405393214e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>4</td><td>2.65</td><td>0.003764876273237707</td><td>0.0037648782213013585</td><td>1.9481e-09</td><td>4.7442376405390564e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>4</td><td>2.7</td><td>0.0037178753188566805</td><td>0.003716907107870987</td><td>-9.6821e-07</td><td>4.660955378069144e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>4</td><td>2.75</td><td>0.0036729145020836518</td><td>0.003672128445608499</td><td>-7.8606e-07</td><td>4.585557548484314e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>4</td><td>2.8</td><td>0.003631013981297892</td><td>0.0036302518743485533</td><td>-7.6211e-07</td><td>4.585557548484314e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>4</td><td>2.85</td><td>0.0035920025653264544</td><td>0.0035910167405216868</td><td>-9.8582e-07</td><td>4.514375658018229e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>4</td><td>2.9</td><td>0.0035549172700028425</td><td>0.0035541890431898047</td><td>-7.2823e-07</td><td>4.514375658018229e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>4</td><td>2.95</td><td>0.0035204936061860007</td><td>0.0035195586641114537</td><td>-9.3494e-07</td><td>4.448798284142674e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>4</td><td>3.05</td><td>0.0034567973050472238</td><td>0.003456154021005691</td><td>-6.4328e-07</td><td>4.389590606281087e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>4</td><td>3.1</td><td>0.0034281533162762536</td><td>0.0034270576062881398</td><td>-1.0957e-06</td><td>4.389590606281087e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-49" data-row="49"><td>4</td><td>3.15</td><td>0.003399509327505283</td><td>0.0033995103540350696</td><td>1.0265e-09</td><td>4.389590606281087e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>4</td><td>3.2</td><td>0.0033744226105662575</td><td>0.0033733886312957958</td><td>-1.034e-06</td><td>4.3370045506050594e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>4</td><td>3.25</td><td>0.003349335898970528</td><td>0.00334858097602678</td><td>-7.5492e-07</td><td>4.3370045506050594e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>4</td><td>3.3</td><td>0.0033254981689609785</td><td>0.0033249867917152167</td><td>-5.1138e-07</td><td>4.290846685666076e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-53" data-row="53"><td>4</td><td>3.35</td><td>0.0033035338881559637</td><td>0.003302515182648295</td><td>-1.0187e-06</td><td>4.290846685666076e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-54" data-row="54"><td>4</td><td>3.4</td><td>0.0032815696073509515</td><td>0.003281083915714861</td><td>-4.8569e-07</td><td>4.290846685666076e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-55" data-row="55"><td>4</td><td>3.45</td><td>0.003261285675506873</td><td>0.0032606184957657165</td><td>-6.6718e-07</td><td>4.249446247814971e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>4</td><td>3.5</td><td>0.0032421220008838577</td><td>0.003241051342670929</td><td>-1.0707e-06</td><td>4.249446247814971e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>4</td><td>3.55</td><td>0.0032229583262608423</td><td>0.0032223210592796977</td><td>-6.3727e-07</td><td>4.249446247814971e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>4</td><td>3.6</td><td>0.003204810702172471</td><td>0.003204371780499464</td><td>-4.3892e-07</td><td>4.211895730749382e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>4</td><td>3.65</td><td>0.0031881871989990623</td><td>0.0031871525946584236</td><td>-1.0346e-06</td><td>4.211895730749382e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>4</td><td>3.7</td><td>0.003171563695825651</td><td>0.0031706170291966587</td><td>-9.4667e-07</td><td>4.211895730749382e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>4</td><td>3.75</td><td>0.0031549401926522424</td><td>0.0031547225935433985</td><td>-2.176e-07</td><td>4.211895730749382e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>4</td><td>3.8</td><td>0.003140121078708159</td><td>0.0031394303727834815</td><td>-6.9071e-07</td><td>4.17855351083648e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>4</td><td>3.85</td><td>0.0031257530692458237</td><td>0.0031247046663955232</td><td>-1.0484e-06</td><td>4.17855351083648e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>4</td><td>3.9</td><td>0.003111385059783488</td><td>0.0031105126669619455</td><td>-8.7239e-07</td><td>4.178553510836745e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>4</td><td>3.95</td><td>0.0030970170503211553</td><td>0.0030968241743091567</td><td>-1.9288e-07</td><td>4.17855351083648e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-66" data-row="66"><td>4</td><td>4.0</td><td>0.0030836463997301966</td><td>0.003083611341039621</td><td>-3.5059e-08</td><td>4.160123926138449e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-26">
+  <figcaption>Fig. 6(b) · Corner slope.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6(b) · Corner slope">
+  <thead><tr><th scope="col">Order</th><th scope="col">α</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-26-row-26" data-row="26"><td>4</td><td>2.0</td><td>0.004889836181560241</td><td>0.0048898375890545865</td><td>1.4075e-09</td><td>2.5371141390396784e-06</td><td>inside</td></tr>
+  <tr id="table-26-row-30" data-row="30"><td>4</td><td>2.2</td><td>0.004407758016408291</td><td>0.004407759400851784</td><td>1.3844e-09</td><td>1.522268483423807e-05</td><td>inside</td></tr>
+  <tr id="table-26-row-36" data-row="36"><td>4</td><td>2.5</td><td>0.00393136692326711</td><td>0.003931368140110261</td><td>1.2168e-09</td><td>2.5371141390396784e-06</td><td>inside</td></tr>
+  <tr id="table-26-row-46" data-row="46"><td>4</td><td>3.0</td><td>0.003486935675355269</td><td>0.003486936863323798</td><td>1.188e-09</td><td>2.5371141390396784e-06</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Critical Ising corner at h/J = 3.044 for maximum sides 3 and 4. The 65 samples include 51 interpolated line positions, ten vertices and four separate markers. Figure 5 uses a different free-scalar calculation.</summary>
+      <p class="pub">Fig. 6(a,b), Eq. (33)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/EN11/calculation.zip" download="EN11.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">23 lines</span>
-  </summary>
-  <pre class="python" data-script="EN11/reproduce.py"><code><span class="sd">"""Ordinary (α=1) sector of the Rényi Ising chain, Eqs. (9), (22)–(24), (30)."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Eq. (34), critical square Ising model. Appendix C orders rectangles by maximum side."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>  <span class="c1"># −h σˣ in Pauli units, h = J = 1</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">]])</span>
-<span class="n">z</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-
-<span class="c1"># Ordered side, in powers of h/J. Select the positive magnetization.</span>
-<span class="n">low</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"sites"</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<span class="n">low</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"M"</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
-<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"M"</span><span class="p">:</span> <span class="n">low</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"M"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">}</span>
-
-<span class="c1"># Disordered side, in powers of J/h. At order 11 no separation beyond 11 contributes.</span>
-<span class="n">high</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_field</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">11</span><span class="p">)</span>
-<span class="n">high</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="s2">"z"</span><span class="p">:</span> <span class="n">z</span><span class="p">},</span> <span class="n">momenta</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">]])</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">high</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">data</span><span class="p">[</span><span class="s2">"C"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[[</span><span class="n">v</span><span class="o">.</span><span class="n">real</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="p">[</span><span class="n">j</span><span class="p">])]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">)]</span>
-<span class="n">data</span><span class="p">[</span><span class="s2">"S"</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">variance</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">momentum</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">coefficients</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="o">*</span><span class="mf">3.044</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">]])</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ground_state</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
+                <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">rectangles</span><span class="p">(</span><span class="n">ordering</span><span class="o">=</span><span class="s2">"extent"</span><span class="p">))</span>
+<span class="n">cuts</span> <span class="o">=</span> <span class="p">[([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)]</span>
+<span class="n">indices</span> <span class="o">=</span> <span class="p">[</span><span class="n">i</span><span class="o">/</span><span class="mi">20</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">81</span><span class="p">)]</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">renyi_entropy</span><span class="p">(</span><span class="n">calc</span><span class="p">,</span> <span class="n">planes</span><span class="o">=</span><span class="n">cuts</span><span class="p">,</span> <span class="n">indices</span><span class="o">=</span><span class="n">indices</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">r</span><span class="o">.</span><span class="n">entropy</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="mi">3</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">r</span><span class="o">.</span><span class="n">entropy</span><span class="p">(</span><span class="n">a</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="mi">4</span><span class="p">)[</span><span class="mi">0</span><span class="p">]]</span>
+        <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">]</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">47 lines</span>
-  </summary>
-  <pre class="python" data-script="EN11/compare.py"><code><span class="sd">"""Rényi chain at α = 1 on both sides of the transition.</span>
-<span class="sd">Eqs. (9), (22)–(24) and (30)–(31), Figs. 3–4.</span>
-<span class="sd">"""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fsum</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"9fe5a2d56f5b5b4c658ed91e03365f62eb9a3495c1aa1c49477b9e8e2e712e08"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="n">magnetization</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"M"</span><span class="p">],</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"ordered magnetization"</span><span class="p">)</span>
-<span class="n">close</span><span class="p">(</span><span class="n">magnetization</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"positive branch"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">21</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">n</span> <span class="o">%</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="n">close</span><span class="p">(</span><span class="n">magnetization</span><span class="p">[</span><span class="n">n</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"odd moment"</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">values</span><span class="p">[</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"M"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">magnetization</span><span class="p">[</span><span class="n">n</span><span class="p">]</span>
-<span class="n">correlations</span> <span class="o">=</span> <span class="p">[</span><span class="n">vector</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="s2">"correlation"</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"C"</span><span class="p">]]</span>
-<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">correlations</span><span class="p">)</span> <span class="o">==</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"separations"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">structure_factor</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">vector</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"S"</span><span class="p">],</span> <span class="mi">11</span><span class="p">,</span> <span class="s2">"structure factor"</span><span class="p">)):</span>
-    <span class="n">close</span><span class="p">(</span><span class="n">correlations</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">n</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">),</span> <span class="s2">"Pauli identity"</span><span class="p">)</span>
-    <span class="n">close</span><span class="p">(</span>
-        <span class="n">structure_factor</span><span class="p">,</span> <span class="n">correlations</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">n</span><span class="p">]</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">fsum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">correlations</span><span class="p">[</span><span class="mi">1</span><span class="p">:]),</span> <span class="s2">"Eq. (24)"</span>
-    <span class="p">)</span>
-    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">n</span> <span class="o">&gt;=</span> <span class="n">r</span> <span class="ow">and</span> <span class="p">(</span><span class="n">n</span> <span class="o">-</span> <span class="n">r</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="n">values</span><span class="p">[</span><span class="s2">"high"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"C</span><span class="si">{</span><span class="n">r</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">correlations</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">close</span><span class="p">(</span><span class="n">correlations</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">n</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"distance and parity"</span><span class="p">)</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">46</span><span class="p">)</span>
+<span class="sd">"""Fig. 6. At maximum side 4, the fit in Eq. (33) has two orders and two parameters."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="n">slopes</span> <span class="o">=</span> <span class="p">{</span><span class="n">a</span><span class="p">:</span> <span class="p">(</span><span class="n">v3</span> <span class="o">-</span> <span class="n">v4</span><span class="p">)</span> <span class="o">/</span> <span class="n">math</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">4</span><span class="o">/</span><span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">v3</span><span class="p">,</span> <span class="n">v4</span> <span class="ow">in</span> <span class="n">corners</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span> <span class="o">==</span> <span class="mi">4</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">slopes</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"outside"</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">slopes</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>EN11/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/EN11/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/EN11/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/EN11/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>EN11/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/EN11.csv" download>Readings (CSV)</a><a href="../data/EN11.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

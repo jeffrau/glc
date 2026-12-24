@@ -384,3 +384,72 @@ pre code :is(.o,.p){color:#545454}
   .coverage th:not(:first-child){width:30%}
   .coverage th:last-child{width:29%}
 }
+
+/* Distinguish a scientific assessment from the repeatability of the calculation. */
+.assessment,.supplement{border:1px solid var(--line);border-left:4px solid var(--tone,#50677a);
+  border-radius:5px;padding:clamp(14px,2.1vw,24px);margin-top:24px;overflow-wrap:anywhere}
+.assessment p,.supplement p{margin:10px 0 0;max-width:94ch}
+.assessment.caution{--tone:var(--red)}
+.evidence-head strong{color:var(--tone,#354e64);font-weight:600}
+.evidence-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.evidence-head strong{font-size:1.15rem}
+.evidence-head span{font:.87rem var(--mono);color:var(--muted)}
+.assessment p.source-location,.assessment .resolution{font-size:.9rem;color:var(--muted)}
+.compare-sides{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);margin:18px 0}
+.compare-sides>div{background:var(--wash);padding:16px}
+.compare-sides h3,.supplement h3{font-size:1rem}
+.compare-sides p{margin:6px 0 0}
+.compare-sides b{margin-right:6px}
+.assessment .ruling-text{margin-bottom:14px}
+.evidence-data{border-top:1px solid var(--line);font-size:.91rem;padding:10px 0 0;margin-top:12px}
+.evidence-data summary{color:var(--ink);font-weight:600;cursor:pointer}
+.evidence-data table{width:max-content;min-width:100%;font-size:.88rem;border-collapse:collapse}
+.evidence-data td,.evidence-data th{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;padding:7px 9px;border-bottom:1px solid var(--line)}
+.evidence-data th:first-child{text-align:left}
+.evidence-data .table-wrap{max-height:360px;overflow:auto;margin:12px 0 0}
+.evidence-data thead{position:sticky;top:0;z-index:1;background:#fff}
+.evidence-data thead th{background:#fff}
+.supplement h2{font-size:1.2rem;margin:0 0 14px}
+@media(max-width:680px){.compare-sides{grid-template-columns:1fr}.filters label{grid-column:1/-1}}
+
+/* Static figures and tables, numbered within each paper. */
+.nlce-report .assessment,.nlce-report .supplement{padding:20px 0 0;border:0;border-top:1px solid var(--line);border-radius:0}
+.nlce-report .compare-sides{gap:2em;background:none}
+.nlce-report .compare-sides>div{padding:0}
+.nlce-report .paper-convention{font-size:.9rem;color:var(--muted)}
+.paper-figure,.paper-table{margin:2.1rem auto;break-inside:avoid;color:#151515;font:1.02rem/1.43 'Times New Roman','Liberation Serif',serif}
+.paper-figure figcaption,.paper-table figcaption{margin:.55em auto 0;max-width:96ch;text-align:left}
+.paper-panels{display:grid;grid-template-columns:repeat(var(--panels),minmax(0,1fr));gap:10px}
+.paper-figure img,.paper-panels svg{display:block;width:100%;height:auto}
+.paper-panels text{text-anchor:middle;fill:currentColor;font-size:15px;font-variant-numeric:tabular-nums}
+.paper-panels .ordinate{text-anchor:end}
+.paper-panels .panel-title,.paper-panels .abscissa{font-size:17px}
+.paper-legend{display:flex;align-items:baseline;justify-content:center;gap:2px 1.3em;flex-wrap:wrap;margin:.25em 0;font-size:.93em}
+.paper-legend svg{width:32px;margin-right:6px;vertical-align:middle}
+.paper-table{width:fit-content;max-width:100%}
+.paper-table .table-wrap{margin:.65em auto 0}
+.paper-table table{width:100%;min-width:min(570px,100%);border-collapse:collapse;font-variant-numeric:tabular-nums;border-block:1.5px solid}
+.paper-table thead{border-bottom:1px solid}
+.paper-table td,.paper-table th{padding:3px .9em;text-align:right;white-space:nowrap;background:none;border:0}
+.paper-table th{font-weight:600;padding-block:6px}
+/* Positioned KaTeX spans in scrolling rows must paint below the header. */
+.report .paper-table thead th{position:sticky;top:0;z-index:1;background:#fff;box-shadow:inset 0 -1px currentColor}
+.paper-table :is(td,th):first-child{text-align:left}
+.paper-table tbody tr:first-child td{padding-top:6px}
+.paper-table tbody tr:last-child td{padding-bottom:6px}
+@media(max-width:710px){
+  .paper-panels{grid-template-columns:minmax(0,1fr);max-width:400px;margin:auto}
+  .paper-table td,.paper-table th{padding-inline:.44em}
+  .nlce-report .compare-sides{gap:.75em}
+}
+@media print{
+  .paper-panels{grid-template-columns:repeat(var(--panels),minmax(0,1fr));max-width:none}
+  .paper-figure,.paper-table{font-size:10pt}
+}
+
+.paper-table td.outside-allowance {
+  color: #b11324;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "calculation": "base",
+    "role": "paired",
+    "rows": 20,
+    "outside": 1,
+    "location": "Table I, p. 2, Eq. (6)",
+    "scope": "Second Rényi mutual information of the square-lattice XXZ model at Δ = 4, through every printed power of β from 2 to 11. A corner contribution requires two crossings of each cut, so the zeros at powers 2 and 3 are controls.",
+    "finding": "The line agrees at all ten powers. The final corner coefficient is 11622469/122880, which rounds to 94.58389486. The paper prints 94.58389488. The difference exceeds half a printed place.",
+    "evidence": "GLC computes the high-temperature series with exact rational arithmetic. One cut gives the contribution per lattice spacing. Two perpendicular cuts isolate one right-angle corner after subtraction of the line terms. An independent calculation in spin sectors gives the same final fraction. The last printed digits likely reflect a precision or transcription error. The available data cannot distinguish these causes.",
+    "discrepancies": [
+      {
+        "observable": "corner",
+        "power": "11",
+        "x": "",
+        "model": "square XXZ Δ=4, n=2",
+        "role": "paired",
+        "source": "94.58389488",
+        "actual": "11622469/122880",
+        "residual": "-223/9600000000",
+        "tolerance": "5e-9"
+      }
+    ]
+  }
+]

@@ -1,3 +1,15 @@
+// Older bookmarks pointed to evidence sections on the verification overview.
+if (location.pathname.endsWith("/verification.html")) {
+    function followEvidenceLink() {
+        const id = location.hash.slice(1);
+        if (/^[\w-]+$/.test(id) && !document.getElementById(id)) {
+            location.replace("inventory.html?q=" + id + "#" + id);
+        }
+    }
+    window.addEventListener("hashchange", followEvidenceLink);
+    followEvidenceLink();
+}
+
 // Queue the visit on the public site, then load Analytics after the page's own files.
 if (location.origin === "https://jeffrau.ca") {
     const measurementId = "G-ZH40EKV8PE";

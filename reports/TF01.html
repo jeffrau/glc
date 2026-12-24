@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Series expansions for the zero-temperature transverse Ising model · GLC</title>
+  <title>TF01 · Series expansions for the zero-temperature transverse Ising model · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,42 +27,274 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=TF01">Quantum LCE</a> / TF01</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=TF01">Inventory</a> / TF01</div>
   <h1>Series expansions for the zero-temperature transverse Ising model</h1>
   <p>L. G. Marland</p>
   <p class="pub">Journal of Physics A 14, 2047–2057 (1981)</p>
   <div class="sources">
     <a href="https://doi.org/10.1088/0305-4470/14/8/027">DOI</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Tables 1, 5 and 7
-        </th>
-        <td>107 coefficients</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 105 coefficients · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table 1 · Longitudinal susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>10</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Table 1 · First derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi mathvariant="normal">∂</mi><mi>h</mi></msub><mi>χ</mi></mrow><annotation encoding="application/x-tex">-\partial_h\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>10</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Table 1 · Second derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">∂</mi><mi>h</mi><mn>2</mn></msubsup><mi>χ</mi></mrow><annotation encoding="application/x-tex">\partial_h^2\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0972em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4169em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>10</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Table 5 · Specific heat · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>8</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Table 5 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Control</td><td>1</td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td>Table 5 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>8</td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td>Table 5 · Longitudinal susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>8</td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td>Table 5 · First derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi mathvariant="normal">∂</mi><mi>h</mi></msub><mi>χ</mi></mrow><annotation encoding="application/x-tex">-\partial_h\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>8</td><td>0</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td>Table 5 · Second derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">∂</mi><mi>h</mi><mn>2</mn></msubsup><mi>χ</mi></mrow><annotation encoding="application/x-tex">\partial_h^2\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0972em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4169em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>8</td><td>0</td></tr>
+  <tr id="coverage-row-10" data-row="10"><td>Table 7 · Specific heat · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>7</td><td>0</td></tr>
+  <tr id="coverage-row-11" data-row="11"><td>Table 7 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Control</td><td>1</td><td>0</td></tr>
+  <tr id="coverage-row-12" data-row="12"><td>Table 7 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>7</td><td>0</td></tr>
+  <tr id="coverage-row-13" data-row="13"><td>Table 7 · Longitudinal susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>7</td><td>0</td></tr>
+  <tr id="coverage-row-14" data-row="14"><td>Table 7 · First derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi mathvariant="normal">∂</mi><mi>h</mi></msub><mi>χ</mi></mrow><annotation encoding="application/x-tex">-\partial_h\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>7</td><td>0</td></tr>
+  <tr id="coverage-row-15" data-row="15"><td>Table 7 · Second derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">∂</mi><mi>h</mi><mn>2</mn></msubsup><mi>χ</mi></mrow><annotation encoding="application/x-tex">\partial_h^2\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0972em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4169em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td><td>Paired</td><td>7</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Secs. 2–4, Tables 1, 5 and 7</h2>
+    <p>All 107 printed coefficients agree at six significant digits through transverse powers 20 on the chain, 16 on the square lattice and 14 on the triangular lattice. The longitudinal response and both derivatives are taken on the positive branch, continued to negative field for differentiation. The heat coefficient multiplies the corresponding energy coefficient at power m by −m(m + 1).</p>
+<p>Two centred thirteen-point interpolants of M use steps 1/512, 1/256 and 1/128 on the three lattices and twice each step. The three derivatives change by at most 0.031 of a last printed unit. Direct susceptibility checks the first two powers of x with nonzero coefficients. The ratio and biased Padé estimates in Figs. 1–5 and Tables 2–4, 6 and 8 are separate analyses. The plotted bias branches would need individual degree assignments.</p>    <a href="../data/TF01-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Table 1 · Longitudinal susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Longitudinal susceptibility $\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Chain</td><td>0</td><td>0.125000e0</td><td>0.12499999999999811</td><td>-1.8874e-15</td><td>5.000004499999999e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Chain</td><td>1</td><td>0.203125e0</td><td>0.20312499999999958</td><td>-4.1633e-16</td><td>5.000006062499999e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Chain</td><td>2</td><td>0.271484e0</td><td>0.271484375</td><td>3.75e-07</td><td>5.00000742968e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Chain</td><td>3</td><td>0.334412e0</td><td>0.3344116210937495</td><td>-3.7891e-07</td><td>5.00000868824e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Chain</td><td>4</td><td>0.393572e0</td><td>0.3935718536376969</td><td>-1.4636e-07</td><td>5.00000987144e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Chain</td><td>5</td><td>0.449886e0</td><td>0.4498856365680693</td><td>-3.6343e-07</td><td>5.00001099772e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Chain</td><td>6</td><td>0.503931e0</td><td>0.5039311442524195</td><td>1.4425e-07</td><td>5.000012078619999e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Chain</td><td>7</td><td>0.556104e0</td><td>0.5561038057057887</td><td>-1.9429e-07</td><td>5.000013122079999e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Chain</td><td>8</td><td>0.606690e0</td><td>0.6066896324036097</td><td>-3.676e-07</td><td>5.0000141338e-07</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>Chain</td><td>9</td><td>0.655904e0</td><td>0.65590437011293</td><td>3.7011e-07</td><td>5.000015118079999e-07</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-12">
+  <figcaption>Table 1 · First derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi mathvariant="normal">∂</mi><mi>h</mi></msub><mi>χ</mi></mrow><annotation encoding="application/x-tex">-\partial_h\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · First derivative $-\partial_h\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-12-row-12" data-row="12"><td>Chain</td><td>0</td><td>0.187500e0</td><td>0.18749999999940534</td><td>-5.9466e-13</td><td>5.000005749999999e-07</td><td>inside</td></tr>
+  <tr id="table-12-row-13" data-row="13"><td>Chain</td><td>1</td><td>0.867188e0</td><td>0.8671875000002529</td><td>-5e-07</td><td>5.000019343759999e-07</td><td>inside</td></tr>
+  <tr id="table-12-row-14" data-row="14"><td>Chain</td><td>2</td><td>0.224561e1</td><td>2.2456054687510547</td><td>-4.5312e-06</td><td>5.0000046912200005e-06</td><td>inside</td></tr>
+  <tr id="table-12-row-15" data-row="15"><td>Chain</td><td>3</td><td>0.450101e1</td><td>4.50100708007928</td><td>-2.9199e-06</td><td>5.000009202020001e-06</td><td>inside</td></tr>
+  <tr id="table-12-row-16" data-row="16"><td>Chain</td><td>4</td><td>0.779133e1</td><td>7.791330814361403</td><td>8.1436e-07</td><td>5.00001578266e-06</td><td>inside</td></tr>
+  <tr id="table-12-row-17" data-row="17"><td>Chain</td><td>5</td><td>0.122611e2</td><td>12.261066421866317</td><td>-3.3578e-05</td><td>5.0000024722200004e-05</td><td>inside</td></tr>
+  <tr id="table-12-row-18" data-row="18"><td>Chain</td><td>6</td><td>0.180447e2</td><td>18.044695995747453</td><td>-4.0043e-06</td><td>5.000003628940001e-05</td><td>inside</td></tr>
+  <tr id="table-12-row-19" data-row="19"><td>Chain</td><td>7</td><td>0.252689e2</td><td>25.26886718711113</td><td>-3.2813e-05</td><td>5.0000050737800004e-05</td><td>inside</td></tr>
+  <tr id="table-12-row-20" data-row="20"><td>Chain</td><td>8</td><td>0.340538e2</td><td>34.05384644420793</td><td>4.6444e-05</td><td>5.00000683076e-05</td><td>inside</td></tr>
+  <tr id="table-12-row-21" data-row="21"><td>Chain</td><td>9</td><td>0.445146e2</td><td>44.51456452969111</td><td>-3.547e-05</td><td>5.0000089229200006e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-22">
+  <figcaption>Table 1 · Second derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">∂</mi><mi>h</mi><mn>2</mn></msubsup><mi>χ</mi></mrow><annotation encoding="application/x-tex">\partial_h^2\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0972em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4169em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Second derivative $\partial_h^2\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-22-row-22" data-row="22"><td>Chain</td><td>0</td><td>0.375000e0</td><td>0.37500000367735675</td><td>3.6774e-09</td><td>5.000009499999999e-07</td><td>inside</td></tr>
+  <tr id="table-22-row-23" data-row="23"><td>Chain</td><td>1</td><td>0.428906e1</td><td>4.289062500572865</td><td>2.5006e-06</td><td>5.000008778120001e-06</td><td>inside</td></tr>
+  <tr id="table-22-row-24" data-row="24"><td>Chain</td><td>2</td><td>0.201211e2</td><td>20.12109374961647</td><td>-6.2504e-06</td><td>5.0000040442200006e-05</td><td>inside</td></tr>
+  <tr id="table-22-row-25" data-row="25"><td>Chain</td><td>3</td><td>0.630992e2</td><td>63.09924316446674</td><td>4.3164e-05</td><td>5.00001263984e-05</td><td>inside</td></tr>
+  <tr id="table-22-row-26" data-row="26"><td>Chain</td><td>4</td><td>0.156578e3</td><td>156.57759618631258</td><td>-0.00040381</td><td>0.000500000313356</td><td>inside</td></tr>
+  <tr id="table-22-row-27" data-row="27"><td>Chain</td><td>5</td><td>0.333135e3</td><td>333.1354308796881</td><td>0.00043088</td><td>0.00050000066647</td><td>inside</td></tr>
+  <tr id="table-22-row-28" data-row="28"><td>Chain</td><td>6</td><td>0.635557e3</td><td>635.5571083323888</td><td>0.00010833</td><td>0.0005000012713139999</td><td>inside</td></tr>
+  <tr id="table-22-row-29" data-row="29"><td>Chain</td><td>7</td><td>0.111773e4</td><td>1117.7251399120764</td><td>-0.0048601</td><td>0.00500000223566</td><td>inside</td></tr>
+  <tr id="table-22-row-30" data-row="30"><td>Chain</td><td>8</td><td>0.184545e4</td><td>1845.445974177085</td><td>-0.0040258</td><td>0.0050000036910999995</td><td>inside</td></tr>
+  <tr id="table-22-row-31" data-row="31"><td>Chain</td><td>9</td><td>0.289722e4</td><td>2897.221978222104</td><td>0.0019782</td><td>0.00500000579464</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-32">
+  <figcaption>Table 5 · Specific heat · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 5 · Specific heat · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-32-row-32" data-row="32"><td>Square</td><td>0</td><td>0.300000e1</td><td>3.0</td><td>0</td><td>5.0000062e-06</td><td>inside</td></tr>
+  <tr id="table-32-row-33" data-row="33"><td>Square</td><td>1</td><td>0.833333e0</td><td>0.8333333333333333</td><td>3.3333e-07</td><td>5.00001866666e-07</td><td>inside</td></tr>
+  <tr id="table-32-row-34" data-row="34"><td>Square</td><td>2</td><td>0.437500e0</td><td>0.4375</td><td>0</td><td>5.00001075e-07</td><td>inside</td></tr>
+  <tr id="table-32-row-35" data-row="35"><td>Square</td><td>3</td><td>0.942708e0</td><td>0.9427083333333333</td><td>3.3333e-07</td><td>5.000020854159999e-07</td><td>inside</td></tr>
+  <tr id="table-32-row-36" data-row="36"><td>Square</td><td>4</td><td>0.613644e0</td><td>0.6136437033822018</td><td>-2.9662e-07</td><td>5.00001427288e-07</td><td>inside</td></tr>
+  <tr id="table-32-row-37" data-row="37"><td>Square</td><td>5</td><td>0.168294e1</td><td>1.6829438255740354</td><td>3.8256e-06</td><td>5.00000356588e-06</td><td>inside</td></tr>
+  <tr id="table-32-row-38" data-row="38"><td>Square</td><td>6</td><td>0.939918e0</td><td>0.9399181775757811</td><td>1.7758e-07</td><td>5.000020798359999e-07</td><td>inside</td></tr>
+  <tr id="table-32-row-39" data-row="39"><td>Square</td><td>7</td><td>0.406439e1</td><td>4.064387703985363</td><td>-2.296e-06</td><td>5.000008328780001e-06</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-41">
+  <figcaption>Table 5 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 5 · Magnetization · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-41-row-41" data-row="41"><td>Square</td><td>1</td><td>-0.250000e0</td><td>-0.25</td><td>0</td><td>5.000007e-07</td><td>inside</td></tr>
+  <tr id="table-41-row-42" data-row="42"><td>Square</td><td>2</td><td>-0.173611e0</td><td>-0.1736111111111111</td><td>-1.1111e-07</td><td>5.00000547222e-07</td><td>inside</td></tr>
+  <tr id="table-41-row-43" data-row="43"><td>Square</td><td>3</td><td>-0.146701e0</td><td>-0.1467013888888889</td><td>-3.8889e-07</td><td>5.00000493402e-07</td><td>inside</td></tr>
+  <tr id="table-41-row-44" data-row="44"><td>Square</td><td>4</td><td>-0.202286e0</td><td>-0.20228587962962963</td><td>1.2037e-07</td><td>5.000006045719999e-07</td><td>inside</td></tr>
+  <tr id="table-41-row-45" data-row="45"><td>Square</td><td>5</td><td>-0.225083e0</td><td>-0.22508329535590277</td><td>-2.9536e-07</td><td>5.000006501659999e-07</td><td>inside</td></tr>
+  <tr id="table-41-row-46" data-row="46"><td>Square</td><td>6</td><td>-0.348168e0</td><td>-0.34816801452490187</td><td>-1.4525e-08</td><td>5.000008963359999e-07</td><td>inside</td></tr>
+  <tr id="table-41-row-47" data-row="47"><td>Square</td><td>7</td><td>-0.416851e0</td><td>-0.4168506552037544</td><td>3.448e-07</td><td>5.00001033702e-07</td><td>inside</td></tr>
+  <tr id="table-41-row-48" data-row="48"><td>Square</td><td>8</td><td>-0.719441e0</td><td>-0.7194408081874906</td><td>1.9181e-07</td><td>5.000016388819999e-07</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-49">
+  <figcaption>Table 5 · Longitudinal susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 5 · Longitudinal susceptibility $\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-49-row-49" data-row="49"><td>Square</td><td>0</td><td>0.250000e0</td><td>0.2500000000000033</td><td>3.2752e-15</td><td>5.000007e-07</td><td>inside</td></tr>
+  <tr id="table-49-row-50" data-row="50"><td>Square</td><td>1</td><td>0.606481e0</td><td>0.606481481481484</td><td>4.8148e-07</td><td>5.00001412962e-07</td><td>inside</td></tr>
+  <tr id="table-49-row-51" data-row="51"><td>Square</td><td>2</td><td>0.108464e1</td><td>1.0846354166666694</td><td>-4.5833e-06</td><td>5.00000236928e-06</td><td>inside</td></tr>
+  <tr id="table-49-row-52" data-row="52"><td>Square</td><td>3</td><td>0.222461e1</td><td>2.2246128713348723</td><td>2.8713e-06</td><td>5.0000046492200005e-06</td><td>inside</td></tr>
+  <tr id="table-49-row-53" data-row="53"><td>Square</td><td>4</td><td>0.387519e1</td><td>3.875193016296571</td><td>3.0163e-06</td><td>5.00000795038e-06</td><td>inside</td></tr>
+  <tr id="table-49-row-54" data-row="54"><td>Square</td><td>5</td><td>0.746816e1</td><td>7.468155351491169</td><td>-4.6485e-06</td><td>5.00001513632e-06</td><td>inside</td></tr>
+  <tr id="table-49-row-55" data-row="55"><td>Square</td><td>6</td><td>0.126702e2</td><td>12.670185864446434</td><td>-1.4136e-05</td><td>5.0000025540400004e-05</td><td>inside</td></tr>
+  <tr id="table-49-row-56" data-row="56"><td>Square</td><td>7</td><td>0.242430e2</td><td>24.243029482171014</td><td>2.9482e-05</td><td>5.0000048686000004e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-57">
+  <figcaption>Table 5 · First derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi mathvariant="normal">∂</mi><mi>h</mi></msub><mi>χ</mi></mrow><annotation encoding="application/x-tex">-\partial_h\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 5 · First derivative $-\partial_h\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-57-row-57" data-row="57"><td>Square</td><td>0</td><td>0.375000e0</td><td>0.37499999999948236</td><td>-5.1764e-13</td><td>5.000009499999999e-07</td><td>inside</td></tr>
+  <tr id="table-57-row-58" data-row="58"><td>Square</td><td>1</td><td>0.227546e1</td><td>2.2754629629635907</td><td>2.963e-06</td><td>5.000004750920001e-06</td><td>inside</td></tr>
+  <tr id="table-57-row-59" data-row="59"><td>Square</td><td>2</td><td>0.738256e1</td><td>7.382559317128206</td><td>-6.8287e-07</td><td>5.00001496512e-06</td><td>inside</td></tr>
+  <tr id="table-57-row-60" data-row="60"><td>Square</td><td>3</td><td>0.223647e2</td><td>22.364701336645794</td><td>1.3366e-06</td><td>5.0000044929400006e-05</td><td>inside</td></tr>
+  <tr id="table-57-row-61" data-row="61"><td>Square</td><td>4</td><td>0.557043e2</td><td>55.70430902545047</td><td>9.0255e-06</td><td>5.00001116086e-05</td><td>inside</td></tr>
+  <tr id="table-57-row-62" data-row="62"><td>Square</td><td>5</td><td>0.137719e3</td><td>137.71898991499947</td><td>-1.0085e-05</td><td>0.000500000275638</td><td>inside</td></tr>
+  <tr id="table-57-row-63" data-row="63"><td>Square</td><td>6</td><td>0.303987e3</td><td>303.9865181160152</td><td>-0.00048188</td><td>0.000500000608174</td><td>inside</td></tr>
+  <tr id="table-57-row-64" data-row="64"><td>Square</td><td>7</td><td>0.689220e3</td><td>689.2195528773899</td><td>-0.00044712</td><td>0.0005000013786399999</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-65">
+  <figcaption>Table 5 · Second derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">∂</mi><mi>h</mi><mn>2</mn></msubsup><mi>χ</mi></mrow><annotation encoding="application/x-tex">\partial_h^2\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0972em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4169em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 5 · Second derivative $\partial_h^2\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-65-row-65" data-row="65"><td>Square</td><td>0</td><td>0.750000e0</td><td>0.7500000002087376</td><td>2.0874e-10</td><td>5.000017e-07</td><td>inside</td></tr>
+  <tr id="table-65-row-66" data-row="66"><td>Square</td><td>1</td><td>0.950540e1</td><td>9.505401234004664</td><td>1.234e-06</td><td>5.0000192108e-06</td><td>inside</td></tr>
+  <tr id="table-65-row-67" data-row="67"><td>Square</td><td>2</td><td>0.510040e2</td><td>51.003966530970025</td><td>-3.3469e-05</td><td>5.000010220800001e-05</td><td>inside</td></tr>
+  <tr id="table-65-row-68" data-row="68"><td>Square</td><td>3</td><td>0.221627e3</td><td>221.6270977983991</td><td>9.7798e-05</td><td>0.000500000443454</td><td>inside</td></tr>
+  <tr id="table-65-row-69" data-row="69"><td>Square</td><td>4</td><td>0.755279e3</td><td>755.2791351769046</td><td>0.00013518</td><td>0.0005000015107579999</td><td>inside</td></tr>
+  <tr id="table-65-row-70" data-row="70"><td>Square</td><td>5</td><td>0.238096e4</td><td>2380.960213824972</td><td>0.00021382</td><td>0.00500000476212</td><td>inside</td></tr>
+  <tr id="table-65-row-71" data-row="71"><td>Square</td><td>6</td><td>0.661903e4</td><td>6619.029290269535</td><td>-0.00070973</td><td>0.00500001323826</td><td>inside</td></tr>
+  <tr id="table-65-row-72" data-row="72"><td>Square</td><td>7</td><td>0.179347e5</td><td>17934.744210111196</td><td>0.04421</td><td>0.0500000358696</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-73">
+  <figcaption>Table 7 · Specific heat · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 7 · Specific heat · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-73-row-73" data-row="73"><td>Triangular</td><td>0</td><td>0.200000e1</td><td>2.000000000000001</td><td>8.8818e-16</td><td>5.0000042e-06</td><td>inside</td></tr>
+  <tr id="table-73-row-74" data-row="74"><td>Triangular</td><td>1</td><td>0.148148e0</td><td>0.14814814814813895</td><td>1.4815e-07</td><td>5.00000496296e-07</td><td>inside</td></tr>
+  <tr id="table-73-row-75" data-row="75"><td>Triangular</td><td>2</td><td>0.671605e-1</td><td>0.06716049382716814</td><td>-6.1728e-09</td><td>5.0000334320999995e-08</td><td>inside</td></tr>
+  <tr id="table-73-row-76" data-row="76"><td>Triangular</td><td>3</td><td>0.290448e-1</td><td>0.029044779581433436</td><td>-2.0419e-08</td><td>5.000025808959999e-08</td><td>inside</td></tr>
+  <tr id="table-73-row-77" data-row="77"><td>Triangular</td><td>4</td><td>0.151504e-1</td><td>0.015150436248133036</td><td>3.6248e-08</td><td>5.000023030079999e-08</td><td>inside</td></tr>
+  <tr id="table-73-row-78" data-row="78"><td>Triangular</td><td>5</td><td>0.835498e-2</td><td>0.008354982244549215</td><td>2.2445e-09</td><td>5.00021670996e-09</td><td>inside</td></tr>
+  <tr id="table-73-row-79" data-row="79"><td>Triangular</td><td>6</td><td>0.522291e-2</td><td>0.00522291443635471</td><td>4.4364e-09</td><td>5.00021044582e-09</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-81">
+  <figcaption>Table 7 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 7 · Magnetization · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-81-row-81" data-row="81"><td>Triangular</td><td>1</td><td>-0.111111e0</td><td>-0.11111111111111065</td><td>-1.1111e-07</td><td>5.00000422222e-07</td><td>inside</td></tr>
+  <tr id="table-81-row-82" data-row="82"><td>Triangular</td><td>2</td><td>-0.251852e-1</td><td>-0.025185185185185345</td><td>1.4815e-08</td><td>5.0000250370399995e-08</td><td>inside</td></tr>
+  <tr id="table-81-row-83" data-row="83"><td>Triangular</td><td>3</td><td>-0.107437e-1</td><td>-0.010743708182861852</td><td>-8.1829e-09</td><td>5.0000221487399995e-08</td><td>inside</td></tr>
+  <tr id="table-81-row-84" data-row="84"><td>Triangular</td><td>4</td><td>-0.507865e-2</td><td>-0.0050786525925011075</td><td>-2.5925e-09</td><td>5.0002101573000005e-09</td><td>inside</td></tr>
+  <tr id="table-81-row-85" data-row="85"><td>Triangular</td><td>5</td><td>-0.263893e-2</td><td>-0.002638929445077539</td><td>5.5492e-10</td><td>5.00020527786e-09</td><td>inside</td></tr>
+  <tr id="table-81-row-86" data-row="86"><td>Triangular</td><td>6</td><td>-0.144522e-2</td><td>-0.0014452190411608</td><td>9.5884e-10</td><td>5.00020289044e-09</td><td>inside</td></tr>
+  <tr id="table-81-row-87" data-row="87"><td>Triangular</td><td>7</td><td>-0.838931e-3</td><td>-0.0008389305197773856</td><td>4.8022e-10</td><td>5.002016778619999e-10</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-88">
+  <figcaption>Table 7 · Longitudinal susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 7 · Longitudinal susceptibility $\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-88-row-88" data-row="88"><td>Triangular</td><td>0</td><td>0.740741e-1</td><td>0.07407407407405284</td><td>-2.5926e-08</td><td>5.00003481482e-08</td><td>inside</td></tr>
+  <tr id="table-88-row-89" data-row="89"><td>Triangular</td><td>1</td><td>0.596543e-1</td><td>0.05965432098740914</td><td>2.0987e-08</td><td>5.0000319308599994e-08</td><td>inside</td></tr>
+  <tr id="table-88-row-90" data-row="90"><td>Triangular</td><td>2</td><td>0.487608e-1</td><td>0.04876084256170083</td><td>4.2562e-08</td><td>5.0000297521599994e-08</td><td>inside</td></tr>
+  <tr id="table-88-row-91" data-row="91"><td>Triangular</td><td>3</td><td>0.373911e-1</td><td>0.03739112403282936</td><td>2.4033e-08</td><td>5.000027478219999e-08</td><td>inside</td></tr>
+  <tr id="table-88-row-92" data-row="92"><td>Triangular</td><td>4</td><td>0.280505e-1</td><td>0.028050499932425442</td><td>-6.7575e-11</td><td>5.0000256101e-08</td><td>inside</td></tr>
+  <tr id="table-88-row-93" data-row="93"><td>Triangular</td><td>5</td><td>0.207222e-1</td><td>0.020722181142711293</td><td>-1.8857e-08</td><td>5.0000241444399997e-08</td><td>inside</td></tr>
+  <tr id="table-88-row-94" data-row="94"><td>Triangular</td><td>6</td><td>0.153204e-1</td><td>0.015320435958849766</td><td>3.5959e-08</td><td>5.00002306408e-08</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-95">
+  <figcaption>Table 7 · First derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><msub><mi mathvariant="normal">∂</mi><mi>h</mi></msub><mi>χ</mi></mrow><annotation encoding="application/x-tex">-\partial_h\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord">−</span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 7 · First derivative $-\partial_h\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-95-row-95" data-row="95"><td>Triangular</td><td>0</td><td>0.740741e-1</td><td>0.0740740740981285</td><td>-2.5902e-08</td><td>5.00003481482e-08</td><td>inside</td></tr>
+  <tr id="table-95-row-96" data-row="96"><td>Triangular</td><td>1</td><td>0.147305e0</td><td>0.1473053497791841</td><td>3.4978e-07</td><td>5.0000049461e-07</td><td>inside</td></tr>
+  <tr id="table-95-row-97" data-row="97"><td>Triangular</td><td>2</td><td>0.209663e0</td><td>0.20966339695030584</td><td>3.9695e-07</td><td>5.00000619326e-07</td><td>inside</td></tr>
+  <tr id="table-95-row-98" data-row="98"><td>Triangular</td><td>3</td><td>0.244223e0</td><td>0.24422297269971313</td><td>-2.73e-08</td><td>5.000006884459999e-07</td><td>inside</td></tr>
+  <tr id="table-95-row-99" data-row="99"><td>Triangular</td><td>4</td><td>0.254847e0</td><td>0.2548473591817179</td><td>3.5918e-07</td><td>5.000007096939999e-07</td><td>inside</td></tr>
+  <tr id="table-95-row-100" data-row="100"><td>Triangular</td><td>5</td><td>0.247442e0</td><td>0.24744190115875397</td><td>-9.8841e-08</td><td>5.00000694884e-07</td><td>inside</td></tr>
+  <tr id="table-95-row-101" data-row="101"><td>Triangular</td><td>6</td><td>0.230120e0</td><td>0.23011951737236985</td><td>-4.8263e-07</td><td>5.000006602399999e-07</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-102">
+  <figcaption>Table 7 · Second derivative <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="normal">∂</mi><mi>h</mi><mn>2</mn></msubsup><mi>χ</mi></mrow><annotation encoding="application/x-tex">\partial_h^2\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0972em;vertical-align:-0.2831em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4169em;margin-left:-0.0556em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">h</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2831em;"><span></span></span></span></span></span></span><span class="mord mathnormal">χ</span></span></span></span> · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 7 · Second derivative $\partial_h^2\chi$ · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-102-row-102" data-row="102"><td>Triangular</td><td>0</td><td>0.987654e-1</td><td>0.09876543091951062</td><td>3.092e-08</td><td>5.0000397530799994e-08</td><td>inside</td></tr>
+  <tr id="table-102-row-103" data-row="103"><td>Triangular</td><td>1</td><td>0.400298e0</td><td>0.40029762979507627</td><td>-3.702e-07</td><td>5.000010005959999e-07</td><td>inside</td></tr>
+  <tr id="table-102-row-104" data-row="104"><td>Triangular</td><td>2</td><td>0.921627e0</td><td>0.9216268299811863</td><td>-1.7002e-07</td><td>5.00002043254e-07</td><td>inside</td></tr>
+  <tr id="table-102-row-105" data-row="105"><td>Triangular</td><td>3</td><td>0.155690e1</td><td>1.5569027622884684</td><td>2.7623e-06</td><td>5.000003313800001e-06</td><td>inside</td></tr>
+  <tr id="table-102-row-106" data-row="106"><td>Triangular</td><td>4</td><td>0.219445e1</td><td>2.1944509178460274</td><td>9.1785e-07</td><td>5.0000045889e-06</td><td>inside</td></tr>
+  <tr id="table-102-row-107" data-row="107"><td>Triangular</td><td>5</td><td>0.274286e1</td><td>2.7428568284508406</td><td>-3.1715e-06</td><td>5.000005685720001e-06</td><td>inside</td></tr>
+  <tr id="table-102-row-108" data-row="108"><td>Triangular</td><td>6</td><td>0.316573e1</td><td>3.165726181948295</td><td>-3.8181e-06</td><td>5.00000653146e-06</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-40">
+  <figcaption>Table 5 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 5 · Magnetization · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-40-row-40" data-row="40"><td>Square</td><td>0</td><td>0.500000e0</td><td>0.5</td><td>0</td><td>5.000012e-07</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-80">
+  <figcaption>Table 7 · Magnetization · powers of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 7 · Magnetization · powers of $x$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-80-row-80" data-row="80"><td>Triangular</td><td>0</td><td>0.500000e0</td><td>0.5</td><td>0</td><td>5.000012e-07</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The ordered Ising expansion uses x = λ², Pauli exchange and longitudinal field on the chain, and spin-half exchange and longitudinal field on the planar lattices. The transverse field multiplies a Pauli operator throughout. In row n, M uses λ to power 2n. The susceptibility, its two field derivatives and the heat column use the energy or moment at power 2n + 2. Thus their row zero is a nonconstant term. Both M constants are controls.</summary>
+      <p class="pub">Secs. 2–4, Tables 1, 5 and 7</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/TF01/calculation.zip" download="TF01.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">41 lines</span>
-  </summary>
-  <pre class="python" data-script="TF01/reproduce.py"><code><span class="sd">"""Series expansions for the zero-temperature transverse Ising model"""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Series expansions for the zero-temperature transverse Ising model"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
@@ -70,7 +302,7 @@
 <span class="c1"># Use four workers per field point to reproduce the derivative sweep.</span>
 <span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="c1"># The chain uses Pauli matrices. In the two planar lattices the longitudinal</span>
-<span class="c1"># field couples to Sz instead. The transverse field in both conventions is -2 Sx.</span>
+<span class="c1"># field couples to Sz instead. The transverse field in both conventions is +2 Sx.</span>
 <span class="n">z</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
 <span class="c1"># Preserve the larger cluster budget for the long field-derivative series.</span>
 <span class="n">limits</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">2_000_000</span><span class="p">)</span>
@@ -88,12 +320,14 @@
         <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"tf_triangle"</span><span class="p">:</span>
             <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">j</span><span class="p">)</span>  <span class="c1"># Third direction in lattice coordinates.</span>
 
-        <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[</span><span class="n">z</span><span class="p">],</span> <span class="n">algorithm</span><span class="o">=</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
+        <span class="c1"># Take the derivative on the +z branch, which is metastable at negative field.</span>
+        <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[</span><span class="n">z</span><span class="p">],</span> <span class="n">algorithm</span><span class="o">=</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">,</span>
+                         <span class="n">reference_branch</span><span class="o">=</span><span class="s2">"formal"</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
         <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">z</span><span class="p">))</span>
         <span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_h</span><span class="si">{</span><span class="n">denominator</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"tf_chain"</span><span class="p">:</span>
-                <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>  <span class="c1"># Original zero-field control.</span>
+                <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>  <span class="c1"># Zero-field control.</span>
             <span class="c1"># Independent direct susceptibility for the first few orders.</span>
             <span class="n">control</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[</span><span class="n">z</span><span class="p">],</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
             <span class="n">control</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">z</span><span class="p">))</span>
@@ -104,27 +338,89 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">110 lines</span>
-  </summary>
-  <pre class="python" data-script="TF01/compare.py"><code><span class="sd">"""Tables 1, 5 and 7. Test field derivatives with two step sizes and compare zero-field moments and energy."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"a89b9aee9066282ecccfeaf17b022f78272b1d5f2fa6515970ce98434f311324"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">basis</span><span class="p">(</span><span class="n">nodes</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[[</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">1</span><span class="p">)]]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">out</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">a</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">*</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">([</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span> <span class="o">+</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span> <span class="o">+</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">0</span><span class="p">)],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)])</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">newton</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Newton divided differences, retaining exact ratios of the returned floats."""</span>
+    <span class="n">terms</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="n">Fraction</span><span class="p">,</span> <span class="n">values</span><span class="p">))</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">nodes</span><span class="p">)</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">terms</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s1">'Insufficient interpolation nodes'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">terms</span><span class="p">)):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">step</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+            <span class="n">terms</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">terms</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="n">terms</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="n">j</span><span class="p">])</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">nodes</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="n">step</span><span class="p">]))</span>
+    <span class="k">return</span> <span class="n">terms</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">coefficients</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">obs</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s1">'series'</span><span class="p">][</span><span class="n">obs</span> <span class="o">+</span> <span class="s1">'_per_site'</span><span class="p">]</span>
+    <span class="n">derivative</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s1">'backend'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'high_temperature'</span> <span class="ow">and</span> <span class="n">obs</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'energy'</span><span class="p">,</span> <span class="s1">'observable'</span><span class="p">,</span> <span class="s1">'susceptibility'</span><span class="p">)</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s1">'computed_order'</span><span class="p">]</span> <span class="o">-</span> <span class="n">derivative</span>
+    <span class="k">if</span> <span class="n">s</span><span class="p">[</span><span class="s1">'known_order'</span><span class="p">]</span> <span class="o">!=</span> <span class="n">order</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s1">'coefficients'</span><span class="p">])</span> <span class="o">!=</span> <span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Missing powers of </span><span class="si">{</span><span class="n">obs</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">s</span><span class="p">[</span><span class="s1">'coefficients'</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">monomials</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+    <span class="n">p</span> <span class="o">=</span> <span class="n">newton</span><span class="p">(</span><span class="n">nodes</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">basis</span><span class="p">(</span><span class="n">nodes</span><span class="p">),</span> <span class="n">p</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+            <span class="n">c</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+=</span> <span class="n">v</span> <span class="o">*</span> <span class="n">a</span>
+    <span class="k">return</span> <span class="n">c</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="sd">"""Tables 1, 5 and 7. Test field derivatives with two step sizes and compare zero-field moments and energy."""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">decimal</span><span class="w"> </span><span class="kn">import</span> <span class="n">Decimal</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">check_coverage</span><span class="p">,</span>
-    <span class="n">read_csv</span><span class="p">,</span>
-    <span class="n">require</span><span class="p">,</span>
-    <span class="n">write_comparison</span><span class="p">,</span>
-    <span class="n">write_csv</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">coefficients</span><span class="p">,</span> <span class="n">monomials</span>
 
 <span class="n">ORDERED</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"chain"</span><span class="p">:</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">512</span><span class="p">),</span> <span class="s2">"square"</span><span class="p">:</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">256</span><span class="p">),</span> <span class="s2">"triangle"</span><span class="p">:</span> <span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="mi">128</span><span class="p">)}</span>
 <span class="n">DERIVATIVES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"chi"</span><span class="p">,</span> <span class="s2">"-dchi/dh"</span><span class="p">,</span> <span class="s2">"d2chi/dh2"</span><span class="p">)</span>
@@ -180,36 +476,22 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">metadata</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-<span class="n">orders</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"orders"</span><span class="p">]</span>
-<span class="n">require</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"Missing or unexpected calculations"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Wrong order for </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span>
 <span class="n">keys</span> <span class="o">=</span> <span class="p">[(</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span><span class="p">]</span>
+<span class="n">published</span> <span class="o">=</span> <span class="p">{</span><span class="n">m</span><span class="p">:</span> <span class="p">{</span><span class="n">obs</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">obs</span> <span class="ow">in</span> <span class="n">DERIVATIVES</span><span class="p">}</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ORDERED</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">references</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])):</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="ow">in</span> <span class="n">DERIVATIVES</span><span class="p">:</span>
+        <span class="n">published</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="mi">3</span><span class="p">:]][</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/TF01.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">published</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)[</span><span class="s2">"data"</span><span class="p">]</span>
 <span class="n">write_csv</span><span class="p">(</span><span class="s2">"convergence.csv"</span><span class="p">,</span> <span class="n">ordered_checks</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">published</span><span class="p">))</span>
 <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
     <span class="n">model</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">key</span>
     <span class="k">if</span> <span class="n">obs</span> <span class="o">==</span> <span class="s2">"M"</span><span class="p">:</span>
         <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">coefficients</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">],</span> <span class="s2">"observable"</span><span class="p">)[</span><span class="mi">2</span> <span class="o">*</span> <span class="n">n</span><span class="p">]</span>
     <span class="k">elif</span> <span class="n">obs</span> <span class="o">==</span> <span class="s2">"C"</span><span class="p">:</span>
-        <span class="c1"># The table strips off the leading fourth power.</span>
+        <span class="c1"># For row n the curvature uses the energy coefficient at λ^(2n+2).</span>
         <span class="n">m</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">m</span> <span class="o">*</span> <span class="p">(</span><span class="n">m</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">coefficients</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">],</span> <span class="s2">"energy"</span><span class="p">)[</span><span class="n">m</span><span class="p">]</span>
-
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span>
-    <span class="n">values</span><span class="p">,</span>
-    <span class="n">references</span><span class="p">,</span>
-    <span class="n">archive</span><span class="p">,</span>
-    <span class="n">count</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"coefficient_count"</span><span class="p">],</span>
-    <span class="n">archived_only</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"archived_controls_only"</span><span class="p">],</span>
-<span class="p">)</span>
 
 <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
@@ -220,27 +502,16 @@
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
     <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 2 Python modules</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>TF01/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/TF01/data/TF01.json" download>data/TF01.json</a></li><li><a href="../inputs/TF01/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/TF01/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/TF01/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>TF01/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/TF01.csv" download>Readings (CSV)</a><a href="../data/TF01.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

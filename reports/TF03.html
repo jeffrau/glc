@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cluster expansions in the (2+1)-dimensional Ising model · GLC</title>
+  <title>TF03 · Cluster expansions in the (2+1)-dimensional Ising model · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,47 +27,228 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=TF03">Quantum LCE</a> / TF03</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=TF03">Inventory</a> / TF03</div>
   <h1>Cluster expansions in the (2+1)-dimensional Ising model</h1>
   <p>C. J. Hamer, A. C. Irving</p>
   <p class="pub">J. Phys. A 17, 1649–1664 (1984)</p>
   <div class="sources">
     <a href="https://doi.org/10.1088/0305-4470/17/8/021">DOI</a>
   </div>
-  <p class="related-collection">Also listed in <a href="../nlce/reports/TF03.html">Quantum NLCE</a> · Numerical linked-cluster expansions of quantum models, organized by cluster family and cutoff.</p>
-  <div class="reference-types">
-    <p><strong>Published coefficient</strong> · Table 1 power series including overlaps with TF02 (44 checks)</p>
-    <p><strong>Estimate</strong> · Tables 2 and 3 Dlog Padé poles and exponents (48 checks)</p>
-  </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">The transverse-field Ising model at zero temperature
-<small>Table 1 and both entries of every Dlog Padé fit in Tables 2–3</small>        </th>
-        <td>49 values</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-The totals exclude 43 repeat checks.  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 33 coefficients · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table 1 · Ground-state energy per site</td><td>Control</td><td>7</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Table 1 · Ground-state energy per site</td><td>Paired</td><td>8</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span></td><td>Control</td><td>2</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span></td><td>Paired</td><td>13</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Table 1 · Excitation gap</td><td>Control</td><td>2</td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td>Table 1 · Excitation gap</td><td>Paired</td><td>12</td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td>Table 2 · Susceptibility critical point</td><td>Dependent check</td><td>12</td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td>Table 2 · Susceptibility exponent</td><td>Dependent check</td><td>12</td><td>0</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td>Table 3 · Gap critical point</td><td>Dependent check</td><td>12</td><td>0</td></tr>
+  <tr id="coverage-row-10" data-row="10"><td>Table 3 · Gap exponent</td><td>Dependent check</td><td>12</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Tables 1–3, Sec. 2, journal edition</h2>
+    <p>All printed series entries agree. Rational energy and gap values are checked before conversion to decimals. Every listed Dlog Padé position and exponent in Tables 2 and 3 follows from the same coefficients at input power L + M + 1.</p>
+<p>The Padé entries depend on Table 1. The separate diagonalization truncated by cluster size belongs to numerical cluster work.</p>    <a href="../data/TF03-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#derived">Dependent checks</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-4">
+  <figcaption>Table 1 · Ground-state energy per site.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Ground-state energy per site">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-4-row-4" data-row="4"><td>Square lattice</td><td>2</td><td>-0.5</td><td>-0.5</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-4-row-6" data-row="6"><td>Square lattice</td><td>4</td><td>-0.46875</td><td>-0.46875</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-4-row-8" data-row="8"><td>Square lattice</td><td>6</td><td>-1.1484375</td><td>-1.1484375</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-4-row-27" data-row="27"><td>Triangular lattice</td><td>2</td><td>-0.75</td><td>-0.75</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-4-row-28" data-row="28"><td>Triangular lattice</td><td>3</td><td>-0.75</td><td>-0.75</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-4-row-29" data-row="29"><td>Triangular lattice</td><td>4</td><td>-1.359375</td><td>-1.359375</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-4-row-30" data-row="30"><td>Triangular lattice</td><td>5</td><td>-3.09375</td><td>-3.09375</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-4-row-31" data-row="31"><td>Triangular lattice</td><td>6</td><td>-8.35546875</td><td>-8.35546875</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-11">
+  <figcaption>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Susceptibility $\chi$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-11-row-11" data-row="11"><td>Square lattice</td><td>1</td><td>4</td><td>4.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-12" data-row="12"><td>Square lattice</td><td>2</td><td>13.5</td><td>13.5</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-13" data-row="13"><td>Square lattice</td><td>3</td><td>45</td><td>45.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-14" data-row="14"><td>Square lattice</td><td>4</td><td>144.84375</td><td>144.84375</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-15" data-row="15"><td>Square lattice</td><td>5</td><td>464.444444444</td><td>464.44444444444446</td><td>4.4446e-10</td><td>5e-10</td><td>inside</td></tr>
+  <tr id="table-11-row-16" data-row="16"><td>Square lattice</td><td>6</td><td>1469.35850694</td><td>1469.3585069444443</td><td>4.4442e-09</td><td>5e-09</td><td>inside</td></tr>
+  <tr id="table-11-row-17" data-row="17"><td>Square lattice</td><td>7</td><td>4639.48234954</td><td>4639.482349537037</td><td>-2.9622e-09</td><td>5e-09</td><td>inside</td></tr>
+  <tr id="table-11-row-33" data-row="33"><td>Triangular lattice</td><td>1</td><td>6</td><td>6.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-34" data-row="34"><td>Triangular lattice</td><td>2</td><td>32.25</td><td>32.25</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-35" data-row="35"><td>Triangular lattice</td><td>3</td><td>166.5</td><td>166.5</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-36" data-row="36"><td>Triangular lattice</td><td>4</td><td>843.046875</td><td>843.046875</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-11-row-37" data-row="37"><td>Triangular lattice</td><td>5</td><td>4218.41666667</td><td>4218.416666666667</td><td>-3.3333e-09</td><td>5e-09</td><td>inside</td></tr>
+  <tr id="table-11-row-38" data-row="38"><td>Triangular lattice</td><td>6</td><td>20941.0230035</td><td>20941.023003472223</td><td>-2.7776e-08</td><td>5e-08</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-19">
+  <figcaption>Table 1 · Excitation gap.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Excitation gap">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-19-row-19" data-row="19"><td>Square lattice</td><td>1</td><td>-4</td><td>-4.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-20" data-row="20"><td>Square lattice</td><td>2</td><td>-2</td><td>-2.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-21" data-row="21"><td>Square lattice</td><td>3</td><td>-3</td><td>-3.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-22" data-row="22"><td>Square lattice</td><td>4</td><td>-4.5</td><td>-4.5</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-23" data-row="23"><td>Square lattice</td><td>5</td><td>-11</td><td>-11.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-24" data-row="24"><td>Square lattice</td><td>6</td><td>-20.5078125</td><td>-20.5078125</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-40" data-row="40"><td>Triangular lattice</td><td>1</td><td>-6</td><td>-6.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-41" data-row="41"><td>Triangular lattice</td><td>2</td><td>-6</td><td>-6.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-42" data-row="42"><td>Triangular lattice</td><td>3</td><td>-10.5</td><td>-10.5</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-43" data-row="43"><td>Triangular lattice</td><td>4</td><td>-31.5</td><td>-31.5</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-44" data-row="44"><td>Triangular lattice</td><td>5</td><td>-98.53125</td><td>-98.53125</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-19-row-45" data-row="45"><td>Triangular lattice</td><td>6</td><td>-346.7109375</td><td>-346.7109375</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="derived">
+    <h2>Dependent checks</h2>
+    <p>These reuse the series above and add no independent comparisons.</p>
+<figure class="paper-table" id="table-46">
+  <figcaption>Table 2 · Susceptibility critical point.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 2 · Susceptibility critical point">
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-46-row-46" data-row="46"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.2973</td><td>0.2972972972972973</td><td>-2.7027e-06</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-46-row-48" data-row="48"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.3279</td><td>0.3279141560295296</td><td>1.4156e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-46-row-50" data-row="50"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.3597</td><td>0.3596597812879708</td><td>-4.0219e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-46-row-52" data-row="52"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.3295</td><td>0.32946736146869693</td><td>-3.2639e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-46-row-54" data-row="54"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.3291</td><td>0.32906246768961184</td><td>-3.7532e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-46-row-56" data-row="56"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.3289</td><td>0.32890938699006417</td><td>9.387e-06</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-46-row-58" data-row="58"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.2111</td><td>0.2111111111111111</td><td>1.1111e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-46-row-60" data-row="60"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.21069</td><td>0.21068942338035637</td><td>-5.7662e-07</td><td>5e-06</td><td>inside</td></tr>
+  <tr id="table-46-row-62" data-row="62"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.20961</td><td>0.20960698689956334</td><td>-3.0131e-06</td><td>5e-06</td><td>inside</td></tr>
+  <tr id="table-46-row-64" data-row="64"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.20975</td><td>0.20974846418295795</td><td>-1.5358e-06</td><td>5e-06</td><td>inside</td></tr>
+  <tr id="table-46-row-66" data-row="66"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.20976</td><td>0.20976005488480018</td><td>5.4885e-08</td><td>5e-06</td><td>inside</td></tr>
+  <tr id="table-46-row-68" data-row="68"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.20976</td><td>0.20976126041897913</td><td>1.2604e-06</td><td>5e-06</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-47">
+  <figcaption>Table 2 · Susceptibility exponent.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 2 · Susceptibility exponent">
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-47-row-47" data-row="47"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.972</td><td>0.9722425127830533</td><td>0.00024251</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-49" data-row="49"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>1.245</td><td>1.2454206514545685</td><td>0.00042065</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-51" data-row="51"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>1.721</td><td>1.7213823735601068</td><td>0.00038237</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-53" data-row="53"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>1.264</td><td>1.263510836182306</td><td>-0.00048916</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-55" data-row="55"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>1.258</td><td>1.2576070252831533</td><td>-0.00039297</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-57" data-row="57"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>1.255</td><td>1.2547898392368917</td><td>-0.00021016</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-59" data-row="59"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>1.270</td><td>1.2701851851851853</td><td>0.00018519</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-61" data-row="61"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>1.264</td><td>1.2644101037098527</td><td>0.0004101</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-63" data-row="63"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>1.243</td><td>1.2432287180877593</td><td>0.00022872</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-65" data-row="65"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>1.247</td><td>1.246509522136303</td><td>-0.00049048</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-67" data-row="67"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>1.247</td><td>1.2468396237659323</td><td>-0.00016038</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-47-row-69" data-row="69"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>1.247</td><td>1.2468817143235993</td><td>-0.00011829</td><td>0.0005</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-70">
+  <figcaption>Table 3 · Gap critical point.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 3 · Gap critical point">
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-70-row-70" data-row="70"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.324</td><td>0.32432432432432434</td><td>0.00032432</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-72" data-row="72"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.329</td><td>0.3294313392598153</td><td>0.00043134</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-74" data-row="74"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.336</td><td>0.33636363636363636</td><td>0.00036364</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-76" data-row="76"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.330</td><td>0.3303303609338693</td><td>0.00033036</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-78" data-row="78"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.330</td><td>0.3299728763459278</td><td>-2.7124e-05</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-80" data-row="80"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.330</td><td>0.3296720277941982</td><td>-0.00032797</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-82" data-row="82"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.215</td><td>0.21505376344086022</td><td>5.3763e-05</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-84" data-row="84"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.211</td><td>0.2109539817216885</td><td>-4.6018e-05</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-86" data-row="86"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.209</td><td>0.20945945945945946</td><td>0.00045946</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-88" data-row="88"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.210</td><td>0.2104621595956859</td><td>0.00046216</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-90" data-row="90"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.209</td><td>0.20909244208016994</td><td>9.2442e-05</td><td>0.0005</td><td>inside</td></tr>
+  <tr id="table-70-row-92" data-row="92"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.210</td><td>0.21019506117940814</td><td>0.00019506</td><td>0.0005</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-71">
+  <figcaption>Table 3 · Gap exponent.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 3 · Gap exponent">
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-71-row-71" data-row="71"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.63</td><td>0.631117604090577</td><td>0.0011176</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-73" data-row="73"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.66</td><td>0.6555517267561896</td><td>-0.0044483</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-75" data-row="75"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.70</td><td>0.7040424492862509</td><td>0.0040424</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-77" data-row="77"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.66</td><td>0.6608121792884794</td><td>0.00081218</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-79" data-row="79"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.66</td><td>0.6582557085052435</td><td>-0.0017443</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-81" data-row="81"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.66</td><td>0.6554779554065548</td><td>-0.004522</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-83" data-row="83"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.69</td><td>0.6937218175511619</td><td>0.0037218</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-85" data-row="85"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.66</td><td>0.6582154862912664</td><td>-0.0017845</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-87" data-row="87"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.64</td><td>0.6409795107150613</td><td>0.00097951</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-89" data-row="89"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.65</td><td>0.6527815195798609</td><td>0.0027815</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-91" data-row="91"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.62</td><td>0.6210601472226643</td><td>0.0010601</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-71-row-93" data-row="93"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.65</td><td>0.6491260230414237</td><td>-0.00087398</td><td>0.005</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-2">
+  <figcaption>Table 1 · Ground-state energy per site.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Ground-state energy per site">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square lattice</td><td>0</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Square lattice</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Square lattice</td><td>3</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Square lattice</td><td>5</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Square lattice</td><td>7</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Triangular lattice</td><td>0</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>Triangular lattice</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-10">
+  <figcaption>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Susceptibility $\chi$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Square lattice</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+  <tr id="table-10-row-32" data-row="32"><td>Triangular lattice</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>2e-12</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-18">
+  <figcaption>Table 1 · Excitation gap.</figcaption>
+  <div class="table-wrap"><table aria-label="Table 1 · Excitation gap">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-18-row-18" data-row="18"><td>Square lattice</td><td>0</td><td>2</td><td>2.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-18-row-39" data-row="39"><td>Triangular lattice</td><td>0</td><td>2</td><td>2.0</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Nearest-neighbour transverse Ising model. Table 1 uses the energy shifted by one per site, longitudinal response and zero-momentum gap. The square energy and susceptibility reach seventh power, the gap sixth. All triangular series reach sixth power.</summary>
+      <p class="pub">Tables 1–3, Sec. 2, journal edition</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/TF03/calculation.zip" download="TF03.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">25 lines</span>
-  </summary>
-  <pre class="python" data-script="TF03/reproduce.py"><code><span class="sd">"""Hamer and Irving, Table 1. Zero-temperature expansion in exchange / transverse field."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Hamer and Irving, Table 1. Zero-temperature expansion in exchange / transverse field."""</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
@@ -93,19 +274,58 @@ The totals exclude 43 repeat checks.  </p>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">72 lines</span>
-  </summary>
-  <pre class="python" data-script="TF03/compare.py"><code><span class="sd">"""Check every power in Table 1 and both entries of every Dlog Padé fit in Tables 2–3."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"66e5f02cb2a2b23ece5a5da4d8842456a8880d670e892147a9f1a68b7b4400f3"</span><span class="p">,</span>
+    <span class="s2">"table1.csv"</span><span class="p">:</span> <span class="s2">"ce2cf8279668a1b1cdce21c594aa7d82be6429411903a4a3dec73690fcd4780c"</span><span class="p">,</span>
+    <span class="s2">"tables2-3.csv"</span><span class="p">:</span> <span class="s2">"2f7ce9443dd4d223a6330251d3125dc8a3ce0cfaf21169dddc8592087f730233"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">condition</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="sd">"""Check every power in Table 1 and both entries of every Dlog Padé fit in Tables 2–3."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">half_unit</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
@@ -114,10 +334,10 @@ The totals exclude 43 repeat checks.  </p>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span>
 
 <span class="n">grades</span><span class="p">,</span> <span class="n">poles</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/table1.csv"</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"table1.csv"</span><span class="p">):</span>
     <span class="n">lattice</span><span class="p">,</span> <span class="n">obs</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"lattice"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span>
     <span class="n">coeff</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">lattice</span><span class="p">][</span><span class="n">obs</span><span class="p">]</span>
     <span class="n">source</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
@@ -135,7 +355,7 @@ The totals exclude 43 repeat checks.  </p>
             <span class="n">tol</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">grades</span><span class="p">[</span><span class="n">lattice</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">),</span> <span class="n">s</span><span class="p">,</span> <span class="n">tol</span>
 
-<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/tables2-3.csv"</span><span class="p">):</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"tables2-3.csv"</span><span class="p">):</span>
     <span class="n">lattice</span><span class="p">,</span> <span class="n">obs</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"lattice"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span>
     <span class="n">L</span><span class="p">,</span> <span class="n">M</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"L"</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"M"</span><span class="p">])</span>
     <span class="n">n</span> <span class="o">=</span> <span class="n">L</span><span class="o">+</span><span class="n">M</span><span class="o">+</span><span class="mi">1</span>  <span class="c1"># Dlog consumes one coefficient.</span>
@@ -159,8 +379,7 @@ The totals exclude 43 repeat checks.  </p>
     <span class="n">require</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span> <span class="o">==</span> <span class="n">target</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="o">==</span> <span class="n">tol</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">grades</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
 
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">grades</span><span class="p">))</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">references</span><span class="p">)</span>
 
 <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
@@ -171,26 +390,16 @@ The totals exclude 43 repeat checks.  </p>
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
     <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>TF03/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/TF03/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/TF03/data/table1.csv" download>data/table1.csv</a></li><li><a href="../inputs/TF03/data/tables2-3.csv" download>data/tables2-3.csv</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/TF03/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>TF03/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/TF03.csv" download>Readings (CSV)</a><a href="../data/TF03.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

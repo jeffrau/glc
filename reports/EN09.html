@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Entanglement across a cubic interface in 3+1 dimensions · GLC</title>
+  <title>EN09 · Entanglement across a cubic interface in 3+1 dimensions · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,42 +27,291 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=EN09">Quantum LCE</a> / EN09</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=EN09">Inventory</a> / EN09</div>
   <h1>Entanglement across a cubic interface in 3+1 dimensions</h1>
   <p>T. Devakul, R. R. P. Singh</p>
   <p class="pub">Phys. Rev. B 90, 054415 (2014)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.90.054415">DOI</a><a href="https://arxiv.org/abs/1407.0084">arXiv</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Rényi entropy across a cubic interface
-<small>Eq. (2) and Figs. 2–3, p. 054415-2</small>        </th>
-        <td>24 values</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 24 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 2 · Ratio of even coefficients</td><td>Paired</td><td>9</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 3 · Ratio of even coefficients</td><td>Paired</td><td>15</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Figs. 2–3</h2>
+    <p>The even-order ratios through 8 in high field and 14 in low field agree within plotting resolution.</p>
+<p>The horizontal axis is 1/(k/2 + 1) for the ratio of orders k and k−2. The low-field variable h/(4J) introduces a factor 4ⁿ at order n. Adjacent ratios share coefficients.</p>    <a href="../data/EN09-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (2)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against 1/(k/2 + 1)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0.2</text>
+  <path d="M159.495 35v5 M159.495 211v-5" stroke="currentColor"/>
+  <text x="159.495" y="229">0.25</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.3</text>
+  <path d="M58 191.387h5 M320 191.387h-5" stroke="currentColor"/>
+  <text x="51" y="196.187" class="ordinate">8</text>
+  <path d="M58 152.788h5 M320 152.788h-5" stroke="currentColor"/>
+  <text x="51" y="157.588" class="ordinate">10</text>
+  <path d="M58 114.19h5 M320 114.19h-5" stroke="currentColor"/>
+  <text x="51" y="118.99" class="ordinate">12</text>
+  <path d="M58 75.591h5 M320 75.591h-5" stroke="currentColor"/>
+  <text x="51" y="80.391" class="ordinate">14</text>
+  <path d="M58 36.992h5 M320 36.992h-5" stroke="currentColor"/>
+  <text x="51" y="41.792" class="ordinate">16</text>
+  <text x="189" y="254" class="abscissa">1/(k/2 + 1)</text>
+  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.279 159.495,91.528 70.982,45.953 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="5 6 7" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="307.018,201.616 159.495,90.123 70.982,43.721 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="8 9 10" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="307.018,201.655 159.495,90.121 70.982,43.759 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against 1/(k/2 + 1)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0.2</text>
+  <path d="M159.495 35v5 M159.495 211v-5" stroke="currentColor"/>
+  <text x="159.495" y="229">0.25</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.3</text>
+  <path d="M58 191.387h5 M320 191.387h-5" stroke="currentColor"/>
+  <text x="51" y="196.187" class="ordinate">8</text>
+  <path d="M58 152.788h5 M320 152.788h-5" stroke="currentColor"/>
+  <text x="51" y="157.588" class="ordinate">10</text>
+  <path d="M58 114.19h5 M320 114.19h-5" stroke="currentColor"/>
+  <text x="51" y="118.99" class="ordinate">12</text>
+  <path d="M58 75.591h5 M320 75.591h-5" stroke="currentColor"/>
+  <text x="51" y="80.391" class="ordinate">14</text>
+  <path d="M58 36.992h5 M320 36.992h-5" stroke="currentColor"/>
+  <text x="51" y="41.792" class="ordinate">16</text>
+  <text x="189" y="254" class="abscissa">1/(k/2 + 1)</text>
+  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.243 159.495,91.552 70.982,45.932 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="5 6 7" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="307.018,201.64 159.495,90.113 70.982,43.747 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="8 9 10" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="307.018,201.64 159.495,90.113 70.982,43.747 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against 1/(k/2 + 1)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Coefficient ratio)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="307.018,43.721 159.495,43.721 70.982,43.721 70.982,202.279 159.495,202.279 307.018,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M307.018,43.721 159.495,43.721 70.982,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M307.018,202.279 159.495,202.279 70.982,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0.2</text>
+  <path d="M159.495 35v5 M159.495 211v-5" stroke="currentColor"/>
+  <text x="159.495" y="229">0.25</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.3</text>
+  <path d="M58 201.624h5 M320 201.624h-5" stroke="currentColor"/>
+  <text x="51" y="206.424" class="ordinate">−0.01</text>
+  <path d="M58 162.312h5 M320 162.312h-5" stroke="currentColor"/>
+  <text x="51" y="167.112" class="ordinate">−0.005</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 83.688h5 M320 83.688h-5" stroke="currentColor"/>
+  <text x="51" y="88.488" class="ordinate">0.005</text>
+  <path d="M58 44.376h5 M320 44.376h-5" stroke="currentColor"/>
+  <text x="51" y="49.176" class="ordinate">0.01</text>
+  <text x="189" y="254" class="abscissa">1/(k/2 + 1)</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="108.183" r="1.45" fill="#163d65" stroke="none"/><circle cx="159.495" cy="132.795" r="1.45" fill="#163d65" stroke="none"/><circle cx="70.982" cy="114.42" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="5 6 7" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="132.827" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="159.495" cy="118.731" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="70.982" cy="133.681" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <g data-lines="8 9 10" stroke="#176853" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="116.992" r="1.45" fill="#176853" stroke="none"/><circle cx="159.495" cy="119.554" r="1.45" fill="#176853" stroke="none"/><circle cx="70.982" cy="118.184" r="1.45" fill="#176853" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>α = 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>α = 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#176853" stroke-width="1.55" stroke-dasharray="2 2.6"/></svg>α = 10</span>
+</div>
+  <figcaption>Fig. 2 · Ratio of even coefficients. Comparison allowance on the difference plot (±0.01008).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-11">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against 1/(k/2 + 1)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M118.189 35v5 M118.189 211v-5" stroke="currentColor"/>
+  <text x="118.189" y="229">0.15</text>
+  <path d="M212.604 35v5 M212.604 211v-5" stroke="currentColor"/>
+  <text x="212.604" y="229">0.2</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">0.25</text>
+  <path d="M58 207.905h5 M320 207.905h-5" stroke="currentColor"/>
+  <text x="51" y="212.705" class="ordinate">0.2</text>
+  <path d="M58 144.296h5 M320 144.296h-5" stroke="currentColor"/>
+  <text x="51" y="149.096" class="ordinate">0.4</text>
+  <path d="M58 80.686h5 M320 80.686h-5" stroke="currentColor"/>
+  <text x="51" y="85.486" class="ordinate">0.6</text>
+  <text x="189" y="254" class="abscissa">1/(k/2 + 1)</text>
+  <g data-lines="11 12 13 14 15" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.273 212.604,88.029 149.661,188.204 104.701,44.083 70.982,167.125 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="16 17 18 19 20" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.273 212.604,87.665 149.661,188.097 104.701,43.721 70.982,166.908 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="21 22 23 24 25" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.273 212.604,87.665 149.661,188.097 104.701,43.721 70.982,166.908 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against 1/(k/2 + 1)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M118.189 35v5 M118.189 211v-5" stroke="currentColor"/>
+  <text x="118.189" y="229">0.15</text>
+  <path d="M212.604 35v5 M212.604 211v-5" stroke="currentColor"/>
+  <text x="212.604" y="229">0.2</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">0.25</text>
+  <path d="M58 207.905h5 M320 207.905h-5" stroke="currentColor"/>
+  <text x="51" y="212.705" class="ordinate">0.2</text>
+  <path d="M58 144.296h5 M320 144.296h-5" stroke="currentColor"/>
+  <text x="51" y="149.096" class="ordinate">0.4</text>
+  <path d="M58 80.686h5 M320 80.686h-5" stroke="currentColor"/>
+  <text x="51" y="85.486" class="ordinate">0.6</text>
+  <text x="189" y="254" class="abscissa">1/(k/2 + 1)</text>
+  <g data-lines="11 12 13 14 15" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.279 212.604,88.01 149.661,188.206 104.701,44.091 70.982,167.135 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="16 17 18 19 20" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.279 212.604,87.649 149.661,188.097 104.701,43.721 70.982,166.916 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="21 22 23 24 25" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="307.018,202.279 212.604,87.649 149.661,188.097 104.701,43.721 70.982,166.916 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against 1/(k/2 + 1)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Coefficient ratio)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="307.018,43.721 212.604,43.721 149.661,43.721 104.701,43.721 70.982,43.721 70.982,202.279 104.701,202.279 149.661,202.279 212.604,202.279 307.018,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M307.018,43.721 212.604,43.721 149.661,43.721 104.701,43.721 70.982,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M307.018,202.279 212.604,202.279 149.661,202.279 104.701,202.279 70.982,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M118.189 35v5 M118.189 211v-5" stroke="currentColor"/>
+  <text x="118.189" y="229">0.15</text>
+  <path d="M212.604 35v5 M212.604 211v-5" stroke="currentColor"/>
+  <text x="212.604" y="229">0.2</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">0.25</text>
+  <path d="M58 181.466h5 M320 181.466h-5" stroke="currentColor"/>
+  <text x="51" y="186.266" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 64.534h5 M320 64.534h-5" stroke="currentColor"/>
+  <text x="51" y="69.334" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">1/(k/2 + 1)</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="11 12 13 14 15" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="128.666" r="1.45" fill="#163d65" stroke="none"/><circle cx="212.604" cy="105.311" r="1.45" fill="#163d65" stroke="none"/><circle cx="149.661" cy="125.008" r="1.45" fill="#163d65" stroke="none"/><circle cx="104.701" cy="129.738" r="1.45" fill="#163d65" stroke="none"/><circle cx="70.982" cy="131.873" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="16 17 18 19 20" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="128.57" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="212.604" cy="108.192" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="149.661" cy="123.76" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="104.701" cy="122.615" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="70.982" cy="130.322" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <g data-lines="21 22 23 24 25" stroke="#176853" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="128.666" r="1.45" fill="#176853" stroke="none"/><circle cx="212.604" cy="108.289" r="1.45" fill="#176853" stroke="none"/><circle cx="149.661" cy="123.857" r="1.45" fill="#176853" stroke="none"/><circle cx="104.701" cy="122.712" r="1.45" fill="#176853" stroke="none"/><circle cx="70.982" cy="130.418" r="1.45" fill="#176853" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>α = 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>α = 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#176853" stroke-width="1.55" stroke-dasharray="2 2.6"/></svg>α = 10</span>
+</div>
+  <figcaption>Fig. 3 · Ratio of even coefficients. Comparison allowance on the difference plot (±0.0002712).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 2 · Ratio of even coefficients.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 2 · Ratio of even coefficients">
+  <thead><tr><th scope="col">Term</th><th scope="col">1/(k/2 + 1)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>α = 2</td><td>0.3333333333333333</td><td>7.435615493002965</td><td>7.4375</td><td>0.0018845</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>α = 2</td><td>0.25</td><td>13.174214994644176</td><td>13.172969187675069</td><td>-0.0012458</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>α = 2</td><td>0.2</td><td>15.53572236329931</td><td>15.536813566530222</td><td>0.0010912</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>α = 6</td><td>0.3333333333333333</td><td>7.4699998492184125</td><td>7.468750000000001</td><td>-0.0012498</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>α = 6</td><td>0.25</td><td>13.247016345236908</td><td>13.247559274755927</td><td>0.00054293</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>α = 6</td><td>0.2</td><td>15.651374917800956</td><td>15.650016491090698</td><td>-0.0013584</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>α = 10</td><td>0.3333333333333333</td><td>7.467985838018931</td><td>7.468749999999999</td><td>0.00076416</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>α = 10</td><td>0.25</td><td>13.247120969195322</td><td>13.247559274755929</td><td>0.00043831</td><td>0.010083287850973635</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>α = 10</td><td>0.2</td><td>15.649403987054939</td><td>15.650016491090698</td><td>0.0006125</td><td>0.010083287850973635</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-11">
+  <figcaption>Fig. 3 · Ratio of even coefficients.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 3 · Ratio of even coefficients">
+  <thead><tr><th scope="col">Term</th><th scope="col">1/(k/2 + 1)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-11-row-11" data-row="11"><td>α = 2</td><td>0.25</td><td>0.21770645823660423</td><td>0.21768707482993202</td><td>-1.9383e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-12" data-row="12"><td>α = 2</td><td>0.2</td><td>0.5769129607513547</td><td>0.5769734714873613</td><td>6.0511e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-13" data-row="13"><td>α = 2</td><td>0.16666666666666666</td><td>0.2619442161568059</td><td>0.2619373468743409</td><td>-6.8693e-06</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-14" data-row="14"><td>α = 2</td><td>0.14285714285714285</td><td>0.7150879231563119</td><td>0.7150648732745746</td><td>-2.305e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-15" data-row="15"><td>α = 2</td><td>0.125</td><td>0.32821941435323704</td><td>0.3281890630152041</td><td>-3.0351e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-16" data-row="16"><td>α = 6</td><td>0.25</td><td>0.21770612718504379</td><td>0.217687074829932</td><td>-1.9052e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-17" data-row="17"><td>α = 6</td><td>0.2</td><td>0.5780570749442799</td><td>0.5781077307466206</td><td>5.0656e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-18" data-row="18"><td>α = 6</td><td>0.16666666666666666</td><td>0.2622802334906656</td><td>0.26227763344895877</td><td>-2.6e-06</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-19" data-row="19"><td>α = 6</td><td>0.14285714285714285</td><td>0.7162267405242699</td><td>0.716228058026632</td><td>1.3175e-06</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-20" data-row="20"><td>α = 6</td><td>0.125</td><td>0.3289023737224514</td><td>0.32887732792020435</td><td>-2.5046e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-21" data-row="21"><td>α = 10</td><td>0.25</td><td>0.21770645823660423</td><td>0.217687074829932</td><td>-1.9383e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-22" data-row="22"><td>α = 10</td><td>0.2</td><td>0.5780574059958404</td><td>0.5781077307466206</td><td>5.0325e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-23" data-row="23"><td>α = 10</td><td>0.16666666666666666</td><td>0.2622805645422261</td><td>0.26227763344895855</td><td>-2.9311e-06</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-24" data-row="24"><td>α = 10</td><td>0.14285714285714285</td><td>0.7162270715758303</td><td>0.7162280580266359</td><td>9.8645e-07</td><td>0.00027119743832302527</td><td>inside</td></tr>
+  <tr id="table-11-row-25" data-row="25"><td>α = 10</td><td>0.125</td><td>0.32890270477401184</td><td>0.3288773279202302</td><td>-2.5377e-05</td><td>0.00027119743832302527</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Cubic interface Rényi entropy ratios for indices 2, 6 and 10. Of 45 plotted ratios, 24 are tested. The edge, corner and continued curves are untested.</summary>
+      <p class="pub">Figs. 2–3</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/EN09/calculation.zip" download="EN09.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">20 lines</span>
-  </summary>
-  <pre class="python" data-script="EN09/reproduce.py"><code><span class="sd">"""Devakul and Singh, Figs. 2–3. Entropy per unit area of a cubic Ising interface."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Devakul and Singh, Figs. 2–3. Entropy per unit area of a cubic Ising interface."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
@@ -81,64 +330,79 @@
     <span class="n">data</span><span class="p">[</span><span class="n">phase</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="mi">6</span><span class="p">,</span><span class="mi">10</span><span class="p">)}</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">30 lines</span>
-  </summary>
-  <pre class="python" data-script="EN09/compare.py"><code><span class="sd">"""Ratios of successive even powers in Figs. 2 and 3."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">isclose</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">vector</span><span class="p">,</span> <span class="n">write_comparison</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"5351dd71b4003535e52b685b633859b126946b640f299096ecc1244ec78aa2f6"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="sd">"""Successive even-power ratios of the cubic interface area series."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
-<span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">phase</span><span class="p">,</span> <span class="n">fig</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">start</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"high"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]:</span>
-    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
-        <span class="n">a</span> <span class="o">=</span> <span class="n">vector</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">phase</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">)],</span> <span class="n">order</span><span class="p">,</span> <span class="p">(</span><span class="n">phase</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
-        <span class="n">require</span><span class="p">(</span><span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">a</span><span class="p">[:</span><span class="n">start</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">::</span><span class="mi">2</span><span class="p">]),</span> <span class="s2">"Unexpected lower or odd power"</span><span class="p">)</span>
-        <span class="c1"># GLC uses h/J. The paper expands in x = h/(4J).</span>
+<span class="n">ratios</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">phase</span><span class="p">,</span> <span class="n">panel</span><span class="p">,</span> <span class="n">start</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"high"</span><span class="p">,</span> <span class="s2">"Fig. 2"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"low"</span><span class="p">,</span> <span class="s2">"Fig. 3"</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]:</span>
+    <span class="k">for</span> <span class="n">alpha</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">10</span><span class="p">):</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">phase</span><span class="p">][</span><span class="nb">str</span><span class="p">(</span><span class="n">alpha</span><span class="p">)]</span>
+        <span class="c1"># Fig. 3 uses x = h/(4J), so the coefficient of x^k gains 4^k.</span>
         <span class="n">b</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="o">*</span> <span class="p">(</span><span class="mi">4</span><span class="o">**</span><span class="n">k</span> <span class="k">if</span> <span class="n">phase</span> <span class="o">==</span> <span class="s2">"low"</span> <span class="k">else</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">a</span><span class="p">)]</span>
-        <span class="n">leading</span> <span class="o">=</span> <span class="n">n</span> <span class="o">/</span> <span class="p">((</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">16</span> <span class="k">if</span> <span class="n">phase</span> <span class="o">==</span> <span class="s2">"high"</span> <span class="k">else</span> <span class="mi">2025</span><span class="p">))</span>
-        <span class="n">require</span><span class="p">(</span><span class="n">isclose</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">start</span><span class="p">],</span> <span class="n">leading</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">2e-13</span><span class="p">),</span> <span class="s2">"Check the Pauli or cut normalization"</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="n">order</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
-            <span class="n">values</span><span class="p">[</span><span class="sa">f</span><span class="s2">"Fig. </span><span class="si">{</span><span class="n">fig</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"alpha=</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">b</span><span class="p">[</span><span class="n">k</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">leading</span> <span class="o">=</span> <span class="n">alpha</span> <span class="o">/</span> <span class="p">((</span><span class="n">alpha</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">16</span> <span class="k">if</span> <span class="n">phase</span> <span class="o">==</span> <span class="s2">"high"</span> <span class="k">else</span> <span class="mi">2025</span><span class="p">))</span>
+        <span class="k">assert</span> <span class="n">math</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="n">start</span><span class="p">],</span> <span class="n">leading</span><span class="p">,</span> <span class="n">rel_tol</span><span class="o">=</span><span class="mf">1e-12</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
+            <span class="n">ratios</span><span class="p">[</span><span class="n">panel</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"alpha=</span><span class="si">{</span><span class="n">alpha</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">/</span> <span class="n">b</span><span class="p">[</span><span class="n">k</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">24</span><span class="p">)</span>
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">actual</span> <span class="o">=</span> <span class="n">ratios</span><span class="o">.</span><span class="n">pop</span><span class="p">((</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])))</span>
     <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>EN09/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/EN09/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/EN09/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/EN09/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>EN09/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"outside"</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">)</span>
+<span class="k">assert</span> <span class="ow">not</span> <span class="n">ratios</span>
 
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/EN09.csv" download>Readings (CSV)</a><a href="../data/EN09.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

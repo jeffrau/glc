@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Magnons and excitation continuum in XXZ triangular antiferromagnetic model: Application to Ba3CoSb2O9 · GLC</title>
+  <title>I060 · Magnons and excitation continuum in XXZ triangular antiferromagnetic model: Application to Ba3CoSb2O9 · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,42 +27,158 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=I060">Quantum LCE</a> / I060</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=I060">Inventory</a> / I060</div>
   <h1>Magnons and excitation continuum in XXZ triangular antiferromagnetic model: Application to Ba3CoSb2O9</h1>
   <p>E. A. Ghioldi, A. Mezio, L. O. Manuel, R. R. P. Singh, J. Oitmaa, A. E. Trumper</p>
   <p class="pub">Phys. Rev. B 91, 134423 (2015)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.91.134423">DOI</a><a href="https://arxiv.org/abs/1411.5298">arXiv</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Ordered moment of the easy-plane triangular magnet
-<small>Table I, using the square-root variable and Dlog Padés</small>        </th>
-        <td>5 values</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · Consistent · Order 11 · No graded comparisons</p>
+<p class="pilot-note">For the spin-half triangular XXZ antiferromagnet the local z axis follows the 120° spin texture. With zero auxiliary field, expand the ordered moment through λ¹¹. Set λ = 2δ − δ² and integrate the logarithmic derivative to δ = 1 with the three full-order Padé choices [4/6], [5/5] and [6/4]. Reject real poles on the path and take the median of the remaining estimates. The [5/5] approximant has a pole at δ = 0.31829 for α = 1. The integration uses 16,384 midpoints and doubling from half as many changes the moment by less than 10⁻⁷. The separate eighth-order one-magnon dots in Fig. 1 have no specified field strength or pointwise Padé prescription. The spin-wave and Schwinger-boson curves use other methods.</p>  <section class="finding">
+    <h2>Sec. II, Table I and Fig. 1</h2>
+    <p>In Table I order, α = Jᶻ/J decreases from 1 through 0.8, 0.6 and 0.4 to 0. The estimates are 0.19627, 0.26572, 0.29721, 0.33287 and 0.39805. The paper gives 0.198(34), 0.245(26), 0.283(23), 0.314(18) and 0.403(5). At 0.4 the median exceeds the upper end by 0.00087. The other four lie within their intervals. At α = 1 the two pole-free fits give 0.15865 and 0.23389. Their central estimate hides substantial sensitivity.</p>
+<p>The authors allow an arbitrary ordering field but do not identify its strength, the retained Dlog Padé degrees or the weighting behind Table I. The choice affects the answer enough to change which estimates lie inside the quoted uncertainties.</p>  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#estimates">Numerical estimates</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="estimates">
+    <h2>Numerical estimates</h2>
+<figure class="paper-figure" id="estimate-figure-1">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against α = Jᶻ / J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Moment per spin</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <path d="M70.982,43.721V50.08m-2,0h4M70.982,43.721m-2,0h4M165.396,92.049V114.941m-2,0h4M165.396,92.049m-2,0h4M212.604,108.582V137.834m-2,0h4M212.604,108.582m-2,0h4M259.811,130.839V163.905m-2,0h4M259.811,130.839m-2,0h4M307.018,155.639V198.88m-2,0h4M307.018,155.639m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 175.987h5 M320 175.987h-5" stroke="currentColor"/>
+  <text x="51" y="180.787" class="ordinate">0.2</text>
+  <path d="M58 112.398h5 M320 112.398h-5" stroke="currentColor"/>
+  <text x="51" y="117.198" class="ordinate">0.3</text>
+  <path d="M58 48.808h5 M320 48.808h-5" stroke="currentColor"/>
+  <text x="51" y="53.608" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">α = Jᶻ / J</text>
+  <g data-lines="6 5 4 3 2" stroke="#161616" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="46.9" r="2.1" fill="#161616" stroke="none"/><circle cx="165.396" cy="103.495" r="2.1" fill="#161616" stroke="none"/><circle cx="212.604" cy="123.208" r="2.1" fill="#161616" stroke="none"/><circle cx="259.811" cy="147.372" r="2.1" fill="#161616" stroke="none"/><circle cx="307.018" cy="177.259" r="2.1" fill="#161616" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against α = Jᶻ / J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Moment per spin</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 175.987h5 M320 175.987h-5" stroke="currentColor"/>
+  <text x="51" y="180.787" class="ordinate">0.2</text>
+  <path d="M58 112.398h5 M320 112.398h-5" stroke="currentColor"/>
+  <text x="51" y="117.198" class="ordinate">0.3</text>
+  <path d="M58 48.808h5 M320 48.808h-5" stroke="currentColor"/>
+  <text x="51" y="53.608" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">α = Jᶻ / J</text>
+  <g data-lines="6 5 4 3 2" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="50.046" r="2.1" fill="#163d65" stroke="none"/><circle cx="165.396" cy="91.496" r="2.1" fill="#163d65" stroke="none"/><circle cx="212.604" cy="114.172" r="2.1" fill="#163d65" stroke="none"/><circle cx="259.811" cy="134.196" r="2.1" fill="#163d65" stroke="none"/><circle cx="307.018" cy="178.357" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="6 5 4 3 2" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="50.046" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="165.396" cy="91.496" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="212.604" cy="114.172" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="259.811" cy="134.196" r="2.1" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="154.435" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+  <g data-lines="6 5 4 3" stroke="#176853" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="45.736" r="2.1" fill="#176853" stroke="none"/><circle cx="165.396" cy="89.829" r="2.1" fill="#176853" stroke="none"/><circle cx="212.604" cy="111.751" r="2.1" fill="#176853" stroke="none"/><circle cx="259.811" cy="57.54" r="2.1" fill="#176853" stroke="none"/>  </g>
+  <g data-lines="6 5 4 3 2" stroke="#6f4582" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="53.88" r="2.1" fill="#6f4582" stroke="none"/><circle cx="165.396" cy="114.304" r="2.1" fill="#6f4582" stroke="none"/><circle cx="212.604" cy="145.422" r="2.1" fill="#6f4582" stroke="none"/><circle cx="259.811" cy="175.11" r="2.1" fill="#6f4582" stroke="none"/><circle cx="307.018" cy="202.279" r="2.1" fill="#6f4582" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against α = Jᶻ / J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Moment per spin)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,120.194V125.806m-2,0h4M70.982,120.194m-2,0h4M165.396,112.898V133.102m-2,0h4M165.396,112.898m-2,0h4M212.604,110.092V135.908m-2,0h4M212.604,110.092m-2,0h4M259.811,108.409V137.591m-2,0h4M259.811,108.409m-2,0h4M307.018,103.919V142.081m-2,0h4M307.018,103.919m-2,0h4" fill="none" stroke="#161616" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 179.12h5 M320 179.12h-5" stroke="currentColor"/>
+  <text x="51" y="183.92" class="ordinate">−0.1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 66.88h5 M320 66.88h-5" stroke="currentColor"/>
+  <text x="51" y="71.68" class="ordinate">0.1</text>
+  <text x="189" y="254" class="abscissa">α = Jᶻ / J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="6 5 4 3 2" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="125.777" r="1.45" fill="#163d65" stroke="none"/><circle cx="165.396" cy="112.411" r="1.45" fill="#163d65" stroke="none"/><circle cx="212.604" cy="115.026" r="1.45" fill="#163d65" stroke="none"/><circle cx="259.811" cy="111.372" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="123.969" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="6 5 4 3 2" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="125.777" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="165.396" cy="112.411" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="212.604" cy="115.026" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="259.811" cy="111.372" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="102.857" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <g data-lines="6 5 4 3" stroke="#176853" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="121.973" r="1.45" fill="#176853" stroke="none"/><circle cx="165.396" cy="110.939" r="1.45" fill="#176853" stroke="none"/><circle cx="212.604" cy="112.889" r="1.45" fill="#176853" stroke="none"/><circle cx="259.811" cy="43.721" r="1.45" fill="#176853" stroke="none"/>  </g>
+  <g data-lines="6 5 4 3 2" stroke="#6f4582" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="129.16" r="1.45" fill="#6f4582" stroke="none"/><circle cx="165.396" cy="132.539" r="1.45" fill="#6f4582" stroke="none"/><circle cx="212.604" cy="142.605" r="1.45" fill="#6f4582" stroke="none"/><circle cx="259.811" cy="147.479" r="1.45" fill="#6f4582" stroke="none"/><circle cx="307.018" cy="145.081" r="1.45" fill="#6f4582" stroke="none"/>  </g>
+  <path aria-label="9 outside allowance" d="M165.396,112.411m-2,-2l4,4m-4,0l4,-4M165.396,112.411m-2,-2l4,4m-4,0l4,-4M307.018,102.857m-2,-2l4,4m-4,0l4,-4M165.396,110.939m-2,-2l4,4m-4,0l4,-4M259.811,43.721m-2,-2l4,4m-4,0l4,-4M70.982,129.16m-2,-2l4,4m-4,0l4,-4M212.604,142.605m-2,-2l4,4m-4,0l4,-4M259.811,147.479m-2,-2l4,4m-4,0l4,-4M307.018,145.081m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg>Median</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg>[4/6]</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#176853" stroke-width="1.6" fill="none"/></svg>[5/5]</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#6f4582" stroke-width="1.6" fill="none"/></svg>[6/4]</span>
+</div>
+  <figcaption>Table I · Ordered moment through order 11. The median uses the pole-free Dlog Padés. The [5/5] fit has a pole at α = 1 and is omitted there. Quoted uncertainty on the difference plot (±0.005 to ±0.034). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-table" id="estimate-values-1">
+  <figcaption>Table I · Ordered moment through order 11 · GLC minus paper. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Table I · Ordered moment through order 11 · GLC minus paper">
+  <thead><tr><th scope="col">α = Jᶻ / J</th><th scope="col">Paper</th><th scope="col">±</th><th scope="col">Median</th><th scope="col">Difference</th><th scope="col">[4/6]</th><th scope="col">Difference</th><th scope="col">[5/5]</th><th scope="col">Difference</th><th scope="col">[6/4]</th><th scope="col">Difference</th></tr></thead>
+  <tbody>  <tr id="estimate-values-1-row-6" data-row="6"><td>0</td><td>0.403</td><td>0.005</td><td>0.39805224</td><td>−0.0049478</td><td>0.39805224</td><td>−0.0049478</td><td>0.40483008</td><td>0.0018301</td><td>0.39202376</td><td class="outside-allowance" title="Outside the recorded allowance">−0.010976</td></tr>
+  <tr id="estimate-values-1-row-5" data-row="5"><td>0.4</td><td>0.314</td><td>0.018</td><td>0.3328688</td><td class="outside-allowance" title="Outside the recorded allowance">0.018869</td><td>0.3328688</td><td class="outside-allowance" title="Outside the recorded allowance">0.018869</td><td>0.33549154</td><td class="outside-allowance" title="Outside the recorded allowance">0.021492</td><td>0.29700238</td><td>−0.016998</td></tr>
+  <tr id="estimate-values-1-row-4" data-row="4"><td>0.6</td><td>0.283</td><td>0.023</td><td>0.29720952</td><td>0.01421</td><td>0.29720952</td><td>0.01421</td><td>0.30101756</td><td>0.018018</td><td>0.2480658</td><td class="outside-allowance" title="Outside the recorded allowance">−0.034934</td></tr>
+  <tr id="estimate-values-1-row-3" data-row="3"><td>0.8</td><td>0.245</td><td>0.026</td><td>0.26571968</td><td>0.02072</td><td>0.26571968</td><td>0.02072</td><td>0.38626806</td><td class="outside-allowance" title="Outside the recorded allowance">0.14127</td><td>0.20138007</td><td class="outside-allowance" title="Outside the recorded allowance">−0.04362</td></tr>
+  <tr id="estimate-values-1-row-2" data-row="2"><td>1</td><td>0.198</td><td>0.034</td><td>0.1962733</td><td>−0.0017267</td><td>0.23389273</td><td class="outside-allowance" title="Outside the recorded allowance">0.035893</td><td>—</td><td>—</td><td>0.15865387</td><td class="outside-allowance" title="Outside the recorded allowance">−0.039346</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Order 11 · </span>Sec. II, Table I and Fig. 1</summary>
+      <p class="pub">Request the field, series and Padé choices separately for the magnetization and the one-magnon dispersion. Reassess the complete α grid and the path of Fig. 1.</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/I060/calculation.zip" download="I060.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">22 lines</span>
-  </summary>
-  <pre class="python" data-script="I060/reproduce.py"><code><span class="sd">"""Easy-plane triangular antiferromagnet, Table I."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Easy-plane triangular antiferromagnet, Table I."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
@@ -85,97 +201,92 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">65 lines</span>
-  </summary>
-  <pre class="python" data-script="I060/compare.py"><code><span class="sd">"""The series column of Table I, using the square-root variable and Dlog Padés."""</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"27c93ade6f1aaaf567ec091de64b983ecc17d539b0621a268c14c934020e0f7c"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">statistics</span><span class="w"> </span><span class="kn">import</span> <span class="n">median</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">estimate</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">fit</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">dlog_pade</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+    <span class="c1"># Verify the rational identity through the last derivative coefficient.</span>
+    <span class="n">derivative</span> <span class="o">=</span> <span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">derivative</span><span class="p">()</span><span class="o">/</span><span class="n">series</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
+    <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">derivative</span><span class="p">)):</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">d</span><span class="o">*</span><span class="n">derivative</span><span class="p">[</span><span class="n">k</span><span class="o">-</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span><span class="n">d</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">denominator</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span> <span class="o">&lt;=</span> <span class="n">k</span><span class="p">)</span>
+        <span class="n">right</span> <span class="o">=</span> <span class="n">fit</span><span class="o">.</span><span class="n">numerator</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">if</span> <span class="n">k</span> <span class="o">&lt;=</span> <span class="n">m</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">left</span><span class="o">-</span><span class="n">right</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-8</span>
+    <span class="k">for</span> <span class="n">pole</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">poles</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">pole</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-10</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">pole</span><span class="o">.</span><span class="n">real</span> <span class="o">&lt;=</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">integrate</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
+        <span class="n">integral</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">((</span><span class="n">k</span><span class="o">+</span><span class="mf">.5</span><span class="p">)</span><span class="o">/</span><span class="n">count</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">))</span><span class="o">/</span><span class="n">count</span>
+        <span class="k">return</span> <span class="n">series</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">integral</span><span class="p">)</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">integrate</span><span class="p">(</span><span class="mi">16384</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">value</span><span class="o">-</span><span class="n">integrate</span><span class="p">(</span><span class="mi">8192</span><span class="p">))</span> <span class="o">&lt;</span> <span class="mf">1e-7</span>
+    <span class="k">return</span> <span class="n">value</span>
 
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">key</span><span class="p">])</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"moment"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">order</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span> <span class="o">==</span> <span class="mi">11</span>
+    <span class="c1"># λ = 1−(1−δ)². Each Dlog fit uses all eleven powers.</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">compose</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="mi">9</span><span class="p">))</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="p">[</span><span class="n">estimate</span><span class="p">(</span><span class="n">u</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="mi">10</span><span class="o">-</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span><span class="mi">5</span><span class="p">,</span><span class="mi">6</span><span class="p">)]</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">median</span><span class="p">(</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">estimates</span> <span class="k">if</span> <span class="n">t</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">dlog46</span><span class="o">=</span><span class="n">estimates</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">dlog55</span><span class="o">=</span><span class="n">estimates</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">dlog64</span><span class="o">=</span><span class="n">estimates</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">value</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]),</span> <span class="n">status</span><span class="o">=</span><span class="s2">"ungraded"</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">moment</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
-    <span class="n">u</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">compose</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">+</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">order</span><span class="o">-</span><span class="mi">2</span><span class="p">)))</span>
-    <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">u</span><span class="o">.</span><span class="n">pade_table</span><span class="p">(</span><span class="n">max_degree</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">at</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dlog</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"approximants"</span><span class="p">]:</span>
-        <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"m"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"n"</span><span class="p">]</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"eligible"</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">abs</span><span class="p">(</span><span class="n">i</span><span class="o">-</span><span class="n">j</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">i</span><span class="o">+</span><span class="n">j</span> <span class="o">&lt;</span> <span class="n">s</span><span class="o">.</span><span class="n">order</span><span class="o">-</span><span class="mi">3</span><span class="p">:</span>
-            <span class="k">continue</span>
-        <span class="c1"># Integrate the fitted logarithmic derivative on [0,1].</span>
-        <span class="n">fit</span> <span class="o">=</span> <span class="n">u</span><span class="o">.</span><span class="n">dlog_pade</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span>
-        <span class="k">def</span><span class="w"> </span><span class="nf">integral</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
-            <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">((</span><span class="n">i</span><span class="o">+</span><span class="mf">.5</span><span class="p">)</span><span class="o">/</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span><span class="o">/</span><span class="n">n</span>
-
-        <span class="n">previous</span> <span class="o">=</span> <span class="n">integral</span><span class="p">(</span><span class="mi">2048</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">4096</span><span class="p">,</span> <span class="mi">8192</span><span class="p">,</span> <span class="mi">16384</span><span class="p">,</span> <span class="mi">32768</span><span class="p">,</span> <span class="mi">65536</span><span class="p">,</span> <span class="mi">131072</span><span class="p">):</span>
-            <span class="n">value</span> <span class="o">=</span> <span class="n">integral</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">previous</span><span class="o">-</span><span class="n">value</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-5</span><span class="p">:</span>
-                <span class="k">break</span>
-            <span class="n">previous</span> <span class="o">=</span> <span class="n">value</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unresolved endpoint in [</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-        <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">u</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">math</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
-    <span class="k">return</span> <span class="n">median</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
-
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-
-<span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">alpha</span><span class="p">,</span> <span class="n">ref</span><span class="p">,</span> <span class="n">tol</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"0"</span><span class="p">,</span> <span class="s2">".403"</span><span class="p">,</span> <span class="mf">.005</span><span class="p">),</span> <span class="p">(</span><span class="s2">"0.4"</span><span class="p">,</span> <span class="s2">".314"</span><span class="p">,</span> <span class="mf">.018</span><span class="p">),</span> <span class="p">(</span><span class="s2">"0.6"</span><span class="p">,</span> <span class="s2">".283"</span><span class="p">,</span> <span class="mf">.023</span><span class="p">),</span>
-                        <span class="p">(</span><span class="s2">"0.8"</span><span class="p">,</span> <span class="s2">".245"</span><span class="p">,</span> <span class="mf">.026</span><span class="p">),</span> <span class="p">(</span><span class="s2">"1"</span><span class="p">,</span> <span class="s2">".198"</span><span class="p">,</span> <span class="mf">.034</span><span class="p">)]:</span>
-    <span class="n">s</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">alpha</span><span class="p">])</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"moment"</span><span class="p">)</span>
-    <span class="n">results</span><span class="p">[</span><span class="s2">"alpha_"</span><span class="o">+</span><span class="n">alpha</span><span class="p">,</span> <span class="s2">"moment"</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">order</span><span class="p">]</span> <span class="o">=</span> <span class="n">moment</span><span class="p">(</span><span class="n">s</span><span class="p">),</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">ref</span><span class="p">),</span> <span class="n">tol</span>
-
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
-    <span class="n">value</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">tol</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span> <span class="o">==</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">target</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="o">==</span> <span class="n">tol</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">tol</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">require</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"Exact coefficient changed at </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">)</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
-
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>I060/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/I060/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/I060/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/I060/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>I060/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <div class="pilot-nav"><a href="../overlays/I060/curve.csv" download>Numerical comparisons (CSV)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

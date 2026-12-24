@@ -1,0 +1,48 @@
+[
+  {
+    "calculation": "base",
+    "role": "paired",
+    "rows": 18,
+    "outside": 1,
+    "location": "Sec. 9, Eqs. [9.1]–[9.7]",
+    "scope": "FCC log partition function and specific heat",
+    "finding": "The FCC coefficient of K¹⁰ in log Z is 51686519/50400, or 1025.526171. This agrees with 1025.526… here. At seventh order 31.2416667 differs from 31.24168… by more than one last digit.",
+    "evidence": "The same FCC log series supplies the heat coefficients by multiplication by n(n−1). Power eleven is untested.",
+    "discrepancies": [
+      {
+        "observable": "logZ",
+        "power": "7",
+        "x": "",
+        "model": "fcc",
+        "role": "paired",
+        "source": "31.24168",
+        "actual": "31.241666666666667",
+        "residual": "-1.3333333331644326e-05",
+        "tolerance": "1e-05"
+      }
+    ]
+  },
+  {
+    "calculation": "additional",
+    "role": "paired",
+    "rows": 32,
+    "outside": 1,
+    "location": "Sec. 9, Eqs. [9.1]–[9.7]",
+    "scope": "BCC thermodynamics and order fluctuations on three lattices",
+    "finding": "The simple cubic coefficient at ninth order in Y/2 is 734.2073516. Equation [9.7] prints 1462.8909…. All other tested fluctuation and BCC thermodynamic coefficients agree.",
+    "evidence": "The printed fluctuation is Y/2. An independent exact trace gives 71047777/96768 at ninth order on the simple cubic lattice and agrees through all eight preceding powers. Even omitting the division by two gives 1468.4147032, so normalization alone cannot explain the difference. Its cause remains open. The FCC and BCC fluctuations reach powers seven and eight. BCC log Z and heat reach eight.",
+    "discrepancies": [
+      {
+        "observable": "Y",
+        "power": "9",
+        "x": "",
+        "model": "sc",
+        "role": "paired",
+        "source": "1462.8909",
+        "actual": "734.2073516038357",
+        "residual": "-728.6835483961644",
+        "tolerance": "0.0001"
+      }
+    ]
+  }
+]

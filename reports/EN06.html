@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Corner contribution to the entanglement entropy of an O(3) quantum critical point in 2+1 dimensions · GLC</title>
+  <title>EN06 · Corner contribution to the entanglement entropy of an O(3) quantum critical point in 2+1 dimensions · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,129 +27,879 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=EN06">Quantum LCE</a> / EN06</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=EN06">Inventory</a> / EN06</div>
   <h1>Corner contribution to the entanglement entropy of an O(3) quantum critical point in 2+1 dimensions</h1>
   <p>A. B. Kallin, E. M. Stoudenmire, P. Fendley, R. R. P. Singh, R. G. Melko</p>
   <p class="pub">J. Stat. Mech. (2014) P06009</p>
   <div class="sources">
     <a href="https://doi.org/10.1088/1742-5468/2014/06/P06009">DOI</a><a href="https://arxiv.org/abs/1401.3504">arXiv</a>
   </div>
-  <p class="related-collection">Also listed in <a href="../nlce/reports/EN06.html">Quantum NLCE</a> · Numerical linked-cluster expansions of quantum models, organized by cluster family and cutoff.</p>
-  <div class="reference-types">
-    <p><strong>Estimate</strong> · Extrapolated perturbative bilayer energy (1 check)</p>
-  </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Critical bilayer energy per spin
-<small>Eq. (3), Fig. 5 and the energy estimates on pp. 14–15</small>        </th>
-        <td>1 value</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
-    <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">18 lines</span>
-  </summary>
-  <pre class="python" data-script="EN06/reproduce.py"><code><span class="sd">"""Bilayer Heisenberg energy at the coupling used in Fig. 5."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">a</span><span class="p">,</span><span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]),</span><span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
-<span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span><span class="n">spin</span><span class="o">=</span><span class="mf">.5</span><span class="p">)</span>
-<span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Set the rung energy to one.</span>
-<span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">):</span>
-    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]):</span>
-        <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">site</span><span class="p">,</span><span class="n">site</span><span class="p">,</span><span class="n">step</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Expansion parameter J/J_perp.</span>
-<span class="c1"># Allow the translated square-lattice supports at twelfth order.</span>
-<span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">]],</span><span class="n">order</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span><span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-                      <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">6_000_000</span><span class="p">))</span>
-<span class="n">data</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">coefficients</span>
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">39 lines</span>
-  </summary>
-  <pre class="python" data-script="EN06/compare.py"><code><span class="sd">"""Eq. (3), Fig. 5 and pp. 14–15. Critical bilayer energy per spin."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">fsum</span>
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span>
-
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-
-<span class="n">series</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-<span class="n">require</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">order</span> <span class="o">==</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"Expected the twelve-term expansion plus its constant"</span><span class="p">)</span>
-
-<span class="c1"># Average the two pole-free Padés, converting from rung to in-plane energy units.</span>
-<span class="n">estimates</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">x</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="mf">2.522</span>
-<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
-    <span class="n">fit</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">pade</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="mi">12</span><span class="o">-</span><span class="n">m</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">imag</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-10</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">p</span><span class="o">.</span><span class="n">real</span> <span class="o">&lt;=</span> <span class="n">x</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">fit</span><span class="o">.</span><span class="n">poles</span><span class="p">):</span>
-        <span class="n">estimates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">fit</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">/</span> <span class="n">x</span><span class="p">)</span>
-<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="s2">"Check full-order Padé pole selection"</span><span class="p">)</span>
-<span class="n">values</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"bilayer"</span><span class="p">,</span> <span class="s2">"series energy"</span><span class="p">,</span> <span class="mi">12</span><span class="p">):</span> <span class="n">fsum</span><span class="p">(</span><span class="n">estimates</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">estimates</span><span class="p">)}</span>
-
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">source</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
-</code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>EN06/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/EN06/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/EN06/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/EN06/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>EN06/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 54 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 5 · Energy per spin</td><td>Paired</td><td>9</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 6 · Corner entropy, α = 1</td><td>Paired</td><td>9</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Fig. 6 · Corner entropy, α = 1.125</td><td>Paired</td><td>9</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Fig. 6 · Corner entropy, α = 1.25</td><td>Paired</td><td>9</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Fig. 6 · Corner entropy, α = 1.5</td><td>Paired</td><td>9</td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td>Fig. 6 · Corner entropy, α = 2</td><td>Paired</td><td>9</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Preprint Figs. 5–6 and Eq. (18)</h2>
+    <p>All nine energy markers and 45 corner markers agree at the same rectangle cutoffs. The five indices include the von Neumann limit. Larger rectangles and fitted slopes remain untested.</p>
+<p>Vector marker centers give the published values. Energy allowances include the marker radius. The corner allowance corresponds to 0.1 PDF point for coordinate quantization. Both sums keep each rung intact. The two definitions reuse clusters and are correlated.</p>    <a href="../data/EN06-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (6)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 199.353h5 M320 199.353h-5" stroke="currentColor"/>
+  <text x="51" y="204.153" class="ordinate">−1.125</text>
+  <path d="M58 158.707h5 M320 158.707h-5" stroke="currentColor"/>
+  <text x="51" y="163.507" class="ordinate">−1.124</text>
+  <path d="M58 118.061h5 M320 118.061h-5" stroke="currentColor"/>
+  <text x="51" y="122.861" class="ordinate">−1.123</text>
+  <path d="M58 77.415h5 M320 77.415h-5" stroke="currentColor"/>
+  <text x="51" y="82.215" class="ordinate">−1.122</text>
+  <path d="M58 36.769h5 M320 36.769h-5" stroke="currentColor"/>
+  <text x="51" y="41.569" class="ordinate">−1.121</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 189.0,172.951 307.018,202.184 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="5 6 7 8 9 10" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,58.72 126.703,58.047 177.078,172.375 223.403,172.375 266.521,178.914 307.018,202.279 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 199.353h5 M320 199.353h-5" stroke="currentColor"/>
+  <text x="51" y="204.153" class="ordinate">−1.125</text>
+  <path d="M58 158.707h5 M320 158.707h-5" stroke="currentColor"/>
+  <text x="51" y="163.507" class="ordinate">−1.124</text>
+  <path d="M58 118.061h5 M320 118.061h-5" stroke="currentColor"/>
+  <text x="51" y="122.861" class="ordinate">−1.123</text>
+  <path d="M58 77.415h5 M320 77.415h-5" stroke="currentColor"/>
+  <text x="51" y="82.215" class="ordinate">−1.122</text>
+  <path d="M58 36.769h5 M320 36.769h-5" stroke="currentColor"/>
+  <text x="51" y="41.569" class="ordinate">−1.121</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.764 189.0,172.991 307.018,202.207 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="5 6 7 8 9 10" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,58.699 126.703,58.043 177.078,172.386 223.403,172.385 266.521,178.881 307.018,202.257 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 189.0,43.721 307.018,43.721 307.018,202.279 189.0,202.279 70.982,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,43.721 189.0,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 189.0,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,63.057 126.703,63.057 177.078,63.057 223.403,63.057 266.521,63.057 307.018,63.057 307.018,182.943 266.521,182.943 223.403,182.943 177.078,182.943 126.703,182.943 70.982,182.943 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,63.057 126.703,63.057 177.078,63.057 223.403,63.057 266.521,63.057 307.018,63.057 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,182.943 126.703,182.943 177.078,182.943 223.403,182.943 266.521,182.943 307.018,182.943 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 200.92h5 M320 200.92h-5" stroke="currentColor"/>
+  <text x="51" y="205.72" class="ordinate">−1</text>
+  <path d="M58 161.96h5 M320 161.96h-5" stroke="currentColor"/>
+  <text x="51" y="166.76" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 84.04h5 M320 84.04h-5" stroke="currentColor"/>
+  <text x="51" y="88.84" class="ordinate">0.5</text>
+  <path d="M58 45.08h5 M320 45.08h-5" stroke="currentColor"/>
+  <text x="51" y="49.88" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.835" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="123.774" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="123.435" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="5 6 7 8 9 10" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.601" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="126.703" cy="122.929" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="177.078" cy="123.216" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="223.403" cy="123.198" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="266.521" cy="122.379" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="122.574" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
 </div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Mean side</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Area</span>
+</div>
+  <figcaption>Fig. 5 · Energy per spin. Comparison allowance on the difference plot (±7.693 × 10⁻⁵ to ±0.0001017).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-11">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 165.107h5 M320 165.107h-5" stroke="currentColor"/>
+  <text x="51" y="169.907" class="ordinate">−0.065</text>
+  <path d="M58 102.168h5 M320 102.168h-5" stroke="currentColor"/>
+  <text x="51" y="106.968" class="ordinate">−0.06</text>
+  <path d="M58 39.229h5 M320 39.229h-5" stroke="currentColor"/>
+  <text x="51" y="44.029" class="ordinate">−0.055</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="11 12 13" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.947 189.0,97.242 307.018,201.994 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="14 15 16 17 18 19" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 126.703,43.721 177.078,97.322 223.403,97.322 266.521,122.974 307.018,202.228 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 165.107h5 M320 165.107h-5" stroke="currentColor"/>
+  <text x="51" y="169.907" class="ordinate">−0.065</text>
+  <path d="M58 102.168h5 M320 102.168h-5" stroke="currentColor"/>
+  <text x="51" y="106.968" class="ordinate">−0.06</text>
+  <path d="M58 39.229h5 M320 39.229h-5" stroke="currentColor"/>
+  <text x="51" y="44.029" class="ordinate">−0.055</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="11 12 13" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.804 189.0,97.468 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="14 15 16 17 18 19" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.804 126.703,43.804 177.078,97.468 223.403,97.468 266.521,123.034 307.018,202.279 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 189.0,43.721 307.018,43.721 307.018,202.279 189.0,202.279 70.982,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,43.721 189.0,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 189.0,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 307.018,202.279 266.521,202.279 223.403,202.279 177.078,202.279 126.703,202.279 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 126.703,202.279 177.078,202.279 223.403,202.279 266.521,202.279 307.018,202.279 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 187.94h5 M320 187.94h-5" stroke="currentColor"/>
+  <text x="51" y="192.74" class="ordinate">−5</text>
+  <path d="M58 155.47h5 M320 155.47h-5" stroke="currentColor"/>
+  <text x="51" y="160.27" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 90.53h5 M320 90.53h-5" stroke="currentColor"/>
+  <text x="51" y="95.33" class="ordinate">2.5</text>
+  <path d="M58 58.06h5 M320 58.06h-5" stroke="currentColor"/>
+  <text x="51" y="62.86" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-5</tspan></text>  <text x="189" y="254" class="abscissa">Length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="11 12 13" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="108.278" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="146.349" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="152.399" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="14 15 16 17 18 19" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="131.589" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="126.703" cy="131.589" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="177.078" cy="138.056" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="223.403" cy="138.056" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="266.521" cy="129.193" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="128.302" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Mean side</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Area</span>
+</div>
+  <figcaption>Fig. 6 · Corner entropy, α = 1. Comparison allowance on the difference plot (±6.104 × 10⁻⁵).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-20">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 167.871h5 M320 167.871h-5" stroke="currentColor"/>
+  <text x="51" y="172.671" class="ordinate">−0.045</text>
+  <path d="M58 104.389h5 M320 104.389h-5" stroke="currentColor"/>
+  <text x="51" y="109.189" class="ordinate">−0.04</text>
+  <path d="M58 40.906h5 M320 40.906h-5" stroke="currentColor"/>
+  <text x="51" y="45.706" class="ordinate">−0.035</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="20 21 22" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.794 189.0,111.915 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="23 24 25 26 27 28" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 126.703,43.721 177.078,112.073 223.403,112.073 266.521,132.154 307.018,202.051 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 167.871h5 M320 167.871h-5" stroke="currentColor"/>
+  <text x="51" y="172.671" class="ordinate">−0.045</text>
+  <path d="M58 104.389h5 M320 104.389h-5" stroke="currentColor"/>
+  <text x="51" y="109.189" class="ordinate">−0.04</text>
+  <path d="M58 40.906h5 M320 40.906h-5" stroke="currentColor"/>
+  <text x="51" y="45.706" class="ordinate">−0.035</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="20 21 22" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.847 189.0,112.176 307.018,202.034 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="23 24 25 26 27 28" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.847 126.703,43.847 177.078,112.176 223.403,112.176 266.521,132.324 307.018,202.034 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 189.0,43.721 307.018,43.721 307.018,202.279 189.0,202.279 70.982,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,43.721 189.0,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 189.0,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 307.018,202.279 266.521,202.279 223.403,202.279 177.078,202.279 126.703,202.279 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 126.703,202.279 177.078,202.279 223.403,202.279 266.521,202.279 307.018,202.279 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 187.94h5 M320 187.94h-5" stroke="currentColor"/>
+  <text x="51" y="192.74" class="ordinate">−5</text>
+  <path d="M58 155.47h5 M320 155.47h-5" stroke="currentColor"/>
+  <text x="51" y="160.27" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 90.53h5 M320 90.53h-5" stroke="currentColor"/>
+  <text x="51" y="95.33" class="ordinate">2.5</text>
+  <path d="M58 58.06h5 M320 58.06h-5" stroke="currentColor"/>
+  <text x="51" y="62.86" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-5</tspan></text>  <text x="189" y="254" class="abscissa">Length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="20 21 22" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="128.416" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="149.668" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="97.888" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="23 24 25 26 27 28" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="135.919" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="126.703" cy="135.919" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="177.078" cy="133.47" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="223.403" cy="133.47" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="266.521" cy="140.4" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="121.199" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Mean side</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Area</span>
+</div>
+  <figcaption>Fig. 6 · Corner entropy, α = 1.125. Comparison allowance on the difference plot (±6.104 × 10⁻⁵).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-29">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 206.969h5 M320 206.969h-5" stroke="currentColor"/>
+  <text x="51" y="211.769" class="ordinate">−0.035</text>
+  <path d="M58 172.925h5 M320 172.925h-5" stroke="currentColor"/>
+  <text x="51" y="177.725" class="ordinate">−0.0325</text>
+  <path d="M58 138.882h5 M320 138.882h-5" stroke="currentColor"/>
+  <text x="51" y="143.682" class="ordinate">−0.03</text>
+  <path d="M58 104.839h5 M320 104.839h-5" stroke="currentColor"/>
+  <text x="51" y="109.639" class="ordinate">−0.0275</text>
+  <path d="M58 70.795h5 M320 70.795h-5" stroke="currentColor"/>
+  <text x="51" y="75.595" class="ordinate">−0.025</text>
+  <path d="M58 36.752h5 M320 36.752h-5" stroke="currentColor"/>
+  <text x="51" y="41.552" class="ordinate">−0.0225</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="29 30 31" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,44.062 189.0,120.106 307.018,202.114 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="32 33 34 35 36 37" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.9 126.703,43.9 177.078,120.11 223.403,120.11 266.521,138.334 307.018,202.118 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 206.969h5 M320 206.969h-5" stroke="currentColor"/>
+  <text x="51" y="211.769" class="ordinate">−0.035</text>
+  <path d="M58 172.925h5 M320 172.925h-5" stroke="currentColor"/>
+  <text x="51" y="177.725" class="ordinate">−0.0325</text>
+  <path d="M58 138.882h5 M320 138.882h-5" stroke="currentColor"/>
+  <text x="51" y="143.682" class="ordinate">−0.03</text>
+  <path d="M58 104.839h5 M320 104.839h-5" stroke="currentColor"/>
+  <text x="51" y="109.639" class="ordinate">−0.0275</text>
+  <path d="M58 70.795h5 M320 70.795h-5" stroke="currentColor"/>
+  <text x="51" y="75.595" class="ordinate">−0.025</text>
+  <path d="M58 36.752h5 M320 36.752h-5" stroke="currentColor"/>
+  <text x="51" y="41.552" class="ordinate">−0.0225</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="29 30 31" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 189.0,120.301 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="32 33 34 35 36 37" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 126.703,43.721 177.078,120.301 223.403,120.301 266.521,138.144 307.018,202.279 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 189.0,43.721 307.018,43.721 307.018,202.279 189.0,202.279 70.982,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,43.721 189.0,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 189.0,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 307.018,202.279 266.521,202.279 223.403,202.279 177.078,202.279 126.703,202.279 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 126.703,202.279 177.078,202.279 223.403,202.279 266.521,202.279 307.018,202.279 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 187.94h5 M320 187.94h-5" stroke="currentColor"/>
+  <text x="51" y="192.74" class="ordinate">−5</text>
+  <path d="M58 155.47h5 M320 155.47h-5" stroke="currentColor"/>
+  <text x="51" y="160.27" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 90.53h5 M320 90.53h-5" stroke="currentColor"/>
+  <text x="51" y="95.33" class="ordinate">2.5</text>
+  <path d="M58 58.06h5 M320 58.06h-5" stroke="currentColor"/>
+  <text x="51" y="62.86" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-5</tspan></text>  <text x="189" y="254" class="abscissa">Length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="29 30 31" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="90.451" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="141.65" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="138.792" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="32 33 34 35 36 37" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="105.863" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="126.703" cy="105.863" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="177.078" cy="141.245" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="223.403" cy="141.245" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="266.521" cy="104.914" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="138.399" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Mean side</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Area</span>
+</div>
+  <figcaption>Fig. 6 · Corner entropy, α = 1.25. Comparison allowance on the difference plot (±6.104 × 10⁻⁵).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-38">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 194.237h5 M320 194.237h-5" stroke="currentColor"/>
+  <text x="51" y="199.037" class="ordinate">−0.02</text>
+  <path d="M58 160.862h5 M320 160.862h-5" stroke="currentColor"/>
+  <text x="51" y="165.662" class="ordinate">−0.018</text>
+  <path d="M58 127.487h5 M320 127.487h-5" stroke="currentColor"/>
+  <text x="51" y="132.287" class="ordinate">−0.016</text>
+  <path d="M58 94.111h5 M320 94.111h-5" stroke="currentColor"/>
+  <text x="51" y="98.911" class="ordinate">−0.014</text>
+  <path d="M58 60.736h5 M320 60.736h-5" stroke="currentColor"/>
+  <text x="51" y="65.536" class="ordinate">−0.012</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="38 39 40" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.919 189.0,127.972 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="41 42 43 44 45 46" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 126.703,43.721 177.078,127.977 223.403,127.977 266.521,144.219 307.018,202.081 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 194.237h5 M320 194.237h-5" stroke="currentColor"/>
+  <text x="51" y="199.037" class="ordinate">−0.02</text>
+  <path d="M58 160.862h5 M320 160.862h-5" stroke="currentColor"/>
+  <text x="51" y="165.662" class="ordinate">−0.018</text>
+  <path d="M58 127.487h5 M320 127.487h-5" stroke="currentColor"/>
+  <text x="51" y="132.287" class="ordinate">−0.016</text>
+  <path d="M58 94.111h5 M320 94.111h-5" stroke="currentColor"/>
+  <text x="51" y="98.911" class="ordinate">−0.014</text>
+  <path d="M58 60.736h5 M320 60.736h-5" stroke="currentColor"/>
+  <text x="51" y="65.536" class="ordinate">−0.012</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="38 39 40" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.727 189.0,128.147 307.018,202.066 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="41 42 43 44 45 46" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.727 126.703,43.727 177.078,128.147 223.403,128.147 266.521,144.33 307.018,202.066 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 189.0,43.721 307.018,43.721 307.018,202.279 189.0,202.279 70.982,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,43.721 189.0,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 189.0,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 307.018,202.279 266.521,202.279 223.403,202.279 177.078,202.279 126.703,202.279 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 126.703,202.279 177.078,202.279 223.403,202.279 266.521,202.279 307.018,202.279 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 187.94h5 M320 187.94h-5" stroke="currentColor"/>
+  <text x="51" y="192.74" class="ordinate">−5</text>
+  <path d="M58 155.47h5 M320 155.47h-5" stroke="currentColor"/>
+  <text x="51" y="160.27" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 90.53h5 M320 90.53h-5" stroke="currentColor"/>
+  <text x="51" y="95.33" class="ordinate">2.5</text>
+  <path d="M58 58.06h5 M320 58.06h-5" stroke="currentColor"/>
+  <text x="51" y="62.86" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-5</tspan></text>  <text x="189" y="254" class="abscissa">Length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="38 39 40" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="108.069" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="136.678" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="106.365" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="41 42 43 44 45 46" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.48" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="126.703" cy="123.48" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="177.078" cy="136.291" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="223.403" cy="136.291" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="266.521" cy="131.663" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="121.77" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Mean side</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Area</span>
+</div>
+  <figcaption>Fig. 6 · Corner entropy, α = 1.5. Comparison allowance on the difference plot (±6.104 × 10⁻⁵).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-47">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 181.392h5 M320 181.392h-5" stroke="currentColor"/>
+  <text x="51" y="186.192" class="ordinate">−0.01</text>
+  <path d="M58 132.026h5 M320 132.026h-5" stroke="currentColor"/>
+  <text x="51" y="136.826" class="ordinate">−0.008</text>
+  <path d="M58 82.66h5 M320 82.66h-5" stroke="currentColor"/>
+  <text x="51" y="87.46" class="ordinate">−0.006</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="47 48 49" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 189.0,133.811 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="50 51 52 53 54 55" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,44.179 126.703,44.179 177.078,133.518 223.403,133.518 266.521,149.284 307.018,201.836 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 181.392h5 M320 181.392h-5" stroke="currentColor"/>
+  <text x="51" y="186.192" class="ordinate">−0.01</text>
+  <path d="M58 132.026h5 M320 132.026h-5" stroke="currentColor"/>
+  <text x="51" y="136.826" class="ordinate">−0.008</text>
+  <path d="M58 82.66h5 M320 82.66h-5" stroke="currentColor"/>
+  <text x="51" y="87.46" class="ordinate">−0.006</text>
+  <text x="189" y="254" class="abscissa">Length ℓ</text>
+  <g data-lines="47 48 49" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.845 189.0,133.607 307.018,202.183 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="50 51 52 53 54 55" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.845 126.703,43.845 177.078,133.607 223.403,133.607 266.521,149.491 307.018,202.183 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Length ℓ">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 189.0,43.721 307.018,43.721 307.018,202.279 189.0,202.279 70.982,202.279 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,43.721 189.0,43.721 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 189.0,202.279 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 307.018,202.279 266.521,202.279 223.403,202.279 177.078,202.279 126.703,202.279 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 126.703,43.721 177.078,43.721 223.403,43.721 266.521,43.721 307.018,43.721 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 126.703,202.279 177.078,202.279 223.403,202.279 266.521,202.279 307.018,202.279 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">2</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">2.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">2.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">2.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">3</text>
+  <path d="M58 187.94h5 M320 187.94h-5" stroke="currentColor"/>
+  <text x="51" y="192.74" class="ordinate">−5</text>
+  <path d="M58 155.47h5 M320 155.47h-5" stroke="currentColor"/>
+  <text x="51" y="160.27" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 90.53h5 M320 90.53h-5" stroke="currentColor"/>
+  <text x="51" y="95.33" class="ordinate">2.5</text>
+  <path d="M58 58.06h5 M320 58.06h-5" stroke="currentColor"/>
+  <text x="51" y="62.86" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-5</tspan></text>  <text x="189" y="254" class="abscissa">Length ℓ</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="47 48 49" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="129.541" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="112.279" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="117.925" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="50 51 52 53 54 55" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="105.438" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="126.703" cy="105.438" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="177.078" cy="127.684" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="223.403" cy="127.684" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="266.521" cy="133.902" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="141.224" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>Mean side</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Area</span>
+</div>
+  <figcaption>Fig. 6 · Corner entropy, α = 2. Comparison allowance on the difference plot (±6.104 × 10⁻⁵).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 5 · Energy per spin.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 5 · Energy per spin">
+  <thead><tr><th scope="col">Term</th><th scope="col">Length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Mean side</td><td>2.0</td><td>-1.1211710262</td><td>-1.1211720975944062</td><td>-1.0714e-06</td><td>0.00010174395</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Mean side</td><td>2.5</td><td>-1.1243504451</td><td>-1.1243514379171362</td><td>-9.9282e-07</td><td>0.00010174395</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Mean side</td><td>3.0</td><td>-1.1250696579</td><td>-1.1250702163719384</td><td>-5.5847e-07</td><td>0.00010174395</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Area</td><td>2.0</td><td>-1.1215400477</td><td>-1.121539535302704</td><td>5.124e-07</td><td>7.6928119e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Area</td><td>2.23606798</td><td>-1.1215234881</td><td>-1.1215233970983727</td><td>9.1002e-08</td><td>7.6928119e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Area</td><td>2.44948974</td><td>-1.1243362744</td><td>-1.1243365514447532</td><td>-2.7704e-07</td><td>7.6928119e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Area</td><td>2.64575131</td><td>-1.1243362744</td><td>-1.1243365287481952</td><td>-2.5435e-07</td><td>7.6928119e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Area</td><td>2.82842712</td><td>-1.1244971409</td><td>-1.1244963440992901</td><td>7.968e-07</td><td>7.6928119e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Area</td><td>3.0</td><td>-1.1250719997</td><td>-1.1250714525148975</td><td>5.4719e-07</td><td>7.6928119e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-11">
+  <figcaption>Fig. 6 · Corner entropy, α = 1.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6 · Corner entropy, α = 1">
+  <thead><tr><th scope="col">Term</th><th scope="col">Length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-11-row-11" data-row="11"><td>Mean side</td><td>2.0</td><td>-0.0553747906</td><td>-0.05536345583374211</td><td>1.1335e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-12" data-row="12"><td>Mean side</td><td>2.5</td><td>-0.0596086528</td><td>-0.05962662980245195</td><td>-1.7977e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-13" data-row="13"><td>Mean side</td><td>3.0</td><td>-0.0679303852</td><td>-0.06795302077026064</td><td>-2.2636e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-14" data-row="14"><td>Area</td><td>2.0</td><td>-0.0553568425</td><td>-0.05536345583374211</td><td>-6.6133e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-15" data-row="15"><td>Area</td><td>2.23606798</td><td>-0.0553568425</td><td>-0.05536345583374211</td><td>-6.6133e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-16" data-row="16"><td>Area</td><td>2.44948974</td><td>-0.0596150375</td><td>-0.05962662980245195</td><td>-1.1592e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-17" data-row="17"><td>Area</td><td>2.64575131</td><td>-0.0596150375</td><td>-0.05962662980245195</td><td>-1.1592e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-18" data-row="18"><td>Area</td><td>2.82842712</td><td>-0.0616528906</td><td>-0.06165765908532579</td><td>-4.7685e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-11-row-19" data-row="19"><td>Area</td><td>3.0</td><td>-0.0679489387</td><td>-0.06795302077026064</td><td>-4.0821e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-20">
+  <figcaption>Fig. 6 · Corner entropy, α = 1.125.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6 · Corner entropy, α = 1.125">
+  <thead><tr><th scope="col">Term</th><th scope="col">Length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-20-row-20" data-row="20"><td>Mean side</td><td>2.0</td><td>-0.0352274377</td><td>-0.035231607696899835</td><td>-4.17e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-21" data-row="21"><td>Mean side</td><td>2.5</td><td>-0.0405927673</td><td>-0.040613300109233946</td><td>-2.0533e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-22" data-row="22"><td>Mean side</td><td>3.0</td><td>-0.0477100386</td><td>-0.04769070357488841</td><td>1.9335e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-23" data-row="23"><td>Area</td><td>2.0</td><td>-0.0352216607</td><td>-0.035231607696899835</td><td>-9.947e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-24" data-row="24"><td>Area</td><td>2.23606798</td><td>-0.0352216607</td><td>-0.035231607696899835</td><td>-9.947e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-25" data-row="25"><td>Area</td><td>2.44948974</td><td>-0.0406052387</td><td>-0.040613300109233946</td><td>-8.0614e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-26" data-row="26"><td>Area</td><td>2.64575131</td><td>-0.0406052387</td><td>-0.040613300109233946</td><td>-8.0614e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-27" data-row="27"><td>Area</td><td>2.82842712</td><td>-0.0421868509</td><td>-0.042200247888162234</td><td>-1.3397e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-20-row-28" data-row="28"><td>Area</td><td>3.0</td><td>-0.0476920906</td><td>-0.04769070357488841</td><td>1.387e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-29">
+  <figcaption>Fig. 6 · Corner entropy, α = 1.25.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6 · Corner entropy, α = 1.25">
+  <thead><tr><th scope="col">Term</th><th scope="col">Length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-29-row-29" data-row="29"><td>Mean side</td><td>2.0</td><td>-0.0230368394</td><td>-0.023011778639954506</td><td>2.5061e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-30" data-row="30"><td>Mean side</td><td>2.5</td><td>-0.0286211501</td><td>-0.028635509649391978</td><td>-1.436e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-31" data-row="31"><td>Mean side</td><td>3.0</td><td>-0.0346434602</td><td>-0.034655619349255096</td><td>-1.2159e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-32" data-row="32"><td>Area</td><td>2.0</td><td>-0.0230249734</td><td>-0.023011778639954506</td><td>1.3195e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-33" data-row="33"><td>Area</td><td>2.23606798</td><td>-0.0230249734</td><td>-0.023011778639954506</td><td>1.3195e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-34" data-row="34"><td>Area</td><td>2.44948974</td><td>-0.0286214621</td><td>-0.028635509649391978</td><td>-1.4048e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-35" data-row="35"><td>Area</td><td>2.64575131</td><td>-0.0286214621</td><td>-0.028635509649391978</td><td>-1.4048e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-36" data-row="36"><td>Area</td><td>2.82842712</td><td>-0.0299597465</td><td>-0.02994582158566251</td><td>1.3925e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-29-row-37" data-row="37"><td>Area</td><td>3.0</td><td>-0.0346437629</td><td>-0.034655619349255096</td><td>-1.1856e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-38">
+  <figcaption>Fig. 6 · Corner entropy, α = 1.5.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6 · Corner entropy, α = 1.5">
+  <thead><tr><th scope="col">Term</th><th scope="col">Length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-38-row-38" data-row="38"><td>Mean side</td><td>2.0</td><td>-0.0109922285</td><td>-0.010980732201632796</td><td>1.1496e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-39" data-row="39"><td>Mean side</td><td>2.5</td><td>-0.0160290633</td><td>-0.016039594807483</td><td>-1.0532e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-40" data-row="40"><td>Mean side</td><td>3.0</td><td>-0.0204819159</td><td>-0.020469107804130304</td><td>1.2808e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-41" data-row="41"><td>Area</td><td>2.0</td><td>-0.0109803625</td><td>-0.010980732201632796</td><td>-3.697e-07</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-42" data-row="42"><td>Area</td><td>2.23606798</td><td>-0.0109803625</td><td>-0.010980732201632796</td><td>-3.697e-07</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-43" data-row="43"><td>Area</td><td>2.44948974</td><td>-0.0160293613</td><td>-0.016039594807483</td><td>-1.0234e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-44" data-row="44"><td>Area</td><td>2.64575131</td><td>-0.0160293613</td><td>-0.016039594807483</td><td>-1.0234e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-45" data-row="45"><td>Area</td><td>2.82842712</td><td>-0.0170026726</td><td>-0.01700934282240385</td><td>-6.6702e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-38-row-46" data-row="46"><td>Area</td><td>3.0</td><td>-0.0204700545</td><td>-0.020469107804130304</td><td>9.467e-07</td><td>6.1040124e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-47">
+  <figcaption>Fig. 6 · Corner entropy, α = 2.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 6 · Corner entropy, α = 2">
+  <thead><tr><th scope="col">Term</th><th scope="col">Length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-47-row-47" data-row="47"><td>Mean side</td><td>2.0</td><td>-0.0044224331</td><td>-0.004427469501717627</td><td>-5.0364e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-48" data-row="48"><td>Mean side</td><td>2.5</td><td>-0.0080723133</td><td>-0.008064058543819886</td><td>8.2548e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-49" data-row="49"><td>Mean side</td><td>3.0</td><td>-0.0108462225</td><td>-0.010842315338644073</td><td>3.9072e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-50" data-row="50"><td>Area</td><td>2.0</td><td>-0.0044409913</td><td>-0.004427469501717627</td><td>1.3522e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-51" data-row="51"><td>Area</td><td>2.23606798</td><td>-0.0044409913</td><td>-0.004427469501717627</td><td>1.3522e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-52" data-row="52"><td>Area</td><td>2.44948974</td><td>-0.0080604519</td><td>-0.008064058543819886</td><td>-3.6066e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-53" data-row="53"><td>Area</td><td>2.64575131</td><td>-0.0080604519</td><td>-0.008064058543819886</td><td>-3.6066e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-54" data-row="54"><td>Area</td><td>2.82842712</td><td>-0.0086991863</td><td>-0.008707580493292863</td><td>-8.3942e-06</td><td>6.1040124e-05</td><td>inside</td></tr>
+  <tr id="table-47-row-55" data-row="55"><td>Area</td><td>3.0</td><td>-0.0108282838</td><td>-0.010842315338644073</td><td>-1.4032e-05</td><td>6.1040124e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Heisenberg bilayer at J⊥/J = 2.522. Energy per spin and single-corner entanglement are shown against ℓ. For mean edge length ℓ = (a+b)/2 the cutoffs are 2, 2.5 and 3. For area ℓ = √(ab) they span four to nine rungs. The paper reaches mean side 4.5 and area 20. Different cutoffs can give identical corner sums when only strips are added.</summary>
+      <p class="pub">Preprint Figs. 5–6 and Eq. (18)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/EN06/calculation.zip" download="EN06.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Bilayer square antiferromagnet, Figs. 5 and 6. Energy per spin and one corner."""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">.5</span><span class="p">)</span>
+<span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">,[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span><span class="mf">2.522</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">layer</span> <span class="ow">in</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="n">b</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]):</span>
+        <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">layer</span><span class="p">,</span><span class="n">layer</span><span class="p">,</span><span class="n">shift</span><span class="p">,</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># O1=(nx+ny)/2 corresponds to GLC order nx+ny-2. O2 counts rungs.</span>
+<span class="n">out</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span><span class="n">ordering</span><span class="p">,</span><span class="n">n</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"average"</span><span class="p">,</span><span class="s2">"arithmetic"</span><span class="p">,</span><span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s2">"area"</span><span class="p">,</span><span class="s2">"area"</span><span class="p">,</span><span class="mi">9</span><span class="p">)]:</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">rectangles</span><span class="p">(</span><span class="n">ordering</span><span class="o">=</span><span class="n">ordering</span><span class="p">),</span>
+                    <span class="n">order</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">ground_state</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+    <span class="n">cuts</span> <span class="o">=</span> <span class="p">[([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="mf">.5</span><span class="p">),</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="mf">.5</span><span class="p">)]</span>
+    <span class="n">corner</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">renyi_entropy</span><span class="p">(</span><span class="n">calc</span><span class="p">,</span> <span class="n">planes</span><span class="o">=</span><span class="n">cuts</span><span class="p">,</span> <span class="n">indices</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mf">1.125</span><span class="p">,</span> <span class="mf">1.25</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">threads</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">[</span><span class="s2">"corner_"</span> <span class="o">+</span> <span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">corner</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"95f2ef98b9247134d6205020b9ffece8c6bf0434aca48278be4fe8ff361a9c47"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">energy</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">NLCEResult</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"average"</span><span class="p">,</span> <span class="s2">"area"</span><span class="p">)}</span>
+<span class="n">corner</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">NLCEEntanglement</span><span class="p">(</span><span class="n">raw</span><span class="p">[</span><span class="s2">"corner_"</span> <span class="o">+</span> <span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">energy</span><span class="p">}</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">k</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"cutoff"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="n">energy</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">order</span> <span class="ow">and</span> <span class="n">n</span> <span class="o">&lt;=</span> <span class="n">corner</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">order</span>
+    <span class="n">ell</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">n</span><span class="o">/</span><span class="mi">2</span> <span class="k">if</span> <span class="n">k</span> <span class="o">==</span> <span class="s2">"average"</span> <span class="k">else</span> <span class="n">n</span><span class="o">**</span><span class="mf">.5</span>
+    <span class="k">assert</span> <span class="nb">abs</span><span class="p">(</span><span class="n">ell</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]))</span> <span class="o">&lt;</span> <span class="mf">1e-8</span>
+    <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"alpha"</span><span class="p">]:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">corner</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">entropy</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"alpha"</span><span class="p">]))</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">v</span> <span class="o">=</span> <span class="n">energy</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">v</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">v</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"outside"</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">w</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">w</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">w</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/EN06.csv" download>Readings (CSV)</a><a href="../data/EN06.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" aria-current="page">Tutorials</a>
-      <a href="../verification.html" >Verification</a>
+      <a href="../inventory.html" >Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -578,6 +578,10 @@
 <td>Request an energy derivative at zero temperature. Read its named series.</td>
 </tr>
 <tr>
+<td><a href="response.html#equal-time-cumulants"><code>calc.add_cumulants</code></a></td>
+<td>Request connected equal-time cumulants of translated onsite sums.</td>
+</tr>
+<tr>
 <td><a href="response.html#when-does-a-query-start-a-calculation"><code>calc.add_covariances</code></a></td>
 <td>Save equal-time data for named thermal sources.</td>
 </tr>
@@ -588,6 +592,10 @@
 <tr>
 <td><a href="response.html#selecting-means-and-responses"><code>calc.add_susceptibility</code></a></td>
 <td>Add one diagonal or mixed response by name.</td>
+</tr>
+<tr>
+<td><a href="frequency-moments.html#quantum-fisher-information"><code>calc.add_quantum_fisher_information</code></a></td>
+<td>Expand the unitary Fisher matrix. Read with <code>qfi</code> and <code>qfi_at</code>.</td>
 </tr>
 <tr>
 <td><a href="frequency-moments.html#thermal-series"><code>calc.add_frequency_moments</code></a></td>
@@ -666,11 +674,23 @@
 </tr>
 <tr>
 <td><code>static_response(per="site")</code></td>
-<td><a href="response.html#ground-state-derivatives">Ground-state energy derivatives, susceptibility and stiffness</a></td>
+<td><a href="response.html#ground-state-derivatives">Ground-state energy derivatives, susceptibility and stiffness</a>, <a href="response.html#susceptibility-and-a-selected-gap-from-inverse-response">selected gap</a></td>
+</tr>
+<tr>
+<td><code>qfi</code>, <code>qfi_at</code>, <code>quantum_variance</code></td>
+<td><a href="frequency-moments.html#quantum-fisher-information">Fisher information and the separate quantum variance</a></td>
 </tr>
 <tr>
 <td><code>frequency_moments</code>, <code>frequency_correlation</code></td>
 <td><a href="frequency-moments.html#what-is-returned">Momentum and real-space frequency moments</a></td>
+</tr>
+<tr>
+<td><code>cumulant</code></td>
+<td><a href="response.html#equal-time-cumulants">Equal-time cumulants</a></td>
+</tr>
+<tr>
+<td><code>susceptibility_at</code></td>
+<td><a href="response.html#static-susceptibility-at-any-momentum">Connected static response at a specified displacement</a></td>
 </tr>
 <tr>
 <td><code>static_structure_factor</code>, <code>variance</code>, <code>covariance</code>, <code>covariance_tensor</code></td>
@@ -898,6 +918,18 @@
 <td><a href="hamiltonians.html#infinite-cylinders">Cylinder translations and transverse momentum tolerance</a>.</td>
 </tr>
 <tr>
+<td><code>orders</code></td>
+<td><a href="response.html#equal-time-cumulants">Cumulant orders to compute</a>.</td>
+</tr>
+<tr>
+<td><code>reference_branch</code></td>
+<td><a href="references.html#ising-axes-and-a-longitudinal-shift">Explicit continuation of a specified Ising phase</a>.</td>
+</tr>
+<tr>
+<td><code>gap</code></td>
+<td><a href="response.html#susceptibility-and-a-selected-gap-from-inverse-response">Include a selected gap in the inverse response</a>.</td>
+</tr>
+<tr>
 <td><code>axes</code>, <code>auxiliary_field</code></td>
 <td><a href="references.html#ising-axes-and-a-longitudinal-shift">Ising axes and optional signed longitudinal shift</a>.</td>
 </tr>
@@ -948,6 +980,10 @@
 <tr>
 <td><code>kind</code>, <code>contact</code>, <code>a_power</code>, <code>b_power</code>, <code>wavevector</code></td>
 <td><a href="response.html#ground-state-derivatives">Energy derivatives</a>, quadratic insertion, powers of the expansion parameter and modulation of the linear insertion.</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>Select <code>"auto"</code>, <code>"direct"</code> or <code>"inverse_moment"</code> for a <a href="response.html#ground-state-derivatives">static response</a>.</td>
 </tr>
 <tr>
 <td><code>levels</code>, <code>particle_grading</code></td>

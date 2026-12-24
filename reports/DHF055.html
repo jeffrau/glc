@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Strong-coupling approach to the magnetization process of polymerized quantum spin chains · GLC</title>
+  <title>DHF055 · Strong-coupling approach to the magnetization process of polymerized quantum spin chains · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,47 +27,155 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF055">Quantum LCE</a> / DHF055</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=DHF055">Inventory</a> / DHF055</div>
   <h1>Strong-coupling approach to the magnetization process of polymerized quantum spin chains</h1>
   <p>A. Honecker</p>
   <p class="pub">Physical Review B 59, 6790–6794 (1999)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.59.6790">DOI</a><a href="https://arxiv.org/abs/cond-mat/9808312">arXiv</a>
   </div>
-  <div class="reference-types">
-    <p><strong>Finite-lattice series</strong> · Exact symbolic recurrences on finite chains. Outside direct graph LCE scope. Eq. (15) gap excluded (76 checks)</p>
-    <p><strong>Finite-lattice series</strong> · Exact symbolic recurrences on finite chains. Outside direct graph LCE scope. Eq. (15) gap excluded (549 points)</p>
-  </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Honecker, cond-mat/9808312v1, pp. 2–3
-        </th>
-        <td>76 coefficients</td>
-        <td>6</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="points"><strong>Figure data</strong> · 549 sampled points, 104 outside tolerance. Counted separately.</p>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 76 coefficients · 6 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Lower critical field</td><td>Paired</td><td>29</td><td>2</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Upper critical field</td><td>Paired</td><td>33</td><td>4</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Triplet gap</td><td>Paired</td><td>14</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Eqs. (10), (12)–(15)</h2>
+    <p>Equation (12) prints two fourth powers in the lower trimer boundary. Moving the second contribution to power five would match both calculated terms. The table retains the literal sum at power four and the implicit zero at five.</p>
+<p>In Eqs. (14) and (15), multiplying the printed upper fields by J/J′ shifts the powers by one. At powers five and six the calculated pairs are (0.1484375, 0.021484375) and (−0.09375, −0.09765625). The printed pairs are (0.296875, 0) and (−0.1875, 0). Neither discrepancy can be resolved by an exponent change alone. For period three, Eq. (2) in the one-third plateau supplement of Honecker and Läuchli (HT271, Ref. 21) reduces at J₃ = 0 to 19/128 and 11/512. Both coefficients agree with GLC. The accompanying Maple and Mathematica files give 19/64 and zero, just as Eq. (14) does. The displayed equation supports a correction to the printed period-three series. The cause of the conflicting versions and the period-four result remain open.</p>    <a href="../data/DHF055-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Lower critical field. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Lower critical field">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Inverse, period 3</td><td>2</td><td>1.0</td><td>1.0</td><td>0</td><td>2.2e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Inverse, period 3</td><td>3</td><td>1.5</td><td>1.5</td><td>0</td><td>3.2e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Inverse, period 3</td><td>4</td><td>0.0</td><td>-1.0842021724855044e-19</td><td>-1.0842e-19</td><td>2e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Inverse, period 3</td><td>5</td><td>-3.34375</td><td>-3.34375</td><td>0</td><td>6.8874999999999995e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Inverse, period 3</td><td>6</td><td>-4.62890625</td><td>-4.62890625</td><td>0</td><td>9.4578125e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Inverse, period 3</td><td>7</td><td>3.30078125</td><td>3.30078125</td><td>0</td><td>6.8015625e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Inverse, period 3</td><td>8</td><td>21.863972981770832</td><td>21.863972981770832</td><td>0</td><td>4.3927945963541666e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Inverse, period 3</td><td>9</td><td>25.455352783203125</td><td>25.455352783203125</td><td>0</td><td>5.1110705566406255e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Inverse, period 3</td><td>10</td><td>-43.82021176373517</td><td>-43.82021176373517</td><td>0</td><td>8.784042352747034e-11</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>Inverse, period 3</td><td>11</td><td>-186.80230563363912</td><td>-186.80230563363912</td><td>0</td><td>3.7380461126727823e-10</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Inverse, period 4</td><td>1</td><td>1.0</td><td>1.0</td><td>0</td><td>2.2e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Inverse, period 4</td><td>2</td><td>0.5</td><td>0.5</td><td>0</td><td>1.2e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>Inverse, period 4</td><td>3</td><td>0.25</td><td>0.25</td><td>0</td><td>7e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>Inverse, period 4</td><td>4</td><td>0.25</td><td>0.25</td><td>0</td><td>7e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>Inverse, period 4</td><td>5</td><td>-0.15625</td><td>-0.15625</td><td>0</td><td>5.125e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>Inverse, period 4</td><td>6</td><td>-0.640625</td><td>-0.640625</td><td>0</td><td>1.48125e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>Inverse, period 4</td><td>7</td><td>-0.78515625</td><td>-0.78515625</td><td>0</td><td>1.7703125e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>Inverse, period 4</td><td>8</td><td>-0.24267578125</td><td>-0.24267578125</td><td>0</td><td>6.853515625e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>Inverse, period 4</td><td>9</td><td>1.4510498046875</td><td>1.4510498046875</td><td>0</td><td>3.1020996093749998e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>Inverse, period 4</td><td>10</td><td>3.23052978515625</td><td>3.23052978515625</td><td>0</td><td>6.6610595703124996e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>Inverse, period 4</td><td>11</td><td>2.7594757080078125</td><td>2.7594757080078125</td><td>0</td><td>5.718951416015625e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>Period 3</td><td>1</td><td>0.8888888888888888</td><td>0.8888888888888888</td><td>0</td><td>1.9777777777777775e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>Period 3</td><td>2</td><td>0.26049382716049385</td><td>0.26049382716049385</td><td>0</td><td>7.209876543209878e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>Period 3</td><td>3</td><td>-0.05901310775796372</td><td>-0.05901310775796372</td><td>0</td><td>3.180262155159274e-13</td><td>inside</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>Period 3</td><td>4</td><td>0.06688176531266171</td><td>0.04025725986045487</td><td class="outside-allowance" title="Outside the recorded allowance">-0.026625</td><td>3.3376353062532344e-13</td><td>outside</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>Period 3</td><td>5</td><td>0.0</td><td>0.02662450545220683</td><td class="outside-allowance" title="Outside the recorded allowance">0.026625</td><td>2e-13</td><td>outside</td></tr>
+  <tr id="table-2-row-72" data-row="72"><td>Period 4</td><td>0</td><td>0.6589186225978911</td><td>0.6589186225978911</td><td>0</td><td>1.5178372451957822e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-73" data-row="73"><td>Period 4</td><td>1</td><td>0.6919309996781483</td><td>0.6919309996781482</td><td>-1.1102e-16</td><td>1.5838619993562966e-12</td><td>inside</td></tr>
+  <tr id="table-2-row-74" data-row="74"><td>Period 4</td><td>2</td><td>0.20889636585577523</td><td>0.20889636585577523</td><td>0</td><td>6.177927317115505e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-12">
+  <figcaption>Upper critical field. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Upper critical field">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-12-row-12" data-row="12"><td>Inverse, period 3</td><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>2.2e-12</td><td>inside</td></tr>
+  <tr id="table-12-row-13" data-row="13"><td>Inverse, period 3</td><td>1</td><td>0.5</td><td>0.5</td><td>0</td><td>1.2e-12</td><td>inside</td></tr>
+  <tr id="table-12-row-14" data-row="14"><td>Inverse, period 3</td><td>2</td><td>0.0</td><td>0.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-15" data-row="15"><td>Inverse, period 3</td><td>3</td><td>-0.25</td><td>-0.25</td><td>0</td><td>7e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-16" data-row="16"><td>Inverse, period 3</td><td>4</td><td>-0.078125</td><td>-0.078125</td><td>0</td><td>3.5625e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-17" data-row="17"><td>Inverse, period 3</td><td>5</td><td>0.296875</td><td>0.1484375</td><td class="outside-allowance" title="Outside the recorded allowance">-0.14844</td><td>7.937499999999999e-13</td><td>outside</td></tr>
+  <tr id="table-12-row-18" data-row="18"><td>Inverse, period 3</td><td>6</td><td>0.0</td><td>0.021484375</td><td class="outside-allowance" title="Outside the recorded allowance">0.021484</td><td>2e-13</td><td>outside</td></tr>
+  <tr id="table-12-row-19" data-row="19"><td>Inverse, period 3</td><td>7</td><td>-0.1607666015625</td><td>-0.1607666015625</td><td>0</td><td>5.21533203125e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-20" data-row="20"><td>Inverse, period 3</td><td>8</td><td>0.021357218424479168</td><td>0.021357218424479164</td><td>-3.4694e-18</td><td>2.4271443684895834e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-21" data-row="21"><td>Inverse, period 3</td><td>9</td><td>0.16302659776475695</td><td>0.16302659776475695</td><td>0</td><td>5.260531955295139e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-22" data-row="22"><td>Inverse, period 3</td><td>10</td><td>-0.1250067463627568</td><td>-0.1250067463627568</td><td>0</td><td>4.500134927255136e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-23" data-row="23"><td>Inverse, period 3</td><td>11</td><td>-0.19575691959004343</td><td>-0.19575691959004343</td><td>0</td><td>5.915138391800868e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-35" data-row="35"><td>Inverse, period 4</td><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>2.2e-12</td><td>inside</td></tr>
+  <tr id="table-12-row-36" data-row="36"><td>Inverse, period 4</td><td>1</td><td>0.5</td><td>0.5</td><td>0</td><td>1.2e-12</td><td>inside</td></tr>
+  <tr id="table-12-row-37" data-row="37"><td>Inverse, period 4</td><td>2</td><td>0.25</td><td>0.25</td><td>0</td><td>7e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-38" data-row="38"><td>Inverse, period 4</td><td>3</td><td>0.0</td><td>0.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-39" data-row="39"><td>Inverse, period 4</td><td>4</td><td>-0.0625</td><td>-0.0625</td><td>0</td><td>3.2500000000000003e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-40" data-row="40"><td>Inverse, period 4</td><td>5</td><td>-0.1875</td><td>-0.09375</td><td class="outside-allowance" title="Outside the recorded allowance">0.09375</td><td>5.750000000000001e-13</td><td>outside</td></tr>
+  <tr id="table-12-row-41" data-row="41"><td>Inverse, period 4</td><td>6</td><td>0.0</td><td>-0.09765625</td><td class="outside-allowance" title="Outside the recorded allowance">-0.097656</td><td>2e-13</td><td>outside</td></tr>
+  <tr id="table-12-row-42" data-row="42"><td>Inverse, period 4</td><td>7</td><td>-0.013671875</td><td>-0.013671875</td><td>0</td><td>2.2734375000000001e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-43" data-row="43"><td>Inverse, period 4</td><td>8</td><td>0.109619140625</td><td>0.109619140625</td><td>0</td><td>4.1923828125e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-44" data-row="44"><td>Inverse, period 4</td><td>9</td><td>0.174560546875</td><td>0.174560546875</td><td>0</td><td>5.4912109375e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-45" data-row="45"><td>Inverse, period 4</td><td>10</td><td>0.1000213623046875</td><td>0.1000213623046875</td><td>0</td><td>4.00042724609375e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-46" data-row="46"><td>Inverse, period 4</td><td>11</td><td>-0.11835289001464844</td><td>-0.11835289001464844</td><td>0</td><td>4.367057800292969e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-63" data-row="63"><td>Period 3</td><td>0</td><td>1.5</td><td>1.5</td><td>0</td><td>3.2e-12</td><td>inside</td></tr>
+  <tr id="table-12-row-64" data-row="64"><td>Period 3</td><td>1</td><td>-0.05555555555555555</td><td>-0.05555555555555555</td><td>0</td><td>3.111111111111111e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-65" data-row="65"><td>Period 3</td><td>2</td><td>-0.08040123456790123</td><td>-0.08040123456790123</td><td>0</td><td>3.6080246913580246e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-66" data-row="66"><td>Period 3</td><td>3</td><td>-0.05632273090992227</td><td>-0.056322730909922264</td><td>6.9389e-18</td><td>3.1264546181984457e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-67" data-row="67"><td>Period 3</td><td>4</td><td>-0.02848843619534301</td><td>-0.02848843619534301</td><td>0</td><td>2.56976872390686e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-68" data-row="68"><td>Period 3</td><td>5</td><td>-0.012401804526090972</td><td>-0.01240180452609097</td><td>1.7347e-18</td><td>2.2480360905218194e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-75" data-row="75"><td>Period 4</td><td>0</td><td>1.7071067811865475</td><td>1.7071067811865475</td><td>0</td><td>3.6142135623730947e-12</td><td>inside</td></tr>
+  <tr id="table-12-row-76" data-row="76"><td>Period 4</td><td>1</td><td>-0.010723304703363119</td><td>-0.01072330470336312</td><td>-1.7347e-18</td><td>2.2144660940672624e-13</td><td>inside</td></tr>
+  <tr id="table-12-row-77" data-row="77"><td>Period 4</td><td>2</td><td>-0.022607273497144607</td><td>-0.022607273497144607</td><td>0</td><td>2.452145469942892e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-47">
+  <figcaption>Triplet gap.</figcaption>
+  <div class="table-wrap"><table aria-label="Triplet gap">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-47-row-47" data-row="47"><td>Period 2</td><td>0</td><td>1.0</td><td>1.0</td><td>0</td><td>2.2e-12</td><td>inside</td></tr>
+  <tr id="table-47-row-48" data-row="48"><td>Period 2</td><td>1</td><td>-0.5</td><td>-0.5</td><td>0</td><td>1.2e-12</td><td>inside</td></tr>
+  <tr id="table-47-row-49" data-row="49"><td>Period 2</td><td>2</td><td>-0.375</td><td>-0.375</td><td>0</td><td>9.5e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-50" data-row="50"><td>Period 2</td><td>3</td><td>0.03125</td><td>0.03125</td><td>0</td><td>2.625e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-51" data-row="51"><td>Period 2</td><td>4</td><td>-0.013020833333333334</td><td>-0.013020833333333332</td><td>1.7347e-18</td><td>2.2604166666666668e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-52" data-row="52"><td>Period 2</td><td>5</td><td>-0.061930338541666664</td><td>-0.061930338541666664</td><td>0</td><td>3.238606770833333e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-53" data-row="53"><td>Period 2</td><td>6</td><td>0.01073597095630787</td><td>0.01073597095630787</td><td>0</td><td>2.2147194191261575e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-54" data-row="54"><td>Period 2</td><td>7</td><td>0.003071396439163773</td><td>0.0030713964391637727</td><td>-4.3368e-19</td><td>2.0614279287832755e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-55" data-row="55"><td>Period 2</td><td>8</td><td>-0.03154766397711672</td><td>-0.03154766397711671</td><td>6.9389e-18</td><td>2.6309532795423344e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-56" data-row="56"><td>Period 2</td><td>9</td><td>0.002444811682683123</td><td>0.002444811682683123</td><td>0</td><td>2.0488962336536626e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-57" data-row="57"><td>Period 2</td><td>10</td><td>0.007096940160511384</td><td>0.007096940160511385</td><td>8.6736e-19</td><td>2.1419388032102277e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-69" data-row="69"><td>Period 4</td><td>0</td><td>0.6589186225978911</td><td>0.6589186225978911</td><td>0</td><td>1.5178372451957822e-12</td><td>inside</td></tr>
+  <tr id="table-47-row-70" data-row="70"><td>Period 4</td><td>1</td><td>-0.3276543043815114</td><td>-0.3276543043815114</td><td>0</td><td>8.553086087630227e-13</td><td>inside</td></tr>
+  <tr id="table-47-row-71" data-row="71"><td>Period 4</td><td>2</td><td>-0.3040075767385424</td><td>-0.3040075767385424</td><td>0</td><td>8.080151534770849e-13</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The source uses exact finite-chain perturbation recurrences. GLC gives an independent expansion of the gap and plateau edges. Direct series use J′/J in units of J. Inverse series use J/J′ in units of J′.</summary>
+      <p class="pub">Eqs. (10), (12)–(15)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/DHF055/calculation.zip" download="DHF055.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">45 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF055/reproduce.py"><code><span class="sd">"""Strong-coupling approach to the magnetization process of polymerized quantum spin chains"""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Strong-coupling approach to the magnetization process of polymerized quantum spin chains"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
@@ -113,21 +221,67 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">117 lines</span>
-  </summary>
-  <pre class="python" data-script="DHF055/compare.py"><code><span class="sd">"""Eqs. (10), (12)–(15), in powers of J′/J.</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"8b8f9b66a3de5148281ed3561e754fee0677ad4cc554a9b9ecf79aad707403c6"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">branches</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+    <span class="n">bands</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">result</span><span class="p">)</span><span class="o">.</span><span class="n">band_branches</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+    <span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">bands</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">points</span><span class="p">),</span> <span class="s1">'Incomplete momentum grid'</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">b</span><span class="p">,</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bands</span><span class="p">,</span> <span class="n">points</span><span class="p">):</span>
+        <span class="n">require</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="s1">'q'</span><span class="p">][:</span><span class="nb">len</span><span class="p">(</span><span class="n">q</span><span class="p">)]</span> <span class="o">==</span> <span class="n">q</span> <span class="ow">and</span> <span class="n">b</span><span class="p">[</span><span class="s1">'known_order'</span><span class="p">]</span> <span class="o">==</span> <span class="n">result</span><span class="p">[</span><span class="s1">'computed_order'</span><span class="p">],</span> <span class="sa">f</span><span class="s1">'Missing band series at </span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">bands</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">condition</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="sd">"""Eqs. (10), (12)–(15), in powers of J′/J.</span>
 <span class="sd">Recover plateau fields at two offsets and compare Figs. 1–3.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_math</span><span class="w"> </span><span class="kn">import</span> <span class="n">branches</span><span class="p">,</span> <span class="n">curve_point</span><span class="p">,</span> <span class="n">report_curve</span>
 
 <span class="n">FIELDS</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"p2"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"gap"</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">.125</span><span class="p">)},</span>
@@ -171,14 +325,14 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"data/source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"source.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">metadata</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
 <span class="n">orders</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"orders"</span><span class="p">]</span>
 <span class="n">require</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">orders</span><span class="p">),</span> <span class="s2">"Missing or unexpected calculations"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">order</span> <span class="ow">in</span> <span class="n">orders</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="n">require</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"computed_order"</span><span class="p">]</span> <span class="o">==</span> <span class="n">order</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Wrong order for </span><span class="si">{</span><span class="n">model</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span>
 <span class="n">keys</span> <span class="o">=</span> <span class="p">[(</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">references</span><span class="p">]</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="n">saturation_checks</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
@@ -212,20 +366,7 @@
     <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="mi">0</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
     <span class="n">controls</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="n">obs</span><span class="p">,</span> <span class="mi">1</span><span class="p">][</span><span class="n">n</span><span class="p">]</span>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">figure_points</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/figure-reference.csv"</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">figure_points</span><span class="p">:</span>
-    <span class="n">model</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span>
-    <span class="n">x</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"ratio"</span><span class="p">])</span>
-    <span class="n">c</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="mi">0</span><span class="p">]</span>
-    <span class="n">y</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">v</span><span class="o">*</span><span class="n">x</span><span class="o">**</span><span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">n</span> <span class="k">if</span> <span class="n">model</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"inv"</span><span class="p">)</span> <span class="k">else</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>
-    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">curve_point</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"field"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"half_width"</span><span class="p">]))</span>
-<span class="n">figure</span><span class="p">,</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"figures"</span><span class="p">]</span>
-<span class="n">baseline</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/figure-baseline.csv"</span><span class="p">)</span>
-<span class="n">report_curve</span><span class="p">(</span><span class="s2">"figure-comparison.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">,</span> <span class="n">figure</span><span class="p">,</span> <span class="n">figure_points</span><span class="p">,</span> <span class="n">baseline</span><span class="p">)</span>
-
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"coefficient_count"</span><span class="p">],</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">,</span>
-               <span class="n">archived_only</span><span class="o">=</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"archived_controls_only"</span><span class="p">])</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">references</span><span class="p">)</span>
 
 <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
@@ -236,27 +377,16 @@
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
     <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">controls</span><span class="o">=</span><span class="n">controls</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">6 data files and 2 Python modules</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>DHF055/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-    Save <a href="../inputs/comparison_math.py" download>comparison_math.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/DHF055/data/DHF055.json" download>data/DHF055.json</a></li><li><a href="../inputs/DHF055/data/figure-reference.csv" download>data/figure-reference.csv</a></li><li><a href="../inputs/DHF055/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/DHF055/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/DHF055/coefficients.csv" download>coefficients.csv</a></li><li><a href="../inputs/DHF055/data/figure-baseline.csv" download>data/figure-baseline.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>DHF055/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/DHF055.csv" download>Readings (CSV)</a><a href="../data/DHF055.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

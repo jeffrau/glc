@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Spin correlations near the edge as probe of dimer order in square-lattice Heisenberg models · GLC</title>
+  <title>I061 · Spin correlations near the edge as probe of dimer order in square-lattice Heisenberg models · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,43 +27,1039 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=I061">Quantum LCE</a> / I061</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=I061">Inventory</a> / I061</div>
   <h1>Spin correlations near the edge as probe of dimer order in square-lattice Heisenberg models</h1>
   <p>T. Pardini, R. R. P. Singh</p>
   <p class="pub">Phys. Rev. B 79, 094413 (2009)</p>
   <div class="sources">
     <a href="https://doi.org/10.1103/PhysRevB.79.094413">DOI</a><a href="https://arxiv.org/abs/0901.0894">arXiv</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Magnetization near an open square-lattice boundary
-<small>Fig. 3, successive partial sums at each distance from the boundary</small>        </th>
-        <td>20 curves</td>
-        <td>0</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="points"><strong>Figure data</strong> · 20 sampled points, 0 outside tolerance. Counted separately.</p>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 25 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 3 · Bulk · Twice the staggered moment</td><td>Paired</td><td>5</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Fig. 3 · R = 5 · Twice the staggered moment</td><td>Paired</td><td>5</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Fig. 3 · R = 4 · Twice the staggered moment</td><td>Paired</td><td>5</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Fig. 3 · R = 3 · Twice the staggered moment</td><td>Paired</td><td>5</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Fig. 3 · R = 2 · Twice the staggered moment</td><td>Paired</td><td>5</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Sec. II, Fig. 3 and the partial-sum prescription on p. 2</h2>
+    <p>All 25 plotted partial sums agree at the marker resolution. The first is 0.777778 in every row. By the fifth, the results range from 0.66594 at R = 2 to 0.69964 in the bulk. The partial sums share coefficients and close to the bulk several symbols overlap. They are readings of the figure, not independent estimates of the infinite-order moment.</p>
+<p>The centers of the PDF markers fix N uniquely. Their vertical allowance is 0.15 PDF points, or 0.0003534 in twice the moment. Odd corrections vanish under a π rotation on one sublattice. The fits and the R = 0, 1 input sums for Fig. 4 are unspecified. Figs. 2, 5 and 6 omit the correlation cutoffs and Padé choices for uniform, spatially anisotropic and frustrated bonds. Fig. 7 omits the cutoff and continuation of the edge magnon. Those comparisons remain open.</p>    <a href="../data/I061-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (10)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 175.767h5 M320 175.767h-5" stroke="currentColor"/>
+  <text x="51" y="180.567" class="ordinate">0.72</text>
+  <path d="M58 130.081h5 M320 130.081h-5" stroke="currentColor"/>
+  <text x="51" y="134.881" class="ordinate">0.74</text>
+  <path d="M58 84.394h5 M320 84.394h-5" stroke="currentColor"/>
+  <text x="51" y="89.194" class="ordinate">0.76</text>
+  <path d="M58 38.708h5 M320 38.708h-5" stroke="currentColor"/>
+  <text x="51" y="43.508" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="124.917" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="168.141" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="5" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.211" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 175.767h5 M320 175.767h-5" stroke="currentColor"/>
+  <text x="51" y="180.567" class="ordinate">0.72</text>
+  <path d="M58 130.081h5 M320 130.081h-5" stroke="currentColor"/>
+  <text x="51" y="134.881" class="ordinate">0.74</text>
+  <path d="M58 84.394h5 M320 84.394h-5" stroke="currentColor"/>
+  <text x="51" y="89.194" class="ordinate">0.76</text>
+  <path d="M58 38.708h5 M320 38.708h-5" stroke="currentColor"/>
+  <text x="51" y="43.508" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.784" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="125.004" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="168.275" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="5" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#38588c" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.721V202.279m-2,0h4M228.339,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#309e69" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="129.203" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="3" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="131.608" r="1.45" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="4" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="136.215" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="5" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="129.743" r="1.45" fill="#309e69" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#38588c" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#309e69" stroke-width="1.6" fill="none"/></svg>Order 8</span>
+</div>
+  <figcaption>Fig. 3 · Bulk · Twice the staggered moment. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-6">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 202.185h5 M320 202.185h-5" stroke="currentColor"/>
+  <text x="51" y="206.985" class="ordinate">0.69964</text>
+  <path d="M58 142.826h5 M320 142.826h-5" stroke="currentColor"/>
+  <text x="51" y="147.626" class="ordinate">0.69965</text>
+  <path d="M58 83.467h5 M320 83.467h-5" stroke="currentColor"/>
+  <text x="51" y="88.267" class="ordinate">0.69966</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="6" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="43.721" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 202.185h5 M320 202.185h-5" stroke="currentColor"/>
+  <text x="51" y="206.985" class="ordinate">0.69964</text>
+  <path d="M58 142.826h5 M320 142.826h-5" stroke="currentColor"/>
+  <text x="51" y="147.626" class="ordinate">0.69965</text>
+  <path d="M58 83.467h5 M320 83.467h-5" stroke="currentColor"/>
+  <text x="51" y="88.267" class="ordinate">0.69966</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="6" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="6" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="128.992" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <figcaption>Fig. 3 · Bulk · Twice the staggered moment, Order 10. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-7">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 175.525h5 M320 175.525h-5" stroke="currentColor"/>
+  <text x="51" y="180.325" class="ordinate">0.72</text>
+  <path d="M58 129.922h5 M320 129.922h-5" stroke="currentColor"/>
+  <text x="51" y="134.722" class="ordinate">0.74</text>
+  <path d="M58 84.319h5 M320 84.319h-5" stroke="currentColor"/>
+  <text x="51" y="89.119" class="ordinate">0.76</text>
+  <path d="M58 38.717h5 M320 38.717h-5" stroke="currentColor"/>
+  <text x="51" y="43.517" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="7" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="8" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="124.768" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="168.082" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="10" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.258" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 175.525h5 M320 175.525h-5" stroke="currentColor"/>
+  <text x="51" y="180.325" class="ordinate">0.72</text>
+  <path d="M58 129.922h5 M320 129.922h-5" stroke="currentColor"/>
+  <text x="51" y="134.722" class="ordinate">0.74</text>
+  <path d="M58 84.319h5 M320 84.319h-5" stroke="currentColor"/>
+  <text x="51" y="89.119" class="ordinate">0.76</text>
+  <path d="M58 38.717h5 M320 38.717h-5" stroke="currentColor"/>
+  <text x="51" y="43.517" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="7" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.784" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="8" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="124.855" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="168.083" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="10" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#38588c" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.721V202.279m-2,0h4M228.339,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#309e69" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="7" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="129.203" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="8" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="131.608" r="1.45" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="9" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="123.111" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="10" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="125.073" r="1.45" fill="#309e69" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#38588c" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#309e69" stroke-width="1.6" fill="none"/></svg>Order 8</span>
+</div>
+  <figcaption>Fig. 3 · R = 5 · Twice the staggered moment. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-11">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 178.702h5 M320 178.702h-5" stroke="currentColor"/>
+  <text x="51" y="183.502" class="ordinate">0.69911</text>
+  <path d="M58 143.462h5 M320 143.462h-5" stroke="currentColor"/>
+  <text x="51" y="148.262" class="ordinate">0.69912</text>
+  <path d="M58 108.222h5 M320 108.222h-5" stroke="currentColor"/>
+  <text x="51" y="113.022" class="ordinate">0.69913</text>
+  <path d="M58 72.981h5 M320 72.981h-5" stroke="currentColor"/>
+  <text x="51" y="77.781" class="ordinate">0.69914</text>
+  <path d="M58 37.741h5 M320 37.741h-5" stroke="currentColor"/>
+  <text x="51" y="42.541" class="ordinate">0.69915</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="11" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="43.721" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 178.702h5 M320 178.702h-5" stroke="currentColor"/>
+  <text x="51" y="183.502" class="ordinate">0.69911</text>
+  <path d="M58 143.462h5 M320 143.462h-5" stroke="currentColor"/>
+  <text x="51" y="148.262" class="ordinate">0.69912</text>
+  <path d="M58 108.222h5 M320 108.222h-5" stroke="currentColor"/>
+  <text x="51" y="113.022" class="ordinate">0.69913</text>
+  <path d="M58 72.981h5 M320 72.981h-5" stroke="currentColor"/>
+  <text x="51" y="77.781" class="ordinate">0.69914</text>
+  <path d="M58 37.741h5 M320 37.741h-5" stroke="currentColor"/>
+  <text x="51" y="42.541" class="ordinate">0.69915</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="11" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="11" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="133.094" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <figcaption>Fig. 3 · R = 5 · Twice the staggered moment, Order 10. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-12">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 173.497h5 M320 173.497h-5" stroke="currentColor"/>
+  <text x="51" y="178.297" class="ordinate">0.72</text>
+  <path d="M58 128.596h5 M320 128.596h-5" stroke="currentColor"/>
+  <text x="51" y="133.396" class="ordinate">0.74</text>
+  <path d="M58 83.695h5 M320 83.695h-5" stroke="currentColor"/>
+  <text x="51" y="88.495" class="ordinate">0.76</text>
+  <path d="M58 38.794h5 M320 38.794h-5" stroke="currentColor"/>
+  <text x="51" y="43.594" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="12" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.521" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="14" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="166.502" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.152" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 173.497h5 M320 173.497h-5" stroke="currentColor"/>
+  <text x="51" y="178.297" class="ordinate">0.72</text>
+  <path d="M58 128.596h5 M320 128.596h-5" stroke="currentColor"/>
+  <text x="51" y="133.396" class="ordinate">0.74</text>
+  <path d="M58 83.695h5 M320 83.695h-5" stroke="currentColor"/>
+  <text x="51" y="88.495" class="ordinate">0.76</text>
+  <path d="M58 38.794h5 M320 38.794h-5" stroke="currentColor"/>
+  <text x="51" y="43.594" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="12" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.783" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="123.607" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="14" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="166.585" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#38588c" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.721V202.279m-2,0h4M228.339,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#309e69" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="12" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="129.203" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="13" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="131.608" r="1.45" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="14" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="131.347" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="15" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="135.762" r="1.45" fill="#309e69" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#38588c" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#309e69" stroke-width="1.6" fill="none"/></svg>Order 8</span>
+</div>
+  <figcaption>Fig. 3 · R = 4 · Twice the staggered moment. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-16">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 194.535h5 M320 194.535h-5" stroke="currentColor"/>
+  <text x="51" y="199.335" class="ordinate">0.69628</text>
+  <path d="M58 131.962h5 M320 131.962h-5" stroke="currentColor"/>
+  <text x="51" y="136.762" class="ordinate">0.6963</text>
+  <path d="M58 69.389h5 M320 69.389h-5" stroke="currentColor"/>
+  <text x="51" y="74.189" class="ordinate">0.69632</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="16" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="43.721" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 194.535h5 M320 194.535h-5" stroke="currentColor"/>
+  <text x="51" y="199.335" class="ordinate">0.69628</text>
+  <path d="M58 131.962h5 M320 131.962h-5" stroke="currentColor"/>
+  <text x="51" y="136.762" class="ordinate">0.6963</text>
+  <path d="M58 69.389h5 M320 69.389h-5" stroke="currentColor"/>
+  <text x="51" y="74.189" class="ordinate">0.69632</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="16" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="16" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="134.369" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <figcaption>Fig. 3 · R = 4 · Twice the staggered moment, Order 10. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-17">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 200.714h5 M320 200.714h-5" stroke="currentColor"/>
+  <text x="51" y="205.514" class="ordinate">0.7</text>
+  <path d="M58 160.359h5 M320 160.359h-5" stroke="currentColor"/>
+  <text x="51" y="165.159" class="ordinate">0.72</text>
+  <path d="M58 120.003h5 M320 120.003h-5" stroke="currentColor"/>
+  <text x="51" y="124.803" class="ordinate">0.74</text>
+  <path d="M58 79.648h5 M320 79.648h-5" stroke="currentColor"/>
+  <text x="51" y="84.448" class="ordinate">0.76</text>
+  <path d="M58 39.293h5 M320 39.293h-5" stroke="currentColor"/>
+  <text x="51" y="44.093" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="17" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="18" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="116.64" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="160.511" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.133" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 200.714h5 M320 200.714h-5" stroke="currentColor"/>
+  <text x="51" y="205.514" class="ordinate">0.7</text>
+  <path d="M58 160.359h5 M320 160.359h-5" stroke="currentColor"/>
+  <text x="51" y="165.159" class="ordinate">0.72</text>
+  <path d="M58 120.003h5 M320 120.003h-5" stroke="currentColor"/>
+  <text x="51" y="124.803" class="ordinate">0.74</text>
+  <path d="M58 79.648h5 M320 79.648h-5" stroke="currentColor"/>
+  <text x="51" y="84.448" class="ordinate">0.76</text>
+  <path d="M58 39.293h5 M320 39.293h-5" stroke="currentColor"/>
+  <text x="51" y="44.093" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="17" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.777" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="18" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="116.779" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="160.513" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#38588c" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.721V202.279m-2,0h4M228.339,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#309e69" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="17" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="129.203" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="18" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="138.444" r="1.45" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="19" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="123.201" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="20" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="139.262" r="1.45" fill="#309e69" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#38588c" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#309e69" stroke-width="1.6" fill="none"/></svg>Order 8</span>
+</div>
+  <figcaption>Fig. 3 · R = 3 · Twice the staggered moment. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-21">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 174.793h5 M320 174.793h-5" stroke="currentColor"/>
+  <text x="51" y="179.593" class="ordinate">0.68626</text>
+  <path d="M58 122.884h5 M320 122.884h-5" stroke="currentColor"/>
+  <text x="51" y="127.684" class="ordinate">0.68628</text>
+  <path d="M58 70.976h5 M320 70.976h-5" stroke="currentColor"/>
+  <text x="51" y="75.776" class="ordinate">0.6863</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="43.721" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 174.793h5 M320 174.793h-5" stroke="currentColor"/>
+  <text x="51" y="179.593" class="ordinate">0.68626</text>
+  <path d="M58 122.884h5 M320 122.884h-5" stroke="currentColor"/>
+  <text x="51" y="127.684" class="ordinate">0.68628</text>
+  <path d="M58 70.976h5 M320 70.976h-5" stroke="currentColor"/>
+  <text x="51" y="75.776" class="ordinate">0.6863</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="21" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="136.705" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <figcaption>Fig. 3 · R = 3 · Twice the staggered moment, Order 10. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-22">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 203.592h5 M320 203.592h-5" stroke="currentColor"/>
+  <text x="51" y="208.392" class="ordinate">0.68</text>
+  <path d="M58 170.9h5 M320 170.9h-5" stroke="currentColor"/>
+  <text x="51" y="175.7" class="ordinate">0.7</text>
+  <path d="M58 138.208h5 M320 138.208h-5" stroke="currentColor"/>
+  <text x="51" y="143.008" class="ordinate">0.72</text>
+  <path d="M58 105.517h5 M320 105.517h-5" stroke="currentColor"/>
+  <text x="51" y="110.317" class="ordinate">0.74</text>
+  <path d="M58 72.825h5 M320 72.825h-5" stroke="currentColor"/>
+  <text x="51" y="77.625" class="ordinate">0.76</text>
+  <path d="M58 40.134h5 M320 40.134h-5" stroke="currentColor"/>
+  <text x="51" y="44.934" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="110.675" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="167.684" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.253" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 203.592h5 M320 203.592h-5" stroke="currentColor"/>
+  <text x="51" y="208.392" class="ordinate">0.68</text>
+  <path d="M58 170.9h5 M320 170.9h-5" stroke="currentColor"/>
+  <text x="51" y="175.7" class="ordinate">0.7</text>
+  <path d="M58 138.208h5 M320 138.208h-5" stroke="currentColor"/>
+  <text x="51" y="143.008" class="ordinate">0.72</text>
+  <path d="M58 105.517h5 M320 105.517h-5" stroke="currentColor"/>
+  <text x="51" y="110.317" class="ordinate">0.74</text>
+  <path d="M58 72.825h5 M320 72.825h-5" stroke="currentColor"/>
+  <text x="51" y="77.625" class="ordinate">0.76</text>
+  <path d="M58 40.134h5 M320 40.134h-5" stroke="currentColor"/>
+  <text x="51" y="44.934" class="ordinate">0.78</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.766" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="110.719" r="2.1" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="167.759" r="2.1" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="202.279" r="2.1" fill="#309e69" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M149.661,43.721V202.279m-2,0h4M149.661,43.721m-2,0h4" fill="none" stroke="#38588c" stroke-width=".9" opacity=".48"/>
+  <path d="M228.339,43.721V202.279m-2,0h4M228.339,43.721m-2,0h4" fill="none" stroke="#237f8d" stroke-width=".9" opacity=".48"/>
+  <path d="M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#309e69" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">1</text>
+  <path d="M149.661 35v5 M149.661 211v-5" stroke="currentColor"/>
+  <text x="149.661" y="229">2</text>
+  <path d="M228.339 35v5 M228.339 211v-5" stroke="currentColor"/>
+  <text x="228.339" y="229">3</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="22" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="129.203" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="23" stroke="#38588c" stroke-width="1.55" fill="none">
+<circle cx="149.661" cy="129.012" r="1.45" fill="#38588c" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#237f8d" stroke-width="1.55" fill="none">
+<circle cx="228.339" cy="133.18" r="1.45" fill="#237f8d" stroke="none"/>  </g>
+  <g data-lines="25" stroke="#309e69" stroke-width="1.55" fill="none">
+<circle cx="307.018" cy="126.549" r="1.45" fill="#309e69" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 2</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#38588c" stroke-width="1.6" fill="none"/></svg>Order 4</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#237f8d" stroke-width="1.6" fill="none"/></svg>Order 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#309e69" stroke-width="1.6" fill="none"/></svg>Order 8</span>
+</div>
+  <figcaption>Fig. 3 · R = 2 · Twice the staggered moment. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-26">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 209.875h5 M320 209.875h-5" stroke="currentColor"/>
+  <text x="51" y="214.675" class="ordinate">0.66594</text>
+  <path d="M58 166.487h5 M320 166.487h-5" stroke="currentColor"/>
+  <text x="51" y="171.287" class="ordinate">0.66595</text>
+  <path d="M58 123.099h5 M320 123.099h-5" stroke="currentColor"/>
+  <text x="51" y="127.899" class="ordinate">0.66596</text>
+  <path d="M58 79.711h5 M320 79.711h-5" stroke="currentColor"/>
+  <text x="51" y="84.511" class="ordinate">0.66597</text>
+  <path d="M58 36.323h5 M320 36.323h-5" stroke="currentColor"/>
+  <text x="51" y="41.123" class="ordinate">0.66598</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="26" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="43.721" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">2⟨Sᶻ⟩</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 209.875h5 M320 209.875h-5" stroke="currentColor"/>
+  <text x="51" y="214.675" class="ordinate">0.66594</text>
+  <path d="M58 166.487h5 M320 166.487h-5" stroke="currentColor"/>
+  <text x="51" y="171.287" class="ordinate">0.66595</text>
+  <path d="M58 123.099h5 M320 123.099h-5" stroke="currentColor"/>
+  <text x="51" y="127.899" class="ordinate">0.66596</text>
+  <path d="M58 79.711h5 M320 79.711h-5" stroke="currentColor"/>
+  <text x="51" y="84.511" class="ordinate">0.66597</text>
+  <path d="M58 36.323h5 M320 36.323h-5" stroke="currentColor"/>
+  <text x="51" y="41.123" class="ordinate">0.66598</text>
+  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+  <g data-lines="26" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Number N of even powers">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(2⟨Sᶻ⟩)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M84.2 35v5 M84.2 211v-5" stroke="currentColor"/>
+  <text x="84.2" y="229">4.6</text>
+  <path d="M136.6 35v5 M136.6 211v-5" stroke="currentColor"/>
+  <text x="136.6" y="229">4.8</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">5</text>
+  <path d="M241.4 35v5 M241.4 211v-5" stroke="currentColor"/>
+  <text x="241.4" y="229">5.2</text>
+  <path d="M293.8 35v5 M293.8 211v-5" stroke="currentColor"/>
+  <text x="293.8" y="229">5.4</text>
+  <path d="M58 167.867h5 M320 167.867h-5" stroke="currentColor"/>
+  <text x="51" y="172.667" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 78.133h5 M320 78.133h-5" stroke="currentColor"/>
+  <text x="51" y="82.933" class="ordinate">2</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">Number N of even powers</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="26" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="131.198" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <figcaption>Fig. 3 · R = 2 · Twice the staggered moment, Order 10. Comparison allowance on the difference plot (±0.0003534).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Fig. 3 · Bulk · Twice the staggered moment.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 3 · Bulk · Twice the staggered moment">
+  <thead><tr><th scope="col">Order</th><th scope="col">Number N of even powers</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>1</td><td>0.777805428579</td><td>0.7777777777777778</td><td>-2.7651e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>4</td><td>2</td><td>0.742260592637</td><td>0.7422222222222222</td><td>-3.837e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>6</td><td>3</td><td>0.723338543814</td><td>0.7232796352285771</td><td>-5.8909e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>8</td><td>4</td><td>0.708423863902</td><td>0.708393804640947</td><td>-3.0059e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>10</td><td>5</td><td>0.699666695848</td><td>0.6996399841512648</td><td>-2.6712e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-7">
+  <figcaption>Fig. 3 · R = 5 · Twice the staggered moment.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 3 · R = 5 · Twice the staggered moment">
+  <thead><tr><th scope="col">Order</th><th scope="col">Number N of even powers</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-7-row-7" data-row="7"><td>2</td><td>1</td><td>0.777805428579</td><td>0.7777777777777778</td><td>-2.7651e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-7-row-8" data-row="8"><td>4</td><td>2</td><td>0.742260592637</td><td>0.7422222222222222</td><td>-3.837e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-7-row-9" data-row="9"><td>6</td><td>3</td><td>0.723264272031</td><td>0.7232637775610349</td><td>-4.9447e-07</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-7-row-10" data-row="10"><td>8</td><td>4</td><td>0.708275392236</td><td>0.7082661516242965</td><td>-9.2406e-06</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-7-row-11" data-row="11"><td>10</td><td>5</td><td>0.69914830325</td><td>0.6991033094824418</td><td>-4.4994e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-12">
+  <figcaption>Fig. 3 · R = 4 · Twice the staggered moment.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 3 · R = 4 · Twice the staggered moment">
+  <thead><tr><th scope="col">Order</th><th scope="col">Number N of even powers</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-12-row-12" data-row="12"><td>2</td><td>1</td><td>0.777805428579</td><td>0.7777777777777778</td><td>-2.7651e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-12-row-13" data-row="13"><td>4</td><td>2</td><td>0.742260592637</td><td>0.7422222222222222</td><td>-3.837e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-12-row-14" data-row="14"><td>6</td><td>3</td><td>0.723115800365</td><td>0.7230785927079176</td><td>-3.7208e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-12-row-15" data-row="15"><td>8</td><td>4</td><td>0.707236450066</td><td>0.7071795614757657</td><td>-5.6889e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-12-row-16" data-row="16"><td>10</td><td>5</td><td>0.696328204377</td><td>0.6962775248398725</td><td>-5.068e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-17">
+  <figcaption>Fig. 3 · R = 3 · Twice the staggered moment.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 3 · R = 3 · Twice the staggered moment">
+  <thead><tr><th scope="col">Order</th><th scope="col">Number N of even powers</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-17-row-17" data-row="17"><td>2</td><td>1</td><td>0.777805428579</td><td>0.7777777777777778</td><td>-2.7651e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-17-row-18" data-row="18"><td>4</td><td>2</td><td>0.741666921669</td><td>0.7415980795610425</td><td>-6.8842e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-17-row-19" data-row="19"><td>6</td><td>3</td><td>0.719924630174</td><td>0.7199237330365678</td><td>-8.9714e-07</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-17-row-20" data-row="20"><td>8</td><td>4</td><td>0.699296774916</td><td>0.6992242827760765</td><td>-7.2492e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-17-row-21" data-row="21"><td>10</td><td>5</td><td>0.68631050109</td><td>0.6862494098737972</td><td>-6.1091e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-22">
+  <figcaption>Fig. 3 · R = 2 · Twice the staggered moment.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 3 · R = 2 · Twice the staggered moment">
+  <thead><tr><th scope="col">Order</th><th scope="col">Number N of even powers</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-22-row-22" data-row="22"><td>2</td><td>1</td><td>0.777805428579</td><td>0.7777777777777778</td><td>-2.7651e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-22-row-23" data-row="23"><td>4</td><td>2</td><td>0.736844144927</td><td>0.7368173439643347</td><td>-2.6801e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-22-row-24" data-row="24"><td>6</td><td>3</td><td>0.701967251738</td><td>0.7019218736968851</td><td>-4.5378e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-22-row-25" data-row="25"><td>8</td><td>4</td><td>0.680818775009</td><td>0.6808029528228626</td><td>-1.5822e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+  <tr id="table-22-row-26" data-row="26"><td>10</td><td>5</td><td>0.665978294981</td><td>0.6659417506284194</td><td>-3.6544e-05</td><td>0.00035339851572623396</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The uniform square antiferromagnet has an open edge at R = 0. Two spins along the edge form a repeat and their staggered sum gives twice the local moment. A strip of 16 rows isolates rows 2 through 5 from the opposite boundary through transverse-exchange order ten. The bulk calculation uses the infinite square lattice. The horizontal coordinate N counts even powers through λ²ᴺ at λ = 1 and corresponds to α = 1/√(1 + N) in Fig. 3.</summary>
+      <p class="pub">Sec. II, Fig. 3 and the partial-sum prescription on p. 2</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/I061/calculation.zip" download="I061.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">21 lines</span>
-  </summary>
-  <pre class="python" data-script="I061/reproduce.py"><code><span class="sd">"""Partial sums of the local Néel moment near an open edge."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Partial sums of the local Néel moment near an open edge."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
@@ -82,86 +1078,85 @@
     <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"row"</span><span class="p">,</span><span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="n">weights</span><span class="p">))</span>
     <span class="n">data</span><span class="p">[</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
 
+<span class="c1"># Rotate one sublattice to represent the bulk by a single site.</span>
+<span class="c1"># Square lattice with a single site per cell.</span>
+<span class="n">square</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">square</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">bulk</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">square</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">bulk</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">square</span><span class="p">),</span> <span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">bulk</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"sites"</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"row"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">]))</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"bulk"</span><span class="p">]</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()</span>
+
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">51 lines</span>
-  </summary>
-  <pre class="python" data-script="I061/compare.py"><code><span class="sd">"""Fig. 3, successive partial sums at each distance from the boundary."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"eb58bb126d28b0572f8d36c7f274fa7a45916980d0d92d2894a449f891454322"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">require</span><span class="p">,</span> <span class="n">write_comparison</span><span class="p">,</span> <span class="n">write_csv</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="c1"># Each point is a cumulative sum through the Nth even power at λ=1.</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="k">assert</span> <span class="mi">2</span><span class="o">*</span><span class="n">n</span> <span class="o">==</span> <span class="n">order</span>
+    <span class="n">series</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]])</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"row"</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">series</span><span class="o">.</span><span class="n">order</span> <span class="o">==</span> <span class="mi">10</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">series</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="n">order</span><span class="p">)</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span><span class="o">+</span><span class="n">n</span><span class="p">))</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">delta</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">delta</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">)</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
-    <span class="n">s</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">Result</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">label</span><span class="p">])</span><span class="o">.</span><span class="n">expectation</span><span class="p">(</span><span class="s2">"row"</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span>
-    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">s</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span> <span class="mi">2</span><span class="o">*</span><span class="n">n</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span><span class="o">+</span><span class="n">n</span><span class="p">))</span>
-
-
-<span class="c1"># One primary grade per curve. Keep each coordinate and its own resolution.</span>
-<span class="n">rows</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/figure.csv"</span><span class="p">):</span>
-    <span class="n">label</span> <span class="o">=</span> <span class="n">point</span><span class="p">[</span><span class="s2">"curve"</span><span class="p">]</span>
-    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">tol</span> <span class="o">=</span> <span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"x"</span><span class="p">,</span> <span class="s2">"reference"</span><span class="p">,</span> <span class="s2">"tolerance"</span><span class="p">))</span>
-    <span class="n">value</span><span class="p">,</span> <span class="n">order</span><span class="p">,</span> <span class="n">details</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
-    <span class="n">error</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="n">y</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">and</span> <span class="n">tol</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">point</span><span class="p">)</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="n">label</span><span class="p">,</span> <span class="s2">"maximum_error_in_plot_units"</span><span class="p">,</span> <span class="n">order</span>
-    <span class="n">units</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">/</span><span class="n">tol</span>
-    <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">values</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">units</span><span class="p">)</span>
-    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="o">**</span><span class="n">point</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">error</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="n">units</span><span class="p">,</span>
-                     <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">units</span> <span class="o">&lt;=</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"disputed"</span><span class="p">,</span> <span class="o">**</span><span class="n">details</span><span class="p">))</span>
-<span class="n">require</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="o">==</span> <span class="mi">20</span><span class="p">,</span> <span class="s2">"Figure coverage changed"</span><span class="p">)</span>
-<span class="n">write_csv</span><span class="p">(</span><span class="s2">"curve.csv"</span><span class="p">,</span> <span class="n">rows</span><span class="p">)</span>
-
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-
-<span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
-    <span class="n">key</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
-    <span class="n">source</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">tolerance</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
-    <span class="c1"># One unit is the plot resolution specified for each point.</span>
-    <span class="n">require</span><span class="p">(</span><span class="n">source</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">tolerance</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
-    <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-    <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
-
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">out</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">4 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>I061/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/I061/data/figure.csv" download>data/figure.csv</a></li><li><a href="../inputs/I061/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/I061/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/I061/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>I061/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/I061.csv" download>Readings (CSV)</a><a href="../data/I061.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>

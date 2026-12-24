@@ -25,7 +25,8 @@ function render(save = true) {
     const terms = normalize(q.value).split(" ");
     const matches = articles.filter(({node, text}) =>
         (!topic.value || node.dataset.topics.split("|").includes(topic.value)) &&
-        (!scope.value || (scope.value === "nlce" ? node.dataset.nlce === "yes" :
+        (!scope.value || (scope.value === "points" ? node.dataset.points === "yes" :
+            scope.value === "outside" ? node.dataset.outside === "yes" :
             scope.value === "multiple" ? Number(node.dataset.count) > 1 : node.dataset.scope === scope.value)) &&
         terms.every(term => text.includes(term)));
     if (order.value === "old") matches.reverse();
@@ -44,6 +45,7 @@ function render(save = true) {
     if (save) {
         const url = new URL(location.href);
         url.search = "";
+        url.hash = "";
         for (const [key,value] of Object.entries({q:q.value, topic:topic.value, scope:scope.value,
             order:order.value === "new" ? "" : order.value, page:page > 1 ? page : ""})) {
             if (value) url.searchParams.set(key, value);
@@ -60,6 +62,10 @@ function restore() {
     }
     page = parseInt(query.get("page"), 10) || 1;
     render(false);
+    const target = document.getElementById(location.hash.slice(1));
+    if (target && list.contains(target)) {
+        target.scrollIntoView({block: "start"});
+    }
 }
 function filter() {page = 1; render();}
 function step(delta) {

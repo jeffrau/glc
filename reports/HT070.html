@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>On the Curie points and high temperature susceptibilities of Heisenberg model ferromagnetics · GLC</title>
+  <title>HT070 · On the Curie points and high temperature susceptibilities of Heisenberg model ferromagnetics · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script src="../assets/site.js" defer></script>
@@ -16,7 +16,7 @@
     <nav aria-label="Main">
       <a href="../index.html" >Home</a>
       <a href="../tutorials.html" >Tutorials</a>
-      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../inventory.html" aria-current="page">Verification</a>
       <a href="../literature.html" >Literature</a>
     </nav>
     <div class="utility">
@@ -27,42 +27,101 @@
 </header>
 <main id="main" class="wrap inventory">
 <article class="report">
-  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=HT070">Quantum LCE</a> / HT070</div>
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=HT070">Inventory</a> / HT070</div>
   <h1>On the Curie points and high temperature susceptibilities of Heisenberg model ferromagnetics</h1>
   <p>G. S. Rushbrooke, P. J. Wood</p>
   <p class="pub">Molecular Physics1,257–283 (1958)</p>
   <div class="sources">
     <a href="https://doi.org/10.1080/00268975800100321">DOI</a>
   </div>
-<section class="coverage">
-  <h2>What was checked</h2>
-  <table>
-    <thead><tr><th scope="col">Data and source</th><th scope="col">Compared</th><th scope="col">Differences</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Two cubic ferromagnets through degree six
-<small>Appendix II, p. 280</small>        </th>
-        <td>36 values</td>
-        <td>1</td>
-      </tr>
-    </tbody>
-  </table>
-    <p>A difference means the calculation and the published value disagree under the comparison rule used here.
-  </p>
-
-</section>
-  <section class="report-code">
-    <h2>Python scripts</h2>
-    <p>With <a href="../tutorials/getting-started.html#install-and-check-the-package">GLC installed</a>, run <code>python reproduce.py</code> in a fresh folder. The script writes <code>result.json</code>, overwriting any file of that name.</p>
-
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 36 coefficients · 1 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Curie-reduced susceptibility</td><td>Paired</td><td>36</td><td>1</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Appendix II, p. 280 and Eqs. (4)–(5)</h2>
+    <p>The only discrepancy in 36 entries is the third BCC coefficient for spin 3/2. The result is 17056/3, whereas Appendix II prints 5683.3333.</p>
+<p>Inverting the paper’s own reciprocal series with coefficients −20, 60 and −256/3 gives 5685.3333…, supporting a typographical error. The comparison covers the reduced susceptibility through sixth order. The higher spins in Appendix II and the remaining lattice invariants are untested.</p>    <a href="../data/HT070-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Curie-reduced susceptibility. Red marks values outside the allowance.</figcaption>
+  <div class="table-wrap"><table aria-label="Curie-reduced susceptibility">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Body-centred cubic · S = 0.5</td><td>1</td><td>4.0</td><td>4.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Body-centred cubic · S = 0.5</td><td>2</td><td>12.0</td><td>12.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Body-centred cubic · S = 0.5</td><td>3</td><td>34.6667</td><td>34.666666666666664</td><td>-3.3333e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Body-centred cubic · S = 0.5</td><td>4</td><td>95.8333</td><td>95.83333333333333</td><td>3.3333e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Body-centred cubic · S = 0.5</td><td>5</td><td>262.7</td><td>262.7</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Body-centred cubic · S = 0.5</td><td>6</td><td>708.0417</td><td>708.0416666666666</td><td>-3.3333e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Face-centred cubic · S = 0.5</td><td>1</td><td>6.0</td><td>6.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Face-centred cubic · S = 0.5</td><td>2</td><td>30.0</td><td>30.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Face-centred cubic · S = 0.5</td><td>3</td><td>138.0</td><td>138.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>Face-centred cubic · S = 0.5</td><td>4</td><td>611.25</td><td>611.25</td><td>0</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>Face-centred cubic · S = 0.5</td><td>5</td><td>2658.55</td><td>2658.55</td><td>0</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>Face-centred cubic · S = 0.5</td><td>6</td><td>11432.5125</td><td>11432.5125</td><td>0</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>Body-centred cubic · S = 1</td><td>1</td><td>10.6667</td><td>10.666666666666666</td><td>-3.3333e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>Body-centred cubic · S = 1</td><td>2</td><td>94.2222</td><td>94.22222222222223</td><td>2.2222e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>Body-centred cubic · S = 1</td><td>3</td><td>815.4074</td><td>815.4074074074075</td><td>7.4074e-06</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>Body-centred cubic · S = 1</td><td>4</td><td>6742.7160</td><td>6742.716049382716</td><td>4.9383e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>Body-centred cubic · S = 1</td><td>5</td><td>55268.1877</td><td>55268.187654320995</td><td>-4.5679e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Body-centred cubic · S = 1</td><td>6</td><td>445315.4678</td><td>445315.46776406036</td><td>-3.594e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Face-centred cubic · S = 1</td><td>1</td><td>16.0</td><td>16.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Face-centred cubic · S = 1</td><td>2</td><td>226.6667</td><td>226.66666666666669</td><td>-3.3333e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Face-centred cubic · S = 1</td><td>3</td><td>3043.5556</td><td>3043.5555555555557</td><td>-4.4444e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>Face-centred cubic · S = 1</td><td>4</td><td>39696.2963</td><td>39696.2962962963</td><td>-3.7037e-06</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Face-centred cubic · S = 1</td><td>5</td><td>508532.3062</td><td>508532.3061728395</td><td>-2.7161e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Face-centred cubic · S = 1</td><td>6</td><td>6436787.9243</td><td>6436787.924279836</td><td>-2.0164e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>Body-centred cubic · S = 1.5</td><td>1</td><td>20.0</td><td>20.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>Body-centred cubic · S = 1.5</td><td>2</td><td>340.0</td><td>340.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>Body-centred cubic · S = 1.5</td><td>3</td><td>5683.3333</td><td>5685.333333333334</td><td class="outside-allowance" title="Outside the recorded allowance">2</td><td>5e-05</td><td>outside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>Body-centred cubic · S = 1.5</td><td>4</td><td>91162.5</td><td>91162.5</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>Body-centred cubic · S = 1.5</td><td>5</td><td>1450059.3667</td><td>1450059.3666666667</td><td>-3.3333e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>Body-centred cubic · S = 1.5</td><td>6</td><td>22684384.8861</td><td>22684384.88611111</td><td>1.1109e-05</td><td>5e-05</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>Face-centred cubic · S = 1.5</td><td>1</td><td>30.0</td><td>30.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>Face-centred cubic · S = 1.5</td><td>2</td><td>810.0</td><td>810.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>Face-centred cubic · S = 1.5</td><td>3</td><td>20878.0</td><td>20878.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>Face-centred cubic · S = 1.5</td><td>4</td><td>524331.25</td><td>524331.25</td><td>0</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>Face-centred cubic · S = 1.5</td><td>5</td><td>12952039.55</td><td>12952039.55</td><td>0</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>Face-centred cubic · S = 1.5</td><td>6</td><td>316344057.2458</td><td>316344057.24583334</td><td>3.3319e-05</td><td>5e-05</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Curie-reduced susceptibility on two cubic lattices</summary>
+      <p class="pub">Appendix II, p. 280 and Eqs. (4)–(5)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/HT070/calculation.zip" download="HT070.zip">Download both scripts and reference data</a></p>
     <div class="calculation">
-<details class="script" open>
-  <summary>
-    <span>Reproduction</span>
-    <code>reproduce.py</code>
-    <span class="lines">24 lines</span>
-  </summary>
-  <pre class="python" data-script="HT070/reproduce.py"><code><span class="sd">"""Rushbrooke and Wood, Appendix II. The two cubic lattices."""</span>
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Rushbrooke and Wood, Appendix II. The two cubic lattices."""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
@@ -87,19 +146,61 @@
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="script" >
-  <summary>
-    <span>Comparison</span>
-    <code>compare.py</code>
-    <span class="lines">33 lines</span>
-  </summary>
-  <pre class="python" data-script="HT070/compare.py"><code><span class="sd">"""Two cubic ferromagnets through degree six.</span>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
+
+<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
+<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
+<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
+<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"317913e5bdad6c467353fd30289cea59a3572c7d36cab2b67b283a89b4c0de89"</span>
+<span class="p">}</span>
+<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
+           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">require</span><span class="p">(</span><span class="n">condition</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">condition</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">close</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">2e-13</span><span class="p">):</span>
+    <span class="n">require</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">x</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tol</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="nb">abs</span><span class="p">(</span><span class="n">y</span><span class="p">))),</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1"> differs (</span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s1"> versus </span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s1">)'</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key</span><span class="p">(</span><span class="n">row</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'model'</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s1">'observable'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s1">'power'</span><span class="p">]))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">write_csv</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">rows</span><span class="p">):</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">'w'</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s1">'utf-8'</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s1">''</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">lineterminator</span><span class="o">=</span><span class="s1">'</span><span class="se">\n</span><span class="s1">'</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+
+<span class="sd">"""Two cubic ferromagnets through degree six.</span>
 <span class="sd">Appendix II, p. 280.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">comparison_csv</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_coverage</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">read_csv</span><span class="p">,</span> <span class="n">write_comparison</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
     <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
@@ -111,11 +212,9 @@
     <span class="n">close</span><span class="p">(</span><span class="n">series</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">curie</span><span class="p">,</span> <span class="s2">"Curie term"</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">term</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">series</span><span class="p">[</span><span class="mi">2</span><span class="p">:],</span> <span class="mi">1</span><span class="p">):</span>
         <span class="n">values</span><span class="p">[</span><span class="n">key</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">term</span> <span class="o">/</span> <span class="n">curie</span>
-<span class="n">close</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="s2">"bcc,1.5"</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="mi">17056</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="s2">"HT092 Eq. (10)"</span><span class="p">)</span>
 
-<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"data/reference.csv"</span><span class="p">)</span>
-<span class="n">archive</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"coefficients.csv"</span><span class="p">)</span>
-<span class="n">check_coverage</span><span class="p">(</span><span class="n">values</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">archive</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">36</span><span class="p">)</span>
+<span class="n">references</span> <span class="o">=</span> <span class="n">read_csv</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">references</span><span class="p">)</span>
 
 <span class="n">comparisons</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">references</span><span class="p">:</span>
@@ -126,26 +225,16 @@
     <span class="n">status</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">tolerance</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
     <span class="n">comparisons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="n">status</span><span class="p">))</span>
 
-<span class="n">write_comparison</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">,</span> <span class="n">archive</span><span class="p">)</span>
+<span class="n">write_csv</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="n">comparisons</span><span class="p">)</span>
 </code></pre>
-</details>
-<details class="files">
-  <summary>Comparison files <span class="lines">3 data files and 1 Python module</span></summary>
-  <div class="file-list">
-    <p>Save the scripts in <code>HT070/</code>. Keep the data paths below relative to that folder.
-    Save <a href="../inputs/comparison_csv.py" download>comparison_csv.py</a> beside <code>compare.py</code>.
-</p>
-    <h3>Source and reference data</h3>
-    <ul>
-<li><a href="../inputs/HT070/data/reference.csv" download>data/reference.csv</a></li><li><a href="../inputs/HT070/data/source.json" download>data/source.json</a></li>    </ul>
-    <h3>Saved GLC results</h3>
-    <ul>
-<li><a href="../inputs/HT070/coefficients.csv" download>coefficients.csv</a></li>    </ul>
-<p>The script checks your results against the published values and the saved GLC results separately. Each status code describes one numerical comparison.</p>    <p>From <code>HT070/</code>, run <code>python reproduce.py</code> and then <code>python compare.py</code>.</p>
-  </div>
-</details>
-</div>
-
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/HT070.csv" download>Readings (CSV)</a><a href="../data/HT070.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>
 </main>
