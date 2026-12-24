@@ -11,6 +11,7 @@ inline void check(bool ok, const std::string &what) {
         throw std::invalid_argument("NLCE: " + what);
 }
 using Size = std::size_t;
+inline constexpr Size mkl_auto_dimension = 1024;
 inline Size product(Size a, Size b) {
     if (b && a > std::numeric_limits<Size>::max() / b)
         throw std::overflow_error("NLCE size overflow");
@@ -121,7 +122,7 @@ struct Job {
     Size width = 0;
     Size bytes = 0, largest = 0, sectors = 0;
     Size generators = 0, reused_components = 0, reused_states = 0;
-    std::map<Size, Size> dense_blocks, iterative_blocks;
+    std::map<Size, Size> dense_blocks, iterative_blocks, mkl_blocks;
     Size iterative_min = 0, retry_limit = 0, max_iterations = 0, dense_retries = 0, restarts = 0;
     Real max_relative_residual = 0, uncertainty = 0;
     Real dense_epsilon = std::numeric_limits<Real>::epsilon();

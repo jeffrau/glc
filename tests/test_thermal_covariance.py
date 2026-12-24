@@ -1,6 +1,7 @@
 """Ordered thermal traces, independent finite rings and public result access."""
 from copy import deepcopy
 from itertools import product
+from math import log
 
 import pytest
 import glc
@@ -310,3 +311,201 @@ def test_scaled_half_power_and_sparse_mean(seed):
     expected = pytest.approx(solve(1.), rel=3e-11, abs=2e-13)
     assert solve(1e3) == expected
     assert solve(1e3, algorithm="abstract_graphs") == expected
+
+
+def _limited_run(metric, budget, threads, spin=1, kernel=None, **options):
+    # A tilted field leaves one dense block for the coupled pair.
+    m = glc.model(field=[.2, .1, .4])
+    a, b = m.add_spin(spin), m.add_spin(spin, [.5])
+    m.add_exchange(a, b, [0], .7)
+    limits = {"max_local_workspace_bytes": budget}
+    if kernel is not None:
+        options["algorithm"] = "abstract_graphs"
+        limits["thermal_graph_kernel"] = kernel
+    c = glc.high_temperature(m, order=4, limits=limits, **options)
+    probes = {k: glc.spin(k) for k in "xyz"}
+    if metric == "spatial":
+        c.add_expectation(probes)
+        for k in probes:
+            c.add_susceptibility(k, spatial=True)
+    elif metric == "moments":
+        c.add_frequency_moments(probes, powers=[1, 2])
+    elif metric == "fisher":
+        c.add_quantum_fisher_information(probes)
+    else:
+        c.add_static_structure_factor(probes)
+    try:
+        r = c.run(threads=threads)
+    except (RuntimeError, ValueError) as e:
+        assert "max_local_workspace_bytes" in str(e)
+        return None
+    if kernel == "general":
+        assert r["kernel"] == "matrix_site_graph"
+    return r.get("kernel", "default")
+
+
+@pytest.mark.parametrize("route", ["spin", "general", "local", "quad"])
+@pytest.mark.parametrize("metric", ["equal_time", "spatial", "moments", "fisher"])
+def test_workspace_limit_is_divided_once(metric, route):
+    if not glc.has_openmp:
+        pytest.skip("requires OpenMP")
+    if route == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+    options = {"spin": {}, "general": dict(kernel="general"),
+               "local": dict(backend="local"), "quad": dict(arithmetic="quad")}[route]
+
+    # Find the per-worker boundary without assuming a scalar size. The
+    # local thermodynamics pass leases three matrices from the shared pool.
+    # At two workers even the two-matrix measurement sets the tighter limit.
+    base = 2 if route == "local" else 1
+    low, high = 0, 1 << 18
+    assert _limited_run(metric, base*high, base, **options)
+    while high - low > 1:
+        mid = (low + high) // 2
+        if _limited_run(metric, base*mid, base, **options):
+            high = mid
+        else:
+            low = mid
+    for threads in (2, 4):
+        assert _limited_run(metric, threads*high, threads, **options)
+        assert not _limited_run(metric, threads*high - 1, threads, **options)
+
+
+@pytest.mark.parametrize("matrices", [14, 24, 40, 80])
+def test_automatic_spatial_kernel_fits_shared_limit(matrices):
+    threads = 4 if glc.has_openmp else 1
+    budget = threads*matrices*32*25**2
+    chosen = _limited_run("spatial", budget, threads, spin=2, kernel="auto")
+    assert chosen == _limited_run("spatial", budget//threads, 1, spin=2, kernel="auto")
+    assert chosen in ("local_product_graph", "matrix_site_graph")
+
+
+def test_spatial_response_energy_units():
+    # The tilted chain has vanishing finite coefficients with nonzero roundoff
+    # after subtraction. A susceptibility at beta^n has n-1 factors of H.
+    def solve(unit, **options):
+        m = glc.model(field=[.2*unit, 0, .4*unit])
+        a = m.add_spin(.5)
+        m.add_exchange(a, a, [1], .7*unit)
+        c = glc.high_temperature(m, order=7, **options)
+        c.add_expectation({"a": glc.spin([.3, .6, -.2]), "y": glc.spin("y")})
+        c.add_susceptibility("a", "y", spatial=True)
+        r = c.run(threads=1)
+        chi = r.susceptibility("a", "y", momentum=[.137])
+        return ([z / unit**max(0, n-1) for n, z in enumerate(chi.coefficients)] +
+                [z / unit**n for n, z in enumerate(r.log_partition().coefficients)])
+
+    expected = pytest.approx(solve(1.), rel=3e-11, abs=2e-13)
+    assert solve(1e3) == expected
+    assert solve(1e-3) == expected
+    if glc.has_quad:
+        assert solve(1e3, arithmetic="quad") == expected
+
+
+@pytest.mark.parametrize("powers", [[], [1, 2]])
+def test_product_autocorrelation_energy_units(powers):
+    def solve(unit, **options):
+        m = glc.model(field=[.2*unit, .1*unit, .4*unit])
+        a, b = m.add_spin(1), m.add_spin(1, [.4])
+        m.add_exchange(a, b, [0], .7*unit)
+        c = glc.high_temperature(m, order=6, **options)
+        probes = {"a": glc.spin([.3, .6, -.2]), "y": glc.spin("y")}
+        if powers:
+            c.add_frequency_moments(probes, powers=powers)
+        else:
+            c.add_static_structure_factor(probes)
+        r = c.run(threads=1)
+        if options:
+            assert r["kernel"] == "local_product_graph"
+        values = []
+        for x, y in product(probes, repeat=2):
+            for k in powers or [0]:
+                s = (r.frequency_moment(x, k, y, momentum=[.23]) if k else
+                     r.covariance(x, y, momentum=[.23]))
+                values.extend(z / unit**(n+k) for n, z in enumerate(s.coefficients))
+        return values
+
+    expected = pytest.approx(solve(1.), rel=3e-11, abs=2e-13)
+    for unit in (1e3, 1e-3):
+        assert solve(unit, algorithm="abstract_graphs",
+                     limits={"thermal_graph_kernel": "products"}) == expected
+
+
+def test_analytic_response_prefix_energy_units():
+    # The zz entry of the ordered product of the three exchange tensors
+    # vanishes. Isolate the prefix check from the forbidden-power check.
+    def solve(unit, use_prefix):
+        m = glc.model()
+        sites = [m.add_spin(1, [i/4]) for i in range(4)]
+        tensors = [[[4, -2, 4], [4, 3, 3], [1, 1, 1]],
+                   [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+                   [[0, 1, 1], [1, -2, -3], [3, -1, 2]]]
+        for a, b, j in zip(sites, sites[1:], tensors):
+            m.add_exchange(a, b, [0], [[unit*x for x in row] for row in j])
+        limits = dict(selection_rules=False, thermal_exact_zeros=False,
+                      thermal_known_prefixes=use_prefix)
+        q = glc.high_temperature(m, order=9, limits=limits).request()
+        q["observable"] = dict(kind="spin", direction=Z, weights=[1, 0, 0, 1])
+        r = glc.run(q)
+        info = r["known_thermal_prefixes"]
+        assert bool(info["embeddings"]) == use_prefix
+        assert info["maximum_relative_residual"] <= 1e-9
+        chi = r["series"]["susceptibility_per_cell"]["coefficients"]
+        return [z / unit**max(0, n-1) for n, z in enumerate(chi)]
+
+    raw = solve(1., False)
+    assert raw[4] == pytest.approx(0., abs=1e-13)
+    assert solve(1e4, True) == pytest.approx(raw, rel=3e-11, abs=2e-13)
+
+
+@pytest.mark.parametrize("case,spin,order", [
+    ("ising", 1, 9), ("ising", 2, 6), ("xy", .5, 7), ("heisenberg", .5, 6),
+])
+def test_local_backend_energy_units(case, spin, order):
+    # The Ising pair has vanishing odd traces in this transverse field.
+    # On the chains the raw coefficient can vanish before subtraction.
+    def solve(unit, **options):
+        if case == "ising":
+            m = glc.model(field=[unit, 2*unit, 0])
+            a, b = m.add_spin(spin), m.add_spin(spin, [.5])
+            m.add_exchange(a, b, [0], [[0, 0, 0], [0, 0, 0], [0, 0, unit]])
+        else:
+            m = glc.model(field=[0, 0, .5*unit])
+            a = m.add_spin(spin)
+            xy = [[unit, 0, 0], [0, unit, 0], [0, 0, 0]]
+            m.add_exchange(a, a, [1], xy if case == "xy" else unit)
+        r = glc.high_temperature(m, order=order, **options).run(threads=1)
+        return [z / unit**k for k, z in enumerate(r.log_partition().coefficients)]
+
+    expected = pytest.approx(solve(1.), rel=3e-11, abs=2e-13)
+    for unit in (1e-3, 1., 30., 1e2, 1e3, 1e4):
+        assert solve(unit, backend="local") == expected
+    if glc.has_quad:
+        assert solve(1e4, backend="local", arithmetic="quad") == expected
+
+
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"])
+@pytest.mark.parametrize("compensate", [True, False])
+def test_local_thermal_dimer_ladder_units(arithmetic, compensate):
+    if arithmetic == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+    # Directly tracing the 64-state open XY ladder gives Z/64 =
+    # 1 + 5x^2/8 + 21x^4/128 + 443x^6/18432 through x^6, x = beta J.
+    # Each link between blocks sums two physical exchanges.
+    expected = [log(2), 0, 5/48, 0, -1/192, 0, 53/110592]
+    for unit in (1., 1e4):
+        xy = [[unit, 0, 0], [0, unit, 0], [0, 0, 0]]
+        pair = glc.block()
+        i, j = pair.add_spin(.5), pair.add_spin(.5, position=[1/6])
+        pair.add_exchange(i, j, xy)
+        m = glc.model(field=[0, 0, .5*unit])
+        sites = [m.add_site(pair, [k/3]) for k in range(3)]
+        for a, b in zip(sites, sites[1:]):
+            for leg in (i, j):
+                m.add_exchange(a[leg], b[leg], [0], xy)
+        c = glc.high_temperature(m, order=6, arithmetic=arithmetic,
+                                 limits={"thermal_compensated_sums": compensate})
+        r = c.run(threads=2 if glc.has_openmp else 1)
+        assert r["local_schema"] == 1
+        scaled = [z / unit**k for k, z in enumerate(r.log_partition().coefficients)]
+        assert scaled == pytest.approx(expected, rel=3e-11, abs=2e-13)

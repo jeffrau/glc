@@ -2,6 +2,7 @@
 #include "compensated_sum.hpp"
 #include "exact_zero.hpp"
 #include "thermal_response.hpp"
+#include "thermal_sum.hpp"
 #include <algorithm>
 #include <array>
 #include <bit>
@@ -628,6 +629,15 @@ class LocalProducts {
         frequency = k;
         ordered = !kubo;
         prepare(p, cluster, sites);
+        // With fixed probes a beta^r moment contains r+k Hamiltonians.
+        // Marker terms have zero Hamiltonian. Only the diagonal pair is real.
+        Real unit = 1;
+        for (const auto &instance : cluster)
+            unit = std::max(unit, p.terms[instance.term].h.cwiseAbs().maxCoeff());
+        std::array<Real, capacity> scale;
+        scale[0] = 1;
+        for (int r = 1; r <= n + k; ++r)
+            scale[r] = scale[r - 1] * unit;
         const auto size = marks.size();
         const auto bytes = sizeof(std::vector<Complex>) + (n + 1) * sizeof(Complex);
         if (size && size + 1 > budget / bytes / size)
@@ -685,7 +695,8 @@ class LocalProducts {
                 solve(int(i), int(j), row);
                 for (int r = 0; r <= n; ++r)
                     if (i == j)
-                        row[r] = checked_real(row[r], "thermal product autocorrelation");
+                        row[r] = real_trace(row[r], scale[r + k] - 1,
+                                            "thermal product autocorrelation");
                     else
                         pairs[j * size + i][r] = std::conj(row[r]);
             }

@@ -372,7 +372,7 @@ print(diagnose({}))
 | `max_states` | Optional cap on each support. Here 32 excludes a needed 64-state basis. Omit the key for no count cap. Zero is invalid. |
 | `max_clusters` | Bound on the inventory counted by the algorithm. Check `cluster_limit_counts`. The default is 100,000. More memory per worker does not change this limit. |
 | `max_support_workspace_bytes` | Budget for support discovery, product indices and selected sparse allocations. The default is 8 GiB divided by requested workers on numerical routes. Try fewer workers before raising it. |
-| `max_local_workspace_bytes` | Default 8 GiB. Dense spin checks divide the allowance by requested workers. Local-product wave histories share a batch allowance. |
+| `max_local_workspace_bytes` | Default 8 GiB. Dense thermal measurements divide this total once across the requested workers. At 32 workers each gets 256 MiB for spatial susceptibility, frequency moments or Fisher information. Local-product wave histories share a batch allowance. |
 | `max_local_dimension` | Dimension of one input block. The local default is 4096. Check the grouping before raising it. |
 | `max_pair_workspace_bytes` | Pair batch target. The automatic target is 8 GiB and can schedule a larger job alone. An explicit limit also constrains a single job. |
 | `exact_workspace_bytes` and `exact_retained_bytes` | Separate rational budgets for concurrent work and required retained data. Defaults are 2 GiB and 8 GiB respectively. |

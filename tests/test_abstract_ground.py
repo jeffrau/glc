@@ -518,3 +518,350 @@ def test_pair_column_budget_and_explicit_reference():
         with pytest.raises((RuntimeError, ValueError), match="workspace"):
             _solve_pair(make, m, kw, 4, reduce, wave_storage="sparse",
                         max_local_workspace_bytes=1)
+
+
+def _assisted_ring(seed, *, n=6, reverse=False, extra=None, onsite=None):
+    """An occupied level creates or removes its neighbour. Include complex flips."""
+    rng = random.Random(seed)
+    m = glc.model()
+    ops = {"N": [[0, 0], [0, 1]], "X": [[0, 1], [1, 0]],
+           "Y": [[0, -1j], [1j, 0]], "I": [[1, 0], [0, 1]]}
+    sites = [m.add_local([[0, 0], [0, 1]], ops, position=[i/n], v=onsite if i == 0 else None)
+             for i in range(n)]
+    for i in range(n):
+        a, b = sites[i], sites[(i+1) % n]
+        if reverse and i % 2:
+            a, b = b, a
+        m.add_product(a, "N", b, "X", [0], rng.uniform(.11, .21))
+        m.add_product(b, "Y", a, "N", [0], rng.uniform(-.1, .1))
+        m.add_product(a, "N", b, "N", [0], rng.uniform(-.1, .1))
+    if extra:
+        m.add_product(sites[0], extra[0], sites[1], extra[1], [0], extra[2])
+    return m
+
+
+def _occupation(m, order, pairs, mode=None, *, algorithm=GRAPH, threads=1, blocks=None,
+                levels=None, **limits):
+    if mode is not None:
+        limits["occupation_bound"] = mode
+    c = glc.local_product(m, blocks=blocks, order=order, algorithm=algorithm, limits=limits)
+    (c.add_two_particle if pairs else c.add_excitations)(levels=levels)
+    return c.run(threads=threads)
+
+
+@pytest.mark.parametrize("pairs", [False, True])
+@pytest.mark.parametrize("order,seed,reverse", [(4, 38, True), (5, 91, False), (7, 2, True)])
+def test_occupation_matrix_and_reachability(order, seed, reverse, pairs):
+    m = _assisted_ring(seed, reverse=reverse)
+    run = lambda *a, **kw: _occupation(m, order, pairs, *a, **kw)
+    fast = run()
+    info = fast["occupation_bound"]
+    assert info["applied"] and info["max_vertices"] == order//2 + 1 + pairs
+    if reverse and (order == 7 or not pairs):
+        assert info["skipped_graphs"] > 0
+    slow = run(False)
+    assert not slow["occupation_bound"]["applied"]
+    assert fast["cluster_count"] < slow["cluster_count"]
+    same = _all_pairs if pairs else compare
+    same(fast, slow)
+    regular = run(algorithm="clusters")
+    assert regular["algorithm"] == "clusters"
+    assert regular["occupation_bound"]["applied"]
+    assert regular["occupation_bound"]["max_vertices"] == info["max_vertices"]
+    if reverse and (order == 7 or not pairs):
+        assert regular["occupation_bound"]["skipped_graphs"] > 0
+    unbounded = run(False, algorithm="clusters")
+    assert not unbounded["occupation_bound"]["applied"]
+    assert regular["cluster_count"] < unbounded["cluster_count"]
+    same(fast, regular)
+    same(fast, unbounded)
+    same(fast, run(True, algorithm="clusters", local_graphs=False, wave_storage="dense"))
+    same(fast, run("auto", algorithm="clusters", wave_storage="sparse",
+                   threads=2 if glc.has_openmp else 1, worker_batch_size=3))
+    same(fast, run(True, wave_storage="dense", kernel_cache_bytes=0))
+    same(fast, run("auto", wave_storage="sparse", threads=2 if glc.has_openmp else 1,
+                   worker_batch_size=3))
+    if pairs:
+        ref = run(pair_reduction=False)
+        assert not ref["occupation_bound"]["applied"]
+        same(fast, ref)
+
+
+@pytest.mark.parametrize("field,reverse", [(0., False), (.25, True)])
+@pytest.mark.parametrize("pairs", [False, True])
+def test_occupation_dimer_all_virtual_flavours(field, reverse, pairs):
+    def dimer(change):
+        m = glc.model(field=[0, 0, field])
+        a, b = m.add_spin(.5), m.add_spin(.5, [.4])
+        m.add_exchange(a, b, [0], 1)
+        m.add_exchange(a, a, [1], 1)
+        # Opposite input orientation on the second contact.
+        m.add_exchange(a, b, [-1], 1+change)
+        return m, [[b, a] if reverse else [a, b]]
+
+    m, blocks = dimer(0.)
+    args = m, 4, pairs
+    r = _occupation(*args, True, blocks=blocks)
+    assert r["occupation_bound"]["applied"]
+    assert len(r["excitation_flavors"]) == (1 if field else 3)
+    same = _all_pairs if pairs else compare
+    same(r, _occupation(*args, False, blocks=blocks))
+    same(r, _occupation(*args, True, algorithm="clusters", blocks=blocks))
+    same(r, _occupation(*args, False, algorithm="clusters", blocks=blocks))
+    bad, blocks = dimer(2**-49)
+    for algorithm in (GRAPH, "clusters"):
+        fallback = _occupation(bad, 3, pairs, blocks=blocks, algorithm=algorithm)
+        assert not fallback["occupation_bound"]["applied"]
+        with pytest.raises(ValueError, match="occupation_bound"):
+            _occupation(bad, 3, pairs, True, blocks=blocks, algorithm=algorithm)
+
+
+@pytest.mark.parametrize("extra", [("I", "N", .3), ("X", "X", 2**-80), ("Y", "X", .07)])
+def test_occupation_guard(extra):
+    m = _assisted_ring(17, extra=extra)
+    auto = _occupation(m, 4, True)
+    assert not auto["occupation_bound"]["applied"]
+    _all_pairs(auto, _occupation(m, 4, True, False))
+    fallback = _occupation(m, 4, True, algorithm="clusters")
+    assert not fallback["occupation_bound"]["applied"]
+    _all_pairs(auto, fallback)
+    with pytest.raises(ValueError, match="occupation_bound"):
+        _occupation(m, 4, True, True, algorithm="clusters")
+    with pytest.raises(ValueError, match="occupation_bound"):
+        _occupation(m, 4, True, True)
+
+
+def test_occupation_force_and_budget():
+    m = _assisted_ring(71)
+    r = _occupation(m, 4, False, True)
+    limit = r["cluster_count"]
+    compare(r, _occupation(m, 4, False, max_clusters=limit))
+    with pytest.raises((ValueError, RuntimeError), match="max_clusters"):
+        _occupation(m, 4, False, False, max_clusters=limit)
+    with pytest.raises((ValueError, RuntimeError), match="max_clusters"):
+        _occupation(m, 4, False, True, max_clusters=limit-1)
+    for kw in (dict(reference_certificate=False), dict(selection_rules=False),
+               dict(pair_reduction=False), dict(max_support_workspace_bytes=1024)):
+        with pytest.raises(ValueError, match="occupation_bound"):
+            _occupation(m, 4, True, True, **kw)
+    for invalid in ("on", 1, "true"):
+        with pytest.raises(ValueError, match="occupation_bound"):
+            _occupation(m, 3, False, invalid)
+
+
+@pytest.mark.parametrize("pairs", [False, True])
+def test_occupation_with_onsite_seed(pairs):
+    m = _assisted_ring(4, reverse=True, onsite=[[.125, .01], [.01, 0]])
+    fast = _occupation(m, 5, pairs, True)
+    same = _all_pairs if pairs else compare
+    same(fast, _occupation(m, 5, pairs, False))
+    same(fast, _occupation(m, 5, pairs, True, algorithm="clusters"))
+    same(fast, _occupation(m, 5, pairs, False, algorithm="clusters"))
+
+
+@pytest.mark.parametrize("algorithm", [GRAPH, "clusters"])
+def test_occupation_resonance_and_unretained_levels(algorithm):
+    # The excluded second local excitation resonates with a pair. Retaining
+    # only the first level must never turn the denominator check off.
+    m = glc.model()
+    a = m.add_local([[0,0,0], [0,1,0], [0,0,2]],
+                    {"X": [[0,1,0], [1,0,0], [0,0,0]],
+                     "T": [[0,0,0], [0,0,1], [0,1,0]]})
+    m.add_product(a, "X", a, "T", [1])
+    with pytest.raises(ValueError, match="occupation_bound.*separation"):
+        _occupation(m, 4, True, True, algorithm=algorithm)
+    for mode in ("auto", False):
+        with pytest.raises((RuntimeError, ValueError), match="resonan"):
+            _occupation(m, 4, True, mode, algorithm=algorithm)
+
+
+def test_occupation_rejects_exchange_without_pair_creation():
+    # XX + YY annihilates two vacua but moves an excitation in one step.
+    m = glc.model()
+    a = m.add_local([[0, 0], [0, 1]], {"X": [[0, 1], [1, 0]], "Y": [[0, -1j], [1j, 0]]})
+    for axis in "XY":
+        m.add_product(a, axis, a, axis, [1])
+    with pytest.raises(ValueError, match="occupation_bound"):
+        _occupation(m, 5, False, True)
+    fallback = _occupation(m, 5, False)
+    assert not fallback["occupation_bound"]["applied"]
+    regular = _occupation(m, 5, False, algorithm="clusters")
+    assert not regular["occupation_bound"]["applied"]
+    compare(fallback, regular)
+    with pytest.raises(ValueError, match="occupation_bound"):
+        _occupation(m, 5, False, True, algorithm="clusters")
+
+
+@pytest.mark.parametrize("algorithm", [GRAPH, "clusters"])
+def test_occupation_probes_and_unexcited_requests(algorithm):
+    m = glc.model()
+    a, b = m.add_spin(.5), m.add_spin(.5, [.5])
+    m.add_exchange(a, b, [0], 1)
+    m.add_exchange(a, a, [1], 1)
+    m.add_exchange(b, a, [1], 1)
+    for probe in (False, True):
+        c = glc.local_product(m, order=3, blocks=[[a, b]], algorithm=algorithm,
+                              limits={"occupation_bound": True})
+        if probe:
+            c.add_excitations()
+            c.add_dynamical_structure_factor({"z": glc.spin("z", weights=[1, -1])})
+        with pytest.raises(ValueError, match="occupation_bound"):
+            c.run()
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("algorithm", [GRAPH, "clusters"])
+def test_occupation_ed_both_bands(reverse, algorithm):
+    ed = pytest.importorskip("glc_ed")
+    np = pytest.importorskip("numpy")
+    # Independent 16-state Hamiltonian. GLC-ED extracts the mean energy
+    # of each entire multiplet by direct diagonalization on two contours.
+    count, order = 4, 6
+    m = _assisted_ring(281, n=count, reverse=reverse)
+    req = glc.local_product(m, order=order).request()["model"]
+    def lift(i, op):
+        return np.kron(np.eye(2**i), np.kron(op, np.eye(2**(count-1-i))))
+    ops = {"X": np.array([[0, 1], [1, 0]]), "Y": np.array([[0, -1j], [1j, 0]]),
+           "N": np.diag([0, 1])}
+    h0 = sum(lift(i, ops["N"]) for i in range(count))
+    v = np.zeros_like(h0, dtype=complex)
+    for item in req["products"]:
+        c = item["coefficient"]
+        value = complex(*c) if isinstance(c, (tuple, list)) else c
+        v += value*lift(item["a"], ops[item["left"]]) @ lift(item["b"], ops[item["right"]])
+    one, two = [_occupation(m, order, pairs, True, algorithm=algorithm) for pairs in (False, True)]
+    table(one.hopping, two.hopping, order)
+    h = sum(np.asarray(v) for (i, j, _), v in one.hopping.items() if i == j)/count
+    w = sum(np.asarray(v) for (i, j, _), v in _pair_rows(two).items() if i == j)
+    for level, actual in ((ed.level(1, count), h),
+                          (ed.level(count+1, math.comb(count, 2)), 2*h+w/math.comb(count, 2))):
+        expected = ed.series(h0, h0+v, order, excited=level).require()["gap"]
+        assert np.max(abs(expected[2:])) > 1e-5
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-10)
+
+
+@pytest.mark.parametrize("algorithm", [GRAPH, "clusters"])
+def test_occupation_pre_rotation_cancellation(algorithm):
+    def tilted(eps):
+        m = glc.model()
+        # The vacuum is proportional to (1,-1). Its expectation of S is
+        # -eps, even when rounding in the basis change gives exactly zero.
+        a = m.add_local([[1, 1], [1, 1]], {"T": [[1, 1], [1, 1]],
+                                           "S": [[1, eps], [eps, -1]]})
+        m.add_product(a, "T", a, "S", [1])
+        return m
+    assert _occupation(tilted(0), 5, True, True, algorithm=algorithm)["occupation_bound"]["applied"]
+    weak = tilted(2**-100)
+    assert not _occupation(weak, 5, True, algorithm=algorithm)["occupation_bound"]["applied"]
+    with pytest.raises(ValueError, match="occupation_bound"):
+        _occupation(weak, 5, True, True, algorithm=algorithm)
+
+
+@pytest.mark.parametrize("pairs,order,expected", [(False, 4, -2), (True, 3, .375)])
+def test_occupation_closed_loop_weight(pairs, order, expected):
+    # Three interactions on three vertices. The two inward arrows alone
+    # cannot spread from a single seed, but the completed triangle can.
+    linked = 0
+    zero = (0, 0, 0)
+    for mask in range(1, 8):
+        m = glc.model()
+        ops = {"N": [[0, 0], [0, 1]], "F": [[0, 1], [1, .25]]}
+        s = [m.add_local([[0, 0], [0, 1]], ops, position=[i/3]) for i in range(3)]
+        for i, (a, b) in enumerate([(0, 1), (0, 2), (2, 1)]):
+            if mask & (1 << i):
+                m.add_product(s[a], "N", s[b], "F", [0])
+        r = _occupation(m, order, pairs, True, algorithm="clusters")
+        assert r["occupation_bound"]["max_vertices"] == 3
+        assert r["max_support_order"] == order
+        if pairs:
+            row = _pair_rows(r).get(((0, 1, zero), (0, 2, zero), zero))
+        else:
+            row = r.hopping[0, 0, zero]
+        if row is not None:
+            linked += (-1)**(3-mask.bit_count()) * row[order]
+    assert linked == pytest.approx(expected, abs=1e-13, rel=0)
+
+
+@pytest.mark.parametrize("pairs", [False, True])
+def test_occupation_cluster_growth_limit(pairs):
+    # All translated copies have the same basis index. Reject a new
+    # translation before charging it to the cluster budget.
+    m = glc.model()
+    a = m.add_local([[0, 0], [0, 1]], {"N": [[0, 0], [0, 1]], "F": [[0, 1], [1, .2]]})
+    m.add_product(a, "N", a, "F", [1])
+    # At first order the single sector is empty of interaction
+    # clusters, while a pair already feels the diagonal coupling.
+    one = _occupation(m, 1, pairs, True, algorithm="clusters")
+    assert one["cluster_count"] == int(pairs)
+    assert one.hopping[0, 0, (0, 0, 0)] == (1, 0)
+    if pairs:
+        assert list(_pair_rows(one).values()) == [[0, .2]]
+    limit = 3 + int(pairs)
+    kw = dict(algorithm="clusters", max_clusters=limit)
+    r = _occupation(m, 6, pairs, True, **kw)
+    assert r["cluster_count"] == limit
+    assert r["occupation_bound"]["max_vertices"] == limit + 1
+    assert r["occupation_bound"]["rejected_extensions"] > 0
+    with pytest.raises((ValueError, RuntimeError), match="max_clusters"):
+        _occupation(m, 6, pairs, False, **kw)
+    with pytest.raises((ValueError, RuntimeError), match="max_clusters"):
+        _occupation(m, 6, pairs, True, algorithm="clusters", max_clusters=limit-1)
+    for off in (dict(selection_rules=False), dict(reference_certificate=False),
+                dict(max_support_workspace_bytes=1024)):
+        with pytest.raises(ValueError, match="occupation_bound"):
+            _occupation(m, 6, pairs, True, algorithm="clusters", **off)
+
+
+@pytest.mark.parametrize("pairs", [False, True])
+@pytest.mark.skipif(not glc.has_spglib, reason="requires spatial symmetry search")
+def test_occupation_clusters_symmetry(pairs):
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]))
+    a = m.add_local([[0, 0], [0, 1]], {"N": [[0, 0], [0, 1]], "X": [[0, 1], [1, 0]]},
+                    position=[0, 0], physical_spins=1)
+    for d in ([0, 1], [1, 0]):
+        for k, v in [("N", "X"), ("X", "N")]:
+            m.add_product(a, k, a, v, d, .25)
+    c = glc.local_product(m, order=4, symmetry=True)
+    (c.add_two_particle if pairs else c.add_excitations)()
+    r = c.run(threads=2 if glc.has_openmp else 1)
+    assert r["algorithm"] == "clusters" and r["occupation_bound"]["applied"]
+    assert r["symmetry"]["clusters_reused"] > 0
+    same = _all_pairs if pairs else compare
+    graph = _occupation(m, 4, pairs, True)
+    same(graph, r)
+    same(graph, _occupation(m, 4, pairs, False, algorithm="clusters"))
+
+
+def test_occupation_default_preserves_marked_request():
+    m = glc.model()
+    a, b = m.add_spin(.5), m.add_spin(.5, [.5])
+    m.add_exchange(a, b, [0], 1)
+    m.add_exchange(a, a, [1], .25)
+    m.add_exchange(b, a, [1], .25)
+
+    def run(**options):
+        c = glc.local_product(m, order=3, blocks=[[a, b]], **options)
+        c.add_excitations()
+        c.add_dynamical_structure_factor({"z": glc.spin("z", weights=[1, -1])})
+        return c.run(threads=1)
+    r = run()
+    assert not r["occupation_bound"]["applied"]
+    assert "unmarked" in r["occupation_bound"]["reason"]
+    compare(run(algorithm=GRAPH, limits={"occupation_bound": False}), r)
+
+
+@pytest.mark.parametrize("pairs", [False, True])
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"] if glc.has_quad else ["floating"])
+def test_occupation_ordinary_full_basis(pairs, arithmetic):
+    m = _assisted_ring(4, n=5, reverse=True)
+    graph = _occupation(m, 5, pairs, False)
+    check = _all_pairs if pairs else compare
+    for mode in (True, False):
+        c = glc.local_product(m, order=5, arithmetic=arithmetic,
+                              limits=dict(occupation_bound=mode, compact_states=False,
+                                          local_graphs=False, split_components=False))
+        (c.add_two_particle if pairs else c.add_excitations)()
+        r = c.run(threads=1)
+        assert r["algorithm"] == "clusters" and r["occupation_bound"]["applied"] == mode
+        assert r["full_solves"] and r["compact_solves"] == 0
+        check(graph, r)

@@ -576,6 +576,7 @@ json run_local_json(const json &input, int override_order, Progress progress,
              "local_graphs",
              "split_components",
              "pair_reduction",
+             "occupation_bound",
              "sparse_waves",
              "wave_storage",
              "matrix_free_vacuum",
@@ -630,6 +631,15 @@ json run_local_json(const json &input, int override_order, Progress progress,
     if (l.contains("pair_reduction") && (!graphs || !request.pairs))
         throw std::invalid_argument("pair_reduction requires abstract_graphs and two_particle");
     limits.pair_reduction = l.value("pair_reduction", true);
+    if (l.contains("occupation_bound")) {
+        const auto &mode = l.at("occupation_bound");
+        need(kind == "local_product" && request.excitations && !coupled && !inverse &&
+                 !input.contains("ground_frequency_moments") && !input.contains("renyi_entropy"),
+             "occupation_bound requires local_product excitations");
+        need(mode == "auto" || mode.is_boolean(), "occupation_bound must be auto, true or false");
+        if (mode.is_boolean())
+            request.occupation_bound = mode.get<bool>();
+    }
     if (l.contains("max_states")) {
         int states = integer(l.at("max_states"));
         need(states > 0, "max_states must be a positive integer");
@@ -1025,6 +1035,15 @@ json run_local_json(const json &input, int override_order, Progress progress,
     add("energy", r.energy);
     if (request.observable)
         add("observable", r.expectation);
+    if (request.excitations && !coupled) {
+        auto &bound = out["occupation_bound"];
+        bound = {{"applied", result.occupation_bound},
+                 {"reason", result.occupation_bound ? "certified" : result.occupation_bound_reason},
+                 {"max_vertices", std::min(result.support_limit + 1, result.occupation_max_vertices)},
+                 {"skipped_graphs", result.occupation_skips}};
+        if (!graphs)
+            bound["rejected_extensions"] = result.occupation_rejections;
+    }
     if (graphs)
         out["enumeration_reduction"] = "induced site graphs";
     if (graphs)

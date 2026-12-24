@@ -80,11 +80,30 @@ def dimer(spin=.5, perturb=0):
 @pytest.mark.parametrize("spin", [.5, 1])
 def test_total_spin_sum(spin):
     # Opposite vacuum characters for half-integer and integer spins.
-    r = compare(dimer(spin).request(order=3, excitations=True))
+    # Isolate the endpoint rule so that earlier occupation pruning cannot
+    # remove the paths whose counts this test checks.
+    r = compare(dimer(spin).request(order=3, excitations=True, limits={"occupation_bound": False}))
     assert r["cluster_count"] == 1
     assert r["pruned_endpoint_clusters"] == 2
     for a in range(3):
         assert r.hopping[a, a, (0, 0, 0)] == pytest.approx([1, 0, 0, 0], abs=1e-13)
+
+
+def test_total_spin_occupation_precedes_endpoints():
+    # Neither end of T_i.T_j can put a singlet into the triplet sector.
+    # The one retained bond is unreachable even with endpoint pruning off.
+    request = dimer().request(order=3, excitations=True)
+    r = compare(request)
+    assert r["occupation_bound"]["applied"]
+    assert r["occupation_bound"]["skipped_graphs"] == 1
+    assert r["pruned_endpoint_clusters"] == r["cluster_count"] == 0
+    full = glc.run(dict(request, limits={"occupation_bound": False, "endpoint_symmetry": False}))
+    assert full["cluster_count"] == 3
+    assert r.hopping.keys() == full.hopping.keys()
+    for key, row in r.hopping.items():
+        assert row == pytest.approx(full.hopping[key], abs=1e-13)
+    for name in full.series_names:
+        assert r.series(name).coefficients == pytest.approx(full.series(name).coefficients, abs=1e-13)
 
 
 @pytest.mark.parametrize("delta", [2**-52, -.2])

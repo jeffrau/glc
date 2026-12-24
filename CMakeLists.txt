@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.31.27 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.31.32 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -18,7 +18,7 @@ set(glc_solver_sources
   src/isolated_pair.cpp src/particle_grading.cpp src/spin_graph.cpp
   src/local_system.cpp src/internal_symmetry.cpp src/internal_frame.cpp
   src/representations.cpp src/local_symmetry.cpp src/local_axis.cpp
-  src/local_clusters.cpp src/local_endpoint.cpp src/local_scalar.cpp src/local_waves.cpp src/local_embedding.cpp
+  src/local_clusters.cpp src/local_endpoint.cpp src/local_occupation.cpp src/local_scalar.cpp src/local_waves.cpp src/local_embedding.cpp
   src/local_vacuum.cpp src/band_series.cpp src/static_response.cpp src/inverse_response.cpp
   src/thermal_covariance.cpp src/thermal_cumulants.cpp src/frequency_moments.cpp src/ground_moments.cpp
   src/renyi.cpp src/site_order.cpp src/pade_analysis.cpp
@@ -71,6 +71,23 @@ if(GLC_WITH_XDIAG)
   find_package(xdiag 0.6 CONFIG REQUIRED)
   target_link_libraries(glc_core PRIVATE xdiag::xdiag)
   set_property(SOURCE src/nlce_xdiag.cpp APPEND PROPERTY COMPILE_DEFINITIONS GLC_HAVE_XDIAG=1)
+endif()
+option(GLC_WITH_MKL "Enable sequential oneMKL two-stage thermal eigenvalues" OFF)
+if(GLC_WITH_MKL)
+  # Keep the cluster scheduler in charge of the entire thread budget.
+  # Do not redirect Eigen or other LAPACK users to this implementation.
+  set(MKL_THREADING sequential)
+  set(MKL_INTERFACE lp64)
+  set(MKL_LINK dynamic)
+  find_package(MKL CONFIG REQUIRED)
+  if(NOT MKL_THREADING STREQUAL "sequential" OR NOT MKL_LINK STREQUAL "dynamic")
+    message(FATAL_ERROR "GLC needs the sequential oneMKL component libraries")
+  endif()
+  set_property(SOURCE src/nlce_ed.cpp APPEND PROPERTY COMPILE_DEFINITIONS GLC_HAVE_MKL=1)
+  set_property(SOURCE src/nlce_ed.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${MKL_INCLUDE}")
+  add_library(glc_mkl INTERFACE)
+  target_link_libraries(glc_mkl INTERFACE "$<LINK_ONLY:MKL::MKL>")
+  target_link_libraries(glc_core PRIVATE glc_mkl)
 endif()
 target_link_libraries(glc_core PUBLIC glc_dependencies)
 target_compile_options(glc_core PRIVATE -Wall -Wextra -Wpedantic)

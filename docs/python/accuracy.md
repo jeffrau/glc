@@ -151,6 +151,13 @@ $\beta^n$ scales as $k^n$. For frequency moment $p$ it scales as
 $k^{n+p}$ because each commutator inserts one more Hamiltonian.
 Compare the rescaled coefficients at the same momentum.
 
+The same $k^n$ rule applies to the order-$n$ coefficient of
+`log_partition()` with `backend="local"` and with a model built from
+blocks. Scale the exchanges inside each block as well as those between
+blocks. A trace can vanish even when its individual diagonal entries are
+large. The local solver takes their magnitudes into account when checking
+for an imaginary rounding error.
+
 A real expectation can vanish by symmetry even when its individual
 trace terms are large. GLC checks the imaginary residue of a thermal
 component mean or a diagonal moment against the sum of the term
@@ -158,7 +165,11 @@ magnitudes. If symmetry cancels even the sampled matrix entries, the
 check allows roundoff at the precision of the matrix contraction. When the
 endpoint trace rule predicts an exact zero after cluster subtraction,
 the cancellation check includes the corresponding power of the local
-energy scale. Ordered cross correlations can still be complex.
+energy scale. GLC also uses this scale when checking analytically known
+weights and diagonal correlations in the products kernel. A coefficient
+of $\beta^n$ in the physical susceptibility contains $n-1$ Hamiltonian
+factors for $n \ge 1$ at fixed probes. Ordered cross correlations can
+still be complex.
 
 ## Check the coefficients exactly
 

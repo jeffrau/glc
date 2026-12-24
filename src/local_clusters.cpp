@@ -4,6 +4,7 @@
 #include "finite_kernels.hpp"
 #include "local_bridge.hpp"
 #include "local_graphs.hpp"
+#include "local_occupation.hpp"
 #include "local_scalar.hpp"
 #include "local_space.hpp"
 #include "local_subsets.hpp"
@@ -14,6 +15,7 @@
 #include "thermal_sum.hpp"
 #include "workspace.hpp"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <limits>
 #include <set>
@@ -471,7 +473,12 @@ struct Problem {
                     trace += error;
                 } else
                     trace = power.trace();
-                z.c[k] = checked_real(trace / Real(w.size), "thermal trace");
+                // Judge the imaginary residue against the summed entries, which
+                // grow with the energy unit even if the trace vanishes.
+                z.c[k] = thermal_detail::real_contraction(
+                             trace, Matrix::Identity(w.size, w.size), power, "thermal trace",
+                             power.diagonal().cwiseAbs().sum()) /
+                         Real(w.size);
             }
             w.scalar = logarithm(z);
             return replicate();
@@ -635,10 +642,32 @@ WaveStorage LocalRequest::storage_mode() const {
     return wave_storage;
 }
 
+// Use a superset of every possible support, including the ones that
+// will never be built. No energy degeneracy or small denominator refusal
+// may be hidden by reducing the catalogue.
+static bool separated_catalogue(const CompiledModel &m, std::size_t size, int sectors,
+                                std::size_t budget) {
+    if (m.frames.size() > 128 / size || budget < 4 * 1024 * 1024)
+        return false;
+    std::vector<Site> sites;
+    Real high = 0;
+    for (int a = 0; a < int(m.frames.size()); ++a) {
+        sites.insert(sites.end(), size, Site{{}, a});
+        const auto &f = m.frames[a];
+        for (int i : f.retained)
+            high = std::max(high, (f.energies[i] - f.energies[0]).real());
+    }
+    return high > 0 && local_detail::separated_sums(m, sites, sectors, high);
+}
+
 LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalRequest &request,
                             Progress progress) {
     const auto start = std::chrono::steady_clock::now();
     auto limits = request.limits;
+    if (request.occupation_bound.has_value() &&
+        (request.thermal || request.coupled || !(request.excitations || request.pairs)))
+        throw std::invalid_argument(
+            "occupation_bound requires local_product excitations");
     if (request.coupled &&
         (!request.pairs || request.thermal || request.observable || request.split_components ||
          limits.compact_states || limits.high_field_graphs || limits.use_symmetry ||
@@ -784,7 +813,41 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
     }
     if (request.pairs)
         out.pairs.transitions.resize(request.probes.size());
+    OccupationRules occupation;
+    if (problem.sectors && !request.coupled) {
+        auto certificate = [&]() -> std::string {
+            if (!request.occupation_bound.value_or(true) || !request.limits.selection_rules ||
+                !request.limits.reference_certificate ||
+                (limits.abstract_graphs && request.pairs && !limits.pair_reduction))
+                return "disabled";
+            if (request.observable || !request.probes.empty())
+                return "requires unmarked excitation matrices";
+            auto budget = limits.max_support_workspace_bytes;
+            auto reason = occupation.certify(m, budget);
+            if (!reason.empty())
+                return reason;
+            if (!separated_catalogue(m, out.support_limit + 1, problem.sectors, budget))
+                return "cannot certify separation of all bare sectors";
+            return {};
+        };
+        out.occupation_bound_reason = certificate();
+        out.occupation_bound = out.occupation_bound_reason.empty();
+        if (request.occupation_bound.value_or(false) && !out.occupation_bound)
+            throw std::invalid_argument("occupation_bound failed: " + out.occupation_bound_reason);
+        out.occupation_max_vertices = out.support_limit + 1;
+        if (out.occupation_bound)
+            out.occupation_max_vertices = std::min(out.occupation_max_vertices,
+                OccupationRules::vertex_limit(n, problem.sectors));
+    }
     auto filter = [&](const Cluster &c) {
+        // Connected supports on e interactions have at most e+1 sites.
+        // Count distinct translated sites, retaining cycles and onsite
+        // terms even when the number of interactions exceeds the cap.
+        if (out.occupation_bound && c.size() >= out.occupation_max_vertices &&
+            cluster_sites(problem.graph, c).size() > out.occupation_max_vertices) {
+            std::atomic_ref(out.occupation_rejections).fetch_add(1, std::memory_order_relaxed);
+            return false;
+        }
         if (bridges)
             return leaves_possible(problem.graph, c, n, problem.sectors ? 2 : 0,
                                    out.rejected_extensions);
@@ -806,6 +869,12 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
     if (bridges && !out.vacuum_bridge)
         out.pruned_bridges = prune_bridges(clusters, problem.graph, n, problem.sectors == 1,
                                            endpoints, &out.pruned_endpoint_clusters);
+    // An added edge can make a previously unreachable support reachable.
+    // Only discard its own zero weight once all extensions exist.
+    if (out.occupation_bound && !limits.abstract_graphs)
+        out.occupation_skips = std::erase_if(clusters, [&](const Cluster &c) {
+            return !occupation.reachable(m, c, cluster_sites(problem.graph, c), problem.sectors);
+        });
     // The local graph stores only supports. Certify the operator factors
     // separately without allocating a dense two-block matrix.
     std::vector<ThermalPrefixTerm> metadata;
@@ -819,11 +888,39 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
                         return thermal_traceless(j ? f.right : f.left);
                     });
         }
+    const bool clean_thermal = request.thermal && limits.thermal_exact_zeros;
+    // The serial subtraction pass only needs a scale if the unit-scale check
+    // would fail. Cache each term after admission, keeping two-block operators
+    // factored and combining all contributions to an entry before taking abs.
+    std::vector<Real> term_energy(clean_thermal ? m.terms.size() : 0);
+    auto energy_unit = [&](const Cluster &c) {
+        Real unit = 1;
+        for (auto instance : c) {
+            auto &scale = term_energy[instance.term];
+            if (!scale) {
+                const auto &op = m.terms[instance.term];
+                const int d = op.left_dimension() *
+                              (op.sites.size() == 1 ? 1 : int(op.factors.front().right.rows()));
+                scale = 1;
+                for (int i = 0; i < d; ++i)
+                    for (const auto &[j, value] : op.column(i))
+                        scale = std::max(scale, std::abs(value));
+            }
+            unit = std::max(unit, scale);
+        }
+        return unit;
+    };
     std::map<Cluster, Weight> previous;
     Hops correction;
     auto reduce = [&](const Cluster &c, Weight w) {
-        const bool clean_thermal = request.thermal && limits.thermal_exact_zeros;
         const auto before = clean_thermal ? w.scalar.c : std::vector<Real>{};
+        Real occupation_scale = 0;
+        if (out.occupation_bound && !c.empty()) {
+            for (const auto &[key, row] : w.hopping)
+                occupation_scale = std::max(occupation_scale, topology::largest(row));
+            for (const auto &[key, row] : w.interaction)
+                occupation_scale = std::max(occupation_scale, topology::largest(row));
+        }
         Hops child_correction;
         for (auto &sub :
              limits.high_field_graphs ? local_children(problem.graph, c) : proper_subsets(c)) {
@@ -837,10 +934,22 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
         combine(w.hopping, child_correction, 1);
         if (clean_thermal) {
             const auto minimum = thermal_reduced_minimum(problem.graph, c, metadata);
+            Real unit = 0;
             for (std::size_t k = 0; k < minimum && k <= n; ++k) {
                 const Real error = std::abs(w.scalar.c[k]);
-                if (!(error <= 1e-9L * (1 + std::abs(before[k]))))
-                    throw std::runtime_error("local thermal linked-cluster cancellation failed");
+                const Real raw = std::abs(before[k]);
+                if (!std::isfinite(error) || !std::isfinite(raw))
+                    throw std::runtime_error("nonfinite local thermal cancellation check");
+                if (error > 1e-9L * (1 + raw)) {
+                    if (!unit)
+                        unit = energy_unit(c);
+                    // A coefficient of beta^k contains k factors of H.
+                    Real scale = 1;
+                    for (std::size_t j = 0; j < k; ++j)
+                        scale *= unit;
+                    if (!std::isfinite(scale + raw) || error > 1e-9L * (scale + raw))
+                        throw std::runtime_error("local thermal linked-cluster cancellation failed");
+                }
                 r.forbidden_weight_residual = std::max(r.forbidden_weight_residual, error);
                 w.scalar.c[k] = 0;
             }
@@ -900,6 +1009,22 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
                 check(w.coupled.conversion);
                 trim(w.coupled.single);
                 trim(w.coupled.conversion);
+            }
+            if (out.occupation_bound) {
+                // The raw matrix still contains lower sectors and spectators.
+                // Only enforce the occupation orders after child subtraction.
+                const auto vertices = cluster_sites(problem.graph, c).size();
+                auto check = [&](auto &rows, int particles) {
+                    auto floor = OccupationRules::minimum_order(vertices, particles);
+                    if (floor <= minimum)
+                        return;
+                    for (auto &[key, row] : rows)
+                        r.forbidden_weight_residual =
+                            std::max(r.forbidden_weight_residual,
+                                     topology::forbid_powers(row, floor, occupation_scale));
+                };
+                check(w.hopping, 1);
+                check(w.interaction, 2);
             }
             if (powers.empty())
                 trim(w.hopping);
@@ -980,6 +1105,8 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
     if (limits.abstract_graphs) {
         auto lattice = LocalGraphs(m).lattice();
         const bool reduced_pairs = request.pairs && limits.pair_reduction;
+        if (out.occupation_bound)
+            out.support_limit = out.occupation_max_vertices - 1;
         topology::PairRules rules;
         rules.centered = rules.linear = reduced_pairs && !request.observable;
         for (auto &frame : m.frames) {
@@ -1022,6 +1149,7 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
             std::exception_ptr error;
             std::size_t children = 0;
             Real residual = 0;
+            bool unreachable = false;
         };
         std::vector<std::optional<Weight>> reduced(cat.nodes.size());
         auto solve = [&](Task &t) {
@@ -1037,6 +1165,10 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
                 sites.push_back(node.sites[v]);
             auto c = topology::internal(problem.graph, sites);
             auto &w = t.w;
+            if (out.occupation_bound && !occupation.reachable(m, c, sites, problem.sectors)) {
+                t.unreachable = true;
+                return;
+            }
             if (!c.empty() || !problem.links.empty())
                 w = problem.solve(c, -1, {}, vertices, sites, &plan);
             else
@@ -1068,17 +1200,27 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
             auto clear = [&](auto &row, std::size_t power) {
                 t.residual = std::max(t.residual, topology::forbid_powers(row, power, scale));
             };
+            // Only after removing every proper child and the lifted lower
+            // sectors do untouched spectators cease to contribute.
+            auto floor = [&](int particles) {
+                return out.occupation_bound
+                           ? std::max(minimum, OccupationRules::minimum_order(sites.size(), particles))
+                           : minimum;
+            };
+            const auto hopping_min = floor(1);
+            const auto pair_min = floor(2);
             auto source_min = minimum - (minimum && !problem.links.empty());
             clear(w.scalar.c, minimum);
             clear(w.expectation.c, source_min);
             for (auto &[k, row] : w.marked)
-                clear(row, k.channel < 0 ? minimum : source_min);
-            t.residual = std::max(t.residual, w.marked_pairs.clean(minimum, scale));
+                clear(row, k.channel < 0 ? hopping_min : source_min);
+            t.residual = std::max(t.residual, w.marked_pairs.clean(pair_min, scale));
         };
         auto emit = [&](Task &t, std::size_t id) {
             r.forbidden_weight_residual = std::max(r.forbidden_weight_residual, t.residual);
             auto &node = cat.nodes[id];
             auto &w = t.w;
+            out.occupation_skips += t.unreachable;
             r.abstract_subtractions += t.children;
             w.marked_pairs.count(out.pairs);
             if (node.sites.size() <= out.support_limit) {

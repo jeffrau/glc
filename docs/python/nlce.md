@@ -12,7 +12,7 @@ The result contains numerical increments and partial sums. For Taylor
 coefficients in inverse temperature, use `glc.high_temperature` instead.
 
 ```text
-glc.nlce(model, *, order, temperatures=None, betas=None, expansion=None, symmetry=None, limits=None, backend=None, solver='auto', ground_state=False, arithmetic=None)
+glc.nlce(model, *, order, temperatures=None, betas=None, expansion=None, symmetry=None, limits=None, backend=None, solver='auto', ground_state=False, arithmetic=None, dense_solver='auto')
 ```
 
 The same cluster schemes support [quenches, diagonal ensembles and spatial entanglement](nlce-states.md).
@@ -56,7 +56,7 @@ the infinite-temperature trace, including the entropy. Results expose both
 ## Dense diagonalization precision
 
 Set `arithmetic="double"` on `glc.nlce` to use binary64 for the dense
-Hamiltonian, Eigen diagonalization and projected Gibbs matrix products.
+Hamiltonian, diagonalization and projected Gibbs matrix products.
 This works with real and complex Hamiltonians, local models and spins.
 The default (`None` or `"floating"`) uses C++ `long double`, which has
 extra precision on some platforms. Both modes use `long double` for the
@@ -77,6 +77,54 @@ The result records the requested mode in `arithmetic` and the dense
 precision in `precision_bits`. With `"double"` it also reports
 `accumulation_precision_bits`. In native requests use
 `expansion.arithmetic`. C++ callers set `NLCERequest::double_precision`.
+
+### Optional two-stage eigenvalues
+
+For large real thermal blocks, an optional oneMKL solver reduces the matrix
+in two stages and computes all eigenvalues. Use it for thermodynamics or
+probes that are constant on each connected component, such as total $S^z$
+in a spin-conserving model. A general probe can require eigenvectors even
+when the Hamiltonian itself is real.
+
+```python
+spectrum = glc.nlce(m, order=4, betas=[0, .5], arithmetic="double",
+                    dense_solver="auto")
+spectrum.add_observable("z", glc.spin("z"))
+result = spectrum.run(threads=1)
+print(glc.has_nlce_mkl)
+print(result.plan.orders[-1]["mkl_blocks"])
+```
+
+| `dense_solver` | Choice for a thermal dense block |
+|---|---|
+| `"auto"` | Use oneMKL when available for real double eigenvalues alone at dimension 1,024 or larger. Use Eigen otherwise. |
+| `"eigen"` | Use Eigen at all block sizes. |
+| `"mkl"` | Require oneMKL even for small dense blocks. Reject unsupported requests at planning time. |
+
+The threshold applies to each block after projection. Small clusters such
+as those in the example produce an empty `mkl_blocks` list in automatic
+mode. Each completed order lists the oneMKL subset of `dense_blocks` by
+dimension and count. Diagonal energies computed directly need neither
+solver. The plan also includes `dense_solver_request`, `mkl_available`
+and `mkl_auto_dimension`. Native inputs use `expansion.dense_solver`.
+C++ callers use `NLCERequest::dense_solver` and `NLCEDenseSolver`.
+
+Ground states, quenches, complex matrices, extended precision and blocks
+that need eigenvectors keep their existing algorithms in automatic mode.
+The `solver` argument still controls ground-state iteration. A failed
+eigensolve raises an error. The workspace check queries the required
+oneMKL array before allocating it and checks it against the dense
+reservation. Forcing oneMKL adds 64 KiB to the reservation for small-block
+scratch on each non-diagonal job.
+
+The portable build uses Eigen. Enable the optional path with
+`-DGLC_WITH_MKL=ON` and the oneMKL CMake package on `CMAKE_PREFIX_PATH`
+or set `MKL_DIR` to the directory containing `MKLConfig.cmake`. The
+installation needs the sequential component libraries and the
+`LAPACKE_dsyev_2stage_work_64` entry point. Keep the shared libraries
+available at runtime. Each solve runs on the calling thread, leaving
+`threads` for concurrent clusters. GLC does not change the process-wide
+thread settings.
 
 When building locally, configure CMake with `-DGLC_NATIVE_ARCH=ON` to use
 the build CPU's vector instructions in Eigen. This option affects the

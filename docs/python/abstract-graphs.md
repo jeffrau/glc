@@ -498,6 +498,80 @@ sector must be separated from the excluded states. For example, a
 two-flip state can be degenerate with four flips on an Ising support.
 The graph reduction cannot resolve that resonance.
 
+### Limiting the number of occupied blocks
+
+Both the default interaction clusters and `algorithm="abstract_graphs"`
+use the same occupation test for `local_product` one-particle hopping and
+two-particle interaction matrices. Omit `occupation_bound` for automatic
+selection. Set it to `True` to require the proof before building the
+catalogue or to `False` to disable this optimization.
+
+```python
+import glc
+
+m = glc.model(field=[0, 0, .25])
+a = m.add_spin(.5)
+b = m.add_spin(.5, [.5])
+m.add_exchange(a, b, [0], 1)
+m.add_exchange(a, a, [1], .3)
+m.add_exchange(b, a, [1], .3)
+c = glc.local_product(m, blocks=[[a, b]], order=8,
+                      algorithm="abstract_graphs", limits={"occupation_bound": True})
+c.add_two_particle()
+r = c.run()
+assert r["occupation_bound"]["applied"]
+assert r["occupation_bound"]["max_vertices"] == 6
+```
+
+The two contacts between adjacent dimers sum to a total spin on the
+first dimer coupled to one spin on the next. The first dimer must be
+excited for the coupling to act. Changing just one contact can invalidate
+the proof. Use `c.add_excitations()` in place of `c.add_two_particle()`
+for the one-particle matrix alone.
+
+The test applies equally to general local matrices. Each endpoint of
+a link must be occupied on at least one side of every transition, and
+a link can change the occupation of at most one endpoint. A hop between
+an occupied and an empty block changes two occupations. All local levels
+above the unique vacuum count as occupied, including virtual levels
+outside the requested multiplet. GLC sums the products on each translated
+link before testing. It checks vacuum contractions in the physical basis
+and the compiled transitions without a numerical zero tolerance. A
+one-block perturbation can seed its own site and costs one insertion.
+
+On a connected support of $v$ vertices a block empty at both ends of
+a path has to become occupied and empty again. A block occupied at just
+one end must change at least once. For $k$ particles at each end this
+requires at least $2v-2k$ insertions. Joining paths at equal intermediate
+states preserves the count through the normalization, including the
+lower-sector corrections. A spectator disappears only after the
+lower-body and proper subgraph contributions are subtracted. At
+order $n$ it therefore suffices to build graphs with
+$v \le k+\lfloor n/2\rfloor$. This bound leaves the intermediate
+states of each finite calculation unrestricted by the particle count.
+GLC can also skip a graph if no choice of $k$ starting vertices can
+reach all its blocks along permitted directions of activation.
+
+The abstract solver limits the size of the graph catalogue. With
+`algorithm="clusters"`, the same example limits the number of distinct
+translated blocks during growth. A new interaction between two existing
+blocks can still close a loop. GLC tests reachability after growth because
+adding an interaction can make another block reachable.
+
+Read `r["occupation_bound"]` for `applied`, `reason`, `max_vertices` and
+the number of `skipped_graphs` that failed the reachability test.
+The ordinary solver also reports `rejected_extensions`, counting growth
+attempts above the vertex limit before deduplication.
+
+Automatic selection falls back if a proof exceeds its budget, the
+reference vacuum cannot be certified exactly, the bare energies cannot
+be separated across all supports, or the graph carries probe insertions.
+The existing resonance and resource guards remain in effect. Disabling
+`selection_rules` or `reference_certificate` disables automatic selection.
+For abstract graph pairs, `pair_reduction=False` also disables it. A forced request raises
+an error in these cases. This option is specific to the local product
+excitation calculation and does not accelerate separate response passes.
+
 ### Reducing pair calculations
 
 Within this optional algorithm, full pair calculations use

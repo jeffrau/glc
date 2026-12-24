@@ -933,6 +933,8 @@ struct Planner {
                 s.reused_states += job.reused_states;
                 for (auto [d, count] : job.dense_blocks)
                     s.dense_blocks[d] += count;
+                for (auto [d, count] : job.mkl_blocks)
+                    s.mkl_blocks[d] += count;
                 for (auto [d, count] : job.iterative_blocks)
                     s.iterative_blocks[d] += count;
                 s.iterative_solves += !job.iterative_blocks.empty();
@@ -1009,6 +1011,11 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
         check(r.ground_state, "XDiag requires ground_state=true");
         check(!response_count(r), "XDiag does not support static susceptibility, use solver=ed");
         check(has_xdiag(), "solver=xdiag requires a build with GLC_WITH_XDIAG=ON");
+    }
+    if (r.dense_solver == NLCEDenseSolver::mkl) {
+        check(has_nlce_mkl(), "dense_solver=mkl requires GLC_WITH_MKL=ON");
+        check(r.double_precision && !r.ground_state && !state && r.limits.thermal_real_arithmetic,
+              "dense_solver=mkl requires real double thermal eigenvalues only");
     }
     check(!r.ground_state || !r.batch_columns, "nlce_batch_columns is thermal only");
     for (auto b : r.betas)

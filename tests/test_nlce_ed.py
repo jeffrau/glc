@@ -553,3 +553,28 @@ def test_open_chain_time_currents_and_subtraction(beta, scheme, reduced):
         for pair in pairs:
             close(r.time_correlation(*pair).at_order(n), value[pair]-prev[pair])
         prev = value
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+@pytest.mark.parametrize("stream", [False, True])
+@pytest.mark.parametrize("field", [0., .31])
+def test_thermal_dense_spectra_against_independent_ed(backend, stream, field):
+    # SU(2) multiplets in zero field, split levels otherwise. The uniform
+    # z source is a label on each connected Sz component.
+    m = glc.model(field=[0, 0, field])
+    sites = [m.add_spin(s, [i/4]) for i, s in enumerate([.5, 1, .5, 1])]
+    for i, j in enumerate([.48, -.73, 1.12]):
+        m.add_exchange(sites[i], sites[i+1], [0], j)
+    finite = ed.system(from_glc(m).finite_cluster([1], periodic=False))
+    ops = {"z": finite.probe([0, 0, 1])}
+    target = [reference(finite.h, ops, {}, b) for b in grid]
+    for solver in (["eigen", "mkl"] if glc.has_nlce_mkl else ["eigen"]):
+        c = glc.nlce(m, order=1, expansion=glc.cells(), backend=backend,
+                     dense_solver=solver, arithmetic="double", betas=grid,
+                     limits={"nlce_sector_streaming": stream, "nlce_plan_sectors": stream})
+        c.add_observable("z", glc.spin("z"))
+        r = c.run(threads=1)
+        row = r["plan"]["orders"][-1]
+        assert row["dense_blocks"] and row["label_solves"]
+        assert row["mkl_blocks"] == (row["dense_blocks"] if solver == "mkl" else [])
+        close(read(r, 1, ops, {}), target)

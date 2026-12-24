@@ -82,7 +82,9 @@ void field_moments(const Sparse &h, const Sparse &q, Series &z, std::vector<Seri
                 y[j].noalias() = q * x[j - 1];
             }
             if (!half && !(odd_source && j % 2))
-                add(k, j, checked_real(y[j].trace(), "thermal field trace"));
+                add(k, j, real_contraction(y[j].trace(), Matrix::Identity(h.rows(), h.cols()),
+                                           y[j], "thermal field trace",
+                                           y[j].diagonal().cwiseAbs().sum()));
         }
         if (half) {
             auto contract = [&](std::size_t n, const auto &right, std::size_t right_degree) {
@@ -155,8 +157,14 @@ void moments(const Sparse &h, const Operators &ops,
             next = h;
         else
             advance_power(h, p, next);
+        // The full-power route has already formed the matrix products.
+        // Keep the operands for the norm bound if their diagonal cancels.
+        auto full_trace = [&](const Sparse &left, const Matrix &value, const char *context) {
+            return real_contraction(value.trace(), left, p, context,
+                                    value.diagonal().cwiseAbs().sum());
+        };
         ez.add(z.c, n,
-               scale[n] * (half ? product(p, next) : checked_real(next.trace(), "thermal trace")));
+               scale[n] * (half ? product(p, next) : full_trace(h, next, "thermal trace")));
         for (std::size_t i = 0; i < ops.size(); ++i) {
             auto &[a, q] = ops[i];
             // In the half-power route the previous even contraction
@@ -169,7 +177,7 @@ void moments(const Sparse &h, const Operators &ops,
                 edz[a].add(
                     dz[a].c, n,
                     n * scale[n] *
-                        (half ? product(b[i], p) : checked_real(b[i].trace(), "thermal source")));
+                        (half ? product(b[i], p) : full_trace(q, b[i], "thermal source")));
             for (auto [j, index] : plan.pairs[i]) {
                 const Real trace = half ? 2 * product(b[i], deriv[j]) : trace_product(q, deriv[j]);
                 edz[index].add(dz[index].c, n, n * scale[n] * trace);

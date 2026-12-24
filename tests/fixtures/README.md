@@ -9,5 +9,5 @@
   [Table I](https://doi.org/10.1103/PhysRevB.71.184440), with the source,
   expansion convention and momentum labels.
 
-The [verification inventory](https://jeffrau.ca/glc/inventory.html) has
+The [verification collections](https://jeffrau.ca/glc/verification.html) have
 the paper-by-paper comparisons and their inputs.

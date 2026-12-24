@@ -298,6 +298,12 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
     std::vector<ThermalPrefixTerm> metadata;
     if (limits.thermal_exact_zeros && limits.thermal_order_bound_zeros)
         metadata = thermal_metadata(p);
+    // Cancellation is checked in the energy units of the cluster. Precompute
+    // the largest matrix element once per interaction, outside the worker loop.
+    std::vector<Real> term_energy;
+    if (limits.thermal_exact_zeros || (limits.thermal_path_weights && limits.thermal_known_prefixes))
+        for (const auto &term : p.terms)
+            term_energy.push_back(term.h.cwiseAbs().maxCoeff());
     auto minimum = [&](const Cluster &c) {
         if (!batch || !batch->local)
             return thermal_minimum_order(p, c, source_degree);
@@ -808,6 +814,22 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
             }
         }
         timer.next(&Work::cleanup);
+        Real unit = 1;
+        if (!term_energy.empty())
+            for (auto instance : c)
+                unit = std::max(unit, term_energy[instance.term]);
+        // A coefficient with p source insertions contains n-p factors of H.
+        // Use the same scale for both forbidden powers and analytic prefixes.
+        auto relative_error = [&](Real residual, Real before, std::size_t n, std::size_t power) {
+            Real scale = 1;
+            if (unit > 1 && residual != 0)
+                for (auto k = power; k < n; ++k)
+                    scale *= unit;
+            scale += std::abs(before);
+            if (!std::isfinite(scale) || !std::isfinite(residual))
+                throw std::runtime_error("nonfinite thermal cancellation check");
+            return residual / scale;
+        };
         if (limits.thermal_exact_zeros) {
             const auto minimum_order =
                 limits.thermal_order_bound_zeros
@@ -820,7 +842,7 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                 for (std::size_t n = 0; n <= order; ++n)
                     if (n < minimum_order || n < power || power < source_only) {
                         const Real residual = std::abs(s.c[n]);
-                        const Real relative = residual / (1 + std::abs(before[n]));
+                        const Real relative = relative_error(residual, before[n], n, power);
                         w.forbidden_residual = std::max(w.forbidden_residual, residual);
                         w.forbidden_relative_residual =
                             std::max(w.forbidden_relative_residual, relative);
@@ -842,7 +864,8 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
             auto apply = [&](const Series &prefix, Series &target, std::size_t source_power) {
                 for (std::size_t n = 0; n <= prefix.order(); ++n) {
                     const Real residual = std::abs(target.c[n] - prefix.c[n]);
-                    const Real relative = residual / (1 + std::abs(raw[source_power][n]));
+                    const Real relative =
+                        relative_error(residual, raw[source_power][n], n, source_power);
                     w.prefix_residual = std::max(w.prefix_residual, residual);
                     w.prefix_relative_residual = std::max(w.prefix_relative_residual, relative);
                     if (relative > 1e-9L)

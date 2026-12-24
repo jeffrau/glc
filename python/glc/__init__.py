@@ -50,11 +50,12 @@ has_exact = _native.has_exact
 has_quad = _native.has_quad
 has_openmp = _native.has_openmp
 has_xdiag = _native.has_xdiag
+has_nlce_mkl = _native.has_nlce_mkl
 spin_multipoles = _native.spin_multipoles
 Pade = _native.Pade
 DifferentialApproximant = _native.DifferentialApproximant
 EntropyContinuation = _native.EntropyContinuation
-__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_quad", "has_openmp", "has_xdiag", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
+__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_quad", "has_openmp", "has_xdiag", "has_nlce_mkl", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
            "euler", "euler_table", "wynn", "wynn_table",
            "pade", "dlog_pade", "pade_table", "pade_analysis", "pade_residue", "differential_approximant", "ida_table",
            "load_example", "native_input", "example_names", "has_spglib", "__version__",

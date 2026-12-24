@@ -103,9 +103,8 @@ void quantum_spatial_response(json &out, const json &input, const ModelType &m, 
     spatial_response(out, input, n, spins, [&](const auto &probes, std::size_t order) {
         StaticRequest<Probe> request;
         request.limits = limits;
-        // The products solver divides the aggregate cap across workers.
-        request.workspace_bytes = limits.thermal_products ? limits.max_dense_workspace_bytes
-                                                         : limits.dense_bytes_per_worker();
+        // Pass the aggregate cap. The solver divides it across workers.
+        request.workspace_bytes = limits.max_dense_workspace_bytes;
         for (auto &q : probes)
             request.correlations.push_back(parse(q));
         return thermal_kubo(m, order, request, progress);
@@ -230,8 +229,7 @@ void run_thermal_moments(json &out, const json &input, const ModelType &m, std::
                          const Limits &limits, Parse parse, Progress progress) {
     StaticRequest<Probe> req;
     req.limits = limits;
-    req.workspace_bytes = limits.thermal_products ? limits.max_dense_workspace_bytes
-                                                  : limits.dense_bytes_per_worker();
+    req.workspace_bytes = limits.max_dense_workspace_bytes;
     if (input.contains(qfi_key)) {
         fisher_request(input, [&](const json &op) { req.correlations.push_back(parse(op)); });
         encode_fisher(out, thermal_qfi(m, n, req, progress));

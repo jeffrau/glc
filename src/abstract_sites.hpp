@@ -82,7 +82,7 @@ template <class Row> Real largest(const Row &row) {
     for (auto &v : row) {
         Real a = std::abs(v);
         if (!std::isfinite(a))
-            throw std::runtime_error("nonfinite abstract_graphs coefficient");
+            throw std::runtime_error("nonfinite linked-cluster coefficient");
         x = std::max(x, a);
     }
     return x;
@@ -95,7 +95,7 @@ template <class Row> Real forbid_powers(Row &row, std::size_t minimum, Real scal
         Real a = std::abs(row[k]);
         residual = std::max(residual, a);
         if (!std::isfinite(a) || !std::isfinite(scale) || !(residual <= 1e-9L * (1 + scale)))
-            throw std::runtime_error("abstract_graphs subtraction left a forbidden coefficient");
+            throw std::runtime_error("linked subtraction left a forbidden coefficient");
         row[k] = 0;
     }
     return residual;

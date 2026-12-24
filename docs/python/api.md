@@ -111,6 +111,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.example_names`](migration.md#edit-and-export-an-input) | List the installed input configurations. |
 | [`glc.frequency_moments`](frequency-moments.md) | Compute ordered moments of the spectrum at infinite temperature. |
 | [`glc.has_exact`](getting-started.md#install-and-check-the-package) | Check whether GMP rational calculations are available. |
+| [`glc.has_nlce_mkl`](nlce.md#optional-two-stage-eigenvalues) | Check for two-stage real double eigenvalues in thermal NLCE. |
 | [`glc.has_openmp`](performance.md#read-the-timings) | Check whether the extension supports worker teams. |
 | [`glc.has_quad`](accuracy.md#quadruple-precision) | Check whether binary128 calculations are available. |
 | [`glc.has_spglib`](performance.md#check-the-symmetry-action) | Check whether spatial symmetry discovery is available. |
@@ -412,6 +413,7 @@ have their own references.
 | Keywords | Meaning |
 |---|---|
 | `temperatures`, `betas`, `ground_state` | Choose [positive temperatures or inverse temperatures](nlce.md#a-first-calculation), or the [unique ground state](nlce.md#zero-temperature) of every cluster. |
+| `dense_solver` | [Thermal NLCE eigenvalues](nlce.md#optional-two-stage-eigenvalues) with `"auto"`, `"eigen"` or `"mkl"`. |
 | `solver` | [Ground-state selection](nlce.md#optional-xdiag-solver) with `"auto"`, `"ed"` or `"xdiag"`. [Quenches](nlce-states.md#matrix-free-propagation) support `"ed"` and `"krylov"`. |
 | `expansion`, `ordering` | Specify [which clusters enter each order](nlce.md#choose-what-grows). The default is `glc.sites()`. |
 | `bonds`, `links`, `remaining` | Select the [network or template](nlce.md#triangles-tetrahedra-and-custom-groups) and how to treat uncovered bonds. |

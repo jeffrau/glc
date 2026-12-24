@@ -1,6 +1,6 @@
 # General Linked Cluster (GLC)
 
-[Website](https://jeffrau.ca/glc/) · [Tutorials](https://jeffrau.ca/glc/tutorials.html) · [Verification inventory](https://jeffrau.ca/glc/inventory.html)
+[Website](https://jeffrau.ca/glc/) · [Tutorials](https://jeffrau.ca/glc/tutorials.html) · [Verification](https://jeffrau.ca/glc/verification.html)
 
 > **Generative AI wrote the code for GLC and carried out the [comparisons with published results](https://jeffrau.ca/glc/verification.html).** I directed the development and verification process. Based on this extensive testing, I believe GLC is correct, although I do not understand its internal workings well enough to independently assess the implementation. As with any scientific software, please verify the results you rely on in your research.
 
@@ -350,10 +350,10 @@ building and running the tests.
 
 ## Benchmarks
 
-The [verification inventory](https://jeffrau.ca/glc/inventory.html) links
+The [verification collections](https://jeffrau.ca/glc/verification.html) link
 to the original literature, reproduction and comparison scripts, and data
-for individual calculations. The [coverage table](https://jeffrau.ca/glc/coverage.csv)
-records how much was compared and where the results differ.
+for individual calculations. Each inventory with direct comparisons
+includes a coverage table with counts by publication.
 A comparison covers only the quantities and orders listed for that calculation.
 
 The [regression fixtures](tests/fixtures/) are sufficient to run the tests
@@ -366,4 +366,4 @@ available under the [MIT License](LICENSE).
 
 GLC claims no copyright over numerical data or bibliographic metadata.
 When using published results, please cite the original papers linked in
-the [verification inventory](https://jeffrau.ca/glc/inventory.html).
+the [verification collections](https://jeffrau.ca/glc/verification.html).

@@ -5,11 +5,71 @@
 #include <functional>
 #include <numeric>
 #include <set>
+#ifdef GLC_HAVE_MKL
+#include <mkl_lapacke.h>
+#endif
+
+namespace glc::experimental {
+bool has_nlce_mkl() noexcept {
+#ifdef GLC_HAVE_MKL
+    return true;
+#else
+    return false;
+#endif
+}
+} // namespace glc::experimental
 
 namespace glc::experimental::nlce_detail {
 namespace {
 using Energies = Eigen::Matrix<Real, Eigen::Dynamic, 1>;
 using Ket = Eigen::Matrix<Complex, Eigen::Dynamic, 1>;
+
+// The five-matrix ED reservation covers H plus four matrices for scratch.
+// A forced two-stage solve on tiny blocks can have a larger fixed overhead.
+constexpr Size mkl_small_scratch = 8192 * sizeof(double);
+
+template <class Dense>
+Energies dense_levels(Dense &h, Eigen::SelfAdjointEigenSolver<Dense> &ed, bool vectors,
+                      Job &job, const NLCERequest &r) {
+    const bool forced = r.dense_solver == NLCEDenseSolver::mkl;
+#ifdef GLC_HAVE_MKL
+    if constexpr (std::is_same_v<typename Dense::Scalar, double>) {
+        const MKL_INT64 n = h.rows();
+        if (!vectors && !r.ground_state && !job.state &&
+            (forced || (r.dense_solver == NLCEDenseSolver::automatic &&
+                        Size(n) >= mkl_auto_dimension))) {
+            Eigen::VectorXd levels(n);
+            auto solve = [&](double *scratch, MKL_INT64 size) {
+                // Explicit oneMKL 64-bit entry point avoids resolving the
+                // LP64 LAPACKE name from a different linked BLAS provider.
+                return LAPACKE_dsyev_2stage_work_64(LAPACK_COL_MAJOR, 'N', 'L', n, h.data(), n,
+                                                    levels.data(), scratch, size);
+            };
+            double query = 0;
+            check(solve(&query, -1) == 0 && std::isfinite(query) && query >= 1 &&
+                      std::floor(query) == query, "oneMKL workspace query failed");
+            const Size allowance = 4 * Size(n) * Size(n) - Size(n) +
+                                   (forced ? mkl_small_scratch / sizeof(double) : 0);
+            check(query <= double(allowance), "oneMKL work array exceeds ED reservation");
+            Eigen::VectorXd work(static_cast<Eigen::Index>(query));
+            const auto info = solve(work.data(), work.size());
+            check(info == 0 && levels.allFinite() &&
+                      std::is_sorted(levels.data(), levels.data() + n),
+                  "oneMKL two-stage diagonalization failed (info=" + std::to_string(info) + ")");
+            ++job.mkl_blocks[Size(n)];
+            return levels.cast<Real>();
+        }
+    }
+#else
+    (void)job;
+#endif
+    check(!forced, "dense_solver=mkl requires real double thermal eigenvalues only");
+    ed.compute(h, vectors ? Eigen::ComputeEigenvectors : Eigen::EigenvaluesOnly);
+    check(ed.info() == Eigen::Success && ed.eigenvalues().allFinite(),
+          "finite diagonalization failed");
+    return ed.eigenvalues().template cast<Real>();
+}
+
 bool ground_vector_only(const NLCERequest &r) {
     return r.ground_state &&
            (r.means.empty() || (r.susceptibilities && r.susceptibilities->empty()));
@@ -176,11 +236,8 @@ Spectrum diagonalize(const Space &s, Job &job, const NLCERequest &r, bool vector
                         });
                     }
             check(h.allFinite(), "nonfinite dense Hamiltonian");
-            Eigen::SelfAdjointEigenSolver<Dense> ed(h, vectors ? Eigen::ComputeEigenvectors
-                                                               : Eigen::EigenvaluesOnly);
-            check(ed.info() == Eigen::Success && ed.eigenvalues().allFinite(),
-                  "finite diagonalization failed");
-            out.energy.segment(start, m) = ed.eigenvalues().template cast<Real>();
+            Eigen::SelfAdjointEigenSolver<Dense> ed;
+            out.energy.segment(start, m) = dense_levels(h, ed, vectors, job, r);
             if (!out.origin.empty())
                 std::fill_n(out.origin.begin() + start, m, indices.front());
             // A repeated minimum will fail the uniqueness check. No copy
@@ -769,6 +826,7 @@ Spectrum sector_ed(const Space &s, Job &job, const NLCERequest &r, bool vectors,
     auto consume = [&](const ThermalProjection &q, const std::vector<Perm> &copies) {
         const int m = q.dimension;
         Eigen::SelfAdjointEigenSolver<Dense> ed;
+        Energies levels;
         {
             Dense h = Dense::Zero(m, m);
             for (const auto &a : s.h.terms)
@@ -783,14 +841,11 @@ Spectrum sector_ed(const Space &s, Job &job, const NLCERequest &r, bool vectors,
                         });
                     });
             check(h.allFinite(), "nonfinite projected Hamiltonian");
-            ed.compute(h, vectors ? Eigen::ComputeEigenvectors : Eigen::EigenvaluesOnly);
+            levels = dense_levels(h, ed, vectors, job, r);
         }
-        check(ed.info() == Eigen::Success && ed.eigenvalues().allFinite(),
-              "projected diagonalization failed");
         ++job.dense_blocks[m];
         ++job.sectors;
         job.projected |= Size(m) < copies.front().size();
-        const Energies levels = ed.eigenvalues().template cast<Real>();
         for (const auto &copy : copies) {
             check(start <= s.d - m, "too many projected eigenvalues");
             out.energy.segment(start, m) = levels;
@@ -1027,6 +1082,12 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
     const bool full_basis = job.width && !job.labels && !ground_vector_only(r) && !diagonal;
     const Size budget = r.limits.max_dense_workspace_bytes;
     Size bytes = product(d, plus(512, product(r.points(), sizeof(Real))));
+    if (!diagonal && r.dense_solver == NLCEDenseSolver::mkl) {
+        check(!full_basis && std::all_of(job.h.terms.begin(), job.h.terms.end(),
+                                        [](const auto &term) { return term.op->real; }),
+              "dense_solver=mkl requires real double thermal eigenvalues only");
+        bytes = plus(bytes, mkl_small_scratch);
+    }
     if (r.ground_state)
         bytes = plus(bytes, product(product(job.width, d), sizeof(Complex)));
     // Schmidt decomposition needs one reshaped ket and SVD scratch. The

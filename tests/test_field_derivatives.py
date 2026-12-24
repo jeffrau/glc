@@ -257,3 +257,27 @@ def test_invalid_and_legacy_requests():
     for k in (0, 3, True):
         with pytest.raises(ValueError):
             r.field_derivative("z", k)
+
+
+@pytest.mark.parametrize("backend", ["spin", "local"])
+@pytest.mark.parametrize("degree", [2, 4])
+def test_full_power_response_energy_units(backend, degree):
+    # Both the power trace and its source derivatives can vanish for this
+    # tilted pair. The coefficient at beta^n and source degree p scales as
+    # J^(n-p) when the field direction is held fixed.
+    def solve(unit, half, arithmetic="floating"):
+        m = glc.model(field=[unit, 2*unit, 0])
+        a, b = m.add_spin(1), m.add_spin(1, [.5])
+        m.add_exchange(a, b, [0], [[0, 0, 0], [0, 0, 0], [0, 0, unit]])
+        c = glc.high_temperature(m, order=8, field_order=degree, backend=backend,
+                                 arithmetic=arithmetic, limits={"thermal_half_powers": half})
+        c.add_observable("x", glc.spin("x"))
+        r = c.run(threads=1)
+        rows = [r.log_partition()] + [r.field_derivative("x", p) for p in range(1, degree+1)]
+        return [z / unit**max(0, n-p) for p, row in enumerate(rows)
+                for n, z in enumerate(row.coefficients)]
+
+    ref = pytest.approx(solve(1., True), rel=3e-11, abs=2e-13)
+    assert solve(1e4, False) == ref
+    if glc.has_quad:
+        assert solve(1e4, False, "quad") == ref

@@ -215,6 +215,9 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
             j["dense_blocks"] = json::array();
             for (auto [d, count] : row.dense_blocks)
                 j["dense_blocks"].push_back({{"dimension", d}, {"count", count}});
+            j["mkl_blocks"] = json::array();
+            for (auto [d, count] : row.mkl_blocks)
+                j["mkl_blocks"].push_back({{"dimension", d}, {"count", count}});
             j["projected_solves"] = row.projected;
             j["label_solves"] = row.label_solves;
             if (r.ground_state) {
@@ -247,7 +250,7 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                     "susceptibilities", "static_structure", "time_correlations"});
     const auto &e = input.at("expansion");
     allowed(e, {"kind", "order", "temperatures", "betas", "arithmetic", "scheme", "plan_only",
-                "solver", "ground_state", "state"});
+                "solver", "dense_solver", "ground_state", "state"});
     const auto arithmetic = e.value("arithmetic", "floating");
     check(arithmetic == "floating" || arithmetic == "double",
           "expected floating or double arithmetic");
@@ -265,6 +268,13 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
           "only fixed spin axes are supported for spatial enumeration");
     NLCERequest r;
     r.double_precision = arithmetic == "double";
+    const auto dense = e.value("dense_solver", "auto");
+    check(dense == "auto" || dense == "eigen" || dense == "mkl",
+          "expected dense_solver auto, eigen or mkl");
+    if (dense == "eigen")
+        r.dense_solver = NLCEDenseSolver::eigen;
+    if (dense == "mkl")
+        r.dense_solver = NLCEDenseSolver::mkl;
     check(!krylov || !r.double_precision, "double arithmetic requires dense ED, not Krylov");
     if (solver == "xdiag")
         r.solver = NLCESolver::xdiag;
@@ -449,6 +459,9 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                  {{"planning", result.planning_seconds},
                   {"ed", result.solve_seconds},
                   {"subtraction", result.subtraction_seconds}}}};
+    out["plan"]["dense_solver_request"] = dense;
+    out["plan"]["mkl_available"] = has_nlce_mkl();
+    out["plan"]["mkl_auto_dimension"] = nlce_detail::mkl_auto_dimension;
     if (r.double_precision)
         out["accumulation_precision_bits"] = std::numeric_limits<Real>::digits;
     if (r.ground_state) {

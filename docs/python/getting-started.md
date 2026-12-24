@@ -105,7 +105,7 @@ import glc
 
 print("OpenMP", glc.has_openmp, "spglib", glc.has_spglib, "GMP", glc.has_exact)
 print("Quadruple precision", glc.has_quad)
-print("XDiag", glc.has_xdiag)
+print("XDiag", glc.has_xdiag, "thermal oneMKL", glc.has_nlce_mkl)
 ```
 
 OpenMP enables parallel workers and spglib enables automatic spatial

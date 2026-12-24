@@ -351,7 +351,7 @@ class _nlce(_calculation):
 
 def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
          symmetry=None, limits=None, backend=None, solver="auto", ground_state=False,
-         arithmetic=None):
+         arithmetic=None, dense_solver="auto"):
     """Quantum NLCE by open-cluster diagonalization.
 
     Supply temperatures in energy units or inverse temperatures (including zero).
@@ -360,6 +360,9 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     energies, means and equal-time correlations. Use "ed" to force dense
     solves or "xdiag" to require the optional backend for eligible sectors.
     Set arithmetic="double" for binary64 dense ED and projected Gibbs products.
+    For real double thermal eigenvalues, dense_solver="auto" uses sequential
+    oneMKL on large blocks when available. Use "eigen" for the portable path
+    or "mkl" to require two-stage eigenvalues for all dense blocks.
     The default "floating" uses extended precision where available. Trace sums
     and linked subtraction retain that precision with either setting.
     At a single temperature or beta, use add_time_correlations for ordered
@@ -373,6 +376,10 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
         raise ValueError("XDiag requires ground_state=True")
     calc = _nlce(model, order, temperatures, betas, expansion, symmetry, limits, backend,
                  ground_state, arithmetic=arithmetic)
+    if dense_solver not in ("auto", "eigen", "mkl"):
+        raise ValueError("dense_solver must be 'auto', 'eigen' or 'mkl'")
+    if dense_solver != "auto":
+        calc.exp["dense_solver"] = dense_solver
     if solver != "auto":
         calc.exp["solver"] = solver
     return calc

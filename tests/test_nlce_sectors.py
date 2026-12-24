@@ -458,3 +458,129 @@ def test_conserved_charge_admission_uses_projected_blocks(arithmetic, count):
         calc(nlce_sector_streaming=False, max_local_workspace_bytes=budget).run(threads=1)
     with pytest.raises((ValueError, RuntimeError), match=f"largest projected block {size}"):
         calc(max_local_workspace_bytes=budget-1).run(threads=1)
+
+
+def _dense_counts(r):
+    rows = r["plan"]["orders"]
+    return tuple(sum(item["count"] for row in rows for item in row[key])
+                 for key in ("dense_blocks", "mkl_blocks"))
+
+
+def test_dense_selector_and_availability():
+    m, _ = clique(4, field=[.12, 0, .3])
+    def make(solver):
+        return glc.nlce(m, order=1, expansion=glc.cells(), betas=[0., 1.],
+                        arithmetic="double", dense_solver=solver)
+
+    with pytest.raises(ValueError, match="dense_solver"):
+        make("other")
+    req = make("auto").request()
+    assert "dense_solver" not in req["expansion"]
+    req["expansion"]["dense_solver"] = "other"
+    with pytest.raises(ValueError, match="dense_solver"):
+        glc.run(req)
+    default = make("auto").run()
+    assert default["plan"]["mkl_available"] == glc.has_nlce_mkl
+    assert default["plan"]["dense_solver_request"] == "auto"
+    dense, mkl = _dense_counts(default)
+    assert dense and not mkl
+    compare(default, make("eigen").run())
+    if not glc.has_nlce_mkl:
+        for call in (make("mkl").plan, make("mkl").run):
+            with pytest.raises(ValueError, match="GLC_WITH_MKL"):
+                call()
+    else:
+        forced = make("mkl").run()
+        assert _dense_counts(forced) == (dense, dense)
+        assert forced["plan"]["dense_solver_request"] == "mkl"
+        compare(default, forced)
+
+
+@pytest.mark.parametrize("mode", ["floating", "ground", "complex", "vectors", "forced_complex"])
+def test_dense_solver_fallback_requires_eligible_blocks(mode):
+    m, _ = clique(4, field=[.1, .27 if mode == "complex" else 0, 3])
+    def make(solver):
+        calc = glc.nlce(m, order=1, expansion=glc.cells(), solver="ed", dense_solver=solver,
+                        arithmetic="floating" if mode == "floating" else "double",
+                        limits={"thermal_real_arithmetic": mode != "forced_complex"},
+                        **({"ground_state": True} if mode == "ground" else {"betas": [.1, .25]}))
+        if mode == "vectors":
+            calc.add_observable("x", glc.spin("x"))
+        return calc
+    auto = make("auto").run()
+    assert _dense_counts(auto)[1] == 0
+    compare(auto, make("eigen").run())
+    for call in (make("mkl").plan, make("mkl").run):
+        with pytest.raises(ValueError, match="dense_solver=mkl"):
+            call()
+
+
+@pytest.mark.parametrize("n", [9, 10])
+def test_dense_auto_block_cutoff(n):
+    # Keep a single block to straddle the automatic cutover at 1024.
+    m = glc.model(field=[.21, 0., .37])
+    sites = [m.add_spin(.5, [i/n]) for i in range(n)]
+    for i in range(1, n):
+        m.add_exchange(sites[i-1], sites[i], [0], .71 + .01*i)
+    def run(solver):
+        return glc.nlce(m, order=1, expansion=glc.cells(), arithmetic="double", betas=[0, .5, 2],
+                        limits={"sector_blocks": False}, dense_solver=solver).run(threads=1)
+    auto = run("auto")
+    assert auto["plan"]["mkl_auto_dimension"] == 1024
+    assert _dense_counts(auto) == (1, int(glc.has_nlce_mkl and n == 10))
+    ref = run("eigen")
+    assert _dense_counts(ref) == (1, 0)
+    compare(auto, ref)
+
+
+@pytest.mark.skipif(not glc.has_nlce_mkl, reason="optional oneMKL")
+@pytest.mark.parametrize("stream", [True, False])
+def test_mkl_dense_budget_and_replay(stream, tmp_path):
+    m, _ = clique(6, field=[0, 0, 0], exchange=1.)
+    def make(solver, **options):
+        return glc.nlce(m, order=1, expansion=glc.cells(), arithmetic="double",
+                        dense_solver=solver, betas=[0, .61, .61, 14.],
+                        limits=dict(nlce_sector_streaming=stream, nlce_plan_sectors=stream,
+                                    sector_blocks=stream, **options))
+    c = make("mkl")
+    budget = c.plan().orders[-1]["workspace_bound_bytes"]
+    assert budget > make("eigen").plan().orders[-1]["workspace_bound_bytes"]
+    r = make("mkl", max_local_workspace_bytes=budget).run()
+    assert _dense_counts(r)[0] == _dense_counts(r)[1] > 0
+    compare(r, make("eigen").run())
+    with pytest.raises((ValueError, RuntimeError), match="max_local_workspace_bytes"):
+        make("mkl", max_local_workspace_bytes=budget-1).run()
+    p = tmp_path / "dense.json"
+    r.save(p)
+    assert glc.NLCEResult.load(p).to_dict() == r.to_dict()
+    compare(r, glc.run(c.request()))
+
+
+@pytest.mark.skipif(not glc.has_nlce_mkl, reason="optional oneMKL")
+def test_mkl_cluster_workers_with_runtime_limit():
+    import json
+    import os
+    import subprocess
+    import sys
+
+    square = glc.unit_cell([1, 0], [0, 1])
+    square.add_site([0, 0])
+    m = glc.model(square, spin=.5)
+    m.add_exchange(glc.neighbours(square), .73)
+    c = glc.nlce(m, order=5, arithmetic="double", dense_solver="mkl",
+                 betas=[0., .27, .8], limits={"nlce_sector_streaming": True})
+    c.add_observable("z", glc.spin("z"))
+    serial = c.run(threads=1)
+    assert _dense_counts(serial)[0] == _dense_counts(serial)[1] > 0
+    if glc.has_openmp:
+        compare(serial, c.run(threads=3))
+    # The runtime cap must take effect before the first OpenMP call.
+    child = subprocess.run(
+        [sys.executable, "-c", "import json,sys,glc; "
+         "r=glc.run(json.load(sys.stdin),threads=3 if glc.has_openmp else 1); "
+         "print(json.dumps(r.to_dict()))"],
+        input=json.dumps(glc.native_input(c.request())), text=True,
+        capture_output=True, timeout=30, check=True, env=dict(os.environ, OMP_THREAD_LIMIT="1"))
+    result = json.loads(child.stdout)
+    assert _dense_counts(result) == _dense_counts(serial)
+    compare(serial, result)

@@ -15,6 +15,8 @@ struct Scheme {
     bool remaining_bonds = false;
 };
 bool has_xdiag() noexcept;
+bool has_nlce_mkl() noexcept;
+enum class NLCEDenseSolver { automatic, eigen, mkl };
 enum class NLCESolver { automatic, ed, xdiag };
 struct NLCERequest {
     int order = 1;
@@ -48,6 +50,7 @@ struct NLCERequest {
     // Use binary64 for dense ED and projected Gibbs matrix products only.
     // Keep trace accumulation, embedding and linked subtraction in Real.
     bool double_precision = false;
+    NLCEDenseSolver dense_solver = NLCEDenseSolver::automatic;
     std::size_t uniform_count() const {
         return means.size() + time_probes.size();
     }
@@ -92,6 +95,8 @@ struct NLCEOrder {
     std::size_t weights = 0, subtractions = 0;
     std::size_t sector_streams = 0, density_solves = 0, permutation_solves = 0, max_permutation_sites = 0;
     std::map<std::size_t, std::size_t> planned_blocks;
+    // Subset of dense_blocks actually solved by two-stage oneMKL.
+    std::map<std::size_t, std::size_t> mkl_blocks;
 };
 struct NLCEResult {
     std::optional<int> physical_spins;
@@ -110,6 +115,8 @@ NLCEResult nlce(const OperatorModel &, const NLCERequest &, Progress = {});
 // so previously compiled callers and source using glc::experimental still work.
 namespace glc {
 using experimental::has_xdiag;
+using experimental::has_nlce_mkl;
+using experimental::NLCEDenseSolver;
 using experimental::nlce;
 using experimental::NLCEOrder;
 using experimental::NLCERequest;
