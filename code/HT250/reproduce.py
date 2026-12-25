@@ -1,22 +1,25 @@
-"""Square Ising spins σ = 2 Sᶻ. Quenched J/J₁ = 1 or R with probability 1/2, k = 2βJ₁."""
+"""Roder, Adler and Janke, Physica A 265, 28 (1999). Random-bond Ising model on the square lattice,
+
+    H = -Σ_<ij> J_ij σ_i σ_j,  σ = ±1,  J_ij = J1 or J2 with probability 1/2 each.
+This script calculates the pure lattice, J_ij = J1, in powers of k = 2βJ1: ln Z and the
+susceptibility Σ_j <σ_0 σ_j> per site through k¹¹. compare.py averages over the bonds.
+"""
 import json
 import glc
 
-def thermal(pair=False, coupling=1):
-    cell = glc.unit_cell([1,0],[0,1])
-    a = cell.add_site([0,0])
-    b = cell.add_site([.5,0]) if pair else a
-    m = glc.model(cell, spin=.5)
-    for delta in ([[0,0]] if pair else [[1,0],[0,1]]):
-        m.add_exchange(a,b,delta,[[0,0,0],[0,0,0],[0,0,-2*coupling]])
-    # Two source derivatives leave the spin variance through k¹¹.
-    c = glc.high_temperature(m, order=13, algorithm="abstract_graphs", arithmetic="rational")
-    c.add_observable("M", glc.spin([0,0,2]))
-    r = c.run()
-    return {"pressure": r.log_partition().coefficients[:12],
-            "variance": r.susceptibility("M").coefficients[1:]}
+cell = glc.unit_cell([1, 0], [0, 1])
+cell.add_site([0, 0])
+model = glc.model(cell, spin=0.5)
+# With σ = 2Sᶻ, βJ1 σσ = 2k SᶻSᶻ, so β in GLC is k.
+model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -2]])
 
-# The single-bond variance minus one supplies each random bond factor.
-data = {"square": thermal(), "bonds": {r: thermal(pair=True, coupling=r) for r in (1,2,4,10)}}
+# The order counts two powers of β that belong to the field, so 13 gives k¹¹.
+calc = glc.high_temperature(model, order=13, algorithm="abstract_graphs", arithmetic="rational")
+calc.add_observable("sigma", glc.spin([0, 0, 2]))
+result = calc.run(threads=8)
+
+data = {"log Z": result.log_partition().coefficients_text[:12],
+        "chi": result.susceptibility("sigma").coefficients_text[1:]}  # without its factor β
+
 with open("result.json", "w") as f:
-    json.dump(data, f, default=str, indent=2, allow_nan=False)
+    json.dump(data, f)

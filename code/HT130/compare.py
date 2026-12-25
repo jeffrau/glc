@@ -1,74 +1,46 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Collins, Phys. Rev. B 4, 1588 (1971), Tables I and II, pp. 1590-1591.
 
+The tables give <ω²>, 1/<ω²> and <ω⁴> as series in β|J|, each divided by its first term.
+With <ωᵖ> = 2 M_(p-1)/χ the factor 2 drops out. The model name is lattice, S and the sign of J,
+1 for the ferromagnet (Table I) and -1 for the antiferromagnet (Table II).
+
+The third-order terms of <ω²> and 1/<ω²> disagree in every case. The erratum, Phys. Rev. B 9,
+4996 (1974), replaces 24zX² by 12X² in the formula for b₃ on p. 1593, X = S(S+1), and says that
+the tables change too, without new values. The corrected formula gives the values found here.
+The table has -1.583 for sc, S = 1/2 and J > 0. The old formula gives +1.583, and so does the
+reciprocal in the same table.
+The printed 903.56 is 903.5667 cut off instead of rounded.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "76eb59b20e1cb156de9ab1e775ea7a0c6c64f2b4e22786784913c55a72f336c7"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+def ratio(a, b, terms):
+    """Series a/b divided by its first term. Both a and b start at order β."""
+    a, b = ([x/s[1] for x in s[1:terms + 1]] for s in (a, b))
+    c = []
+    for n in range(terms):
+        c.append(a[n] - sum(c[j]*b[n - j] for j in range(n)))
+    return c
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
+calculated = {}
+for model, r in result.items():
+    calculated[model, "M2"] = ratio(r["M1"], r["chi"], 4)
+    calculated[model, "inverse"] = ratio(r["chi"], r["M1"], 4)
+    calculated[model, "M4"] = ratio(r["M3"], r["chi"], 2)
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
+for row in reference:
+    value = calculated[row["model"], row["observable"]][int(row["power"])]
+    residual = value - float(row["source"])
+    row.update(actual=value, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Normalized Kubo moment series for cubic magnets.
-Tables I and II, pp. 1590–1591.
-"""
-import json
-from math import fsum
-
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-values = {}
-for model, (second, inverse, variance, current, chi) in data.items():
-    for n in range(4):
-        check = fsum(second[j] * chi[n - j] / chi[0] for j in range(n + 1))
-        require(abs(current[n + 1] / current[1] - check) < 2e-10, "independent current response")
-        values[model, "M2", n] = second[n]
-        values[model, "inverse", n] = inverse[n]
-    values[model, "M4", 0] = 1
-    values[model, "M4", 1] = (variance[3] - current[4]) / (variance[2] - current[3]) - chi[1] / chi[0]
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(row["source"])
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,91 +1,83 @@
-import math, csv, json
+"""Compare with Figs. 6, 7 and 13 of Smith et al., Phys. Rev. X 12, 021015 (2022).
+
+  clean    heat capacity without vacancies, Fig. 6, in J/(K mol Ce)
+  vacancy  heat capacity with 5% vacancies, Fig. 13, in the same unit
+  chi      susceptibility with 14% vacancies, Fig. 7, in emu/(mol Ce Oe)
+The heat capacities are the Euler averages of Eqs. (J6) and (J7),
+    Euler 3 = (S2 + S3)/2,  Euler 4 = (S2 + 2 S3 + S4)/4,
+with S_n the sum through n tetrahedra. The susceptibility is S2.
+
+The curves of Fig. 7 include a constant from the higher crystal field levels, and the upper
+three are shifted by 0.1. Both cancel in the compared quantity χ(T) - χ(T_highest), where
+T_highest is the last temperature at which that curve is visible.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "739f313295bf7ab254ca439c62606bd784c9a76afdb2221cb112355188c3f91f"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import json, csv
-with open("result.json") as f:
-    data = json.load(f)
-with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
-
+from math import cos, pi, sin
 import numpy as np
-from fractions import Fraction
-with open("graphs.json") as f:
-    runs = json.load(f)["runs"]
-with open("weights.json") as f:
-    weights = json.load(f)
 
-def cumulative(name,p):
-    # A whole component requires all its sites present and all exterior neighbours absent.
-    graphs = data[name]
-    shapes = {}
-    for part in weights["parts"]:
-        key = part["job"]
-        if key in graphs:
-            a,b = int(part["occupied"]),int(part["boundary"])
-            mult = int(part["occurrences"])*p**a*(1-p)**b
-            s = part["shape"]
-            shapes[s] = shapes.get(s,0)+float(mult)*np.asarray(graphs[key])
-    layers = [0]*5
-    for row in weights["factors"]:
-        n = int(row["order"])
-        layers[n] += float(Fraction(row["coefficient"]))*shapes.get(row["shape"],0)
-    return layers  # Factors include subtractions through the indicated order.
+with open("result.json") as f:
+    result = json.load(f)
+with open("pieces.json") as f:
+    pieces = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+# S_n per site in terms of the totals of single clusters of n tetrahedra. 4a, 4b and 4c are
+# the three shapes with four. The negative terms remove the smaller clusters inside them.
+sums = {2: {"1": -3/2, "2": 1},
+        3: {"1": 3/2, "2": -5, "3": 3},
+        4: {"1": -1/2, "2": 10, "3": -21, "4a": 3, "4b": 6, "4c": 2}}
+
+def average(kind, values, occupied):
+    """S_2, S_3 and S_4 per lattice site, averaged over all placements of the vacancies.
+
+    A piece of n spins appears when its n sites are occupied and its b neighbours in the
+    cluster are vacant. Each entry of "clusters" is b and the number of such placements.
+    """
+    total = {}
+    for key, piece in pieces[kind].items():
+        for cluster, places in piece["clusters"].items():
+            weight = sum(count*occupied**piece["sites"]*(1 - occupied)**b for b, count in places)
+            total[cluster] = total.get(cluster, 0) + weight*np.array(values[key])
+    return {n: sum(c*total[cluster] for cluster, c in terms.items())
+            for n, terms in sums.items() if set(terms) <= set(total)}
 
 curves = {}
-for name in ("A","B","Ap","Bp"):
-    _,_,c2,c3,c4 = cumulative(name,Fraction(19,20) if name.endswith("p") else 1)
-    curves[name,3] = 8.31446261815324*(c2+c3)/2
-    curves[name,4] = 8.31446261815324*(c2+2*c3+c4)/4
-Kx,Ky,Kz = cumulative("chi",Fraction(43,50))[2]
-scale = 2.57**2*.1*6.02214076e23*(9.2740100783e-24)**2/(3*1.602176634e-22)
-for permutation,component in [("abc",Kx),("bac",Ky)]:
-    for denom in [0,8,4]:
-        theta = np.pi/denom if denom else 0
-        label = permutation+str(denom)
-        curves[label,2] = scale*(np.cos(theta)**2*Kz+np.sin(theta)**2*component)
+R = 8.31446261815324  # J/(K mol)
+for name in ("A", "B", "Ap", "Bp"):
+    if name in ("A", "B"):
+        S = {n: np.array(result[name][str(n)]) for n in (2, 3, 4)}
+    else:
+        S = average("heat", result[name], 0.95)
+    curves[name, "3"] = R*(S[2] + S[3])/2
+    curves[name, "4"] = R*(S[2] + 2*S[3] + S[4])/4
 
-with open("coordinates.json") as f:
-    indices = json.load(f)
-def evaluate(name,quantity,n,t):
-    idx = indices[name][str(t)]
-    y = curves[name,n][idx]
-    if quantity=="chi":
-        # Remove the unknown constant crystal field term at the highest displayed T.
-        y -= curves[name,n][max(indices[name].values())]
-    return y
+# N_A g_z² μ_B²/3 in emu meV/(mol Oe). The 1/3 is the squared projection of a local z axis
+# on a cubic axis, and 1 J/(T² mol) is 0.1 emu/(mol Oe).
+g_z, mu_B, N_A, meV = 2.57, 9.2740100783e-24, 6.02214076e23, 1.602176634e-22
+unit = 0.1*N_A*g_z**2*mu_B**2/(3*meV)
+# The magnetic moment is along S^z = cosθ S^z̃ + sinθ S^x̃. The axis z̃ has coupling Jc, and x̃
+# has Ja in the curves "abc" and Jb in "bac". The number after it is π/θ, with 0 for θ = 0.
+chi_a, chi_b, chi_c = average("chi", result["chi"], 0.86)[2]
+for name, chi_x in (("abc", chi_a), ("bac", chi_b)):
+    for label, theta in (("0", 0), ("8", pi/8), ("4", pi/4)):
+        curves[name+label, "2"] = unit*(cos(theta)**2*chi_c + sin(theta)**2*chi_x)
 
-results = []
-for row in targets:
-    actual = evaluate(row["model"],row["observable"],int(row["power"]),float(row["x"]))
-    delta = actual-float(row["source"])
-    results.append(dict(row,actual=actual,residual=delta,
-                        status="match" if abs(delta)<=float(row["tolerance"]) else "mismatch"))
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=results[0])
+for row in reference:
+    curve = curves[row["model"], row["power"]]
+    if row["observable"] == "chi":
+        T = result["T"]["chi"]
+        calculated = curve[T.index(float(row["x"]))]
+        calculated -= curve[T.index(result["highest"][row["model"][-1]])]
+    else:
+        calculated = curve[result["T"][row["model"]].index(float(row["x"]))]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

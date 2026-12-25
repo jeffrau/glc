@@ -1,35 +1,49 @@
-"""Fig. 3. Expand about square plaquettes in units of J′, at fixed J/J′."""
+"""Koga and Kawakami, Phys. Rev. Lett. 84, 4461 (2000). Shastry-Sutherland model, Fig. 3.
+
+Spin 1/2 on the square lattice, divided into plaquettes as in Fig. 2,
+    H = J' [Σ S_i·S_j + λ Σ Γ_ij S_i·S_j].
+The first sum runs over the sides of the plaquettes. The second runs over the bonds between
+plaquettes, with Γ = 1 on the square lattice and Γ = J/J' on the diagonals. At λ = 1 this is
+the Shastry-Sutherland model. The paper's α is J'/J.
+
+Series in λ at fixed J/J', with J' = 1, for the staggered susceptibility through λ⁴ and for
+the triplet gap at k = 0 through λ⁵.
+"""
+import csv
 import json
 import glc
 
-cell = glc.unit_cell([2, 0, 0], [0, 2, 0], [0, 0, 3], dimension=2)
+# One plaquette per cell. a, b, c, d go round it, starting at the upper left in Fig. 2 (y down).
+cell = glc.unit_cell([2, 0], [0, 2])
 a, b, c, d = [cell.add_site(r) for r in ([0, 0], [1, 0], [1, 1], [0, 1])]
-grid = {
-    "susceptibility": [i / 10 for i in range(13)],
-    "gap": [0, .0787, .1648, .24576, .3299, .41723, .49941, .58475, .66497,
-            .74835, .83493, .91636, 1.00096, 1.0804, 1.16305, 1.24887, 1.32955],
-}
-data = {}
-for name, ratios in grid.items():
-    data[name] = {}
-    for j in ratios:
-        model = glc.model(cell, spin=0.5)
-        model.add_exchange(glc.neighbours(cell), 1)
-        if j:
-            model.add_exchange(b, d, [1, 0], j)
-            model.add_exchange(c, a, [0, 1], j)
-        order = 5 if name == "gap" else 4
-        calc = glc.local_product(model, blocks=[[a, b, c, d]], order=order, symmetry=True)
-        if name == "gap":
-            calc.add_excitations()
-            branch, = calc.run(threads=6).band_branches([[0, 0]])[0]["branches"]
-            assert branch["multiplicity"] == 3
-            series = branch["energy"]
-        else:
-            field = glc.spin("z", weights=[1, -1, 1, -1])
-            calc.add_static_response(field, wavevector=[0, 0])
-            series = calc.run(threads=6).static_response().susceptibility.coefficients
-        data[name][str(float(j))] = series
+
+# The values of J/J' at which the paper's two curves were read.
+with open("reference.csv") as f:
+    points = [(row["observable"], row["ratio"]) for row in csv.DictReader(f)]
+
+data = {"susceptibility": {}, "gap": {}}
+for observable, ratio in points:
+    model = glc.model(cell, spin=0.5)
+    model.add_exchange(glc.neighbours(cell), 1)
+    if float(ratio):
+        # Diagonals to the next plaquette along x and along y.
+        model.add_exchange(b, d, [1, 0], float(ratio))
+        model.add_exchange(c, a, [0, 1], float(ratio))
+
+    # The plaquettes are unperturbed. Every bond between them is multiplied by λ.
+    # Lattice symmetry only makes the calculation shorter.
+    calc = glc.local_product(model, blocks=[[a, b, c, d]], symmetry=True,
+                             order=5 if observable == "gap" else 4)
+    if observable == "gap":
+        calc.add_excitations()  # the lowest triplet of a plaquette
+        band, = calc.run(threads=8).band_branches([[0, 0]])
+        triplet, = band["branches"]
+        series = triplet["energy"]
+    else:
+        # The field has opposite signs on the two sublattices, as in H' = h (Σ_A Sᶻ - Σ_B Sᶻ).
+        calc.add_static_response(glc.spin("z", weights=[1, -1, 1, -1]))
+        series = calc.run(threads=8).static_response().susceptibility.coefficients
+    data[observable][ratio] = series
 
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump(data, f)

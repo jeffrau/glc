@@ -1,70 +1,47 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Kawasaki and Tahir-Kheli, Phys. Rev. B 17, 2245 (1978), Eqs. (2.8)-(2.10).
 
+The paper expands the second and fourth moments of the susceptibility for site dilution,
+    ω⁽²⁾ = J² Σ U_n Θ⁻ⁿ,  ω⁽⁴⁾ = J⁴ Σ V_n Θ⁻ⁿ,  Θ = k_B T/J.
+The factor β of Eq. (2.7b) is left out here, as in Eq. (2.6). At infinite temperature U_0 and
+V_0 are then the second and fourth moments of the spin correlation function, Eq. (2.7c). The
+paper takes its symbol x from earlier work. It is read here as S(S + 1)/3, which every value
+but one confirms.
+
+"moment" is U_0 or V_0 for S = 1/2. A model "m,lattice,i" has c = 2/m and k = (i/4) b1.
+
+"Uprime" is U_n' for the undiluted magnet, from U_n = 4x² (Σ_1 - z) U_n' with
+coordination z and Σ_1 = Σ_δ cos k·δ. The double commutator of H with S_k gives this moment
+from the correlation of neighbours, and so from the energy per site E(β):
+    ω⁽²⁾ = (4/3)(Σ_1 - z) E(β)/(zβ),  so  U_n' = e_{n+1}/(3z x²)  with  E = Σ e_n βⁿ.
+
+U_3' disagrees on the fcc lattice only, the one with triangles. The error is in the term of
+Eq. (2.9) with the number p1 of triangles on a bond (4 on fcc). Its factor
+(2/25)(744x² + 208x - 83/3) should be 48x² + 16x - 2.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "f8c1593bf03467a9b5690b3c151be201f35aaa708405b2950038d2aacb029001"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Random-site moments and clean temperature series.
-Eqs. (2.8)–(2.10), p. 2246, and (2.13), p. 2247.
-"""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+coordination = {"sc": 6, "bcc": 8, "fcc": 12}
+x = 1/4  # S(S + 1)/3
 
-values = {}
-for name, row in data.items():
-    if "," in name:
-        for p in (2, 4):
-            values[name, "moment", p] = row[p // 2]
+for row in reference:
+    power = int(row["power"])
+    if row["observable"] == "moment":
+        calculated = result[row["model"]][power//2]  # powers 0, 2 and 4
     else:
-        coordination = {"sc": 6, "bcc": 8, "fcc": 12}[name]
-        for j in range(1, 4):
-            values[name, "Uprime", j] = row[j + 1] / (3 * coordination * 0.25**2)
+        calculated = result[row["model"]][power+1] / (3*coordination[row["model"]]*x**2)
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

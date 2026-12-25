@@ -1,26 +1,37 @@
-"""Table I. J₂ on two axes and J₁ on one diagonal of the triangular magnet."""
-import glc
+"""Zheng, Singh, McKenzie and Coldea, Phys. Rev. B 71, 134422 (2005), Table I.
+
+Spin-1/2 Heisenberg model on the spatially anisotropic triangular lattice, Eq. (1),
+    H = J1 Σ_a S_i·S_j + J2 Σ_b S_i·S_j,
+with J1 between neighbours along one axis and J2 between the other nearest neighbours.
+High-temperature series for the uniform susceptibility per spin, through order ten in 1/T.
+"""
 import json
+import glc
 
-cell = glc.unit_cell([1,0],[0,1])
-s = cell.add_site([0,0])
-# Eleven directions span a homogeneous polynomial of degree ten. The last checks it.
-grid = [(1,0),(0,1),(1,1),(1,-1),(1,2),(1,-2),(2,1),(2,-1),(1,3),(1,-3),(3,-1),(3,1)]
+# The bonds are those of a square lattice, with J2 on its edges and J1 on one diagonal.
+cell = glc.unit_cell([1, 0], [0, 1])
+spin = cell.add_site([0, 0])
+
+# At order n the series is a homogeneous polynomial of degree n in J1 and J2.
+# Eleven ratios J1/J2 fix the one of degree ten. There is one more here.
+couplings = [(1, 0), (0, 1), (1, 1), (1, -1), (1, 2), (1, -2),
+             (2, 1), (2, -1), (1, 3), (1, -3), (3, -1), (3, 1)]  # (J2, J1)
+
 data = []
-for a,b in grid:
-    model = glc.model(cell, spin=.5)
-    if a:
-        model.add_exchange(s,s,[1,0],a)
-        model.add_exchange(s,s,[0,1],a)
-    if b:
-        model.add_exchange(s,s,[1,-1],b)
-    # Total Sz commutes with H, so its equal-time variance equals Tχ.
-    calc = glc.high_temperature(model, order=10,
-                                algorithm="abstract_graphs", limits=dict(max_clusters=4_000_000))
-    calc.add_static_structure_factor({"z": glc.spin("z")})
-    r = calc.run(threads=2)
-    assert r["algorithm"] == "abstract_graphs"
-    data.append([a,b,r.variance("z").coefficients])
+for J2, J1 in couplings:
+    model = glc.model(cell, spin=0.5)
+    if J2:
+        model.add_exchange(spin, spin, [1, 0], J2)
+        model.add_exchange(spin, spin, [0, 1], J2)
+    if J1:
+        model.add_exchange(spin, spin, [1, -1], J1)
+    # There are more than the default limit of 100,000 graphs.
+    calc = glc.high_temperature(model, order=10, algorithm="abstract_graphs",
+                                limits={"max_clusters": 4_000_000})
+    # H conserves the total Sᶻ, so T χ is its variance per spin.
+    calc.add_static_structure_factor({"Sz": glc.spin("z")})
+    result = calc.run(threads=8)
+    data.append([J2, J1, result.variance("Sz").coefficients])
 
-with open("result.json","w") as f:
-    json.dump(data, f, allow_nan=False)
+with open("result.json", "w") as f:
+    json.dump(data, f)

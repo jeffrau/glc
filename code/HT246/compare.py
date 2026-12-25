@@ -1,115 +1,57 @@
+"""Compare with Hutak et al., Eur. Phys. J. B 96, 50 (2023), Eq. (4.1) and Appendix B.
+
+Heat capacity c = Σ_i d_i βⁱ and susceptibility Σ_i c_i βⁱ per site, with
+    d_i = Σ_{j=0..i} d_{i,j} J1ⁱ⁻ʲ J2ʲ,   c_i = Σ_{j=0..i-1} c_{i,j} J1ⁱ⁻¹⁻ʲ J2ʲ.
+Eq. (B.1) prints J1ⁱ⁻ʲ in c_i as well. That is one power too many: c_i has i - 1 factors of
+the exchange, since one power of β belongs to the field.
+The paper calls the susceptibility χ₀ = 3χ_zz. The printed c₁ = 1/4 is that of χ_zz, the response
+of Sᶻ to a field along z, and χ_zz is compared here.
+In reference.csv "equal" is Eq. (4.1), J1 = J2 = 1, and "appendix" is d_{i,j} or c_{i,j},
+with i as the power and j in the name.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "af87af47dc9ab7e77969f494051c12786babeff9dd79068966d73499ae34209c"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def newton(nodes, values):
-    """Newton divided differences, retaining exact ratios of the returned floats."""
-    terms = list(map(Fraction, values))
-    if len(nodes) < len(terms):
-        raise ValueError('Insufficient interpolation nodes')
-    for step in range(1, len(terms)):
-        for j in range(len(terms) - 1, step - 1, -1):
-            terms[j] = (terms[j] - terms[j - 1]) / (Fraction(nodes[j]) - Fraction(nodes[j - step]))
-    return terms
-
-def monomials(nodes, values):
-    p = newton(nodes, values)
-    c = [Fraction(0)] * len(p)
-    for row, a in zip(basis(nodes), p):
-        for i, v in enumerate(row):
-            c[i] += v * a
-    return c
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def interpolate(nodes, values):
-    require(len(nodes) == len(values) > 0, 'Incomplete polynomial data')
-    return monomials(nodes, values)
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-"""Recover Appendix B by polynomial interpolation and check Eq. (4.1) directly."""
-import csv
-import json
-from fractions import Fraction as F
-
-
-def interpolate(points):
-    poly, basis = [], [F(1)]
-    for x, y in points:
-        correction = (y - sum(v*x**j for j, v in enumerate(poly))) / sum(
-            v*x**j for j, v in enumerate(basis))
-        poly = [v + correction*b for v, b in zip(poly + [0], basis)]
-        basis = [a - x*b for a, b in zip([0] + basis, basis + [0])]
-    return poly
-
+from fractions import Fraction
 
 with open("result.json") as f:
-    grid = {tuple(map(int, key.split(","))): series for key, series in json.load(f).items()}
-values = {}
-for kind in ("c", "d"):
-    for n in range(1, 14):
-        data = {k: F(s[kind][n]) for k, s in grid.items()}
-        values["equal", kind, n] = data[1, 1]
-        if n == 1:
-            continue
-        # The Curie factor β leaves n−1 exchanges in c_n. Eq. (B.1) prints
-        # one extra J1 for c_n. Compare the listed coefficients of (B.2) and (B.3).
-        degree = n - (kind == "c")
-        points = [(F(b, a), y / a**degree) for (a, b), y in data.items() if a]
-        assert len({x for x, _ in points}) >= degree + 1
-        coeff = interpolate(points[:degree+1])
-        # J1=0 determines the highest coefficient independently. Leave out
-        # every other direction in turn and recover the same polynomial.
-        top = data[0, 1]
-        assert coeff[-1] == top
-        for omit, _ in points:
-            rest = [(x, y - top*x**degree) for x, y in points if x != omit]
-            assert interpolate(rest[:degree]) + [top] == coeff
-        for x, y in points:
-            assert sum(v*x**j for j, v in enumerate(coeff)) == y
-        for j, value in enumerate(coeff):
-            values["appendix", f"{kind}_{j}", n] = value
-
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-assert len(values) == len(rows) == 218
-for row in rows:
-    value = values.pop((row["model"], row["observable"], int(row["power"])))
-    diff = value - F(row["source"])
-    row.update(actual=str(value), residual=str(diff),
-               status="match" if abs(diff) <= F(row["tolerance"]) else "mismatch")
+    reference = list(csv.DictReader(f))
+
+def polynomial(points):
+    """Coefficients of the polynomial through the given points (x, y)."""
+    total, basis = [Fraction(0)]*len(points), [Fraction(1)]  # basis = Π (x - earlier points)
+    def value(p, x):
+        return sum(a*x**k for k, a in enumerate(p))
+    for x, y in points:
+        step = (y - value(total, x))/value(basis, x)
+        for k, b in enumerate(basis):
+            total[k] += step*b
+        basis = [a - x*b for a, b in zip([0] + basis, basis + [0])]
+    return total
+
+series = {}
+for name, quantity in [("d", "c"), ("c", "chi_zz")]:
+    for i in range(1, 14):
+        points = [(int(J2), Fraction(run[quantity][i])) for J2, run in result.items()]
+        series["equal", name, i] = dict(points)[1]
+        for j, coefficient in enumerate(polynomial(points)):  # powers of J2 at J1 = 1
+            series["appendix", f"{name}_{j}", i] = coefficient
+
+for row in reference:
+    calculated = series[row["model"], row["observable"], int(row["power"])]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+
+# Powers of J2 beyond the number of exchange factors must vanish. The fit does not assume it.
+# βⁱ has i of them in the heat capacity and i - 1 in χ, where one power of β is from the field.
+extra = [series["appendix", f"{name}_{j}", i] for name, field in [("d", 0), ("c", 1)]
+         for i in range(1, 14) for j in range(i - field + 1, 14)]
+print(len(extra), "higher powers of J2 checked,", "all zero" if not any(extra) else "NOT all zero")

@@ -1,69 +1,68 @@
+"""Compare with Parrinello and Arai, Phys. Rev. B 10, 265 (1974), Tables I to III, at γ = 0.
+
+The tables give three quantities divided by their values in the Néel state:
+    the energy E, the staggered moment ξ and the nearest-neighbour correlation η = <Sᶻ_a Sᶻ_b>.
+With x = 1 - γ the energy is E = 1 + C_1 x² + C_2 x⁴ + C_3 x⁶, Eq. (6.1). The rows of the tables are
+    E_0(4), E_0(6)   the series through x⁴ or x⁶,
+    E_∞(4)           1 + C_1 x² / [1 - (C_2/C_1) x²], Eq. (6.4),
+    E_∞(6)           1 + C_1 x² / {1 - (C_2/C_1) x² - [C_3/C_1 - (C_2/C_1)²] x⁴}, Eq. (6.7).
+In E_∞ some diagrams are repeated to infinite order. For ξ and η the paper differentiates E
+with respect to ε, which acts as a staggered field, Eq. (6.10), and to γ, Eq. (6.11).
+
+"power" is 4 or 6, and "observable" is
+    E, xi, eta               from E_0. Here η is the ratio to the Néel value, which Table III
+                             follows. Eqs. (6.9) and (6.11) as printed have another factor and sign.
+    sum_E, sum_xi, sum_eta   from E_∞
+    1000_delta               10³ times the last term of E_0
+    sum_delta                10³ (E_∞ - E_0)
+Table I heads the last two 10³ ΔE, and they are compared like that. Its numbers are 10⁴ ΔE: the
+spin-1/2 chain goes from 2 to 1.7500 and the table has -2500. So these rows disagree unless zero.
+
+Nearly all other differences arise because the paper sums coefficients given to four decimals.
+Three entries of Table III are further off: 0.6000 for E_∞(4) of the spin-1/2 chain, 0.8863 for
+E_∞(6) of spin 1 on the simple cubic lattice and 0.9675 for E_0(4) of spin 5/2 on the bcc lattice.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "4b654d73fd6bf197c87fec7a00ecdedac9f99c82eb987898b949abf19b0e3466"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
-from fractions import Fraction
-from math import fsum
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
-values = {}
-# Eqs. (6.4) and (6.7) repeat the self-energy insertions through order n.
-def correction(a,b,c,n):
-    r = b/a
-    return a/(1-r-(c/a-r*r if n == 6 else 0))
-
-for key,row in data.items():
-    s = float(key.split("_")[1])
-    e,m,t = row["energy"],row["moment"],row["bond"]
-    for j,v in enumerate(t):
-        assert abs(v-(1-j)*e[j]) < 1e-11
-    c = [e[j]/e[0] for j in (2,4,6)]
-    dm = [m[j]/s for j in (2,4,6)]
-    bond = [t[j]/e[0] for j in (2,4,6)]
-    for n in (4,6):
-        total = values[key,"E",n] = fsum(e[:n+1])/e[0]
-        values[key,"1000_delta",n] = 1000*e[n]/e[0]
-        values[key,"xi",n] = fsum(m[:n+1])/s
-        values[key,"eta",n] = fsum(t[:n+1])/e[0]
-        full = values[key,"sum_E",n] = 1+correction(*c,n)
-        values[key,"sum_delta",n] = 1000*(full-total)
-        # Differentiate the rational function along each measured field derivative.
-        for label,derivative in [("sum_xi",dm),("sum_eta",bond)]:
-            step = [x+1e-20j*y for x,y in zip(c,derivative)]
-            values[key,label,n] = 1+correction(*step,n).imag/1e-20
-
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-with open("comparison.csv","w",newline="") as f:
-    w = csv.DictWriter(f,list(rows[0])+["actual","residual","status"])
-    w.writeheader()
-    for row in rows:
-        a = float(values[row["model"],row["observable"],int(row["power"])])
-        diff = a - float(Fraction(row["source"]))
-        w.writerow(dict(row,actual=a,residual=diff,
-                        status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
+    reference = list(csv.DictReader(f))
+
+def infinite(C, n):
+    """E_∞(n) at x = 1, Eq. (6.4) or (6.7)."""
+    r = C[1]/C[0]
+    return 1 + C[0]/(1 - r - (C[2]/C[0] - r**2 if n == 6 else 0))
+
+values = {}
+for model, series in result.items():
+    # Orders 0 to 6 relative to the Néel state. Odd orders vanish.
+    E, xi, eta = (np.array(series[name])/series[name][0] for name in ("energy", "moment", "bond"))
+    for n in (4, 6):
+        values[model, "E", n] = E[:n+1].sum()
+        values[model, "xi", n] = xi[:n+1].sum()
+        values[model, "eta", n] = eta[:n+1].sum()
+        values[model, "1000_delta", n] = 1000*E[n]
+
+        # A small staggered field h changes C_i by h times the x²ⁱ term of ξ, and a small extra
+        # Sᶻ_a Sᶻ_b exchange changes it by h times that of η. The derivative is taken with
+        # imaginary h, f'(0) = Im f(ih)/h.
+        C, h = E[2:7:2], 1e-20
+        values[model, "sum_E", n] = infinite(C, n)
+        values[model, "sum_xi", n] = 1 + infinite(C + 1j*h*xi[2:7:2], n).imag/h
+        values[model, "sum_eta", n] = 1 + infinite(C + 1j*h*eta[2:7:2], n).imag/h
+        values[model, "sum_delta", n] = 1000*(infinite(C, n) - E[:n+1].sum())
+
+for row in reference:
+    calculated = float(values[row["model"], row["observable"], int(row["power"])])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

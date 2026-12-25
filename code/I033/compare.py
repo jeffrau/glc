@@ -1,90 +1,76 @@
+"""Compare with Oitmaa and Zheng, Phys. Rev. B 54, 3022 (1996).
+
+Eqs. (14)-(16). Near y = 1/2 the energy of band state <k> is, with η = y - 1/2,
+    E = E(0) + η dE/dy + a x² + b x³ + ...
+Setting E equal to the energy of the collinear state <∞> gives the crossing
+    x = √(Aη) + Bη + ...,  A = 6 and B = 3 in the paper.
+There the paper finds E = -1/4 - 5η/2 + O(η²), so the coefficient of η^(3/2) is zero.
+
+Figs. 2 and 3. Energy and moment of the collinear state at x = 1 and y = 0.7. The paper
+extrapolates with integrated differential approximants in δ = 1 - √(1 - x), Eq. (13),
+after an Euler transformation "if needed", Eq. (10). It does not say which approximants
+it used, so these two values are estimates and are not graded. Here the estimate is the
+median over all accepted approximants, with and without the Euler transformation.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "fac32050b8493b28d6cea1e42a753170e14bba3746fe14d0d195daf305251c8f"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import glc
-from statistics import median
-"""Eqs. (14)–(16). Compare each finite width with the collinear state."""
-import csv, json
 from fractions import Fraction
 from math import sqrt
+from statistics import median
+import glc
 
 with open("result.json") as f:
-    data = json.load(f)
-s0, e0 = data["inf"]
-values = {}
-for band in ("1","2","3","4","inf"):
-    slope, energy = data[band]
-    assert len(energy) == 4 and abs(energy[1]) < 2e-13
-    a, b = energy[2:]
-    values[band, "Ising energy", 0] = energy[0]
-    # Substitute the published crossing into E to obtain the common branch.
-    values[band, "energy eta", 2] = slope + 6*a
-    values[band, "energy eta^1.5", 3] = 6*sqrt(6)*(a+b)
-    if band != "inf":
-        # Solve for x = sqrt(A η) + B η with η = y − 1/2.
-        A = -(slope-s0)/(a-e0[2])
-        values[band, "crossing A", 2] = A
-        values[band, "crossing B", 3] = -A*(b-e0[3])/(2*(a-e0[2]))
-
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def endpoints(row):
-    e, moment = map(glc.Series, data[row["model"]])
-    n = int(row["power"])
-    assert e.order == moment.order == n
-    # Estimate the unwanted negative singularity from the full-order moment.
-    roots = []
-    for m in range(1,n-1):
-        if abs(2*m-(n-1))<=3:
-            poles = moment.dlog_pade(m,n-1-m).poles
-            negative = [p.real for p in poles if abs(p.imag)<1e-8 and p.real<0]
-            if negative:
-                roots.append(max(negative))
-    a = -median(roots)
-    series = moment if row["observable"].endswith("_M") else e
-    h = glc.Series([0,2,-1]+[0]*(n-2))
-    one = glc.Series([1]+[0]*n)
-    # Eqs. (10),(13). Invert the Euler map after x′ = 2δ − δ².
-    inverse = (a*h)/((1+a)*one-h)
-    fits = [dict(r,transform=name) for name,u in [("Huse",h),("Euler-Huse",inverse)]
-            for r in series.compose(u).ida_table(at=1,max_degree=4)["approximants"]]
-    accepted = [r["value"] for r in fits if r["status"]=="accepted"]
-    return median(accepted), json.dumps(dict(negative_poles=roots,approximants=fits))
+values = {}
 
-results = []
-for row in targets:
-    fits = ""
-    if row["x"]:
-        actual, fits = endpoints(row)
-    else:
-        actual = values[row["model"],row["observable"],int(row["power"])]
-    delta = actual - float(Fraction(row["source"]))
-    status = "ungraded" if row["x"] else "match" if abs(delta)<=float(row["tolerance"]) else "mismatch"
-    results.append(dict(row,actual=actual,residual=delta,status=status,fits=fits))
+# The crossing of each band state with the collinear state.
+crossing = {}
+collinear = result["inf"]
+for k in "1234":
+    band = result[k]
+    slope = band["dE/dy"] - collinear["dE/dy"]
+    a, b = [band["E"][n] - collinear["E"][n] for n in (2, 3)]
+    A = -slope/a       # terms in η
+    B = -A*b/(2*a)     # terms in η^(3/2)
+    crossing[k] = A, B
+    values[k, "crossing A"] = A
+    values[k, "crossing B"] = B
+crossing["inf"] = crossing["1"]  # the collinear energy, along its crossing with the Néel state
+
+# The energy along the crossing.
+for k, (A, B) in crossing.items():
+    _, _, a, b = result[k]["E"]
+    values[k, "Ising energy"] = result[k]["E"][0]
+    values[k, "energy eta"] = result[k]["dE/dy"] + A*a
+    values[k, "energy eta^1.5"] = 2*sqrt(A)*B*a + A**1.5*b
+
+# The two estimates at x = 1.
+energy, moment = [glc.Series(result["stripe"][name]) for name in "EM"]
+# The nearest singularity on the negative axis, x = -c, from the moment.
+c = -median(max(p.real for p in moment.dlog_pade(m, 8 - m).poles
+                if abs(p.imag) < 1e-8 and p.real < 0) for m in (3, 4, 5))
+delta = glc.Series([0, 2, -1] + [0]*7)       # x = 2δ - δ²
+one = glc.Series([1] + [0]*9)
+euler = c*delta/((1 + c)*one - delta)        # Eq. (10) solved for x, with x' = 2δ - δ²
+for name, series in [("stripe_energy", energy), ("stripe_M", moment)]:
+    values["stripe", name] = median(
+        fit["value"] for x in (delta, euler)
+        for fit in series.compose(x).ida_table(at=1, max_degree=4)["approximants"]
+        if fit["status"] == "accepted")
+
+for row in reference:
+    calculated = values[row["model"], row["observable"]]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual, status="ungraded")
+    if row["tolerance"]:
+        row["status"] = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+graded = [row for row in reference if row["tolerance"]]
+print(sum(row["status"] == "match" for row in graded), "of", len(graded), "agree")

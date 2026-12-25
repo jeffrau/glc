@@ -1,53 +1,29 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Bühler, Elstner and Uhrig, Eur. Phys. J. B 16, 475 (2000), Appendix A.3.
 
+The paper prints the numbers a_n in
+    χ = (1/4T) Σ a_n/(n+1)! (J/4T)ⁿ  and  C = Σ a_n/n! (J/4T)ⁿ,  n = 0 to 24.
+reference.csv has the coefficients of βⁿ in χ and in C at J = 1, so a_n of the susceptibility
+is at power n + 1. Appendix A.1 prints the first 17 of each as fractions.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "c9b520160cb58c2f72f3e2d0b0e018738ce4e5d4456815500d5446bc5b6eb349"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare ordinary series coefficients at identical powers."""
-import csv, json
 from fractions import Fraction
-from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    value = series['chi' if observable=='susceptibility' else 'C'][n]
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+    reference = list(csv.DictReader(f))
+
+series = {"heat_capacity_over_kB": result["C"], "susceptibility": result["chi"]}
+
+for row in reference:
+    calculated = series[row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

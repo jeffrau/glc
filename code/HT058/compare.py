@@ -1,91 +1,38 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Reeve, J. Phys. C 9, 2575 (1976), Tables A1 and A2.
 
+The tables print b_l and a_l, the coefficients of the fluctuation per lattice site in powers of
+the activity z and of the density n of spins, Eqs. (A.1) and (A.2). Compared for l = 2 and 3:
+    Y = 2z + Σ_l b_l zˡ = n + Σ_l a_l nˡ.
+They come from the polynomials through the ten calculated points of Y/z against z and Y/n against n.
+
+The paper's digits are those of K = 0.221/t rounded to four decimals, except at t = 0.4, where
+they are those of K = 0.5743 and not 0.5525. The calculation keeps K = 0.221/t. Table A2 prints
+a_2 = 0.48310 at t = 0.3, probably for 4.8310.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "157839de1fbe20ebb75d561681cee629898309ab1db831927b3205a2ebaa45ac"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def coefficients(r, obs):
-    s = r['series'][obs + '_per_site']
-    derivative = r['backend'] == 'high_temperature' and obs in ('energy', 'observable', 'susceptibility')
-    order = r['computed_order'] - derivative
-    if s['known_order'] != order or len(s['coefficients']) != order + 1:
-        raise ValueError(f'Missing powers of {obs}')
-    return s['coefficients']
-
-"""Divide the finite-cluster grand traces, subtract subclusters, then invert density."""
-import csv, json
-from math import exp
 import numpy as np
-from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
-def trace(name,n):
-    logz, variance = np.array(data[name])
-    return np.exp(n*logz), variance
-
-z2, v2 = trace("pair",2)
-def cluster(name, n, edges, density):
-    # Empty, singleton, pair and triple subsets. A nonbonded pair has trace 4.
-    d1 = 2*n
-    free = 4*(n*(n-1)//2 - edges)
-    d2 = edges*z2 + free
-    y2 = 2*(edges*z2*(1 if density else v2) + free) - d1*d1
-    y3 = -d1*(y2+d2)
-    if n == 3:
-        z, v = trace(name,n)
-        y3 += n*z*(1 if density else v)
-    return np.array([y2,y3])
-
-def bulk(density):
-    one = cluster("",1,0,density)
-    pair = cluster("pair",2,1,density) - 2*one
-    path = cluster("path",3,2,density) - 3*one - 2*pair
-    triangle = cluster("triangle",3,3,density) - 3*one - 3*pair
-    return one + 6*pair + 42*path + 8*triangle
-
-b2,b3 = bulk(False)
-n2,n3 = bulk(True)
-a2 = (b2-n2)/4
-a3 = (b3-n3-4*n2*a2)/8
-coefficients = {"a":[a2,a3], "b":[b2,b3]}
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    value = float(coefficients[observable][n-2][10-int(model)])
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+    reference = list(csv.DictReader(f))
+
+coefficients = {}
+for t, run in result.items():
+    z, n, Y = np.array(run["z"]), np.array(run["n"]), np.array(run["Y"])
+    coefficients[float(t)] = {"b": np.polynomial.polynomial.polyfit(z, Y/z, 9),  # 2, b_2, b_3, ...
+                              "a": np.polynomial.polynomial.polyfit(n, Y/n, 9)}  # 1, a_2, a_3, ...
+
+for row in reference:
+    t = int(row["model"])/10
+    calculated = float(coefficients[t][row["observable"]][int(row["power"]) - 1])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

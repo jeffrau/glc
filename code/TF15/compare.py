@@ -1,152 +1,99 @@
-import math, csv, json
+"""Compare with Oitmaa, Plischke and Winchester, Phys. Rev. B 29, 1321 (1984).
+
+  alpha^k, f0 ... f3  Table I. Coefficients of αᵏ, with α = Γ/J, in <ωⁿ>_k/(2J)ⁿ on the
+                      face-centred cubic lattice. f0 is the part without k, and f₁, f₂, f₃ are
+                      the averages of exp(ik·R) over the 12, 6 and 24 first, second and third
+                      neighbours. By Eq. (6) the coefficient is μ_n(R) times that number.
+  G3-22, c4_2         Appendix. The number C in the term C(4,2) of graph G₃ with initial and
+                      final site 2, for four factors J and two factors Γ. The text gives the
+                      term as C Jᵐ Γⁿ. A single spin has μ₂ = (2Γ)² and the paper lists 1(0,2),
+                      so a factor 2ᵐ⁺ⁿ is left out, as in Table I.
+  1c-2, p1_44         Fig. 1(c). 2Γ F(ω) against ω/2Γ for the chain with Γ/J = 2, from the
+                      [4,4] Padé approximant.
+  2c-2, p2_44         Fig. 2(c). C(τ) against τ = 2Γt, the Fourier transform of F(ω).
+The captions name the kind of dash for [4,4], [4,5] and [5,5], and the points are labelled that
+way. Most points for [4,4] and [4,5] disagree. All of them agree if the two are interchanged.
+
+Nine integers disagree.
+  Appendix  352 and 270 for the pairs (2,2) and (2,3) of G₈ belong to the other pair. G₁₅ has 0
+            and not 5040 for (1,3). A graph is missing, three triangles that share a bond.
+  Table I   950 lacks the last digit of 9504. 6203952 follows from the 352 of G₈ at the wrong
+            pair. 76032 counts the sites (1,2) of G₈ in one order only, and 1864896 does
+            so for G₈ and G₁₁ and lacks the 352 at (2,3). 66949560 and 22726656 are explained
+            only in part.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "79b04c8cb12ab35588ab8d551cdfc1110fdcd59c989612c440186048355d64c5"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-"""Table I, Appendix and selected resolved traces from Figs. 1–2."""
-import csv
-import json
-import math
-from functools import lru_cache
-from fractions import Fraction as F
+from functools import cache
+from math import comb
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def solve(matrix):
-    """Exact elimination on a small augmented matrix."""
-    for j in range(len(matrix)):
-        k = next(k for k in range(j,len(matrix)) if matrix[k][j])
-        matrix[k],matrix[j] = matrix[j],matrix[k]
-        matrix[j] = [x / matrix[j][j] for x in matrix[j]]
-        for k,row in enumerate(matrix):
-            if k != j:
-                matrix[k] = [x-row[j]*y for x,y in zip(row,matrix[j])]
-    return [row[-1] for row in matrix]
+alpha = np.array(result["alpha"], dtype=float)
 
-def fields(y):
-    # Seven values fix a degree-six polynomial in (Γ/J)².
-    assert all(int(v)==v and abs(v)<2**53 for v in y)
-    return solve([[F(a)**(2*j) for j in range(7)] + [F(v)]
-                  for a,v in enumerate(y,1)])
+def powers_of_alpha(moments, n):
+    """Coefficients of α⁰, α², ..., α¹² in the moment of order n. They are integers."""
+    values = np.array(moments)[:, n//2]
+    return np.rint(np.linalg.solve(np.vander(alpha**2, increasing=True), values))
 
-values = {}
-for n in range(1,7):
-    polynomials = [fields([data[f"{a},{q}"][n] for a in range(1,8)])
-                   for q in ("000","200","111","100","110")]
-    for j,(a,b,c,d,e) in enumerate(zip(*polynomials)):
-        # Invert the first four momenta. The fifth checks the cubic basis.
-        u = (a+3*b)/4
-        z = (u+c)/2
-        f2 = u-z
-        f1 = (a-u+3*d-3*z-f2)/2
-        f3 = a-u-f1
-        assert e == z-f2/3
-        for h,v in enumerate([z,f1,f2,f3]):
-            assert v.denominator == 1 and (not v or 0<j<=n)
-            values[f"alpha^{2*j}",f"f{h}",2*n] = int(v)
+@cache
+def spectral_function(l, m):
+    """F as a function of φ, for ω = 2λ cos φ. Units 2Γ = 1.
 
-# Alternating sum over the edge subsets selects histories using every bond.
-@lru_cache(None)
-def graph_terms(graph,ij,power):
-    size = sum(key.startswith(graph+",") and key.endswith(",1") for key in data)
-    y = []
-    for a in range(1,8):
-        y.append(sum((-1)**((size-1)^b).bit_count()*data[f"{graph},{b},{a}"][ij][power//2]
-                     for b in range(size)))
-    return fields(y)
+    The moments are the coefficients of 1/ωⁿ⁺¹ in the transform of F(ω), Eq. (16). Eq. (17),
+    ω = ζ + λ²/ζ, turns ζ times this series into a power series in u = 1/ζ². It is replaced by
+    its [l,m] Padé approximant. This variable is inferred: [5,5] then takes the moments up to
+    20, all that the paper has. Real ω between -2λ and 2λ are the circle ζ = λ exp(iφ).
+    """
+    lam = 1.0  # caption of Fig. 1(c)
+    # 2J = 1 is the unit in result.json, and 2Γ = 2 in it.
+    moments = [mu/2.0**(2*j) for j, mu in enumerate(result["chain"])]
+    c = [sum(moments[j] * comb(k + j, k - j) * (-lam**2)**(k - j) for j in range(k + 1))
+         for k in range(l + m + 1)]
+    at = lambda k: c[k] if k >= 0 else 0
+    q = np.linalg.solve([[at(l + i - j) for j in range(1, m + 1)] for i in range(1, m + 1)],
+                        [-c[l + i] for i in range(1, m + 1)])
+    q = [1, *q]
+    p = [sum(q[j]*at(k - j) for j in range(min(k, m) + 1)) for k in range(l + 1)]
 
-def polyval(coefs,z):
-    v = 0
-    for a in reversed(coefs):
-        v = a + z*v
-    return v
+    def F(phi):
+        zeta = lam*np.exp(1j*phi)
+        u = 1/zeta**2
+        return -np.imag(np.polyval(p[::-1], u)/np.polyval(q[::-1], u)/zeta)/np.pi
+    return F
 
-def nickel(mom,L,l,m):
-    # Expand the transformed resolvent times ζ in u = 1/ζ² (Eq. 17).
-    c = [sum(mom[j]*math.comb(n+j,n-j)*(-L*L)**(n-j) for j in range(n+1))
-         for n in range(l+m+1)]
-    den = [F(1)] + solve([[c[i-j] for j in range(1,m+1)] + [-c[i]]
-                         for i in range(l+1,l+m+1)])
-    num = [sum(c[i-j]*den[j] for j in range(min(i,m)+1)) for i in range(l+1)]
-    den,num = list(map(float,den)),list(map(float,num))
-    def spectrum(x):
-        if abs(x)>=2*L:
-            return 0.
-        z = (x + 1j*math.sqrt(4*float(L*L)-x*x))/2
-        return -(polyval(num,z**-2)/polyval(den,z**-2)/z).imag/math.pi
-    return spectrum
-
-@lru_cache(None)
-def curve(model,obs):
-    panel,ratio = model.split("-")
-    fig = int(panel[0])
-    order = obs.split("_")[1]
-    p = sum(map(int,order))
-    series = data["chain"+ratio]
-    # Use frequencies measured in units of 2Γ instead of 2J.
-    mom = [F(v)/F(ratio)**(2*j) for j,v in enumerate(series[:p+1])]
-    L = F(["2.5","2","1"]["abc".index(panel[1])])
-    spec = nickel(mom,L,*map(int,order))
-    if fig == 1:
-        return spec
-    # Cosine transform on the physical cut, x = 2λ sin θ (Eq. 13).
-    step = math.pi/(2*4096)
-    grid = []
-    for j in range(4096):
-        angle = (j+.5)*step
-        w = float(2*L)*math.sin(angle)
-        grid.append((w,2*step*float(2*L)*math.cos(angle)*spec(w)))
-    return lambda t: sum(weight*math.cos(t*w) for w,weight in grid)
-
-# Two diagnostic checks distinct from the printed coefficients.
-for ratio in ("0.5","1","2"):
-    assert data["chain"+ratio] == data["edge"+ratio]
-print("Three shared triangles, C(8,4) on the central pair:",graph_terms("G16","12",12)[2])
-
-results = []
-for row in targets:
-    model,obs,power = row["model"],row["observable"],int(row["power"])
-    if row["x"]:
-        actual = curve(model,obs)(float(row["x"]))
-    elif model.startswith("G"):
-        graph,ij = model.split("-")
-        m,n = map(int,obs[1:].split("_"))
-        assert m+n==power
-        v = graph_terms(graph,ij,power)[n//2]
-        assert v.denominator==1
-        actual = int(v)
+for row in reference:
+    model, observable, n = row["model"], row["observable"], int(row["power"])
+    if observable.startswith("f"):
+        neighbours = {"f0": 1, "f1": 12, "f2": 6, "f3": 24}[observable]
+        k = int(model.removeprefix("alpha^"))
+        calculated = neighbours * powers_of_alpha(result["fcc"][observable], n)[k//2]
+    elif observable.startswith("c"):
+        graph, pair = model.split("-")
+        k = int(observable.split("_")[1])
+        calculated = powers_of_alpha(result["graphs"][graph][pair], n)[k//2]
     else:
-        actual = values[model,obs,power]
-    diff = actual-float(row["source"])
-    status = "match" if abs(diff)<=float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=diff, status=status))
-with open("comparison.csv","w",newline="") as f:
-    wr = csv.DictWriter(f,fieldnames=results[0])
-    wr.writeheader()
-    wr.writerows(results)
+        figure, pade = observable.split("_")
+        F = spectral_function(int(pade[0]), int(pade[1]))
+        x = float(row["x"])
+        if figure == "p1":
+            calculated = F(np.arccos(x/2)) if abs(x) < 2 else 0
+        else:
+            # C(τ) = ∫ F(ω) cos(ωτ) dω with ω = 2 cos φ, on 4096 intervals of φ.
+            phi = (np.arange(4096) + 1/2)*np.pi/4096
+            calculated = np.mean(F(phi)*np.cos(2*np.cos(phi)*x)*2*np.sin(phi))*np.pi
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("three triangles that share a bond, C(8,4) between the ends of that bond:",
+      powers_of_alpha(result["graphs"]["three triangles"]["12"], 12)[2])

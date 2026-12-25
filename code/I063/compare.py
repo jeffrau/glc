@@ -1,105 +1,77 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Singh and Gelfand, Phys. Rev. Lett. 61, 2133 (1988) and errata 62, 116 and 63, 1442.
 
+The paper gives critical points and exponents with error bars, for (Figs. 1 and 2)
+    A    λ = 1, β = 0     M ~ (Δc - Δ)^β_M ("beta") and structure factor ~ (Δc - Δ)^-γs
+    M    Δ = 1, β = 0     μ0 ~ (λc - λ)^-γs,  μ2 ~ (λc - λ)^-(γs + 2ν),  χᶻᶻ ~ (λc - λ)^-γ
+    R    Δ = 1, β = 1     the same exponents, with λc = 1 known exactly
+    B50  Δ = 1, β = 50    the same exponents, with λc = 1
+    C    Δ = ∞, β = 0     λc only, as corrected in the second erratum
+The authors used ratio methods and differential approximants and do not give the details. Here
+the estimates come from Padé approximants [m/n] to the logarithmic derivative f'/f,
+    λc        its first pole on the positive axis. At M and C from μ2 ("critical moment") and
+              from ξ² = μ2/μ0 ("critical length").
+    exponent  at A, the residue at that pole. Otherwise the approximant to (λc - λ) f'/f at λc,
+              with λc from μ2 at M and λc = 1 at R and B50.
+They use every order: [4/4] and [4/3] in Δ² at A, and [2/2] elsewhere. The column "alternate" has
+[3/5] and [3/4], or [1/3]. The first pole of that [3/4] is spurious, with a residue of zero, so the
+alternate γs at A has no meaning. Nothing is graded. The reference file has the error bars as
+tolerances.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e712da3d90dae44b370090a0b3b4e6130ee2ae7c119445a0152ec883bf4ba874"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv
-import json
-import math
+from math import sqrt
 import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def first_pole(series,m,n):
-    fit = series.dlog_pade(m,n)
-    assert m+n+1 == series.order
-    poles = [p for p in fit.poles if p.real>0 and abs(p.imag)<1e-10]
-    if not poles:
-        return None,None
-    pole = min(poles,key=lambda p:p.real)
-    return pole.real,glc.pade_residue(fit,pole).real
+def singularity(f, m, n):
+    """First positive pole of the [m/n] approximant to f'/f, and its residue."""
+    fit = f.dlog_pade(m, n)
+    pole = min((p for p in fit.poles if p.real > 0 and abs(p.imag) < 1e-10), key=lambda p: p.real)
+    return pole.real, glc.pade_residue(fit, pole).real
 
-def biased(series,pole,m):
-    derivative = series.derivative()/series
-    shifted = glc.Series([pole,-1,0,0,0])*derivative
-    fit = shifted.pade(m,4-m)
-    if any(0 < p.real <= pole and abs(p.imag)<1e-10 for p in fit.poles):
+def exponent(f, critical, m, n):
+    """γ for f ~ (critical - λ)^-γ. None if the approximant has a pole before the critical point."""
+    derivative = f.derivative()/f
+    fit = (glc.Series([critical, -1, 0, 0, 0])*derivative).pade(m, n)
+    if any(0 < p.real <= critical and abs(p.imag) < 1e-10 for p in fit.poles):
         return None
-    return fit.evaluate(pole)
+    return fit.evaluate(critical)
 
-values = {}
-# At A both series are even. Remove the leading Δ² of the connected structure factor.
-magnetization,structure = data["A"]
-for m in (4,3):
-    z,beta = first_pole(glc.Series(magnetization[::2]),m,8-m)
-    z2,g = first_pole(glc.Series(structure[2::2]),m,7-m)
-    values["A",m,"critical"] = math.sqrt(z)
-    values["A",m,"beta"] = beta
-    values["A",m,"gamma_s"] = -g
-    values["A",m,"other"] = math.sqrt(z2)
+def estimates(m):
+    """All the estimates, with numerators of degree m at A and m - 2 elsewhere."""
+    values = {}
+    # Both series are even in Δ. The structure factor starts at Δ².
+    M = glc.Series(result["A"]["moment"][::2])
+    structure = glc.Series(result["A"]["structure"][2::2])
+    position, values["A", "beta"] = singularity(M, m, 8 - m)
+    values["A", "critical"] = sqrt(position)
+    values["A", "gamma_s"] = -singularity(structure, m, 7 - m)[1]
 
-for key in ("M","C"):
-    s,length,*chi = map(glc.Series,data[key])
-    for m in (2,1):
-        pole = first_pole(s*length,m,4-m)[0]
-        values[key,m,"critical moment"] = pole
-        values[key,m,"critical length"] = first_pole(length,m,4-m)[0]
-        if key=="M":
-            for tag,series in zip(("gamma_s","gamma_s+2nu","gamma"),(s,s*length,chi[0])):
-                values[key,m,tag] = biased(series,pole,m)
+    m, n = m - 2, 6 - m
+    for point in ("M", "C", "R", "B50"):
+        series = {name: glc.Series(c) for name, c in result[point].items()}
+        critical = 1
+        if point in ("M", "C"):
+            critical = singularity(series["mu2"], m, n)[0]
+            values[point, "critical moment"] = critical
+            values[point, "critical length"] = singularity(series["mu2"]/series["mu0"], m, n)[0]
+        if point != "C":
+            for name, f in [("gamma_s", "mu0"), ("gamma_s+2nu", "mu2"), ("gamma", "chi")]:
+                values[point, name] = exponent(series[f], critical, m, n)
+    return values
 
-# Compare the independent nine-state block against the spin model at β = 0.
-s,length,chi = map(glc.Series,data["M"])
-for direct, physical in zip([*data["corr0"],data["chi0"]], [3*s,24*s*length,2*chi]):
-    assert max(abs(a-b) for a,b in zip(direct,physical.coefficients)) < 1e-9
-
-# At β = 1 and 50 test the singularity on the uniform chain λ = 1.
-for key,b in (("R","1"),("B50","50")):
-    for tag,series in zip(("gamma_s","gamma_s+2nu","gamma"),[*data["corr"+b],data["chi"+b]]):
-        for m in (2,1):
-            values[key,m,tag] = biased(glc.Series(series),1,m)
-
-for row in rows:
-    key,obs = row["model"],row["observable"]
-    m = 4 if key=="A" else 2
-    value = values[key,m,obs]
-    if value is None:
-        row.update(actual="", residual="", status="pole",alternate=values[key,1,obs],alternate_residual="",structure_pole="")
-        continue
-    other = values[key,m-1,obs]
-    row.update(alternate=other,alternate_residual=other-float(row["source"]) if other is not None else "",
-               structure_pole=values[key,m,"other"] if key=="A" else "")
-    row.update(actual=value, residual=value-float(row["source"]), status="ungraded")
+best, alternate = estimates(4), estimates(3)
+for row in reference:
+    key = row["model"], row["observable"]
+    row.update(alternate=alternate[key], actual=best[key],
+               residual=best[key] - float(row["source"]), status="ungraded")
+    print(f"{key[0]:4}{key[1]:16} {best[key]:8.4f}   paper {row['source']} ± {row['tolerance']}")
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)

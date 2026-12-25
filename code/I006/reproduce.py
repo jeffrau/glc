@@ -1,57 +1,52 @@
-"""Local spin correlations in Heisenberg antiferromagnets"""
-import json
+"""Zheng and Oitmaa, Phys. Rev. B 63, 064425 (2001), Tables II, III and V.
 
+Spin-1/2 antiferromagnet on the chain, square and simple cubic lattices,
+    H = Σ_<ij> [Sᶻ_i Sᶻ_j + λ (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j)],
+expanded in λ about the Néel state. Correlations <Sᶻ_0 Sᶻ_r> and <Sʸ_0 Sʸ_r>.
+The paper multiplies H by 2J, which changes no correlation. Its tables are for
+zero staggered field, t = 0.
+
+Rotating every spin of one sublattice by π about y turns the Néel state into a
+ferromagnet with one site per cell: Sˣ and Sᶻ change sign there and Sʸ does not.
+The results saved here are for the rotated spins.
+"""
+import json
 import glc
 
+def antiferromagnet(dim):
+    cell = glc.unit_cell(*[[int(i == j) for j in range(dim)] for i in range(dim)])
+    cell.add_site([0]*dim)
+    model = glc.model(cell, spin=0.5)
+    model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
+    return model
+
+def expansion(model, order):
+    # Up to several million clusters, above the default limit of 100,000.
+    return glc.ising(model, axes=[[0, 0, 1]], order=order, algorithm="sites",
+                     symmetry=True, limits={"max_clusters": 25_000_000})
+
 data = {}
-# One measured pair per two physical sites. Cl uses 4 Sz Sz, Ct uses 2 (Sx Sx + Sy Sy).
-probes = {
-    "Cl": [[0, 0, 0], [0, 0, 0], [0, 0, 8]],
-    "Ct": [[4, 0, 0], [0, 4, 0], [0, 0, 0]],
-}
-axes = [[0, 0, 1], [0, 0, -1]]  # Opposite Néel sublattices.
-staggered = glc.spin("z", weights=[1, -1])
-for lattice, dim, top, orders in [
-    ("sc", 3, 12, [6, 8, 7, 6]),
-    ("square", 2, 14, [8, 8, 8, 6]),
-]:
-    cell = glc.unit_cell([1, 1, 0], [1, -1, 0], [dim-2, 0, 1],
-                         dimension=dim, coordinates="fractional")
-    a, b = cell.add_site([0, 0, 0]), cell.add_site([0.5, 0.5, 0])
-    model = glc.model(cell, spin=0.5)
-    model.add_exchange(glc.neighbours(cell), 1)
 
-    # Allow the larger graph set and repeated kernels at high orders and long separations.
-    limits = dict(max_clusters=25_000_000, kernel_cache_bytes=2 * 1024**3)
-    calc = glc.ising(model, order=top, axes=axes, algorithm="sites", symmetry=True, limits=limits)
-    calc.add_observable("spin", staggered)
-    data[f"nearest_{lattice}"] = calc.run().to_dict()
+# Separation r = 4 on the chain, through λ²² for Sᶻ and λ²⁰ for Sʸ.
+data["chain"] = {}
+for name, order in [("z", 22), ("y", 20)]:
+    calc = expansion(antiferromagnet(1), order)
+    calc.add_static_structure_factor({"S": glc.spin(name)}, pairs=[{"a": 0, "b": 0, "delta": [4]}])
+    result = calc.run(threads=8)
+    data["chain"][name] = [c.real for c in result.correlation("S", "S", [4])]
 
-    # The zero exchange marks the measured pair without changing the Hamiltonian.
-    pairs = [("11", a, [1, 0]), ("20", a, [1, 1]), ("30", b, [1, 1]), ("40", a, [2, 2])]
-    for (r, target, shift), order in zip(pairs, orders):
-        model = glc.model(cell, spin=0.5)
-        model.add_exchange(glc.neighbours(cell), 1)
-        pair = cell.bond(a, target, shift + [0])
-        model.add_exchange(pair, 0)
-        for component, tensor in probes.items():
-            calc = glc.ising(model, order=order, axes=axes, algorithm="sites",
-                             symmetry=True, limits=limits)
-            calc.add_observable("correlation", glc.bond_operator([pair], tensor))
-            data[f"corr_{lattice}_{r}_{component}"] = calc.run().to_dict()
-
-# On the chain, two cell translations separate spins by four lattice spacings.
-cell = glc.unit_cell([1, 0, 0], [0, 2, 0], [0, 0, 3], dimension=1, coordinates="fractional")
-a, b = [cell.add_site(x) for x in [[0], [0.5]]]
-for name, order, direction in [('chain_r4_Cl', 22, "z"), ('chain_r4_Ct', 20, "x")]:
-    model = glc.model(cell, spin=0.5)
-    model.add_exchange(glc.neighbours(cell), 1)
-    axes = [[0, 0, 1], [0, 0, -1]]  # Local quantization axes in site order.
-    limits = dict(max_clusters=2_000_000, kernel_cache_bytes=2 * 1024**3)
-    calc = glc.ising(model, order=order, axes=axes, algorithm='sites', symmetry=True, limits=limits)
-    calc.add_observable("spin", glc.spin("z"))
-    calc.add_static_structure_factor({"S0": glc.spin(direction)}, pairs=[{'a': 0, 'b': 0, 'delta': [2]}])
-    data[name] = calc.run(threads=2).to_dict()
+# Square and simple cubic lattices. Nearest neighbours follow from the energy per site.
+# The other separations are along the diagonal and along an axis.
+for lattice, dim, order in [("square", 2, 14), ("sc", 3, 12)]:
+    model = antiferromagnet(dim)
+    data[lattice] = {"energy": expansion(model, order).run(threads=8).energy.coefficients}
+    for name in ["z", "y"]:
+        calc = expansion(model, 8)
+        calc.add_static_structure_factor({"S": glc.spin(name)})
+        result = calc.run(threads=8)
+        data[lattice][name] = {
+            f"{x}{y}": [c.real for c in result.correlation("S", "S", [x, y, 0][:dim])]
+            for x, y in [(1, 1), (2, 0), (3, 0), (4, 0)]}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

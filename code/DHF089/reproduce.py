@@ -1,87 +1,62 @@
-import json, glc
-outputs = {}
+"""Dusuel, Kamfor, Schmidt, Thomale and Vidal, Phys. Rev. B 81, 064412 (2010).
+
+Two models on the square lattice, in Pauli matrices, expanded about the Ising limit:
+    transverse-field Ising (TFIM), Eq. (1) with J = 1/2, in powers of h,
+        H = -½ Σ_<ij> σᶻ_i σᶻ_j - h Σ_i σˣ_i,
+    XXZ antiferromagnet, Eq. (4), in powers of λ,
+        H = ½ Σ_<ij> [σᶻ_i σᶻ_j + λ (σˣ_i σˣ_j + σʸ_i σʸ_j)].
+For each model: the ground-state energy, the hopping of one magnon (a flipped spin) and the
+hopping of a bound pair of magnons on neighbouring sites.
+"""
+import json
+import glc
 
 cell = glc.unit_cell([1, 0], [0, 1])
 cell.add_site([0, 0])
-model = glc.model(cell, spin=0.5, field=[1, 0, 0])
-model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -1]])
-# The rectangle expansion adds the transverse field to the z-polarized vacuum.
-calc = glc.ising(model, axes=[[0, 0, 1]], order=14, algorithm="rectangles", symmetry=False)
-calc.add_observable("mz", glc.spin("z"))
-data = dict(energy=calc.run(threads=3).energy.coefficients)
+bonds = glc.neighbours(cell)
 
-outputs["base"] = data
+# GLC multiplies everything except the SᶻSᶻ exchange by the expansion parameter, h or λ.
+# With σ = 2S, σσ/2 is 2SS.
+tfim = glc.model(cell, spin=0.5, field=[2, 0, 0])
+tfim.add_exchange(bonds, [[0, 0, 0], [0, 0, 0], [0, 0, -2]])
 
-cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,2], dimension=2)
-cell.add_site([0,0,0])
-# The paper uses Pauli matrices with J = 1/2, so σ = 2S gives −2 Sz Sz and −2h Sx.
-model = glc.model(cell, spin=0.5, field=[2,0,0])
-model.add_exchange(glc.neighbours(cell), [[0,0,0], [0,0,0], [0,0,-2]])
+# Turn the spins of one sublattice by π around x, as in Eq. (6). The Néel state becomes the
+# ferromagnet along z, and the y and z terms change sign.
+xxz = glc.model(cell, spin=0.5)
+xxz.add_exchange(bonds, [[2, 0, 0], [0, -2, 0], [0, 0, -2]])
 
-axes = [[0,0,1]]
-calc = glc.ising(model, axes=axes, order=12, symmetry=True)
-calc.add_excitations()
-r = calc.run(threads=8)
-# The appendices give individual directed hopping amplitudes in lattice units.
-hops = [[i,j,[z.real for z in terms]] for (_,_,(i,j,_)),terms in r.hopping.items()]
-data = dict(gap=r.band_series([0,0]).coefficients, hopping=hops)
+up = [[0, 0, 1]]  # reference state
 
-outputs["ising"] = data
+def energy(model, order):
+    return glc.ising(model, axes=up, order=order).run().energy.coefficients  # per site
 
-cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,2], dimension=2)
-cell.add_site([0,0,0])
-# The paper uses Pauli matrices with J = 1/2, so σ = 2S gives −2 Sz Sz and −2h Sx.
-model = glc.model(cell, spin=0.5, field=[2,0,0])
-model.add_exchange(glc.neighbours(cell), [[0,0,0], [0,0,0], [0,0,-2]])
+def magnon(model, order):
+    """Hopping amplitudes of one flipped spin."""
+    # Clusters of sites are much faster here than the default clusters of bonds.
+    calc = glc.ising(model, axes=up, order=order, algorithm="sites")
+    calc.add_excitations()
+    return {f"{x},{y}": [c.real for c in t]
+            for (_, _, (x, y, _)), t in calc.run().hopping.items()}
 
-# The 64 MiB cache evicts boundary calculations at high order. Retain them across embeddings.
-limits = dict(kernel_cache_bytes=1024**3)
-calc = glc.ising(model, axes=[[0,0,1]], order=10, symmetry=True,
-                 limits=limits)
-# Adjacent flips cost six broken bonds, compared with eight for separated flips.
-q = [[0,0], [0.5,0], [0.5,0.5], [0.25,0.25], [0.25,0]]  # Γ, X, M and two intermediate points in reciprocal lattice units.
-calc.add_isolated_pair(bare_energy=6, momenta=q)
-r = calc.run(threads=16)
-data = r["isolated_pair"]  # Both orientations, their hopping matrix and the energy poles.
+def pair(model, order):
+    """Hopping amplitudes of a pair, which is horizontal (h) or vertical (v)."""
+    # The XXZ model needs more clusters than the default limit of 100,000.
+    calc = glc.ising(model, axes=up, order=order, limits={"max_clusters": 500_000})
+    # Two neighbouring flips break six bonds. Separate ones break eight.
+    calc.add_isolated_pair(bare_energy=6, momenta=[[0, 0]])
+    pairs = calc.run(threads=8)["isolated_pair"]
+    kinds = {(1, 0, 0): "h", (0, 1, 0): "v"}
+    relative = [tuple(p["relative"]) for p in pairs["pair_types"]]
+    hopping = {}
+    for term in pairs["hamiltonian"]:
+        a, b = relative[term["row"]], relative[term["column"]]
+        # GLC gives the displacement of the first spin of the pair. The paper uses the centre.
+        x, y = [r + (b[i] - a[i])/2 for i, r in enumerate(term["displacement"][:2])]
+        hopping[f"{kinds[a]}{kinds[b]} {x},{y}"] = [c[0] for c in term["coefficients"]]
+    return hopping
 
-outputs["ising-pair"] = data
-
-# Rotating one sublattice by π around x gives a uniform vacuum, Eq. (6).
-cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,2], dimension=2)
-cell.add_site([0,0,0])
-model = glc.model(cell, spin=0.5)
-model.add_exchange(glc.neighbours(cell), [[2,0,0], [0,-2,0], [0,0,-2]])
-
-axes = [[0,0,1]]
-# The energy series in Eq. (32) is per bond. There are two per site.
-energy = glc.ising(model, axes=axes, order=10, algorithm="sites", symmetry=True)
-e0 = energy.run(threads=8).energy.coefficients
-calc = glc.ising(model, axes=axes, order=8, algorithm="sites", symmetry=True)
-calc.add_excitations()
-r = calc.run(threads=8)
-# The appendices give individual directed hopping amplitudes in lattice units.
-hops = [[i,j,[z.real for z in terms]] for (_,_,(i,j,_)),terms in r.hopping.items()]
-data = dict(gap=r.band_series([0,0]).coefficients, hopping=hops, energy_per_site=e0)
-
-outputs["xxz"] = data
-
-# Rotating one sublattice by π around x gives a uniform vacuum, Eq. (6).
-cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,2], dimension=2)
-cell.add_site([0,0,0])
-model = glc.model(cell, spin=0.5)
-model.add_exchange(glc.neighbours(cell), [[2,0,0], [0,-2,0], [0,0,-2]])
-
-# Order six already visits 9,292 clusters. Allow the larger eighth-order inventory.
-limits = dict(max_clusters=500_000)
-calc = glc.ising(model, axes=[[0,0,1]], order=8, symmetry=True,
-                 limits=limits)
-# Adjacent flips cost six broken bonds, compared with eight for separated flips.
-q = [[0,0], [0.5,0], [0.5,0.5], [0.25,0.25], [0.25,0]]  # Γ, X, M and two intermediate points in reciprocal lattice units.
-calc.add_isolated_pair(bare_energy=6, momenta=q)
-r = calc.run(threads=16)
-data = r["isolated_pair"]  # Both orientations, their hopping matrix and the energy poles.
-
-outputs["xxz-pair"] = data
+data = {"tfim": {"energy": energy(tfim, 14), "magnon": magnon(tfim, 12), "pair": pair(tfim, 10)},
+        "xxz": {"energy": energy(xxz, 10), "magnon": magnon(xxz, 8), "pair": pair(xxz, 8)}}
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f)

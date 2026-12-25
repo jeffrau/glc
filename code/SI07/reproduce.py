@@ -1,92 +1,80 @@
-"""Transverse susceptibility and heat of the easy-plane magnet."""
-import glc
+"""Johnson and Wang, Phys. Rev. B 24, 5204 (1981), Tables I to IV and Eqs. (39) and (40).
+
+Easy-plane ferromagnet of spins 1, Eq. (1),
+    H = D Σ_i (Sᶻ_i)² - Σ_ij J_ij S_i·S_j - h Σ_i Sˣ_i,  D > 0.
+The sum over ij counts both directions, so a nearest-neighbour bond has -2J S_i·S_j. The
+paper calls the hard axis x and the field direction z. Here they are z and x. The
+susceptibility to h and the specific heat, per spin, are expanded in J(0) = zJ, where z is
+the number of neighbours, and D is treated exactly.
+
+Three calculations with D = 1:
+  double series      fcc lattice, in powers of β for seven values of J. compare.py turns
+                     them into powers of βJ and βD.
+  fixed temperature  six lattices at βD = 1/2, 1 and 2, for a set of small J from which
+                     compare.py extracts the powers of J.
+  zero temperature   the expansion in J about the state with every Sᶻ = 0.
+"""
 import json
-
-sx, sy, sz = glc.spin_components()
-fcc = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-data = {}
-a = fcc.add_site([0,0,0])
-# Separate exchange powers at fixed D (J = j/8) using the homogeneous thermal coefficients.
-for j in range(-3,4):
-    m = glc.model(fcc,spin=1)
-    m.set_onsite(a, sz**2)
-    m.add_exchange(glc.neighbours(fcc),-2*(j/8))
-    c = glc.high_temperature(m,order=7,symmetry=True)
-    c.add_observable("spin",glc.spin("x"))
-    v = c.run(threads=1)
-    # Rotate only the probe to test the first-order anisotropy sum rule.
-    z = glc.high_temperature(m,order=7,symmetry=True)
-    z.add_observable("z",glc.spin("z"))
-    data[f"fcc,{j}"] = [v.susceptibility("spin").coefficients,v.energy.coefficients,
-                       z.run(threads=1).susceptibility("z").coefficients]
-thermal = data
-
-# Fixed-temperature coefficients in u = zJ/D with D = 1.
+from math import sqrt
 import numpy as np
+import glc
 
-cell = glc.unit_cell([0, 1, 1], [1, 0, 1], [1, 1, 0])
-site = cell.add_site([0, 0, 0])
-betas = [.5, 1, 2]
-samples = []
-for size, radius in [(18, .56), (22, .66), (0, 0)]:
-    grid = radius * np.polynomial.chebyshev.chebpts1(size) if size else [-.13, .21]
-    rows = []
-    for u in grid:
-        m = glc.model(cell, spin=1)
-        m.set_onsite(site, sz**2)
-        m.add_exchange(glc.neighbours(cell), -2 * u / 12)
-        c = glc.nlce(m, expansion=glc.cells(), order=5, betas=betas,
-                     symmetry=True, arithmetic="double")
-        c.add_observable("x", glc.spin("x"))
-        r = c.run(threads=3)
-        rows.append([u, r.susceptibility("x").values, r.heat_capacity().values])
-    samples.append([radius, rows])
-fcc_grid = samples
-# Appendix A. Include independent short-range geometries.
-from math import sqrt
+# Lattice vectors, and the number of neighbours z.
+lattices = {
+    "chain": ([[1]], 2),
+    "square": ([[1, 0], [0, 1]], 4),
+    "tr": ([[1, 0], [1/2, sqrt(3)/2]], 6),
+    "sc": ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 6),
+    "bcc": ([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], 8),
+    "fcc": ([[0, 1, 1], [1, 0, 1], [1, 1, 0]], 12),
+}
+Sz = glc.spin_components()[2]
 
-cells = [
-    ("chain", 2, glc.unit_cell([1])),
-    ("square", 4, glc.unit_cell([1,0], [0,1])),
-    ("tr", 6, glc.unit_cell([1,0], [.5, sqrt(3)/2])),
-    ("sc", 6, glc.unit_cell([1,0,0], [0,1,0], [0,0,1])),
-    ("bcc", 8, glc.unit_cell([-1,1,1], [1,-1,1], [1,1,-1])),
-]
-additional = {}
-for name, z, cell in cells:
-    site = cell.add_site([0]*({"chain":1,"square":2,"tr":2}.get(name,3)))
-    samples = []
-    for size, radius in [(22, .35), (26, .42), (0, 0)]:
-        grid = radius * np.polynomial.chebyshev.chebpts1(size) if size else [-.13, .21]
-        rows = []
-        for u in grid:
-            m = glc.model(cell, spin=1)
-            m.set_onsite(site, sz**2)
-            m.add_exchange(glc.neighbours(cell), -2 * u / z)
-            c = glc.nlce(m, expansion=glc.cells(), order=5, betas=betas,
-                         symmetry=True, arithmetic="double")
-            c.add_observable("x", glc.spin("x"))
-            r = c.run(threads=3)
-            rows.append([u, r.susceptibility("x").values, r.heat_capacity().values])
-        samples.append([radius, rows])
-    additional[name] = samples
+def magnet(lattice, J):
+    vectors, z = lattices[lattice]
+    cell = glc.unit_cell(*vectors)
+    site = cell.add_site([0]*len(vectors))
+    model = glc.model(cell, spin=1)
+    model.set_onsite(site, Sz**2)
+    model.add_exchange(glc.neighbours(cell), -2*J)
+    return model
 
-# Take the zero-temperature limit on the product branch.
-from math import sqrt
+# Double series, with J = j/8. The coefficient of β^p in χ/β or C is a polynomial of degree p
+# in J, and p goes to 5. The order counts two powers of β that belong to the field.
+double_series = {"j": list(range(-3, 4)), "chi": [], "energy": []}
+for j in double_series["j"]:
+    calc = glc.high_temperature(magnet("fcc", j/8), order=7, symmetry=True)
+    calc.add_observable("Sx", glc.spin("x"))
+    result = calc.run()
+    double_series["chi"].append(result.susceptibility("Sx").coefficients)
+    double_series["energy"].append(result.energy.coefficients)
 
-fcc = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-tr = glc.unit_cell([1,0],[.5,sqrt(3)/2])
-data = {}
-for name,cell,z in [("fcc",fcc,12),("tr",tr,6)]:
-    a = cell.add_site([0,0,0])
-    m = glc.model(cell,spin=1)
-    m.set_onsite(a, sz**2)  # D = 1 selects the m = 0 vacuum.
-    # Eq. (1) counts both directions. Set the row sum J(0) to one.
-    m.add_exchange(glc.neighbours(cell),-2/z)
-    c = glc.local_product(m,order=5,symmetry=True)
-    c.add_static_response(glc.spin("x"))
-    data[name] = c.run(threads=1).static_response().susceptibility.coefficients
-data = dict(thermal=thermal, samples=fcc_grid, additional=additional, zero=data)
+# Fixed temperature. A cluster of m sites first contributes at order J^(m-1), so clusters of
+# up to five sites give χ and C exactly through J⁴. The values of zJ are Chebyshev points
+# between -span and span, wide enough for J⁴ to stand out from rounding errors.
+betas = [0.5, 1, 2]
+fixed_temperature = {}
+for lattice, (_, z) in lattices.items():
+    points, span = (22, 0.66) if lattice == "fcc" else (26, 0.42)
+    couplings = span*np.polynomial.chebyshev.chebpts1(points)
+    chi, heat = [], []
+    for zJ in couplings:
+        calc = glc.nlce(magnet(lattice, zJ/z), expansion=glc.cells(), order=5, betas=betas,
+                        symmetry=True, arithmetic="double")
+        calc.add_observable("Sx", glc.spin("x"))
+        result = calc.run(threads=8)
+        chi.append(result.susceptibility("Sx").at_order(5))
+        heat.append(result.heat_capacity().at_order(5))
+    fixed_temperature[lattice] = {"zJ": couplings.tolist(), "chi": np.real(chi).tolist(),
+                                  "C": np.real(heat).tolist()}
+
+# Zero temperature. GLC expands in the exchange, so zJ is set to one.
+zero_temperature = {}
+for lattice in ("fcc", "tr"):
+    calc = glc.local_product(magnet(lattice, 1/lattices[lattice][1]), order=4, symmetry=True)
+    calc.add_static_response(glc.spin("x"))
+    zero_temperature[lattice] = calc.run().static_response().susceptibility.coefficients
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump({"double series": double_series, "beta": betas,
+               "fixed temperature": fixed_temperature, "zero temperature": zero_temperature}, f)

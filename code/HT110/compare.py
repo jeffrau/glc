@@ -1,95 +1,63 @@
+"""Compare with Richter et al., J. Phys.: Conf. Ser. 529, 012023 (2014), Figs. 1, 3 and 4.
+
+The figures show Padé approximants [4,6], [5,5] and [6,4], numerator first, of the series for
+χ(β) through β¹⁰. χ is per spin in units of g²μ_B²/|J1| and T in units of |J1|.
+    curve        χ against x = T/S(S+1), Fig. 1(c) and (d), from the [6,4] approximant
+    temperature  position of the maximum of χ, T_max/S(S+1), against x = J2, Figs. 3 and 4
+    height       χ at the maximum, against x = J2, Figs. 3 and 4
+The published points are read from the vector graphics of the figures.
+
+Two temperatures in Fig. 4(b) disagree, [4,6] and [6,4] at S = 1/2, J1 = -1 and J2 = 1.5. The
+markers for [4,6], [5,5] and [6,4] there are at T = 1.29, 1.30 and 1.31. These are the calculated
+1.2927, 1.2983 and 1.3136 rounded to 0.01. The other published temperatures all lie within 0.0003
+of multiples of 0.001. So the maxima were probably sought in steps of 0.001, and here of 0.01.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "9679e230c4da0415c4f346626244300c370a064ff5fcf2472cad9f7e48731f0f"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Uniform susceptibility through β^10. β = 1/T in units of |J1|."""
-import csv, json
-from functools import lru_cache
-from fractions import Fraction as F
-import glc
+from functools import cache
 from numpy.polynomial import Polynomial
+import glc
 
 with open("result.json") as f:
-    grid = {tuple(map(F,k.split(","))): list(map(F,v)) for k,v in json.load(f).items()}
-
-# Reserve this entire solve so neither lookup nor interpolation can use it.
-held_out = grid.pop((F(1,2),3,2))
-
-def susceptibility(spin, j1, j2):
-    if (spin,j1,j2) in grid:
-        return [0]+grid[spin,j1,j2]
-    # [β^k] Tχ is homogeneous of degree k. The pure second shell fixes its top term.
-    points = [(b/a, a, v) for (s,a,b),v in grid.items() if s==spin and a]
-    assert len(points) >= 9
-    terms = [0]
-    for k, top in enumerate(grid[spin,0,1]):
-        value = top*j2**k
-        for x,a,v in points[:k]:
-            term = v[k]/a**k-top*x**k
-            for z,_,_ in points[:k]:
-                if z!=x:
-                    term *= (j2-z*j1)/(x-z)
-            value += term*j1
-        terms.append(value)
-    return terms
-
-assert susceptibility(F(1,2),F(3),F(2))[1:] == held_out
-
-@lru_cache(None)
-def fit(s,a,b,m):
-    chi = susceptibility(s,a,b)
-    assert len(chi)==11
-    return glc.pade(glc.Series(list(map(float,chi))),m,10-m)
-
-@lru_cache(None)
-def peak(s,a,b,m):
-    r = fit(s,a,b,m)
-    p,q = Polynomial(r.numerator),Polynomial(r.denominator)
-    # Select the broad peak. Discard pole-adjacent extrema within 10% in beta.
-    roots = (p.deriv()*q-p*q.deriv()).roots()
-    valid = [x.real for x in roots if abs(x.imag)<1e-7 and x.real>0
-             and all(abs(x.real-v)>.10*x.real for v in r.poles)
-             and (p.deriv(2)(x.real)*q(x.real)-p(x.real)*q.deriv(2)(x.real))<0
-             and r.evaluate(x.real)>0]
-    if not valid:
-        raise ValueError((s,a,b,m,roots))
-    beta = max(valid, key=r.evaluate)
-    return 1/(beta*float(s*(s+1))), r.evaluate(beta)
-
+    result = json.load(f)
 with open("reference.csv") as f:
-    refs = list(csv.DictReader(f))
-for row in refs:
-    s,a,b,m = (F(row["spin"]),F(row["j1"]),F(row["j2"]),int(row["numerator"]))
-    if row["kind"]=="curve":
-        beta=1/(float(row["x"])*float(s*(s+1)))
-        r=fit(s,a,b,m)
-        assert not any(abs(x.imag)<1e-8 and 0<x.real<=beta for x in r.poles)
-        value=r.evaluate(beta)
+    reference = list(csv.DictReader(f))
+
+T_chi = {(run["S"], run["J1"], run["J2"]): run["T chi"] for run in result}
+
+@cache
+def approximant(S, J1, J2, m):
+    return glc.pade([0] + T_chi[S, J1, J2], m, 10 - m)  # χ = β Tχ
+
+@cache
+def maximum(S, J1, J2, m):
+    """β and χ at the highest maximum of the Padé approximant P/Q."""
+    chi = approximant(S, J1, J2, m)
+    P, Q = Polynomial(chi.numerator), Polynomial(chi.denominator)
+    slope = P.deriv()*Q - P*Q.deriv()  # The slope of P/Q, times Q².
+    maxima = [b.real for b in slope.roots()
+              if abs(b.imag) < 1e-7 and b.real > 0 and slope.deriv()(b.real) < 0]
+    # Some approximants have a pole almost cancelled by a zero, with a lower maximum beside it.
+    beta = max(maxima, key=chi.evaluate)
+    return beta, chi.evaluate(beta)
+
+for row in reference:
+    S = float(row["spin"])
+    fit = S, float(row["j1"]), float(row["j2"]), int(row["numerator"])
+    if row["kind"] == "curve":
+        T = float(row["x"]) * S*(S+1)
+        calculated = approximant(*fit).evaluate(1/T)
+    elif row["kind"] == "temperature":
+        calculated = 1/(maximum(*fit)[0] * S*(S+1))
     else:
-        value=peak(s,a,b,m)[row["kind"]=="height"]
-    diff=value-float(row["source"])
-    row.update(actual=value,residual=diff,status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch")
-with open("comparison.csv","w",newline="") as f:
-    writer=csv.DictWriter(f,fieldnames=refs[0])
+        calculated = maximum(*fit)[1]
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(refs)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

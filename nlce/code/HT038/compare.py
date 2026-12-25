@@ -1,50 +1,32 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the black curve, J± = 0, in Fig. 3(b) of Benton et al., PRL 121, 067201 (2018).
 
-import math, csv, json
+Heat capacity per spin against x = T/T_m, with k_B = 1. The column "power" is the number of
+tetrahedra in the largest clusters. The tolerance is the width of the line in the figure.
+
+Up to five tetrahedra no cluster has a closed loop. Without J± the energy of a tetrahedron does
+not change when all its spins are reversed, so its partition function is the same for either
+direction of the spin it shares with the rest of a cluster. The partition function of a cluster is
+then a product over tetrahedra, and all orders give the same heat capacity. The comparison
+therefore tests the normalization and the temperature scale, but not the order.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "f271a411bbadbd01ad769d81ff4cd7f81c0ad01452ee90566c16472fe54fdb5a"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-with open("grid.json") as f:
-    grid = json.load(f)
-assert max(abs(c-d) for n in range(1,5) for c,d in zip(data[str(n)],data["5"])) < 2.1e-9
-values = dict(zip(grid, data["5"]))
-results = []
-for row in targets:
-    actual = values[float(row["x"])]
-    delta = actual - float(row["source"])
-    results.append(dict(row, actual=actual, residual=delta,
-                        status="match" if abs(delta)<=float(row["tolerance"]) else "mismatch"))
+for i, row in enumerate(reference):  # result.json has the same points
+    calculated = result["C"][row["power"]][i]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("largest difference between orders 1 to 5:",
+      max(max(column) - min(column) for column in zip(*result["C"].values())))

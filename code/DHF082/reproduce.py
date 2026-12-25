@@ -1,30 +1,47 @@
-"""Kitaev, Sec. 5.1. Fourth-order plaquette coupling in the two uniform flux sectors."""
+"""Kitaev, Ann. Phys. 321, 2 (2006), Sec. 5.1. Honeycomb model with strong z-links, Eq. (4),
+
+    H = -Jx Σ_x-links σˣ_j σˣ_k - Jy Σ_y-links σʸ_j σʸ_k - Jz Σ_z-links σᶻ_j σᶻ_k.
+For fixed fluxes w_p = ±1 through the hexagons this is a free-fermion problem. Without flux the
+fermion energies are ε(q) = |f(q)|, Eq. (32), with
+    f(q) = 2 (Jx exp(iq·n1) + Jy exp(iq·n2) + Jz).
+Expanded in Jx and Jy about isolated z-links through fourth order, with every w_p = 1 and with
+every w_p = -1.
+"""
 import json
 import glc
 
-def hop(t):
-    # A sublattice phase rotation makes the hopping real. XY exchange 2t gives hopping t.
-    return [[2*t, 0, 0], [0, 2*t, 0], [0, 0, 0]]
+# A particle hopping between the two sublattices with amplitudes 2Jx, 2Jy and 2Jz has the
+# energies ±ε. Here the particle is a flipped spin in a ferromagnetic state. The exchange
+# t (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j) moves it with amplitude t/2.
+def hopping(amplitude):
+    t = 2*amplitude
+    return [[t, 0, 0], [0, t, 0], [0, 0, 0]]
+
+h = 8  # A field large enough to align the spins. It adds h to the energy of a flip.
+Jz = 1
 
 data = {}
-for z in [1, -1, 0.5]:
-    for y in [0.5, 1, 1.5]:  # Jx = lambda and Jy = y lambda.
-        for sector, signs in [("free", [1]), ("full", [1, -1])]:
-            # Alternating x links reverse the flux on every hexagon.
-            n = len(signs)
-            cell = glc.unit_cell([1, 0], [0, n])
-            dimers = [(cell.add_site([0, j]), cell.add_site([0.25, j])) for j in range(n)]
-            model = glc.model(cell, spin=0.5, field=[0, 0, 8])
-            strong = []
-            for j, (a, b) in enumerate(dimers):
-                strong.append(model.add_exchange(a, b, [0, 0], hop(2*z)))
-                model.add_exchange(a, b, [1, 0], hop(2*signs[j]))
-                model.add_exchange(a, dimers[(j+1) % n][1], [0, (j+1)//n], hop(2*y))
+# Reversing the x-links in every second row puts w_p = -1 on every hexagon.
+for sector, x_signs in [("w=1", [1]), ("w=-1", [1, -1])]:
+    data[sector] = {}
+    for ratio in [0.5, 1]:  # Jx = λ and Jy = ratio × λ.
+        rows = len(x_signs)
+        cell = glc.unit_cell([1, 0], [0, rows])  # along n1 and n2
+        links = [[cell.add_site([0, j]), cell.add_site([0.25, j])] for j in range(rows)]
+        model = glc.model(cell, spin=0.5, field=[0, 0, h])
+        for j, (even, odd) in enumerate(links):
+            model.add_exchange(even, odd, [0, 0], hopping(2*Jz))
+            model.add_exchange(even, odd, [1, 0], hopping(2*x_signs[j]))
+            next_odd = links[(j+1) % rows][1]
+            model.add_exchange(even, next_odd, [0, (j+1)//rows], hopping(2*ratio))
 
-            # Expand the lower one-flip band about the isolated z dimers.
-            calc = glc.local_product(model, blocks=dimers, strong=strong, order=4)
-            calc.add_excitations(momenta=[])
-            data[f"{z}_{y}_{sector}"] = calc.run(threads=3).to_dict()
+        # The z-links are the unperturbed blocks. The rest is multiplied by λ.
+        calc = glc.local_product(model, blocks=links, order=4)
+        calc.add_excitations()  # the lower band of one flip, with energies h - ε
+        flips = calc.run().hopping
+        # The amplitude for a flip to stay in place is the band energy averaged over momentum.
+        mean = [sum(flips[j, j, (0, 0, 0)][n].real for j in range(rows))/rows for n in range(5)]
+        data[sector][ratio] = [(h if n == 0 else 0) - e for n, e in enumerate(mean)]  # ε
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

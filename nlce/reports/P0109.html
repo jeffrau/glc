@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0109 · Effective models for gapped phases of strongly correlated quantum lattice models · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0109">Quantum NLCE</a> / P0109</div>
+  <h1>Effective models for gapped phases of strongly correlated quantum lattice models</h1>
+  <p>H Y Yang, K P Schmidt</p>
+  <p class="pub">Europhysics Letters 94, 17004 (2011)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1209/0295-5075/94/17004">DOI</a><a href="https://arxiv.org/abs/1009.0210">arXiv</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 40 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Inset of Fig. 2(a) · Energy from chains of up to n sites</td><td>Paired</td><td>40</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Inset of Fig. 2(a)</h2>
+    <p>All 40 points agree within 10⁻⁶. At 12 of them the energy from the chains is itself within 10⁻⁶ of the exact one, so they test little.</p>
+<p>The markers in the PDF lie on a grid of 7 × 10⁻⁷ in energy. The dispersion in Fig. 2(b) and the exchange couplings in Figs. 3 and 4 depend on the transformation when n is finite, so they are not compared.</p>    <a href="../data/P0109-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (1)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy per site</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M118.189 35v5 M118.189 211v-5" stroke="currentColor"/>
+  <text x="118.189" y="229">0.6</text>
+  <path d="M212.604 35v5 M212.604 211v-5" stroke="currentColor"/>
+  <text x="212.604" y="229">0.8</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 185.441h5 M320 185.441h-5" stroke="currentColor"/>
+  <text x="51" y="190.241" class="ordinate">−1.25</text>
+  <path d="M58 147.437h5 M320 147.437h-5" stroke="currentColor"/>
+  <text x="51" y="152.237" class="ordinate">−1.2</text>
+  <path d="M58 109.433h5 M320 109.433h-5" stroke="currentColor"/>
+  <text x="51" y="114.233" class="ordinate">−1.15</text>
+  <path d="M58 71.43h5 M320 71.43h-5" stroke="currentColor"/>
+  <text x="51" y="76.23" class="ordinate">−1.1</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/><circle cx="118.189" cy="65.531" r="2.1" fill="#482878" stroke="none"/><circle cx="141.793" cy="78.094" r="2.1" fill="#482878" stroke="none"/><circle cx="165.396" cy="91.816" r="2.1" fill="#482878" stroke="none"/><circle cx="189.0" cy="106.742" r="2.1" fill="#482878" stroke="none"/><circle cx="212.604" cy="122.927" r="2.1" fill="#482878" stroke="none"/><circle cx="236.207" cy="140.433" r="2.1" fill="#482878" stroke="none"/><circle cx="259.811" cy="159.326" r="2.1" fill="#482878" stroke="none"/><circle cx="283.414" cy="179.675" r="2.1" fill="#482878" stroke="none"/><circle cx="307.018" cy="201.539" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="12 13 14 15 16 17 18 19 20 21" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#31688e" stroke="none"/><circle cx="118.189" cy="65.53" r="2.1" fill="#31688e" stroke="none"/><circle cx="141.793" cy="78.096" r="2.1" fill="#31688e" stroke="none"/><circle cx="165.396" cy="91.819" r="2.1" fill="#31688e" stroke="none"/><circle cx="189.0" cy="106.751" r="2.1" fill="#31688e" stroke="none"/><circle cx="212.604" cy="122.948" r="2.1" fill="#31688e" stroke="none"/><circle cx="236.207" cy="140.479" r="2.1" fill="#31688e" stroke="none"/><circle cx="259.811" cy="159.423" r="2.1" fill="#31688e" stroke="none"/><circle cx="283.414" cy="179.861" r="2.1" fill="#31688e" stroke="none"/><circle cx="307.018" cy="201.869" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="22 23 24 25 26 27 28 29 30 31" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#159277" stroke="none"/><circle cx="118.189" cy="65.531" r="2.1" fill="#159277" stroke="none"/><circle cx="141.793" cy="78.096" r="2.1" fill="#159277" stroke="none"/><circle cx="165.396" cy="91.82" r="2.1" fill="#159277" stroke="none"/><circle cx="189.0" cy="106.754" r="2.1" fill="#159277" stroke="none"/><circle cx="212.604" cy="122.958" r="2.1" fill="#159277" stroke="none"/><circle cx="236.207" cy="140.505" r="2.1" fill="#159277" stroke="none"/><circle cx="259.811" cy="159.483" r="2.1" fill="#159277" stroke="none"/><circle cx="283.414" cy="179.985" r="2.1" fill="#159277" stroke="none"/><circle cx="307.018" cy="202.105" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="32 33 34 35 36 37 38 39 40 41" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#598613" stroke="none"/><circle cx="118.189" cy="65.53" r="2.1" fill="#598613" stroke="none"/><circle cx="141.793" cy="78.096" r="2.1" fill="#598613" stroke="none"/><circle cx="165.396" cy="91.821" r="2.1" fill="#598613" stroke="none"/><circle cx="189.0" cy="106.756" r="2.1" fill="#598613" stroke="none"/><circle cx="212.604" cy="122.963" r="2.1" fill="#598613" stroke="none"/><circle cx="236.207" cy="140.521" r="2.1" fill="#598613" stroke="none"/><circle cx="259.811" cy="159.521" r="2.1" fill="#598613" stroke="none"/><circle cx="283.414" cy="180.07" r="2.1" fill="#598613" stroke="none"/><circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy per site</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M118.189 35v5 M118.189 211v-5" stroke="currentColor"/>
+  <text x="118.189" y="229">0.6</text>
+  <path d="M212.604 35v5 M212.604 211v-5" stroke="currentColor"/>
+  <text x="212.604" y="229">0.8</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 185.441h5 M320 185.441h-5" stroke="currentColor"/>
+  <text x="51" y="190.241" class="ordinate">−1.25</text>
+  <path d="M58 147.437h5 M320 147.437h-5" stroke="currentColor"/>
+  <text x="51" y="152.237" class="ordinate">−1.2</text>
+  <path d="M58 109.433h5 M320 109.433h-5" stroke="currentColor"/>
+  <text x="51" y="114.233" class="ordinate">−1.15</text>
+  <path d="M58 71.43h5 M320 71.43h-5" stroke="currentColor"/>
+  <text x="51" y="76.23" class="ordinate">−1.1</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#482878" stroke="none"/><circle cx="118.189" cy="65.53" r="2.1" fill="#482878" stroke="none"/><circle cx="141.793" cy="78.094" r="2.1" fill="#482878" stroke="none"/><circle cx="165.396" cy="91.816" r="2.1" fill="#482878" stroke="none"/><circle cx="189.0" cy="106.742" r="2.1" fill="#482878" stroke="none"/><circle cx="212.604" cy="122.927" r="2.1" fill="#482878" stroke="none"/><circle cx="236.207" cy="140.432" r="2.1" fill="#482878" stroke="none"/><circle cx="259.811" cy="159.326" r="2.1" fill="#482878" stroke="none"/><circle cx="283.414" cy="179.675" r="2.1" fill="#482878" stroke="none"/><circle cx="307.018" cy="201.539" r="2.1" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="12 13 14 15 16 17 18 19 20 21" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#31688e" stroke="none"/><circle cx="118.189" cy="65.53" r="2.1" fill="#31688e" stroke="none"/><circle cx="141.793" cy="78.096" r="2.1" fill="#31688e" stroke="none"/><circle cx="165.396" cy="91.819" r="2.1" fill="#31688e" stroke="none"/><circle cx="189.0" cy="106.751" r="2.1" fill="#31688e" stroke="none"/><circle cx="212.604" cy="122.948" r="2.1" fill="#31688e" stroke="none"/><circle cx="236.207" cy="140.479" r="2.1" fill="#31688e" stroke="none"/><circle cx="259.811" cy="159.423" r="2.1" fill="#31688e" stroke="none"/><circle cx="283.414" cy="179.861" r="2.1" fill="#31688e" stroke="none"/><circle cx="307.018" cy="201.869" r="2.1" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="22 23 24 25 26 27 28 29 30 31" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#159277" stroke="none"/><circle cx="118.189" cy="65.53" r="2.1" fill="#159277" stroke="none"/><circle cx="141.793" cy="78.096" r="2.1" fill="#159277" stroke="none"/><circle cx="165.396" cy="91.821" r="2.1" fill="#159277" stroke="none"/><circle cx="189.0" cy="106.754" r="2.1" fill="#159277" stroke="none"/><circle cx="212.604" cy="122.958" r="2.1" fill="#159277" stroke="none"/><circle cx="236.207" cy="140.505" r="2.1" fill="#159277" stroke="none"/><circle cx="259.811" cy="159.483" r="2.1" fill="#159277" stroke="none"/><circle cx="283.414" cy="179.985" r="2.1" fill="#159277" stroke="none"/><circle cx="307.018" cy="202.105" r="2.1" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="32 33 34 35 36 37 38 39 40 41" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="43.721" r="2.1" fill="#598613" stroke="none"/><circle cx="118.189" cy="65.53" r="2.1" fill="#598613" stroke="none"/><circle cx="141.793" cy="78.096" r="2.1" fill="#598613" stroke="none"/><circle cx="165.396" cy="91.821" r="2.1" fill="#598613" stroke="none"/><circle cx="189.0" cy="106.756" r="2.1" fill="#598613" stroke="none"/><circle cx="212.604" cy="122.964" r="2.1" fill="#598613" stroke="none"/><circle cx="236.207" cy="140.521" r="2.1" fill="#598613" stroke="none"/><circle cx="259.811" cy="159.52" r="2.1" fill="#598613" stroke="none"/><circle cx="283.414" cy="180.07" r="2.1" fill="#598613" stroke="none"/><circle cx="307.018" cy="202.279" r="2.1" fill="#598613" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Energy per site)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4M118.189,43.721V202.279m-2,0h4M118.189,43.721m-2,0h4M141.793,43.721V202.279m-2,0h4M141.793,43.721m-2,0h4M165.396,43.721V202.279m-2,0h4M165.396,43.721m-2,0h4M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4M212.604,43.721V202.279m-2,0h4M212.604,43.721m-2,0h4M236.207,43.721V202.279m-2,0h4M236.207,43.721m-2,0h4M259.811,43.721V202.279m-2,0h4M259.811,43.721m-2,0h4M283.414,43.721V202.279m-2,0h4M283.414,43.721m-2,0h4M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#482878" stroke-width=".9" opacity=".48"/>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4M118.189,43.721V202.279m-2,0h4M118.189,43.721m-2,0h4M141.793,43.721V202.279m-2,0h4M141.793,43.721m-2,0h4M165.396,43.721V202.279m-2,0h4M165.396,43.721m-2,0h4M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4M212.604,43.721V202.279m-2,0h4M212.604,43.721m-2,0h4M236.207,43.721V202.279m-2,0h4M236.207,43.721m-2,0h4M259.811,43.721V202.279m-2,0h4M259.811,43.721m-2,0h4M283.414,43.721V202.279m-2,0h4M283.414,43.721m-2,0h4M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#31688e" stroke-width=".9" opacity=".48"/>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4M118.189,43.721V202.279m-2,0h4M118.189,43.721m-2,0h4M141.793,43.721V202.279m-2,0h4M141.793,43.721m-2,0h4M165.396,43.721V202.279m-2,0h4M165.396,43.721m-2,0h4M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4M212.604,43.721V202.279m-2,0h4M212.604,43.721m-2,0h4M236.207,43.721V202.279m-2,0h4M236.207,43.721m-2,0h4M259.811,43.721V202.279m-2,0h4M259.811,43.721m-2,0h4M283.414,43.721V202.279m-2,0h4M283.414,43.721m-2,0h4M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#159277" stroke-width=".9" opacity=".48"/>
+  <path d="M70.982,43.721V202.279m-2,0h4M70.982,43.721m-2,0h4M118.189,43.721V202.279m-2,0h4M118.189,43.721m-2,0h4M141.793,43.721V202.279m-2,0h4M141.793,43.721m-2,0h4M165.396,43.721V202.279m-2,0h4M165.396,43.721m-2,0h4M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4M212.604,43.721V202.279m-2,0h4M212.604,43.721m-2,0h4M236.207,43.721V202.279m-2,0h4M236.207,43.721m-2,0h4M259.811,43.721V202.279m-2,0h4M259.811,43.721m-2,0h4M283.414,43.721V202.279m-2,0h4M283.414,43.721m-2,0h4M307.018,43.721V202.279m-2,0h4M307.018,43.721m-2,0h4" fill="none" stroke="#598613" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M118.189 35v5 M118.189 211v-5" stroke="currentColor"/>
+  <text x="118.189" y="229">0.6</text>
+  <path d="M212.604 35v5 M212.604 211v-5" stroke="currentColor"/>
+  <text x="212.604" y="229">0.8</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">−1</text>
+  <path d="M58 162.64h5 M320 162.64h-5" stroke="currentColor"/>
+  <text x="51" y="167.44" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 83.36h5 M320 83.36h-5" stroke="currentColor"/>
+  <text x="51" y="88.16" class="ordinate">0.5</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-6</tspan></text>  <text x="189" y="254" class="abscissa">J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="113.075" r="1.45" fill="#482878" stroke="none"/><circle cx="118.189" cy="64.076" r="1.45" fill="#482878" stroke="none"/><circle cx="141.793" cy="123.647" r="1.45" fill="#482878" stroke="none"/><circle cx="165.396" cy="99.62" r="1.45" fill="#482878" stroke="none"/><circle cx="189.0" cy="89.207" r="1.45" fill="#482878" stroke="none"/><circle cx="212.604" cy="115.457" r="1.45" fill="#482878" stroke="none"/><circle cx="236.207" cy="85.397" r="1.45" fill="#482878" stroke="none"/><circle cx="259.811" cy="116.535" r="1.45" fill="#482878" stroke="none"/><circle cx="283.414" cy="111.884" r="1.45" fill="#482878" stroke="none"/><circle cx="307.018" cy="139.962" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="12 13 14 15 16 17 18 19 20 21" stroke="#31688e" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="115.29" r="1.45" fill="#31688e" stroke="none"/><circle cx="118.189" cy="122.919" r="1.45" fill="#31688e" stroke="none"/><circle cx="141.793" cy="119.45" r="1.45" fill="#31688e" stroke="none"/><circle cx="165.396" cy="127.186" r="1.45" fill="#31688e" stroke="none"/><circle cx="189.0" cy="113.781" r="1.45" fill="#31688e" stroke="none"/><circle cx="212.604" cy="134.475" r="1.45" fill="#31688e" stroke="none"/><circle cx="236.207" cy="116.257" r="1.45" fill="#31688e" stroke="none"/><circle cx="259.811" cy="111.427" r="1.45" fill="#31688e" stroke="none"/><circle cx="283.414" cy="110.857" r="1.45" fill="#31688e" stroke="none"/><circle cx="307.018" cy="110.155" r="1.45" fill="#31688e" stroke="none"/>  </g>
+  <g data-lines="22 23 24 25 26 27 28 29 30 31" stroke="#159277" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="115.743" r="1.45" fill="#159277" stroke="none"/><circle cx="118.189" cy="109.358" r="1.45" fill="#159277" stroke="none"/><circle cx="141.793" cy="95.078" r="1.45" fill="#159277" stroke="none"/><circle cx="165.396" cy="148.243" r="1.45" fill="#159277" stroke="none"/><circle cx="189.0" cy="125.437" r="1.45" fill="#159277" stroke="none"/><circle cx="212.604" cy="152.373" r="1.45" fill="#159277" stroke="none"/><circle cx="236.207" cy="143.684" r="1.45" fill="#159277" stroke="none"/><circle cx="259.811" cy="114.709" r="1.45" fill="#159277" stroke="none"/><circle cx="283.414" cy="115.666" r="1.45" fill="#159277" stroke="none"/><circle cx="307.018" cy="124.127" r="1.45" fill="#159277" stroke="none"/>  </g>
+  <g data-lines="32 33 34 35 36 37 38 39 40 41" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="115.837" r="1.45" fill="#598613" stroke="none"/><circle cx="118.189" cy="144.126" r="1.45" fill="#598613" stroke="none"/><circle cx="141.793" cy="140.431" r="1.45" fill="#598613" stroke="none"/><circle cx="165.396" cy="106.299" r="1.45" fill="#598613" stroke="none"/><circle cx="189.0" cy="102.966" r="1.45" fill="#598613" stroke="none"/><circle cx="212.604" cy="140.442" r="1.45" fill="#598613" stroke="none"/><circle cx="236.207" cy="123.335" r="1.45" fill="#598613" stroke="none"/><circle cx="259.811" cy="113.672" r="1.45" fill="#598613" stroke="none"/><circle cx="283.414" cy="102.535" r="1.45" fill="#598613" stroke="none"/><circle cx="307.018" cy="118.555" r="1.45" fill="#598613" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#482878" stroke-width="1.6" fill="none"/></svg>Order 8</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#31688e" stroke-width="1.6" fill="none"/></svg>Order 9</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#159277" stroke-width="1.6" fill="none"/></svg>Order 10</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#598613" stroke-width="1.6" fill="none"/></svg>Order 11</span>
+</div>
+  <figcaption>Inset of Fig. 2(a) · Energy from chains of up to n sites. Comparison allowance on the difference plot (±1 × 10⁻⁶).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+  <figcaption>Inset of Fig. 2(a) · Energy from chains of up to n sites.</figcaption>
+  <div class="table-wrap"><table aria-label="Inset of Fig. 2(a) · Energy from chains of up to n sites">
+  <thead><tr><th scope="col">Term</th><th scope="col">Sites</th><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>n = 8</td><td>8</td><td>0.5</td><td>−1.063544<small>5</small></td><td>−1.063544<small>3748047302</small></td><td>1.252 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>n = 8</td><td>8</td><td>0.6</td><td>−1.092238<small>7</small></td><td>−1.092237<small>9567511966</small></td><td>7.4325 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>n = 8</td><td>8</td><td>0.65</td><td>−1.108768<small>5</small></td><td>−1.108768<small>5081627114</small></td><td>−8.1627 × 10<sup>−9</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>n = 8</td><td>8</td><td>0.7</td><td>−1.126821<small>9</small></td><td>−1.126821<small>6050973265</small></td><td>2.949 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>n = 8</td><td>8</td><td>0.75</td><td>−1.146459<small>4</small></td><td>−1.146458<small>9737441386</small></td><td>4.2626 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>n = 8</td><td>8</td><td>0.8</td><td>−1.167752<small>7</small></td><td>−1.167752<small>6048550677</small></td><td>9.5145 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>n = 8</td><td>8</td><td>0.85</td><td>−1.190784<small>6</small></td><td>−1.190784<small>1256845781</small></td><td>4.7432 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>n = 8</td><td>8</td><td>0.9</td><td>−1.215641<small>9</small></td><td>−1.215641<small>8184518456</small></td><td>8.1548 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>n = 8</td><td>8</td><td>0.95</td><td>−1.242414<small>3</small></td><td>−1.242414<small>1597813314</small></td><td>1.4022 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>n = 8</td><td>8</td><td>1</td><td>−1.271179</td><td>−1.271179<small>2139537945</small></td><td>−2.1395 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>n = 9</td><td>9</td><td>0.5</td><td>−1.063544<small>5</small></td><td>−1.063544<small>4027540506</small></td><td>9.7246 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>n = 9</td><td>9</td><td>0.6</td><td>−1.092238<small>4</small></td><td>−1.092238<small>3989720204</small></td><td>1.028 × 10<sup>−9</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>n = 9</td><td>9</td><td>0.65</td><td>−1.10877</td><td>−1.108769<small>9552270471</small></td><td>4.4773 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>n = 9</td><td>9</td><td>0.7</td><td>−1.126825<small>8</small></td><td>−1.126825<small>8528066157</small></td><td>−5.2807 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>n = 9</td><td>9</td><td>0.75</td><td>−1.146470<small>4</small></td><td>−1.146470<small>2837173368</small></td><td>1.1628 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>n = 9</td><td>9</td><td>0.8</td><td>−1.16778</td><td>−1.167780<small>144739521</small></td><td>−1.4474 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>n = 9</td><td>9</td><td>0.85</td><td>−1.190845<small>9</small></td><td>−1.190845<small>814945003</small></td><td>8.5055 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>n = 9</td><td>9</td><td>0.9</td><td>−1.215769<small>6</small></td><td>−1.215769<small>4540173776</small></td><td>1.4598 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>n = 9</td><td>9</td><td>0.95</td><td>−1.242658<small>9</small></td><td>−1.242658<small>7468353432</small></td><td>1.5316 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>n = 9</td><td>9</td><td>1</td><td>−1.271614<small>3</small></td><td>−1.271614<small>1379815966</small></td><td>1.6202 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>n = 10</td><td>10</td><td>0.5</td><td>−1.063544<small>5</small></td><td>−1.063544<small>408457466</small></td><td>9.1543 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>n = 10</td><td>10</td><td>0.6</td><td>−1.092238<small>7</small></td><td>−1.092238<small>5279197622</small></td><td>1.7208 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>n = 10</td><td>10</td><td>0.65</td><td>−1.108770<small>8</small></td><td>−1.108770<small>447797417</small></td><td>3.522 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>n = 10</td><td>10</td><td>0.7</td><td>−1.126827<small>2</small></td><td>−1.126827<small>5184021554</small></td><td>−3.184 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>n = 10</td><td>10</td><td>0.75</td><td>−1.146475<small>3</small></td><td>−1.146475<small>330736861</small></td><td>−3.0737 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>n = 10</td><td>10</td><td>0.8</td><td>−1.167793<small>6</small></td><td>−1.167793<small>9705016736</small></td><td>−3.705 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>n = 10</td><td>10</td><td>0.85</td><td>−1.19088</td><td>−1.190880<small>2609030504</small></td><td>−2.609 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>n = 10</td><td>10</td><td>0.9</td><td>−1.215847<small>9</small></td><td>−1.215847<small>7954191644</small></td><td>1.0458 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>n = 10</td><td>10</td><td>0.95</td><td>−1.242821<small>8</small></td><td>−1.242821<small>7074968257</small></td><td>9.2503 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>n = 10</td><td>10</td><td>1</td><td>−1.271924<small>4</small></td><td>−1.271924<small>4142137365</small></td><td>−1.4214 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>n = 11</td><td>11</td><td>0.5</td><td>−1.063544<small>5</small></td><td>−1.063544<small>4096492759</small></td><td>9.0351 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>n = 11</td><td>11</td><td>0.6</td><td>−1.092238<small>3</small></td><td>−1.092238<small>5664730385</small></td><td>−2.6647 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>n = 11</td><td>11</td><td>0.65</td><td>−1.108770<small>4</small></td><td>−1.108770<small>6198636706</small></td><td>−2.1986 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>n = 11</td><td>11</td><td>0.7</td><td>−1.126828<small>4</small></td><td>−1.126828<small>1893399776</small></td><td>2.1066 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>n = 11</td><td>11</td><td>0.75</td><td>−1.146477<small>9</small></td><td>−1.146477<small>6472997864</small></td><td>2.527 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>n = 11</td><td>11</td><td>0.8</td><td>−1.167800<small>9</small></td><td>−1.167801<small>1200094232</small></td><td>−2.2001 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>n = 11</td><td>11</td><td>0.85</td><td>−1.190900<small>1</small></td><td>−1.190900<small>1042297167</small></td><td>−4.2297 × 10<sup>−9</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>n = 11</td><td>11</td><td>0.9</td><td>−1.215897<small>6</small></td><td>−1.215897<small>482333731</small></td><td>1.1767 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>n = 11</td><td>11</td><td>0.95</td><td>−1.242934<small>3</small></td><td>−1.242934<small>0418557133</small></td><td>2.5814 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>n = 11</td><td>11</td><td>1</td><td>−1.272153<small>6</small></td><td>−1.272153<small>5439321578</small></td><td>5.6068 × 10<sup>−8</sup></td><td>1 × 10<sup>−6</sup></td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Ground-state energy per site of H = −Σ (σᶻ + J σˣσˣ) at zero temperature from open chains of up to n sites, with the shorter chains subtracted as in Eq. (4). The inset shows the exact energy minus this energy for n = 8 to 11, which are orders 8 to 11 in the plot here. The paper’s energy is therefore the exact energy, −(1/π) ∫ √(1 + J² − 2J cos k) dk over 0 &lt; k &lt; π, minus the plotted value. All 40 points with J &gt; 0 are compared. The authors find the energy of each chain with a continuous unitary transformation. The ground-state energy of a chain does not depend on the transformation, so it must equal the result of diagonalization.</summary>
+      <p class="pub">Inset of Fig. 2(a)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0109/calculation.zip" download="P0109.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Yang and Schmidt, EPL 94, 17004 (2011), arXiv:1009.0210, inset of Fig. 2(a).</span>
+
+<span class="sd">Ising chain in a transverse field, Eq. (3), with Pauli matrices σ,</span>
+<span class="sd">    H = -Σ_i (σᶻ_i + J σˣ_i σˣ_{i+1}).</span>
+<span class="sd">Ground-state energy per site at zero temperature from open chains of up to 11 sites. The</span>
+<span class="sd">contributions of the shorter chains are subtracted, as in Eq. (4).</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">couplings</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mf">0.65</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.85</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+
+<span class="n">energy</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">J</span> <span class="ow">in</span> <span class="n">couplings</span><span class="p">:</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">site</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
+    <span class="c1"># In terms of S = σ/2. The sign of the transverse field plays no role.</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[[</span><span class="o">-</span><span class="mi">4</span><span class="o">*</span><span class="n">J</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+    <span class="c1"># Diagonalize every chain in full.</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">ground_state</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">"ed"</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="n">energy</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">result</span><span class="o">.</span><span class="n">energy</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">12</span><span class="p">)])</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">({</span><span class="s2">"J"</span><span class="p">:</span> <span class="n">couplings</span><span class="p">,</span> <span class="s2">"energy"</span><span class="p">:</span> <span class="n">energy</span><span class="p">},</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Yang and Schmidt, EPL 94, 17004 (2011), inset of Fig. 2(a).</span>
+
+<span class="sd">The inset shows the exact ground-state energy per site minus the energy from chains of up to</span>
+<span class="sd">n = 8, 9, 10 and 11 sites. The points in reference.csv were taken from the PDF drawing. The</span>
+<span class="sd">paper's energy from the chains is the exact energy minus the plotted difference, with</span>
+<span class="sd">    e(J) = -(1/π) ∫ dk √(1 + J² - 2J cos k),  0 &lt; k &lt; π.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">exact</span><span class="p">(</span><span class="n">J</span><span class="p">):</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">200_000</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">200_000</span>
+    <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">J</span><span class="o">*</span><span class="n">J</span> <span class="o">-</span> <span class="mi">2</span><span class="o">*</span><span class="n">J</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">k</span><span class="p">)))</span>
+
+<span class="n">energy</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"J"</span><span class="p">],</span> <span class="n">result</span><span class="p">[</span><span class="s2">"energy"</span><span class="p">]))</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">J</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">published</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">exact</span><span class="p">(</span><span class="n">J</span><span class="p">)</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"difference"</span><span class="p">)),</span> <span class="mi">7</span><span class="p">)</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">energy</span><span class="p">[</span><span class="n">J</span><span class="p">][</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">published</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">published</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0109.csv" download>Readings (CSV)</a><a href="../data/P0109.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

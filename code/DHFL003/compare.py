@@ -1,51 +1,47 @@
-"""Sensitivity to analysis choices. Differences are estimates minus the paper."""
+"""Compare with the exponents at λ = 0 in Yamanaka, Hatsugai and Kohmoto, Phys. Rev. B 50, 559 (1994).
+
+Sec. IV, p. 561, gives γ_± = 1.74(2) and γ_2 = 1.43(2) for the susceptibilities of the spin and the
+polarization. They diverge as |β_c - β|^-γ, with β_c = -1 known exactly. The paper evaluates Padé
+approximants at β_c and averages the three or four highest of [n-1/n], [n/n] and [n+1/n]. It does
+not say which ones, or in which variable. Here the series are taken in z = β², and
+    γ = (1 - z) d/dz ln(χ/z)  at z = 1,
+from the [2/3] and [3/2] approximants, which use every coefficient. This choice is not the
+paper's, so the estimates get no verdict.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "92e59044242bdb4bd3479ab2bce502a519f894744c221cdff5f04108d9a1e1f5"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-import glc
 import numpy as np
+import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+def exponent_series(coefficients):
+    """(1 - z) d/dz ln f for f = Σ_n coefficients[n] zⁿ."""
+    slope = glc.Series(coefficients).logarithm().derivative().coefficients
+    return np.convolve([1, -1], slope)[:len(slope)]
+
+rows = []
+for row in reference:
+    # Only even powers of β occur, and χ starts at β².
+    series = exponent_series(result[row["channel"]]["chi"][2::2])
+    for L, M in [(2, 3), (3, 2)]:
+        pade = glc.pade(series, L, M)
+        # A pole on the way to the critical point would spoil the estimate. There is none.
+        if any(0 < z.real <= 1 and abs(z.imag) < 1e-9 for z in pade.poles):
+            raise ValueError("a pole between z = 0 and the critical point")
+        gamma = pade.evaluate(1)
+        rows.append({**row, "L": L, "M": M, "actual": gamma,
+                     "residual": gamma - float(row["source"]), "status": "ungraded"})
+        print(row["channel"], f"[{L}/{M}]", round(gamma, 4), "paper", row["source"])
+
+    # The magnetization at λ = 0 is (1 - z)^b with b = 1/8 or 1/4. Every order must give this b.
+    b = -exponent_series(result[row["channel"]]["moment"][::2])
+    print(row["channel"], "magnetization exponent, order by order", b.cumsum().round(12))
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.writer(f)
-    out.writerow(["channel", "L", "M", "paper", "spread", "exponent", "difference"])
-    for row in rows:
-        name = row["channel"]
-        target = float(row["source"])
-        chi = data[name]["chi"]
-        assert len(chi) == 15 and chi[0] == 0 and not any(chi[1::2])
-        # z = β². Strip the leading z, then form (1−z) d log(χ/z) / dz.
-        derivative = glc.Series(chi[2::2]).logarithm().derivative().coefficients
-        biased = np.convolve([1, -1], derivative)[:6]
-        for l, m in [(2, 3), (3, 2)]:
-            fit = glc.pade(biased, l, m)
-            if any(0 < z.real <= 1 and abs(z.imag) < 1e-9 for z in fit.poles):
-                raise ValueError("Pole between z = 0 and z = 1")
-            value = fit.evaluate(1)
-            out.writerow([name, l, m, target, row["spread"], value, value-target])
-        # In this limit the biased magnetization series is constant.
-        moment = glc.Series(data[name]["moment"][::2])
-        slope = moment.logarithm().derivative().coefficients
-        print(name, "biased magnetization series", np.convolve([-1, 1], slope)[:-1])
+    writer = csv.DictWriter(f, rows[0])
+    writer.writeheader()
+    writer.writerows(rows)

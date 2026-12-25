@@ -1,39 +1,54 @@
-"""Alternating spin-half and spin-one ferrimagnets. Table I, Table II and Figs. 1–2."""
+"""Zheng and Oitmaa, Phys. Rev. B 67, 224421 (2003). Ferrimagnet with spins 1/2 and 1.
+
+    H = J Σ_<ij> [sᶻ_i Sᶻ_j + (x/2)(s⁺_i S⁻_j + s⁻_i S⁺_j)],  Eq. (1),
+with J = 1, spins 1/2 (s) and 1 (S) on the two sublattices of the chain, the square lattice
+and the simple cubic lattice, expanded in x about the Néel state.
+
+Energy per spin and moment M1 of the spin-1/2 sites, to the paper's order. Energies of the two
+magnon branches at k = 0, for the chain to order 18 (the paper has 22). For the square
+lattice also the hopping amplitudes, which give the whole dispersion.
+"""
 import json
 import glc
 
-axes = [[0,0,1], [0,0,-1]]
+# Unit cell, position of the spin 1 (spin 1/2 is at the origin), and highest order for the
+# energy and M1, and for the magnons.
+lattices = {
+    "chain": (glc.unit_cell([1]), [1/2], 22, 18),
+    "square": (glc.unit_cell([1, 1], [1, -1]), [1, 0], 14, 10),
+    "sc": (glc.unit_cell([1, 1, 0], [1, -1, 0], [1, 0, 1]), [1, 0, 0], 12, 8),
+}
 data = {}
-for name, order, mag_order in [("chain",22,18), ("square",14,10), ("sc",12,8)]:
-    if name == "chain":
-        cell = glc.unit_cell([1])
-        a, b = cell.add_site([0]), cell.add_site([.5])
-    else:
-        c = [0,0,1] if name == "square" else [1,0,1]
-        dim = 2 if name == "square" else 3
-        cell = glc.unit_cell([1,1,0], [1,-1,0], c, dimension=dim, coordinates="fractional")
-        a, b = cell.add_site([0,0,0]), cell.add_site([.5,.5,0])
-    model = glc.model(cell, spin={a:.5, b:1})
+for lattice, (cell, position, order, magnon_order) in lattices.items():
+    a = cell.add_site([0]*len(position))
+    b = cell.add_site(position)
+    model = glc.model(cell, spin={a: 1/2, b: 1})
     model.add_exchange(glc.neighbours(cell), 1)
-    calc = glc.ising(model, order=order, axes=axes, algorithm="sites", symmetry=True,
-                     limits=dict(max_clusters=12_000_000))
-    calc.add_observable("M1", glc.spin("z", weights=[2,0]))
-    bulk = calc.run(threads=2 if name=="chain" else 16)
+    threads = 1 if lattice == "chain" else 8  # every thread needs much memory for the long chain
 
-    # The long chain needs about 42 GiB of memory. Use a single worker there.
-    calc = glc.ising(model, order=mag_order, axes=axes, algorithm="sites",
-                     symmetry=name!="square", limits=dict(max_clusters=1_500_000,
-                                                        max_support_workspace_bytes=64*1024**3))
-    if name == "square":
-        calc.add_observable("spin", glc.spin("z", weights=[2,0]))
-        calc.add_excitations(momenta=[[0,0,0]])
-        bands = calc.run(threads=2).to_dict()["hopping"]
-    else:
-        calc.add_excitations()
-        r = calc.run(threads=1 if name=="chain" else 12)
-        bands = r.branches([0] if name=="chain" else [0,0,0])
-    data["ferri_"+name] = dict(energy=bulk.energy.coefficients,
-                              M1=bulk.expectation("M1").coefficients, magnons=bands)
+    def expansion(order, **limits):
+        # There can be more clusters than the default limit of 100,000.
+        return glc.ising(model, axes=[[0, 0, 1], [0, 0, -1]], order=order, algorithm="sites",
+                         symmetry=True, limits={"max_clusters": 12_000_000, **limits})
+
+    calc = expansion(order)
+    # Expectation values are averages over all spins, half of which are spins 1/2.
+    calc.add_observable("M1", glc.spin("z", weights=[2, 0]))
+    result = calc.run(threads=threads)
+    row = {"energy": result.energy.coefficients, "M1": result.expectation("M1").coefficients}
+
+    # The chain needs about 42 GB here.
+    calc = expansion(magnon_order, max_support_workspace_bytes=64*1024**3)
+    calc.add_excitations()
+    result = calc.run(threads=threads)
+    branches = result.band_branches([[0]*len(position)])[0]["branches"]  # at k = 0
+    row["omega-"], row["omega+"] = branches[0]["energy"], branches[1]["energy"]
+    if lattice == "square":
+        # Hopping within each sublattice, by displacement. Cell (m, n) is at (m+n, m-n).
+        for name, site in [("minus", 1), ("plus", 0)]:
+            row[name] = [[[m + n, m - n], [c.real for c in series]]
+                         for (i, j, (m, n, _)), series in result.hopping.items() if i == j == site]
+    data["ferri_" + lattice] = row
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

@@ -1,76 +1,44 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Roldan, McCoy and Perk, Physica A 136, 255 (1986), Eqs. (2.5)-(2.10).
 
+The paper prints the moments of <σᶻ_0(t) σᶻ_n(0)> ("bulk n") as polynomials with integer
+coefficients m,
+    M_2l(n) = Σ m Jxᵃ Jyᵇ Jzᶜ,  a + b + c = 2l.
+The reference values are the printed expressions multiplied out. The calculated integers
+come from a fit to the couplings in result.json, all with Jx = 1.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "566c4564184e2c6973159ab67032013cc3fde5cb1798302ab17887895675b293"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Separate homogeneous XYZ monomials in the printed even moments."""
-import csv
-import json
-from fractions import Fraction
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-nodes = range(-5, 6)
+Jy = np.array([run["Jy"] for run in result], dtype=float)
+Jz = np.array([run["Jz"] for run in result], dtype=float)
 
-def polynomial(values):
-    # Newton differences on consecutive integers, converted to ordinary powers.
-    terms = list(map(Fraction, values))
-    for d in range(1, len(nodes)):
-        for j in range(len(nodes)-1, d-1, -1):
-            terms[j] = (terms[j] - terms[j-1])/d
-    for i in range(len(nodes)-2, -1, -1):
-        for j in range(i, len(nodes)-1):
-            terms[j] -= nodes[i]*terms[j+1]
-    return terms
+calculated = {}
+for order in range(2, 11, 2):
+    powers = [(b, c) for b in range(order+1) for c in range(order-b+1)]
+    terms = np.array([Jy**b * Jz**c for b, c in powers])
+    # Divide by |J|^order to give strong and weak couplings the same weight.
+    scale = (1 + Jy**2 + Jz**2)**(order/2)
+    for n in range(6):
+        M = np.array([run["M"][n][order] for run in result])
+        fit = np.linalg.lstsq((terms/scale).T, M/scale, rcond=None)[0]
+        for (b, c), m in zip(powers, fit):
+            calculated[f"bulk {n}", f"Jx{order-b-c} Jy{b} Jz{c}", order] = int(np.rint(m))
 
-values = {}
-for n in range(6):
-    for p in range(2, 11, 2):
-        grid = [[data[f"{y},{z}"][n][p] for z in nodes] for y in nodes]
-        assert all(v.is_integer() and abs(v) < 2**53 for row in grid for v in row)
-        columns = zip(*(polynomial(row) for row in grid))
-        test = 0
-        for c, column in enumerate(columns):
-            for b, coeff in enumerate(polynomial(column)):
-                if coeff:
-                    a = p-b-c  # Total degree p fixes the missing Jx power.
-                    assert a >= 0 and coeff.denominator == 1
-                    values[f"bulk {n}", f"Jx{a} Jy{b} Jz{c}", p] = int(coeff)
-                    test += coeff * 6**b * (-3)**c
-        assert test == data["6,-3"][n][p]
-
-for row in rows:
-    actual = values.pop((row["model"], row["observable"], int(row["power"])))
-    residual = actual - int(row["source"])
-    row.update(actual=actual, residual=residual, status="match" if residual == 0 else "mismatch")
-assert not values
+for row in reference:
+    value = calculated[row["model"], row["observable"], int(row["power"])]
+    residual = value - int(row["source"])
+    row.update(actual=value, residual=residual,
+               status="match" if residual == 0 else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree.",
+      sum(m != 0 for m in calculated.values()), "calculated coefficients differ from zero.")

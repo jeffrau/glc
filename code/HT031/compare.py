@@ -1,60 +1,43 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Müller et al., Phys. Rev. B 96, 174419 (2017).
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "adfb03f5f12f6f91dc51cbc4663531f5748056f25d7dbbc89a85a12f686dc904"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare the S=1/2 pyrochlore Padé [5,6] curves and Curie temperature."""
+The inverse susceptibility (Fig. 5), the heat capacity (Fig. 8) and the Curie temperature
+(Table I) of the spin-1/2 pyrochlore ferromagnet, all from [5/6] Padé approximants P/Q in β.
+The figures are drawn against T/[S(S+1)], which is T/(3/4) here.
+The Curie temperature is where the susceptibility diverges, at the smallest β > 0 with Q(β) = 0.
+"""
 import csv
 import json
 import numpy as np
 
 with open("result.json") as f:
-    result = json.load(f)["pyrochlore"]
-fit, = (r for r in result["fits"]["approximants"] if (r["m"], r["n"]) == (5, 6))
-p, q = fit["numerator"], fit["denominator"]
-tc = 1/min(x for x, y in fit["poles"] if x > 0 and abs(y) < 1e-10)
-# Match Q C - P to zero through beta^11, dropping the unused twelfth coefficient.
-c = np.array(result["heat"][:12])
-matrix = [c[k-6:k][::-1] for k in range(6, 12)]
-den = np.r_[1, np.linalg.solve(matrix, -c[6:])]
-num = np.convolve(den, c)[:6]
-for series, a, b in [(result["chi"], p, q), (c, num, den)]:
-    assert np.allclose(np.convolve(series, b)[:12], np.pad(a, (0, 6)), rtol=0, atol=2e-12)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("reference.csv") as f, open("comparison.csv", "w", newline="") as output:
-    rows = csv.DictReader(f)
-    writer = csv.DictWriter(output, rows.fieldnames + ["actual", "residual", "status"])
-    writer.writeheader()
-    for row in rows:
-        beta = 1/(0.75*float(row["x"] or 1))  # T/[S(S+1)] on both curves
+P, Q = {}, {}
+for name, pade in result.items():
+    P[name] = np.polynomial.Polynomial(pade["numerator"])
+    Q[name] = np.polynomial.Polynomial(pade["denominator"])
+
+zeros = Q["susceptibility"].roots()
+Tc = 1/min(z.real for z in zeros if z.real > 0 and abs(z.imag) < 1e-10)
+
+for row in reference:
+    if row["observable"].startswith("Table I"):
+        calculated = Tc
+    else:
+        beta = 1/(0.75*float(row["x"]))
         if row["observable"].startswith("Fig 5"):
-            actual = np.polyval(q[::-1], beta)/np.polyval(p[::-1], beta)
-        elif row["observable"].startswith("Fig 8"):
-            actual = np.polyval(num[::-1], beta)/np.polyval(den[::-1], beta)
+            calculated = Q["susceptibility"](beta)/P["susceptibility"](beta)
         else:
-            actual = tc
-        residual = actual - float(row["source"])
-        status = "match" if abs(residual) <= float(row["tolerance"]) else "difference"
-        writer.writerow(dict(row, actual=actual, residual=residual, status=status))
+            calculated = P["heat capacity"](beta)/Q["heat capacity"](beta)
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

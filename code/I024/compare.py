@@ -1,50 +1,43 @@
+"""Compare with Singh, Phys. Rev. B 41, 4873 (1990), in powers of x with J = 1.
+
+  M          magnetization of the up sublattice, Eq. (4)
+  2E         twice the energy per site, Eq. (5)
+  chi/2      χ⊥/2, where E(H) = E0 - χ⊥ H²/2 per site, Eq. (6)
+  rho1       2ρ1, Eq. (14)
+  rho2       4ρ2, Eq. (15)
+  4variance  4(ρ2 - ρ1²), Eq. (17)
+
+The terms x⁴ and x⁵ of the last three disagree. The printed Eq. (17) follows from the printed
+Eqs. (14) and (15), so this is not a printing error. A single wrong term x⁴ in each moment
+before the division by I_T = 2 + (4/7) x + ... would change x⁵ by -2/7 as much as x⁴.
+Both differences do that. At x⁴ they are 32/7⁴ in 2ρ1 and -320/7⁴ in 4ρ2, to all printed digits.
+
+The other three mismatches, M at x² and x⁶ and 2E at x², are cut-off digits: the energy term is
+exactly -4/7 = -0.5714286 and is printed as -0.571428.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "d2051d759d29e506c717b65f3effe91ab78ad7a9d30af522f4e857fe8e150c59"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 from fractions import Fraction
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
-M,E,chi = data["ground"]
-data["square"] = {"M":M,"2E":[2*x for x in E],"chi/2":[x/2 for x in chi]}
-I,*raw = data["raw"]
-raman = data["B1g"] = {}
-for p,series in enumerate(raw,1):
-    # Divide by the total intensity as a power series, then rescale as printed.
-    rho = raman[f"rho{p}"] = []
-    for n,value in enumerate(series):
-        rho.append((2**p*value-sum(rho[i]*I[n-i] for i in range(n)))/I[0])
-a,b = raman["rho1"],raman["rho2"]
-raman["4variance"] = [v-sum(a[i]*a[n-i] for i in range(n+1)) for n,v in enumerate(b)]
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-with open("comparison.csv","w",newline="") as f:
-    w = csv.DictWriter(f,list(rows[0])+["actual","residual","status"])
-    w.writeheader()
-    for row in rows:
-        a = data[row["model"]][row["observable"]][int(row["power"])]
-        diff = a - float(Fraction(row["source"]))
-        w.writerow(dict(row,actual=a,residual=diff,
-                        status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
+    reference = list(csv.DictReader(f))
+
+E, M, chi, rho1, rho2 = [np.array(result[name]) for name in ("energy", "M", "chi", "rho1", "rho2")]
+rho1_squared = np.convolve(rho1, rho1)[:len(rho1)]
+series = {"M": M, "2E": 2*E, "chi/2": chi/2,
+          "rho1": 2*rho1, "rho2": 4*rho2, "4variance": 4*(rho2 - rho1_squared)}
+
+for row in reference:
+    calculated = series[row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0194 · Low-Temperature Critical Exponents from High-Temperature Series: The Ising Model · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0194">Classical LCE</a> / P0194</div>
+  <h1>Low-Temperature Critical Exponents from High-Temperature Series: The Ising Model</h1>
+  <p>David S. Gaunt, George A. Baker</p>
+  <p class="pub">Phys. Rev. B 1, 1184 (1970)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/physrevb.1.1184">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 325 coefficients · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">\tanh(h)/M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>6</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">\tanh(h)/M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>325</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Appendix, pp. 24–27</h2>
+    <p>The printed terms tested agree within their stated precision.</p>
+<p>Each displayed integer is compared exactly using rational arithmetic and zero tolerance.</p>    <a href="../data/P0194-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-3">
+  <figcaption><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">\tanh(h)/M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="$\tanh(h)/M$ · $v^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td>Square · magnetization power 0</td><td>1</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-4" data-row="4"><td>Square · magnetization power 0</td><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-5" data-row="5"><td>Square · magnetization power 0</td><td>3</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-6" data-row="6"><td>Square · magnetization power 0</td><td>4</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-7" data-row="7"><td>Square · magnetization power 0</td><td>5</td><td>−20</td><td>−20</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-8" data-row="8"><td>Square · magnetization power 0</td><td>6</td><td>44</td><td>44</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-9" data-row="9"><td>Square · magnetization power 0</td><td>7</td><td>−84</td><td>−84</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-10" data-row="10"><td>Square · magnetization power 0</td><td>8</td><td>188</td><td>188</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-11" data-row="11"><td>Square · magnetization power 0</td><td>9</td><td>−372</td><td>−372</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-12" data-row="12"><td>Square · magnetization power 0</td><td>10</td><td>788</td><td>788</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-13" data-row="13"><td>Square · magnetization power 0</td><td>11</td><td>−1604</td><td>−1604</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-14" data-row="14"><td>Square · magnetization power 0</td><td>12</td><td>3444</td><td>3444</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-15" data-row="15"><td>Square · magnetization power 0</td><td>13</td><td>−7204</td><td>−7204</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-16" data-row="16"><td>Square · magnetization power 0</td><td>14</td><td>15660</td><td>15660</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-17" data-row="17"><td>Square · magnetization power 0</td><td>15</td><td>−33316</td><td>−33316</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-18" data-row="18"><td>Square · magnetization power 2</td><td>1</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-19" data-row="19"><td>Square · magnetization power 2</td><td>2</td><td>−24</td><td>−24</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-20" data-row="20"><td>Square · magnetization power 2</td><td>3</td><td>68</td><td>68</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-21" data-row="21"><td>Square · magnetization power 2</td><td>4</td><td>−168</td><td>−168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-22" data-row="22"><td>Square · magnetization power 2</td><td>5</td><td>436</td><td>436</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-23" data-row="23"><td>Square · magnetization power 2</td><td>6</td><td>−1128</td><td>−1128</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-24" data-row="24"><td>Square · magnetization power 2</td><td>7</td><td>2868</td><td>2868</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-25" data-row="25"><td>Square · magnetization power 2</td><td>8</td><td>−7256</td><td>−7256</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-26" data-row="26"><td>Square · magnetization power 2</td><td>9</td><td>18164</td><td>18164</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-27" data-row="27"><td>Square · magnetization power 2</td><td>10</td><td>−44392</td><td>−44392</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-28" data-row="28"><td>Square · magnetization power 2</td><td>11</td><td>107460</td><td>107460</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-29" data-row="29"><td>Square · magnetization power 2</td><td>12</td><td>−258504</td><td>−258504</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-30" data-row="30"><td>Square · magnetization power 2</td><td>13</td><td>620356</td><td>620356</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-31" data-row="31"><td>Square · magnetization power 2</td><td>14</td><td>−1483368</td><td>−1483368</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-32" data-row="32"><td>Square · magnetization power 2</td><td>15</td><td>3540484</td><td>3540484</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-33" data-row="33"><td>Square · magnetization power 4</td><td>2</td><td>20</td><td>20</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-34" data-row="34"><td>Square · magnetization power 4</td><td>3</td><td>−168</td><td>−168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-35" data-row="35"><td>Square · magnetization power 4</td><td>4</td><td>760</td><td>760</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-36" data-row="36"><td>Square · magnetization power 4</td><td>5</td><td>−2776</td><td>−2776</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-37" data-row="37"><td>Square · magnetization power 4</td><td>6</td><td>9356</td><td>9356</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-38" data-row="38"><td>Square · magnetization power 4</td><td>7</td><td>−30064</td><td>−30064</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-39" data-row="39"><td>Square · magnetization power 4</td><td>8</td><td>93176</td><td>93176</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-40" data-row="40"><td>Square · magnetization power 4</td><td>9</td><td>−280272</td><td>−280272</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-41" data-row="41"><td>Square · magnetization power 4</td><td>10</td><td>817092</td><td>817092</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-42" data-row="42"><td>Square · magnetization power 4</td><td>11</td><td>−2316072</td><td>−2316072</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-43" data-row="43"><td>Square · magnetization power 4</td><td>12</td><td>6427864</td><td>6427864</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-44" data-row="44"><td>Square · magnetization power 4</td><td>13</td><td>−17554072</td><td>−17554072</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-45" data-row="45"><td>Square · magnetization power 4</td><td>14</td><td>47311260</td><td>47311260</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-46" data-row="46"><td>Square · magnetization power 4</td><td>15</td><td>−126088560</td><td>−126088560</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-47" data-row="47"><td>Square · magnetization power 6</td><td>3</td><td>104</td><td>104</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-48" data-row="48"><td>Square · magnetization power 6</td><td>4</td><td>−1160</td><td>−1160</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-49" data-row="49"><td>Square · magnetization power 6</td><td>5</td><td>7192</td><td>7192</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-50" data-row="50"><td>Square · magnetization power 6</td><td>6</td><td>−34592</td><td>−34592</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-51" data-row="51"><td>Square · magnetization power 6</td><td>7</td><td>145840</td><td>145840</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-52" data-row="52"><td>Square · magnetization power 6</td><td>8</td><td>−566968</td><td>−566968</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-53" data-row="53"><td>Square · magnetization power 6</td><td>9</td><td>2078864</td><td>2078864</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-54" data-row="54"><td>Square · magnetization power 6</td><td>10</td><td>−7259168</td><td>−7259168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-55" data-row="55"><td>Square · magnetization power 6</td><td>11</td><td>24277480</td><td>24277480</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-56" data-row="56"><td>Square · magnetization power 6</td><td>12</td><td>−78299560</td><td>−78299560</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-57" data-row="57"><td>Square · magnetization power 6</td><td>13</td><td>245188312</td><td>245188312</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-58" data-row="58"><td>Square · magnetization power 6</td><td>14</td><td>−749341664</td><td>−749341664</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-59" data-row="59"><td>Square · magnetization power 6</td><td>15</td><td>2243537840</td><td>2243537840</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-60" data-row="60"><td>Square · magnetization power 8</td><td>4</td><td>556</td><td>556</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-61" data-row="61"><td>Square · magnetization power 8</td><td>5</td><td>−7880</td><td>−7880</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-62" data-row="62"><td>Square · magnetization power 8</td><td>6</td><td>62176</td><td>62176</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-63" data-row="63"><td>Square · magnetization power 8</td><td>7</td><td>−371240</td><td>−371240</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-64" data-row="64"><td>Square · magnetization power 8</td><td>8</td><td>1889032</td><td>1889032</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-65" data-row="65"><td>Square · magnetization power 8</td><td>9</td><td>−8660120</td><td>−8660120</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-66" data-row="66"><td>Square · magnetization power 8</td><td>10</td><td>36754592</td><td>36754592</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-67" data-row="67"><td>Square · magnetization power 8</td><td>11</td><td>−146498200</td><td>−146498200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-68" data-row="68"><td>Square · magnetization power 8</td><td>12</td><td>553952980</td><td>553952980</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-69" data-row="69"><td>Square · magnetization power 8</td><td>13</td><td>−2004706240</td><td>−2004706240</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-70" data-row="70"><td>Square · magnetization power 8</td><td>14</td><td>6994337296</td><td>6994337296</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-71" data-row="71"><td>Square · magnetization power 10</td><td>5</td><td>3048</td><td>3048</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-72" data-row="72"><td>Square · magnetization power 10</td><td>6</td><td>−52928</td><td>−52928</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-73" data-row="73"><td>Square · magnetization power 10</td><td>7</td><td>508232</td><td>508232</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-74" data-row="74"><td>Square · magnetization power 10</td><td>8</td><td>−3631064</td><td>−3631064</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-75" data-row="75"><td>Square · magnetization power 10</td><td>9</td><td>21699832</td><td>21699832</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-76" data-row="76"><td>Square · magnetization power 10</td><td>10</td><td>−114841440</td><td>−114841440</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-77" data-row="77"><td>Square · magnetization power 10</td><td>11</td><td>554665848</td><td>554665848</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-78" data-row="78"><td>Square · magnetization power 10</td><td>12</td><td>−2489181632</td><td>−2489181632</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-79" data-row="79"><td>Square · magnetization power 12</td><td>6</td><td>17072</td><td>17072</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-80" data-row="80"><td>Square · magnetization power 12</td><td>7</td><td>−352880</td><td>−352880</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-81" data-row="81"><td>Square · magnetization power 12</td><td>8</td><td>4001592</td><td>4001592</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-82" data-row="82"><td>Square · magnetization power 12</td><td>9</td><td>−33341968</td><td>−33341968</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-83" data-row="83"><td>Square · magnetization power 12</td><td>10</td><td>229164816</td><td>229164816</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-84" data-row="84"><td>Square · magnetization power 14</td><td>7</td><td>97328</td><td>97328</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-85" data-row="85"><td>Square · magnetization power 14</td><td>8</td><td>−2341752</td><td>−2341752</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-87" data-row="87"><td>Triangular · magnetization power 0</td><td>1</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-88" data-row="88"><td>Triangular · magnetization power 0</td><td>2</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-89" data-row="89"><td>Triangular · magnetization power 0</td><td>3</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-90" data-row="90"><td>Triangular · magnetization power 0</td><td>4</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-91" data-row="91"><td>Triangular · magnetization power 0</td><td>5</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-92" data-row="92"><td>Triangular · magnetization power 0</td><td>6</td><td>18</td><td>18</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-93" data-row="93"><td>Triangular · magnetization power 0</td><td>7</td><td>66</td><td>66</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-94" data-row="94"><td>Triangular · magnetization power 0</td><td>8</td><td>78</td><td>78</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-95" data-row="95"><td>Triangular · magnetization power 0</td><td>9</td><td>138</td><td>138</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-96" data-row="96"><td>Triangular · magnetization power 0</td><td>10</td><td>546</td><td>546</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-97" data-row="97"><td>Triangular · magnetization power 2</td><td>1</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-98" data-row="98"><td>Triangular · magnetization power 2</td><td>2</td><td>−48</td><td>−48</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-99" data-row="99"><td>Triangular · magnetization power 2</td><td>3</td><td>130</td><td>130</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-100" data-row="100"><td>Triangular · magnetization power 2</td><td>4</td><td>−144</td><td>−144</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-101" data-row="101"><td>Triangular · magnetization power 2</td><td>5</td><td>18</td><td>18</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-102" data-row="102"><td>Triangular · magnetization power 2</td><td>6</td><td>32</td><td>32</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-103" data-row="103"><td>Triangular · magnetization power 2</td><td>7</td><td>−18</td><td>−18</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-104" data-row="104"><td>Triangular · magnetization power 2</td><td>8</td><td>1488</td><td>1488</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-105" data-row="105"><td>Triangular · magnetization power 2</td><td>9</td><td>−330</td><td>−330</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-106" data-row="106"><td>Triangular · magnetization power 2</td><td>10</td><td>−3168</td><td>−3168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-107" data-row="107"><td>Triangular · magnetization power 4</td><td>2</td><td>42</td><td>42</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-108" data-row="108"><td>Triangular · magnetization power 4</td><td>3</td><td>−424</td><td>−424</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-109" data-row="109"><td>Triangular · magnetization power 4</td><td>4</td><td>1752</td><td>1752</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-110" data-row="110"><td>Triangular · magnetization power 4</td><td>5</td><td>−3888</td><td>−3888</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-111" data-row="111"><td>Triangular · magnetization power 4</td><td>6</td><td>4630</td><td>4630</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-112" data-row="112"><td>Triangular · magnetization power 4</td><td>7</td><td>−1728</td><td>−1728</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-113" data-row="113"><td>Triangular · magnetization power 4</td><td>8</td><td>−9864</td><td>−9864</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-114" data-row="114"><td>Triangular · magnetization power 4</td><td>9</td><td>36336</td><td>36336</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-115" data-row="115"><td>Triangular · magnetization power 4</td><td>10</td><td>−15642</td><td>−15642</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-116" data-row="116"><td>Triangular · magnetization power 6</td><td>3</td><td>288</td><td>288</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-117" data-row="117"><td>Triangular · magnetization power 6</td><td>4</td><td>−3552</td><td>−3552</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-118" data-row="118"><td>Triangular · magnetization power 6</td><td>5</td><td>19464</td><td>19464</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-119" data-row="119"><td>Triangular · magnetization power 6</td><td>6</td><td>−62368</td><td>−62368</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-120" data-row="120"><td>Triangular · magnetization power 6</td><td>7</td><td>123840</td><td>123840</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-121" data-row="121"><td>Triangular · magnetization power 6</td><td>8</td><td>−120912</td><td>−120912</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-122" data-row="122"><td>Triangular · magnetization power 6</td><td>9</td><td>−158704</td><td>−158704</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-123" data-row="123"><td>Triangular · magnetization power 6</td><td>10</td><td>740640</td><td>740640</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-124" data-row="124"><td>Triangular · magnetization power 8</td><td>4</td><td>1938</td><td>1938</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-125" data-row="125"><td>Triangular · magnetization power 8</td><td>5</td><td>−28548</td><td>−28548</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-126" data-row="126"><td>Triangular · magnetization power 8</td><td>6</td><td>194480</td><td>194480</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-127" data-row="127"><td>Triangular · magnetization power 8</td><td>7</td><td>−802788</td><td>−802788</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-128" data-row="128"><td>Triangular · magnetization power 8</td><td>8</td><td>2142960</td><td>2142960</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-129" data-row="129"><td>Triangular · magnetization power 8</td><td>9</td><td>−3283900</td><td>−3283900</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-130" data-row="130"><td>Triangular · magnetization power 10</td><td>5</td><td>12948</td><td>12948</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-131" data-row="131"><td>Triangular · magnetization power 10</td><td>6</td><td>−223312</td><td>−223312</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-132" data-row="132"><td>Triangular · magnetization power 10</td><td>7</td><td>1814628</td><td>1814628</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-134" data-row="134"><td>Diamond · magnetization power 0</td><td>1</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-135" data-row="135"><td>Diamond · magnetization power 0</td><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-136" data-row="136"><td>Diamond · magnetization power 0</td><td>3</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-137" data-row="137"><td>Diamond · magnetization power 0</td><td>4</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-138" data-row="138"><td>Diamond · magnetization power 0</td><td>5</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-139" data-row="139"><td>Diamond · magnetization power 0</td><td>6</td><td>28</td><td>28</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-140" data-row="140"><td>Diamond · magnetization power 0</td><td>7</td><td>−52</td><td>−52</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-141" data-row="141"><td>Diamond · magnetization power 0</td><td>8</td><td>100</td><td>100</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-142" data-row="142"><td>Diamond · magnetization power 0</td><td>9</td><td>−148</td><td>−148</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-143" data-row="143"><td>Diamond · magnetization power 0</td><td>10</td><td>580</td><td>580</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-144" data-row="144"><td>Diamond · magnetization power 0</td><td>11</td><td>−1252</td><td>−1252</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-145" data-row="145"><td>Diamond · magnetization power 0</td><td>12</td><td>3148</td><td>3148</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-146" data-row="146"><td>Diamond · magnetization power 0</td><td>13</td><td>−5860</td><td>−5860</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-147" data-row="147"><td>Diamond · magnetization power 0</td><td>14</td><td>18700</td><td>18700</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-148" data-row="148"><td>Diamond · magnetization power 2</td><td>1</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-149" data-row="149"><td>Diamond · magnetization power 2</td><td>2</td><td>−24</td><td>−24</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-150" data-row="150"><td>Diamond · magnetization power 2</td><td>3</td><td>68</td><td>68</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-151" data-row="151"><td>Diamond · magnetization power 2</td><td>4</td><td>−136</td><td>−136</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-152" data-row="152"><td>Diamond · magnetization power 2</td><td>5</td><td>228</td><td>228</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-153" data-row="153"><td>Diamond · magnetization power 2</td><td>6</td><td>−488</td><td>−488</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-154" data-row="154"><td>Diamond · magnetization power 2</td><td>7</td><td>1300</td><td>1300</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-155" data-row="155"><td>Diamond · magnetization power 2</td><td>8</td><td>−3336</td><td>−3336</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-156" data-row="156"><td>Diamond · magnetization power 2</td><td>9</td><td>7508</td><td>7508</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-157" data-row="157"><td>Diamond · magnetization power 2</td><td>10</td><td>−18184</td><td>−18184</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-158" data-row="158"><td>Diamond · magnetization power 2</td><td>11</td><td>48420</td><td>48420</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-159" data-row="159"><td>Diamond · magnetization power 2</td><td>12</td><td>−130920</td><td>−130920</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-160" data-row="160"><td>Diamond · magnetization power 4</td><td>2</td><td>20</td><td>20</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-161" data-row="161"><td>Diamond · magnetization power 4</td><td>3</td><td>−168</td><td>−168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-162" data-row="162"><td>Diamond · magnetization power 4</td><td>4</td><td>712</td><td>712</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-163" data-row="163"><td>Diamond · magnetization power 4</td><td>5</td><td>−2104</td><td>−2104</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-164" data-row="164"><td>Diamond · magnetization power 4</td><td>6</td><td>5340</td><td>5340</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-165" data-row="165"><td>Diamond · magnetization power 4</td><td>7</td><td>−14048</td><td>−14048</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-166" data-row="166"><td>Diamond · magnetization power 4</td><td>8</td><td>39720</td><td>39720</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-167" data-row="167"><td>Diamond · magnetization power 4</td><td>9</td><td>−110784</td><td>−110784</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-168" data-row="168"><td>Diamond · magnetization power 4</td><td>10</td><td>297780</td><td>297780</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-169" data-row="169"><td>Diamond · magnetization power 6</td><td>3</td><td>104</td><td>104</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-170" data-row="170"><td>Diamond · magnetization power 6</td><td>4</td><td>−1128</td><td>−1128</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-171" data-row="171"><td>Diamond · magnetization power 6</td><td>5</td><td>6264</td><td>6264</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-172" data-row="172"><td>Diamond · magnetization power 6</td><td>6</td><td>−24608</td><td>−24608</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-173" data-row="173"><td>Diamond · magnetization power 6</td><td>7</td><td>82144</td><td>82144</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-174" data-row="174"><td>Diamond · magnetization power 6</td><td>8</td><td>−263464</td><td>−263464</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-175" data-row="175"><td>Diamond · magnetization power 8</td><td>4</td><td>548</td><td>548</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-176" data-row="176"><td>Diamond · magnetization power 8</td><td>5</td><td>−7288</td><td>−7288</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-177" data-row="177"><td>Diamond · magnetization power 8</td><td>6</td><td>50160</td><td>50160</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-179" data-row="179"><td>Simple cubic · magnetization power 0</td><td>1</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-180" data-row="180"><td>Simple cubic · magnetization power 0</td><td>2</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-181" data-row="181"><td>Simple cubic · magnetization power 0</td><td>3</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-182" data-row="182"><td>Simple cubic · magnetization power 0</td><td>4</td><td>30</td><td>30</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-183" data-row="183"><td>Simple cubic · magnetization power 0</td><td>5</td><td>−54</td><td>−54</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-184" data-row="184"><td>Simple cubic · magnetization power 0</td><td>6</td><td>318</td><td>318</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-185" data-row="185"><td>Simple cubic · magnetization power 0</td><td>7</td><td>−726</td><td>−726</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-186" data-row="186"><td>Simple cubic · magnetization power 0</td><td>8</td><td>3726</td><td>3726</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-187" data-row="187"><td>Simple cubic · magnetization power 0</td><td>9</td><td>−9718</td><td>−9718</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-188" data-row="188"><td>Simple cubic · magnetization power 0</td><td>10</td><td>49974</td><td>49974</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-189" data-row="189"><td>Simple cubic · magnetization power 0</td><td>11</td><td>−139974</td><td>−139974</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-190" data-row="190"><td>Simple cubic · magnetization power 0</td><td>12</td><td>728022</td><td>728022</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-191" data-row="191"><td>Simple cubic · magnetization power 2</td><td>1</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-192" data-row="192"><td>Simple cubic · magnetization power 2</td><td>2</td><td>−48</td><td>−48</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-193" data-row="193"><td>Simple cubic · magnetization power 2</td><td>3</td><td>166</td><td>166</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-194" data-row="194"><td>Simple cubic · magnetization power 2</td><td>4</td><td>−456</td><td>−456</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-195" data-row="195"><td>Simple cubic · magnetization power 2</td><td>5</td><td>1350</td><td>1350</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-196" data-row="196"><td>Simple cubic · magnetization power 2</td><td>6</td><td>−5248</td><td>−5248</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-197" data-row="197"><td>Simple cubic · magnetization power 2</td><td>7</td><td>19782</td><td>19782</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-198" data-row="198"><td>Simple cubic · magnetization power 2</td><td>8</td><td>−80280</td><td>−80280</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-199" data-row="199"><td>Simple cubic · magnetization power 2</td><td>9</td><td>313462</td><td>313462</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-200" data-row="200"><td>Simple cubic · magnetization power 2</td><td>10</td><td>−1297728</td><td>−1297728</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-201" data-row="201"><td>Simple cubic · magnetization power 2</td><td>11</td><td>5198310</td><td>5198310</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-202" data-row="202"><td>Simple cubic · magnetization power 2</td><td>12</td><td>−21952200</td><td>−21952200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-203" data-row="203"><td>Simple cubic · magnetization power 4</td><td>2</td><td>42</td><td>42</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-204" data-row="204"><td>Simple cubic · magnetization power 4</td><td>3</td><td>−460</td><td>−460</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-205" data-row="205"><td>Simple cubic · magnetization power 4</td><td>4</td><td>2544</td><td>2544</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-206" data-row="206"><td>Simple cubic · magnetization power 4</td><td>5</td><td>−10596</td><td>−10596</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-207" data-row="207"><td>Simple cubic · magnetization power 4</td><td>6</td><td>42946</td><td>42946</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-208" data-row="208"><td>Simple cubic · magnetization power 4</td><td>7</td><td>−184584</td><td>−184584</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-209" data-row="209"><td>Simple cubic · magnetization power 4</td><td>8</td><td>818040</td><td>818040</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-210" data-row="210"><td>Simple cubic · magnetization power 4</td><td>9</td><td>−3652248</td><td>−3652248</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-211" data-row="211"><td>Simple cubic · magnetization power 4</td><td>10</td><td>16324842</td><td>16324842</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-212" data-row="212"><td>Simple cubic · magnetization power 4</td><td>11</td><td>−73026276</td><td>−73026276</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-213" data-row="213"><td>Simple cubic · magnetization power 4</td><td>12</td><td>327269360</td><td>327269360</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-214" data-row="214"><td>Simple cubic · magnetization power 6</td><td>3</td><td>300</td><td>300</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-215" data-row="215"><td>Simple cubic · magnetization power 6</td><td>4</td><td>−4296</td><td>−4296</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-216" data-row="216"><td>Simple cubic · magnetization power 6</td><td>5</td><td>32196</td><td>32196</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-217" data-row="217"><td>Simple cubic · magnetization power 6</td><td>6</td><td>−181216</td><td>−181216</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-218" data-row="218"><td>Simple cubic · magnetization power 6</td><td>7</td><td>927528</td><td>927528</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-219" data-row="219"><td>Simple cubic · magnetization power 6</td><td>8</td><td>−4678008</td><td>−4678008</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-220" data-row="220"><td>Simple cubic · magnetization power 6</td><td>9</td><td>23582584</td><td>23582584</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-221" data-row="221"><td>Simple cubic · magnetization power 6</td><td>10</td><td>−118033824</td><td>−118033824</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-222" data-row="222"><td>Simple cubic · magnetization power 6</td><td>11</td><td>585585444</td><td>585585444</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-223" data-row="223"><td>Simple cubic · magnetization power 6</td><td>12</td><td>−2879498504</td><td>−2879498504</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-224" data-row="224"><td>Simple cubic · magnetization power 8</td><td>4</td><td>2178</td><td>2178</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-225" data-row="225"><td>Simple cubic · magnetization power 8</td><td>5</td><td>−38916</td><td>−38916</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-226" data-row="226"><td>Simple cubic · magnetization power 8</td><td>6</td><td>369428</td><td>369428</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-227" data-row="227"><td>Simple cubic · magnetization power 8</td><td>7</td><td>−2616948</td><td>−2616948</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-228" data-row="228"><td>Simple cubic · magnetization power 8</td><td>8</td><td>16233120</td><td>16233120</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-229" data-row="229"><td>Simple cubic · magnetization power 8</td><td>9</td><td>−95235036</td><td>−95235036</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-230" data-row="230"><td>Simple cubic · magnetization power 8</td><td>10</td><td>542967612</td><td>542967612</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-231" data-row="231"><td>Simple cubic · magnetization power 8</td><td>11</td><td>−3028136556</td><td>−3028136556</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-232" data-row="232"><td>Simple cubic · magnetization power 8</td><td>12</td><td>16559709770</td><td>16559709770</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-233" data-row="233"><td>Simple cubic · magnetization power 10</td><td>5</td><td>16020</td><td>16020</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-234" data-row="234"><td>Simple cubic · magnetization power 10</td><td>6</td><td>−345328</td><td>−345328</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-235" data-row="235"><td>Simple cubic · magnetization power 10</td><td>7</td><td>3983172</td><td>3983172</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-236" data-row="236"><td>Simple cubic · magnetization power 10</td><td>8</td><td>−33998232</td><td>−33998232</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-237" data-row="237"><td>Simple cubic · magnetization power 10</td><td>9</td><td>248261580</td><td>248261580</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-238" data-row="238"><td>Simple cubic · magnetization power 10</td><td>10</td><td>−1669027632</td><td>−1669027632</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-239" data-row="239"><td>Simple cubic · magnetization power 12</td><td>6</td><td>119100</td><td>119100</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-240" data-row="240"><td>Simple cubic · magnetization power 12</td><td>7</td><td>−3021720</td><td>−3021720</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-241" data-row="241"><td>Simple cubic · magnetization power 12</td><td>8</td><td>41118840</td><td>41118840</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-243" data-row="243"><td>Body-centred cubic · magnetization power 0</td><td>1</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-244" data-row="244"><td>Body-centred cubic · magnetization power 0</td><td>2</td><td>8</td><td>8</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-245" data-row="245"><td>Body-centred cubic · magnetization power 0</td><td>3</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-246" data-row="246"><td>Body-centred cubic · magnetization power 0</td><td>4</td><td>104</td><td>104</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-247" data-row="247"><td>Body-centred cubic · magnetization power 0</td><td>5</td><td>−200</td><td>−200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-248" data-row="248"><td>Body-centred cubic · magnetization power 0</td><td>6</td><td>1880</td><td>1880</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-249" data-row="249"><td>Body-centred cubic · magnetization power 0</td><td>7</td><td>−5288</td><td>−5288</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-250" data-row="250"><td>Body-centred cubic · magnetization power 0</td><td>8</td><td>44072</td><td>44072</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-251" data-row="251"><td>Body-centred cubic · magnetization power 0</td><td>9</td><td>−143560</td><td>−143560</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-252" data-row="252"><td>Body-centred cubic · magnetization power 0</td><td>10</td><td>1165704</td><td>1165704</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-253" data-row="253"><td>Body-centred cubic · magnetization power 0</td><td>11</td><td>−4144200</td><td>−4144200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-254" data-row="254"><td>Body-centred cubic · magnetization power 0</td><td>12</td><td>33266904</td><td>33266904</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-255" data-row="255"><td>Body-centred cubic · magnetization power 2</td><td>1</td><td>8</td><td>8</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-256" data-row="256"><td>Body-centred cubic · magnetization power 2</td><td>2</td><td>−80</td><td>−80</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-257" data-row="257"><td>Body-centred cubic · magnetization power 2</td><td>3</td><td>328</td><td>328</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-258" data-row="258"><td>Body-centred cubic · magnetization power 2</td><td>4</td><td>−1136</td><td>−1136</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-259" data-row="259"><td>Body-centred cubic · magnetization power 2</td><td>5</td><td>4616</td><td>4616</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-260" data-row="260"><td>Body-centred cubic · magnetization power 2</td><td>6</td><td>−26320</td><td>−26320</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-261" data-row="261"><td>Body-centred cubic · magnetization power 2</td><td>7</td><td>132392</td><td>132392</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-262" data-row="262"><td>Body-centred cubic · magnetization power 2</td><td>8</td><td>−771632</td><td>−771632</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-263" data-row="263"><td>Body-centred cubic · magnetization power 2</td><td>9</td><td>4145352</td><td>4145352</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-264" data-row="264"><td>Body-centred cubic · magnetization power 2</td><td>10</td><td>−24644304</td><td>−24644304</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-265" data-row="265"><td>Body-centred cubic · magnetization power 2</td><td>11</td><td>136480392</td><td>136480392</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-266" data-row="266"><td>Body-centred cubic · magnetization power 2</td><td>12</td><td>−822723600</td><td>−822723600</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-267" data-row="267"><td>Body-centred cubic · magnetization power 4</td><td>2</td><td>72</td><td>72</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-268" data-row="268"><td>Body-centred cubic · magnetization power 4</td><td>3</td><td>−976</td><td>−976</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-269" data-row="269"><td>Body-centred cubic · magnetization power 4</td><td>4</td><td>6640</td><td>6640</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-270" data-row="270"><td>Body-centred cubic · magnetization power 4</td><td>5</td><td>−34544</td><td>−34544</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-271" data-row="271"><td>Body-centred cubic · magnetization power 4</td><td>6</td><td>186712</td><td>186712</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-272" data-row="272"><td>Body-centred cubic · magnetization power 4</td><td>7</td><td>−1106240</td><td>−1106240</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-273" data-row="273"><td>Body-centred cubic · magnetization power 4</td><td>8</td><td>6807856</td><td>6807856</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-274" data-row="274"><td>Body-centred cubic · magnetization power 4</td><td>9</td><td>−42281728</td><td>−42281728</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-275" data-row="275"><td>Body-centred cubic · magnetization power 4</td><td>10</td><td>264493800</td><td>264493800</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-276" data-row="276"><td>Body-centred cubic · magnetization power 4</td><td>11</td><td>−1659001872</td><td>−1659001872</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-277" data-row="277"><td>Body-centred cubic · magnetization power 4</td><td>12</td><td>10432080336</td><td>10432080336</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-278" data-row="278"><td>Body-centred cubic · magnetization power 6</td><td>3</td><td>656</td><td>656</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-279" data-row="279"><td>Body-centred cubic · magnetization power 6</td><td>4</td><td>−11696</td><td>−11696</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-280" data-row="280"><td>Body-centred cubic · magnetization power 6</td><td>5</td><td>108592</td><td>108592</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-281" data-row="281"><td>Body-centred cubic · magnetization power 6</td><td>6</td><td>−767488</td><td>−767488</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-282" data-row="282"><td>Body-centred cubic · magnetization power 6</td><td>7</td><td>5135936</td><td>5135936</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-283" data-row="283"><td>Body-centred cubic · magnetization power 6</td><td>8</td><td>−35037360</td><td>−35037360</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-284" data-row="284"><td>Body-centred cubic · magnetization power 6</td><td>9</td><td>243122432</td><td>243122432</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-285" data-row="285"><td>Body-centred cubic · magnetization power 6</td><td>10</td><td>−1684554752</td><td>−1684554752</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-286" data-row="286"><td>Body-centred cubic · magnetization power 6</td><td>11</td><td>11639673296</td><td>11639673296</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-287" data-row="287"><td>Body-centred cubic · magnetization power 6</td><td>12</td><td>−79866919568</td><td>−79866919568</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-288" data-row="288"><td>Body-centred cubic · magnetization power 8</td><td>4</td><td>6088</td><td>6088</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-289" data-row="289"><td>Body-centred cubic · magnetization power 8</td><td>5</td><td>−135728</td><td>−135728</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-290" data-row="290"><td>Body-centred cubic · magnetization power 8</td><td>6</td><td>1600768</td><td>1600768</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-291" data-row="291"><td>Body-centred cubic · magnetization power 8</td><td>7</td><td>−14274960</td><td>−14274960</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-292" data-row="292"><td>Body-centred cubic · magnetization power 8</td><td>8</td><td>114817808</td><td>114817808</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-293" data-row="293"><td>Body-centred cubic · magnetization power 8</td><td>9</td><td>−900699312</td><td>−900699312</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-294" data-row="294"><td>Body-centred cubic · magnetization power 8</td><td>10</td><td>6997557824</td><td>6997557824</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-295" data-row="295"><td>Body-centred cubic · magnetization power 10</td><td>5</td><td>57264</td><td>57264</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-296" data-row="296"><td>Body-centred cubic · magnetization power 10</td><td>6</td><td>−1539104</td><td>−1539104</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-297" data-row="297"><td>Body-centred cubic · magnetization power 10</td><td>7</td><td>22099472</td><td>22099472</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-298" data-row="298"><td>Body-centred cubic · magnetization power 10</td><td>8</td><td>−237744112</td><td>−237744112</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-299" data-row="299"><td>Body-centred cubic · magnetization power 12</td><td>6</td><td>543552</td><td>543552</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-301" data-row="301"><td>Face-centred cubic · magnetization power 0</td><td>1</td><td>−12</td><td>−12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-302" data-row="302"><td>Face-centred cubic · magnetization power 0</td><td>2</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-303" data-row="303"><td>Face-centred cubic · magnetization power 0</td><td>3</td><td>36</td><td>36</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-304" data-row="304"><td>Face-centred cubic · magnetization power 0</td><td>4</td><td>180</td><td>180</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-305" data-row="305"><td>Face-centred cubic · magnetization power 0</td><td>5</td><td>948</td><td>948</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-306" data-row="306"><td>Face-centred cubic · magnetization power 0</td><td>6</td><td>5556</td><td>5556</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-307" data-row="307"><td>Face-centred cubic · magnetization power 0</td><td>7</td><td>36132</td><td>36132</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-308" data-row="308"><td>Face-centred cubic · magnetization power 0</td><td>8</td><td>256452</td><td>256452</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-309" data-row="309"><td>Face-centred cubic · magnetization power 2</td><td>1</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-310" data-row="310"><td>Face-centred cubic · magnetization power 2</td><td>2</td><td>−168</td><td>−168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-311" data-row="311"><td>Face-centred cubic · magnetization power 2</td><td>3</td><td>764</td><td>764</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-312" data-row="312"><td>Face-centred cubic · magnetization power 2</td><td>4</td><td>−1464</td><td>−1464</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-313" data-row="313"><td>Face-centred cubic · magnetization power 2</td><td>5</td><td>−2484</td><td>−2484</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-314" data-row="314"><td>Face-centred cubic · magnetization power 2</td><td>6</td><td>−13432</td><td>−13432</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-315" data-row="315"><td>Face-centred cubic · magnetization power 2</td><td>7</td><td>−75204</td><td>−75204</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-316" data-row="316"><td>Face-centred cubic · magnetization power 2</td><td>8</td><td>−579624</td><td>−579624</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-317" data-row="317"><td>Face-centred cubic · magnetization power 4</td><td>2</td><td>156</td><td>156</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-318" data-row="318"><td>Face-centred cubic · magnetization power 4</td><td>3</td><td>−2792</td><td>−2792</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-319" data-row="319"><td>Face-centred cubic · magnetization power 4</td><td>4</td><td>20808</td><td>20808</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-320" data-row="320"><td>Face-centred cubic · magnetization power 4</td><td>5</td><td>−75192</td><td>−75192</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-321" data-row="321"><td>Face-centred cubic · magnetization power 4</td><td>6</td><td>126292</td><td>126292</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-322" data-row="322"><td>Face-centred cubic · magnetization power 4</td><td>7</td><td>−47856</td><td>−47856</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-323" data-row="323"><td>Face-centred cubic · magnetization power 4</td><td>8</td><td>288552</td><td>288552</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-324" data-row="324"><td>Face-centred cubic · magnetization power 6</td><td>3</td><td>1992</td><td>1992</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-325" data-row="325"><td>Face-centred cubic · magnetization power 6</td><td>4</td><td>−44952</td><td>−44952</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-326" data-row="326"><td>Face-centred cubic · magnetization power 6</td><td>5</td><td>444696</td><td>444696</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-327" data-row="327"><td>Face-centred cubic · magnetization power 6</td><td>6</td><td>−2426656</td><td>−2426656</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-328" data-row="328"><td>Face-centred cubic · magnetization power 6</td><td>7</td><td>7877040</td><td>7877040</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-329" data-row="329"><td>Face-centred cubic · magnetization power 6</td><td>8</td><td>−13755144</td><td>−13755144</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-330" data-row="330"><td>Face-centred cubic · magnetization power 8</td><td>4</td><td>25428</td><td>25428</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-331" data-row="331"><td>Face-centred cubic · magnetization power 8</td><td>5</td><td>−692952</td><td>−692952</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-332" data-row="332"><td>Face-centred cubic · magnetization power 8</td><td>6</td><td>8510960</td><td>8510960</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-2">
+  <figcaption><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">\tanh(h)/M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span> · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="$\tanh(h)/M$ · $v^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square · magnetization power 0</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-86" data-row="86"><td>Triangular · magnetization power 0</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-133" data-row="133"><td>Diamond · magnetization power 0</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-178" data-row="178"><td>Simple cubic · magnetization power 0</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-242" data-row="242"><td>Body-centred cubic · magnetization power 0</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-300" data-row="300"><td>Face-centred cubic · magnetization power 0</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>The authors invert field polynomials supplied by Sykes and coworkers to obtain the equation of state in Eq. (2.4). Reverting the field derivative of the pressure at fixed magnetization gives <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mi>M</mi></mrow><annotation encoding="application/x-tex">\tanh(h)/M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">tanh</span><span class="mopen">(</span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span>, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi></mrow><annotation encoding="application/x-tex">h</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span> is the dimensionless field. The model column specifies the lattice and the power of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">M</span></span></span></span>. At zero exchange the ratio is one for all six lattices. The six constants check normalization. The 325 remaining pairs test nonzero exchange powers. The highest printed exchange power is 16. Higher magnetization powers need additional field derivatives, leaving 58 columns incomplete.</summary>
+      <p class="pub">Appendix, pp. 24–27</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0194/calculation.zip" download="P0194.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Gaunt and Baker, Phys. Rev. B 1, 1184 (1970), Appendix.</span>
+
+<span class="sd">Ising ferromagnet in a magnetic field on six lattices, each bond counted once,</span>
+<span class="sd">    H = -J Σ_&lt;ij&gt; σ_i σ_j - mH Σ_i σ_i,  σ = ±1.</span>
+<span class="sd">High-temperature series in both K = J/kT and h = mH/kT for the field derivatives of ln Z per site.</span>
+<span class="sd">The paper gives the field as a function of the magnetization (see compare.py).</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
+
+<span class="c1"># Primitive vectors, sites and the highest total power of K and h. The coefficient of</span>
+<span class="c1"># vⁿ M²ᵏ in the paper needs total power n + 2k + 2.</span>
+<span class="n">lattices</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"sq"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="mi">24</span><span class="p">),</span>
+    <span class="s2">"t"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="mi">19</span><span class="p">),</span>
+    <span class="s2">"d"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="mi">16</span><span class="p">),</span>
+    <span class="s2">"sc"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="mi">22</span><span class="p">),</span>
+    <span class="s2">"bcc"</span><span class="p">:</span> <span class="p">([[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="mi">20</span><span class="p">),</span>
+    <span class="s2">"fcc"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="mi">16</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">vectors</span><span class="p">,</span> <span class="n">sites</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span> <span class="ow">in</span> <span class="n">lattices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">vectors</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">:</span>
+        <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">classical_ising</span><span class="p">())</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="c1"># ln Z is even in h. The square, triangular and simple cubic lattices need more</span>
+    <span class="c1"># graphs than the default limit of 100,000, up to 3.1 million.</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renormalized_high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">field_order</span><span class="o">=</span><span class="n">order</span><span class="o">//</span><span class="mi">2</span><span class="o">*</span><span class="mi">2</span><span class="p">,</span>
+                                            <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">4_000_000</span><span class="p">})</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"σ"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+
+    <span class="c1"># ∂ʲ(ln Z)/∂hʲ at h = 0 as a series in K. The first j powers of 1/T belong to the field.</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">j</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">field_derivative</span><span class="p">(</span><span class="s2">"σ"</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="n">j</span><span class="p">:]]</span>
+                  <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">order</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)}</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Gaunt and Baker, Phys. Rev. B 1, 1184 (1970), Appendix.</span>
+
+<span class="sd">With v = tanh(J/kT), τ = tanh(mH/kT) and M the magnetization per site in units of m, Eq. (2.4) is</span>
+<span class="sd">    τ = M Σ_n ψ_n(M) vⁿ,  ψ_0 = 1.</span>
+<span class="sd">The appendix lists the polynomials ψ_n(M), of degree n in M². In reference.csv the names</span>
+<span class="sd">"m068m0", "m068m1", ... stand for the terms M⁰, M², ... on the lattices sq, t, d, sc, bcc, fcc in turn.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">factorial</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="c1"># K = atanh v = v + v³/3 + v⁵/5 + ..., so Kᵐ = Σ_n power[m][n] vⁿ. The same holds for h and τ.</span>
+<span class="n">size</span> <span class="o">=</span> <span class="mi">25</span>
+<span class="n">atanh</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">n</span> <span class="o">%</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]</span>
+<span class="n">power</span> <span class="o">=</span> <span class="p">[[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)]]</span>
+<span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">size</span><span class="p">):</span>
+    <span class="n">power</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="nb">sum</span><span class="p">(</span><span class="n">power</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="n">atanh</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">size</span><span class="p">)])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">times</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">degree</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Product of two double series, {(i, j): coefficient of vⁱ τʲ}, through a total degree."""</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="n">Fraction</span><span class="p">)</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">),</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">a</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">l</span><span class="p">),</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">b</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">+</span> <span class="n">j</span> <span class="o">+</span> <span class="n">k</span> <span class="o">+</span> <span class="n">l</span> <span class="o">&lt;=</span> <span class="n">degree</span><span class="p">:</span>
+                <span class="n">c</span><span class="p">[</span><span class="n">i</span><span class="o">+</span><span class="n">k</span><span class="p">,</span> <span class="n">j</span><span class="o">+</span><span class="n">l</span><span class="p">]</span> <span class="o">+=</span> <span class="n">x</span><span class="o">*</span><span class="n">y</span>
+    <span class="k">return</span> <span class="n">c</span>
+
+<span class="n">first_name</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sq"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">:</span> <span class="mi">27</span><span class="p">,</span> <span class="s2">"sc"</span><span class="p">:</span> <span class="mi">44</span><span class="p">,</span> <span class="s2">"bcc"</span><span class="p">:</span> <span class="mi">57</span><span class="p">,</span> <span class="s2">"fcc"</span><span class="p">:</span> <span class="mi">70</span><span class="p">}</span>
+<span class="n">series</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">derivatives</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">degree</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">derivatives</span><span class="p">[</span><span class="s2">"2"</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># highest total power of v and τ in M/τ</span>
+
+    <span class="c1"># M = ∂(ln Z)/∂h in powers of K and h.</span>
+    <span class="n">M_Kh</span> <span class="o">=</span> <span class="p">{(</span><span class="n">n</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">):</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">/</span><span class="n">factorial</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">j</span><span class="p">)</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">j</span><span class="p">,</span> <span class="n">column</span> <span class="ow">in</span> <span class="n">derivatives</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">column</span><span class="p">)}</span>
+
+    <span class="c1"># M/τ in powers of v and τ.</span>
+    <span class="n">ratio</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">degree</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">degree</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">n</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+            <span class="n">ratio</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">c</span> <span class="o">*</span> <span class="n">power</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="n">n</span><span class="p">]</span> <span class="o">*</span> <span class="n">power</span><span class="p">[</span><span class="n">b</span><span class="p">][</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">M_Kh</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                              <span class="k">if</span> <span class="n">a</span> <span class="o">&lt;=</span> <span class="n">n</span> <span class="ow">and</span> <span class="n">b</span> <span class="o">&lt;=</span> <span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="c1"># R = τ/M.</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">ratio</span><span class="p">:</span>
+        <span class="n">R</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">n</span> <span class="o">==</span> <span class="n">j</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-</span> <span class="nb">sum</span><span class="p">(</span><span class="n">c</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">a</span><span class="p">,</span> <span class="n">j</span><span class="o">-</span><span class="n">b</span><span class="p">]</span> <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">ratio</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+                                         <span class="k">if</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="ow">and</span> <span class="n">a</span> <span class="o">&lt;=</span> <span class="n">n</span> <span class="ow">and</span> <span class="n">b</span> <span class="o">&lt;=</span> <span class="n">j</span><span class="p">)</span>
+
+    <span class="c1"># Lagrange's formula inverts M = τ/R(τ). The coefficient of Mʲ⁺¹ in τ is</span>
+    <span class="c1"># that of τʲ in Rʲ⁺¹, divided by j+1.</span>
+    <span class="n">R2</span><span class="p">,</span> <span class="n">power_of_R</span> <span class="o">=</span> <span class="n">times</span><span class="p">(</span><span class="n">R</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">degree</span><span class="p">),</span> <span class="n">R</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">degree</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">degree</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">j</span><span class="p">):</span>
+            <span class="n">series</span><span class="p">[</span><span class="sa">f</span><span class="s2">"m068m</span><span class="si">{</span><span class="n">first_name</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">j</span><span class="o">//</span><span class="mi">2</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">n</span><span class="p">]</span> <span class="o">=</span> <span class="n">power_of_R</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">j</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">power_of_R</span> <span class="o">=</span> <span class="n">times</span><span class="p">(</span><span class="n">power_of_R</span><span class="p">,</span> <span class="n">R2</span><span class="p">,</span> <span class="n">degree</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">residual</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0194.csv" download>Readings (CSV)</a><a href="../data/P0194.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

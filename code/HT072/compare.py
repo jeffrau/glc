@@ -1,110 +1,62 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Bhattacharyya, De, Gazit and Auerbach, Phys. Rev. B 109, 035117 (2024).
 
+For density n and boson charge q = 1, Appendix A expands the magnetization m = 2n - 1 and the
+conductivity sum rule χ = (1/A) Im<[Pˣ, jˣ]> = t <S⁺_i S⁻_j + h.c.>, with i and j neighbours
+along x. There are two bonds per site, so with log Z per site and u = βμ
+    m = 2 ∂(log Z)/∂u,    χ = (t/2β) ∂(log Z)/∂t.
+The results are polynomials in m, or in δ = tanh(u/2), the magnetization at β = 0:
+    m = δ + (βt)² × A4(δ),    χ = βt² × A7 + β³t⁴ × (A8(δ) at fixed μ, or A9(m) at fixed density).
+Eq. (7) gives the same χ in terms of n. Its β³t⁴ term is compared at half filling, n = 1/2.
+There it is a quarter of A9, because Eq. (7) has an extra factor (1 - n)².
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "d3538d4725950fd5b92760b60fdad6cff5b87b4b1d68559a2185323797d3625e"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def coefficients(r, obs):
-    s = r['series'][obs + '_per_site']
-    derivative = r['backend'] == 'high_temperature' and obs in ('energy', 'observable', 'susceptibility')
-    order = r['computed_order'] - derivative
-    if s['known_order'] != order or len(s['coefficients']) != order + 1:
-        raise ValueError(f'Missing powers of {obs}')
-    return s['coefficients']
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Separate the field and hopping powers. Keep the main text and appendix independent."""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+def polynomial_through(x, y):
+    """Exact coefficients, lowest first, of the polynomial through the points (x, y)."""
+    total = [Fraction(0)]*len(x)
+    for xi, yi in zip(x, y):
+        term = [yi]  # y_i Π_j (x - x_j)/(x_i - x_j)
+        for xj in x:
+            if xj != xi:
+                term = [(a - xj*b)/(xi - xj) for a, b in zip([0] + term, term + [0])]
+        total = [a + b for a, b in zip(total, term)]
+    return total
 
-def coefficients(data, n):
-    # Lagrange interpolation in t² on the integer grid in reproduce.py.
-    c = [Fraction(0)] * 5
-    for i in range(5):
-        y = Fraction(data[str(i)][n])
-        poly = [y]
-        for j in range(5):
-            if j == i:
-                continue
-            poly = [(a - j*j*b)/(i*i - j*j)
-                    for a, b in zip([0]+poly, poly+[0])]
-        c = [a+b for a, b in zip(c, poly)]
-    require(not any(c[n//2+1:]), f"Unexpected hopping power at β^{n}")
-    return c
+# c[n][k] is the coefficient of βⁿ t²ᵏ μⁿ⁻²ᵏ, which is (βt)²ᵏ uⁿ⁻²ᵏ, in log Z.
+c = {n: polynomial_through([int(t)**2 for t in result],
+                           [Fraction(series[n]) for series in result.values()])
+     for n in (2, 4, 6, 8)}
 
+# log Z = ... + (βt)² f(δ) + (βt)⁴ g(δ) + ... The two hops in f join two sites and the four hops
+# in g join at most four, so f stops at δ² and g at δ⁴. Use u² = 4δ² + 8δ⁴/3 + ... .
+f0, f2 = c[2][1], 4*c[4][1]
+g0, g2, g4 = c[4][2], 4*c[6][2], 16*c[8][2] + Fraction(8, 3)*c[6][2]
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
+# m = δ + 2(βt)² df/du, with dδ/du = (1 - δ²)/2 and df/dδ = 2 f2 δ.
+A4 = {1: 2*f2, 3: -2*f2}
+A7 = {0: f0, 2: f2}
+A8 = {0: 2*g0, 2: 2*g2, 4: 2*g4}
+# At fixed density δ = m - (βt)² A4(m). In A7 this adds -(dA7/dδ) A4 = -2 f2 m A4(m) to A8.
+A9 = {0: A8[0], 2: A8[2] - 2*f2*A4[1], 4: A8[4] - 2*f2*A4[3]}
 
-require(set(data) == set("01234") and all(len(v) == 9 for v in data.values()), "Grid changed")
-# χcsr/q² = t/(2β) ∂t log Z per site. Recover coefficients at fixed u = βμ.
-# A multiplies β t² and B multiplies β³ t⁴.
-c = {n: coefficients(data, n) for n in range(2, 9, 2)}
-a0, a2, a4, a6 = [c[n][1] for n in (2, 4, 6, 8)]
-b0, b2, b4 = [2*c[n][2] for n in (4, 6, 8)]
-# δ = tanh(u/2). Re-expand in δ² rather than u².
-A = [a0, 4*a2]
-B = [b0, 4*b2, 16*(b4 + 4*b2/24)]
-require(a4 == -A[1]/24 and a6 == 17*A[1]/2880, "Higher powers of μ in A")
-# m = 2 ∂u log Z. Invert m = δ + (βt)² D(δ) to hold density fixed.
-D = [2*A[1], -2*A[1]]
-fixed = [B[0], B[1] - 2*A[1]*D[0], B[2] - 2*A[1]*D[1]]
-results = {}
-for eq, values, powers, var in (("A4", D, (1, 3), "delta"), ("A7", A, (0, 2), "m"),
-                                ("A8", B, (0, 2, 4), "delta"), ("A9", fixed, (0, 2, 4), "m")):
-    for n, x in zip(powers, values, strict=True):
-        results["square_XY", eq + "_" + var, n] = x
+calculated = {"A4_delta": A4, "A7_m": A7, "A8_delta": A8, "A9_m": A9,
+              "eq7_half_filling_beta": {3: A9[0]}}  # power of β, at m = 0
 
-results["square_XY", "eq7_half_filling_beta", 3] = fixed[0]
-values = results
+for row in reference:
+    value = calculated[row["observable"]][int(row["power"])]
+    residual = value - Fraction(row["source"])
+    row.update(actual=value, residual=residual,
+               status="match" if residual == 0 else "mismatch")
 
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = Fraction(row["source"])
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

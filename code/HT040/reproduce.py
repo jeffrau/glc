@@ -1,22 +1,27 @@
-"""Maple-leaf S=½, Table I. Heat capacity and uniform susceptibility in βJ."""
+"""Hutak, Phys. Rev. B 112, 104405 (2025). Maple-leaf lattice antiferromagnet, spin 1/2.
+
+    H = J Σ_<ij> S_i·S_j,  Eq. (1), with J = 1 on all nearest-neighbour bonds.
+High-temperature series per spin for the heat capacity through β¹¹ and for the uniform
+susceptibility through β¹⁰. Table I of the paper goes to β¹⁸.
+"""
 import json
 from math import sqrt
-
 import glc
 
-# Depleted triangular lattice. The supercell translations are (2,1) and (−1,3).
-h = sqrt(3)/2
-cell = glc.unit_cell([2.5, h], [0.5, 3*h])
-for u, v in [(0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (0, 2)]:
-    cell.add_site([u + v/2, v*h])
+# A triangular lattice with one site in seven removed. The vectors are those of the paper.
+s = sqrt(3)
+cell = glc.unit_cell([5/2, s/2], [1/2, 3*s/2])
+for r in ([0, 0], [1, 0], [2, 0], [1/2, s/2], [3/2, s/2], [1, s]):
+    cell.add_site(r)
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
-# Even after symmetry reduction, thermal order eleven exceeds 100,000 clusters.
-calc = glc.high_temperature(model, order=11, symmetry=True, limits=dict(max_clusters=5_000_000))
-calc.add_observable("mz", glc.spin("z"))  # Uniform z susceptibility.
-result = calc.run(threads=4)
-data = dict(heat=result.heat_capacity().coefficients,
-            chi=result.susceptibility("mz").coefficients)
+
+# χ enters log Z as βχh²/2, so χ stops one order before the heat capacity.
+# There are more than the default limit of 100,000 clusters.
+calc = glc.high_temperature(model, order=11, symmetry=True, limits={"max_clusters": 5_000_000})
+calc.add_observable("Sz", glc.spin("z"))
+result = calc.run(threads=8)
 
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump({"C": result.heat_capacity().coefficients,
+               "chi": result.susceptibility("Sz").coefficients}, f)

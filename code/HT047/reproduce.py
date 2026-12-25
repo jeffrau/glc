@@ -1,32 +1,36 @@
-"""XY pair correlations and spherical moments on the cubic lattices."""
-import glc
+"""Betts and Grundke, Can. J. Phys. 58, 1651 (1980). Spin-1/2 XY model on the sc and bcc lattices.
+
+    H = -(J/2) Σ_<ij> (σˣ_i σˣ_j + σʸ_i σʸ_j) = -2J Σ_<ij> (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j),  J = 1.
+High-temperature series in K = βJ for the equal-time correlations <σˣ_0 σˣ_r> at every r,
+through K⁷ (sc) and K⁶ (bcc), and for the energy per spin through K⁹. The paper goes to K⁹.
+"""
 import json
+import glc
 
-sc = glc.unit_cell([1,0,0],[0,1,0],[0,0,1])
-bcc = glc.unit_cell([-1,1,1],[1,-1,1],[1,1,-1])
+# Primitive vectors, and the order of the correlations. For bcc the cube has edge 2.
+lattices = {
+    "sc": ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 7),
+    "bcc": ([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], 6),
+}
 data = {}
-for name,cell,n in [("sc",sc,7),("bcc",bcc,6)]:
-    cell.add_site([0]*3)
-    m = glc.model(cell,spin=.5)
-    m.add_exchange(glc.neighbours(cell),[[-2,0,0],[0,-2,0],[0,0,0]])
-    # Displacement-resolved correlations exceed 100,000 translated graphs.
-    c = glc.high_temperature(m,order=n,limits=dict(max_clusters=8_000_000))
-    c.add_static_structure_factor({"x":glc.spin([2,0,0])})  # Pauli normalization
-    # Energy fixes the first-neighbour series and is cheaper through tenth order.
-    t = glc.high_temperature(m,order=10,arithmetic="rational",symmetry=True,
-                             limits=dict(max_clusters=2_000_000))
-    data[name] = [c.run(threads=1).to_dict()["static_structure"]["covariance"],
-                  t.run(threads=1).energy.coefficients_text]
-# Check the fifth-order radial sums in a different, two-site primitive cell.
-for name,cell in [("sc",glc.unit_cell([0,1,1],[1,0,1],[1,1,0],coordinates="fractional")),
-                  ("bcc",glc.unit_cell([1,0,0],[0,1,0],[0,0,1],coordinates="fractional"))]:
-    cell.add_site([0,0,0])
-    cell.add_site([.5,.5,.5])
-    m = glc.model(cell,spin=.5)
-    m.add_exchange(glc.neighbours(cell),[[-2,0,0],[0,-2,0],[0,0,0]])
-    c = glc.high_temperature(m,order=5,limits=dict(max_clusters=1_000_000))  # Double the translation count.
-    c.add_static_structure_factor({"y":glc.spin([0,2,0])})
-    data[name].append(c.run(threads=1).to_dict()["static_structure"]["covariance"])
+for name, (vectors, order) in lattices.items():
+    cell = glc.unit_cell(*vectors)
+    cell.add_site([0, 0, 0])
+    model = glc.model(cell, spin=0.5)
+    model.add_exchange(glc.neighbours(cell), [[-2, 0, 0], [0, -2, 0], [0, 0, 0]])
 
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+    # Both calculations have more than the default limit of 100,000 clusters.
+    calc = glc.high_temperature(model, order=order, limits={"max_clusters": 8_000_000})
+    calc.add_static_structure_factor({"sigma_x": glc.spin([2, 0, 0])})
+    correlations = calc.run(threads=8).connected_correlations("sigma_x", "sigma_x")
+
+    # Order 10 in ln Z gives the energy through K⁹.
+    calc = glc.high_temperature(model, order=10, arithmetic="rational", symmetry=True,
+                                limits={"max_clusters": 2_000_000})
+    energy = calc.run(threads=8).energy
+
+    data[name] = {"correlations": [[r, [c.real for c in series]] for r, series in correlations.items()],
+                  "energy": energy.coefficients_text}
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

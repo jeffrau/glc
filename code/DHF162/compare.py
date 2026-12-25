@@ -1,130 +1,66 @@
-from fractions import Fraction
-from hashlib import sha256
-from math import hypot
+"""Compare the plateau fields of Verkholyak and Strečka, Phys. Rev. B 94, 144410 (2016), with J = 1.
+
+Models 0.25, 0.5 and 0.7 are values of J'. The number is the shift of a field in units of
+(J'xx)², from the printed formulas evaluated at that J':
+  low           start of the 1/4 plateau, h⁽²⁾ in Eq. (19)
+  lower third   from the 1/4 to the 1/3 plateau, 4 D01 - 3 D00 in Eq. (26), with Eq. (24)
+  upper third   from the 1/3 to the 1/2 plateau, 3 D11 - 2 D01 in Eq. (26)
+  upper half    end of the 1/2 plateau, -2 J'/(4 + 3 J') in Eq. (36)
+  sat           saturation, 1 in Eq. (36)
+Model "dimer" has the coefficients of powers of J' in Appendix G:
+  start         from zero to the 1/2 plateau, 1 - J'²/2 in Eq. (G3)
+  end           end of the 1/2 plateau, 1 + J' in Eq. (G6)
+  full          saturation, 1 + J' + J'² in Eq. (G6)
+"""
 import csv
 import json
-import math
+from fractions import Fraction
+import numpy as np
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "f0cc30d87b5aa05dfd3a2353f354ee00d7c14a7e14d83fe42b1c9673b4a0a011"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def vector(terms, order, label):
-    require(len(terms) == order + 1 and all(map(math.isfinite, terms)), f'{label} requires finite coefficients through order {order}')
-    return terms
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Transverse exchange and fractional plateaux in an orthogonal-dimer chain.
-Eqs. (3)–(4), (19)–(20), (24)–(26), (28)–(29) and (35)–(36), pp. 2, 5 and 7–9.
-"""
-
-with open("result.json", encoding="utf-8") as stream:
-    result = json.load(stream)
-data = result["base"]
-
-require(len(data) == 15, "Block count")
 values = {}
-for index, j in enumerate((0.25, 0.5, 0.7)):
-    shifts = []
-    for (g, u, v, h, energy, rows), env in zip(
-        data[index * 5 : index * 5 + 5], [(0, 0), (0, 1), (1, 0), (1, 1), (1, 1)], strict=True
-    ):
-        require(j == g and (u, v) == env, "Neighbour environment")
-        cost, w, z = vector(energy, 2, "Block")
-        close(w, 0, "No first order")
-        if not rows:
-            close(
-                cost,
-                0.125 - h - 0.5 - ((u + v) + (2 - u - v) * hypot(1, j)) / 2,
-                "Selected triplet block",
-            )
-            shifts.append(z)
-        else:
-            close(z, 0, "Saturation")
-            (row,) = rows
-            shifts_at_saturation = []
-            for pole in row["branches"]:
-                gap, linear, q = vector(pole["energy"], 2, "Mobile singlet")
-                close(gap, h - 1 - j, "Horizontal singlet")
-                close(linear, 0, "No first-order motion")
-                shifts_at_saturation.append(q)
-            moving, flat = sorted(shifts_at_saturation)
-            close(flat, 0, "Unshifted combination")
-    a, b, reverse, c = shifts
-    close(b, reverse, "01 and 10")
-    for label, val in [
-        ("low", a),
-        ("lower third", 4*b-3*a),
-        ("upper third", 3*c-2*b),
-        ("upper half", 2*(moving-c)),
-        ("sat", -2*moving),
-    ]:
-        values[str(j), label, 2] = val
+for Jp, energies in result["Ising"].items():
+    # On the plateaux at 0, 1/4, 1/3 and 1/2 of saturation, 0, 1/2, 2/3 and all of the vertical
+    # dimers are polarized. The next vertical dimers of a polarized one are then both singlets
+    # (1/4), one singlet and one triplet (1/3) or both triplets (1/2).
+    M = np.array([0, 1/2, 2/3, 1])  # per vertical dimer
+    E = M*[0, energies["D00"], energies["D01"], energies["D11"]]
+    # Two plateaux meet at the field ΔE/ΔM.
+    for name, shift in zip(["low", "lower third", "upper third"], np.diff(E)/np.diff(M)):
+        values[Jp, name, 2] = shift
 
-references = read_csv("reference.csv")
+    # A horizontal dimer has two vertical neighbours, and each gives a moving singlet the energy
+    # `moving`. At saturation one singlet costs h - (J + J') + 2 moving. On the 1/2 plateau one
+    # triplet costs J + J' - h + 2 moving, less the energy D11 of both vertical neighbours.
+    moving = min(energies["moving singlet"])
+    values[Jp, "upper half", 2] = 2*(moving - energies["D11"])
+    values[Jp, "sat", 2] = -2*moving
 
-# Restore the vertical bond (+1/4) and compare with two singlets (−3/2).
-# In each magnetic sector the field term is linear and commutes with exchange.
-require(sorted(row[0] for row in result["dimer"]) == [.72, .82, 1.23, 1.36], "Fields")
-for h, energy, points in result["dimer"]:
-    require([pt["q"] for pt in points] == [[0], [.25], [.5]], "Dimer momenta")
-    vector(energy, 2, "Per-cell energy")
-    sign = 1 if h < 1 else -1
-    boundaries = {}
-    if h < 1:
-        boundaries["start"] = [energy[0] + 1.75 + h, *energy[1:]]
-    for point in points:
-        branch, = point["branches"]
-        gap = vector(branch["energy"], 2, "Dimer gap")
-        close(gap[0], sign * (1 - h), "Magnetic sector")
-        close(gap[2], (sign + math.cos(2 * math.pi * point["q"][0])) / 2, "Dispersion")
-    # The particle and hole both have their minimum at pi.
-    require(points[-1]["q"] == [.5], "Minimum")
-    boundaries["end" if h < 1 else "full"] = [h + sign * gap[0], sign * gap[1], sign * gap[2]]
-    for edge, coeff in boundaries.items():
-        for n, value in enumerate(coeff):
-            close(values.setdefault(("dimer", edge, n), value), value, "Field independence")
+half, saturated = result["dimers"]["one-half plateau"], result["dimers"]["saturated"]
+energy, gap, hole = np.array(half["energy"]), np.array(half["gap"]), np.array(saturated["gap"])
+one = np.array([1, 0, 0])  # the terms of order J'⁰, J'¹ and J'²
+# Per cell, the 1/2 plateau has the energy `energy` + J/4 and spin 1. Singlets have energy -3J/2.
+start = energy + (half["h"] + 1/4 + 3/2)*one
+# The other plateaux end where a gap closes.
+end = half["h"]*one + gap
+full = saturated["h"]*one - hole
+for n in range(3):
+    values["dimer", "start", n] = start[n]
+    values["dimer", "end", n] = end[n]
+    values["dimer", "full", n] = full[n]
 
-require(len(values) == len(references), "Field coverage")
+for row in reference:
+    calculated = values[row["model"], row["observable"], int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

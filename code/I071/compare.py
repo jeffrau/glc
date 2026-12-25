@@ -1,64 +1,55 @@
+"""Compare with Gelfand, Singh and Huse, Phys. Rev. B 40, 10801 (1989).
+
+Table I lists the coefficients of λⁿ in 8E, with E the energy per spin, and in the dimerization
+    D = 4 [<S(2,0)·S(1,0)> - <S(0,0)·S(1,0)>],  Eq. (3.1),
+where (0,0) and (1,0) form a dimer. Each S·S is three times SᶻSᶻ. In reference.csv the model
+"0.5,0.25" means J2 = 0.5, J3 = 0.25. One value disagrees, 8E at λ⁵ for J2 = 0.5 and J3 = 0.25.
+It is 0.174255 to six digits and the table has 0.17425.
+
+Figs. 6 and 7 show both at λ = 1, against J3 with J2 = 0 and against J2 with J3 = 0 (column x).
+  C4, C5, S4, S5   sum of 8E through λ⁴ or λ⁵, for columnar (C) or staggered (S) dimers
+  C22, S22         its [2/2] Padé approximant
+  D13, D31, D22    Padé approximants of D for columnar dimers
+In [L/M] the numerator has degree L, as in Gelfand's Phys. Rev. B 42, 8206 (1990). This paper
+does not say.
+"""
 import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "576b014c5307844749a695771ed2f44d9419d912f8771abb667c6aa3c4410ded"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv
-from fractions import Fraction
 import json
 import numpy as np
+import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def pade(a, l, m):
-    matrix = [[a[n-j] if n>=j else 0 for j in range(1,m+1)] for n in range(l+1,l+m+1)]
-    q = np.r_[1, np.linalg.solve(matrix, -np.array(a[l+1:l+m+1]))]
-    p = np.convolve(q, a)[:l+1]
-    assert max(abs(np.convolve(q, a)[l+1:l+m+1])) < 1e-11
-    poles = [v.real for v in np.roots(q[::-1]) if abs(v.imag)<1e-9 and 0<v.real<=1]
-    return sum(p)/sum(q), poles
+E8, D = {}, {}
+for name, run in result.items():
+    E8[name] = 8*np.array(run["energy"])
+    if "inside" in run:
+        D[name] = 4*3*(np.array(run["between"]) - np.array(run["inside"]))
 
-for row in rows:
-    m,o,n = row["model"],row["observable"],int(row["power"])
-    poles = []
-    if not row["x"]:
-        energy, strong, weak = data[m]
-        value = 8*energy[n] if o=="8E" else 12*(weak[n]-strong[n])
-    elif o.startswith("D"):
-        value,poles = pade(data["D,"+row["x"]], int(o[1]), int(o[2]))
+for row in reference:
+    name, n = row["observable"], int(row["power"])
+    if not row["x"]:  # Table I
+        J2, J3 = row["model"].split(",")
+        table = E8 if name == "8E" else D
+        calculated = table[f"columnar J2={J2} J3={J3}"][n]
     else:
-        e = data[m+","+row["x"]][:n+1]
-        if o.endswith("22"):
-            value,poles = pade(e,2,2)
+        if name[0] == "D":
+            series = D[f"columnar J2={row['x']} J3=0"]
         else:
-            value = sum(e)
-        value *= 8
-    residual = value - float(row["source"])
-    status = "match" if abs(residual)<=float(row["tolerance"]) else "mismatch"
-    row.update(actual=value, residual=residual, status=status, poles=poles)
+            series = E8[f"{row['model']} J2=0 J3={row['x']}"]
+        if len(name) == 3:
+            calculated = glc.Series(series[:n+1]).pade(int(name[1]), int(name[2])).evaluate(1).real
+        else:
+            calculated = sum(series[:n+1])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

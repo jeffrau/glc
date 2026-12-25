@@ -1,53 +1,28 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Elstner and Young, Phys. Rev. B 50, 6871 (1994), Table 1.
 
+The table lists integers a_n for the heat capacity and the susceptibility per spin,
+    4C and 4χ = Σ a_n (β/4)ⁿ/n!
+so a_n is 4ⁿ⁺¹ n! times the coefficient of βⁿ in C or χ.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "da41fddf863464e378d7d1a174b3a36fb6a50965275bc9bb3923f934cbb1e2fe"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare the Table 1 integers for 4C and 4χ at identical powers."""
-import csv, json
 from fractions import Fraction
 from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    value = series[model][observable][n]
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value) * 4**(n+1) * factorial(n)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    n = int(row["power"])
+    calculated = 4**(n+1) * factorial(n) * Fraction(result[row["model"]][row["observable"]][n])
+    residual = calculated - int(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

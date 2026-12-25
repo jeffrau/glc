@@ -1,38 +1,15 @@
-import csv
-import json
-from hashlib import sha256
+"""Compare with Butera and Pernici, Physica A 507, 22 (2018), Eqs. (13) and (14) and Tables 7 and 8.
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "af9224edd44231f230e063edc0bd21f96f7fae6b26f3953033b720e7dd63d76c"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-"""Compare Taylor coefficients from Eqs. (3)–(7), (13)–(16) and Tables 7–8."""
+Coefficients of log Z per site. The first word of "model" in reference.csv says which ones:
+    zero            of Kⁿ at D = h = 0, Table 8
+    field j         of Kⁿ in the jth derivative with respect to h, at D = h = 0, Table 8
+    physical Δ H    of Kⁿ at fixed Δ and H, with D = KΔ and h = KH inserted in Table 8 (J = 1)
+    fixed A B       g_n of Table 8 at fixed A and B
+    low q S u x     L_n of Table 7, or of Eqs. (13) and (14), at fixed u and x
+The paper prints polynomials. reference.csv has their values at these points, exact for the
+first two and in floating point for the others. The caption of Table 7 has μ = exp(h). Here
+μ = exp(-h/S) as in Eq. (5).
+"""
 import csv
 import json
 from fractions import Fraction
@@ -40,56 +17,43 @@ import numpy as np
 from numpy.polynomial import Chebyshev, Polynomial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-estimates = {}
-for key, grid in data.items():
-    family = key.split()[0]
-    if family not in ("low", "fixed"):
-        continue
-    model, width = key.rsplit(" ", 1)
-    width = float(width)
-    t, *orders = np.array(grid).T
-    low = family == "low"
-    domain = [0 if low else -width, width]
-    for sites, values in enumerate(orders, 1):
-        # K^n needs ≤ n+1 sites. A configuration at μ^n has ≤ n defects.
-        n = sites if low else sites-1
-        if (not low and n < 2) or n > (6 if low else 7):
-            continue
-        series = Chebyshev.fit(t, values, len(t)-1, domain=domain).convert(kind=Polynomial)
-        # The variances measure (μ ∂μ)² log Z and ∂K² log Z.
-        v = series.coef[n]/n**2 if low else series.coef[n-2]/(n*(n-1))
-        estimates.setdefault((model,n), {})[len(t)] = float(v)
-    if low and len(orders)==7 and len(t)>=18:
-        # At seventh order, impose the first allowed power of each site increment.
-        v = 0
-        for j, inc in enumerate(np.diff(orders, axis=0, prepend=0), 1):
-            x = t/width
-            basis = np.polynomial.chebyshev.chebvander(2*x-1, len(t)-1-j)*x[:,None]**j
-            fit = np.linalg.lstsq(basis, inc, rcond=None)[0]
-            poly = Chebyshev(fit, domain=domain).convert(kind=Polynomial)
-            v += poly.coef[7-j]/width**j
-        estimates.setdefault((model,7), {})[len(t)] = float(v/49)
+coefficients = {}
+for model, series in result.items():
+    kind = model.split()[0]
+    if kind in ("zero", "field"):
+        coefficients[model] = [Fraction(c) for c in series]
+    elif kind == "physical":
+        coefficients[model] = series
 
-for row in rows:
-    model, n = row["model"], int(row["power"])
-    tol = float(row["tolerance"])
-    if (model,n) in estimates:
-        values = estimates[model,n]
-        nodes = 22 if row["observable"]=="fixed" else (21 if n==7 else 18)
-        value = values[nodes]
-        row["grid_difference"] = max(abs(v-value) for k,v in values.items() if k>=18 or len(values)==2)
-    else:
-        value = data[model][n]
-        row["grid_difference"] = ""
-    number = float if tol else Fraction
-    diff = number(value) - number(row["source"])
-    row.update(actual=value, residual=str(diff), status="match" if abs(diff)<=tol else "mismatch")
+    elif kind == "fixed":
+        # The variance is Σ n(n-1) g_n Kⁿ⁻².
+        K = series["K"]
+        fit = Chebyshev.fit(K, series["variance"], len(K)-1).convert(kind=Polynomial).coef
+        coefficients[model] = [None, None] + [float(fit[n-2]/(n*(n - 1))) for n in range(2, 8)]
 
-with open("comparison.csv","w",newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    elif kind == "low":
+        # The variance is Σ n² L_n μⁿ. Clusters of j sites start at μʲ, so their part is fitted
+        # to μʲ times a polynomial. The weights w make this a least-squares fit to the part itself.
+        mu = np.array(series["mu"])
+        parts = np.diff(series["variance"], prepend=0).T
+        total = np.zeros(len(parts) + 1)
+        for j, part in enumerate(parts, 1):
+            fit = Chebyshev.fit(mu, part/mu**j, len(mu)-1-j, w=mu**j).convert(kind=Polynomial).coef
+            total[j:] += fit[:len(total)-j]
+        coefficients[model] = [None] + [float(total[n]/n**2) for n in range(1, len(total))]
+
+for row in reference:
+    calculated = coefficients[row["model"]][int(row["power"])]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

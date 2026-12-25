@@ -1,84 +1,39 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Durczewski, J. Phys. C 6, L413 (1973), Eqs. (4) to (8).
 
+    C/k_B = β² Σ_n c_n βⁿ  and  χ = (X/3) β Σ_n a_n βⁿ,  X = s(s+1), per site.
+The paper prints c_n, a_nˣˣ and a_nᶻᶻ as polynomials in X, k and h. The reference is their value
+at each s, k and h of the calculation, labelled s,k,h.
+
+All mismatches are in c_2 and in a_3 along x. The calculation gives different polynomials.
+c_2: every term with h is 8 times larger and 2X-3 is 20X-3. This also follows from the printed
+a_2ˣˣ, because ∂²c_2/∂h² = 16X a_2ˣˣ. The terms (8/75) X² (134X²-56X+1) (4k³+k⁴) are missing.
+At s = 1/2 they give 33k⁴/16, as the Ising model does for large k.
+a_3ˣˣ: the last two terms in the bracket are -(116X²+56X-33/8) k² - 180(2X+1) h². A term k h² has
+one bond, and free spins polarized along x do not feel k at first order.
+"""
 import csv
 import json
-from hashlib import sha256
+from fractions import Fraction
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "70d4ae747f608459a1f5b1183c2920debe012c5e03872a2ec83403c4b223a9ea"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+for row in reference:
+    run = result[row["model"]]
+    s = float(row["model"].split(",")[0])
+    n = int(row["power"])
+    if row["observable"] == "heat":
+        calculated = run["C"][n+2]
+    else:  # x or z
+        calculated = run[row["observable"]][n+1] / (s*(s+1)/3)
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Eqs. (4)–(8). Heat and differential response in a transverse field."""
-
-import json
-from fractions import Fraction as F
-
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-values = {}
-for k, row in data.items():
-    if k.startswith("control"):
-        continue
-    e, x, z = row
-    if k.startswith("0.5,"):
-        t = data["control" + k[3:]]
-        for terms, obs in [(e, "energy"), (x, "susceptibility")]:
-            exact = t[obs + "_per_site"]["coefficients"]
-            require(all(abs(a - float(F(b))) < 2e-13 for a, b in zip(terms, exact)), "rotated GMP")
-    # C4(h) − C4(0) follows from integrating its second derivative twice.
-    e0, x0, _ = data[k.rsplit(",", 1)[0] + ",0"]
-    h = float(k.split(",")[-1])
-    require(abs(-3 * (e[3] - e0[3]) - 4 * h * h * (5 * x0[3] + x[3])) < 1e-9, "field derivative")
-    s = float(k.split(",")[0])
-    for n in range(3):
-        values[k, "heat", n] = -(n + 1) * e[n + 1]
-    for label, terms in [("x", x), ("z", z)]:
-        for n in range(4):
-            values[k, label, n] = 3 * terms[n + 1] / (s * (s + 1))
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(F(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

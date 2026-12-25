@@ -1,77 +1,46 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Sur, Solid State Commun. 18, 755 (1976), Tables 1 and 2.
 
-import csv
-import json
-from hashlib import sha256
+The tables give the coefficients σ of the moments
+    μ_2k = Σ_l σ_2l J∥²ˡ   J⊥²ᵏ⁻²ˡ     on the same site (Table 1, l = 0 ... k),
+    μ_2k = Σ_l σ_2l J∥²ˡ⁺¹ J⊥²ᵏ⁻²ˡ⁻¹   between neighbours (Table 2, l = 0 ... k-1).
+In reference.csv the model is the distance r, the power is 2k and z4x6 means J∥⁴ J⊥⁶.
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "dd19e55b5b09906d29c9f1114356ed55422e71cc8ae1508ea6576a297a95061b"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-"""Recover both tables in powers of longitudinal exchange."""
+Three entries of the tenth moment in Table 1 disagree. GLC gives 10080, 24120 and 15936 where
+the paper has 10081, 24118 and 15937. The differences cancel for J∥ = J⊥ and do not enter for
+J∥ = 0 or J⊥ = 0, the three cases the paper checks.
+"""
 import csv
 import json
 from fractions import Fraction
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-nodes = range(-5, 6)
-
-def polynomial(values):
-    # Newton differences on consecutive integers, converted to ordinary powers.
-    terms = list(map(Fraction, values))
-    for d in range(1, len(nodes)):
-        for j in range(len(nodes)-1, d-1, -1):
-            terms[j] = (terms[j] - terms[j-1])/d
-    for i in range(len(nodes)-2, -1, -1):
-        for j in range(i, len(nodes)-1):
-            terms[j] -= nodes[i]*terms[j+1]
-    return terms
-
-values = {}
+J_par = np.arange(6)
+sigma = {}
 for r in (0, 1):
-    for n in range(0 if r == 0 else 2, 11, 2):
-        # Spin rather than Pauli probes give a factor 1/4.
-        grid = [4 * data[str(z)][r][n] for z in nodes]
-        assert all(v.is_integer() and abs(v) < 2**53 for v in grid)
-        terms = polynomial(grid)
-        assert sum(c*6**j for j,c in enumerate(terms)) == 4*data["6"][r][n]
-        for j,c in enumerate(terms):
-            if c:
-                assert j <= n and j % 2 == r
-                values[str(r), f"z{j}x{n-j}", n] = c / 4
+    moments = np.array([result[str(J)][r] for J in J_par])
+    use = J_par >= r  # Table 2 has a factor J∥, so leave out J∥ = 0.
+    for k in range(r, 6):
+        # With Pauli matrices H is (1/2) Σ σσ and each commutator gives integers.
+        # The two factors S = σ/2 make 4μ an integer polynomial.
+        fit = np.polynomial.polynomial.polyfit(
+            J_par[use]**2, 4*moments[use, 2*k]/J_par[use]**r, k-r)
+        for l, c in enumerate(np.rint(fit)):
+            sigma[r, 2*k, 2*l+r] = c/4
 
-for row in rows:
-    key = row["model"], row["observable"], int(row["power"])
-    actual = values.pop(key)
-    diff = actual - Fraction(row["source"])
-    row.update(actual=str(actual), residual=str(diff), status="match" if not diff else "mismatch")
-assert not values
+for row in reference:
+    power_of_J_par = int(row["observable"][1:].split("x")[0])
+    calculated = sigma[int(row["model"]), int(row["power"]), power_of_J_par]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

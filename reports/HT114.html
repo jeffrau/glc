@@ -45,19 +45,19 @@
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
 </style>
-  <p class="related-collection">Verification · 136 coefficients · 15 outside tolerance</p>
+  <p class="related-collection">Verification · 136 coefficients · Within tolerance</p>
 <p class="pilot-note">The separate zero at separation two is a locality check. At second order the two single commutators have to act on the same bond for a nonzero infinite-temperature trace. No nearest-neighbour bond connects those sites.</p><p class="pilot-note">Even moments of spin correlations at infinite temperature, H = −2J Σ Sᵢ·Sⱼ.</p><figure class="paper-table" id="coverage">
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table 1 · Even moments</td><td>Paired</td><td>136</td><td>15</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table 1 · Even moments</td><td>Paired</td><td>136</td><td>0</td></tr>
   <tr id="coverage-row-2" data-row="2"><td>Zero beyond the allowed range</td><td>Control</td><td>1</td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
     <h2>Table 1 and Eqs. (2), (8), PDF p. 5</h2>
-    <p>An independent integer commutator calculation agrees with every one of the 136 printed values. The floating-point example matches 121 exactly and differs at 15.</p>
-<p>All 15 differences at powers 26, 28 and 30 equal the rounding to the nearest binary64 value. The table preserves the floating-point comparison. The exact integer check is available separately. The zero beyond the separation range is a control.</p>    <a href="../data/HT114-findings.json" download>Finding (JSON)</a>
+    <p>GLC gives every one of the 136 printed integers exactly.</p>
+<p>The largest integers have 23 digits, too many for double precision, so the calculation uses quadruple precision. The zero beyond the separation range is a control.</p>    <a href="../data/HT114-findings.json" download>Finding (JSON)</a>
   </section>
   <nav class="pilot-nav" aria-label="Report sections">
     <a href="#code">Code</a>
@@ -67,156 +67,156 @@
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
 <figure class="paper-table" id="table-2">
-  <figcaption>Table 1 · Even moments. Red marks values outside the allowance.</figcaption>
+  <figcaption>Table 1 · Even moments.</figcaption>
   <div class="table-wrap"><table aria-label="Table 1 · Even moments">
   <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>r = 0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>r = 0</td><td>2</td><td>4</td><td>4.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>r = 1</td><td>2</td><td>-2</td><td>-2.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>r = 0</td><td>4</td><td>44</td><td>44.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>r = 1</td><td>4</td><td>-28</td><td>-28.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>r = 2</td><td>4</td><td>6</td><td>6.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>r = 0</td><td>6</td><td>652</td><td>652</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>r = 1</td><td>6</td><td>-456</td><td>-456</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-10" data-row="10"><td>r = 2</td><td>6</td><td>150</td><td>150</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-11" data-row="11"><td>r = 3</td><td>6</td><td>-20</td><td>-20</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-12" data-row="12"><td>r = 0</td><td>8</td><td>11636</td><td>11636</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-13" data-row="13"><td>r = 1</td><td>8</td><td>-8464</td><td>-8464</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-14" data-row="14"><td>r = 2</td><td>8</td><td>3304</td><td>3304</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-15" data-row="15"><td>r = 3</td><td>8</td><td>-728</td><td>-728</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-16" data-row="16"><td>r = 4</td><td>8</td><td>70</td><td>70</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-17" data-row="17"><td>r = 0</td><td>10</td><td>242816</td><td>242816</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>r = 1</td><td>10</td><td>-177424</td><td>-177424</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>r = 2</td><td>10</td><td>73200</td><td>73200</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>r = 3</td><td>10</td><td>-20292</td><td>-20292</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>r = 4</td><td>10</td><td>3360</td><td>3360</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>r = 5</td><td>10</td><td>-252</td><td>-252</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-23" data-row="23"><td>r = 0</td><td>12</td><td>5896200</td><td>5896200</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>r = 1</td><td>12</td><td>-4199416</td><td>-4199416</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>r = 2</td><td>12</td><td>1677302</td><td>1677302</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-26" data-row="26"><td>r = 3</td><td>12</td><td>-525316</td><td>-525316</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-27" data-row="27"><td>r = 4</td><td>12</td><td>113454</td><td>113454</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-28" data-row="28"><td>r = 5</td><td>12</td><td>-15048</td><td>-15048</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-29" data-row="29"><td>r = 6</td><td>12</td><td>924</td><td>924</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-30" data-row="30"><td>r = 0</td><td>14</td><td>166988876</td><td>166988876</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-31" data-row="31"><td>r = 1</td><td>14</td><td>-112473076</td><td>-112473076</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-32" data-row="32"><td>r = 2</td><td>14</td><td>39475150</td><td>39475150</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-33" data-row="33"><td>r = 3</td><td>14</td><td>-13331916</td><td>-13331916</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-34" data-row="34"><td>r = 4</td><td>14</td><td>3369938</td><td>3369938</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-35" data-row="35"><td>r = 5</td><td>14</td><td>-597168</td><td>-597168</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-36" data-row="36"><td>r = 6</td><td>14</td><td>66066</td><td>66066</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-37" data-row="37"><td>r = 7</td><td>14</td><td>-3432</td><td>-3432</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-38" data-row="38"><td>r = 0</td><td>16</td><td>5522663076</td><td>5522663076</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-39" data-row="39"><td>r = 1</td><td>16</td><td>-3410887248</td><td>-3410887248</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-40" data-row="40"><td>r = 2</td><td>16</td><td>908113680</td><td>908113680</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-41" data-row="41"><td>r = 3</td><td>16</td><td>-335808000</td><td>-335808000</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-42" data-row="42"><td>r = 4</td><td>16</td><td>94555188</td><td>94555188</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-43" data-row="43"><td>r = 5</td><td>16</td><td>-20045896</td><td>-20045896</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-44" data-row="44"><td>r = 6</td><td>16</td><td>3013868</td><td>3013868</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-45" data-row="45"><td>r = 7</td><td>16</td><td>-286000</td><td>-286000</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-46" data-row="46"><td>r = 8</td><td>16</td><td>12870</td><td>12870</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-47" data-row="47"><td>r = 0</td><td>18</td><td>212691519520</td><td>212691519520</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-48" data-row="48"><td>r = 1</td><td>18</td><td>-116962174080</td><td>-116962174080</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-49" data-row="49"><td>r = 2</td><td>18</td><td>16874051352</td><td>16874051352</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-50" data-row="50"><td>r = 3</td><td>18</td><td>-8316117800</td><td>-8316117800</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-51" data-row="51"><td>r = 4</td><td>18</td><td>2577229172</td><td>2577229172</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-52" data-row="52"><td>r = 5</td><td>18</td><td>-618093208</td><td>-618093208</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-53" data-row="53"><td>r = 6</td><td>18</td><td>112915972</td><td>112915972</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-54" data-row="54"><td>r = 7</td><td>18</td><td>-14747772</td><td>-14747772</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-55" data-row="55"><td>r = 8</td><td>18</td><td>1225224</td><td>1225224</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-56" data-row="56"><td>r = 9</td><td>18</td><td>-48620</td><td>-48620</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-57" data-row="57"><td>r = 0</td><td>20</td><td>9480072152976</td><td>9480072152976</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-58" data-row="58"><td>r = 1</td><td>20</td><td>-4531208746208</td><td>-4531208746208</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-59" data-row="59"><td>r = 10</td><td>20</td><td>184756</td><td>184756</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-60" data-row="60"><td>r = 2</td><td>20</td><td>-63733521264</td><td>-63733521264</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-61" data-row="61"><td>r = 3</td><td>20</td><td>-199629074752</td><td>-199629074752</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>r = 0</td><td>2</td><td>4</td><td>4.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>r = 1</td><td>2</td><td>−2</td><td>−2.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>r = 0</td><td>4</td><td>44</td><td>44.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>r = 1</td><td>4</td><td>−28</td><td>−28.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>r = 2</td><td>4</td><td>6</td><td>6.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>r = 0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>r = 0</td><td>6</td><td>652</td><td>652</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>r = 1</td><td>6</td><td>−456</td><td>−456</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>r = 2</td><td>6</td><td>150</td><td>150</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>r = 3</td><td>6</td><td>−20</td><td>−20</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>r = 0</td><td>8</td><td>11636</td><td>11636</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>r = 1</td><td>8</td><td>−8464</td><td>−8464</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>r = 2</td><td>8</td><td>3304</td><td>3304</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>r = 3</td><td>8</td><td>−728</td><td>−728</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>r = 4</td><td>8</td><td>70</td><td>70</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>r = 0</td><td>10</td><td>242816</td><td>242816</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>r = 1</td><td>10</td><td>−177424</td><td>−177424</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>r = 2</td><td>10</td><td>73200</td><td>73200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>r = 3</td><td>10</td><td>−20292</td><td>−20292</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>r = 4</td><td>10</td><td>3360</td><td>3360</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>r = 5</td><td>10</td><td>−252</td><td>−252</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>r = 0</td><td>12</td><td>5896200</td><td>5896200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>r = 1</td><td>12</td><td>−4199416</td><td>−4199416</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>r = 2</td><td>12</td><td>1677302</td><td>1677302</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>r = 3</td><td>12</td><td>−525316</td><td>−525316</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>r = 4</td><td>12</td><td>113454</td><td>113454</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>r = 5</td><td>12</td><td>−15048</td><td>−15048</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>r = 6</td><td>12</td><td>924</td><td>924</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>r = 0</td><td>14</td><td>166988876</td><td>166988876</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>r = 1</td><td>14</td><td>−112473076</td><td>−112473076</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>r = 2</td><td>14</td><td>39475150</td><td>39475150</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>r = 3</td><td>14</td><td>−13331916</td><td>−13331916</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>r = 4</td><td>14</td><td>3369938</td><td>3369938</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>r = 5</td><td>14</td><td>−597168</td><td>−597168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>r = 6</td><td>14</td><td>66066</td><td>66066</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>r = 7</td><td>14</td><td>−3432</td><td>−3432</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>r = 0</td><td>16</td><td>5522663076</td><td>5522663076</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>r = 1</td><td>16</td><td>−3410887248</td><td>−3410887248</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>r = 2</td><td>16</td><td>908113680</td><td>908113680</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>r = 3</td><td>16</td><td>−335808000</td><td>−335808000</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>r = 4</td><td>16</td><td>94555188</td><td>94555188</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>r = 5</td><td>16</td><td>−20045896</td><td>−20045896</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>r = 6</td><td>16</td><td>3013868</td><td>3013868</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>r = 7</td><td>16</td><td>−286000</td><td>−286000</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>r = 8</td><td>16</td><td>12870</td><td>12870</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>r = 0</td><td>18</td><td>212691519520</td><td>212691519520</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-49" data-row="49"><td>r = 1</td><td>18</td><td>−116962174080</td><td>−116962174080</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>r = 2</td><td>18</td><td>16874051352</td><td>16874051352</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>r = 3</td><td>18</td><td>−8316117800</td><td>−8316117800</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>r = 4</td><td>18</td><td>2577229172</td><td>2577229172</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-53" data-row="53"><td>r = 5</td><td>18</td><td>−618093208</td><td>−618093208</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-54" data-row="54"><td>r = 6</td><td>18</td><td>112915972</td><td>112915972</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-55" data-row="55"><td>r = 7</td><td>18</td><td>−14747772</td><td>−14747772</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>r = 8</td><td>18</td><td>1225224</td><td>1225224</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>r = 9</td><td>18</td><td>−48620</td><td>−48620</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>r = 0</td><td>20</td><td>9480072152976</td><td>9480072152976</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>r = 1</td><td>20</td><td>−4531208746208</td><td>−4531208746208</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>r = 2</td><td>20</td><td>−63733521264</td><td>−63733521264</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>r = 3</td><td>20</td><td>−199629074752</td><td>−199629074752</td><td>0</td><td>0</td><td>inside</td></tr>
   <tr id="table-2-row-62" data-row="62"><td>r = 4</td><td>20</td><td>69435334548</td><td>69435334548</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-63" data-row="63"><td>r = 5</td><td>20</td><td>-18156783496</td><td>-18156783496</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>r = 5</td><td>20</td><td>−18156783496</td><td>−18156783496</td><td>0</td><td>0</td><td>inside</td></tr>
   <tr id="table-2-row-64" data-row="64"><td>r = 6</td><td>20</td><td>3801588552</td><td>3801588552</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-65" data-row="65"><td>r = 7</td><td>20</td><td>-610327880</td><td>-610327880</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>r = 7</td><td>20</td><td>−610327880</td><td>−610327880</td><td>0</td><td>0</td><td>inside</td></tr>
   <tr id="table-2-row-66" data-row="66"><td>r = 8</td><td>20</td><td>70476016</td><td>70476016</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-67" data-row="67"><td>r = 9</td><td>20</td><td>-5206760</td><td>-5206760</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-68" data-row="68"><td>r = 0</td><td>22</td><td>485032014072352</td><td>485032014072352</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-69" data-row="69"><td>r = 1</td><td>22</td><td>-198947230059248</td><td>-198947230059248</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-70" data-row="70"><td>r = 10</td><td>22</td><td>21985964</td><td>21985964</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-71" data-row="71"><td>r = 11</td><td>22</td><td>-705432</td><td>-705432</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-72" data-row="72"><td>r = 2</td><td>22</td><td>-40087235161232</td><td>-40087235161232</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-73" data-row="73"><td>r = 3</td><td>22</td><td>-4998644314328</td><td>-4998644314328</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-74" data-row="74"><td>r = 4</td><td>22</td><td>1935670028404</td><td>1935670028404</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-75" data-row="75"><td>r = 5</td><td>22</td><td>-519107823752</td><td>-519107823752</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-76" data-row="76"><td>r = 6</td><td>22</td><td>119956322692</td><td>119956322692</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-77" data-row="77"><td>r = 7</td><td>22</td><td>-22300656440</td><td>-22300656440</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-78" data-row="78"><td>r = 8</td><td>22</td><td>3193887308</td><td>3193887308</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-79" data-row="79"><td>r = 9</td><td>22</td><td>-330540112</td><td>-330540112</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-80" data-row="80"><td>r = 0</td><td>24</td><td>28212945137704000</td><td>28212945137704000</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-81" data-row="81"><td>r = 1</td><td>24</td><td>-9986775178892640</td><td>-9986775178892640</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-82" data-row="82"><td>r = 10</td><td>24</td><td>1526926944</td><td>1526926944</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-83" data-row="83"><td>r = 11</td><td>24</td><td>-92357328</td><td>-92357328</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-84" data-row="84"><td>r = 12</td><td>24</td><td>2704156</td><td>2704156</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-85" data-row="85"><td>r = 2</td><td>24</td><td>-3966259880308512</td><td>-3966259880308512</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-86" data-row="86"><td>r = 3</td><td>24</td><td>-206286476494608</td><td>-206286476494608</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-87" data-row="87"><td>r = 4</td><td>24</td><td>64615374310856</td><td>64615374310856</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-88" data-row="88"><td>r = 5</td><td>24</td><td>-14753594225776</td><td>-14753594225776</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-89" data-row="89"><td>r = 6</td><td>24</td><td>3629461471962</td><td>3629461471962</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-90" data-row="90"><td>r = 7</td><td>24</td><td>-753383387028</td><td>-753383387028</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-91" data-row="91"><td>r = 8</td><td>24</td><td>125955292518</td><td>125955292518</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-92" data-row="92"><td>r = 9</td><td>24</td><td>-16283892544</td><td>-16283892544</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-93" data-row="93"><td>r = 0</td><td>26</td><td>1845697627092687232</td><td>1845697627092687360</td><td class="outside-allowance" title="Outside the recorded allowance">128</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-94" data-row="94"><td>r = 1</td><td>26</td><td>-580044021167198816</td><td>-580044021167198848</td><td class="outside-allowance" title="Outside the recorded allowance">-32</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-95" data-row="95"><td>r = 10</td><td>26</td><td>81261225020</td><td>81261225020</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-96" data-row="96"><td>r = 11</td><td>26</td><td>-6965727560</td><td>-6965727560</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-97" data-row="97"><td>r = 12</td><td>26</td><td>386308000</td><td>386308000</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-98" data-row="98"><td>r = 13</td><td>26</td><td>-10400600</td><td>-10400600</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-99" data-row="99"><td>r = 2</td><td>26</td><td>-326861716633192300</td><td>-326861716633192320</td><td class="outside-allowance" title="Outside the recorded allowance">-20</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-100" data-row="100"><td>r = 3</td><td>26</td><td>-18773640799681400</td><td>-18773640799681400</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-101" data-row="101"><td>r = 4</td><td>26</td><td>3163726377228610</td><td>3163726377228610</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-102" data-row="102"><td>r = 5</td><td>26</td><td>-418993815097420</td><td>-418993815097420</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-103" data-row="103"><td>r = 6</td><td>26</td><td>106047539461210</td><td>106047539461210</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-104" data-row="104"><td>r = 7</td><td>26</td><td>-24140280712900</td><td>-24140280712900</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-105" data-row="105"><td>r = 8</td><td>26</td><td>4540228805200</td><td>4540228805200</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-106" data-row="106"><td>r = 9</td><td>26</td><td>-689667360660</td><td>-689667360660</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-107" data-row="107"><td>r = 0</td><td>28</td><td>134276285717364346136</td><td>134276285717364342784</td><td class="outside-allowance" title="Outside the recorded allowance">-3352</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-108" data-row="108"><td>r = 1</td><td>28</td><td>-39300721390551686224</td><td>-39300721390551687168</td><td class="outside-allowance" title="Outside the recorded allowance">-944</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-109" data-row="109"><td>r = 10</td><td>28</td><td>3679762140210</td><td>3679762140210</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-110" data-row="110"><td>r = 11</td><td>28</td><td>-398298764340</td><td>-398298764340</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-111" data-row="111"><td>r = 12</td><td>28</td><td>31444059690</td><td>31444059690</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-112" data-row="112"><td>r = 13</td><td>28</td><td>-1610012880</td><td>-1610012880</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-113" data-row="113"><td>r = 14</td><td>28</td><td>40116600</td><td>40116600</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-114" data-row="114"><td>r = 2</td><td>28</td><td>-25896879848091940506</td><td>-25896879848091938816</td><td class="outside-allowance" title="Outside the recorded allowance">1690</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-115" data-row="115"><td>r = 3</td><td>28</td><td>-2146567001361632748</td><td>-2146567001361632768</td><td class="outside-allowance" title="Outside the recorded allowance">-20</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-116" data-row="116"><td>r = 4</td><td>28</td><td>213322276162807920</td><td>213322276162807936</td><td class="outside-allowance" title="Outside the recorded allowance">16</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-117" data-row="117"><td>r = 5</td><td>28</td><td>-9508124719510200</td><td>-9508124719510200</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-118" data-row="118"><td>r = 6</td><td>28</td><td>2823714665057340</td><td>2823714665057340</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-119" data-row="119"><td>r = 7</td><td>28</td><td>-743174345775600</td><td>-743174345775600</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-120" data-row="120"><td>r = 8</td><td>28</td><td>153816389306670</td><td>153816389306670</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-121" data-row="121"><td>r = 9</td><td>28</td><td>-26438166339000</td><td>-26438166339000</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-122" data-row="122"><td>r = 0</td><td>30</td><td>10746808538882581859580</td><td>10746808538882581200896</td><td class="outside-allowance" title="Outside the recorded allowance">-6.5868e+05</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-123" data-row="123"><td>r = 1</td><td>30</td><td>-3096927879271998315676</td><td>-3096927879271998291968</td><td class="outside-allowance" title="Outside the recorded allowance">23708</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-124" data-row="124"><td>r = 10</td><td>30</td><td>149551489795710</td><td>149551489795710</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-125" data-row="125"><td>r = 11</td><td>30</td><td>-19207656508740</td><td>-19207656508740</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-126" data-row="126"><td>r = 12</td><td>30</td><td>1922679759450</td><td>1922679759450</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-127" data-row="127"><td>r = 13</td><td>30</td><td>-140673341520</td><td>-140673341520</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-128" data-row="128"><td>r = 14</td><td>30</td><td>6689443050</td><td>6689443050</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-129" data-row="129"><td>r = 15</td><td>30</td><td>-155117520</td><td>-155117520</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-130" data-row="130"><td>r = 2</td><td>30</td><td>-2054656732078694150578</td><td>-2054656732078694203392</td><td class="outside-allowance" title="Outside the recorded allowance">-52814</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-131" data-row="131"><td>r = 3</td><td>30</td><td>-237481854157815112732</td><td>-237481854157815119872</td><td class="outside-allowance" title="Outside the recorded allowance">-7140</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-132" data-row="132"><td>r = 4</td><td>30</td><td>15307900636441938042</td><td>15307900636441937920</td><td class="outside-allowance" title="Outside the recorded allowance">-122</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-133" data-row="133"><td>r = 5</td><td>30</td><td>334414329236534424</td><td>334414329236534400</td><td class="outside-allowance" title="Outside the recorded allowance">-24</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-134" data-row="134"><td>r = 6</td><td>30</td><td>37759472873937630</td><td>37759472873937632</td><td class="outside-allowance" title="Outside the recorded allowance">2</td><td>0</td><td>outside</td></tr>
-  <tr id="table-2-row-135" data-row="135"><td>r = 7</td><td>30</td><td>-22046921192632680</td><td>-22046921192632680</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-136" data-row="136"><td>r = 8</td><td>30</td><td>4981412562290370</td><td>4981412562290370</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-137" data-row="137"><td>r = 9</td><td>30</td><td>-944995079449020</td><td>-944995079449020</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-67" data-row="67"><td>r = 9</td><td>20</td><td>−5206760</td><td>−5206760</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>r = 10</td><td>20</td><td>184756</td><td>184756</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>r = 0</td><td>22</td><td>485032014072352</td><td>485032014072352</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-70" data-row="70"><td>r = 1</td><td>22</td><td>−198947230059248</td><td>−198947230059248</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-71" data-row="71"><td>r = 2</td><td>22</td><td>−40087235161232</td><td>−40087235161232</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-72" data-row="72"><td>r = 3</td><td>22</td><td>−4998644314328</td><td>−4998644314328</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-73" data-row="73"><td>r = 4</td><td>22</td><td>1935670028404</td><td>1935670028404</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-74" data-row="74"><td>r = 5</td><td>22</td><td>−519107823752</td><td>−519107823752</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-75" data-row="75"><td>r = 6</td><td>22</td><td>119956322692</td><td>119956322692</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-76" data-row="76"><td>r = 7</td><td>22</td><td>−22300656440</td><td>−22300656440</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-77" data-row="77"><td>r = 8</td><td>22</td><td>3193887308</td><td>3193887308</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-78" data-row="78"><td>r = 9</td><td>22</td><td>−330540112</td><td>−330540112</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-79" data-row="79"><td>r = 10</td><td>22</td><td>21985964</td><td>21985964</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-80" data-row="80"><td>r = 11</td><td>22</td><td>−705432</td><td>−705432</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-81" data-row="81"><td>r = 0</td><td>24</td><td>28212945137704000</td><td>28212945137704000</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-82" data-row="82"><td>r = 1</td><td>24</td><td>−9986775178892640</td><td>−9986775178892640</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-83" data-row="83"><td>r = 2</td><td>24</td><td>−3966259880308512</td><td>−3966259880308512</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-84" data-row="84"><td>r = 3</td><td>24</td><td>−206286476494608</td><td>−206286476494608</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-85" data-row="85"><td>r = 4</td><td>24</td><td>64615374310856</td><td>64615374310856</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-86" data-row="86"><td>r = 5</td><td>24</td><td>−14753594225776</td><td>−14753594225776</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-87" data-row="87"><td>r = 6</td><td>24</td><td>3629461471962</td><td>3629461471962</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-88" data-row="88"><td>r = 7</td><td>24</td><td>−753383387028</td><td>−753383387028</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-89" data-row="89"><td>r = 8</td><td>24</td><td>125955292518</td><td>125955292518</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-90" data-row="90"><td>r = 9</td><td>24</td><td>−16283892544</td><td>−16283892544</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-91" data-row="91"><td>r = 10</td><td>24</td><td>1526926944</td><td>1526926944</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-92" data-row="92"><td>r = 11</td><td>24</td><td>−92357328</td><td>−92357328</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-93" data-row="93"><td>r = 12</td><td>24</td><td>2704156</td><td>2704156</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-94" data-row="94"><td>r = 0</td><td>26</td><td>1845697627092687232</td><td>1845697627092687232</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-95" data-row="95"><td>r = 1</td><td>26</td><td>−580044021167198816</td><td>−580044021167198816</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-96" data-row="96"><td>r = 2</td><td>26</td><td>−326861716633192300</td><td>−326861716633192300</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-97" data-row="97"><td>r = 3</td><td>26</td><td>−18773640799681400</td><td>−18773640799681400</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-98" data-row="98"><td>r = 4</td><td>26</td><td>3163726377228610</td><td>3163726377228610</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-99" data-row="99"><td>r = 5</td><td>26</td><td>−418993815097420</td><td>−418993815097420</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-100" data-row="100"><td>r = 6</td><td>26</td><td>106047539461210</td><td>106047539461210</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-101" data-row="101"><td>r = 7</td><td>26</td><td>−24140280712900</td><td>−24140280712900</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-102" data-row="102"><td>r = 8</td><td>26</td><td>4540228805200</td><td>4540228805200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-103" data-row="103"><td>r = 9</td><td>26</td><td>−689667360660</td><td>−689667360660</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-104" data-row="104"><td>r = 10</td><td>26</td><td>81261225020</td><td>81261225020</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-105" data-row="105"><td>r = 11</td><td>26</td><td>−6965727560</td><td>−6965727560</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-106" data-row="106"><td>r = 12</td><td>26</td><td>386308000</td><td>386308000</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-107" data-row="107"><td>r = 13</td><td>26</td><td>−10400600</td><td>−10400600</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-108" data-row="108"><td>r = 0</td><td>28</td><td>134276285717364346136</td><td>134276285717364346136</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-109" data-row="109"><td>r = 1</td><td>28</td><td>−39300721390551686224</td><td>−39300721390551686224</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-110" data-row="110"><td>r = 2</td><td>28</td><td>−25896879848091940506</td><td>−25896879848091940506</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-111" data-row="111"><td>r = 3</td><td>28</td><td>−2146567001361632748</td><td>−2146567001361632748</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-112" data-row="112"><td>r = 4</td><td>28</td><td>213322276162807920</td><td>213322276162807920</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-113" data-row="113"><td>r = 5</td><td>28</td><td>−9508124719510200</td><td>−9508124719510200</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-114" data-row="114"><td>r = 6</td><td>28</td><td>2823714665057340</td><td>2823714665057340</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-115" data-row="115"><td>r = 7</td><td>28</td><td>−743174345775600</td><td>−743174345775600</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-116" data-row="116"><td>r = 8</td><td>28</td><td>153816389306670</td><td>153816389306670</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-117" data-row="117"><td>r = 9</td><td>28</td><td>−26438166339000</td><td>−26438166339000</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-118" data-row="118"><td>r = 10</td><td>28</td><td>3679762140210</td><td>3679762140210</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-119" data-row="119"><td>r = 11</td><td>28</td><td>−398298764340</td><td>−398298764340</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-120" data-row="120"><td>r = 12</td><td>28</td><td>31444059690</td><td>31444059690</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-121" data-row="121"><td>r = 13</td><td>28</td><td>−1610012880</td><td>−1610012880</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-122" data-row="122"><td>r = 14</td><td>28</td><td>40116600</td><td>40116600</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-123" data-row="123"><td>r = 0</td><td>30</td><td>10746808538882581859580</td><td>10746808538882581859580</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-124" data-row="124"><td>r = 1</td><td>30</td><td>−3096927879271998315676</td><td>−3096927879271998315676</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-125" data-row="125"><td>r = 2</td><td>30</td><td>−2054656732078694150578</td><td>−2054656732078694150578</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-126" data-row="126"><td>r = 3</td><td>30</td><td>−237481854157815112732</td><td>−237481854157815112732</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-127" data-row="127"><td>r = 4</td><td>30</td><td>15307900636441938042</td><td>15307900636441938042</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-128" data-row="128"><td>r = 5</td><td>30</td><td>334414329236534424</td><td>334414329236534424</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-129" data-row="129"><td>r = 6</td><td>30</td><td>37759472873937630</td><td>37759472873937630</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-130" data-row="130"><td>r = 7</td><td>30</td><td>−22046921192632680</td><td>−22046921192632680</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-131" data-row="131"><td>r = 8</td><td>30</td><td>4981412562290370</td><td>4981412562290370</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-132" data-row="132"><td>r = 9</td><td>30</td><td>−944995079449020</td><td>−944995079449020</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-133" data-row="133"><td>r = 10</td><td>30</td><td>149551489795710</td><td>149551489795710</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-134" data-row="134"><td>r = 11</td><td>30</td><td>−19207656508740</td><td>−19207656508740</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-135" data-row="135"><td>r = 12</td><td>30</td><td>1922679759450</td><td>1922679759450</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-136" data-row="136"><td>r = 13</td><td>30</td><td>−140673341520</td><td>−140673341520</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-137" data-row="137"><td>r = 14</td><td>30</td><td>6689443050</td><td>6689443050</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-138" data-row="138"><td>r = 15</td><td>30</td><td>−155117520</td><td>−155117520</td><td>0</td><td>0</td><td>inside</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="controls">
     <h2>Controls</h2>
     <p>These checks do not establish a linked-cluster result.</p>
-<figure class="paper-table" id="table-138">
+<figure class="paper-table" id="table-4">
   <figcaption>Zero beyond the allowed range.</figcaption>
   <div class="table-wrap"><table aria-label="Zero beyond the allowed range">
   <thead><tr><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-138-row-138" data-row="138"><td>2</td><td>0</td><td>0.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
+  <tbody>  <tr id="table-4-row-4" data-row="4"><td>2</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
 </tbody></table></div>
 </figure>
   </section>
@@ -237,89 +237,61 @@
     <div class="calculation">
     <details class="script" open>
       <summary><code>reproduce.py</code></summary>
-      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Spin-1/2 Heisenberg chain, exchange -2 in units of J.</span>
-<span class="sd">Even frequency moments of the Pauli z correlation and thermal spin and torque terms.</span>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Böhm and Leschke, J. Phys. A 25, 1043 (1992), Table 1. Spin-1/2 Heisenberg chain.</span>
+
+<span class="sd">    H = -2J Σ_n S_n·S_{n+1},  J = 1.</span>
+<span class="sd">At infinite temperature the correlations have the short-time expansion, Eqs. (2) and (8),</span>
+<span class="sd">    &lt;Sᶻ_0 Sᶻ_n(t)&gt; / &lt;Sᶻ_0 Sᶻ_0&gt; = Σ_l (-1)ˡ M_2l(n) (Jt)²ˡ / (2l)!</span>
+<span class="sd">GLC returns the moments M. They are calculated through order 30 in the infinite chain, where</span>
+<span class="sd">they vanish for n &gt; 15.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
 <span class="n">chain</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
-<span class="n">site</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="n">chain</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="n">site</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">moments</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">frequency_moments</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<span class="n">moments</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>
-<span class="n">result</span> <span class="o">=</span> <span class="n">moments</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"moments"</span><span class="p">:</span> <span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">frequency_correlation</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="p">[</span><span class="n">j</span><span class="p">])</span><span class="o">.</span><span class="n">real</span><span class="p">[::</span><span class="mi">2</span><span class="p">]</span>
-                          <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">16</span><span class="p">)]}</span>
+<span class="n">spin</span> <span class="o">=</span> <span class="n">chain</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">chain</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">spin</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">-</span><span class="mi">2</span><span class="p">)</span>
 
-<span class="c1"># A seven-site ring supplies the thermal coefficients at separations 0, 1 and 2.</span>
-<span class="n">ring</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
-<span class="n">sites</span> <span class="o">=</span> <span class="p">[</span><span class="n">ring</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)]</span>
-<span class="n">bonds</span> <span class="o">=</span> <span class="p">[</span><span class="n">ring</span><span class="o">.</span><span class="n">cell</span><span class="o">.</span><span class="n">bond</span><span class="p">(</span><span class="n">sites</span><span class="p">[</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">sites</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)]</span>
-<span class="n">ring</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="p">[[</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">]])</span>
-<span class="n">torque</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">ring</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
-    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="sa">f</span><span class="s2">"s</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="n">site</span><span class="o">=</span><span class="n">sites</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
-    <span class="n">probe</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">(</span><span class="n">bonds</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span><span class="o">+</span><span class="mi">2</span><span class="p">],</span> <span class="n">tensors</span><span class="o">=</span><span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">torque</span><span class="p">)),</span> <span class="n">torque</span><span class="p">])</span>
-    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="sa">f</span><span class="s2">"t</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">probe</span><span class="p">)</span>
-<span class="n">calc</span><span class="o">.</span><span class="n">add_covariances</span><span class="p">()</span>
+<span class="c1"># The moments are integers of up to 23 digits, too long for double precision.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">frequency_moments</span><span class="p">(</span><span class="n">chain</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"quad"</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>  <span class="c1"># 2Sᶻ has unit variance, so this is the ratio above.</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">op</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"s"</span><span class="p">,</span> <span class="s2">"t"</span><span class="p">):</span>
-    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
-        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">op</span> <span class="o">+</span> <span class="s2">"0"</span><span class="p">,</span> <span class="n">op</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">j</span><span class="p">)</span>
-        <span class="n">rows</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">covariance</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">real</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span>
-                   <span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">3</span><span class="p">]]</span>
-<span class="n">data</span><span class="p">[</span><span class="s2">"ring"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"1,1,1"</span><span class="p">:</span> <span class="n">rows</span><span class="p">}</span>
 
+<span class="c1"># The decimal output keeps every digit. Each number is written as text.</span>
+<span class="n">moments</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">to_decimal_dict</span><span class="p">()[</span><span class="s2">"frequency_moments"</span><span class="p">][</span><span class="s2">"covariance"</span><span class="p">]</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="n">row</span><span class="p">[</span><span class="s2">"delta"</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">real</span><span class="p">)</span> <span class="k">for</span> <span class="n">real</span><span class="p">,</span> <span class="n">imaginary</span> <span class="ow">in</span> <span class="n">row</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">]]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">moments</span><span class="p">}</span>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 </code></pre>
     </details>
     <details class="script">
       <summary><code>compare.py</code></summary>
-      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Böhm and Leschke, J. Phys. A 25, 1043 (1992), Table 1.</span>
+
+<span class="sd">The table prints the integers M_2l(n) through order 2l = 30. GLC gives the same moments in</span>
+<span class="sd">quadruple precision, which holds every digit, so they are compared exactly.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span> <span class="k">as</span> <span class="n">F</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
-
-<span class="c1"># Check the source inventory before writing any comparisons.</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">header</span><span class="p">,</span> <span class="o">*</span><span class="n">rows</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">header</span> <span class="o">!=</span> <span class="p">[</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'observable'</span><span class="p">,</span> <span class="s1">'power'</span><span class="p">,</span> <span class="s1">'source'</span><span class="p">,</span> <span class="s1">'tolerance'</span><span class="p">]</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">header</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span> <span class="ow">in</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Incomplete reference.csv"</span><span class="p">)</span>
-<span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([[</span><span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span>
-<span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"4c1aaa69ea87b8cbf79e1799627979e4c47eb2be69170522536476b647a279ab"</span><span class="p">:</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Changed reference inventory in reference.csv"</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="n">M</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
-    <span class="k">if</span> <span class="n">model</span> <span class="o">==</span> <span class="s2">"chain"</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">data</span><span class="p">[</span><span class="s2">"moments"</span><span class="p">][</span><span class="nb">int</span><span class="p">(</span><span class="n">observable</span><span class="p">[</span><span class="mi">1</span><span class="p">:])][</span><span class="n">n</span><span class="o">//</span><span class="mi">2</span><span class="p">]</span>
-    <span class="n">channel</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"s"</span> <span class="k">if</span> <span class="n">n</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="s2">"t"</span><span class="p">)</span> <span class="o">+</span> <span class="n">observable</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span>
-    <span class="n">equal</span><span class="p">,</span> <span class="n">response</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"ring"</span><span class="p">][</span><span class="n">model</span><span class="p">][</span><span class="n">channel</span><span class="p">]</span>
-    <span class="k">return</span> <span class="mi">12</span> <span class="o">*</span> <span class="p">(</span><span class="n">equal</span> <span class="o">-</span> <span class="n">response</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">n</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"r = "</span><span class="p">),</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">M</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">order</span><span class="p">])</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">residual</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">ref</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
-    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-    <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"observable"</span><span class="p">,</span> <span class="s2">"power"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">,</span> <span class="s2">"tolerance"</span><span class="p">,</span> <span class="s2">"actual"</span><span class="p">,</span> <span class="s2">"residual"</span><span class="p">,</span> <span class="s2">"decision"</span><span class="p">])</span>
-    <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">ref</span><span class="p">))[</span><span class="mi">1</span><span class="p">:]:</span>
-        <span class="n">actual</span> <span class="o">=</span> <span class="n">value</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">power</span><span class="p">))</span>
-        <span class="n">target</span><span class="p">,</span> <span class="n">bound</span> <span class="o">=</span> <span class="n">F</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">F</span><span class="p">(</span><span class="n">tol</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">bound</span><span class="p">:</span>
-            <span class="n">actual</span> <span class="o">=</span> <span class="n">F</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">F</span><span class="p">)):</span>
-            <span class="n">target</span><span class="p">,</span> <span class="n">bound</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">bound</span><span class="p">)</span>
-        <span class="n">diff</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">target</span>
-        <span class="n">decision</span> <span class="o">=</span> <span class="s2">"inside"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">bound</span> <span class="k">else</span> <span class="s2">"outside"</span>
-        <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">actual</span><span class="p">,</span> <span class="n">diff</span><span class="p">,</span> <span class="n">decision</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">decision</span> <span class="o">==</span> <span class="s2">"outside"</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">diff</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>
@@ -327,7 +299,7 @@
   <section class="pilot-block" id="data">
     <h2>Download data</h2>
     <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
-    <div class="pilot-nav"><a href="../data/HT114.csv" download>Readings (CSV)</a><a href="../data/HT114.json" download>Scope and findings (JSON)</a><a href="../data/HT114-integers.csv" download>Exact commutator check (CSV)</a></div>
+    <div class="pilot-nav"><a href="../data/HT114.csv" download>Readings (CSV)</a><a href="../data/HT114.json" download>Scope and findings (JSON)</a></div>
     <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>

@@ -1,27 +1,48 @@
+"""Zheng, Oitmaa and Hamer, Phys. Rev. B 43, 8321 (1991), Tables I and II.
+
+Spin-1/2 and spin-1 antiferromagnet on the square lattice, Eq. (2.1),
+    H = Σ_<lm> [Sᶻ_l Sᶻ_m + x (Sˣ_l Sˣ_m + Sʸ_l Sʸ_m)] + h1 Σ_l Sᶻ_l + h2 Σ_m Sᶻ_m,
+with l and m on the even and odd sublattices, expanded in x about the Néel state at
+h1 = h2 = 0. Energy, staggered magnetization, longitudinal susceptibility for the staggered
+field h1 = -h2 = h, transverse susceptibility for a uniform field along x, and energy gap
+of one magnon.
+
+Turning every spin of one sublattice by π about x changes the sign of Sʸ and Sᶻ there.
+The Néel state becomes a ferromagnet with one site per cell, the staggered field along z
+becomes uniform, and the uniform field along x stays uniform.
+"""
 import json
 import glc
 
-cell = glc.unit_cell([1,0],[0,1])
-cell.add_site([0,0])
+cell = glc.unit_cell([1, 0], [0, 1])
+cell.add_site([0, 0])
 
-# A π rotation about x on sublattice B maps the staggered z field to a uniform field.
 data = {}
-for name,spin,n in [("square_half",.5,14),("square_one",1,12)]:
-    m = glc.model(cell,spin=spin)
-    m.add_exchange(glc.neighbours(cell),[[1,0,0],[0,-1,0],[0,0,-1]])
-    def series(order):
-        return glc.ising(m,axes=[[0,0,1]],order=order,algorithm="sites",symmetry=True,
-                         limits={"max_clusters":2_000_000})
-    c = series(n)
-    c.add_observable("M",glc.spin("z"))
-    r = c.run(threads=4)
-    row = data[name] = dict(energy=r.energy.coefficients,moment=r.expectation("M").coefficients)
-    for key,axis in [("parallel","z"),("perpendicular","x")]:
-        c = series(n-2)
-        c.add_static_response(glc.spin(axis))
-        row[key] = c.run(threads=4).static_response().susceptibility.coefficients
-    c = series(10)
-    c.add_excitations()
-    row["mass"] = c.run(threads=4).band_series([0,0]).coefficients
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+# The paper has one more term in each susceptibility, except the transverse one for spin 1.
+for name, spin, order in [("square_half", 1/2, 14), ("square_one", 1, 12)]:
+    model = glc.model(cell, spin=spin)
+    model.add_exchange(glc.neighbours(cell), [[1, 0, 0], [0, -1, 0], [0, 0, -1]])
+
+    def expansion(n):
+        # The highest orders have more than the default limit of 100,000 clusters.
+        return glc.ising(model, axes=[[0, 0, 1]], order=n, algorithm="sites", symmetry=True,
+                         limits={"max_clusters": 2_000_000})
+
+    calc = expansion(order)
+    calc.add_observable("M", glc.spin("z"))
+    result = calc.run(threads=8)
+    series = {"energy": result.energy, "moment": result.expectation("M")}
+
+    for quantity, axis in [("parallel", "z"), ("perpendicular", "x")]:
+        calc = expansion(order - 2)
+        calc.add_static_response(glc.spin(axis))
+        series[quantity] = calc.run(threads=8).static_response().susceptibility
+
+    calc = expansion(10)
+    calc.add_excitations()
+    series["mass"] = calc.run(threads=8).band_series([0, 0])  # at k = 0
+
+    data[name] = {quantity: s.coefficients for quantity, s in series.items()}
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

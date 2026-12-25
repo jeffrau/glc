@@ -1,41 +1,54 @@
-"""Infinite-temperature moments for independently diluted cubic magnets."""
-import glc
+"""Kawasaki and Tahir-Kheli, Phys. Rev. B 17, 2245 (1978). Diluted Heisenberg paramagnets.
+
+The model of Sec. II with site dilution is
+    H = -Σ_ij J c_i c_j S_i·S_j,
+where c_i = 1 on an occupied site and 0 on an empty one. The sum counts each nearest-neighbour
+pair twice, so a bond contributes -2J S·S. J = 1 and S = 1/2 on the three cubic lattices.
+
+Two parts of the paper are calculated:
+  - the second and fourth frequency moments of the spin correlations at infinite temperature,
+    for concentrations c = 1, 2/3 and 1/2, exactly from commutators with H,
+  - the energy of the undiluted magnet in powers of β, which fixes its second moment at
+    finite temperature.
+"""
 import json
+import numpy as np
+import glc
+
+lattices = {
+    "sc":  [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    "bcc": [[-1, 1, 1], [1, -1, 1], [1, 1, -1]],
+    "fcc": [[0, 1, 1], [1, 0, 1], [1, 1, 0]],
+}
 
 data = {}
-for n in (2,3,4):
-    zero = [[0]*n for _ in range(n)]
-    op = {k:[row[:] for row in zero] for k in "xyz"}
-    # Only the first two states are magnetic. The rest are inert.
-    i = 0
-    op["x"][i][i+1] = op["x"][i+1][i] = .5
-    op["y"][i][i+1],op["y"][i+1][i] = -.5j,.5j
-    op["z"][i][i],op["z"][i+1][i+1] = .5,-.5
-    for lat in ("sc","bcc","fcc"):
-        if lat=="sc":
-            cell = glc.unit_cell([1,0,0],[0,1,0],[0,0,1])
-        if lat=="bcc":
-            cell = glc.unit_cell([-1,1,1],[1,-1,1],[1,1,-1])
-        if lat=="fcc":
-            cell = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-        if n==2:
-            clean = glc.model(glc.unit_cell(*cell.lattice))
-            b = clean.add_spin(.5,[0,0,0])
-            clean.add_exchange(glc.neighbours(clean.cell),-2)
-            # The double commutator relates the clean second moment to the energy.
-            thermal = glc.high_temperature(clean,order=5).run(threads=1)
-            data[lat] = thermal.energy.coefficients
-        m = glc.model(cell)
-        a = m.add_local(zero,op,[0,0,0])
-        bonds = glc.neighbours(cell)
-        for k in "xyz":
-            m.add_product(bonds,k,k,-2)
-        c = glc.frequency_moments(m,order=4)
-        c.add_observable("z",glc.operator(a,"z"))
-        r = c.run(threads=1)
-        for i in (1,2):
-            v = r.frequency_moments("z",momentum=[i/4,0,0],per="cell")
-            data[f"{n},{lat},{i}"] = v.real[::2]
+for name, vectors in lattices.items():
+    cell = glc.unit_cell(*vectors)
+    cell.add_site([0, 0, 0])
+    model = glc.model(cell, spin=0.5)
+    model.add_exchange(glc.neighbours(cell), -2)
+    data[name] = glc.high_temperature(model, order=5).run().energy.coefficients
 
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+    # At infinite temperature all states of a site are equally likely. With two spin states and
+    # the rest without a spin, a site is occupied with probability c = 2/states. This is the
+    # average over empty sites at concentration c.
+    for states in [2, 3, 4]:
+        spin = {"x": np.pad([[0, 1/2], [1/2, 0]], (0, states-2)).tolist(),
+                "y": np.pad([[0, -1j/2], [1j/2, 0]], (0, states-2)).tolist(),
+                "z": np.pad([[1/2, 0], [0, -1/2]], (0, states-2)).tolist()}
+        model = glc.model(glc.unit_cell(*vectors))
+        site = model.add_local(np.zeros((states, states)).tolist(), spin, [0, 0, 0])
+        for axis in "xyz":
+            model.add_product(glc.neighbours(model.cell), axis, axis, -2)
+
+        calc = glc.frequency_moments(model, order=4)
+        calc.add_observable("z", glc.operator(site, "z"))
+        result = calc.run()
+        for i in [1, 2]:
+            # k = (i/4) b1, with b1 the first reciprocal lattice vector. The moments are per
+            # lattice site, occupied or not.
+            moments = result.frequency_moments("z", momentum=[i/4, 0, 0], per="cell")
+            data[f"{states},{name},{i}"] = moments.real[::2]
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

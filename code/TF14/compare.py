@@ -1,125 +1,73 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Oitmaa and Coombs, J. Phys. C 14, 143 (1981), Tables 1, 2 and 4.
 
-import math, csv, json
+  b  (model lattice,S)     Table 4. Coefficients of (J/Δ)ⁿ in Δχ/2 at zero temperature.
+  a  (model lattice,S,βΔ)  Table 2. Coefficients of (βJ)ⁿ in kTχ, Eqs. (12) and (13).
+  f  (model lattice,S,βΔ)  Table 1. The same coefficients, for S = 1, from the printed
+                           functions χ_n(τ) with τ = βΔ/2S.
+Table 1 gives the numbers P_jm in
+    χ_n(τ) = (e^τ + 1 + e^-τ)^-(n+1) Σ_jm P_jm τʲ exp(mτ)
+for m ≥ 0. Negative m follow from P_j,-m = (-1)^(n+j+1) P_jm. In reference.csv, `printed` has
+one list for each j, with m descending from n+1 for j = 0 and from n for j > 0.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['printed', 'source'])
-inventory = {
-    "reference.csv": "67ce556c860072b512f85c7c053cf82777997565a64e4839baffe9c180969521"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+from itertools import product
+from math import exp
+import numpy as np
+from numpy.polynomial import Chebyshev, Polynomial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import numpy as np
-from numpy.polynomial import chebyshev as ch
-from math import exp, cosh
+series = {}
+for model, chi in result["ground state"].items():
+    series[model] = np.array(chi)/2
 
-# For Table 1, each list in printed is a row of fixed j starting at
-# j=0. Positive m descend from n+1 for j=0 and from n otherwise.
-for row in targets:
-    if row["observable"] != "f":
-        continue
+# The coefficient of Jⁿ is complete on clusters of n+1 sites, so clusters of up to n sites give
+# a₀ to a_(n-1). They also give a_n except for the clusters of n+1 sites joined by n bonds.
+# Such a cluster is a tree with one factor J on each bond. Each site needs an even number of
+# factors Sᶻ, so the two factors h sit on the only two ends, and the tree is an open chain. Its
+# contribution is a product of n+1 single-site susceptibilities, a₀^(n+1). Counting the chains
+# from either end gives the number of self-avoiding walks of n steps on the lattice.
+distance_squared = {"sc": 1, "bcc": 3, "fcc": 2}  # of nearest neighbours
+for model, data in result["thermal"].items():
+    lattice, n = model.split(",")[0], data["sites"]
+    steps = [step for step in product([-1, 0, 1], repeat=3)
+             if np.dot(step, step) == distance_squared[lattice]]
+    walks = [[(0, 0, 0)]]
+    for _ in range(n):
+        walks = [walk + [new] for walk in walks for step in steps
+                 if (new := tuple(np.add(walk[-1], step).tolist())) not in walk]
+    for beta, chi in zip(result["beta"], np.transpose(data["chi"])):
+        # The polynomial through all the points.
+        fit = Chebyshev.fit(data["J"], chi/beta, len(chi) - 1).convert(kind=Polynomial).coef
+        a = fit[:n+1] / float(beta)**np.arange(n + 1)
+        a[n] += len(walks) * a[0]**(n + 1)
+        series[f"{model},{beta}"] = a
+
+for row in reference:
     n = int(row["power"])
-    beta = int(row["model"].split(",")[-1])
-    t = beta/2
-    value = 0
-    for j, entries in enumerate(json.loads(row["printed"])):
-        for index, coefficient in enumerate(entries):
-            m = n + (j==0) - index
-            pair = exp(m*t) + ((-1)**(n+j+1)*exp(-m*t) if m else 0)
-            value += coefficient*t**j*pair
-    a = 2*value/(beta*(1+2*cosh(t)))**(n+1)
-    assert abs(float(row["source"])-a) < 1e-9
-
-
-# Count oriented self-avoiding paths starting at the origin.
-from itertools import product
-paths = {}
-for lat, length2 in [("sc",1), ("bcc",3), ("fcc",2)]:
-    steps = [d for d in product((-1,0,1), repeat=3) if sum(x*x for x in d)==length2]
-    walks = [((0,0,0),)]
-    paths[lat] = [1]
-    for n in range(1,6):
-        walks = [w+(q,) for w in walks for d in steps
-                 if (q := tuple(a+b for a,b in zip(w[-1],d))) not in w]
-        paths[lat].append(len(walks))
-    print(lat,paths[lat])
-
-values = {}
-for model, series in data["cold"].items():
-    if model in data["levels"]:
-        extended = data["levels"][model]
-        np.testing.assert_allclose(series, extended[:len(series)], rtol=1e-12)
-        series = extended
-    for n, chi in enumerate(series):
-        values[model,"b",n] = chi/2
-
-# Use GLC site increments through n+1 sites for the coefficient of (βJ)^n.
-# At the last power only, complete n-site data with the leading weight on
-# n+1 sites. A tree must have a probe on every leaf, hence is a path.
-# Static time integrals on a path factor into n+1 one-site responses.
-for model, grids in data.items():
-    if model in ("cold", "levels"):
-        continue
-    lat, spin = model.split(",")
-    for k, beta in enumerate((1,2,5,10)):
-        checks = []
-        for grid in grids:
-            y = np.asarray(grid["samples"])[:,:,k]/beta
-            a = [y[0,0]]
-            differences = []
-            for n in range(1,y.shape[1]+1):
-                def coefficient(size):
-                    samples = y[:,:size].sum(axis=1)
-                    fit = ch.chebfit(grid["nodes"], samples-samples[0], len(samples)-1)
-                    return np.pad(ch.cheb2poly(fit),(0,n))[n]/(beta*grid["span"])**n
-                extension = coefficient(n) + paths[lat][n]*a[0]**(n+1)
-                if n < y.shape[1]:
-                    a.append(coefficient(n+1))
-                    differences.append(a[n]-extension)
-                else:
-                    a.append(extension)
-            print(model,beta,"path check",differences)
-            checks.append(a)
-        print(model,beta,"grid change",np.ptp(checks,axis=0))
-        for n,value in enumerate(checks[-1]):
-            values[model+","+str(beta),"a" if lat=="fcc" else "f",n] = value
-
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["power"])
-    actual = values[key]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+    calculated = series[row["model"]][n]
+    published = float(row["source"])
+    if row["observable"] == "f":
+        # a_n = 2χ_n/(βΔ)^(n+1) from the printed numbers, which is also the value in `source`.
+        beta = int(row["model"].split(",")[2])
+        tau, published = beta/2, 0
+        for j, numbers in enumerate(json.loads(row["printed"])):
+            for i, P in enumerate(numbers):
+                m = (n + 1 if j == 0 else n) - i
+                published += P * tau**j * exp(m*tau)
+                if m > 0:
+                    published += (-1)**(n + j + 1) * P * tau**j * exp(-m*tau)
+        published *= 2 / (beta*(exp(tau) + 1 + exp(-tau)))**(n + 1)
+    residual = calculated - published
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

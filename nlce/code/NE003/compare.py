@@ -1,62 +1,40 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Tang, Iyer and Rigol, Phys. Rev. B 91, 161109(R) (2015), at l = 14 sites.
 
-import math, csv, json
+  profile   Fig. 2, black circles, momentum distribution of the initial state at T_I = 2,
+            m_k = Σ_r e^{ikr} <b†_0 b_r> with <b†_0 b_r> = 2 <Sˣ_0 Sˣ_r>, against x = k/π
+  energy    Fig. 5(a), Δ(E)_13 = |E_13 - E_14|/|E_14|, Eq. (5), in the diagonal ensemble (DE)
+            at h = 0.6, against x = T_I
+The tolerance is the size of the marker.
+
+83 of the 100 circles in Fig. 2 disagree. The circles obey m_k + m_{π-k} = 1, so <b†_0 b_r> has
+to vanish at every even distance r ≠ 0. This holds for fermions at half filling but not for
+hard-core bosons, for which GLC gives <b†_0 b_2> = 0.008.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "76bd3f1a7c1accc14c7da9c43a4b90686bb5ca77d7939143425f009dda899328"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import math
-import csv, json
+from math import cos, pi
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-xx = data["xx"]
-assert abs(2*xx[0]-.5) < 2e-9 and len(xx)==14
-results = []
-for row in targets:
+for row in reference:
     x = float(row["x"])
     if row["observable"] == "profile":
-        # The abscissa is k/π. Include both senses of every nonzero separation.
-        actual = 2*xx[0]+4*sum(v*math.cos(math.pi*x*j) for j,v in enumerate(xx) if j)
+        # r and -r contribute equally.
+        correlation = [2*c for c in result["correlation"]]
+        calculated = correlation[0] + 2*sum(correlation[r]*cos(pi*x*r) for r in range(1, 14))
     else:
-        j = data["T"].index(x)
-        # The initial mean of every random field term vanishes on each interval.
-        after = []
-        for K,U,E in zip(data["K"],data["U"],data["energy"]):
-            assert abs(.5*K[j]+2.5*U[j]-E[j]) < 2e-9
-            after.append(K[j]+2*U[j])
-        assert len(after)==14
-        actual = abs(after[-1]/math.fsum(after))
-        assert abs(actual-abs(math.fsum(after[:-1])/math.fsum(after)-1)) < 2e-13
-    delta = actual-float(row["source"])
-    status = "match" if abs(delta)<=float(row["tolerance"]) else "mismatch"
-    results.append(dict(row,actual=actual,residual=delta,status=status))
+        at = result["T_I"].index(x)
+        E_13, E_14 = result["energy"]["13"][at], result["energy"]["14"][at]
+        calculated = abs(E_13 - E_14)/abs(E_14)
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

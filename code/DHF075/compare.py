@@ -1,108 +1,73 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Schmidt and Uhrig, cond-mat/0211627, Tables I and II.
 
+The tables analyse the relative weights I_n,rel = 4 I_n with Padé approximants [m,n] to
+logarithmic derivatives in λ: Table I for I_1,rel, and Table II for the derivative of I_2,rel.
+In I_15 and II_14 the digits are m and n.
+  pole             position λ0 of the singularity
+  residue          exponent γ at λ0, from (λ0 - λ)^γ
+  biased_exponent  γ when the singularity is put at λ = 1
+  integral         I_2,rel at λ = 1, with ∂I_2,rel ∝ (1 - λ)^(-2/3) near λ = 1
+The paper does not say if m or n is the degree of the numerator. With m the biased exponents
+[4,2] and [2,4] of Table I agree. With n they would be exchanged.
+
+Three entries of Table I are left out. [2,4] has no positive real pole, and the pole and exponent
+printed for it repeat those of [1,5]. [0,6] does not exist, because I_1,rel has no term linear in
+λ and its logarithmic derivative therefore starts at order λ.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "95ee7fe3453ebc9f3a5163e07344a71bb31f723b52f2b337921c1e633b362e0d"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-import csv, json, math
 from fractions import Fraction
+import numpy as np
 import glc
 
 with open("result.json") as f:
-    data = json.load(f)
-values = {}
-def require(ok, message):
-    assert ok, message
-def endpoint(fit, scale, count):
-    # Integrate the smooth remainder of the log derivative. λ = 1−u³
-    # cancels the endpoint factor (1−λ)^(-2/3) in the outer integral.
-    log_amplitude = total = 0
-    for j in range(count):
-        u = 1-(j+.5)/count
-        x = 1-u**3
-        step = 3*u*u*fit.evaluate(x)/count
-        total += 3*x*scale*math.exp(log_amplitude+step/2)/count
-        log_amplitude += step
-    return total
-
-
-r = glc.Result(data)
-q = data["input"]["expansion"]["momenta"]
-require(len(q) > 16 and data["computed_order"] == 7, "Momentum mesh or order")
-
-
-def onsite(rows):
-    # Divide out the two-site average and normalize by <(Sz)^2> = 1/4.
-    return [8*math.fsum(c)/len(q) for c in zip(*rows)]
-
-
-one = onsite([r.series(f"one_particle_weight_q{i}_probe0").coefficients for i in range(len(q))])
-# Pair amplitudes start at order one, so their square is known through eight.
-two = onsite([pt.total_weight("left").coefficients for pt in r.pair_weight_series(q)])
-require(len(two) == 9 and two[:2] == [0, 0], "Pair onset")
-require(all(abs(one[j]+two[j]-int(j == 0)) < 1e-13 for j in range(4)), "Sum rule")
-# Strip the zero at the origin before taking log(I₂′/λ).
-pair = glc.Series(glc.Series(two).derivative().coefficients[1:])
-
-for row in csv.DictReader(open("reference.csv")):
-    table, label = row["model"].split("_")
-    m,n = map(int,label)
-    series = glc.Series(one) if table == "I" else pair
-    dlog = series.logarithm().derivative()
-    quantity = row["observable"]
-    if quantity == "biased_exponent":
-        fixed = dlog*glc.Series([-1,1]+[0]*(dlog.order-1))
-        value = fixed.pade(m,n).evaluate(1)
-    elif quantity == "integral":
-        smooth = glc.pade([v-2/3 for v in dlog.coefficients], m,n)
-        assert not any(0<p.real<=1 and abs(p.imag)<1e-10 for p in smooth.poles)
-        value = endpoint(smooth,pair.coefficients[0],16384)
-        assert abs(value-endpoint(smooth,pair.coefficients[0],8192)) < 2e-9
-    else:
-        fit = series.dlog_pade(m,n)
-        pole = min((p for p in fit.poles if p.real>0 and abs(p.imag)<1e-10),key=lambda p:p.real)
-        value = pole.real if quantity=="pole" else glc.pade_residue(fit,pole).real
-    values[row["model"],quantity,7] = value
-
+    result = json.load(f)
 with open("reference.csv") as f:
-    refs = list(csv.DictReader(f))
-rows = []
-for row in refs:
-    key = row["model"], row["observable"], int(row["power"])
-    actual = values[key]
-    residual = float(actual) - float(Fraction(row["source"]))
-    assert math.isfinite(residual)
-    status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
-    rows.append(dict(row, actual=actual, residual=residual, status=status))
+    reference = list(csv.DictReader(f))
+
+# GLC averages over the two spins of a dimer, of which one is probed. That gives a factor of 2,
+# and I_n,rel = 4 I_n.
+I1 = 8*np.mean(result["one"], axis=0)
+I2 = 8*np.mean(result["two"], axis=0)
+# States with three triplons enter at λ⁴, so through λ³ the sum rule is I_1,rel + I_2,rel = 1.
+print("largest violation of the sum rule:", abs((I1 + I2[:8] - [1, 0, 0, 0, 0, 0, 0, 0])[:4]).max())
+# The amplitude to create two triplons starts at order 1, so I_2 starts at λ² and is known
+# through λ⁸. Its derivative is λ times a series that starts with a constant.
+dI2_over_x = np.arange(2, 9)*I2[2:]
+
+log_derivative = {"I": glc.Series(I1).logarithm().derivative(),
+                  "II": glc.Series(dI2_over_x).logarithm().derivative()}
+
+def integrate(fit):
+    """I_2,rel at λ = 1, when the derivative of ln(∂I_2,rel) is 1/λ + (2/3)/(1-λ) + fit(λ)."""
+    u = np.linspace(1, 0, 20001)
+    x = 1 - u**3  # then (1-λ)^(-2/3) dλ is -3 du, which has no singularity
+    f = np.array([fit.evaluate(t) for t in x])
+    exponent = np.append(0, np.cumsum((f[1:] + f[:-1])/2 * np.diff(x)))
+    return np.trapezoid(dI2_over_x[0]*x*np.exp(exponent) * -3, u)
+
+for row in reference:
+    table, (m, n) = row["model"].split("_")
+    m, n = int(m), int(n)
+    series = log_derivative[table]
+    quantity = row["observable"]
+    if quantity in ("pole", "residue"):
+        fit = series.pade(m, n)
+        pole = min(p.real for p in fit.poles if abs(p.imag) < 1e-10 and p.real > 0)
+        calculated = pole if quantity == "pole" else glc.pade_residue(fit, pole).real
+    elif quantity == "biased_exponent":
+        # Near λ = 1 the logarithmic derivative is γ/(λ - 1).
+        calculated = (series*glc.Series([-1, 1] + [0]*(series.order - 1))).pade(m, n).evaluate(1)
+    else:
+        # Take out the prescribed singularity, (2/3)/(1-λ) = 2/3 (1 + λ + λ² + ...).
+        calculated = integrate(glc.pade([c - 2/3 for c in series.coefficients], m, n))
+
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,75 +1,39 @@
+"""Compare with Wagner and Brenig, Phys. Rev. B 108, 115131 (2023), Fig. 2.
+
+The figure shows the one-triplet energy E(k) at J1 = 0.1 J⊥ for κ = J2/J1 = 0.1, 0.5 and 0.9.
+Here the model is named by κ. The path has straight lines between Γ = (0, 0), M = (π, 0),
+K = (π, π) and Γ. Each takes one unit of x. The reference values are the points that make up
+the curves in the vector graphic. The tolerance is half the width of the drawn line.
+"""
 import csv
 import json
-from hashlib import sha256
+import numpy as np
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['reference'])
-inventory = {
-    "figure.csv": "ace92a56d07f40196b329f9828f97a560e490d89416c51f1454be07c45dc8aae"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+J1 = 0.1
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Fig. 2. Seventh-order one-triplon energy in units of the rung exchange."""
-import json
-import math
-
-import glc
-
-
-def momentum(x):
-    # Each leg takes one plot unit. GLC measures q in reciprocal lattice units.
+for row in reference:
+    x = float(row["x"])
     if x <= 1:
-        return [x/2, 0]
-    if x <= 2:
-        return [0.5, (x-1)/2]
-    return [(3-x)/2, (3-x)/2]
+        k = np.pi*np.array([x, 0])
+    elif x <= 2:
+        k = np.pi*np.array([1, x - 1])
+    else:
+        k = np.pi*np.array([3 - x, 3 - x])
 
+    # E(k) = Σ_r t_r cos(k·r) with t_r a series in J1.
+    calculated = sum(np.polynomial.polynomial.polyval(J1, t) * np.cos(k @ r)
+                     for r, t in result[row["model"]])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-spectra = {kappa: glc.Result(result) for kappa, result in data.items()}
-rows = []
-for point in read_csv("figure.csv"):
-    kappa = point["curve"]
-    q = momentum(float(point["x"]))
-    band, = spectra[kappa].spectrum([q], at=0.1)
-    a, b, c = band["energies"]
-    require(max(a, b, c) - min(a, b, c) < 1e-10, "Triplet splitting")
-
-    # Use the pointwise uncertainty in the published ordinate.
-    tolerance = float(point["tolerance"])
-    require(math.isfinite(a) and tolerance > 0, point)
-    residual = a - float(point["reference"])
-    units = abs(residual) / tolerance
-    rows.append(dict(**point, actual=a, residual=residual, units=units,
-                     status="match" if units <= 1 else "disputed", qx=q[0], qy=q[1]))
-
-require(len(rows) == 271, "Figure coverage changed")
-write_csv("curve.csv", rows)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

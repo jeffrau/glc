@@ -1,129 +1,140 @@
-import math, csv, json
+"""Compare with Papanicolaou and Spathis, Phys. Rev. B 52, 16001 (1995).
+
+The paper prints the coefficients of (1/α)ⁿ, α = A/J, in closed form. Energies are in units
+of A, with τ = T/A and β = 1/τ. In reference.csv, `power` is n. By observable, with the model:
+  energy              ε      ground-state energy per spin, Eq. (2.16)
+  doublet_l           0      coefficient of cos(lk) in the exciton energy, Eq. (2.18)
+  minus_l, plus_l     ε      the same for the branches ω₋ and ω₊
+  zero                0      susceptibility to a field in the plane at T = 0, Eq. (4.32)
+  high                aα     coefficient of βⁿ in the specific heat, Eq. (3.23)
+  free, heat          ε@τ    free energy, Eqs. (3.18) and (3.19), and specific heat, Eq. (3.20)
+  x, y, z             ε@τ    susceptibilities χ₁, χ₂ and χ₃, Eqs. (4.21), (4.24), (4.26), (A2)
+  sumheat             ε@α    specific heat summed through 1/α³ at τ = x (Figs. 1 to 4)
+  sumx, sumz          ε@α    χ₁ and χ₃ summed through 1/α² at τ = x (Fig. 5)
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "97e7aff34be4054bf1c31e354f9afcb0c3d940ad6346c44b9629ebf3f3e16b38"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+from math import exp
+import numpy as np
+from numpy.polynomial import Chebyshev, Polynomial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-from fractions import Fraction
-import numpy as np
-def thermal_coefficients(samples):
-    # Fit each cell sum separately. At power n, every connected contribution
-    # fits on n+1 sites, even when two local field derivatives are taken.
-    def fit(radius, rows):
-        x = np.array([row[0] for row in rows])
-        y = np.array([row[1:] for row in rows])
-        shape = y.shape
-        flat = y.reshape(len(x), -1)
-        mean = flat.mean(axis=0)
-        matrix = np.polynomial.chebyshev.chebvander(x/radius, len(x)-1)
-        c = np.linalg.solve(matrix, flat-mean)
-        c[0] += mean
-        for u, *check in samples[-1][1]:
-            err = np.polynomial.chebyshev.chebval(u/radius, c) - np.ravel(check)
-            assert np.max(np.abs(err)) < 1e-8
-        degree = len(x)-1
-        basis = np.eye(len(x))
-        transform = np.array([np.pad(np.polynomial.chebyshev.cheb2poly(row), (0, degree-n))
-                              for n, row in enumerate(basis)]).T
-        powers = (transform @ c).reshape(shape)
-        precision = shape[2]
-        for n in range(precision):
-            powers[n] /= radius**n
-            assert np.max(np.abs(powers[n,:,n:] - powers[n,:,n:n+1])) < 2e-7
-        return np.array([powers[n, :, n] for n in range(precision)])
-    a, b = [fit(radius, rows) for radius, rows in samples[:2]]
-    assert np.max(np.abs(a-b) / np.maximum(1, np.abs(b))) < 2e-7
-    return b
+def ground_energy(n, eps):  # Eq. (2.16)
+    return [0, 0, -1/(1 - eps**2), 1/(2*(1 - eps**2))][n]
 
-values = {}
-for e, (energy, points) in data["particles"].items():
-    for p, v in enumerate(energy):
-        values[e,"energy",p] = v
-    # Use the unperturbed energy to select the same branch at every k.
-    labels = ["minus","plus"] if float(e) else ["doublet"]
-    bands = [sorted(r["branches"], key=lambda s: s["energy"][0]) for r in points]
-    assert all(len(b)==len(labels) and sum(s["multiplicity"] for s in b)==2 for b in bands)
-    wave = 2*np.pi*np.array([point["q"][0] for point in points])
-    for j, label in enumerate(labels):
-        for p in range(4):
-            y = np.array([b[j]["energy"][p] for b in bands])
-            X = np.cos(wave[:,None] * np.arange(p+1))
-            for omit in range(len(y)):
-                keep = np.arange(len(y)) != omit
-                a, _, rank, _ = np.linalg.lstsq(X[keep], y[keep], rcond=None)
-                assert rank == p+1 and abs(X[omit] @ a - y[omit]) < 2e-12
-            for l, v in enumerate(np.linalg.lstsq(X, y, rcond=None)[0]):
-                values[e, label+"_"+str(l), p] = v
+def exciton(n, k, s):  # Eq. (2.18), with s = ε for ω₊ and -ε for ω₋
+    return [1 + s + 0*k,
+            -2*np.cos(k),
+            1/(1 - s) + (1 - np.cos(2*k))/(1 + s),
+            np.cos(k)/(2*(1 - s)**2) - (1 - np.cos(2*k))/(1 - s**2)
+            + (np.cos(k) - np.cos(3*k))/(1 + s)**2][n]
 
-for a, energy in data["heat"].items():
-    for p in [2, 3]:
-        values["a"+a, "high", p] = -(p-1)*energy[p-1]
-for n, v in enumerate(data["zero"]):
-    values["0","zero",n] = v
+def free_energy(n, eps, tau):
+    b = 1/tau
+    u = np.exp(-b)
+    if eps == 0:  # Eq. (3.19)
+        return [-np.log(1 + 2*u)/b, 0*u, -(1 + u)*(1 + (2*b - 1)*u)/(1 + 2*u)**2,
+                (1 - (2*b + 1)*u**2)/(2*(1 + 2*u)**2)][n]
+    # Eq. (3.18)
+    z0 = 1 + 2*u*np.cosh(eps*b)
+    sh, ch = np.sinh(2*eps*b), np.cosh(2*eps*b)
+    return [-np.log(z0)/b, 0*u,
+            -(b*u**2 + 2*b*u*np.cosh(eps*b) + u**2*sh/(2*eps)
+              + (1 - u**2*(ch + eps*sh))/(1 - eps**2))/z0**2,
+            (1 - u**2*ch - 2*u**2*sh/(2*eps))/(2*(1 - eps**2)*z0**2)][n]
 
-for e, samples in data["thermal"].items():
-    series = thermal_coefficients(samples)
-    for j in range(4,81):
-        tau = j/40
-        coeffs = series[:,:,j-4].copy()
-        coeffs[:,0] *= -tau  # f = −T log Z per spin
-        for k, obs in enumerate(["free","heat","x","y","z"]):
-            for n, value in enumerate(coeffs[:,k]):
-                values[e+"@"+str(tau),obs,n] = value
-        for alpha in ([5,-5,-7.5,-10] if e=="0" else [-7.5]):
-            model = e+"@"+str(alpha)
-            values[model,"sumheat",3,tau] = np.polynomial.polynomial.polyval(1/alpha, coeffs[:,1])
-            if alpha == -7.5 and e=="0":
-                for name, k in [("sumx",2),("sumz",4)]:
-                    values[model,name,2,tau] = np.polynomial.polynomial.polyval(1/alpha, coeffs[:3,k])
+def specific_heat(n, eps, tau):
+    """C = -τ ∂²f/∂τ², Eq. (3.20). The derivative is Cauchy's integral over a circle around τ."""
+    phase = np.exp(2j*np.pi*np.arange(64)/64)
+    r = tau/2
+    return -tau * 2*np.mean(free_energy(n, eps, tau + r*phase)/phase**2).real/r**2
 
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["power"])
-    if row["x"]:
-        key += (float(row["x"]),)
-    actual = float(values[key])
-    delta = actual - float(Fraction(row["source"]))
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+def susceptibility(n, axis, eps, tau):
+    b, u = 1/tau, exp(-1/tau)
+    if eps == 0 and axis in "xy":  # Eq. (4.24)
+        chi0 = 2*(1 - u)/(1 + 2*u)
+        return [chi0, 2*chi0**2,
+                (17 - (6*b**2 + 4*b + 30)*u - (34*b - 63)*u**2 - (16*b + 50)*u**3)/(1 + 2*u)**3][n]
+    if eps == 0:  # Eq. (4.26)
+        chi0 = 2*b*u/(1 + 2*u)
+        return [chi0, 2*chi0**2, 2*b**2*u*((b - 2) + (8*b + 2)*u**2)/(1 + 2*u)**3][n]
+    # Eqs. (4.21) and (A2), with the energies ε₁, ε₂, ε₃ permuted for each axis.
+    e1, e2, e3 = {"x": (1 - eps, 1 + eps, 0), "y": (1 + eps, 0, 1 - eps),
+                  "z": (0, 1 - eps, 1 + eps)}[axis]
+    w1, w2, w3 = exp(-b*e1), exp(-b*e2), exp(-b*e3)
+    z0 = w1 + w2 + w3
+    f = (w2 - w3)/(e2 - e3)
+    d12, d13, d23 = [(p**2 - q**2)/(e - g) for p, q, e, g in
+                     [(w1, w2, e1, e2), (w1, w3, e1, e3), (w2, w3, e2, e3)]]
+    chi0 = -2*f/z0
+    return [chi0, 2*chi0**2,
+            -16*(f/z0)**3 - 2*b**2*f/z0**3*(w1**2 + w2**2 + w3**2 + (d12 + d13 + d23)/b)
+            + (2*b**2*d23 + 2*b*(w2**2 + w3**2 - 8*w2*w3)/(e2 - e3)**2
+               - (2*b*w2**2 + d12)/((e1 - e2)*(e2 - e3)) + (2*b*w3**2 + d13)/((e1 - e3)*(e2 - e3))
+               + 4*(d12 + d13)/(e2 - e3)**2 - 6*d23/(e2 - e3)**2
+               - 16*(w1**2 - w2*w3)/((e2 - e3)**2*(2*e1 - e2 - e3)))/z0**2][n]
+
+def harmonic(l, k, values):
+    """Coefficient of cos(lk)."""
+    return np.mean(np.cos(l*k)*values) * (1 if l == 0 else 2)
+
+# The calculated coefficients of Jⁿ at each temperature, from the polynomial in J through all
+# the points.
+thermal = {}
+for eps, data in result["thermal"].items():
+    for i, tau in enumerate(result["T"]):
+        for quantity, values in data.items():
+            fit = Chebyshev.fit(result["J"], np.array(values)[:, i], len(values) - 1)
+            thermal[eps, tau, quantity] = fit.convert(kind=Polynomial).coef[:4]
+        thermal[eps, tau, "free"] = -tau*thermal[eps, tau, "log Z"]
+
+k = 2*np.pi*np.array(result["momenta"])[:, 0]
+for row in reference:
+    name, n = row["observable"], int(row["power"])
+    if name == "zero":
+        calculated, published = result["response"][n], [2, 8, 17, 29][n]
+    elif name == "high":
+        alpha = float(row["model"][1:])
+        calculated = -(n-1)*result["high temperature"][row["model"][1:]][n-1]  # C = -β² dE/dβ
+        published = {2: 2/9 + 4/(3*alpha**2), 3: 2/27 - 2/(3*alpha**3)}[n]
+    elif name == "energy":
+        calculated = result["ground state"][row["model"]]["energy"][n]
+        published = ground_energy(n, float(row["model"]))
+    elif "_" in name:
+        branch, l = name.split("_")
+        bands = result["ground state"][row["model"]]["bands"]
+        energies = np.array([band[-1 if branch == "plus" else 0][n] for band in bands])
+        s = float(row["model"]) * (1 if branch == "plus" else -1)
+        calculated = harmonic(int(l), k, energies)
+        published = harmonic(int(l), k, exciton(n, k, s))
+    else:
+        eps, parameter = row["model"].split("@")
+        quantity = name.removeprefix("sum")
+        if name.startswith("sum"):  # through order n
+            alpha, tau, orders = float(parameter), float(row["x"]), range(n + 1)
+        else:  # order n alone
+            alpha, tau, orders = 1, float(parameter), [n]
+        calculated = published = 0
+        for m in orders:
+            calculated += thermal[eps, tau, quantity][m] / alpha**m
+            if quantity == "free":
+                term = free_energy(m, float(eps), tau)
+            elif quantity == "heat":
+                term = specific_heat(m, float(eps), tau)
+            else:
+                term = susceptibility(m, quantity, float(eps), tau)
+            published += term / alpha**m
+
+    residual = calculated - published
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

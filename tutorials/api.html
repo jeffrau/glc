@@ -76,9 +76,9 @@
 </tr>
 </tbody>
 </table></div>
-<p>For <a href="nlce.html">quantum numerical linked-cluster expansions</a>, use <code>glc.nlce(model, order=..., temperatures=..., expansion=...)</code>. Use <code>ground_state=True</code> in place of a thermal grid for zero temperature. Use <code>calc.plan()</code> to inspect the finite spaces before a run. On a live or saved result, <code>r.plan.orders</code> gives the recorded cluster counts. Use <code>r.connected_correlation(a, b, delta)</code> for real-space pairs, <code>r.variance(a, momentum=q)</code> for a real diagonal fluctuation and <code>r.covariance(a, b, momentum=q)</code> for the ordered complex product.</p>
+<p>For <a href="nlce.html">quantum numerical linked-cluster expansions</a>, use <code>glc.nlce(model, order=..., temperatures=..., expansion=...)</code>. Use <code>ground_state=True</code> in place of a thermal grid for zero temperature. Use <code>symmetry={"action": "spin_space"}</code> to <a href="nlce.html#inferred-spin-space-rotations">infer spin rotations</a> for each spatial map. Use <code>calc.plan()</code> to inspect the finite spaces before a run. On a live or saved result, <code>r.plan.orders</code> gives the recorded cluster counts. Use <code>r.connected_correlation(a, b, delta)</code> for real-space pairs, <code>r.variance(a, momentum=q)</code> for a real diagonal fluctuation and <code>r.covariance(a, b, momentum=q)</code> for the ordered complex product.</p>
 <p>For <a href="nlce.html#equilibrium-time-correlations">equilibrium time correlations</a>, use <code>calc.add_time_correlations(probes, times=..., pairs=...)</code> on a thermal NLCE calculation. Use <code>r.time_correlation(first, second)</code> to read the ordered complex correlation at zero momentum.</p>
-<p>For <a href="nlce-states.html">product-state evolution</a>, use <code>glc.quench_nlce</code> for time samples and <code>glc.diagonal_ensemble_nlce</code> for dephased averages. For <a href="nlce-states.html#ground-state-cuts">numerical ground-state entanglement</a>, use <code>glc.renyi_entropy</code> with a ground-state NLCE calculation.</p>
+<p>For <a href="nlce-states.html">product-state evolution</a>, use <code>glc.quench_nlce</code> for time samples and <code>glc.diagonal_ensemble_nlce</code> for dephased averages. For <a href="nlce-states.html#ground-state-cuts">numerical ground-state entanglement</a>, use <code>glc.renyi_entropy</code> with a ground-state NLCE calculation. For <a href="nlce-states.html#thermal-logarithmic-negativity">thermal logarithmic negativity</a>, use <code>glc.log_negativity</code> with an unmeasured thermal NLCE calculation.</p>
 <p>For a <a href="renyi.html">perturbative Rényi series</a>, use <code>glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))</code>. It returns a <code>glc.experimental.RenyiResult</code> with <code>series</code>, <code>save</code> and <code>load</code>.</p>
 <p>For <a href="classical.html">classical spins</a> use <code>glc.classical_spin</code> or convert a quantum model with <code>glc.as_classical</code> before calling <code>glc.high_temperature</code>. The <a href="classical.html#experimental-vertex-renormalized-series">experimental vertex-renormalized solver</a> uses <code>glc.experimental.renormalized_high_temperature(model, order=...)</code>.</p>
 <p>For <a href="ground-moments.html">experimental zero-temperature frequency moments</a>, use <code>glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)</code>. It returns a <code>glc.experimental.GroundMomentsResult</code> with <code>frequency_moment</code>, <code>frequency_moment_at</code>, <code>save</code> and <code>load</code>.</p>
@@ -244,8 +244,8 @@
 <td>Check whether GMP rational calculations are available.</td>
 </tr>
 <tr>
-<td><a href="nlce.html#optional-two-stage-eigenvalues"><code>glc.has_nlce_mkl</code></a></td>
-<td>Check for two-stage real double eigenvalues in thermal NLCE.</td>
+<td><a href="nlce.html#optional-onemkl-eigensolvers"><code>glc.has_nlce_mkl</code></a></td>
+<td>Check for double-precision real and complex oneMKL eigensolvers in thermal NLCE.</td>
 </tr>
 <tr>
 <td><a href="performance.html#read-the-timings"><code>glc.has_openmp</code></a></td>
@@ -292,6 +292,10 @@
 <td>Specify local matrices, named operators and offsets.</td>
 </tr>
 <tr>
+<td><a href="nlce-states.html#thermal-logarithmic-negativity"><code>glc.log_negativity</code></a></td>
+<td>Calculate logarithmic negativity across spatial cuts at each temperature.</td>
+</tr>
+<tr>
 <td><a href="migration.html#thermal-response-matrix"><code>glc.magnetic_moments</code></a></td>
 <td>Obtain the list of source records for a direct request.</td>
 </tr>
@@ -326,6 +330,10 @@
 <tr>
 <td><a href="nlce-states.html#ground-state-cuts"><code>glc.NLCEEntanglement</code></a></td>
 <td>Read entropy increments and partial sums by index and cluster order.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#thermal-logarithmic-negativity"><code>glc.NLCELogNegativity</code></a></td>
+<td>Read negativity increments and partial sums by temperature and cluster order.</td>
 </tr>
 <tr>
 <td><a href="nlce.html#inspect-the-calculation"><code>glc.NLCEPlan</code></a></td>
@@ -888,7 +896,7 @@
 </tr>
 <tr>
 <td><code>dense_solver</code></td>
-<td><a href="nlce.html#optional-two-stage-eigenvalues">Thermal NLCE eigenvalues</a> with <code>"auto"</code>, <code>"eigen"</code> or <code>"mkl"</code>.</td>
+<td><a href="nlce.html#optional-onemkl-eigensolvers">Thermal NLCE eigensolvers</a> with <code>"auto"</code>, <code>"eigen"</code> or <code>"mkl"</code>.</td>
 </tr>
 <tr>
 <td><code>solver</code></td>

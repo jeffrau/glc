@@ -1,21 +1,22 @@
-"""High order perturbation theory for spectral densities of multi-particle excitations: S=1/2 two-leg Heisenberg ladder"""
-import json
+"""Knetter, Schmidt and Uhrig, Eur. Phys. J. B 36, 525 (2003). Two-leg spin-1/2 ladder, Eq. (1),
 
+    H = Σ_i [J⊥ S_{1,i}·S_{2,i} + J∥ (S_{1,i}·S_{1,i+1} + S_{2,i}·S_{2,i+1})],
+where i counts the rungs and 1, 2 the legs. Ground-state energy in powers of x = J∥/J⊥
+about isolated rungs, each in its singlet, with J⊥ = 1.
+"""
+import json
 import glc
 
-# Expand the energy about isolated rungs. The two leg exchanges carry the series parameter.
-data = {}
 cell = glc.unit_cell([1])
-a, b = [cell.add_site(x) for x in [[0], [0.5]]]
+leg1, leg2 = cell.add_site([0]), cell.add_site([0.5])
 model = glc.model(cell, spin=0.5)
-model.add_exchange(a, b, [0], 1)
-model.add_exchange(a, a, [1], 1)
-model.add_exchange(b, b, [1], 1)
-# The long ladder series requires the engine's vacuum bridge certificate.
-# Keep the original memory allowance for the local wave functions.
-limits = dict(max_local_workspace_bytes=12 * 1024**3, require_vacuum_bridge=True)
-calc = glc.local_product(model, order=23, blocks=[[a, b]], limits=limits)
-data['rung_y0_5'] = calc.run(threads=2).to_dict()
+model.add_exchange(leg1, leg2, [0], 1)
+model.add_exchange(leg1, leg1, [1], 1)
+model.add_exchange(leg2, leg2, [1], 1)
+
+# The rungs are the unperturbed blocks. The leg exchange is multiplied by x.
+calc = glc.local_product(model, blocks=[[leg1, leg2]], order=14)
+result = calc.run()
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump({"energy": result.energy.coefficients}, f)

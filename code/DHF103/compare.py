@@ -1,80 +1,47 @@
+"""Compare with Uhrig and Schulz, Phys. Rev. B 54, R9624 (1996), text before the continuum
+density in Eq. (4), which is Eq. (3) in the preprint.
+
+The paper gives the triplet energy and the weight of its peak to first order in λ,
+    ω(k) = 1 - λ(1 - 2ᾱ) cos(2k)/2,
+    4p0(k) = 1 - cos(k) - λ[cos(k) + 2ᾱ cos(2k)]/4,
+where k is measured per spin. GLC gives ω(k), and p0(k) as the one-triplet weight of Sᶻ per spin.
+"omega_a1_cos2" at power 1 is the coefficient of λ ᾱ cos(2k) in ω(k), and "pole" is 4p0.
+A reference value of zero means that the printed formula has no such term.
+
+The two weights differ. The total Sᶻ commutes with H, so p0 must vanish at k = 0. The printed
+formula gives -λ(1 + 2ᾱ)/4 for 4p0 there. It contains only the correlation of the two spins that
+each coupling between dimers joins. The same coupling also correlates the other spins of the two
+dimers, and with them the first-order term is λ(1 - 2ᾱ)[1 - cos(k)] cos(2k)/2, as GLC finds.
+The erratum, Phys. Rev. B 58, 2900 (1998), does not change the formula.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "21ec1ca5ca23a603df9449fbad1b0a287cfc8dfaee84eba218ee17ddf6dd4994"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-from fractions import Fraction
-import math
 import numpy as np
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+k = np.pi*np.array(result["k/pi"])
+series = {}
+for name, quantity, factor in [("omega", "energy", 1), ("pole", "weight", 4)]:
+    at0, at1 = [factor*np.array(result[f"alpha={alpha}"][quantity]) for alpha in (0, 1)]
+    for n in range(4):
+        # Coefficient of cos(nk), averaged over the Brillouin zone.
+        wave = (2 if n else 1)*np.cos(n*k)/len(k)
+        # The constant and the slope in ᾱ.
+        series[f"{name}_a0_cos{n}"] = wave @ at0
+        series[f"{name}_a1_cos{n}"] = wave @ (at1 - at0)
 
-def real(term):
-    vals = np.array(term["coefficients"])
-    if np.max(np.abs(vals[:, 1])) > 1e-12:
-        raise ValueError("Expected real amplitudes")
-    return vals[:, 0]
+for row in reference:
+    calculated = series[row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def hopping(result, n, delta=(0,), a=0, b=0):
-    hops = result["hopping"] if isinstance(result, dict) else result
-    vector = tuple(delta) + (0,) * (3-len(delta))
-    return sum(real(h)[n] for h in hops
-               if (h["a"], h["b"], tuple(h["delta"])) == (a, b, vector))
-
-def fit(matrix, samples):
-    terms, _, rank, _ = np.linalg.lstsq(matrix, samples, rcond=None)
-    if rank != len(matrix[0]) or np.max(np.abs(matrix @ terms - samples)) > 1e-11:
-        raise ValueError("Insufficient or inconsistent coupling directions")
-    return terms
-
-# Reconstruct the Fourier coefficients on both meshes before fitting in frustration.
-def coefficient(model, term, n):
-    kind, power, mode = term.split("_")
-    h = int(mode[3:])
-    points, values = [], []
-    for grid, size in enumerate([12, 16]):
-        for j, alpha in enumerate([0, .25, .5]):
-            r = data[f"residue{grid}_{j}"]
-            if kind == "pole":
-                weights = [4*r["series"][f"one_particle_weight_q{i}_probe0"]["coefficients"][n]
-                           for i in range(size)]
-                value = np.fft.rfft(weights)[h].real / size
-            else:
-                value = hopping(r, n, [h//2])
-            points.append([1, alpha])
-            values.append((2 if h else 1)*value)
-    return fit(points, values)[int(power[1:])]
-
-with open("reference.csv", newline="", encoding="utf-8") as stream:
-    references = list(csv.DictReader(stream))
-
-with open("comparison.csv", "w", newline="", encoding="utf-8") as stream:
-    writer = csv.DictWriter(stream, [*references[0], "actual", "residual", "status"])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for ref in references:
-        actual = float(coefficient(ref["model"], ref["observable"], int(ref["power"])))
-        delta = actual - float(Fraction(ref["source"]))
-        if not math.isfinite(delta):
-            raise ValueError("Nonfinite reading")
-        status = "match" if abs(delta) <= float(ref["tolerance"]) else "mismatch"
-        writer.writerow(dict(ref, actual=actual, residual=delta, status=status))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

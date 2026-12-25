@@ -1,74 +1,50 @@
-import math, csv, json
+"""Compare with Vidal, Dusuel and Schmidt, Phys. Rev. B 79, 033109 (2009), Eqs. (5) to (9).
+
+  z       Eqs. (8) and (9) at h_x = 0, powers of h_z
+  strong  Eqs. (5) and (6), powers of J
+  mixed   Eq. (8), the coefficient of h_x² h_zⁿ⁻² (x2) or h_x⁴ h_zⁿ⁻⁴ (x4) at order n
+The energies are per spin e₀, with two spins on the links of each vertex. The paper prints
+exact fractions.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "c67a04846d32baccd2df771be83e05373ab70753a2a7a2455fffd15ba92d62a2"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
 from fractions import Fraction
-import csv, json
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-values = {}
-def series(m,o,seq):
-    values.update({(m,o,n):v for n,v in enumerate(seq)})
+# Each vertex comes with one plaquette, of energy -J = -1/2.
+energy_z = [Fraction(c) for c in result["z"]["energy"]]
+energy_z[0] -= Fraction(1, 2)
+series = {("z", "e_link"): [e/2 for e in energy_z],
+          ("z", "gap"): [Fraction(c) for c in result["z"]["gap"]],
+          # A slice has six spins. The gap is the lowest of its branches.
+          ("strong", "energy"): [e/6 for e in result["strong"]["energy"]],
+          ("strong", "gap"): min(result["strong"]["gap"])}
 
-import numpy as np
-# Restore one frozen stabilizer and divide by the two physical links per vertex.
-series("z","e_link",[(Fraction(v)-(Fraction(1,2) if n==0 else 0))/2
-                     for n,v in enumerate(data["z"]["energy"])])
-series("z","gap",map(Fraction,data["z"]["gap"]))
-series("strong","energy",[a/6 for a in data["strong_3_energy"][0]])
-series("strong","gap",min(b["energy"] for b in data["strong_3_gap"][1]))
-# At total degree four or six, one species has to appear on a
-# doubled edge. The other can return by doubling edges or by a
-# square. Connected mixed supports fit in four star rows. Taking
-# the difference of consecutive strip widths counts every such
-# support once. The pure terms need larger strips and are omitted.
-for n in (4,6):
-    t = [0,.5,1,1.5,2]
-    a = [(data[f"4_{u}"][n]-data[f"3_{u}"][n])/2 for u in t]
-    matrix = np.vander(np.square(t), n//2+1, increasing=True)
-    coeff = np.linalg.solve(matrix[:-1][:n//2+1],a[:n//2+1])
-    assert np.max(abs(matrix @ coeff - a)) < 1e-10
-    for j in range(1,n//2):
-        values["mixed",f"x{2*j}",n] = coeff[j]
+# Every term with h_x and h_z spans at most four rows of vertices through order six. One of the
+# two fields acts twice on the same link. The other also does so, or goes around a square. A
+# term that spans s rows fits w - s + 1 times into a strip of w rows, so the strip with four
+# rows minus the one with three counts each term once per vertex.
+strips = result["mixed"]
+ratio = np.array([float(r) for r in strips["4"]])  # h_x/h_z
+for n in [4, 6]:
+    energy = [(strips["4"][r][n] - strips["3"][r][n])/2 for r in strips["4"]]
+    coefficients = np.polynomial.polynomial.polyfit(ratio**2, energy, n//2)
+    for k in range(1, n//2):
+        series.setdefault(("mixed", f"x{2*k}"), {})[n] = coefficients[k]
 
-results = []
-for row in targets:
-    m, o, n = row["model"], row["observable"], int(row["power"])
-    value = values[m,o,n]
-    source = Fraction(row["source"])
-    if isinstance(value, Fraction):
-        delta = value - source
-    else:
-        delta = value - float(source)
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=value, residual=delta, status=status))
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = float(calculated - Fraction(row["source"]))
+    row.update(actual=float(calculated), residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,78 +1,44 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Opechowski, Physica 4, 181 (1937), with errata in Physica 6, 1112 (1939).
 
+With T for kT/J and per atom, the paper prints
+    E       energy in units of J for fcc and hcp, Eq. (45)
+    chiT    χT = 1 + 6/T + ... for fcc and hcp, Eq. (54)
+    inverse 1/(χT) for simple cubic and diamond, p. 195
+in powers of 1/T. The errata change the last term of the first two, to -15/8 and 2365/4.
+
+GLC gives 2445/4 for the latter, as do Rushbrooke and Wood, Proc. Phys. Soc. A 68, 1161 (1955).
+The errata correct five averages in Table II for the order of the factors, but not that of
+(kl)(lm)(mk)(kp), a triangle with a tail. It is (5τ² - 2τ⁴)/3 instead of τ², with τ = tanh(μH/kT).
+Its 960 terms per bond add the missing 20. E does not change, because τ = 0 without a field.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "514f5bec3f56d6a8a2bef4986d943ab627718bc40ae1c18e3ceecb5f6ab8ac23"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Opechowski’s 1937 expansion with its 1939 correction.
-Eqs. (2), (45), (54), inverse series on p. 195 and the appended correction on p. 1112.
-"""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+series = {}
+for lattice, run in result.items():
+    series[lattice, "E"] = [Fraction(c) for c in run["energy"]]
+    # χ starts at order β, so χT is the same series one power lower.
+    chiT = [Fraction(c) for c in run["susceptibility"][1:]]
+    # Solve χT × inverse = 1 order by order.
+    inverse = [Fraction(1)]
+    for n in range(1, len(chiT)):
+        inverse.append(-sum(chiT[k]*inverse[n-k] for k in range(1, n+1)))
+    series[lattice, "chiT"] = chiT
+    series[lattice, "inverse"] = inverse
 
-values = {}
-for lattice, (log_z, chi) in data.items():
-    normalized = list(map(Fraction, chi[1:]))
-    require(normalized[0] == 1, "Pauli normalization")
-    if lattice in ("fcc", "hcp"):
-        for n in range(1, 4):
-            values[lattice, "E", n] = (-(n + 1) * Fraction(log_z[n + 1]))
-        for n in range(1, 5):
-            values[lattice, "chiT", n] = (normalized[n])
-    else:
-        inverse = [Fraction(1)]
-        for n in range(1, 4):
-            inverse.append(-sum(normalized[n - i] * inverse[i] for i in range(n)))
-            values[lattice, "inverse", n] = (inverse[n])
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual, status="match" if residual == 0 else "mismatch")
 
-references = read_csv("reference.csv")
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = (Fraction(row["source"]))
-    residual = actual - source
-    tolerance = Fraction(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

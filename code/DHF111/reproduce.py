@@ -1,68 +1,57 @@
-import json, glc
-outputs = {}
-"""Arlego and Brenig, Eq. (7). Spin-½ tube with straight and twisted links."""
+"""Arlego and Brenig, Phys. Rev. B 84, 134426 (2011). Frustrated four-spin tube, Eqs. (1)-(4),
 
-rung = glc.block()
-ring = [rung.add_spin(0.5, [0, y, z]) for y, z in [(0, 0), (1, 0), (1, 1), (0, 1)]]
-edges = list(zip(ring, ring[1:]+ring[:1]))
-for a, b in edges:
-    rung.add_exchange(a, b, 1)
+    H = Σ_n Σ_i [S_{i,n}·S_{i+1,n} + j1 S_{i,n}·S_{i,n+1} + j2 S_{i,n}·S_{i+1,n+1}],
+where i = 1...4 runs around ring n and i = 5 is i = 1. All spins are 1/2.
+Expansion in j1 and j2 about isolated rings: ground-state energy through order 7, energy of one
+triplet at momentum π for j2 = 0 through order 6, and interaction of triplets on neighbouring rings
+through order 3.
+"""
+import json
+import glc
 
-# Eight distinct slopes separate all seventh-degree monomials. Keep three checks.
-samples = [(1, k/8) for k in (-8, -7, -4, -2, 2, 4, 7, 8)] + [(1, 0), (0, 1), (0.375, 0.625)]
-data = []
-for j1, j2 in samples:
-    cell = glc.unit_cell([1, 0, 0], [0, 1, 0], [0, 0, 1], dimension=1)
-    model = glc.model(cell)
-    site = model.add_site(rung)
-    for a, b in edges:
-        model.add_exchange(site[a], site[a], [1], j1)
-        model.add_exchange(site[a], site[b], [1], j2)  # One step around the next ring.
-    calc = glc.local_product(model, order=7)
-    r = calc.run(threads=1)
-    data.append([j1, j2, r.energy_per_cell.coefficients])
-
-# Table I gives the isolated ring spectrum shared by all the runs.
-frame = r["local_frames"][0]
-levels = list(zip(frame["levels"], frame["total_spin"], frame["magnetic_number"]))
-outputs["base"] = dict(samples=data, levels=levels)
-
-"""Four-spin tube, Eq. (A7) and Figs. 6–7. Two triplets on neighboring rings."""
-
-cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,1], dimension=1)
-ring = [cell.add_site([0,y,z]) for y,z in [(0,0),(1,0),(1,1),(0,1)]]
-data = []
-# Five slopes separate the fourth-degree terms. Two more directions check the result.
-for j1, j2 in [(1,-1), (1,-.5), (1,0), (1,.5), (1,1), (0,1), (1,.25), (.6,.4)]:
+def tube(j1, j2, order):
+    cell = glc.unit_cell([1])
+    ring = [cell.add_site([0]) for _ in range(4)]
     model = glc.model(cell, spin=0.5)
-    for i, a in enumerate(ring):
-        b = ring[(i+1)%4]
+    for a, b in zip(ring, ring[1:] + ring[:1]):
         model.add_exchange(a, b, [0], 1)
         model.add_exchange(a, a, [1], j1)
-        model.add_exchange(a, b, [1], j2)  # Twisted link.
-    order = 6 if j1 == .6 else 4  # Figs. 6–7 use sixth order at (0.6, 0.4).
-    calc = glc.local_product(model, blocks=[ring], order=order)
-    calc.add_two_particle()  # The ring rotation separates the degenerate levels.
-    r = calc.run(threads=1)
-    data.append([j1, j2, r.to_dict()])
+        if j2:
+            model.add_exchange(a, b, [1], j2)
+    # The rings are the unperturbed blocks. The rest is multiplied by λ.
+    return glc.local_product(model, blocks=[ring], order=order)
 
-# Fig. 6 uses q = 99π/100. Compare two box radii and two continuum meshes.
-spectra = [r.pair_spectrum([[.495]], cutoff=radius, mesh=mesh, order=n)[0]
-           for n in (3,4,5,6) for radius,mesh in [(14,128),(18,256)]]
+# With couplings λ j1 and λ j2, order λⁿ holds all n+1 terms j1ⁿ⁻ᵐ j2ᵐ. Runs at n+1 ratios
+# j2/j1 separate them, which takes 8 for the energy at order 7 and 4 for the pairs at order 3.
+data = {"energy": [], "pairs": []}
+for ratio in [-1, -7/8, -1/2, -1/4, 1/4, 1/2, 7/8, 1]:
+    result = tube(1, ratio, order=7).run()
+    data["energy"].append([ratio, result.energy.coefficients])
 
-outputs["pair"] = dict(samples=data, spectra=spectra)
+calc = tube(1, 0, order=6)
+calc.add_excitations()
+triplet, = calc.run(threads=8).branches([1/2])
+data["gap"] = triplet.energy.coefficients
 
-"""Four-spin tube at zero frustration, Eq. (10). Extract the one-triplet branch."""
+def real(series):
+    return [c.real for c in series]
 
-cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,1], dimension=1)
-ring = [cell.add_site([0,y,z]) for y,z in [(0,0),(1,0),(1,1),(0,1)]]
-model = glc.model(cell,spin=0.5)
-for a,b in zip(ring,ring[1:]+ring[:1]):
-    model.add_exchange(a,b,[0],1)
-    model.add_exchange(a,a,[1],1)
-calc = glc.local_product(model,blocks=[ring],order=6)
-calc.add_two_particle()
-outputs["gap"] = calc.run(threads=5).to_dict()
+for ratio in [-1, -1/2, 1/2, 1]:
+    calc = tube(1, ratio, order=3)
+    calc.add_two_particle()
+    result = calc.run(threads=8)
+    # Sᶻ of the three triplet states of a ring.
+    m = [result["local_frames"][0]["magnetic_number"][flavor["local_level"]]
+         for flavor in result["excitation_flavors"]]
+    # Hopping of one triplet over x rings, the same for its three states.
+    hopping = [[shift[0], real(series)]
+               for (a, b, shift), series in result.hopping.items() if a == b == 0]
+    # Interaction of triplets on rings r and r+1 that leaves both states as they are and moves the
+    # pair to r+n and r+n+1, as [total Sᶻ, n, series].
+    interaction = [[m[before[0]] + m[before[1]], shift[0], real(series)]
+                   for (after, before, shift), series in result.two_particle.interaction.items()
+                   if after == before and before[2][0] == 1]
+    data["pairs"].append([ratio, hopping, interaction])
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f)

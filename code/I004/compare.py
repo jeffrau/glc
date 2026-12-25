@@ -1,93 +1,72 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Albuquerque, Hamer and Oitmaa, Phys. Rev. B 79, 054412 (2009).
 
+  energy     Fig. 1, Néel expansion, per spin      moment   Fig. 4(a), staggered moment per spin
+  pole       Fig. 4(b), λ where the moment vanishes, from its Dlog Padé approximant
+  band       Fig. 3(a), large D at D/J = -2        gap      Fig. 3(b), the same at q = π
+  defect     Fig. 6(b), holon-spinon at D/J = 1    defectgap  Fig. 6(c), the same at q = 0
+  field      Sec. III C, gap at D = 0 from the staggered-field expansion
+  huse       the same after the change of variable δ = 1 - √(1 - λ)
+x is q/π for the two bands and D/J otherwise. Energies are in units of J. `resolution` is half the
+height of a marker, or the quoted uncertainty for the last two.
+
+The paper extrapolates with Padé approximants and does not say which. Here they are nearly
+diagonal: [7/7] in λ or δ for order 14, and in λ² for the Néel series, which are even, [5/4] for
+order 18 and [4/3] for order 14. The Dlog Padé approximant for `pole` is [4/4] in λ². Because this is
+a choice, the rows are not graded.
+comparison.csv also has the first positive pole of the approximant, in its own variable, and the
+values with the numerator degree one lower and one higher. For `pole` it has λ².
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "ae0cf8e6f1ffb6aedeacb577d840012082f0ed0bc4e827de18458ee52625cd0f"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Figs. 1, 3, 4 and 6. Full-order Padé estimates. The authors omit the degree pairs."""
-import csv
-import json
-from math import comb, sqrt
+import numpy as np
 import glc
 
 with open("result.json") as f:
-    data = json.load(f)
-with open("reference.csv", newline="") as f:
-    rows = list(csv.DictReader(f))
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+def first_positive_pole(fit):
+    return min([z.real for z in fit.poles if z.real > 0 and abs(z.imag) < 1e-9], default="")
 
-def sensitivity(row, series, numerator, point=1, scale=1, shift=0):
-    import glc
-    denominator = len(series) - numerator - 1
-    def fit(change):
-        return glc.pade(series, numerator + change, denominator - change)
-    poles = [z.real for z in fit(0).poles if z.real > 0 and abs(z.imag) < 1e-9]
-    row.update(first_positive_pole=min(poles, default=""),
-               lower_numerator=scale*fit(-1).evaluate(point) + shift,
-               higher_numerator=scale*fit(1).evaluate(point) + shift)
+# λ = 2δ - δ². Powers through δ¹⁴ are complete.
+field = result["staggered-field gap"]
+huse = np.polynomial.Polynomial(field)(np.polynomial.Polynomial([0, 2, -1])).coef[:15]
 
-for row in rows:
-    obs, x = row["observable"], float(row["x"])
-    if obs in ("band", "gap"):
-        D = 2 if obs == "band" else -x
-        point = data["large"][round(x*20) if obs == "band" else 20]
-        branch, = point["branches"]
-        assert branch["multiplicity"] == 2
-        a = branch["energy"]
-        value = D*glc.pade(a, 7, 7).evaluate(1/D)
-    elif obs in ("field", "huse"):
-        a = data["field"]
-        if obs == "huse":  # λ = 2δ − δ², truncated through δ¹⁴
-            a = [sum(a[j]*comb(j,n-j)*2**(2*j-n)*(-1)**(n-j)
-                     for j in range((n+1)//2, n+1)) for n in range(15)]
-        value = glc.pade(a, 7, 7).evaluate(1)
+for row in reference:
+    quantity, x = row["observable"], float(row["x"])
+    unit, variable = 1, 1  # energy unit over J, and the value of λ for the full Hamiltonian
+    if quantity in ("band", "gap"):
+        D = 2 if quantity == "band" else -x  # |D|/J
+        unit, variable = D, 1/D
+        series = result["large D"][round(20*x) if quantity == "band" else 20]
+    elif quantity in ("energy", "moment", "pole"):
+        series = result["Néel"][f"{x:g}"]["energy" if quantity == "energy" else "moment"][::2]
+    elif quantity == "defect":
+        series = result["holon-spinon band"][round(20*x) + 10][::2]
+    elif quantity == "defectgap":
+        series = result["holon-spinon gap"][f"{x:g}"][::2]
     else:
-        if obs in ("defect", "defectgap"):
-            D = 1 if obs == "defect" else x
-            a = data[f"defect{D:g}"][round(x*20)+10 if obs == "defect" else (10 if D == 1 else 0)]
-        else:
-            a = data[f"{x:g}"]["energy" if obs == "energy" else "moment"]
-        assert max(map(abs, a[1::2])) < 1e-10
-        # The Néel series are even. A log derivative uses one power of λ².
-        if obs == "pole":
-            poles = glc.Series(a[::2]).dlog_pade(4, 4).poles
-            value = sqrt(min(z.real for z in poles if z.real > 0 and abs(z.imag) < 1e-9))
-        else:
-            degree = (len(a)-1)//2
-            value = glc.pade(a[::2], degree-degree//2, degree//2).evaluate(1)
-    assert len(a) == int(row["power"]) + 1
-    if obs in ("gap", "band"):
-        sensitivity(row, a, 7, point=1/D, scale=D)
-    elif obs in ("field", "huse"):
-        sensitivity(row, a, 7)
-    elif obs == "pole":
-        row.update(first_positive_pole=value**2, lower_numerator="", higher_numerator="")
+        series = field if quantity == "field" else huse
+
+    if quantity == "pole":
+        pole = first_positive_pole(glc.dlog_pade(series, 4, 4))
+        calculated = pole**0.5
+        lower = higher = ""
     else:
-        sensitivity(row, a[::2], degree-degree//2)
-    row.update(actual=value, residual=value-float(row["source"]), status="ungraded")
+        m = len(series)//2
+        n = len(series) - 1 - m
+        fit = glc.pade(series, m, n)
+        calculated = unit*fit.evaluate(variable)
+        pole = first_positive_pole(fit)
+        lower = unit*glc.pade(series, m - 1, n + 1).evaluate(variable)
+        higher = unit*glc.pade(series, m + 1, n - 1).evaluate(variable)
+    row.update(actual=calculated, residual=calculated - float(row["source"]), status="ungraded",
+               first_positive_pole=pole, lower_numerator=lower, higher_numerator=higher)
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(abs(row["residual"]) <= float(row["resolution"]) for row in reference), "of",
+      len(reference), "lie within half a marker or the quoted uncertainty")

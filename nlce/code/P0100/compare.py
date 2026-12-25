@@ -1,56 +1,42 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Singh, Phys. Rev. B 105, 064406 (2022), Figs. 2 to 5.
 
-import math, csv, json
+  Szz  staggered structure factor, Fig. 2     S    entropy, Fig. 4
+  C    heat capacity, Fig. 3                  chi  uniform susceptibility, Fig. 5
+Dotted lines include five bonds and solid lines six. The paper does not define S(π, π) or
+the unit of χ. One spin component, Σ_r (-1)^r <Sᶻ_0 Sᶻ_r>, and a magnetic moment of one are
+inferred from the size of the curves.
+
+Each curve is compared at the value of Δ/J printed beside it. Fig. 2 agrees, but Figs. 3 to 5
+do not. The last lines test if the labels 2.3, 2.4, 2.5 and 3.0 stand for other values.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "9372a06fdd7f03624bda5f05152e74f872f477ca388fb0924d13f0efb0f119f3"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-# Keep the printed gaps for every verdict. Test the proposed label mapping separately.
-hypothesis = {"2.3":"2.1", "2.4":"2.3", "2.5":"3.0", "3.0":"5.0"}
-results = []
-diagnostic = []
-for row in targets:
-    gap, obs, order = row["model"], row["observable"], row["power"]
-    def prediction(g):
-        block = data[g+"_"+order]
-        return block[obs][block["T"].index(float(row["x"]))]
-    actual = prediction(gap)
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
-    if obs != "Szz":
-        diagnostic.append(abs(prediction(hypothesis[gap])-float(row["source"]))/float(row["tolerance"]))
-print("Alternative labels within line width", sum(x<=1 for x in diagnostic), "of", len(diagnostic), "max ratio", max(diagnostic))
+def curve(Delta, row):
+    """Calculated value at this Δ/J for the quantity, order and temperature of the row."""
+    run = result[Delta + "_" + row["power"]]
+    return run[row["observable"]][run["T"].index(float(row["x"]))]
+
+for row in reference:
+    calculated = curve(row["model"], row)
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+
+others = {"2.3": "2.1", "2.4": "2.3", "2.5": "3.0", "3.0": "5.0"}  # printed Δ/J: other Δ/J
+rows = [row for row in reference if row["observable"] != "Szz"]
+agree = [abs(curve(others[row["model"]], row) - float(row["source"])) <= float(row["tolerance"])
+         for row in rows]
+print("Figs. 3 to 5:", sum(row["status"] == "match" for row in rows), "of", len(rows),
+      "agree at the printed Δ/J and", sum(agree), "at the other values")

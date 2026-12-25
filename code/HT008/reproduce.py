@@ -1,58 +1,58 @@
-import json, glc
-outputs = {}
-"""Eighth-order high-temperature expansion for general Heisenberg Hamiltonians"""
+"""Schmidt, Lohmann and Richter, Phys. Rev. B 84, 104443 (2011), Appendices B and C.
 
+    H = Σ_<ij> J_ij S_i·S_j
+Series in β for the heat capacity and uniform susceptibility per spin. Appendix B treats the
+square lattice of Fig. 5, with J1 along one axis, J1' along the other, and J2 and J2' on the
+diagonals. Appendix C treats the nearest-neighbour pyrochlore lattice. Both give polynomials
+in S(S + 1).
+"""
+import json
+import glc
 
-# Use ordinary powers of inverse temperature for the energy derivatives and uniform response.
+def expand(model, order, threads=8, **options):
+    calc = glc.high_temperature(model, order=order, **options)
+    calc.add_observable("Sz", glc.spin("z"))
+    result = calc.run(threads=threads)
+    return {"C": result.heat_capacity().coefficients,
+            "chi": result.susceptibility("Sz").coefficients}
+
 data = {}
+
+# Appendix B for S = 1/2, with J1' = 1 and the other couplings 0. The lattice falls apart into
+# chains. The printed formulas for J1 ≠ J1' stop at β⁵, well below this order.
 cell = glc.unit_cell([1])
-a = cell.add_site([0])
+cell.add_site([0])
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
-calc = glc.high_temperature(model, order=15)
-calc.add_observable("spin", glc.spin("z"))
-data['heisenberg_chain'] = calc.run(threads=3).to_dict()
+data["heisenberg_chain"] = expand(model, 15)
 
+# J1 = J1' = 1 and J2 = J2' = 0.
 cell = glc.unit_cell([1, 0], [0, 1])
-a = cell.add_site([0, 0])
+cell.add_site([0, 0])
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
-calc = glc.high_temperature(model, order=7, symmetry=True)
-calc.add_observable("spin", glc.spin("z"))
-data['heisenberg_square'] = calc.run(threads=3).to_dict()
+data["heisenberg_square"] = expand(model, 7, symmetry=True)
 
-cell = glc.unit_cell([1, 0], [0, 1])
-a = cell.add_site([0, 0])
+# J1 = J1' = 1 and J2 = J2' = 1/2. There are more than the default limit of 100,000 clusters.
 model = glc.model(cell, spin=0.5)
-model.add_exchange(a, a, [1, 0], 1)
-model.add_exchange(a, a, [0, 1], 1)
-model.add_exchange(a, a, [1, 1], 0.5)
-model.add_exchange(a, a, [1, -1], 0.5)
-limits = dict(max_clusters=1_500_000)
-calc = glc.high_temperature(model, order=7, symmetry=True, limits=limits)
-calc.add_observable("spin", glc.spin("z"))
-data['j1j2_square'] = calc.run(threads=3).to_dict()
+model.add_exchange(glc.neighbours(cell), 1)
+model.add_exchange(glc.neighbours(cell, 2), 0.5)
+data["j1j2_square"] = expand(model, 7, symmetry=True, limits={"max_clusters": 1_500_000})
 
-outputs["base"] = data
-
-"""Pyrochlore antiferromagnet, Appendix C for three spins."""
-
-cell = glc.unit_cell([0, .5, .5], [.5, 0, .5], [.5, .5, 0], coordinates="fractional")
-for position in ([0, 0, 0], [.5, 0, 0], [0, .5, 0], [0, 0, .5]):
-    cell.add_site(position)
-data = {}
-for s in [0.5, 1, 1.5]:
-    model = glc.model(cell, spin=s)
+# Appendix C. The paper stops at β⁸. For χ that takes order 9, since χ enters log Z as βχh²/2.
+cell = glc.unit_cell([0, 1/2, 1/2], [1/2, 0, 1/2], [1/2, 1/2, 0], coordinates="fractional")
+for r in ([0, 0, 0], [1/2, 0, 0], [0, 1/2, 0], [0, 0, 1/2]):
+    cell.add_site(r)
+for S in [0.5, 1, 1.5]:
+    model = glc.model(cell, spin=S)
     model.add_exchange(glc.neighbours(cell), 1)
-    # The two field derivatives leave χ through β⁸ at thermal order nine.
-    arithmetic = "rational" if s == 0.5 else None
-    # The S = 3/2 trace exceeded 1.6 GiB per worker. Allow 6 GiB per worker there.
-    limits = dict(max_local_workspace_bytes=30*1024**3) if s == 1.5 else {}
-    calc = glc.high_temperature(model, order=9, symmetry=True, arithmetic=arithmetic, limits=limits)
-    calc.add_observable("z", glc.spin("z"))
-    data[s] = calc.run(threads=5).to_dict()
-
-outputs["pyrochlore"] = data
+    options = {"symmetry": True}
+    if S == 0.5:
+        options["arithmetic"] = "rational"  # exact fractions, available for spin 1/2
+    if S == 1.5:
+        # Each of the five threads needs more than its share of the default 8 GiB.
+        options["limits"] = {"max_local_workspace_bytes": 30 * 2**30}
+    data[f"pyrochlore_S{S}"] = expand(model, 9, threads=5, **options)
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f, default=str)  # writes fractions as text

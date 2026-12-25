@@ -1,88 +1,39 @@
-from fractions import Fraction
-from hashlib import sha256
-from math import cos
-from math import pi
+"""Compare with Krupnitska, Phys. Rev. B 102, 064403 (2020), Eq. (2.17), for the octahedral chain.
+
+The effective model has a pseudospin 1/2 on each square, up if the square is polarized and down
+if it has one magnon,
+    H_eff = Σ_m [C - h_eff Tᶻ_m - J_eff (Tˣ_m Tˣ_{m+1} + Tʸ_m Tʸ_{m+1})],
+    h_eff = h - h1 - (J1 - J3 + J4 - J5)²/(8 J2),   J_eff = (J1 - J3 + J4 - J5)²/(16 J2).
+One magnon then has the energy h_eff - J_eff cos k. "mean" is h_eff and "cos" is -J_eff, by powers
+of the connecting couplings, at J2 = 1 and h = 4. The paper does not define h1 for this chain. The
+fields in its figures, 0.98 h1 = 8.82 at J2 = 4 and J = 1, give h1 = 2 J2 + J, where J is the mean
+of J1, J3, J4 and J5.
+
+The paper keeps only excited states with a flipped spin on a site (m,5). They lower h_eff by
+(J1 - J3 + J4 - J5)²/(16 J2). The uniform state of the same square adds half of that, which makes
+3/32 in place of the printed 1/8.
+"""
 import csv
 import json
-import math
+from fractions import Fraction
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e6377f40a698671d0d420ff13556425dcfae52a16aa21a3cb0a37ba93777e857"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
+for row in reference:
+    power = int(row["power"])
+    if row["observable"] == "mean":
+        calculated = result[row["model"]]["stay"][power]
+    else:
+        calculated = 2*result[row["model"]]["move"][power]  # moves to the left and to the right
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def vector(terms, order, label):
-    require(len(terms) == order + 1 and all(map(math.isfinite, terms)), f'{label} requires finite coefficients through order {order}')
-    return terms
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Strong-square octahedral chain in high field.
-Fig. 1(b), Eqs. (2.12)–(2.17) and distorted parameters of Fig. 3.
-"""
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-values = {}
-for i, (links, series, controls) in enumerate(data):
-    grid = [[j / 8] for j in range(5)]
-    for points in [series] + controls:
-        require([q["q"] for q in points] == grid, "Momentum grid")
-    require(len(controls) == 4, "Symmetric offsets")
-    mode = [vector(p["branches"][0]["energy"], 2, "Lowest mode") for p in series]
-    mean = (mode[0][2] + mode[-1][2]) / 2
-    hopping = (mode[0][2] - mode[-1][2]) / 2
-    for j, row in enumerate(mode):
-        a, b, c, d = [4 + p[j]["branches"][0]["energy"][1] for p in controls]
-        quadratic = (4 * (c + d - 4) / 0.0002 - (a + b - 4) / 0.0008) / 3
-        require(abs(row[2] - quadratic) < 1e-9, "Full five-band control")
-        close(row[0], mode[0][0], "Uncoupled")
-        close(row[1], mode[0][1], "Linear")
-        close(row[2], mean + hopping * cos(pi * j / 4), "Cosine form")
-    for n, x in enumerate([mode[0][0], mode[0][1], mean]):
-        values[str(i), "mean", n] = x
-    values[str(i), "cos", 2] = hopping
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

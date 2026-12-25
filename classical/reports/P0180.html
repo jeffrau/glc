@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0180 · New method for calculating series expansions of correlation functions in the d=2 Ising model · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0180">Classical LCE</a> / P0180</div>
+  <h1>New method for calculating series expansions of correlation functions in the d=2 Ising model</h1>
+  <p>R. K. Ghosh, R. E. Shrock</p>
+  <p class="pub">Phys. Rev. B 30, 19 (1984)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/physrevb.30.19">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 27 coefficients · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Diagonal correlation · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">x^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>27</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Eqs. (9)–(23) and Appendix A</h2>
+    <p>The tested coefficients agree at six diagonal distances. At the longest distance only the shortest paths and the first correction are sampled.</p>
+<p>Exact arithmetic is used for the series. Decimal entries allow half a unit in the last printed place.</p>    <a href="../data/P0180-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-2">
+  <figcaption>Diagonal correlation · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">x^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Diagonal correlation · $x^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square · (1, 1)</td><td>1</td><td>2</td><td>2</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Square · (1, 1)</td><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Square · (1, 1)</td><td>3</td><td>10</td><td>10</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Square · (1, 1)</td><td>4</td><td>32</td><td>32</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Square · (1, 1)</td><td>5</td><td>118</td><td>118</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Square · (1, 1)</td><td>6</td><td>476</td><td>476</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Square · (1, 1)</td><td>7</td><td>2038</td><td>2038</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Square · (2, 2)</td><td>2</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Square · (2, 2)</td><td>3</td><td>24</td><td>24</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>Square · (2, 2)</td><td>4</td><td>76</td><td>76</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>Square · (2, 2)</td><td>5</td><td>248</td><td>248</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>Square · (2, 2)</td><td>6</td><td>902</td><td>902</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>Square · (2, 2)</td><td>7</td><td>3648</td><td>3648</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>Square · (3, 3)</td><td>3</td><td>20</td><td>20</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>Square · (3, 3)</td><td>4</td><td>120</td><td>120</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>Square · (3, 3)</td><td>5</td><td>480</td><td>480</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>Square · (3, 3)</td><td>6</td><td>1720</td><td>1720</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Square · (3, 3)</td><td>7</td><td>6292</td><td>6292</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Square · (4, 4)</td><td>4</td><td>70</td><td>70</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Square · (4, 4)</td><td>5</td><td>560</td><td>560</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Square · (4, 4)</td><td>6</td><td>2744</td><td>2744</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>Square · (4, 4)</td><td>7</td><td>11088</td><td>11088</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Square · (5, 5)</td><td>5</td><td>252</td><td>252</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Square · (5, 5)</td><td>6</td><td>2520</td><td>2520</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>Square · (5, 5)</td><td>7</td><td>14700</td><td>14700</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>Square · (6, 6)</td><td>6</td><td>924</td><td>924</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>Square · (6, 6)</td><td>7</td><td>11088</td><td>11088</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Diagonal pair correlations at multiple distances. Use <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msup><mrow><mi>tanh</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>K</mi></mrow><annotation encoding="application/x-tex">x=\tanh^2 K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8984em;"></span><span class="mop"><span class="mop">tanh</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8984em;"><span style="top:-3.1473em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span>. Distance <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> denotes the pair from the origin to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>d</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(d,d)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">d</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span>. Each power of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span> needs twice that thermal order. The remaining diagonal formulas extend past the spatial calculation. Diagonal correlation reaches power 7 of 10 for Square · (1, 1). Diagonal correlation reaches power 7 of 11 for Square · (2, 2). Diagonal correlation reaches power 7 of 12 for Square · (3, 3). Diagonal correlation reaches power 7 of 13 for Square · (4, 4). Diagonal correlation reaches power 7 of 14 for Square · (5, 5). Diagonal correlation reaches power 7 of 15 for Square · (6, 6). The full spatial sum must retain every displacement. The calculation is limited to thermal order 14.</summary>
+      <p class="pub">Eqs. (9)–(23) and Appendix A</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0180/calculation.zip" download="P0180.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Ghosh and Shrock, Phys. Rev. B 30, 19 (1984), Eqs. (11)-(19). Diagonal pairs in the Ising model.</span>
+
+<span class="sd">Square lattice with equal coupling along both axes,</span>
+<span class="sd">    H = -J Σ_&lt;ij&gt; σ_i σ_j,  σ = ±1,  K = J/kT.</span>
+<span class="sd">High-temperature series in K for &lt;σ_00 σ_nn&gt;. The paper writes +J in Eq. (4). The sign does</span>
+<span class="sd">not matter here, because an even number of bonds joins the two spins.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>
+<span class="c1"># σ = 2Sᶻ, so that σ_i σ_j = 4 Sᶻ_i Sᶻ_j.</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">]])</span>
+
+<span class="c1"># The paper's variable is tanh²K, so K¹⁴ gives its first seven powers.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"abstract_graphs"</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="s2">"σ"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])})</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">connected_correlations</span><span class="p">(</span><span class="s2">"σ"</span><span class="p">,</span> <span class="s2">"σ"</span><span class="p">)</span>
+
+<span class="c1"># Pairs up to n = 6. The leading term is K²ⁿ.</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"d</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">[</span><span class="n">n</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">7</span><span class="p">)}</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Ghosh and Shrock, Phys. Rev. B 30, 19 (1984), Eqs. (11)-(19).</span>
+
+<span class="sd">The paper expands &lt;σ_00 σ_nn&gt; = Σ_k c_{n,k} xᵏ in x = tanh²K, Eq. (10). Eqs. (11), (12) and</span>
+<span class="sd">(16)-(19) give c_{n,k} as a function of n for k ≤ n+5, and c_{1,7} = 2038 is given separately.</span>
+<span class="sd">reference.csv holds the values for n = 1 to 6 and k ≤ 7.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">times</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Product of two power series."""</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="n">b</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)))]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">in_w</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Rewrite a series in K as a series in w = tanh K, using K = w + w³/3 + w⁵/5 + ..."""</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">n</span> <span class="o">%</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))]</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">times</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span>
+        <span class="n">total</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="c1"># Only even powers of w appear, so every second coefficient belongs to a power of x.</span>
+<span class="n">c</span> <span class="o">=</span> <span class="p">{</span><span class="n">model</span><span class="p">:</span> <span class="n">in_w</span><span class="p">(</span><span class="n">correlation</span><span class="p">)[::</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">correlation</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">residual</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0180.csv" download>Readings (CSV)</a><a href="../data/P0180.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

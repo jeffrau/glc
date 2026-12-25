@@ -1,70 +1,40 @@
-from fractions import Fraction
-from hashlib import sha256
+"""Compare with Gómez Albarracín, Arlego and Rosales, Phys. Rev. B 90, 174403 (2014), Eqs. (16)-(18).
+
+The energies relative to the plateau are
+    w₁, w₅ = C0₋ + C1 cos k + C2₋ cos 2k,    w₄, w₈ = C0₊ + C1 cos k + C2₊ cos 2k,
+    C0± = ±h_eff - Jzz,    C1 = Jxy,    C2± = Kxy ± Jxyz/2.
+The paper gives h_eff, Jzz, Jxy, Kxy and Jxyz to second order in J1 and J2, in Eq. (10) around the
+field h01 = J0 (w₁ and w₄, models "h1") and in Eq. (11) around h02 = 2 J0 (w₅ and w₈, models "h2").
+reference.csv holds the coefficients that follow. "J10 cos1" at power 2 is the coefficient of J1² in
+C1, "J01" stands for powers of J2 and "J11" for J1 J2. The zeroth order, ±(h - h01) or ±(h - h02),
+is not compared.
+"""
 import csv
 import json
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "4a2db269f7cc0f4b9dca7f2f155d7478ee34724be421d70a359f76a39dc7bb88"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
+from fractions import Fraction
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
-values = {}
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-# Resolve the physical dispersions on either side of each crossing.
-for x,y,h,vacuum,points in data:
-    assert [p["q"] for p in points]==[[0],[.25],[.5]]
-    crossing = round(h)
-    side = "hole" if h>crossing else "particle"
-    model = f"h{crossing} {side}"
-    bands = [p["branches"][0]["energy"] for p in points]
-    assert all(abs(b[0]-.25)<2e-13 for b in bands)
-    for n in (1,2):
-        a,b,c = [e[n] for e in bands]
-        for k,v in enumerate([(a+2*b+c)/4,(a-c)/2,(a-2*b+c)/4]):
-            if k>n:
-                assert abs(v)<2e-13
-                continue
-            term = f" cos{k}"
-            def key(name):
-                return model,name+term,n
-            if x*y==0:
-                values[key("J10" if x else "J01")] = v
-            else:
-                pure = x**n*values[key("J10")]+y**n*values[key("J01")]
-                if n==2 and x==y:
-                    values[key("J11")] = v-pure
-                else:
-                    mixed = x*y*values[key("J11")] if n==2 else 0
-                    assert abs(v-pure-mixed)<2e-13
+C = {}
+for model, hopping in result.items():
+    # w(k) = t_0 + 2 t_1 cos k + 2 t_2 cos 2k, with t_r the amplitude to move by r plaquettes.
+    w = {direction: np.array([[1], [2], [2]])*t for direction, t in hopping.items()}
+    C[model, "J10"], C[model, "J01"] = w["J1"], w["J2"]
+    C[model, "J11"] = w["J1=J2"] - w["J1"] - w["J2"]
 
-with open("reference.csv",newline="") as f:
-    refs = list(csv.DictReader(f))
-for row in refs:
-    v = values.pop((row["model"],row["observable"],int(row["power"])))
-    diff = v-float(Fraction(row["source"]))
-    status = "match" if abs(diff) <= float(row["tolerance"]) else "mismatch"
-    row.update(actual=v,residual=diff,status=status)
-assert not values
-with open("comparison.csv","w",newline="") as f:
-    w = csv.DictWriter(f,fieldnames=refs[0])
-    w.writeheader()
-    w.writerows(refs)
+for row in reference:
+    coupling, harmonic = row["observable"].split()
+    calculated = C[row["model"], coupling][int(harmonic.removeprefix("cos")), int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

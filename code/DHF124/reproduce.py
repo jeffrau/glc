@@ -1,34 +1,55 @@
-"""Biquadratic ladder, Eqs. (2)–(4). Expand the ring exchange in spin products."""
-from itertools import product
+"""Brehmer, Mikeska, Müller, Nagaosa and Uchida, Phys. Rev. B 60, 329 (1999), cond-mat/9812379.
+
+Two-leg spin-1/2 ladder with ring exchange, Eq. (3),
+    H = Σ_n {S_1n·S_2n + J_leg (S_1n·S_1,n+1 + S_2n·S_2,n+1)} + H_ring.
+By Eqs. (1) and (2) the ring exchange adds J_ring to the coupling on the rungs, J_ring/2 to
+the coupling on the legs, J_ring/2 on both diagonals and the biquadratic terms
+    2 J_ring [(S_1n·S_2n)(S_1,n+1·S_2,n+1) + (S_1n·S_1,n+1)(S_2n·S_2,n+1)
+              - (S_1n·S_2,n+1)(S_2n·S_1,n+1)].
+Energy of one triplet through third order in J_leg and J_ring about isolated rungs.
+"""
 import json
+from itertools import product
+import numpy as np
 import glc
 
-x = [[0,.5],[.5,0]]
-y = [[0,-.5j],[.5j,0]]
-z = [[.5,0],[0,-.5]]
-ops = dict(zip("ixyz", ([[1,0],[0,1]],x,y,z)))
-states = list(product(range(2), repeat=2))
-op = {a+b:[[u[i][k]*v[j][l] for k,l in states] for i,j in states]
-      for a,u in ops.items() for b,v in ops.items()}
-op["rung"] = [[sum(op[a+a][i][j] for a in "xyz") for j in range(4)] for i in range(4)]
+half = [np.array([[0, 1], [1, 0]])/2, np.array([[0, -1j], [1j, 0]])/2, np.array([[1, 0], [0, -1]])/2]
+
+def spin(n):
+    """Components of spin n = 0, 1, 2, 3 on the 16 states of two neighbouring rungs."""
+    return [np.kron(np.kron(np.eye(2**n), s), np.eye(2**(3 - n))) for s in half]
+
+def dot(A, B):
+    return sum(a @ b for a, b in zip(A, B)).real
+
+S1, S2, T1, T2 = [spin(n) for n in range(4)]  # S on rung n, T on rung n+1, legs 1 and 2
+legs = dot(S1, T1) + dot(S2, T2)
+diagonals = dot(S1, T2) + dot(S2, T1)
+biquadratic = dot(S1, S2) @ dot(T1, T2) + dot(S1, T1) @ dot(S2, T2) - dot(S1, T2) @ dot(S2, T1)
+
+rung = sum(np.kron(s, s) for s in half).real  # S_1n·S_2n on the four states of one rung
+
+# Operators |a〉〈b| on a rung. Products of two of them make up any coupling of two rungs.
+units = {f"{a}{b}": [[int((m, n) == (a, b)) for n in range(4)] for m in range(4)]
+         for a, b in product(range(4), repeat=2)}
 
 data = []
-for leg,ring in [(1,-1),(1,0),(1,.5),(1,1),(0,1)]:
-    m = glc.model()
-    # The two neighboring squares together add one J_ring to the rung exchange.
-    r = m.add_local(op["rung"],op,v=[[ring*t for t in row] for row in op["rung"]])
-    m.add_product(r,"rung",r,"rung",[1],2*ring)
-    for a in "xyz":
-        for u in (a+"i","i"+a):
-            m.add_product(r,u,r,u,[1],leg+ring/2)
-            m.add_product(r,u,r,u[::-1],[1],ring/2)  # diagonals
-        for b in "xyz":
-            m.add_product(r,a+b,r,a+b,[1],2*ring)
-            m.add_product(r,a+b,r,b+a,[1],-2*ring)
-    calc = glc.local_product(m,order=6 if leg==ring else 3)  # Extra powers on the exact line.
+# Four ratios of the couplings separate the four terms of third order.
+for J_leg, J_ring in [(1, 0), (0, 1), (1, 1), (1, -1)]:
+    coupling = J_leg*legs + J_ring*(legs/2 + diagonals/2 + 2*biquadratic)
+    model = glc.model()  # a chain with one rung per cell
+    # The first matrix is the unperturbed rung. v belongs to the perturbation.
+    site = model.add_local(rung.tolist(), units, v=(J_ring*rung).tolist())
+    for a, b, c, d in product(range(4), repeat=4):
+        if coupling[4*a + b, 4*c + d]:
+            model.add_product(site, f"{a}{c}", site, f"{b}{d}", [1], coupling[4*a + b, 4*c + d])
+
+    calc = glc.local_product(model, order=3)
     calc.add_excitations()
-    run = calc.run(threads=1)
-    data.append([leg,ring,run.to_dict()["hopping"]])
+    # The three triplet states are equivalent. Keep the hopping of the first.
+    hopping = [[shift[0], [c.real for c in series]]
+               for (i, j, shift), series in calc.run().hopping.items() if i == j == 0]
+    data.append({"leg": J_leg, "ring": J_ring, "hopping": hopping})
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

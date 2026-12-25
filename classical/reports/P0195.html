@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0195 · High-Temperature Series and Critical Amplitudes for the Spin-Spin Correlations of the Three-Dimensional Ising Ferromagnet · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0195">Classical LCE</a> / P0195</div>
+  <h1>High-Temperature Series and Critical Amplitudes for the Spin-Spin Correlations of the Three-Dimensional Ising Ferromagnet</h1>
+  <p>M. Ferer, Michael Wortis</p>
+  <p class="pub">Phys. Rev. B 6, 3426 (1972)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/physrevb.6.3426">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 88 coefficients · 10 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Inverse response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>9</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Inverse response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>88</td><td>10</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Table XIV and Appendix A</h2>
+    <p>Six differences in Table XIV are below three billionths in absolute value. Four are much larger. For the FCC fourth field power at exchange order eight, the printed (3, 1, 0) term is 6707253.3327309. Dividing just this term by ten changes the zero-momentum residual from about 579506688 to 0.00057, inside the propagated allowance. The second-moment series in the paper&#39;s own Table IV, 6Λ₄ at order eight, also needs the smaller value, so this is a misprint. At order nine of the fourth field power, the SC and BCC entries contradict the identity ⟨σ₀²⟩ = 1. The other orders satisfy it. The authors flag their FCC zero-field order twelve separately.</p>
+<p>The series uses rational arithmetic. Decimal entries allow half a unit in the last printed place.</p>    <a href="../data/P0195-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-3">
+  <figcaption>Inverse response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Inverse response · $K^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td>Simple cubic · field power 0</td><td>1</td><td>−6</td><td>−6</td><td>0</td><td>0.3</td><td>inside</td></tr>
+  <tr id="table-3-row-4" data-row="4"><td>Simple cubic · field power 0</td><td>2</td><td>6</td><td>6</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-5" data-row="5"><td>Simple cubic · field power 0</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">3</span>.<span class="differs">9999999999996</span></td><td>−<u>4</u>.<u>0000000000000</u></td><td>−4 × 10<sup>−13</sup></td><td>3 × 10<sup>−13</sup></td><td>outside</td></tr>
+  <tr id="table-3-row-6" data-row="6"><td>Simple cubic · field power 0</td><td>4</td><td>26</td><td>26</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-7" data-row="7"><td>Simple cubic · field power 0</td><td>5</td><td>−48.7999999999998</td><td>−48.8</td><td>−2 × 10<sup>−13</sup></td><td>3 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-3-row-8" data-row="8"><td>Simple cubic · field power 0</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">280.2666666666<span class="differs">6</span></td><td>280.2666666666<u>66</u><small>67</small></td><td>6.6667 × 10<sup>−12</sup></td><td>5 × 10<sup>−12</sup></td><td>outside</td></tr>
+  <tr id="table-3-row-9" data-row="9"><td>Simple cubic · field power 0</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">−640.0761904761<span class="differs">6</span></td><td>−640.0761904761<u>9</u><small>048</small></td><td>−3.0476 × 10<sup>−11</sup></td><td>3 × 10<sup>−11</sup></td><td>outside</td></tr>
+  <tr id="table-3-row-10" data-row="10"><td>Simple cubic · field power 0</td><td>8</td><td>3124.8<small>19</small></td><td>3124.8<small>19047619048</small></td><td>4.7619 × 10<sup>−5</sup></td><td>0.60000000005</td><td>inside</td></tr>
+  <tr id="table-3-row-11" data-row="11"><td>Simple cubic · field power 0</td><td>9</td><td>−8117.3<small>38</small></td><td>−8117.3<small>37566137566</small></td><td>4.3386 × 10<sup>−4</sup></td><td>0.4000000003</td><td>inside</td></tr>
+  <tr id="table-3-row-12" data-row="12"><td>Simple cubic · field power 0</td><td>10</td><td>40796.0<small>64</small></td><td>40796.0<small>6433862434</small></td><td>3.3862 × 10<sup>−4</sup></td><td>0.60000000056</td><td>inside</td></tr>
+  <tr id="table-3-row-13" data-row="13"><td>Simple cubic · field power 0</td><td>11</td><td>−113110<small>.60</small></td><td>−113110<small>.6033285233</small></td><td>−0.0033285</td><td>2.800000003</td><td>inside</td></tr>
+  <tr id="table-3-row-14" data-row="14"><td>Simple cubic · field power 0</td><td>12</td><td>576263<small>.60</small></td><td>576263<small>.5970626904</small></td><td>−0.0029373</td><td>3.0000000056</td><td>inside</td></tr>
+  <tr id="table-3-row-16" data-row="16"><td>Simple cubic · field power 2</td><td>1</td><td>12</td><td>12</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-17" data-row="17"><td>Simple cubic · field power 2</td><td>2</td><td>78</td><td>78</td><td>0</td><td>0.35</td><td>inside</td></tr>
+  <tr id="table-3-row-18" data-row="18"><td>Simple cubic · field power 2</td><td>3</td><td>488</td><td>488</td><td>0</td><td>0.35</td><td>inside</td></tr>
+  <tr id="table-3-row-19" data-row="19"><td>Simple cubic · field power 2</td><td>4</td><td>2642.0<small>00</small></td><td>2642</td><td>0</td><td>0.65000000003</td><td>inside</td></tr>
+  <tr id="table-3-row-20" data-row="20"><td>Simple cubic · field power 2</td><td>5</td><td>14593.6</td><td>14593.6</td><td>0</td><td>0.95</td><td>inside</td></tr>
+  <tr id="table-3-row-21" data-row="21"><td>Simple cubic · field power 2</td><td>6</td><td>74251<small>.47</small></td><td>74251<small>.46666666667</small></td><td>−0.0033333</td><td>3.45000000036</td><td>inside</td></tr>
+  <tr id="table-3-row-22" data-row="22"><td>Simple cubic · field power 2</td><td>7</td><td>385920<small>.15</small></td><td>385920<small>.1523809524</small></td><td>0.002381</td><td>3.4000000086</td><td>inside</td></tr>
+  <tr id="table-3-row-23" data-row="23"><td>Simple cubic · field power 2</td><td>8</td><td>191274<small>7.4</small></td><td>191274<small>7.447619048</small></td><td>0.047619</td><td>14.80000008</td><td>inside</td></tr>
+  <tr id="table-3-row-24" data-row="24"><td>Simple cubic · field power 2</td><td>9</td><td>962045<small>9.2</small></td><td>962045<small>9.183068783</small></td><td>−0.016931</td><td>11.200000809</td><td>inside</td></tr>
+  <tr id="table-3-row-26" data-row="26"><td>Simple cubic · field power 4</td><td>1</td><td>4</td><td>4</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-27" data-row="27"><td>Simple cubic · field power 4</td><td>2</td><td>20.00<small>00</small></td><td>20</td><td>0</td><td>0.0500000000003</td><td>inside</td></tr>
+  <tr id="table-3-row-28" data-row="28"><td>Simple cubic · field power 4</td><td>3</td><td>−121.333333333332</td><td>−121.333333333333<small>333</small></td><td>−1.3333 × 10<sup>−12</sup></td><td>8 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <tr id="table-3-row-29" data-row="29"><td>Simple cubic · field power 4</td><td>4</td><td>−3291.33<small>33</small></td><td>−3291.33<small>3333333333</small></td><td>−3.3333 × 10<sup>−5</sup></td><td>0.050000000036</td><td>inside</td></tr>
+  <tr id="table-3-row-30" data-row="30"><td>Simple cubic · field power 4</td><td>5</td><td>−42743.4666666664<small>4</small></td><td>−42743.4666666666<small>6667</small></td><td>−2.2667 × 10<sup>−10</sup></td><td>8.6 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-3-row-31" data-row="31"><td>Simple cubic · field power 4</td><td>6</td><td>−415265.7<small>78</small></td><td>−415265.7<small>777777778</small></td><td>2.2222 × 10<sup>−4</sup></td><td>0.40000000863</td><td>inside</td></tr>
+  <tr id="table-3-row-32" data-row="32"><td>Simple cubic · field power 4</td><td>7</td><td>−3533036.2<small>16</small></td><td>−3533036.2<small>15873016</small></td><td>1.2698 × 10<sup>−4</sup></td><td>0.40000008684</td><td>inside</td></tr>
+  <tr id="table-3-row-33" data-row="33"><td>Simple cubic · field power 4</td><td>8</td><td>−27198095<small>.54</small></td><td>−27198095<small>.53650794</small></td><td>0.0034921</td><td>2.800000868808</td><td>inside</td></tr>
+  <tr id="table-3-row-34" data-row="34"><td>Simple cubic · field power 4</td><td>9</td><td class="outside-reference" title="Red digits differ from the underlined ones">−19<span class="differs">1356</span>1<span class="differs">89</span><small>.37</small></td><td>−19<u>6403</u>1<u>65</u><small>.3728395</small></td><td>−5.047 × 10<sup>6</sup></td><td>2.80000870968</td><td>outside</td></tr>
+  <tr id="table-3-row-36" data-row="36"><td>Body-centred cubic · field power 0</td><td>1</td><td>−8</td><td>−8</td><td>0</td><td>0.4</td><td>inside</td></tr>
+  <tr id="table-3-row-37" data-row="37"><td>Body-centred cubic · field power 0</td><td>2</td><td>8</td><td>8</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-38" data-row="38"><td>Body-centred cubic · field power 0</td><td>3</td><td>−5.3333333333336</td><td>−5.3333333333333<small>333</small></td><td>2.6667 × 10<sup>−13</sup></td><td>4 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-3-row-39" data-row="39"><td>Body-centred cubic · field power 0</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">98.66666666666<span class="differs">6</span></td><td>98.66666666666<u>66</u><small>67</small></td><td>6.6667 × 10<sup>−13</sup></td><td>5 × 10<sup>−13</sup></td><td>outside</td></tr>
+  <tr id="table-3-row-40" data-row="40"><td>Body-centred cubic · field power 0</td><td>5</td><td>−193.066666666664</td><td>−193.066666666666<small>667</small></td><td>−2.6667 × 10<sup>−12</sup></td><td>4 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <tr id="table-3-row-41" data-row="41"><td>Body-centred cubic · field power 0</td><td>6</td><td>1744.3<small>56</small></td><td>1744.3<small>55555555556</small></td><td>−4.4444 × 10<sup>−4</sup></td><td>0.60000000005</td><td>inside</td></tr>
+  <tr id="table-3-row-42" data-row="42"><td>Body-centred cubic · field power 0</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">−4960.101587<span class="differs">2988</span></td><td>−4960.101587<u>30158</u><small>73</small></td><td>−2.7873 × 10<sup>−9</sup></td><td>4 × 10<sup>−11</sup></td><td>outside</td></tr>
+  <tr id="table-3-row-43" data-row="43"><td>Body-centred cubic · field power 0</td><td>8</td><td>40435<small>.23</small></td><td>40435<small>.22539682540</small></td><td>−0.0046032</td><td>3.0000000005</td><td>inside</td></tr>
+  <tr id="table-3-row-44" data-row="44"><td>Body-centred cubic · field power 0</td><td>9</td><td>−131573<small>.34</small></td><td>−131573<small>.3389770723</small></td><td>0.0010229</td><td>4.800000004</td><td>inside</td></tr>
+  <tr id="table-3-row-45" data-row="45"><td>Body-centred cubic · field power 0</td><td>10</td><td>1052723<small>.46</small></td><td>1052723<small>.455097002</small></td><td>−0.004903</td><td>6.20000005</td><td>inside</td></tr>
+  <tr id="table-3-row-46" data-row="46"><td>Body-centred cubic · field power 0</td><td>11</td><td>−373049<small>0.4</small></td><td>−373049<small>0.412903640</small></td><td>−0.012904</td><td>24.00000004</td><td>inside</td></tr>
+  <tr id="table-3-row-47" data-row="47"><td>Body-centred cubic · field power 0</td><td>12</td><td>2956090<small>1.0</small></td><td>2956090<small>1.04215061</small></td><td>0.042151</td><td>63.20000053</td><td>inside</td></tr>
+  <tr id="table-3-row-49" data-row="49"><td>Body-centred cubic · field power 2</td><td>1</td><td>16</td><td>16</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-50" data-row="50"><td>Body-centred cubic · field power 2</td><td>2</td><td>152</td><td>152</td><td>0</td><td>0.45</td><td>inside</td></tr>
+  <tr id="table-3-row-51" data-row="51"><td>Body-centred cubic · field power 2</td><td>3</td><td>1354.6<small>67</small></td><td>1354.6<small>66666666667</small></td><td>−3.3333 × 10<sup>−4</sup></td><td>0.40000000005</td><td>inside</td></tr>
+  <tr id="table-3-row-52" data-row="52"><td>Body-centred cubic · field power 2</td><td>4</td><td>10418<small>.67</small></td><td>10418<small>.66666666667</small></td><td>−0.0033333</td><td>3.05000000004</td><td>inside</td></tr>
+  <tr id="table-3-row-53" data-row="53"><td>Body-centred cubic · field power 2</td><td>5</td><td>80642<small>.13</small></td><td>80642<small>.13333333333</small></td><td>0.0033333</td><td>3.400000005</td><td>inside</td></tr>
+  <tr id="table-3-row-54" data-row="54"><td>Body-centred cubic · field power 2</td><td>6</td><td>58287<small>0.8</small></td><td>58287<small>0.7555555556</small></td><td>−0.044444</td><td>27.2000000093</td><td>inside</td></tr>
+  <tr id="table-3-row-55" data-row="55"><td>Body-centred cubic · field power 2</td><td>7</td><td>425941<small>7.8</small></td><td>425941<small>7.803174603</small></td><td>0.0031746</td><td>30.20000009</td><td>inside</td></tr>
+  <tr id="table-3-row-56" data-row="56"><td>Body-centred cubic · field power 2</td><td>8</td><td>298677<small>70</small></td><td>298677<small>70.08253968</small></td><td>0.08254</td><td>307.8000009</td><td>inside</td></tr>
+  <tr id="table-3-row-57" data-row="57"><td>Body-centred cubic · field power 2</td><td>9</td><td>2113203<small>56</small></td><td>2113203<small>55.5668430</small></td><td>−0.43316</td><td>304.8000093</td><td>inside</td></tr>
+  <tr id="table-3-row-59" data-row="59"><td>Body-centred cubic · field power 4</td><td>1</td><td>5.3333333333333</td><td>5.3333333333333<small>333</small></td><td>3.3333 × 10<sup>−14</sup></td><td>5 × 10<sup>−14</sup></td><td>inside</td></tr>
+  <tr id="table-3-row-60" data-row="60"><td>Body-centred cubic · field power 4</td><td>2</td><td>26.66<small>67</small></td><td>26.66<small>666666666667</small></td><td>−3.3333 × 10<sup>−5</sup></td><td>0.0500000000004</td><td>inside</td></tr>
+  <tr id="table-3-row-61" data-row="61"><td>Body-centred cubic · field power 4</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">−588.4444444444<span class="differs">36</span><small>4</small></td><td>−588.4444444444<u>44</u><small>4444</small></td><td>−8.0444 × 10<sup>−12</sup></td><td>5.4 × 10<sup>−12</sup></td><td>outside</td></tr>
+  <tr id="table-3-row-62" data-row="62"><td>Body-centred cubic · field power 4</td><td>4</td><td>−16559.1111111108<small>36</small></td><td>−16559.1111111111<small>11111</small></td><td>−2.7511 × 10<sup>−10</sup></td><td>9.3 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-3-row-63" data-row="63"><td>Body-centred cubic · field power 4</td><td>5</td><td>−277663<small>.29</small></td><td>−277663<small>.2888888889</small></td><td>0.0011111</td><td>3.000000009</td><td>inside</td></tr>
+  <tr id="table-3-row-64" data-row="64"><td>Body-centred cubic · field power 4</td><td>6</td><td>−3670388<small>.15</small></td><td>−3670388<small>.148148148</small></td><td>0.0018519</td><td>3.200000093672</td><td>inside</td></tr>
+  <tr id="table-3-row-65" data-row="65"><td>Body-centred cubic · field power 4</td><td>7</td><td>−4296950<small>6.1</small></td><td>−4296950<small>6.06560847</small></td><td>0.034392</td><td>27.800000924</td><td>inside</td></tr>
+  <tr id="table-3-row-66" data-row="66"><td>Body-centred cubic · field power 4</td><td>8</td><td>−45920771<small>3.5</small></td><td>−45920771<small>3.5153439</small></td><td>−0.015344</td><td>48.00001032792</td><td>inside</td></tr>
+  <tr id="table-3-row-67" data-row="67"><td>Body-centred cubic · field power 4</td><td>9</td><td class="outside-reference" title="Red digits differ from the underlined ones">−4<span class="differs">5880344</span><small>55</small></td><td>−4<u>6168558</u><small>73.689359</small></td><td>−2.8821 × 10<sup>7</sup></td><td>277.60012992</td><td>outside</td></tr>
+  <tr id="table-3-row-69" data-row="69"><td>Face-centred cubic · field power 0</td><td>1</td><td>−12</td><td>−12</td><td>0</td><td>0.65</td><td>inside</td></tr>
+  <tr id="table-3-row-70" data-row="70"><td>Face-centred cubic · field power 0</td><td>2</td><td>12</td><td>12</td><td>0</td><td>0.65</td><td>inside</td></tr>
+  <tr id="table-3-row-71" data-row="71"><td>Face-centred cubic · field power 0</td><td>3</td><td>40.00<small>00</small></td><td>40</td><td>0</td><td>0.0500000000006</td><td>inside</td></tr>
+  <tr id="table-3-row-72" data-row="72"><td>Face-centred cubic · field power 0</td><td>4</td><td>172</td><td>172</td><td>0</td><td>0.65</td><td>inside</td></tr>
+  <tr id="table-3-row-73" data-row="73"><td>Face-centred cubic · field power 0</td><td>5</td><td>910.40<small>00</small></td><td>910.4</td><td>0</td><td>0.050000000006</td><td>inside</td></tr>
+  <tr id="table-3-row-74" data-row="74"><td>Face-centred cubic · field power 0</td><td>6</td><td>5320.5<small>33</small></td><td>5320.5<small>33333333333</small></td><td>3.3333 × 10<sup>−4</sup></td><td>0.60000000056</td><td>inside</td></tr>
+  <tr id="table-3-row-75" data-row="75"><td>Face-centred cubic · field power 0</td><td>7</td><td>34579<small>.05</small></td><td>34579<small>.04761904762</small></td><td>−0.002381</td><td>3.0500000006</td><td>inside</td></tr>
+  <tr id="table-3-row-76" data-row="76"><td>Face-centred cubic · field power 0</td><td>8</td><td>245553<small>.64</small></td><td>245553<small>.6380952381</small></td><td>−0.0019048</td><td>6.000000005</td><td>inside</td></tr>
+  <tr id="table-3-row-77" data-row="77"><td>Face-centred cubic · field power 0</td><td>9</td><td>181669<small>2.3</small></td><td>181669<small>2.308994709</small></td><td>0.0089947</td><td>10.4000001184</td><td>inside</td></tr>
+  <tr id="table-3-row-78" data-row="78"><td>Face-centred cubic · field power 0</td><td>10</td><td>1380024<small>4.4</small></td><td>1380024<small>4.44613757</small></td><td>0.046138</td><td>30.200001124</td><td>inside</td></tr>
+  <tr id="table-3-row-79" data-row="79"><td>Face-centred cubic · field power 0</td><td>11</td><td>10734458<small>3.5</small></td><td>10734458<small>3.4866763</small></td><td>−0.013324</td><td>39.20001184</td><td>inside</td></tr>
+  <tr id="table-3-row-80" data-row="80"><td>Face-centred cubic · field power 0</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">85<span class="differs">4</span>8<span class="differs">254</span><small>35</small></td><td>85<u>2</u>8<u>102</u><small>04.2904217</small></td><td>−2.0152 × 10<sup>6</sup></td><td>106.4001208</td><td>outside</td></tr>
+  <tr id="table-3-row-82" data-row="82"><td>Face-centred cubic · field power 2</td><td>1</td><td>24</td><td>24</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-83" data-row="83"><td>Face-centred cubic · field power 2</td><td>2</td><td>372</td><td>372</td><td>0</td><td>0.65</td><td>inside</td></tr>
+  <tr id="table-3-row-84" data-row="84"><td>Face-centred cubic · field power 2</td><td>3</td><td>4912</td><td>4912</td><td>0</td><td>0.65</td><td>inside</td></tr>
+  <tr id="table-3-row-85" data-row="85"><td>Face-centred cubic · field power 2</td><td>4</td><td>60052<small>.00</small></td><td>60052</td><td>0</td><td>3.0500000006</td><td>inside</td></tr>
+  <tr id="table-3-row-86" data-row="86"><td>Face-centred cubic · field power 2</td><td>5</td><td>701667<small>.2</small></td><td>701667<small>.2</small></td><td>0</td><td>6.05</td><td>inside</td></tr>
+  <tr id="table-3-row-87" data-row="87"><td>Face-centred cubic · field power 2</td><td>6</td><td>796080<small>8.5</small></td><td>796080<small>8.533333333</small></td><td>0.033333</td><td>30.2500000624</td><td>inside</td></tr>
+  <tr id="table-3-row-88" data-row="88"><td>Face-centred cubic · field power 2</td><td>7</td><td>8846455<small>0.7</small></td><td>8846455<small>0.70476190</small></td><td>0.0047619</td><td>38.000005048</td><td>inside</td></tr>
+  <tr id="table-3-row-89" data-row="89"><td>Face-centred cubic · field power 2</td><td>8</td><td>9677620<small>67</small></td><td>9677620<small>66.7809524</small></td><td>−0.21905</td><td>227.000056</td><td>inside</td></tr>
+  <tr id="table-3-row-91" data-row="91"><td>Face-centred cubic · field power 4</td><td>1</td><td>8</td><td>8</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-3-row-92" data-row="92"><td>Face-centred cubic · field power 4</td><td>2</td><td>40.00<small>00</small></td><td>40</td><td>0</td><td>0.0500000000006</td><td>inside</td></tr>
+  <tr id="table-3-row-93" data-row="93"><td>Face-centred cubic · field power 4</td><td>3</td><td>−2530.6<small>67</small></td><td>−2530.6<small>66666666667</small></td><td>3.3333 × 10<sup>−4</sup></td><td>0.60000000005</td><td>inside</td></tr>
+  <tr id="table-3-row-94" data-row="94"><td>Face-centred cubic · field power 4</td><td>4</td><td>−102446.6<small>67</small></td><td>−102446.6<small>666666667</small></td><td>3.3333 × 10<sup>−4</sup></td><td>0.650000000624</td><td>inside</td></tr>
+  <tr id="table-3-row-95" data-row="95"><td>Face-centred cubic · field power 4</td><td>5</td><td>−2552302<small>.93</small></td><td>−2552302<small>.933333333</small></td><td>−0.0033333</td><td>1.200000050264</td><td>inside</td></tr>
+  <tr id="table-3-row-96" data-row="96"><td>Face-centred cubic · field power 4</td><td>6</td><td>−51633432<small>.89</small></td><td>−51633432<small>.88888889</small></td><td>0.0011111</td><td>8.000001186592</td><td>inside</td></tr>
+  <tr id="table-3-row-97" data-row="97"><td>Face-centred cubic · field power 4</td><td>7</td><td>−922888704<small>.97</small></td><td>−922888704<small>.9650794</small></td><td>0.0049206</td><td>8.000057099296</td><td>inside</td></tr>
+  <tr id="table-3-row-98" data-row="98"><td>Face-centred cubic · field power 4</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1<span class="differs">45791</span>8<span class="differs">237</span><small>1.9</small></td><td>−1<u>51586</u>8<u>905</u><small>9.87302</small></td><td>−5.7951 × 10<sup>8</sup></td><td>72.800597406208</td><td>outside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-2">
+  <figcaption>Inverse response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Inverse response · $K^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Simple cubic · field power 0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>Simple cubic · field power 2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Simple cubic · field power 4</td><td>0</td><td>0.3333333333333</td><td>0.3333333333333<small>333</small></td><td>3.3333 × 10<sup>−14</sup></td><td>5 × 10<sup>−14</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>Body-centred cubic · field power 0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>Body-centred cubic · field power 2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>Body-centred cubic · field power 4</td><td>0</td><td>0.3333333333333</td><td>0.3333333333333<small>333</small></td><td>3.3333 × 10<sup>−14</sup></td><td>5 × 10<sup>−14</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>Face-centred cubic · field power 0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-81" data-row="81"><td>Face-centred cubic · field power 2</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-90" data-row="90"><td>Face-centred cubic · field power 4</td><td>0</td><td>0.333333333333</td><td>0.333333333333<small>3333</small></td><td>3.3333 × 10<sup>−13</sup></td><td>5 × 10<sup>−13</sup></td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Inverse connected structure factor. Sum the distinct permutations of each cubic harmonic at zero momentum. Zero momentum tests their weighted sum only. Individual harmonics need a spatial field expansion. The rounding allowance sums the final half-places after multiplying by the harmonic weights. </summary>
+      <p class="pub">Table XIV and Appendix A</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0195/calculation.zip" download="P0195.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Ferer and Wortis, Phys. Rev. B 6, 3426 (1972), Table XIV.</span>
+
+<span class="sd">Ising ferromagnet in a magnetic field on the three cubic lattices, Eq. (1.1),</span>
+<span class="sd">    -H/kT = K Σ_&lt;ij&gt; σ_i σ_j + h Σ_i σ_i,  σ = ±1.</span>
+<span class="sd">High-temperature series for ln Z per site in powers of K and h. The second derivative with</span>
+<span class="sd">respect to h is the correlation function summed over all distances,</span>
+<span class="sd">    ∂²(ln Z)/∂h² = Σ_r (&lt;σ_0 σ_r&gt; - &lt;σ_0&gt;&lt;σ_r&gt;).</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
+
+<span class="c1"># Primitive vectors, and the highest total power of K and h. The table goes to K¹², and in the</span>
+<span class="c1"># terms h² and h⁴ to K⁹ (sc and bcc) or K⁸ (fcc). The derivatives need two more powers of h.</span>
+<span class="n">lattices</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"sc"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="mi">9</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="s2">"bcc"</span><span class="p">:</span> <span class="p">([[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="mi">9</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">2</span><span class="p">),</span>
+    <span class="s2">"fcc"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="mi">8</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">+</span> <span class="mi">2</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">vectors</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span> <span class="ow">in</span> <span class="n">lattices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">vectors</span><span class="p">)</span>
+    <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">classical_ising</span><span class="p">())</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renormalized_high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">field_order</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"σ"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+    <span class="c1"># ∂ʲ(ln Z)/∂hʲ at h = 0 as a series in K. The first j powers of 1/T belong to the field.</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">j</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">field_derivative</span><span class="p">(</span><span class="s2">"σ"</span><span class="p">,</span> <span class="n">j</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="n">j</span><span class="p">:]]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Ferer and Wortis, Phys. Rev. B 6, 3426 (1972), Table XIV.</span>
+
+<span class="sd">The table expands the inverse of Γ(k) = Σ_r exp(-ik·r) (&lt;σ_0 σ_r&gt; - &lt;σ_0&gt;&lt;σ_r&gt;), Eq. (3.5),</span>
+<span class="sd">    1/Γ(k) = Σ 𝓗(j1, j2, j3, m, n) (2 cos kx/b)^j1 (2 cos ky/b)^j2 (2 cos kz/b)^j3 Kᵐ hⁿ,</span>
+<span class="sd">with one entry for all permutations of (j1, j2, j3). The comparison is at k = 0, where every</span>
+<span class="sd">2 cos is 2. For each m and n, reference.csv has the sum of 2^(j1+j2+j3) 𝓗 over the table and all</span>
+<span class="sd">permutations. Its tolerance adds up half a unit in the last digit of each entry in the same way,</span>
+<span class="sd">and the sums are rounded two digits beyond it.</span>
+<span class="sd">The names "m083m0" to "m083m8" are n = 0, 2, 4 for sc, then for bcc, then for fcc.</span>
+
+<span class="sd">Ten sums disagree. Six differ only in the last digits: the table often drops digits instead of</span>
+<span class="sd">rounding, and the authors mention round-off errors. The fcc sum at K⁸h⁴ agrees if the entry</span>
+<span class="sd">6707253.3327309 for (3,1,0) is a misprint for 670725.33327309. The second moment that the authors</span>
+<span class="sd">print in Table IV, 6Λ₄ at K⁸, also needs the smaller value. The authors suspect an error in fcc</span>
+<span class="sd">at K¹². For sc and bcc at K⁹h⁴ the table contradicts itself: the correlations that follow from it</span>
+<span class="sd">break the identity &lt;σ_0²&gt; = 1, which holds at every other order. These last tests of the table</span>
+<span class="sd">are not part of this script.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">times</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Product of two power series."""</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="n">b</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)))]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">inverse</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Power series 1/a."""</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="n">c</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="n">c</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span> <span class="o">/</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">c</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="s2">"sc"</span><span class="p">,</span> <span class="s2">"bcc"</span><span class="p">,</span> <span class="s2">"fcc"</span><span class="p">]):</span>
+    <span class="c1"># Γ(0) = G0 + G2 h² + G4 h⁴ + ..., from the derivatives of ln Z of order 2, 4 and 6.</span>
+    <span class="n">G0</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"2"</span><span class="p">]]</span>
+    <span class="n">G2</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"4"</span><span class="p">]]</span>
+    <span class="n">G4</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">/</span><span class="mi">24</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="n">name</span><span class="p">][</span><span class="s2">"6"</span><span class="p">]]</span>
+
+    <span class="c1"># 1/Γ(0) = I0 + I2 h² + I4 h⁴ + ..., from Γ(0) times 1/Γ(0) = 1 in each power of h.</span>
+    <span class="n">I0</span> <span class="o">=</span> <span class="n">inverse</span><span class="p">(</span><span class="n">G0</span><span class="p">)</span>
+    <span class="n">I2</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">times</span><span class="p">(</span><span class="n">I0</span><span class="p">,</span> <span class="n">times</span><span class="p">(</span><span class="n">G2</span><span class="p">,</span> <span class="n">I0</span><span class="p">))]</span>
+    <span class="n">I4</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="n">a</span> <span class="o">-</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">times</span><span class="p">(</span><span class="n">I0</span><span class="p">,</span> <span class="n">times</span><span class="p">(</span><span class="n">G4</span><span class="p">,</span> <span class="n">I0</span><span class="p">)),</span> <span class="n">times</span><span class="p">(</span><span class="n">I0</span><span class="p">,</span> <span class="n">times</span><span class="p">(</span><span class="n">G2</span><span class="p">,</span> <span class="n">I2</span><span class="p">)))]</span>
+    <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">coefficients</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="n">I0</span><span class="p">,</span> <span class="n">I2</span><span class="p">,</span> <span class="n">I4</span><span class="p">]):</span>
+        <span class="n">series</span><span class="p">[</span><span class="sa">f</span><span class="s2">"m083m</span><span class="si">{</span><span class="mi">3</span><span class="o">*</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="n">coefficients</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0195.csv" download>Readings (CSV)</a><a href="../data/P0195.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

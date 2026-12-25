@@ -1,30 +1,37 @@
-import glc, json
-from itertools import combinations
-from math import exp
+"""Benton, Jaubert, Singh, Oitmaa and Shannon, Phys. Rev. Lett. 121, 067201 (2018), Fig. 3(b).
 
-# Heat peak of a single tetrahedron from its three energies.
-a, b = 2., 4.
-for _ in range(60):
-    y = (a+b)/2
-    z = exp(-y)
-    f = 1 + 12*(z**3+z**4)/(1+4*z**3+3*z**4) - 8*(z+z**4)/(3+4*z+z**4)
-    if y*f < 2:
-        a = y
-    else:
-        b = y
-Tm = 1/(a+b)
-with open("grid.json") as f:
-    T = [x*Tm for x in json.load(f)]
-cell = glc.unit_cell([0,.5,.5], [.5,0,.5], [.5,.5,0], coordinates="fractional")
-m = glc.model(cell)
-r = [[0,0,0],[1,0,0],[0,1,0],[0,0,1]]
-s = [m.add_spin(.5, [x/2 for x in p]) for p in r]
-bonds = []
-for sign in [0,-1]:
-    for i,j in combinations(range(4), 2):
-        delta = [sign*(x-y) for x,y in zip(r[j],r[i])]
-        bonds.append(m.add_exchange(s[i],s[j],delta,[[0,0,0],[0,0,0],[0,0,1]]).bond)
-c = glc.nlce(m, order=5, temperatures=T, expansion=glc.simplices(4, bonds=bonds), arithmetic="double")
-heat = c.run(threads=1).heat_capacity(per="site")
-with open("result.json","w") as f:
-    json.dump({n:heat.at_order(n) for n in range(1,6)}, f)
+Spin-1/2 XXZ model on the pyrochlore lattice, Eq. (1), in local axes,
+    H = Σ_<ij> [Jzz Sᶻ_i Sᶻ_j - J± (S⁺_i S⁻_j + S⁻_i S⁺_j)],  Jzz = 1.
+Heat capacity per spin of classical spin ice, J± = 0, from a numerical linked cluster expansion
+in complete tetrahedra. The largest clusters have five tetrahedra and 16 spins, as in the paper.
+The figure shows C against T/T_m, where T_m is the temperature of the maximum.
+"""
+import csv
+import json
+import numpy as np
+import glc
+
+cell = glc.unit_cell([0, 1/2, 1/2], [1/2, 0, 1/2], [1/2, 1/2, 0], coordinates="fractional")
+for position in ([0, 0, 0], [1/2, 0, 0], [0, 1/2, 0], [0, 0, 1/2]):
+    cell.add_site(position)
+model = glc.model(cell, spin=0.5)
+bonds = glc.neighbours(cell)
+model.add_exchange(bonds, [[0, 0, 0], [0, 0, 0], [0, 0, 1]])
+tetrahedra = glc.simplices(4, bonds=bonds)
+
+def heat_capacity(order, temperatures):
+    calc = glc.nlce(model, expansion=tetrahedra, order=order, temperatures=temperatures,
+                    arithmetic="double")
+    return calc.run(threads=8).heat_capacity()
+
+# For J± = 0 all orders give the same curve (see compare.py), so one tetrahedron gives T_m.
+T = np.linspace(0.1, 0.4, 30001).tolist()
+T_m = T[np.argmax(heat_capacity(1, T).at_order(1))]
+
+# Evaluate at the values of T/T_m read from the figure.
+with open("reference.csv") as f:
+    x = [float(row["x"]) for row in csv.DictReader(f)]
+C = heat_capacity(5, [T_m*value for value in x])
+
+with open("result.json", "w") as f:
+    json.dump({"T_m": T_m, "x": x, "C": {n: C.at_order(n) for n in range(1, 6)}}, f)

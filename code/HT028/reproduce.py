@@ -1,33 +1,38 @@
-"""Kagome spin-half antiferromagnet in a uniform longitudinal field."""
+"""Bernu, Pierre, Essafi and Messio, Phys. Rev. B 101, 140403(R) (2020). Kagome antiferromagnet.
+
+    H = J1 Σ_<ij> S_i·S_j - h Σ_i Sᶻ_i,  spin 1/2, J1 = 1, Eq. (1).
+High-temperature series for ln Z per spin in β, with coefficients that are polynomials
+in h², Eq. (3).
+"""
 import json
 from math import sqrt
 import glc
 
-cell = glc.unit_cell([1,0], [.5,sqrt(3)/2], coordinates="fractional")
-for p in ([0,0], [.5,0], [0,.5]):
-    cell.add_site(p)
-links = glc.neighbours(cell)
+cell = glc.unit_cell([1, 0], [1/2, sqrt(3)/2], coordinates="fractional")
+for r in [[0, 0], [1/2, 0], [0, 1/2]]:
+    cell.add_site(r)
+bonds = glc.neighbours(cell)
 
-def thermal(J, h, order, derivatives=2):
-    model = glc.model(cell, spin=.5, field=[0,0,h])
-    model.add_exchange(links, J)
-    return glc.high_temperature(model, order=order, field_order=derivatives,
-                                symmetry=True, arithmetic="rational", limits=dict(max_clusters=12_000_000))
+def derivatives(J1, h, operator, highest, order):
+    """Derivatives of ln Z with respect to s at s = 0, for H - s·operator. Each is a series in β."""
+    model = glc.model(cell, spin=0.5, field=[0, 0, h])
+    model.add_exchange(bonds, J1)
+    # There are more than the default limit of 100,000 clusters.
+    calc = glc.high_temperature(model, order=order, field_order=highest, symmetry=True,
+                                arithmetic="rational", limits={"max_clusters": 12_000_000})
+    calc.add_observable("operator", operator)
+    result = calc.run(threads=8)
+    return [result.log_partition().coefficients_text,
+            *[result.field_derivative("operator", k).coefficients_text for k in range(1, highest+1)]]
 
-# Seven values of h² resolve all field powers through thermal order twelve.
-grid = [thermal(1,h,12).run(threads=12).log_partition().coefficients for h in range(7)]
-calc = thermal(1,0,13)
-calc.add_observable("z", glc.spin("z"))
-r = calc.run(threads=5)
-data = dict(field=grid, log_z=r.log_partition().coefficients, chi=r.susceptibility("z").coefficients)
-
-# At J=0 and h=1 take exchange derivatives using H − JQ, Q = −Σ Sᵢ·Sⱼ.
-calc = thermal(0,1,16,7)
-calc.add_observable("exchange", glc.bond_operator(links,-1))
-r = calc.run(threads=2)
-data["exchange"] = [r.log_partition().coefficients]
-for j in range(1,8):
-    data["exchange"].append(r.field_derivative("exchange", j).coefficients)
-
+data = {
+    # Low powers of the field, from derivatives with respect to h at h = 0.
+    "h²": derivatives(1, 0, glc.spin("z"), 2, order=13),
+    "h⁴": derivatives(1, 0, glc.spin("z"), 4, order=12),
+    # High powers of the field. The coefficient of βⁿ has degree n in J1 and h together, so the
+    # term with hᵐ has J1ⁿ⁻ᵐ. Seven derivatives with respect to J1 at J1 = 0 and h = 1 give
+    # every term with n - m ≤ 7.
+    "J1⁷": derivatives(0, 1, glc.bond_operator(bonds, -1), 7, order=16),
+}
 with open("result.json", "w") as f:
-    json.dump(data, f, default=str, allow_nan=False)
+    json.dump(data, f)

@@ -1,18 +1,33 @@
-"""Singh, Eq. (9). Expansion about the square-lattice Néel state."""
-import glc
-import json
+"""Singh, Phys. Rev. B 39, 9760 (1989), Eqs. (9a)-(9c).
 
-cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,2], dimension=2)
-cell.add_site([0,0])
-m = glc.model(cell, spin=0.5)
-# Rotate sublattice B about x. The staggered moment becomes uniform.
-m.add_exchange(glc.neighbours(cell), [[1,0,0],[0,-1,0],[0,0,-1]])
-z = glc.ising(m, axes=[[0,0,1]], algorithm="sites", symmetry=True, order=10)
-z.add_static_response(glc.spin("z"))
-r = z.run(threads=1)
-x = glc.ising(m, axes=[[0,0,1]], algorithm="sites", symmetry=True, order=7)
-x.add_static_response(glc.spin("x"))
-data = dict(energy=r.energy.coefficients, moment=r.static_response().energy_derivative.coefficients,
-            chi=x.run(threads=1).static_response().susceptibility.coefficients)
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+Spin-1/2 antiferromagnet on the square lattice in a transverse field, Eq. (6),
+    H = Σ_<ij> [J∥ Sᶻ_i Sᶻ_j + J⊥ (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j)] + H Σ_i Sˣ_i,  J∥ = 1.
+Energy, sublattice magnetization and transverse susceptibility at zero field, expanded
+in x = J⊥/J∥ about the Néel state.
+
+Turning every spin of one sublattice by π about x changes the sign of Sʸ and Sᶻ there.
+The Néel state becomes a ferromagnet with one site per cell, and the field stays uniform.
+"""
+import json
+import glc
+
+cell = glc.unit_cell([1, 0], [0, 1])
+cell.add_site([0, 0])
+model = glc.model(cell, spin=0.5)
+model.add_exchange(glc.neighbours(cell), [[1, 0, 0], [0, -1, 0], [0, 0, -1]])
+
+def expansion(order):
+    return glc.ising(model, axes=[[0, 0, 1]], order=order, algorithm="sites", symmetry=True)
+
+calc = expansion(10)
+calc.add_observable("M", glc.spin("z"))
+result = calc.run()
+
+calc = expansion(7)
+calc.add_static_response(glc.spin("x"))
+chi = calc.run().static_response().susceptibility
+
+with open("result.json", "w") as f:
+    json.dump({"energy": result.energy.coefficients,
+               "moment": result.expectation("M").coefficients,
+               "chi": chi.coefficients}, f)

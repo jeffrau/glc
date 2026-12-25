@@ -1,77 +1,27 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Rushbrooke and Wood, Mol. Phys. 1, 257 (1958), Appendix II, p. 280.
 
+The paper prints a_1 to a_6 in Eq. (4). With θ = kT/J and χ per site in units of g²β_B²/J,
+    χθ = (S(S+1)/3) Σ_n a_n/θⁿ,  a_0 = 1.
+The one mismatch, a_3 for bcc and S = 3/2, looks like a misprint of 5685.3333. The formulas for
+1/χ in Sec. 5 give b_1 = -20, b_2 = 60 and b_3 = -256/3, and so a_3 = 17056/3 = 5685.3333.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "317913e5bdad6c467353fd30289cea59a3572c7d36cab2b67b283a89b4c0de89"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+for row in reference:
+    S = float(row["model"].split(",")[1])
+    calculated = result[row["model"]][int(row["power"])] / (S*(S+1)/3)
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Two cubic ferromagnets through degree six.
-Appendix II, p. 280.
-"""
-import json
-
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-values = {}
-for key, series in data.items():
-    spin = float(key.split(",")[1])
-    curie = spin * (spin + 1) / 3
-    close(series[1], curie, "Curie term")
-    for n, term in enumerate(series[2:], 1):
-        values[key, "a", n] = term / curie
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(row["source"])
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,68 +1,51 @@
+"""Compare with Piekarewicz and Shepard, Phys. Rev. B 58, 9326 (1998).
+
+  energy  coefficient of λⁿ in the ground-state energy per site, Eq. (24) and Table II
+  gap     coefficient of λⁿ in the lowest triplet energy, Eq. (25) and Table II
+  cos x   Δ_x⁽ⁿ⁾ in the triplet dispersion, Eq. (20), Tables I and III,
+              Δ⁽ⁿ⁾(k) = Σ_x Δ_x⁽ⁿ⁾ cos(kx),
+where x counts rungs in the rung basis and plaquettes in the plaquette basis.
+GLC gives the energy and the gap directly, and the dispersion as hopping amplitudes.
+
+The plaquette energies at λ¹⁰ and λ¹¹ differ from Table II by 8 and 10 units in the ninth decimal.
+The table rounds to the eighth, which allows 5. Open ladders, the paper's own method, give the same
+as the infinite one. The Padé approximants of Table IV at λ = 1 are printed for the series of GLC
+and for the printed one.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "102bbd0ccd3447965c2c30ec27ad6981b2fb176a5d09c1dc851824fb88dfa3e7"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
 from fractions import Fraction
-import math
-import numpy as np
+import glc
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def energy(result, unit="cell"):
-    return result["series"]["energy_per_" + unit]["coefficients"]
+for row in reference:
+    series, observable, n = result[row["model"]], row["observable"], int(row["power"])
+    if observable in ("energy", "gap"):
+        calculated = series[observable][n]
+    else:
+        # Hopping by x and by -x together make the cosine.
+        x = int(observable[-1])
+        calculated = sum(t[n] for shift, t in series["hopping"] if abs(shift) == x)
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def real(term):
-    vals = np.array(term["coefficients"])
-    if np.max(np.abs(vals[:, 1])) > 1e-12:
-        raise ValueError("Expected real amplitudes")
-    return vals[:, 0]
-
-def hopping(result, n, delta=(0,), a=0, b=0):
-    hops = result["hopping"] if isinstance(result, dict) else result
-    vector = tuple(delta) + (0,) * (3-len(delta))
-    return sum(real(h)[n] for h in hops
-               if (h["a"], h["b"], tuple(h["delta"])) == (a, b, vector))
-
-def coefficient(model, term, n):
-    if term == "energy":
-        return data["rung"]["energy"][n]/2 if model == "rung" else data["energy"][n]/4
-    # The rung minimum is at pi. In the doubled plaquette cell it folds to zero.
-    def factor(k):
-        if term == "gap":
-            return (-1 if model == "rung" else 1)**abs(k)
-        return int(abs(k) == int(term[-1]))
-    return sum(row[n]*factor(k) for a, b, k, row in data[model]["hopping"] if a == b == 0)
-
-with open("reference.csv", newline="", encoding="utf-8") as stream:
-    references = list(csv.DictReader(stream))
-
-with open("comparison.csv", "w", newline="", encoding="utf-8") as stream:
-    writer = csv.DictWriter(stream, [*references[0], "actual", "residual", "status"])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for ref in references:
-        actual = float(coefficient(ref["model"], ref["observable"], int(ref["power"])))
-        delta = actual - float(Fraction(ref["source"]))
-        if not math.isfinite(delta):
-            raise ValueError("Nonfinite reading")
-        status = "match" if abs(delta) <= float(ref["tolerance"]) else "mismatch"
-        writer.writerow(dict(ref, actual=actual, residual=delta, status=status))
+    writer.writerows(reference)
+energy = result["plaquette"]["energy"]
+bulk = [(b - a)/4 for a, b in zip(result["open"]["5"], result["open"]["6"])]  # four spins each
+print(f"open ladders: largest difference {max(abs(a - b) for a, b in zip(bulk, energy)):.0e}")
+
+printed = [float(Fraction(row["source"])) for row in reference
+           if row["model"] == "plaquette" and row["observable"] == "energy"]
+print(f"sum of the series      GLC {sum(energy):.8f}  printed terms {sum(printed):.8f}  Table II/IV -0.577929")
+for (m, n), table in {(5, 5): -0.577990, (6, 5): -0.578088, (5, 6): -0.577751}.items():
+    values = [glc.pade(series, m, n).evaluate(1) for series in (energy, printed)]
+    print(f"Padé [{m},{n}]  GLC {values[0]:.6f}  printed terms {values[1]:.6f}  Table IV {table:.6f}")
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

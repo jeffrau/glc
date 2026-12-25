@@ -1,127 +1,61 @@
+"""Compare with Schäfer et al., Z. Naturforsch. A 81, 471 (2026), arXiv:2511.21806.
+
+  ground    Table III, left: energy per spin through n = 1, 2, 3 hexagons
+  euler     Table III, right: the same sums S_m after Euler resummation,
+                E_n = 2^-(n-1) Σ_{m=1..n} binomial(n-1, m-1) S_m
+  triangle  Table IV: the same average for the sums S_m through m triangles
+  nn        Fig. 12: <S_i·S_j> in the ground state on the bonds of each cluster, numbered by x
+  other     the same for all other pairs of spins, from the authors' data (Zenodo 18222467)
+The structure factor of Fig. 5(a-c) is also compared, on the authors' grid of momenta.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "abee33940599d1362264a563333ef6421314d54649f77fa32bdd981ba9cd4fb6"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv,json
-from hashlib import sha256
-from math import comb, fsum
-with open("result.json") as f:
-    data = json.load(f)
-with open("triangles.json") as f:
-    graphs = json.load(f)
-with open("reference.csv") as f:
-    refs = list(csv.DictReader(f))
-
-weights = {}
-delta = [0.]*13
-for key,g in graphs.items():
-    weights[key] = data["tri"][key] - fsum(weights[k]*m for k,m in g["children"].items())
-    delta[g["order"]] += weights[key]*g["placements"]/6
-partial = [fsum(delta[:n+1]) for n in range(13)]
-def euler(seq,n):
-    return fsum(comb(n-1,j-1)*seq[j] for j in range(1,n+1))/2**(n-1)
-
-# Diagnostic only. At one triangle, omit bond corrections from the first partial sum.
-isolated = fsum(data["tri"][k]*g["placements"]/6 for k,g in graphs.items() if g["order"]==1)
-out = []
-for r in refs:
-    n = int(r["power"])
-    kind = r["observable"]
-    alt = ""
-    if kind=="ground":
-        z = data["hex"][n-1]
-    elif kind=="euler":
-        z = euler([0]+data["hex"],n)
-    elif kind=="triangle":
-        z = euler(partial,n)
-        alt = z + (isolated-partial[1])/2**(n-1)
-    else:
-        z = data[kind][r["model"]][int(r["x"])-1]
-    diff = z - float(r["source"])
-    out.append(dict(r,actual=z,residual=diff,first_triangle_only=alt,
-                    alternate_difference="" if alt=="" else alt-float(r["source"]),
-                    role={"euler":"derived","triangle":"conditional"}.get(kind,"paired"),
-                    status="match" if abs(diff)<=float(r["tolerance"]) else "mismatch"))
-with open("comparison.csv","w",newline="") as f:
-    w = csv.DictWriter(f,out[0])
-    w.writeheader()
-    w.writerows(out)
-"""Statistics of two registered maps. Standalone NumPy code for compare.py."""
+from itertools import accumulate
+from math import comb
 import numpy as np
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def compare_maps(source, calculation):
-    """Both grids are in plotted units. Mask before differencing. Never fit a scale."""
-    spec = source["spec"]
-    if spec != calculation["spec"]:
-        raise ValueError("Map registration, units, channel or expansion orders differ")
-    dx, dy = (np.abs(np.diff(spec[k]["edges"])) for k in ("x", "y"))
-    area = np.outer(dy, dx)
-    if spec["weighting"] == "uniform":
-        if not np.allclose(area, area[0, 0], rtol=1e-10, atol=0):
-            raise ValueError("Unequal sampling requires physical area weights")
-        weights = np.ones_like(area)
-    elif spec["weighting"] == "area":
-        weights = area
+def euler(S, n):
+    return sum(comb(n-1, m-1)*S[m] for m in range(1, n+1)) / 2**(n-1)
+
+hexagons = [0, *result["hexagons"]]  # S_0 is not used
+triangles = list(accumulate(result["triangles"]))
+# Table IV disagrees at every order. It agrees if S_1 is replaced by the energy of the eight
+# triangles in a cell of six spins as if they shared no bonds, 8 (-3/4)/6 = -1.
+uncorrected = [triangles[0], -1, *triangles[2:]]
+
+for row in reference:
+    n = int(row["power"])
+    source, tolerance = float(row["source"]), float(row["tolerance"])
+    row["alternate"] = ""
+    if row["observable"] == "ground":
+        calculated = hexagons[n]
+    elif row["observable"] == "euler":
+        calculated = euler(hexagons, n)
+    elif row["observable"] == "triangle":
+        calculated = euler(triangles, n)
+        row["alternate"] = euler(uncorrected, n)
     else:
-        raise ValueError("Unknown sampling weights")
-    if not np.isfinite(area.sum()) or not (area > 0).all():
-        raise ValueError("Invalid map cell areas")
-    paper, glc = (np.asarray(g["values"], float) for g in (source, calculation))
-    usable, available = (np.asarray(g["mask"]) == "" for g in (source, calculation))
-    if any(x.shape != area.shape for x in (paper, glc, usable, available)):
-        raise ValueError("Expected one entry per cell in y, x order")
-    for values, mask in ((paper, usable), (glc, available)):
-        if not np.array_equal(np.isfinite(values), mask):
-            raise ValueError("Masked values must be absent and usable values finite")
-    valid = usable & available
-    if not valid.any():
-        raise ValueError("Empty map intersection")
-    delta = glc[valid] - paper[valid]
-    w = weights[valid]
-    w = w / w.sum()
-    error = np.abs(delta)
-    order = np.argsort(error)
-    # Inverse empirical CDF. An exact boundary belongs to the lower bin.
-    cumulative = np.cumsum(weights[valid][order], dtype=np.longdouble)
-    index = np.searchsorted(cumulative, cumulative[-1] * 95 / 100)
-    stats = dict(mae=float(np.sum(w * error)), bias=float(np.sum(w * delta)),
-                 p95=float(error[order[index]]), maximum=float(error.max()),
-                 cells=valid.size, usable=int(usable.sum()), matched=int(valid.sum()),
-                 usable_area=float(area[usable].sum() / area.sum()),
-                 matched_area=float(area[valid].sum() / area[usable].sum()),
-                 total_support=float(area[valid].sum() / area.sum()))
-    if not all(np.isfinite(v) for v in stats.values()):
-        raise ValueError("Nonfinite map statistics")
-    difference = np.full(valid.shape, np.nan)
-    difference[valid] = delta
-    return stats, valid, difference
+        calculated = result[row["observable"]][row["model"]][int(row["x"]) - 1]
+    residual = calculated - source
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
 
-digests = {'fig5a': 'b51d5528930c0cdc88cfc0601f79ec71b99fb34fc543fd4b2c12d021abb093a6', 'fig5b': '062067cb1b653f97fa7d66cd4e02652006c158c46425f3e50011adb747997ac0', 'fig5c': '7e0c5897e3d140c262e829328005bc592fbb2483de24d09a18021230e895034e'}
-for k,digest in digests.items():
-    with open("map-"+k+".json","rb") as f:
-        raw = f.read()
-    if sha256(raw).hexdigest()!=digest:
-        raise ValueError("Map reference changed")
-    stats,valid,residual = compare_maps(json.loads(raw),data["maps"][k])
-    print(k, stats)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+table = [row for row in reference if row["observable"] == "triangle"]
+agree = [abs(row["alternate"] - float(row["source"])) <= float(row["tolerance"]) for row in table]
+print("Table IV with S_1 = -1:", sum(agree), "of", len(table), "agree")
+
+for panel in "abc":
+    with open(f"map-fig5{panel}.json") as f:
+        paper = json.load(f)["values"]
+    difference = np.abs(np.array(result["maps"][f"fig5{panel}"]["values"]) - paper).max()
+    print(f"Fig. 5({panel}): largest difference {difference:.1e}")

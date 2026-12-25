@@ -1,50 +1,77 @@
+"""Oitmaa, Hamer and Zheng, Phys. Rev. B 50, 3877 (1994), Tables II-V.
+
+Heisenberg antiferromagnet, Eq. (1), with spin 1/2 and 1 on the simple cubic (sc) and
+body-centred cubic (bcc) lattices,
+    H = Σ_<lm> [Sᶻ_l Sᶻ_m + x (Sˣ_l Sˣ_m + Sʸ_l Sʸ_m)],
+and XY ferromagnet, Eq. (2), with spin 1/2 on these and the face-centred cubic (fcc) lattice,
+    H = -Σ_<lm> (Sˣ_l Sˣ_m + x Sʸ_l Sʸ_m).
+The expansion in x starts from the Néel state along z for the first and from the ferromagnet
+along x for the second. Energy, ordered moment, susceptibilities and energy gap of one magnon.
+
+In the antiferromagnet, turning every spin of one sublattice by π about x changes the sign of
+Sʸ and Sᶻ there. The Néel state becomes a ferromagnet with one site per cell, a staggered
+field along z becomes uniform, and a uniform field along x stays uniform.
+"""
 import json
 import glc
-sc = glc.unit_cell([1,0,0],[0,1,0],[0,0,1])
-bcc = glc.unit_cell([-1,1,1],[1,-1,1],[1,1,-1])
-fcc = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-for cell in (sc,bcc,fcc):
-    cell.add_site([0,0,0])
 
-# Model, lattice, spin, XY, energy and moment order, gap order, field orders
-models = [
-    ("sc_xy",sc,0.5,True,10,9,{'parallel': 8, 'transverse': 9, 'normal': 9}),
-    ("sc_half",sc,0.5,False,10,8,{'parallel': 10, 'transverse': 9}),
-    ("sc_one",sc,1,False,10,8,{'parallel': 8, 'transverse': 9}),
-    ("bcc_xy",bcc,0.5,True,8,8,{'parallel': 8, 'transverse': 8, 'normal': 8}),
-    ("bcc_half",bcc,0.5,False,8,8,{'parallel': 8, 'transverse': 8}),
-    ("bcc_one",bcc,1,False,8,8,{'parallel': 8, 'transverse': 8}),
-    ("fcc_xy",fcc,0.5,True,9,7,{'parallel': 7, 'transverse': 7, 'normal': 7}),
-]
-axis = {"parallel":"z","transverse":"x","normal":"y"}
-abstract = [('fcc_xy', 'energy')]
+lattices = {"sc": glc.unit_cell([1, 0, 0], [0, 1, 0], [0, 0, 1]),
+            "bcc": glc.unit_cell([-1, 1, 1], [1, -1, 1], [1, 1, -1]),
+            "fcc": glc.unit_cell([0, 1, 1], [1, 0, 1], [1, 1, 0])}
+for cell in lattices.values():
+    cell.add_site([0, 0, 0])
+
+# Highest order for the energy and moment, the gap, and the susceptibilities along ("parallel")
+# and across the ordered moments. For the XY model "transverse" is along y and "normal" along z.
+# The paper's series go one to four orders further, except the energy and moment for fcc.
+orders = {
+    "sc_half": (10, 8, dict(parallel=10, transverse=9)),
+    "sc_one": (10, 8, dict(parallel=8, transverse=9)),
+    "bcc_half": (8, 8, dict(parallel=8, transverse=8)),
+    "bcc_one": (8, 8, dict(parallel=8, transverse=8)),
+    "sc_xy": (10, 9, dict(parallel=8, transverse=9, normal=9)),
+    "bcc_xy": (8, 8, dict(parallel=8, transverse=8, normal=8)),
+    "fcc_xy": (9, 7, dict(parallel=7, transverse=7, normal=7)),
+}
+
 data = {}
-for name,cell,spin,xy,ground,gap,fields in models:
-    m = glc.model(cell,spin=spin)
-    # Rotate the B sublattice by π about x. The staggered field becomes uniform.
-    J = [[1,0,0],[0,-1,0],[0,0,-1]] 
-    # For XY relabel the physical x,y,z components as z,x,y.
-    if xy:
-        J = [[-1,0,0],[0,0,0],[0,0,-1]]
-    m.add_exchange(glc.neighbours(cell),J)
-    axes = [[0,0,1]]
-    def series(n,key):
-        use = (name,key) in abstract
-        return glc.ising(m,axes=axes,order=n,algorithm="abstract_graphs" if use else "sites",
-                         symmetry=not use,limits={"max_clusters":2_000_000})
-    row = data[name] = {}
-    c = series(ground,"energy")
-    c.add_observable("M",glc.spin("z"))
-    r = c.run(threads=4)
-    row["energy"] = r.energy.coefficients
-    row["moment"] = r.expectation("M").coefficients
-    for key,n in fields.items():
-        c = series(n,key)
-        c.add_static_response(glc.spin(axis[key]))
-        row[key] = c.run(threads=4).static_response().susceptibility.coefficients
-    c = series(gap,"gap")
-    c.add_excitations()
-    r = c.run(threads=4)
-    row["gap"] = r.band_series([0, 0, 0]).coefficients
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+for name, (order, gap_order, field_orders) in orders.items():
+    lattice, kind = name.split("_")
+    cell = lattices[lattice]
+    model = glc.model(cell, spin=1 if kind == "one" else 1/2)
+    if kind == "xy":
+        J = [[-1, 0, 0], [0, -1, 0], [0, 0, 0]]
+        directions = dict(parallel="x", transverse="y", normal="z")
+        axes = [[1, 0, 0]]
+    else:
+        J = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
+        directions = dict(parallel="z", transverse="x")
+        axes = [[0, 0, 1]]
+    model.add_exchange(glc.neighbours(cell), J)
+
+    def expansion(n, algorithm="sites", symmetry=True):
+        # The highest orders have more than the default limit of 100,000 clusters.
+        return glc.ising(model, axes=axes, order=n, algorithm=algorithm, symmetry=symmetry,
+                         limits={"max_clusters": 2_000_000})
+
+    calc = expansion(order)
+    if lattice == "fcc":
+        # At order 9 this lattice has too many clusters of sites, but few different graphs.
+        calc = expansion(order, algorithm="abstract_graphs", symmetry=False)
+    calc.add_observable("M", glc.spin(directions["parallel"]))
+    result = calc.run(threads=8)
+    series = {"energy": result.energy, "moment": result.expectation("M")}
+
+    for field, n in field_orders.items():
+        calc = expansion(n)
+        calc.add_static_response(glc.spin(directions[field]))
+        series[field] = calc.run(threads=8).static_response().susceptibility
+
+    calc = expansion(gap_order)
+    calc.add_excitations()
+    series["gap"] = calc.run(threads=8).band_series([0, 0, 0])  # at k = 0
+
+    data[name] = {quantity: s.coefficients for quantity, s in series.items()}
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

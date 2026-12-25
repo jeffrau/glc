@@ -1,30 +1,28 @@
-"""Harris, Eqs. (5.27a)–(5.29). Alternating spin-half chain in J′/J."""
-import json
+"""Harris, Phys. Rev. B 7, 3166 (1973). Alternating spin-1/2 Heisenberg chain, Eq. (1.1),
 
+    H = 2J Σ_n S_{2n}·S_{2n-1} + 2J' Σ_n S_{2n}·S_{2n+1}.
+Expansion in J'/J about isolated pairs, through third order, for the ground-state energy
+and the hopping of one exciton, which is a triplet pair. Energies here are in units of 2J.
+"""
+import json
 import glc
 
 cell = glc.unit_cell([1])
-# Use the dimer cell as the origin for both spins.
+# The paper's k counts phase per pair, so both spins of a pair get the same position.
 a, b = cell.add_site([0]), cell.add_site([0])
 model = glc.model(cell, spin=0.5)
-model.add_exchange(a, b, [0], 1)  # The isolated triplet costs 2J in Harris's units.
-model.add_exchange(b, a, [1], 1)  # Weak link to the next dimer.
+model.add_exchange(a, b, [0], 1)
+model.add_exchange(b, a, [1], 1)
 
-limits = {}
-data = {}
-for mode in ("compact", "full"):
-    if mode == "full":  # Repeat without basis and graph reductions.
-        limits.update(compact_states=False, selection_rules=False,
-                      split_components=False, local_graphs=False)
-    calc = glc.local_product(model, blocks=[[a, b]], order=3, limits=limits)
-    calc.add_excitations()
-    result = calc.run(threads=3)
-    # Four momenta separate the four cosine harmonics.
-    bands = result.band_branches([[0], [0.5], [0.25], [1/6]])
-    hops = [[i, j, d, [[z.real, z.imag] for z in amplitudes]]
-            for (i, j, d), amplitudes in result.hopping.items()]
-    data[mode] = dict(ground=result.energy_per_cell.coefficients,
-                      bands=bands, hopping=hops)
+# The exchange inside a pair is the unperturbed part. The other is multiplied by J'/J.
+calc = glc.local_product(model, blocks=[[a, b]], order=3)
+calc.add_excitations()
+result = calc.run()
 
+# The three triplet states are equivalent. Keep the hopping of the first.
+hopping = [[shift[0], [t.real for t in series]]
+           for (i, j, shift), series in result.hopping.items() if i == j == 0]
+
+data = {"energy_per_pair": result.energy_per_cell.coefficients, "hopping": hopping}
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump(data, f)

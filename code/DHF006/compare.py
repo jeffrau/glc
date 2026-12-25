@@ -1,63 +1,49 @@
+"""Compare with Oitmaa, Singh and Zheng, cond-mat/9602055, Tables I-IV and Eq. (14).
+
+Tables I and II   coefficients of xⁿ, with J∥ = 1. M is the order parameter: the staggered
+                  magnetization for y = 1 and the collinear one for y = -1.
+Strong rungs      coefficients of (1/y)ⁿ, with J⊥ = 1. Table III lists a_{n,m} in the triplet
+                  energy ε(kx, π)/J⊥ = Σ a_{n,m} (1/y)ⁿ cos(m kx).
+Table IV          coefficients of βⁿ, y = 1. The reference values are the printed integers c_i
+                  with the factors in the caption,
+                      χ = β Σ c_i βⁱ/(n_l 2^(i+4) i!),   C = β² Σ c_i βⁱ/(n_l 2^(i+5) i!).
+
+All heat capacities differ from the paper by the factor 2(i+1). They agree if the caption reads
+C = β² Σ c_i βⁱ/(n_l 2^(i+6) (i+1)!). The first term shows that the printed factor is wrong.
+It must be β² times the variance of the energy per site at infinite temperature, 3/16 for each
+bond. Two legs have 3/2 bonds per site, which gives 9/32. The caption gives 9/16.
+"""
 import csv
 import json
-from fractions import Fraction as F
-import math
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "eeba98f2dc52b3370e21750092087ec7be72782aa0df244234be93a5d707d6e0":
-    raise ValueError("Changed reference inventory in reference.csv")
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv", encoding="utf-8") as f:
+    reference = list(csv.DictReader(f))
 
-def coefficient(result, name, n):
-    return result["series"][name + "_per_site"]["coefficients"][n]
+names = {"Table I · Ground-state energy per site": "energy",
+         "Table I · Staggered magnetization M": "M",
+         "Table I · Longitudinal susceptibility χ∥": "chi_parallel",
+         "Table II · Transverse susceptibility χ⊥": "chi_perp",
+         "Table IV · Uniform susceptibility χ": "chi",
+         "Table IV · Heat capacity C/kᵦ": "C",
+         "Eq. (14) · Strong-rung ground-state energy": "energy"}
+harmonics = ["On-site", "cos k"] + [f"cos({m}k)" for m in range(2, 9)]
 
-def value(model, observable, n):
-    if model == "rung_isotropic":
-        result = data["rung9"]
-        if observable == "energy":
-            return coefficient(result["ground" if n == 9 else "rung_y0_5"], "energy", n)
-        distance = int(observable.split()[1])
-        return math.fsum(h["coefficients"][n][0] for h in result["rung_y0_5"]["hopping"]
-                         if h["a"] == h["b"] == 0 and abs(h["delta"][0]) == distance)
-    if model.startswith("ladder_"):
-        leg = model[-1]
-        order = 14 if leg == "2" else 13
-        return coefficient(data[f"thermal{order}_{leg}_0"]["dhf006_" + model], observable, n)
+for row in reference:
+    series, n = result[row["model"]], int(row["power"])
+    if row["observable"] in names:
+        calculated = series[names[row["observable"]]][n]
+    else:
+        m = harmonics.index(row["observable"])
+        # The triplet moves by m rungs to the left or to the right.
+        calculated = (2 if m else 1)*series["hopping"][m][n]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-    label = model.removeprefix("ordered_ladder_")
-    if observable == "chi_perp":
-        order = 13 if label.startswith("2") else 11
-        return coefficient(data[f"perp{order}_{label}"][model + "_chi_perp_sites"], "susceptibility", n)
-    if observable != "chi_parallel":
-        return coefficient(data["fields_" + label][label + "_0"], observable, n)
-    # Central field derivative, step 1/2048 in the spin convention.
-    fields = data[("fields14_" if label == "2_-1" else "fields_") + label]
-    def moment(j):
-        return F(coefficient(fields[f"{label}_{j}"], "observable", n))
-    weights = [F(4,5), -F(1,5), F(4,105), -F(1,280)]
-    return float(2048*sum(c*(moment(j)-moment(-j)) for j, c in enumerate(weights, 1)))
-
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

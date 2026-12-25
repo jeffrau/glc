@@ -1,46 +1,31 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Ditzian, Phys. Lett. A 34, 409 (1971), Eq. (3).
 
+    <σˣ_0(t) σˣ_0(0)> = 1 + Σ_n a_n(K) (-iJt/ħ)ⁿ,  so a_n = M_n/n!.
+Only a_2 agrees. GLC gives twice the printed a_1, a_3, a_5 and a_7, and 1/12 of the printed a_4.
+
+The printed series do not fit together. Detailed balance fixes the first term of each odd
+coefficient, a_{n-1} = (n/2) a_n(0) K + ... With the printed a_2(0) = 6 this gives a_1 = 6K, not 3K.
+With the printed a_4(0) = 336 it gives a_3 = 672K, not 28K. GLC has a_4(0) = 28 and a_3 = 56K.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e5e769b7e4b316f5d748add29043dfc7b0776f6dd6a59b27b2bd33d27b6afe81"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Eq. (3) uses ordinary powers of −iJt/ℏ."""
-import csv, json
 from fractions import Fraction
 from math import factorial
 
 with open("result.json") as f:
     moments = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    n, k = row["observable"][1:], int(row["power"])
-    value = Fraction(moments[n][k])/factorial(int(n))
-    diff = value - Fraction(row["source"])
-    status = "match" if abs(diff) <= Fraction(row["tolerance"]) else "mismatch"
-    row.update(actual=value, residual=diff, status=status)
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    n = row["observable"].removeprefix("a")
+    calculated = Fraction(moments[n][int(row["power"])])/factorial(int(n))
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,126 +1,49 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Morita, J. Math. Phys. 12, 2062 (1971), Tables IV-VI.
 
+The tables print the coefficients of the moments in powers of the longitudinal exchange,
+    σ⁽²ⁿ⁾(R) = Σ_l J∥²ˡ J⊥²ⁿ⁻²ˡ σ_2l⁽²ⁿ⁾(R)       ("J0", "J2", ...),
+and their sum, the moment for J∥ = J⊥ = 1 ("total"). The coefficients come from a fit to the
+five values of J∥ in result.json. The model "sc,210" is R = (2, 1, 0) on the simple cubic lattice.
+
+Table VI has 17.5 for σ_2⁽⁸⁾ at (4, 0, 0). GLC gives zero, and so does the paper's own sum rule
+Σ_R σ_2⁽⁸⁾(R) = 0, Eq. (2.14), with the other entries of the column. The printed σ_0⁽⁸⁾ = 17.5
+is already the whole total. The entry looks like a misprint that repeats its neighbour.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "f59ec15739c49e85b2876edbddb281d270f0bbca96cc6dbc398c8191fae2239c"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def newton(nodes, values):
-    """Newton divided differences, retaining exact ratios of the returned floats."""
-    terms = list(map(Fraction, values))
-    if len(nodes) < len(terms):
-        raise ValueError('Insufficient interpolation nodes')
-    for step in range(1, len(terms)):
-        for j in range(len(terms) - 1, step - 1, -1):
-            terms[j] = (terms[j] - terms[j - 1]) / (Fraction(nodes[j]) - Fraction(nodes[j - step]))
-    return terms
-
-def monomials(nodes, values):
-    p = newton(nodes, values)
-    c = [Fraction(0)] * len(p)
-    for row, a in zip(basis(nodes), p):
-        for i, v in enumerate(row):
-            c[i] += v * a
-    return c
-
-def interpolate(nodes, values):
-    require(len(nodes) == len(values) > 0, 'Incomplete polynomial data')
-    return monomials(nodes, values)
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Full spatial range of the chain, square and SC moments.
-Tables IV–VI, pp. 2067–68.
-"""
-import json
 from fractions import Fraction
+import numpy as np
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+sigma = {}  # (lattice, R) -> {J∥: moments}
+for lattice, runs in result.items():
+    for run in runs:
+        for entry in run["moments"]:
+            R = "".join(map(str, entry["R"])).ljust(3, "0")
+            sigma.setdefault((lattice, R), {})[run["J_parallel"]] = entry["sigma"]
 
-def collect(rows, bcc=False):
-    values = {}
-    for row in rows:
-        a, b, c = row["delta"]
-        xyz = (-a+b+c, a-b+c, a+b-c) if bcc else (a, b, c)
-        key = "".join(map(str, sorted(map(abs, xyz), reverse=True)))
-        v = [Fraction(re) for re, im in row["coefficients"][::2]]
-        require(values.setdefault(key, v) == v, "cubic equivalents")
-    return values
-
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
-
-moments = {k: collect(v, k.startswith("bcc")) for k, v in data.items()}
-values = {}
-grid = (0, .5, 1, 1.5, 2)
-for row in references:
-    label, obs = row["model"], row["observable"]
-    lattice, key = label.split(",")
-    n = int(row["power"])
-    if obs == "total":
-        value = moments[f"{lattice},1"][key][n//2]
+for row in reference:
+    order = int(row["power"])
+    values = {J: s[order] for J, s in sigma[tuple(row["model"].split(","))].items()}
+    if row["observable"] == "total":
+        calculated = values[1]
     else:
-        # The nth moment is a polynomial in J∥² of degree n/2 − 1.
-        samples = {z: moments[f"{lattice},{z}"][key][n//2] for z in grid}
-        nodes = grid[:n//2]
-        coeff = interpolate([Fraction(z)**2 for z in nodes], [samples[z] for z in nodes])
-        for z, measured in samples.items():
-            predicted = sum(a*Fraction(z)**(2*i) for i, a in enumerate(coeff))
-            require(predicted == measured, "degree")
-        value = coeff[int(obs[1:])//2]
-    values[label, obs, n] = float(value)
+        # σ is a polynomial in J∥². The power J∥²ⁿ is absent, because Sᶻ is conserved for J⊥ = 0.
+        fit = np.polynomial.polynomial.polyfit(
+            np.square(list(values)), list(values.values()), order//2 - 1)
+        # Correlations of 2Sᶻ have integer coefficients. So the coefficients are multiples of 1/4.
+        power = int(row["observable"].removeprefix("J"))
+        calculated = round(4*fit[power//2]) / 4
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
 
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

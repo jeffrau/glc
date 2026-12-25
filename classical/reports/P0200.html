@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0200 · Derivation of series expansions for the spin-spin correlation function of the Ising model · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0200">Classical LCE</a> / P0200</div>
+  <h1>Derivation of series expansions for the spin-spin correlation function of the Ising model</h1>
+  <p>D S Ritchie, J W Essam</p>
+  <p class="pub">J. Phys. C 10, 3819 (1977)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1088/0022-3719/10/19/017">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 51 coefficients · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Pair correlation · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>93</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Pair correlation · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>51</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Appendix, displacement coefficients</h2>
+    <p>The printed terms tested agree within their stated precision.</p>
+<p>The series uses rational arithmetic. Decimal entries allow half a unit in the last printed place.</p>    <a href="../data/P0200-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-9">
+  <figcaption>Pair correlation · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Pair correlation · $v^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-9-row-9" data-row="9"><td>Face-centred cubic · (1, 1, 0)</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-10" data-row="10"><td>Face-centred cubic · (1, 1, 0)</td><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-11" data-row="11"><td>Face-centred cubic · (1, 1, 0)</td><td>3</td><td>22</td><td>22</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-12" data-row="12"><td>Face-centred cubic · (1, 1, 0)</td><td>4</td><td>136</td><td>136</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-13" data-row="13"><td>Face-centred cubic · (1, 1, 0)</td><td>5</td><td>908</td><td>908</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-16" data-row="16"><td>Face-centred cubic · (2, 2, 0)</td><td>2</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-17" data-row="17"><td>Face-centred cubic · (2, 2, 0)</td><td>3</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-18" data-row="18"><td>Face-centred cubic · (2, 2, 0)</td><td>4</td><td>114</td><td>114</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-19" data-row="19"><td>Face-centred cubic · (2, 2, 0)</td><td>5</td><td>932</td><td>932</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-22" data-row="22"><td>Face-centred cubic · (2, 0, 0)</td><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-23" data-row="23"><td>Face-centred cubic · (2, 0, 0)</td><td>3</td><td>24</td><td>24</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-24" data-row="24"><td>Face-centred cubic · (2, 0, 0)</td><td>4</td><td>152</td><td>152</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-25" data-row="25"><td>Face-centred cubic · (2, 0, 0)</td><td>5</td><td>1048</td><td>1048</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-28" data-row="28"><td>Face-centred cubic · (2, 1, 1)</td><td>2</td><td>2</td><td>2</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-29" data-row="29"><td>Face-centred cubic · (2, 1, 1)</td><td>3</td><td>18</td><td>18</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-30" data-row="30"><td>Face-centred cubic · (2, 1, 1)</td><td>4</td><td>136</td><td>136</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-31" data-row="31"><td>Face-centred cubic · (2, 1, 1)</td><td>5</td><td>1014</td><td>1014</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-35" data-row="35"><td>Face-centred cubic · (3, 3, 0)</td><td>3</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-36" data-row="36"><td>Face-centred cubic · (3, 3, 0)</td><td>4</td><td>24</td><td>24</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-37" data-row="37"><td>Face-centred cubic · (3, 3, 0)</td><td>5</td><td>360</td><td>360</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-41" data-row="41"><td>Face-centred cubic · (3, 1, 0)</td><td>3</td><td>9</td><td>9</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-42" data-row="42"><td>Face-centred cubic · (3, 1, 0)</td><td>4</td><td>96</td><td>96</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-43" data-row="43"><td>Face-centred cubic · (3, 1, 0)</td><td>5</td><td>835</td><td>835</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-47" data-row="47"><td>Face-centred cubic · (3, 2, 1)</td><td>3</td><td>3</td><td>3</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-48" data-row="48"><td>Face-centred cubic · (3, 2, 1)</td><td>4</td><td>52</td><td>52</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-49" data-row="49"><td>Face-centred cubic · (3, 2, 1)</td><td>5</td><td>575</td><td>575</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-53" data-row="53"><td>Face-centred cubic · (2, 2, 2)</td><td>3</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-54" data-row="54"><td>Face-centred cubic · (2, 2, 2)</td><td>4</td><td>72</td><td>72</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-55" data-row="55"><td>Face-centred cubic · (2, 2, 2)</td><td>5</td><td>690</td><td>690</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-60" data-row="60"><td>Face-centred cubic · (4, 4, 0)</td><td>4</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-61" data-row="61"><td>Face-centred cubic · (4, 4, 0)</td><td>5</td><td>40</td><td>40</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-66" data-row="66"><td>Face-centred cubic · (4, 2, 0)</td><td>4</td><td>16</td><td>16</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-67" data-row="67"><td>Face-centred cubic · (4, 2, 0)</td><td>5</td><td>280</td><td>280</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-72" data-row="72"><td>Face-centred cubic · (4, 3, 1)</td><td>4</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-73" data-row="73"><td>Face-centred cubic · (4, 3, 1)</td><td>5</td><td>115</td><td>115</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-78" data-row="78"><td>Face-centred cubic · (4, 0, 0)</td><td>4</td><td>36</td><td>36</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-79" data-row="79"><td>Face-centred cubic · (4, 0, 0)</td><td>5</td><td>480</td><td>480</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-84" data-row="84"><td>Face-centred cubic · (4, 1, 1)</td><td>4</td><td>24</td><td>24</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-85" data-row="85"><td>Face-centred cubic · (4, 1, 1)</td><td>5</td><td>370</td><td>370</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-90" data-row="90"><td>Face-centred cubic · (4, 2, 2)</td><td>4</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-91" data-row="91"><td>Face-centred cubic · (4, 2, 2)</td><td>5</td><td>160</td><td>160</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-96" data-row="96"><td>Face-centred cubic · (3, 3, 2)</td><td>4</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-97" data-row="97"><td>Face-centred cubic · (3, 3, 2)</td><td>5</td><td>220</td><td>220</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-103" data-row="103"><td>Face-centred cubic · (5, 5, 0)</td><td>5</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-109" data-row="109"><td>Face-centred cubic · (5, 3, 0)</td><td>5</td><td>25</td><td>25</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-115" data-row="115"><td>Face-centred cubic · (5, 4, 1)</td><td>5</td><td>5</td><td>5</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-121" data-row="121"><td>Face-centred cubic · (5, 1, 0)</td><td>5</td><td>100</td><td>100</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-127" data-row="127"><td>Face-centred cubic · (5, 2, 1)</td><td>5</td><td>50</td><td>50</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-133" data-row="133"><td>Face-centred cubic · (5, 3, 2)</td><td>5</td><td>10</td><td>10</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-139" data-row="139"><td>Face-centred cubic · (4, 4, 2)</td><td>5</td><td>20</td><td>20</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-9-row-145" data-row="145"><td>Face-centred cubic · (4, 3, 3)</td><td>5</td><td>30</td><td>30</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-2">
+  <figcaption>Pair correlation · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Pair correlation · $v^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Face-centred cubic · (0, 0, 0)</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Face-centred cubic · (0, 0, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Face-centred cubic · (0, 0, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Face-centred cubic · (0, 0, 0)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Face-centred cubic · (0, 0, 0)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Face-centred cubic · (0, 0, 0)</td><td>5</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Face-centred cubic · (1, 1, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>Face-centred cubic · (2, 2, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>Face-centred cubic · (2, 2, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Face-centred cubic · (2, 0, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Face-centred cubic · (2, 0, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>Face-centred cubic · (2, 1, 1)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>Face-centred cubic · (2, 1, 1)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>Face-centred cubic · (3, 3, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>Face-centred cubic · (3, 3, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>Face-centred cubic · (3, 3, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>Face-centred cubic · (3, 1, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>Face-centred cubic · (3, 1, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>Face-centred cubic · (3, 1, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>Face-centred cubic · (3, 2, 1)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>Face-centred cubic · (3, 2, 1)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>Face-centred cubic · (3, 2, 1)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>Face-centred cubic · (2, 2, 2)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>Face-centred cubic · (2, 2, 2)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>Face-centred cubic · (2, 2, 2)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>Face-centred cubic · (4, 4, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>Face-centred cubic · (4, 4, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>Face-centred cubic · (4, 4, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>Face-centred cubic · (4, 4, 0)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>Face-centred cubic · (4, 2, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>Face-centred cubic · (4, 2, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>Face-centred cubic · (4, 2, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>Face-centred cubic · (4, 2, 0)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>Face-centred cubic · (4, 3, 1)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>Face-centred cubic · (4, 3, 1)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-70" data-row="70"><td>Face-centred cubic · (4, 3, 1)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-71" data-row="71"><td>Face-centred cubic · (4, 3, 1)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-74" data-row="74"><td>Face-centred cubic · (4, 0, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-75" data-row="75"><td>Face-centred cubic · (4, 0, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-76" data-row="76"><td>Face-centred cubic · (4, 0, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-77" data-row="77"><td>Face-centred cubic · (4, 0, 0)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-80" data-row="80"><td>Face-centred cubic · (4, 1, 1)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-81" data-row="81"><td>Face-centred cubic · (4, 1, 1)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-82" data-row="82"><td>Face-centred cubic · (4, 1, 1)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-83" data-row="83"><td>Face-centred cubic · (4, 1, 1)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-86" data-row="86"><td>Face-centred cubic · (4, 2, 2)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-87" data-row="87"><td>Face-centred cubic · (4, 2, 2)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-88" data-row="88"><td>Face-centred cubic · (4, 2, 2)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-89" data-row="89"><td>Face-centred cubic · (4, 2, 2)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-92" data-row="92"><td>Face-centred cubic · (3, 3, 2)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-93" data-row="93"><td>Face-centred cubic · (3, 3, 2)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-94" data-row="94"><td>Face-centred cubic · (3, 3, 2)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-95" data-row="95"><td>Face-centred cubic · (3, 3, 2)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-98" data-row="98"><td>Face-centred cubic · (5, 5, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-99" data-row="99"><td>Face-centred cubic · (5, 5, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-100" data-row="100"><td>Face-centred cubic · (5, 5, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-101" data-row="101"><td>Face-centred cubic · (5, 5, 0)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-102" data-row="102"><td>Face-centred cubic · (5, 5, 0)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-104" data-row="104"><td>Face-centred cubic · (5, 3, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-105" data-row="105"><td>Face-centred cubic · (5, 3, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-106" data-row="106"><td>Face-centred cubic · (5, 3, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-107" data-row="107"><td>Face-centred cubic · (5, 3, 0)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-108" data-row="108"><td>Face-centred cubic · (5, 3, 0)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-110" data-row="110"><td>Face-centred cubic · (5, 4, 1)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-111" data-row="111"><td>Face-centred cubic · (5, 4, 1)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-112" data-row="112"><td>Face-centred cubic · (5, 4, 1)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-113" data-row="113"><td>Face-centred cubic · (5, 4, 1)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-114" data-row="114"><td>Face-centred cubic · (5, 4, 1)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-116" data-row="116"><td>Face-centred cubic · (5, 1, 0)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-117" data-row="117"><td>Face-centred cubic · (5, 1, 0)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-118" data-row="118"><td>Face-centred cubic · (5, 1, 0)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-119" data-row="119"><td>Face-centred cubic · (5, 1, 0)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-120" data-row="120"><td>Face-centred cubic · (5, 1, 0)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-122" data-row="122"><td>Face-centred cubic · (5, 2, 1)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-123" data-row="123"><td>Face-centred cubic · (5, 2, 1)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-124" data-row="124"><td>Face-centred cubic · (5, 2, 1)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-125" data-row="125"><td>Face-centred cubic · (5, 2, 1)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-126" data-row="126"><td>Face-centred cubic · (5, 2, 1)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-128" data-row="128"><td>Face-centred cubic · (5, 3, 2)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-129" data-row="129"><td>Face-centred cubic · (5, 3, 2)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-130" data-row="130"><td>Face-centred cubic · (5, 3, 2)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-131" data-row="131"><td>Face-centred cubic · (5, 3, 2)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-132" data-row="132"><td>Face-centred cubic · (5, 3, 2)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-134" data-row="134"><td>Face-centred cubic · (4, 4, 2)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-135" data-row="135"><td>Face-centred cubic · (4, 4, 2)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-136" data-row="136"><td>Face-centred cubic · (4, 4, 2)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-137" data-row="137"><td>Face-centred cubic · (4, 4, 2)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-138" data-row="138"><td>Face-centred cubic · (4, 4, 2)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-140" data-row="140"><td>Face-centred cubic · (4, 3, 3)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-141" data-row="141"><td>Face-centred cubic · (4, 3, 3)</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-142" data-row="142"><td>Face-centred cubic · (4, 3, 3)</td><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-143" data-row="143"><td>Face-centred cubic · (4, 3, 3)</td><td>3</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-144" data-row="144"><td>Face-centred cubic · (4, 3, 3)</td><td>4</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Connected FCC pair correlations. Spin reversal makes the coefficient at order n a polynomial of degree at most n+1 in the squared hyperbolic secant of the field, with zero constant. The six complete overturned-spin sectors determine that polynomial through order five. Evaluate it at zero field for each printed displacement. The incomplete higher sectors do not fix the next order. </summary>
+      <p class="pub">Appendix, displacement coefficients</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0200/calculation.zip" download="P0200.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Ritchie and Essam, J. Phys. C 10, 3819 (1977), Appendix. Pair correlations of the fcc Ising model.</span>
+
+<span class="sd">    H = -J Σ_&lt;ij&gt; σ_i σ_j,  σ = ±1,  K = J/kT.</span>
+<span class="sd">High-temperature series through K⁵ for &lt;σ_0 σ_r&gt; in zero field, for every r.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>
+<span class="c1"># σ = 2Sᶻ, so that σ_i σ_j = 4 Sᶻ_i Sᶻ_j.</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">4</span><span class="p">]])</span>
+
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"abstract_graphs"</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="s2">"σ"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])})</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">connected_correlations</span><span class="p">(</span><span class="s2">"σ"</span><span class="p">,</span> <span class="s2">"σ"</span><span class="p">)</span>
+
+<span class="c1"># r = (n1, n2, n3) in units of a/√2, with a the nearest-neighbour distance.</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">[[[</span><span class="n">j</span><span class="o">+</span><span class="n">k</span><span class="p">,</span> <span class="n">i</span><span class="o">+</span><span class="n">k</span><span class="p">,</span> <span class="n">i</span><span class="o">+</span><span class="n">j</span><span class="p">],</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">series</span><span class="p">]]</span> <span class="k">for</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">k</span><span class="p">),</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">pairs</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Ritchie and Essam, J. Phys. C 10, 3819 (1977), Appendix.</span>
+
+<span class="sd">The appendix tabulates the pair correlation in a field, by the number s of overturned spins,</span>
+<span class="sd">    &lt;σ_0 σ_r&gt; - &lt;σ_0&gt;&lt;σ_r&gt; = 4 Σ_s C_s(u; r) μˢ,  u = exp(-4J/kT),  μ = exp(-2mH/kT).</span>
+<span class="sd">The coefficient of vⁿ, v = tanh(J/kT), is a polynomial in sech²(mH/kT) of degree n+1 without</span>
+<span class="sd">a constant term, so the complete polynomials C_1 to C_6 fix it through n = 5. reference.csv</span>
+<span class="sd">holds the resulting series in v at H = 0, as in Section 3 of the paper.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">times</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Product of two power series."""</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="n">b</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">)))]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">in_v</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Rewrite a series in K as a series in v = tanh K, using K = v + v³/3 + v⁵/5 + ..."""</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">n</span> <span class="o">%</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))]</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">times</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span>
+        <span class="n">total</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="c1"># One entry for all vectors related by symmetry, for example (2, 1, 1).</span>
+<span class="n">correlation</span> <span class="o">=</span> <span class="p">{</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">abs</span><span class="p">,</span> <span class="n">r</span><span class="p">),</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)):</span> <span class="n">in_v</span><span class="p">(</span><span class="n">series</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">result</span><span class="p">}</span>
+
+<span class="c1"># The vectors r in the order of the paper's table for s = 6.</span>
+<span class="n">vectors</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+           <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+           <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)]</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">vectors</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"m115m"</span><span class="p">))]</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">correlation</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">residual</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0200.csv" download>Readings (CSV)</a><a href="../data/P0200.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

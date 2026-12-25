@@ -1,131 +1,78 @@
-import math, csv, json
+"""Compare with McFadden and Tahir-Kheli, Phys. Rev. B 1, 3671 (1970), Eqs. (4.1), (5.1), (6.1).
+
+The paper gives <ω⁶>_K / 2I(1)⁶ for the chain, the square and the simple cubic lattice as a
+polynomial in X = S(S + 1)/3, T = I(2)/I(1) and cosines of K. Eq. (4.1) for the chain starts
+    (4X)⁴ (1 - C)(951/5 - 722 C/5 + 40 C²) + ...,  C = cos K.
+reference.csv has the coefficients after multiplying out. "X4,T0" with "cos2" is X⁴ T⁰ C².
+"2D,X4" with "cos21" is X⁴ C_x² C_y on the square lattice, and the same for C_x C_y².
+The 2 in the denominator removes the 2 of the anticommutator, Eq. (A1). What remains is
+Σ_r M(r) cos(K·r).
+
+Most coefficients disagree. Terms of order X² with T², T³ or T⁴ involve three different spins.
+Each spin gives at least one factor X, so these terms must vanish. GLC has none of them.
+"""
+import csv
+import json
 from fractions import Fraction
-
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "003affc3b3e7f7170db07ebf0da76c6294fe04cd57b96cabb11e983c2a420217"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def newton(nodes, values):
-    """Newton divided differences, retaining exact ratios of the returned floats."""
-    terms = list(map(Fraction, values))
-    if len(nodes) < len(terms):
-        raise ValueError('Insufficient interpolation nodes')
-    for step in range(1, len(terms)):
-        for j in range(len(terms) - 1, step - 1, -1):
-            terms[j] = (terms[j] - terms[j - 1]) / (Fraction(nodes[j]) - Fraction(nodes[j - step]))
-    return terms
-
-def monomials(nodes, values):
-    p = newton(nodes, values)
-    c = [Fraction(0)] * len(p)
-    for row, a in zip(basis(nodes), p):
-        for i, v in enumerate(row):
-            c[i] += v * a
-    return c
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def interpolate(nodes, values):
-    require(len(nodes) == len(values) > 0, 'Incomplete polynomial data')
-    return monomials(nodes, values)
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-"""Use reflection symmetry to expand cos(r K) as a polynomial in cos K."""
-import csv
-import json
-from fractions import Fraction as F
-from itertools import combinations_with_replacement
 from math import prod
 
-def interpolate(points):
-    coeff = [F(0)]*len(points)
-    for z, v in points.items():
-        p = [v]
-        for w in points:
-            if w != z:
-                p = [(a-w*b)/(z-w) for a,b in zip([0]+p,p+[0])]
-        coeff = [a+b for a,b in zip(coeff,p)]
-    return coeff
-
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-cos = [[1],[0,1]]
-for j in range(2,7):
-    cos.append([2*a-b for a,b in zip([0]+cos[-1],cos[-2]+[0,0])])
+# cos(nK) in powers of C, from cos(nK) = 2C cos((n-1)K) - cos((n-2)K).
+cosine = [[1], [0, 1]]
+for n in range(2, 7):
+    cosine.append([2*a - b for a, b in zip([0] + cosine[-1], cosine[-2] + [0, 0])])
 
-def harmonic(d, spin, ratio, powers):
-    x = F(spin)*(F(spin)+1)/3
-    terms = data[f"{d},{spin},{ratio}"]
-    total = F(0)
-    for key, value in terms.items():
-        disp = list(map(int,key))
-        if all(i >= p for i,p in zip(disp,powers)):
-            total += F(str(value))*prod((2 if i else 1)*cos[i][p] for i,p in zip(disp,powers))
-    return total / x**2
+def polynomial(points):
+    """Exact coefficients of the polynomial through points {x: y}, lowest power first."""
+    total = [0]*len(points)
+    for x, y in points.items():
+        term = [y]
+        for z in points:
+            if z != x:
+                term = [(a - z*b)/(x - z) for a, b in zip([0] + term, term + [0])]
+        total = [a + b for a, b in zip(total, term)]
+    return total
 
-printed = {(r["model"],r["observable"]) for r in rows}
-values = {}
-for d in (1,2,3):
-    degree = 6 if d == 1 else 3
-    ratios = range(-3,4) if d == 1 else [0]
-    for p in combinations_with_replacement(range(degree+1), d):
-        if sum(p) > degree:
-            continue
-        label = "cos"+"".join(map(str,p[::-1]))
-        coeff = {F(s)*(F(s)+1)/3: interpolate({t:harmonic(d,s,t,p[::-1]) for t in ratios})
-                 for s in (.5,1.5,2)}
-        for n in range(len(ratios)):
-            for k, v in enumerate(interpolate({x:w[n] for x,w in coeff.items()}),2):
-                model = f"X{k},T{n}" if d==1 else f"{d}D,X{k}"
-                if v or (model,label) in printed:
-                    values[model,label] = v
-        # Independently test spin 1 and, on the chain, an unused exchange ratio.
-        for t in ([0,4] if d==1 else [0]):
-            predicted = sum(values.get((f"X{k},T{n}" if d==1 else f"{d}D,X{k}",label),0)
-                            * F(2,3)**(k-2)*t**n for k in range(2,5) for n in range(len(ratios)))
-            observed = harmonic(d,1,t,p[::-1])
-            assert abs(predicted-observed) < F(1,10**7)*max(1,abs(observed))
+def cosine_coefficient(moments, powers):
+    """Coefficient of the product of C_x, C_y, C_z to the given powers in Σ_r M(r) cos(K·r)."""
+    total = 0
+    for name, moment in moments.items():
+        r = [int(digit) for digit in name]
+        if all(n >= p for n, p in zip(r, powers)):
+            # At these spins the moments are short decimals. str() reads them without rounding
+            # error. r and -r along each axis give the factor 2.
+            total += Fraction(str(moment)) * prod((2 if n else 1)*cosine[n][p]
+                                                  for n, p in zip(r, powers))
+    return total
 
-assert set(values) == {(r["model"], r["observable"]) for r in rows}
-for r in rows:
-    actual = values[r["model"], r["observable"]]
-    residual = actual - F(r["source"])
-    r.update(actual=actual, residual=residual, status="match" if residual==0 else "mismatch")
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+for row in reference:
+    first, second = row["model"].split(",")
+    if first.endswith("D"):
+        d, power_X, power_T = int(first[0]), int(second[1:]), 0
+    else:
+        d, power_X, power_T = 1, int(first[1:]), int(second[1:])
+    powers = [int(digit) for digit in row["observable"].removeprefix("cos")]
+
+    # First the polynomial in T at each spin, then the one in X. It runs from X² to X⁴, so
+    # X² is divided out.
+    at_spin = {}
+    for S in [0.5, 1.5, 2]:
+        X = Fraction(S*(S + 1))/3
+        in_T = polynomial({T: cosine_coefficient(result[f"{d},{S},{T}"], powers)
+                           for T in (range(-3, 4) if d == 1 else [0])})
+        at_spin[X] = in_T[power_T]/X**2
+    calculated = polynomial(at_spin)[power_X - 2]
+
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

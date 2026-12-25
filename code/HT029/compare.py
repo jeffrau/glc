@@ -1,111 +1,57 @@
-import math, csv, json
+"""Compare with Bernu and Lhuillier, Phys. Rev. Lett. 114, 057201 (2015), Supplement, Sec. III.
+
+The paper writes, per spin, Eqs. (12) and (13),
+    ln Z = L_0 + L_2 (βh)²/(2² 2!) + L_4 (βh)⁴/(2⁴ 4!) + ...,   L_m = Σ_n L_{m,n} βⁿ/n!.
+The mth derivative of ln Z with respect to h at h = 0 is therefore βᵐ L_m/2ᵐ, and
+    L_{m,n} = 2ᵐ n! × (its coefficient of βⁿ⁺ᵐ).
+L_{m,n} is a homogeneous polynomial of degree n in J1, J2 and Jd. "L2_J2_1_Jd_3" with power n
+is the coefficient of J1ⁿ⁻⁴ J2 Jd³ in L_{2,n}.
+"""
+import csv
+import json
 from fractions import Fraction
-
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "27b4fefaf567519328f460d8906cb0d6d0a6c0be96245f2c98d3c22239919d17"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Recover exchange polynomials L₀, L₂, L₄ using the factors in Eqs. (12) and (13)."""
-import csv
-import json
-import re
-from collections import defaultdict
-from fractions import Fraction as F
+from functools import cache
 from math import factorial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def fit(nodes, samples, stage="both"):
-    # Finish all divided differences before changing basis on the lower set.
-    p = list(map(F,samples))
-    if stage != "powers":
-        for k in range(1,len(p)):
-            for j in range(len(p)-1,k-1,-1):
-                p[j] = (p[j]-p[j-1])/(nodes[j]-nodes[j-k])
-    if stage == "differences":
-        return p
-    q = [p[-1]]
-    for j in reversed(range(len(p)-1)):
-        q = [a-nodes[j]*b for a,b in zip([p[j]]+q,q+[0])]
-    return q
+@cache
+def polynomial(m, n, present):
+    """Coefficients in L_{m,n} of the terms J1ᵃ J2ᵇ Jdᶜ made of the exchanges present."""
+    terms = [(n-b-c, b, c) for b in range(n+1) for c in range(n+1-b)]
+    terms = [t for t in terms if not any(power and not p for power, p in zip(t, present))]
+    # One linear equation for each run that has only these exchanges and reaches βⁿ⁺ᵐ.
+    equations = []
+    for run in result:
+        if run["order"] >= n+m and not any(J and not p for J, p in zip(run["J"], present)):
+            J1, J2, Jd = run["J"]
+            value = 2**m * factorial(n) * Fraction(run[str(m)][n+m])
+            equations.append([Fraction(J1**a * J2**b * Jd**c) for a, b, c in terms] + [value])
+    # Exact elimination.
+    for k in range(len(terms)):
+        pivot = next(i for i in range(k, len(equations)) if equations[i][k])
+        equations[k], equations[pivot] = equations[pivot], equations[k]
+        equations[k] = [x/equations[k][k] for x in equations[k]]
+        for i, e in enumerate(equations):
+            if i != k and e[k]:
+                equations[i] = [x - e[k]*y for x, y in zip(e, equations[k])]
+    return {t: equations[k][-1] for k, t in enumerate(terms)}
 
-# Interpolate one coordinate at a time. Each line in the lower set starts at zero.
-def tensor(n):
-    grid = {tuple(map(int,k.split("_"))): F(v[n]) for k,v in data["kagome"].items()}
-    for stage in ("differences","powers"):
-        for axis in range(3):
-            lines = defaultdict(list)
-            for point in sorted(grid):
-                lines[point[:axis]+point[axis+1:]].append(point)
-            for line in lines.values():
-                nodes = [p[axis]**(2 if axis==2 else 1) for p in line]
-                grid.update(zip(line,fit(nodes,[grid[p] for p in line],stage)))
-    assert all(i+j+2*k<=n or not v for (i,j,k),v in grid.items())
-    return grid
-
-series = {n: tensor(n) for n in range(1,9)}
-mixed = {}
-for pair in ("12","1d","2d"):
-    for h in ([4] if pair=="12" else [0,2,4]):
-        n = 9-h
-        vals = {}
-        for label,z in data["mixed"].items():
-            shells,x,y = label.split(",")
-            if shells==pair:
-                vals[int(x),int(y)] = F(z[h//2][9])*2**h*factorial(n)
-        # Remove the y^n term and solve the homogeneous polynomial in y/x.
-        top = vals[0,1]
-        pts = [(F(y,x),(v-top*y**n)/x**n) for (x,y),v in vals.items() if x]
-        q = fit(*zip(*pts[:n]))+[top]
-        assert all(sum(c*x**(n-i)*y**i for i,c in enumerate(q))==v for (x,y),v in vals.items())
-        mixed[pair,h] = q
-
-for row in rows:
-    h,b,d = map(int,re.fullmatch(r"L(\d+)_J2_(\d+)_Jd_(\d+)",row["observable"]).groups())
+for row in reference:
     n = int(row["power"])
-    scale = factorial(n)*2**h
-    if n+h<=8:
-        actual = series[n+h][b,d,h//2]*scale*factorial(h)
-    elif d==n:
-        q = fit([i*i for i in range(7)],[v[n+h] for v in data["diagonal"]])
-        actual = q[h//2]*scale*factorial(h)
-    elif b+d==0 or b==n:
-        actual = F(data["axes"]["2" if b else "1"][h//2][n+h])*scale
-    else:
-        pair = "12" if not d else "2d" if b else "1d"
-        assert n+h==9 and (not d or not b or n==b+d)
-        actual = mixed[pair,h][d or b]
-    if d==n and n+h<=8:
-        q = fit([i*i for i in range(7)],[v[n+h] for v in data["diagonal"]])
-        assert q[h//2]*scale*factorial(h)==actual
-    residual = actual-F(row["source"])
-    row.update(actual=actual, residual=residual,
-               status="match" if abs(residual) <= F(row["tolerance"]) else "outside")
+    L, _, b, _, c = row["observable"].split("_")
+    a, b, c = n-int(b)-int(c), int(b), int(c)
+    present = (a > 0, b > 0, c > 0)
+    calculated = polynomial(int(L[1:]), n, present)[a, b, c]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

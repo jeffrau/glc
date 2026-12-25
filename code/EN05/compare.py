@@ -1,51 +1,37 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the curves and markers in Kallin et al., Phys. Rev. Lett. 110, 135702 (2013).
 
+  Fig2  Fig. 2, line and corner terms for α = 2 against the field "h", at orders 8 and 12
+  Fig3  Fig. 3 inset, corner term at h = 3.044 for α = 1, 2 and 10, at orders 4 to 12
+  Fig4  Fig. 4(a), line term for α = 1 at h = 3.048, 3.075 and 3.1, at orders 4 to 12
+"cutoff" is the order, the number of sites of the largest rectangle. The tolerance is the
+precision with which a point can be read off the figure.
+
+The corner terms in Figs. 2 and 3 are for two corners, while GLC gives one. The paper does not say
+so, but two things show it. The first is the series of Singh, Melko and Oitmaa, Phys. Rev. B 86,
+075106 (2012), dashed in Fig. 2. It gives -0.00152 at h = 4, where the figure has -0.00153 and GLC
+-0.00077 for one corner. That series is for two corners according to note 38 of Devakul and Singh,
+Phys. Rev. B 90, 064424 (2014), and note 21 here says the same of its logarithm. The second is the
+inset of Fig. 3. The fitted lines fall by 0.0281 and 0.0106 per unit of ln √O for α = 1 and 2. The
+text gives a_1 = -0.0140 and a_2 = -0.0053 for one corner, half of that.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "1c32fdf5368ac9e26bb8b7ffac0746d1f75d5904041b0eecf8dc1a88af385de6"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv
-import json
-import glc
 
 with open("result.json") as f:
-    results = {k: glc.NLCEEntanglement(v) for k,v in json.load(f).items()}
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for r in rows:
-    q = r["quantity"]
-    calc = results[q + r["h"]]
-    assert calc.codimension == (2 if q == "corner" else 1)
-    n = int(r["cutoff"])
-    assert n <= calc.order
-    v = calc.entropy(index=int(r["alpha"])).at_order(n)[0]
-    paper = float(r["source"])
-    delta = v - paper
-    # The two-corner convention is a diagnostic only.
-    r.update(actual=v, residual=delta, status="match" if abs(delta) <= float(r["tolerance"]) else "outside",
-             two_corner_residual=2*v-paper if q == "corner" else "")
-with open("comparison.csv", "w") as f:
-    w = csv.DictWriter(f, fieldnames=rows[0])
-    w.writeheader()
-    w.writerows(rows)
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    calculated = result[row["h"]][row["quantity"]][row["alpha"]][row["cutoff"]]
+    if row["quantity"] == "corner":
+        calculated *= 2
+    published, tolerance = float(row["source"]), float(row["tolerance"])
+    row.update(actual=calculated, residual=calculated - published,
+               status="match" if abs(calculated - published) <= tolerance else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

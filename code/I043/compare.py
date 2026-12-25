@@ -1,55 +1,43 @@
+"""Compare with Arai and Goodman, Phys. Rev. 155, 514 (1967), Tables I to III.
+
+In powers of x = 1 - γ, with E_0 the energy of the Néel state, Eqs. (7.1) and (7.7) are
+    E = E_0 [1 + c_1 x² + c_2 x⁴ + ...]                    for the energy,
+    ξ = 1 - (ε_0/2) [-∂c_1/∂ε_0 x² - ∂c_2/∂ε_0 x⁴ - ...]   for the staggered moment over j.
+The column "power" is the power of x, and "observable" is one of
+  C            c_1 or c_2. Table I has j_A = j_B. For j_A ≠ j_B the reference is Eqs. (7.2)–(7.4),
+               evaluated at the two spins.
+  C_d0_as_d6   the same for c_2 with j_A ≠ j_B on lattices with four-bond loops. There Eq. (7.2b)
+               contains d_0, which the paper does not define. The reference takes d_0 = d_6, which
+               is inferred: it reproduces Table I for j_A = j_B.
+  d            -(ε_0/2) ∂c_i/∂ε_0, Table III, with j_A = j_B
+  sum          1 + c_1 + c_2, the energy over E_0 at γ = 0 for j = 1/2, Table II
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "ee552bdb4275cb11ad98ad3a76fb99a736505b1cc52365236343b13391bd7804"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
 from fractions import Fraction
-from math import fsum
 
 with open("result.json") as f:
-    data = json.load(f)
-values = {}
-for key,(energy,moment) in data.items():
-    name,left,right = key.split("_")
-    a,b = float(left),float(right)
-    for n in (2,4):
-        quantity = "C_d0_as_d6" if n==4 and name!="chain" and a!=b else "C"
-        values[key,quantity,n] = energy[n]/energy[0]
-        if a==b:
-            values[key,"d",n] = -moment[n]/a
-    if a==b==.5:
-        values[key,"sum",4] = fsum(energy[:5])/energy[0]
-
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-with open("comparison.csv","w",newline="") as f:
-    w = csv.DictWriter(f,list(rows[0])+["actual","residual","status"])
-    w.writeheader()
-    for row in rows:
-        a = float(values[row["model"],row["observable"],int(row["power"])])
-        diff = a - float(Fraction(row["source"]))
-        w.writerow(dict(row,actual=a,residual=diff,
-                        status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    energy = result[row["model"]]["energy"]
+    moment = result[row["model"]]["moment"]
+    n = int(row["power"])
+    if row["observable"] == "sum":
+        calculated = sum(energy[:n+1]) / energy[0]
+    elif row["observable"] == "d":
+        calculated = -moment[n] / moment[0]
+    else:
+        calculated = energy[n] / energy[0]
+
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

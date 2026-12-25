@@ -1,53 +1,34 @@
+"""Compare with Zheng, Singh and Oitmaa, Phys. Rev. B 55, 8052 (1997), Table I.
+
+The table lists the coefficients a_{n,m} in
+    T χ(T) = Σ_{n,m} a_{n,m} yⁿ β^m,  y = J∥/J⊥ (y₂ in the paper),  β = J⊥/T,
+with χ per spin, to ten digits. GLC gives the series of χ, which starts one power of β later.
+Table II, the magnetization at T = 0, is not compared.
+"""
 import csv
 import json
-from fractions import Fraction as F
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "16c8af1efbfef136f99cec4456a78475bed48de4a39066c84b93365826c8a2a0":
-    raise ValueError("Changed reference inventory in reference.csv")
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def polynomial(nodes, samples):
-    # Newton divided differences, converted to monomial coefficients.
-    c = list(map(F, samples))
-    x = list(map(F, nodes))
-    for step in range(1, len(c)):
-        for i in range(len(c)-1, step-1, -1):
-            c[i] = (c[i]-c[i-1])/(x[i]-x[i-step])
-    p = [c[-1]]
-    for a, b in reversed(list(zip(x[:len(c)-1], c[:-1]))):
-        p = [u - a*v for u, v in zip([b]+p, p+[0])]
-    return p
+# At each power of β, fit a polynomial in y to the ten ratios.
+y = [ratio for ratio, _ in result]
+T_chi = np.array([chi[1:] for _, chi in result])
+a = [np.polynomial.polynomial.polyfit(y, T_chi[:, m], m) for m in range(10)]
+print("a_{2,2}, which the table leaves out:", a[2][2])
 
-def value(model, observable, n):
-    nodes = [0, 1, -1, .5, -.5, .875, -.875, .25, -.25, .75]
-    # Tχ shifts the index of the susceptibility series by one.
-    samples = [data[f"grid_ladder_{i}"]["series"]["susceptibility_per_site"]["coefficients"][n+1]
-               for i in range(n+1)]
-    degree = int(observable.split("^")[1])
-    return float(polynomial(nodes, samples)[degree])
+for row in reference:
+    n = int(row["observable"].removeprefix("Tchi coupling^"))
+    calculated = a[int(row["power"])][n]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

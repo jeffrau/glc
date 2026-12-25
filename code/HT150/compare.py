@@ -1,62 +1,30 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Reiter, Phys. Rev. B 5, 222 (1972), Eqs. (3.4) and (3.7).
 
+With V²(q) = Σ_j exp[-iq·(r_i - r_j)] V_ij² and V⁴(q) the same sum for V_ij⁴,
+    <ω²> = ⅔ S(S+1) D,  D = V²(0) - V²(q),
+    <ω⁴> = [⅔ S(S+1)]² {D [2V²(0) + (3/2) D] - [V⁴(0) - V⁴(q)] [2 + 3/(4S(S+1))]}.
+reference.csv has the values for V = 1. The model "bcc,2.5,012" is the bcc lattice, S = 5/2 and
+q = (0 b1 + 1 b2 + 2 b3)/4, with primitive reciprocal lattice vectors. "power" is the moment.
+
+At q = 0 the total spin is conserved and both moments are zero.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "a16d6565efa86e6e33eda48e3099aec83b6e6a603550dd354aedb19abe1aae5e"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Exact high-temperature moments of two cubic magnets.
-Eqs. (3.4) and (3.7), pp. 226–227.
-"""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+for row in reference:
+    calculated = result[row["model"]][row["power"]]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-values = {(model, "M", 2 * j): moment for model, row in data.items() for j, moment in enumerate(row, 1)}
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

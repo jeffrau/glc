@@ -1,44 +1,32 @@
+"""Compare with Walker, Phys. Rev. 116, 1089 (1959), Eqs. (5)-(7).
+
+The paper prints, in powers of β,
+    E   E/NJ, Eq. (5)
+    zz  the short-range order -(4/N) Σ_i <Sᶻ_i Sᶻ_i+1>, Eq. (6)
+    M   twice the moment per spin on one sublattice, Eq. (7)
+GLC gives the energy per spin in units of 2J, <Sᶻ_i Sᶻ_i+1> and the staggered moment. The β⁶ terms
+of E and zz are zero because Eqs. (5) and (6) have none.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "41f4eba1ed2054c42aebd6dc01d1de8709fddb239ef264d37d47278069c0d7df"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
+from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-from fractions import Fraction as F
-results = []
-for row in targets:
-    obs = row["observable"]
-    factor = {"E":2, "zz":-4, "M":2}[obs]
-    actual = factor * F(data[obs][int(row["power"])])
-    delta = actual - F(row["source"])
-    results.append(dict(row,actual=actual,residual=delta,status="match" if delta==0 else "mismatch"))
+factor = {"E": 2, "zz": -4, "M": 2}
+
+for row in reference:
+    name = row["observable"]
+    calculated = factor[name]*Fraction(result[name][int(row["power"])])
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

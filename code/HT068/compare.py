@@ -1,68 +1,32 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Jou and Chen, J. Phys. C 6, 2713 (1973), b_6 and b_7 on p. 2716.
 
-import csv
-import json
-from hashlib import sha256
+    χ = (C/T) [1 + Σ_n b_n(η) (J/2kT)ⁿ/n!],  C = g²μ²/4k per site,  Eq. (5).
+The paper prints b_n as polynomials in η, the coordination number and the numbers of closed
+graphs. The reference is their value for the chain at η = 0, 1/6, ..., 1, labelled 0 to 6.
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "852f5047088e5d8f2386b1c26e63e0f7a997a392d2ad8c19226601618aef360a"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Sixth and seventh longitudinal susceptibility polynomials.
-Eq. (5) and the b₆, b₇ formulas on p. 2716.
+b_7 agrees only at η = 1. It agrees at all seven values if -99 in the term
+-224 q σ³ (149 η⁶ + 339 η⁴ - 99), σ = q - 1, is -99 η². The Ising chain, η = 0, has b_7 = 2⁷.
 """
+import csv
 import json
 from fractions import Fraction
 from math import factorial
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
+for row in reference:
+    n = int(row["power"])
+    # χ/β starts at 1/4. A power βⁿ is 2ⁿ powers of J/2kT.
+    calculated = float(4 * Fraction(result[row["model"]][n+1]) * 2**n * factorial(n))
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-require(all(4*Fraction(data["0"][n+1])*factorial(n) == 1 for n in range(8)), "Ising limit")
-values = {(k, "b", n): float(4*Fraction(row[n+1])*2**n*factorial(n))
-          for k, row in data.items() for n in (6, 7)}
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

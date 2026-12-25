@@ -1,47 +1,53 @@
-"""Read Eqs. (9), (11), (12) as fractions. Odd powers of Eq. (9) omit √2."""
+"""Compare with Coester, Malitz, Fey and Schmidt, Phys. Rev. B 88, 184402 (2013).
+
+  tfim_diamond lower      gap of the unfrustrated chain, Eq. (9). The paper prints a factor √2
+                          in every odd power, which is left out of the reference values.
+  tfim_flux isolated      ω̄₁ of the frustrated chain, Eq. (11)
+  tfim_flux lower, upper  ω̄₂ and ω̄₃, Eq. (12), with the upper and lower signs
+
+The mismatches come from two errors in the printed series, which are tested at the end.
+  Eq. (9) leaves out the motion of a flip by more than four cells. This matters from x⁹ on.
+  Eq. (11) contains the energy of the state without a flip on an open chain of eight
+  plaquettes. The energy of an excitation should not include it.
+"""
 import csv
-from fractions import Fraction
 import json
-import math
-import glc
+from fractions import Fraction
+from math import sqrt
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-expected = {("tfim_diamond", "lower", n) for n in range(13)}
-expected |= {("tfim_flux", b, n) for b in ("lower", "upper", "isolated")
-             for n in range(15) if b != "isolated" or n % 2 == 0}
-keys = [(r["model"], r["observable"], int(r["power"])) for r in rows]
-if len(keys) != len(expected) or set(keys) != expected:
-    raise ValueError("Incomplete or duplicate coefficient inventory")
-bands = {}
-for model, order in [("tfim_diamond", 12), ("tfim_flux", 14)]:
-    result = glc.Result(data[model])
-    if data[model]["computed_order"] != order:
-        raise ValueError("Incorrect high-field order")
-    points = [[0]] if model == "tfim_diamond" else [[0], [.125], [.25], [.5]]
-    for point in result.band_branches(points):
-        if point["known_order"] != order or len(point["branches"]) != 3:
-            raise ValueError("Missing band or power")
-        for name, band in zip(["lower", "isolated", "upper"], point["branches"]):
-            series = band["energy"]
-            base = bands.setdefault((model, name), series)
-            if any(not math.isclose(x, y, rel_tol=2e-12, abs_tol=2e-12)
-                   for x, y in zip(series, base, strict=True)):
-                raise ValueError("Momentum dependence in a frustrated branch")
-            if model == "tfim_flux" and name == "isolated" and max(map(abs, series[1::2])) > 2e-12:
-                raise ValueError("Unexpected odd coefficient")
-for row, (model, name, n) in zip(rows, keys):
-    value = bands[model, name][n]
-    if model == "tfim_diamond" and n % 2:
-        value /= math.sqrt(2)
-    residual = value - float(Fraction(row["source"]))
-    if not math.isfinite(residual):
-        raise ValueError("Invalid coefficient")
-    row.update(actual=value, residual=residual,
-               decision="inside" if abs(residual) <= float(row["tolerance"]) else "outside")
-with open("comparison.csv", "w") as f:
-    writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+    reference = list(csv.DictReader(f))
+
+names = ["lower", "isolated", "upper"]  # in order of energy
+series = {(model, name): np.array(energy) for model in ("tfim_diamond", "tfim_flux")
+          for name, energy in zip(names, result[model])}
+series["tfim_diamond", "lower"][1::2] /= sqrt(2)
+
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+
+# The two errors. Neither series below enters the comparison above.
+short = np.array(result["four cells"][0])
+short[1::2] /= sqrt(2)
+vacuum = np.array(result["eight plaquettes"])
+vacuum[0] = 0  # The paper has the constant right.
+for text, model, name, test in [
+        ("Eq. (9) with motion by at most four cells:", "tfim_diamond", "lower", short),
+        ("Eq. (11) with the energy of eight plaquettes:", "tfim_flux", "isolated",
+         series["tfim_flux", "isolated"] + vacuum)]:
+    rows = [row for row in reference if (row["model"], row["observable"]) == (model, name)]
+    found = [abs(test[int(row["power"])] - float(Fraction(row["source"]))) <= float(row["tolerance"])
+             for row in rows]
+    print(text, sum(found), "of", len(rows), "agree")

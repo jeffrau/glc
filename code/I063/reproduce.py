@@ -1,75 +1,81 @@
-"""Ordered expansion of the uniform spin-one antiferromagnetic chain."""
-import glc
+"""Singh and Gelfand, Phys. Rev. Lett. 61, 2133 (1988). Errata 62, 116 and 63, 1442 (1989).
+
+Spin-1 chain with alternating bonds, anisotropy and biquadratic exchange, Eqs. (1)-(3),
+    H = Σ_i ε(i) [(S_i, S_i+1)_Δ - β (S_i, S_i+1)_Δ²],   ε = 1 for even i and λ for odd i,
+    (A, B)_Δ = Aᶻ Bᶻ + Δ (Aˣ Bˣ + Aʸ Bʸ).
+1. λ = 1 and β = 0. Staggered moment and its structure factor through Δ¹⁸ about the Ising limit.
+2. Structure factor μ0 and second moment μ2, Eqs. (4) and (5), and staggered susceptibility χᶻᶻ
+   through λ⁵ about isolated dimers. Δ = 1 with β = 0, 1 and 50, and the XY chain, Δ = ∞.
+The paper gives no coefficients, only critical points and exponents.
+"""
 import json
-
-m = glc.model()
-m.add_spin(1)
-# Rotate the odd sites by π about y. A uniform z probe now measures Néel order.
-m.add_exchange(glc.neighbours(m.cell),[[-1,0,0],[0,1,0],[0,0,-1]])
-c = glc.ising(m,axes=[[0,0,1]],order=18,algorithm="sites",symmetry=True)
-z = glc.spin("z")
-c.add_observable("M",z)
-c.add_static_structure_factor({"z":z})
-r = c.run(threads=1)
-data = {"A":[r.expectation("M").coefficients,r.variance("z",momentum=[0]).coefficients]}
-
-# M is isotropic. C is the XY endpoint Δ⁻¹ = 0 of the corrected phase diagram.
-for point,jz in [("M",1),("C",0)]:
-    dimer = glc.model()
-    a,b = dimer.add_spin(1,[0]),dimer.add_spin(1,[.5])
-    dimer.add_exchange(glc.neighbours(dimer.cell),[[1,0,0],[0,1,0],[0,0,jz]])
-    probe = z if jz else glc.spin("x")
-    calc = glc.local_product(dimer,blocks=[[a,b]],order=5)
-    calc.add_static_structure_factor({"AF":probe},momenta=[[1]])
-    r = calc.run(threads=1)
-    data[point] = [r.variance("AF",momentum=[1]).coefficients,
-                   r.correlation_length_squared("AF",momentum=[1]).coefficients]
-    if jz:
-        f = glc.local_product(dimer,blocks=[[a,b]],order=5)
-        f.add_static_response(glc.spin("z", weights=[1,-1]))
-        data[point].append(f.run(threads=1).static_response().susceptibility.coefficients)
-
-
 import numpy as np
-# One nine-state block per strong bond. Each weak link joins right and next left.
-plus = np.diag([1.,1.],1)*np.sqrt(2)
-spins = [(plus+plus.T)/2, (plus-plus.T)/(2j), np.diag([1.,0.,-1.])]
-dot = sum(np.kron(s,s) for s in spins)
-ops = {"strong":dot}
-for i,x in enumerate(spins):
-    for side in ("L","R"):
-        def embed(y):
-            return np.kron(y,np.eye(3)) if side=="L" else np.kron(np.eye(3),y)
-        ops[side+str(i)] = embed(x)
-        for j,y in enumerate(spins):
-            ops[side+str(i)+str(j)] = embed(x@y)
-ops["af"] = ops["L2"]-ops["R2"]
+import glc
 
-for beta in (0,1,50):
+data = {}
+
+# 1. Rotating every second spin by π about y turns the Néel state into a ferromagnet with one
+#    site per cell. Sˣ and Sᶻ change sign there, so the staggered moment becomes uniform.
+cell = glc.unit_cell([1])
+cell.add_site([0])
+model = glc.model(cell, spin=1)
+model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
+calc = glc.ising(model, axes=[[0, 0, 1]], order=18, algorithm="sites", symmetry=True)
+calc.add_observable("M", glc.spin("z"))
+calc.add_static_structure_factor({"Sz": glc.spin("z")})
+result = calc.run()
+data["A"] = {"moment": result.expectation("M").coefficients,
+             "structure": result.variance("Sz", momentum=[0]).coefficients}
+
+# 2. A dimer is one site with nine states. L and R are its left and right spins.
+raising = np.diag([2**0.5, 2**0.5], 1)
+S = {"x": (raising + raising.T)/2, "y": (raising - raising.T)/2j, "z": np.diag([1, 0, -1])}
+left = lambda A: np.kron(A, np.eye(3))
+right = lambda A: np.kron(np.eye(3), A)
+
+def dimers(components, beta):
+    """The chain with the exchange (A, B) = Σ_a A^a B^a over the given components."""
+    exchange = sum(left(S[a]) @ right(S[a]) for a in components)
+    # The square of the exchange on a weak bond is Σ_ab (R^a R^b)(L^a L^b).
+    operators = {"staggered": left(S["z"]) - right(S["z"])}
+    for a in components:
+        operators |= {"L" + a: left(S[a]), "R" + a: right(S[a])}
+        for b in components:
+            operators |= {"L" + a + b: left(S[a] @ S[b]), "R" + a + b: right(S[a] @ S[b])}
     model = glc.model()
-    block = model.add_local(dot-beta*(dot@dot),ops)
-    bond = model.cell.bond(block,block,[1])
-    for i in "012":
-        model.add_product(bond,"R"+i,"L"+i)
-        for j in "012":
-            model.add_product(bond,"R"+i+j,"L"+i+j,-beta)
+    dimer = model.add_local(exchange - beta*exchange @ exchange, operators)
+    weak = model.cell.bond(dimer, dimer, [1])
+    for a in components:
+        model.add_product(weak, "R" + a, "L" + a)
+        if beta:
+            for b in components:
+                model.add_product(weak, "R" + a + b, "L" + a + b, -beta)
+    return model, dimer
 
-    c = glc.local_product(model,order=5)
-    c.add_static_structure_factor({k:glc.operator(block,k) for k in ["L2","R2"]})
-    r = c.run(threads=1)
-    sums = np.zeros((2,6))
-    for i,a in enumerate(["L2","R2"]):
-        for j,b in enumerate(["L2","R2"]):
-            for (dx,_,_),series in r.connected_correlations(a,b).items():
-                d = 2*dx+j-i
-                sums += 1.5*(-1)**d*np.array([[1],[d*d]])*np.real(series)
-    data["corr"+str(beta)] = sums.tolist()
+for point, components, beta in [("M", "xyz", 0), ("R", "xyz", 1), ("B50", "xyz", 50),
+                                ("C", "xy", 0)]:  # at Δ = ∞, in units of Δ
+    model, dimer = dimers(components, beta)
+    a = components[0]  # all the components in (A, B) are equivalent
+    calc = glc.local_product(model, order=5)
+    calc.add_static_structure_factor({side: glc.operator(dimer, side + a) for side in "LR"})
+    result = calc.run()
 
+    mu0, mu2 = np.zeros(6), np.zeros(6)
+    position = {"L": 0, "R": 1}
+    for i in "LR":
+        for j in "LR":
+            for (cells, _, _), series in result.connected_correlations(i, j).items():
+                r = 2*cells + position[j] - position[i]
+                # Per spin, summed over the components.
+                term = len(components)/2 * (-1)**r * np.real(series)
+                mu0 += term
+                mu2 += r**2 * term
+    data[point] = {"mu0": mu0.tolist(), "mu2": mu2.tolist()}
 
-    c = glc.local_product(model,order=5)
-    c.add_static_response(glc.operator(block,"af"))
-    data["chi"+str(beta)] = c.run(threads=1).static_response(per="cell").susceptibility.coefficients
-
+    if point != "C":
+        calc = glc.local_product(model, order=5)
+        calc.add_static_response(glc.operator(dimer, "staggered"))
+        data[point]["chi"] = calc.run().static_response(per="cell").susceptibility.coefficients
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

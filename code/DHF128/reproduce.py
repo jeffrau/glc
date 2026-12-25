@@ -1,66 +1,71 @@
-"""Two- and three-leg ladders. Approach the plateau edges from the gapped side."""
+"""Tandon et al., Phys. Rev. B 59, 396 (1999). Spin-1/2 ladders in a magnetic field.
+
+Three legs a and rungs n, Eq. (2), with the rungs open or closed to a triangle,
+    H = J' Σ S_{a,n}·S_{a+1,n} + J Σ S_{a,n}·S_{a,n+1} - h Σ Sᶻ_{a,n},
+and two legs with one diagonal, Eq. (36),
+    H = J' Σ S_{1,n}·S_{2,n} + J2 Σ S_{a,n}·S_{a,n+1} + 2 J1 Σ S_{1,n}·S_{2,n+1} - h Σ Sᶻ_{a,n}.
+Expansion about isolated rungs with J' = 1. On a magnetization plateau every rung is in the
+same state. A spin wave changes one rung to the state nearest in energy.
+"""
 import json
 import glc
 
-q = [[0], [.25], [.5]]
 data = {}
-# A rung field isolates the desired doublet or quartet transition. J′ = 1.
-for label, h in [("open_high", 1.75), ("open_up", 1.25), ("open_down", .25), ("triangle", 1.75)]:
-    rung = glc.block()
-    a, b, c = [rung.add_spin(0.5, [x]) for x in (0, 1/3, 2/3)]
-    rung.add_exchange(a, b, 1)
-    rung.add_exchange(b, c, 1)
-    if label == "triangle":
-        rung.add_exchange(c, a, 1)
 
-    model = glc.model(field=[0, 0, h])
-    site = model.add_site(rung)
-    for leg in (a, b, c):
-        model.add_exchange(site[leg], site[leg], [1], 1)
-    calc = glc.local_product(model, order=2)
+def spin_wave(model, rung):
+    """Energy of the spin wave at k = 0, π/2 and π, as a series in the couplings between rungs."""
+    calc = glc.local_product(model, blocks=[rung], order=2)
     calc.add_excitations()
-    data[label] = calc.run(threads=1).band_branches(q)
+    # There is a single branch. With triangular rungs it is twofold degenerate.
+    return [point["branches"][0]["energy"]
+            for point in calc.run().band_branches([[0], [1/4], [1/2]])]
 
-# In Eq. (36) only one diagonal is present. Three directions separate J₁², J₁J₂ and J₂².
-dimer = glc.block()
-a, b = dimer.add_spin(0.5, [0]), dimer.add_spin(0.5, [.5])
-dimer.add_exchange(a, b, 1)
-for label, h in [("doublet_high", 1.25), ("doublet_low", .75)]:
-    data[label] = []
-    for j1, j2 in [(1, 0), (0, 1), (1, 1), (.5, .25)]:
+# Three legs. The field selects the plateau, with magnetization ms on every rung.
+open_rung = [(0, 1), (1, 2)]
+triangle = open_rung + [(2, 0)]
+for equation, rung_bonds, h in [
+        ("23", open_rung, 1.75),   # ms = 3/2, one rung changed to 1/2
+        ("25", open_rung, 1.25),   # ms = 1/2, one rung changed to 3/2
+        ("29", open_rung, 0.25),   # ms = 1/2, one rung changed to -1/2
+        ("33", triangle, 1.75)]:   # ms = 3/2, one rung changed to 1/2
+    model = glc.model(field=[0, 0, h])
+    legs = [model.add_spin(0.5) for _ in range(3)]
+    for a, b in rung_bonds:
+        model.add_exchange(legs[a], legs[b], [0], 1)
+    for leg in legs:
+        model.add_exchange(leg, leg, [1], 1)  # J
+    data[equation] = spin_wave(model, legs)
+
+# Two legs. Three choices of the couplings separate the terms in J1², J2² and J1 J2.
+for equation, h in [("39", 1.25),   # ms = 1, one rung changed to 0
+                    ("41", 0.75)]:  # ms = 0, one rung changed to 1
+    for name, J1, J2 in [("J1", 1, 0), ("J2", 0, 1), ("both", 1, 1)]:
         model = glc.model(field=[0, 0, h])
-        site = model.add_site(dimer)
-        model.add_exchange(site[a], site[b], [1], 2*j1)
-        for leg in (a, b):
-            model.add_exchange(site[leg], site[leg], [1], j2)
-        calc = glc.local_product(model, order=2)
-        calc.add_excitations()
-        data[label].append(calc.run(threads=1).band_branches(q))
+        leg1, leg2 = model.add_spin(0.5), model.add_spin(0.5)
+        model.add_exchange(leg1, leg2, [0], 1)
+        if J1:
+            model.add_exchange(leg1, leg2, [1], 2*J1)
+        if J2:
+            model.add_exchange(leg1, leg1, [1], J2)
+            model.add_exchange(leg2, leg2, [1], J2)
+        data[f"{equation} {name}"] = spin_wave(model, [leg1, leg2])
 
-bands = data
-
-"""Open three-leg ladder on the half-spin plateau. The rung exchange is one."""
-import json
-import glc
-
-m = glc.model(field=[0, 0, .75])
-legs = [m.add_spin(.5, [j/3]) for j in range(3)]
-for a, b in zip(legs, legs[1:]):
-    m.add_exchange(a, b, [0], 1)
-links = [m.add_exchange(a, a, [1], 1).bond for a in legs]
-
-data = {}
-for j, (a, link) in enumerate(zip(legs, links), 1):
-    probes = {
-        "z": glc.spin("z", site=a),
-        "zz": glc.bond_operator([link], [[0,0,0], [0,0,0], [0,0,1]]),
-        "pm": glc.bond_operator([link], [[1,0,0], [0,1,0], [0,0,0]]),
-    }
-    for label, op in probes.items():
-        calc = glc.local_product(m, blocks=[legs], order=1)
-        calc.add_observable(label, op)
-        result = calc.run(threads=1)
-        data[label+str(j)] = result.expectation(label, per="cell").coefficients
+# Three legs with open rungs on the plateau ms = 1/2: spin density of a leg and correlations
+# of neighbours along it. Leg 1 is an outer leg, equal to leg 3 by reflection. Leg 2 is the
+# center one. The result does not depend on the field within the plateau.
+model = glc.model(field=[0, 0, 0.75])
+legs = [model.add_spin(0.5) for _ in range(3)]
+for a, b in open_rung:
+    model.add_exchange(legs[a], legs[b], [0], 1)
+bonds = [model.add_exchange(leg, leg, [1], 1).bond for leg in legs]
+for i in (1, 2):
+    for name, operator in [
+            ("z", glc.spin("z", site=legs[i-1])),
+            ("zz", glc.bond_operator([bonds[i-1]], [[0, 0, 0], [0, 0, 0], [0, 0, 1]])),
+            ("pm", glc.bond_operator([bonds[i-1]], [[1, 0, 0], [0, 1, 0], [0, 0, 0]]))]:
+        calc = glc.local_product(model, blocks=[legs], order=1)
+        calc.add_observable(name, operator)
+        data[f"{name}{i}"] = calc.run().expectation(name, per="cell").coefficients
 
 with open("result.json", "w") as f:
-    json.dump({"base": bands, "correlations": data}, f, allow_nan=False)
+    json.dump(data, f)

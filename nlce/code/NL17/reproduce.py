@@ -1,15 +1,34 @@
-import glc, json
-import numpy as np
+"""Haldar et al., Phys. Rev. X 11, 031062 (2021), Fig. 9(a).
 
-data = {}
-for k in [0.0, 0.096, 0.144, 0.153, 0.159, 0.179, 0.207, 0.232, 0.255, 0.267, 0.279, 0.28, 0.308, 0.312, 0.33, 0.337, 0.352, 0.364, 0.365, 0.374, 0.377, 0.383, 0.387, 0.392, 0.395, 0.4, 0.402, 0.406, 0.408, 0.409, 0.411, 0.415, 0.416, 0.421, 0.422, 0.427, 0.429, 0.433, 0.436, 0.443, 0.45, 0.457, 0.464, 0.471, 0.478, 0.485, 0.491]:
-    m = glc.model(glc.unit_cell([1]), field=[0,0,.4])
-    s = m.add_spin(.5, [0])
-    for a, j in [(1,-4), (2,4*k)]:
-        m.add_exchange(s, s, [a], np.diag([j,0,0]).tolist())
-    c = glc.nlce(m, order=15, expansion=glc.rectangles(), temperatures=[.2,.1,.05],
-                 arithmetic="double", dense_solver="auto", limits={"nlce_plan_sectors":True})
-    data[str(k)] = c.run(threads=1).to_dict()
+Ising chain with frustrating second neighbours (ANNNI), Eq. (1) with Pauli matrices,
+    H = -Σ_i σˣ_i σˣ_{i+1} + κ Σ_i σˣ_i σˣ_{i+2} - Γ Σ_i σᶻ_i,  Γ = 0.2.
+Energy per site at fixed temperature as a function of κ, from the numerical linked cluster
+expansion of Appendix A in maximally connected clusters: open chains of up to 15 consecutive
+sites with all bonds between them.
+"""
+import csv
+import json
+import glc
+
+Gamma = 0.2
+temperatures = [0.2, 0.1, 0.05]
+
+# The values of κ at the points of the three curves, read from the figure to 0.001.
+with open("reference.csv") as f:
+    kappas = sorted({float(row["x"]) for row in csv.DictReader(f)})
+
+data = {"T": temperatures, "kappa": kappas, "energy": []}
+for kappa in kappas:
+    # With S = σ/2 a coupling J between Pauli matrices is 4J between spins, and the field is 2Γ.
+    model = glc.model(field=[0, 0, 2*Gamma])
+    a = model.add_spin(0.5)
+    model.add_exchange(a, a, [1], [[-4, 0, 0], [0, 0, 0], [0, 0, 0]])
+    model.add_exchange(a, a, [2], [[4*kappa, 0, 0], [0, 0, 0], [0, 0, 0]])
+    # Double precision is enough, and much faster for the largest chains.
+    calc = glc.nlce(model, expansion=glc.rectangles(), order=15, temperatures=temperatures,
+                    arithmetic="double")
+    result = calc.run(threads=8)
+    data["energy"].append(result.energy.values)  # summed through 1, 2, ..., 15 sites
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

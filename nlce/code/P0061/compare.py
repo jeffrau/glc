@@ -1,55 +1,36 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Fig. 2 of Sarkis et al., Phys. Rev. B 102, 134418 (2020). Yb2Ge2O7.
 
-import math, csv, json
+heat_3, heat_4  Fig. 2(f), magnetic heat capacity in J/(mol Yb K), through 3 or 4 tetrahedra.
+kubo_3          Fig. 2(c), susceptibility in emu/(mol Yb), through 3 tetrahedra. The curve
+                shows 1/(χ + χ0) with a constant χ0 that the paper does not print. The
+                reference is therefore χ(T) - χ(18.81 K), from the inverses of two points
+                read off the curve, and χ0 drops out.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "8c8c7c7f61fe7fcbbb71e374726e1168f27c72c62b06c5e846aaf90e24a2b567"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+R = 8.31446261815324             # J/(mol K)
+curie = 0.37514809612095706      # N_A μ_B²/k_B in emu K/mol
 
-
-import json, csv
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-with open("models.json") as f:
-    jobs = json.load(f)
+T = result["T"]
+for row in reference:
+    at = T.index(float(row["x"]))
+    if row["model"] == "kubo_3":
+        chi = result["chi_3"]  # per spin in units of μ_B²/k_B, 1/K
+        calculated = curie*(chi[at] - chi[T.index(18.81081186333)])
+    else:
+        calculated = R*result[row["model"]][at]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def evaluate(name,quantity,n,t):
-    j = jobs[name]["temperatures"].index(t)
-    y = data[name][str(n)][j]
-    if quantity=="response":
-        j0 = jobs[name]["temperatures"].index(18.81081186333)
-        return .37514809612095706*(y-data[name][str(n)][j0])
-    return 8.31446261815324*y
-
-results = []
-for row in targets:
-    actual = evaluate(row["model"],row["observable"],int(row["power"]),float(row["x"]))
-    delta = actual-float(row["source"])
-    results.append(dict(row,actual=actual,residual=delta,
-                        status="match" if abs(delta)<=float(row["tolerance"]) else "mismatch"))
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=results[0])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

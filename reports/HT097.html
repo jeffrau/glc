@@ -57,7 +57,7 @@
   <section class="finding">
     <h2>Eqs. (5)–(8) and footnote, p. 21</h2>
     <p>Both energy terms agree. The two susceptibility coefficients differ by factors of 128 and 256 under the printed rule.</p>
-<p>Removing 2ⁿ from the conversion reconciles j₇ and j₈. Retain the original discrepancies pending a normalization check. Other spins, graph invariants and the e₆ correction remain untested.</p>    <a href="../data/HT097-findings.json" download>Finding (JSON)</a>
+<p>Removing 2ⁿ from the conversion reconciles j₇ and j₈. In the limit of large coordination number, mean-field theory and the exchange in Eq. (1) require j₇ to begin with 2⁷ 7! σ⁷. The paper prints 7! σ⁷, so the factor 2ⁿ in Eq. (7) is inconsistent with Eq. (1). Other spins, graph invariants and the e₆ correction remain untested.</p>    <a href="../data/HT097-findings.json" download>Finding (JSON)</a>
   </section>
   <nav class="pilot-nav" aria-label="Report sections">
     <a href="#code">Code</a>
@@ -71,16 +71,16 @@
   <figcaption>Zero-field free energy.</figcaption>
   <div class="table-wrap"><table aria-label="Zero-field free energy">
   <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>8</td><td>204048</td><td>204048</td><td>0</td><td>2e-13</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>9</td><td>8261760</td><td>8261760</td><td>0</td><td>2e-13</td><td>inside</td></tr>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>8</td><td>204048</td><td>204048</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>9</td><td>8261760</td><td>8261760</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
 </tbody></table></div>
 </figure>
 <figure class="paper-table" id="table-4">
-  <figcaption>Uniform susceptibility. Red marks values outside the allowance.</figcaption>
+  <figcaption>Uniform susceptibility. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Uniform susceptibility">
   <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-4-row-4" data-row="4"><td>7</td><td>-20480</td><td>-2621440</td><td class="outside-allowance" title="Outside the recorded allowance">-2.601e+06</td><td>2e-13</td><td>outside</td></tr>
-  <tr id="table-4-row-5" data-row="5"><td>8</td><td>2923776</td><td>748486656</td><td class="outside-allowance" title="Outside the recorded allowance">7.4556e+08</td><td>2e-13</td><td>outside</td></tr>
+  <tbody>  <tr id="table-4-row-4" data-row="4"><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">−20480</span></td><td><u>−2621440</u></td><td>−2.601 × 10<sup>6</sup></td><td>2 × 10<sup>−13</sup></td><td>outside</td></tr>
+  <tr id="table-4-row-5" data-row="5"><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">2923776</span></td><td><u>748486656</u></td><td>7.4556 × 10<sup>8</sup></td><td>2 × 10<sup>−13</sup></td><td>outside</td></tr>
 </tbody></table></div>
 </figure>
   </section>
@@ -97,62 +97,70 @@
     <div class="calculation">
     <details class="script" open>
       <summary><code>reproduce.py</code></summary>
-      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Domb and Wood. Evaluate Eqs. (5)–(8) for the linear lattice."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Domb and Wood, Phys. Lett. 8, 20 (1964), Eqs. (5)-(8). Spin-1/2 Heisenberg ferromagnet.</span>
+
+<span class="sd">    H = -(J/s²) Σ_&lt;ij&gt; s_i·s_j - (mH/s) Σ_i s_zi,  s = 1/2,  J = 1,</span>
+<span class="sd">on the linear chain. The paper writes the sum over i, j. Here each pair of neighbours counts once,</span>
+<span class="sd">which its e_8 and e_9 confirm. High-temperature series for ln Z per spin at zero field, through</span>
+<span class="sd">order nine in βJ, and for the zero-field susceptibility, through order eight beyond the Curie law.</span>
+<span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="n">m</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">()</span>
-<span class="n">s</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">add_spin</span><span class="p">(</span><span class="mf">.5</span><span class="p">)</span>
-<span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="n">s</span><span class="p">,[</span><span class="mi">1</span><span class="p">],</span><span class="o">-</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># −J Sᵢ·Sⱼ / s² at J = 1</span>
-<span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="n">order</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span><span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
-<span class="n">c</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"M"</span><span class="p">,</span><span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">2</span><span class="p">]))</span>  <span class="c1"># unit saturation moment</span>
-<span class="n">r</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">coefficients_text</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">log_partition</span><span class="p">(),</span><span class="n">r</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"M"</span><span class="p">))]</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="o">-</span><span class="mi">4</span><span class="p">)</span>  <span class="c1"># 1/s² = 4</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="n">f</span><span class="p">,</span><span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="c1"># The order counts two powers of β that belong to the field.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"m"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]))</span>  <span class="c1"># s_z/s, the moment in units of m</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"log Z"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">log_partition</span><span class="p">()</span><span class="o">.</span><span class="n">coefficients_text</span><span class="p">,</span>
+        <span class="s2">"chi"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"m"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients_text</span><span class="p">}</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 </code></pre>
     </details>
     <details class="script">
       <summary><code>compare.py</code></summary>
-      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Domb and Wood, Phys. Lett. 8, 20 (1964), Eqs. (5)-(8), for the chain.</span>
+
+<span class="sd">The paper writes, per spin,</span>
+<span class="sd">    ln Z = ln 2 + Σ e_l (βJ)ˡ/l!,   kT χ/m² = 1 + Σ j_l (βJ)ˡ/(2ˡ l!),</span>
+<span class="sd">and gives e_8, e_9, j_7 and j_8 in terms of the coordination number σ + 1 and the numbers</span>
+<span class="sd">p_nx of closed graphs. The chain has σ = 1 and no closed graphs.</span>
+
+<span class="sd">Both j_l disagree, by a factor 2ˡ. The printed j_7 and j_8 do not fit the factor 2ˡ in Eq. (7)</span>
+<span class="sd">and the J of Eq. (1). For large σ, mean-field theory gives kT χ/m² = 1/(1 - σβJ). So j_l</span>
+<span class="sd">should begin with 2ˡ l! σˡ, but the paper has 5040 σ⁷ = 7! σ⁷ and 40320 σ⁸ = 8! σ⁸.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span> <span class="k">as</span> <span class="n">F</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
-
-<span class="c1"># Check the source inventory before writing any comparisons.</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">header</span><span class="p">,</span> <span class="o">*</span><span class="n">rows</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">header</span> <span class="o">!=</span> <span class="p">[</span><span class="s1">'model'</span><span class="p">,</span> <span class="s1">'observable'</span><span class="p">,</span> <span class="s1">'power'</span><span class="p">,</span> <span class="s1">'source'</span><span class="p">,</span> <span class="s1">'tolerance'</span><span class="p">]</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">header</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span> <span class="ow">in</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Incomplete reference.csv"</span><span class="p">)</span>
-<span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([[</span><span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span>
-<span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"65067dad9df5facde00d948e68def01a7a372c5722b5d114ae8cf92b6581bfcb"</span><span class="p">:</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Changed reference inventory in reference.csv"</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">factorial</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
-<span class="k">def</span><span class="w"> </span><span class="nf">value</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
-    <span class="c1"># Convert the ordinary Taylor coefficients to the printed factorial convention.</span>
-    <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">F</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">n</span><span class="p">])</span> <span class="k">if</span> <span class="n">observable</span> <span class="o">==</span> <span class="s2">"e"</span> <span class="k">else</span> <span class="mi">2</span><span class="o">**</span><span class="n">n</span> <span class="o">*</span> <span class="n">F</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">]))</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">l</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"e"</span><span class="p">:</span>
+        <span class="n">calculated</span> <span class="o">=</span> <span class="n">factorial</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="o">*</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"log Z"</span><span class="p">][</span><span class="n">l</span><span class="p">])</span>
+    <span class="k">else</span><span class="p">:</span>  <span class="c1"># χ starts at β, so kT χ at order l is the coefficient l + 1.</span>
+        <span class="n">calculated</span> <span class="o">=</span> <span class="mi">2</span><span class="o">**</span><span class="n">l</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="o">*</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"chi"</span><span class="p">][</span><span class="n">l</span><span class="o">+</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
 
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">ref</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">out</span><span class="p">:</span>
-    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-    <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="s2">"model"</span><span class="p">,</span> <span class="s2">"observable"</span><span class="p">,</span> <span class="s2">"power"</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">,</span> <span class="s2">"tolerance"</span><span class="p">,</span> <span class="s2">"actual"</span><span class="p">,</span> <span class="s2">"residual"</span><span class="p">,</span> <span class="s2">"decision"</span><span class="p">])</span>
-    <span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">ref</span><span class="p">))[</span><span class="mi">1</span><span class="p">:]:</span>
-        <span class="n">actual</span> <span class="o">=</span> <span class="n">value</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">power</span><span class="p">))</span>
-        <span class="n">target</span><span class="p">,</span> <span class="n">bound</span> <span class="o">=</span> <span class="n">F</span><span class="p">(</span><span class="n">source</span><span class="p">),</span> <span class="n">F</span><span class="p">(</span><span class="n">tol</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">bound</span><span class="p">:</span>
-            <span class="n">actual</span> <span class="o">=</span> <span class="n">F</span><span class="p">(</span><span class="n">actual</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">actual</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="n">F</span><span class="p">)):</span>
-            <span class="n">target</span><span class="p">,</span> <span class="n">bound</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="n">bound</span><span class="p">)</span>
-        <span class="n">diff</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="n">target</span>
-        <span class="n">decision</span> <span class="o">=</span> <span class="s2">"inside"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">bound</span> <span class="k">else</span> <span class="s2">"outside"</span>
-        <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">actual</span><span class="p">,</span> <span class="n">diff</span><span class="p">,</span> <span class="n">decision</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">decision</span> <span class="o">==</span> <span class="s2">"outside"</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">diff</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>

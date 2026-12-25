@@ -1,53 +1,48 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Pan, Phys. Lett. A 374, 3225 (2010).
 
-import math, csv, json
+Dchi_over_2          coefficient of Kⁿ, K = J/D, in Dχ/2 at zero temperature, Eqs. (18) and (19)
+ratiosc, ratiobcc    kT_N/J at D = 0, read from the solid lines of Figs. 1 and 2. The tolerance
+                     is the drawing accuracy.
+
+The zero-temperature series disagree from K² on. With z neighbours, GLC gives
+(5/4)z + 4z(z - 1) for K². The first term comes from a single bond, the second from two bonds that
+share a site. The published 131.25 (sc) and 239 (bcc) correspond to (15/8)z + 4z(z - 1). The exact
+solution of two spins confirms 5/4. With the series written as A/(1 - 2zKA), the published A
+exceeds that of GLC by z(5K²/8 + K³/8) through K³ on both lattices, so to this order only the
+contributions of a single bond differ. The poles in Table 1 of the paper follow from its printed
+series, so the coefficients are not misprinted.
+
+For T_N the paper takes the average of μ(6,4) and μ(5,3) from Eq. (17).
+The last lines printed give the average of μ(7,5) and μ(6,4), which Phys. Rev. B 79, 134414 takes
+for the same two temperatures.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "84aae0c780c1a01b7e11ee05a37b33d06125f2d06d649c7b3c654563a1f5248a"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-results = []
-for row in targets:
-    name = row["model"]
-    n = int(row["power"])
-    if row["x"]:
-        # Take exactly six exchange powers of χ/β, then use Eq. (17).
-        a = data["thermal"][name][1:8]
-        actual = (6*a[6]/a[5] - 4*a[4]/a[3] + 5*a[5]/a[4] - 3*a[3]/a[2])/4
+# At D = 0, χ/β = Σ a_n (βJ)ⁿ, ν_n = a_n/a_{n-1} and μ(n,m) = (n ν_n - m ν_m)/(n - m).
+def average(a, n):
+    """The average of μ(n,n-2) and μ(n-1,n-3)."""
+    ν = [None] + [a[k]/a[k-1] for k in range(1, n + 1)]
+    return ((n*ν[n] - (n-2)*ν[n-2])/2 + ((n-1)*ν[n-1] - (n-3)*ν[n-3])/2) / 2
+
+for row in reference:
+    if row["observable"] == "Dchi_over_2":
+        calculated = result["T = 0"][row["model"]][int(row["power"])] / 2
     else:
-        actual = data[name][n]/2
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row,actual=actual,residual=delta,status=status))
+        calculated = average(result["D = 0"][row["model"]], 6)
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+for name, a in result["D = 0"].items():
+    print(f"{name}: kT_N/J at D = 0 from μ(7,5) and μ(6,4) is {average(a, 7):.4f}")

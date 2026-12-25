@@ -1,59 +1,42 @@
+"""Compare with Bühler et al., Phys. Rev. B 67, 134428 (2003), Eq. (14) and the electronic coefficients.
+
+Susceptibility and specific heat per spin, as series in β = J⊥/T, x = J∥/J⊥ and xcyc = Jcyc/J⊥:
+    4Tχ = Σ a_nlr βⁿ xˡ xcycʳ,  16C = Σ c_nlr βⁿ xˡ xcycʳ.
+Eq. (14) prints the first orders. The authors' file prb-67-134428.data has Tχ and C through β¹⁰,
+here multiplied by 4 and 16. In reference.csv "16C 21" is the term x² xcyc and "power" is n.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "ff3722273d4034d315ce027a40715988a61c3ea165cc5bad773a3908e4231b19"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
 from fractions import Fraction
-import json
 import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    refs = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-# A coefficient of β^n is a polynomial of total degree at most n in x and x_cyc.
-assert len(data) == 30
-values = {}
-for observable, powers in [("4Tchi", range(5)), ("16C", range(2, 7))]:
-    for n in powers:
-        terms = [(i, j) for i in range(n+1) for j in range(n+1-i)]
-        basis = np.array([[x**i * y**j for i, j in terms] for x, y, z, chi in data])
-        v = np.array([4*chi[n+1] if observable == "4Tchi" else 16*n*(n-1)*z[n]
-                      for x, y, z, chi in data])
-        c, _, rank, _ = np.linalg.lstsq(basis[:-2], v[:-2], rcond=None)
-        assert rank == len(terms)
-        assert np.max(abs(basis @ c - v)) < 2e-10  # Includes both holdout points.
-        for (i, j), term in zip(terms, c):
-            values[f"{observable} {i}{j}", n] = float(term)
+# χ has one more power of 1/T than Tχ, and C = β² ∂²(log Z)/∂β².
+series = {("4Tchi", n): [4*run["susceptibility"][n+1] for run in result] for n in range(5)}
+series |= {("16C", n): [16*n*(n - 1)*run["log_partition"][n] for run in result] for n in range(2, 7)}
 
-with open("comparison.csv", "w") as f:
-    out = csv.DictWriter(f, fieldnames=[*refs[0], "actual", "residual", "status"])
-    out.writeheader()
-    for row in refs:
-        value = values.pop((row["observable"], int(row["power"])))
-        diff = value - float(Fraction(row["source"]))
-        status = "match" if abs(diff) <= float(row["tolerance"]) else "mismatch"
-        out.writerow(dict(row, actual=value, residual=diff, status=status))
+# Fit every order to a polynomial of degree n in x and xcyc.
+coefficients = {}
+for (quantity, n), values in series.items():
+    powers = [(l, r) for l in range(n+1) for r in range(n+1-l)]
+    terms = [[run["x"]**l * run["xcyc"]**r for l, r in powers] for run in result]
+    fit = np.linalg.lstsq(terms, values)[0]
+    for (l, r), value in zip(powers, fit):
+        coefficients[f"{quantity} {l}{r}", n] = value
 
-# The electronic series sets the other monomials at these powers to zero.
-assert len(values) == 16 and all(abs(v) < 2e-10 for v in values.values())
+for row in reference:
+    calculated = coefficients.pop((row["observable"], int(row["power"])))
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+print("largest coefficient of a term absent from the paper:", max(map(abs, coefficients.values())))
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

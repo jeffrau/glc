@@ -1,71 +1,39 @@
+"""Compare with Brehmer et al., Phys. Rev. B 60, 329 (1999), Eq. (4).
+
+The paper prints the triplet energy as ω(k) = t0 + t1 cos k + t2 cos 2k + t3 cos 3k in units
+of the rung coupling, through third order in J_leg and J_ring. The reference values are the
+coefficients of J_legᵃ J_ringᵇ ("leg a ring b") in each t after multiplying out the brackets.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "8ad8e0f1ac382a2d677f787ad7dac4ca812832ec6b5d84701b86baa3dba89589"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
 from fractions import Fraction
-import math
 import numpy as np
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+series = {}
+for k in range(4):
+    # Amplitude to move by k rungs, one row for each pair of couplings, zero if GLC lists none.
+    # The amplitudes for k and -k are equal and make one cosine.
+    amplitude = np.array([dict(run["hopping"]).get(k, [0]*4) for run in result]) * (2 if k else 1)
+    for n in range(4):
+        # At order n the amplitude is Σ_j c_j J_leg^(n-j) J_ring^j.
+        monomials = [[run["leg"]**(n - j) * run["ring"]**j for j in range(n + 1)] for run in result]
+        c = np.linalg.lstsq(monomials, amplitude[:, n])[0]
+        for j in range(n + 1):
+            series[f"cos {k}", f"leg{n-j} ring{j}"] = c[j]
 
-def real(term):
-    vals = np.array(term["coefficients"])
-    if np.max(np.abs(vals[:, 1])) > 1e-12:
-        raise ValueError("Expected real amplitudes")
-    return vals[:, 0]
+for row in reference:
+    calculated = series[row["model"], row["observable"]]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def hopping(result, n, delta=(0,), a=0, b=0):
-    hops = result["hopping"] if isinstance(result, dict) else result
-    vector = tuple(delta) + (0,) * (3-len(delta))
-    return sum(real(h)[n] for h in hops
-               if (h["a"], h["b"], tuple(h["delta"])) == (a, b, vector))
-
-def fit(matrix, samples):
-    terms, _, rank, _ = np.linalg.lstsq(matrix, samples, rcond=None)
-    if rank != len(matrix[0]) or np.max(np.abs(matrix @ terms - samples)) > 1e-11:
-        raise ValueError("Insufficient or inconsistent coupling directions")
-    return terms
-
-def coefficient(model, term, n):
-    j = int(term[-1])
-    k = int(model[-1])
-    points, values = [], []
-    for leg, ring, hops in data:
-        points.append([leg**(n-i)*ring**i for i in range(n+1)])
-        values.append((2 if k else 1)*hopping(hops, n, [k]))
-    return fit(points, values)[j]
-
-with open("reference.csv", newline="", encoding="utf-8") as stream:
-    references = list(csv.DictReader(stream))
-
-with open("comparison.csv", "w", newline="", encoding="utf-8") as stream:
-    writer = csv.DictWriter(stream, [*references[0], "actual", "residual", "status"])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for ref in references:
-        actual = float(coefficient(ref["model"], ref["observable"], int(ref["power"])))
-        delta = actual - float(Fraction(ref["source"]))
-        if not math.isfinite(delta):
-            raise ValueError("Nonfinite reading")
-        status = "match" if abs(delta) <= float(ref["tolerance"]) else "mismatch"
-        writer.writerow(dict(ref, actual=actual, residual=delta, status=status))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

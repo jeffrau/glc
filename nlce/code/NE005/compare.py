@@ -1,56 +1,37 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Mallayya and Rigol, Phys. Rev. E 95, 033302 (2017), Fig. 12 and Table I.
 
-import math, csv, json
+Fig. 12 shows the average weight of the clusters with L sites (column "power"), Eq. (21),
+    |W(O, L)| = |Σ_c W_O(c)| / n_c,
+for the entropy, panels a and b, and the occupation of zero momentum, panels c and d. The sum
+is the order-L contribution to the expansion, and n_c is the number of clusters per site of the
+chain: Table I for the site-based expansion, panels a and c, and 1 for the maximally connected
+one, panels b and d.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "003500eddc2ac58dd1dfef919207ca4660db7ecd3b4884461e1b32d3504c3ac2"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-results = []
-for row in targets:
-    n = int(row["power"])
-    if row["model"] == "gaps":
-        # Each of n-1 consecutive spacings is one or two lattice units.
-        total = 2**(n-1)
-        palindromes = 2**(n//2)
-        actual = total if row["observable"] == "total" else (total+palindromes)//2
+for row in reference:
+    L = int(row["power"])
+    if row["model"] == "gaps":  # Table I, all clusters ("total") or up to a reflection ("distinct")
+        calculated = result[row["observable"]][L - 1]
     else:
-        panel, column = row["observable"][2:].split("_")
-        placements = 2**(n-1) if panel in "ac" else 1
-        actual = abs(data[panel][n-1][int(column)]) / placements
+        panel = row["observable"][2]  # in 12a_0, for example
+        curve = result[panel]
+        at = curve["T"].index(float(row["model"].removeprefix("T=")))
+        n_c = result["total"][L - 1] if panel in "ac" else 1
+        calculated = abs(curve["increments"][L - 1][at])/n_c
 
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

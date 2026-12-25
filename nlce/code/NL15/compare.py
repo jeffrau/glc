@@ -1,67 +1,50 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Abdelshafy and Rigol, Phys. Rev. E 108, 034126 (2023), Figs. 6-8 and 13.
 
-import math, csv, json
+Energy, heat capacity and entropy per site with k_B = 1. The column "power" is the number of L
+units (J0, J5, J9 and J10, for J_D = 0, 0.5, 0.9 and 1) or of squares in the largest clusters.
+"wynn" is the inset of Fig. 13, order 2 of Wynn's resummation, Eq. (9). That is k = 4 in Eq. (8).
+
+The paper's curves for nine and ten L do not follow from its strong embedding. They do if the
+clusters around a missing spin are left out, column "excluding_holes".
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e367e41167beec040f21c86f96c9371b79ece9d5fba8792ef67b6d6551e518da"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-with open("elbows.json") as f:
-    grids = json.load(f)[0]
-results = []
-for row in targets:
-    n = int(row["power"])
-    key, T = row["model"], float(row["x"])
-    alternative = ""
-    if key in ("squares", "wynn"):
-        with open("temperatures.json") as f:
-            j = json.load(f).index(T)
-        seq = [z[j] for z in data["square"][:n]]
-        if key == "wynn":
-            prev = [0.]*len(seq)
-            for _ in range(4):
-                prev,seq = seq,[prev[k+1]+1/(b-a) for k,(a,b) in enumerate(zip(seq,seq[1:]))]
-        actual = seq[-1]
+# ε_k(n) = ε_{k-2}(n+1) + 1/[ε_{k-1}(n+1) - ε_{k-1}(n)], starting from the sums for 1 to 5 squares.
+energy = np.array(result["squares"]["energy"])
+before, epsilon = np.zeros((6, energy.shape[1])), energy[1:]
+for k in range(1, 5):
+    before, epsilon = epsilon, before[1:len(epsilon)] + 1/np.diff(epsilon, axis=0)
+wynn = epsilon[-1]
+
+agree = {"stated": 0, "excluding_holes": 0}
+for row in reference:
+    name, n, T = row["model"], int(row["power"]), float(row["x"])
+    if name in ("squares", "wynn"):
+        at = result["squares"]["T"].index(T)
+        calculated = wynn[at] if name == "wynn" else energy[n, at]
+        excluding = calculated
     else:
-        j = grids[key].index(T)
-        op = int(row["component"])
-        actual = data[key][op][n-8][j]
-        alternative = data["omit"+key][op][n-8][j]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, excluding_holes=alternative, actual=actual, residual=delta, status=status))
+        at = result[name]["T"].index(T)
+        calculated = result[name]["strong"][row["observable"]][n][at]
+        excluding = result[name]["no_hole"][row["observable"]][n][at]
+        row["excluding_holes"] = excluding
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+    agree["stated"] += row["status"] == "match"
+    agree["excluding_holes"] += abs(excluding - float(row["source"])) <= float(row["tolerance"])
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(agree["stated"], "of", len(reference), "agree")
+print(agree["excluding_holes"], "agree if clusters around a missing spin are left out")

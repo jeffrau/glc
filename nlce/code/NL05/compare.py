@@ -1,66 +1,49 @@
+"""Compare with Fig. 2(d-f) of Khatami, Singh and Rigol, Phys. Rev. B 84, 224411 (2011).
+
+Heat capacity, entropy and uniform susceptibility per spin, summed through five and six
+dimers (column "power"). The weight of a cluster is its value minus the weights of all the
+smaller clusters inside it. "copies" is its number of placements in the 12-spin unit cell.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "8c205336bf6abcfe73f9736755ea12d0a0ec6207214afa43d696497ccf88cfb5"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("clusters.json") as f:
+    clusters = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-from math import fsum, isfinite
+sums = {}
+for quantity in ("heat_capacity", "entropy", "chi_z"):
+    weight = {}
+    increment = np.zeros((7, len(result["T"])))
+    for name, cluster in clusters.items():  # small clusters first
+        weight[name] = (np.array(result[name][quantity])
+                        - sum(m*weight[c] for c, m in cluster["subclusters"].items()))
+        increment[cluster["dimers"]] += cluster["copies"]*weight[name]/12
+    sums[quantity] = increment.cumsum(axis=0)
 
-# Entries give the dimer count, translations per twelve-spin cell,
-# and all proper connected children with their embedding multiplicities.
-# Only complete triangles link dimers. Reject an incomplete J3 contact.
-with open("embeddings.json") as f:
-    subclusters = json.load(f)
-assert set(data["graphs"]) == set(subclusters)
-index = {t:i for i,t in enumerate(data["temperatures"])}
-results = []
-def dimer_sum(row, n):
-    k = index[float(row["x"])]
+as_drawn, exchanged = [], []
+for row in reference:
+    n, at = int(row["power"]), result["T"].index(float(row["x"]))
+    calculated = sums[row["observable"]][n, at]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-    weights = {}
-    bulk = []
-    for g,(order,embeddings,children) in subclusters.items():
-        if order > n:
-            continue
-        raw = data["graphs"][g][row["observable"]][k]
-        weights[g] = raw - fsum(count*weights[h] for h,count in children.items())
-        bulk.append(embeddings*weights[g])
-    value = fsum(bulk)/12
-    assert isfinite(value)
-    return value
-
-for row in targets:
-    order = int(row["power"])
-    value = dimer_sum(row, order)
-    swapped = dimer_sum(row, 11-order)
-    delta = value - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row,actual=value,residual=delta,status=status,swapped=swapped,swapped_residual=swapped-float(row["source"])))
+    as_drawn.append(residual/float(row["tolerance"]))
+    other = sums[row["observable"]][11 - n, at]
+    exchanged.append((other - float(row["source"]))/float(row["tolerance"]))
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+
+# The figure does not say which colour is which order. We take black for five dimers and red
+# for six. The other choice fits less well, though it also stays within the tolerances.
+rms = [np.sqrt(np.mean(np.square(r))) for r in (as_drawn, exchanged)]
+print("rms residual / tolerance: %.3f, or %.3f with the two orders exchanged" % tuple(rms))

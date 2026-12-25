@@ -1,12 +1,22 @@
 [
   {
-    "calculation": "base",
+    "calculation": "series",
     "role": "paired",
-    "rows": 38,
+    "rows": 68,
     "outside": 0,
-    "location": "Chapter 5, Table 5.1 and Eq. (5.14), pp. 102 and 108",
-    "scope": "The comparison covers the square Ising series through 14 and the simple cubic series through 12 for the energy and staggered moment, plus the dimerized chain energy through seventh order. The two final Table 5.1 powers, 16 on the square lattice and 14 on the cubic lattice, each exceeded 465 seconds using abstract graphs. Both need longer runs. The separate Fig. 5.5 chain partial sums through dimer order 27 and Ising order 30 were not calculated at those endpoints. The scope here is the printed series in Chapter 5.",
-    "finding": "All tested powers agree within the arithmetic allowance. This does not resolve all sixteen printed significant digits or check the authors’ new highest orders.",
-    "evidence": "One sublattice is rotated by π about y. The resulting uniform moment measures the physical staggered moment. Table 5.1 uses absolute numerical precision 2 × 10⁻¹² and the seventh-order dimer expansion uses 2 × 10⁻¹⁴. The constant terms and the vanishing first dimer correction are controls."
+    "scope": "The spin-½ antiferromagnet uses the ratio of transverse to longitudinal exchange as λ. For the alternating Heisenberg chain λ is the weak-to-strong bond ratio. Table 5.1 reaches order 14 of 16 on the square lattice and 12 of 14 on the simple cubic lattice. The last powers exceeded the available calculation time. Figures 5.1–2 use extrapolations of these same terms. Table 5.2 and the later ladder and frustrated-lattice applications summarize earlier work.",
+    "location": "Tables 5.1 and 5.3 and Eq. (5.14)",
+    "finding": "The energy and staggered moment agree at the tested powers. All six nonzero corrections in the dimer energy through order seven agree. The separate open chains reproduce the total and reduced energies in Table 5.3. Table 5.1 agrees within the numerical allowance of 2 × 10⁻¹². Fifteen of 26 entries differ by more than half a unit in the last printed place. Floating-point subtraction limits the number of digits tested.",
+    "evidence": "A π rotation of one sublattice converts the staggered moment into the uniform moment of the rotated model. In the dimer expansion the second difference with respect to chain length removes all shorter intervals. The allowances account for floating-point subtraction and conversion to powers of λ/8. The largest absolute difference in Table 5.1 is 1.3e-15. The allowance is wider than half a printed digit."
+  },
+  {
+    "calculation": "cuts",
+    "role": "paired",
+    "rows": 226,
+    "outside": 0,
+    "scope": "Figure 5.5 tests the dimer expansion from order 5 through 25 of 27 and the even Ising orders 6 through 22 of 30. The first three dimer markers depend on Eq. (5.14). The Ising solver supports at most 23 sites. Order 27 exceeded the time available even with a 12 GiB workspace.",
+    "location": "Figures 5.3 and 5.5",
+    "finding": "Both partial-sum sequences agree within the plotting precision. In the magnified inset of Fig. 5.3(b) the tenth-order sum reproduces all 21 markers. The rise is 0.01332 J, compared with 0.01333 J in the inset. This tests the zone edge only. The full cubic path shows the direct sum at λ = 1. The book omits its continuation to the isotropic point, so the full path is ungraded. The order-10 simple cubic sum gives 0.595 at zero momentum instead of zero. Panel (a) needs order 14 on the square lattice and is not compared.",
+    "evidence": "The crosses and circles in Fig. 5.5 are vector marker centres. Half the 0.409-point stroke across 30,150 points per energy unit gives 0.000007. The inset runs from (π,0,0) to (0,π,0). A marker radius of 1.07 points and 34.37 points per 0.02 J give an allowance of 0.00062 J. The wider plot earns no duplicate credit. Figure 5.3 uses only series markers. Each unit is one path segment, with coordinates in units of π. The simple cubic path is 000, 100, 010, 011, 101, 111, 000, 110, 001, 111."
   }
 ]

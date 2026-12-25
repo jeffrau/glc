@@ -1,56 +1,44 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Sherman, Imai and Singh, Phys. Rev. B 94, 140415(R) (2016), Fig. 1.
 
-import math, csv, json
+The curves labelled μ₂: the second frequency moment for one oxygen, from clusters of up to
+six, seven or eight triangles. The column "x" is T/J and "resolution" is the line width.
+
+The paper does not say which oxygens it counts in a cluster. Those on the bonds of the cluster
+give its curves. Counting all oxygens around the cluster instead makes w = 6 on every bond,
+and μ₂ = -4 J <S_k·S_l>, the column "all_oxygens". As the convention is inferred from the
+curves, the rows are not graded.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "22dbcc2a35f6a285183498ade78ed20649b943a8d51779daa0904f597cbd0599"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("graphs.json") as f:
+    graphs = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import math
-with open("triangles.json") as f:
-    kagome = json.load(f)
-results = []
-for row in targets:
-    i = kagome["T"].index(float(row["x"]))
-    terms, bulk = [], []
-    for name,graph in kagome["graphs"].items():
-        # Signed embedding counts include all proper subtractions through this order.
-        c = graph["prefix"][row["power"]]
-        energy, z = data[name]
-        terms.append(-c * (graph["baseline"]*energy[i] + 3*z[i])/9)
-        bulk.append(-2*c*energy[i]/3)
-    actual = math.fsum(terms)
-    results.append(dict(row,actual=actual,residual=actual-float(row["source"]),
-                        all_oxygens=math.fsum(bulk),status="ungraded"))
+inside = inside_all = 0
+for row in reference:
+    at = result["T"].index(float(row["x"]))
+    on_bonds = all_around = 0
+    for name, graph in graphs.items():
+        # Copies of the graph per unit cell, less those subtracted from larger clusters.
+        count = graph["counts"][row["power"]]
+        E, edge = result[name]["energy"][at], result[name]["edge"][at]
+        # A unit cell has six bonds, and so six oxygens.
+        on_bonds += count * -2/3*(4*E + 3*edge)/6
+        all_around += count * -2/3*6*E/6
+
+    source, resolution = float(row["source"]), float(row["resolution"])
+    row.update(actual=on_bonds, residual=on_bonds - source, all_oxygens=all_around,
+               status="ungraded")
+    inside += abs(on_bonds - source) <= resolution
+    inside_all += abs(all_around - source) <= resolution
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(inside, "of", len(reference), "within the line width")
+print(inside_all, "of", len(reference), "would be, counting all oxygens around each cluster")

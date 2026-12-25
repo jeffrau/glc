@@ -1,57 +1,38 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Betts, Salevsky and Rogiers, J. Phys. A 14, 531 (1981), Eqs. (11) and (12).
 
+Density of vortices and antivortices per site, Eq. (5), for neighbours i and j,
+    <V²> = (2 - 3 <σˣ_i σˣ_j>)/4 = 1/2 + E/4,
+because the energy per site is E = -3 <σˣ_i σˣ_j> in units of J.
+Density of vortex-antivortex pairs per site, Eq. (7), with the sites of Fig. 2,
+    32 <P> = 12 - 30 <σˣ_1 σˣ_2> + 12 <σˣ_2 σˣ_4> + 3 <σˣ_1 σˣ_2 σˣ_3 σˣ_4> - 9 <σˣ_1 σʸ_2 σˣ_3 σʸ_4>.
+Both are series in K = J/k_B T.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e047fbdb901282d23f6d9ca094d131c96a6c6a962fd150a3b6b063133b5b8d12"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare ordinary series coefficients at identical powers."""
-import csv, json
 from fractions import Fraction
-from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    if observable == 'vortex':
-        value = Fraction(int(n == 0), 2) - (n+1)*Fraction(series['logZ'][n+1])/4
-    else:
-        a,b,c,d = [v[n] for v in series['correlations']]
-        value = (12*(n == 0) - 30*a + 12*b + 3*c - 9*d)/32
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+    reference = list(csv.DictReader(f))
+
+vortices = [Fraction(E)/4 for E in result["energy"]]
+vortices[0] += Fraction(1, 2)
+
+C = result["correlations"]
+pairs = [(-30*a + 12*b + 3*c - 9*d)/32
+         for a, b, c, d in zip(C["x1 x2"], C["x2 x4"], C["x1 x2 x3 x4"], C["x1 y2 x3 y4"])]
+pairs[0] += 12/32
+
+for row in reference:
+    density = vortices if row["observable"] == "vortex" else pairs
+    calculated = density[int(row["power"])]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

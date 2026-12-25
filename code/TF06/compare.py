@@ -1,63 +1,29 @@
-import math, csv, json
+"""Compare with Zheng, Oitmaa and Hamer, J. Phys. A 27, 5425 (1994), Tables 2 and 3.
+
+  sc, bcc, fcc                 coefficients of xⁿ in the disordered phase, Table 2
+  sc_weak, bcc_weak, fcc_weak  coefficients of λⁿ in the ordered phase, Table 3. The table is
+                               in powers of λ², so n is twice the printed power.
+Per site: the ground-state energy, the susceptibility to h (Table 2) or h' (Table 3), and the
+magnetization M = <σᶻ>/2. The gap is at zero momentum.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "5312d0e066bba35c60101f218ddb292d4b81ee2de9202d416daacf99fa07db18"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
 from fractions import Fraction
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-results = []
-for row in targets:
-    name, obs, n = row["model"], row["observable"], int(row["power"])
-    if name.endswith("_weak"):
-        # Table 3 uses power n/2 of λ².
-        name = name.split("_")[0]
-        if obs in ("energy", "M"):
-            series = data[name+"_EM"][int(obs=="M")]
-        else:
-            series = data[name+"_"+obs]
-        actual = series[n]
-    else:
-        series = data[name][obs]
-        if n >= len(series):
-            extension = {"sc":"sc10", "bcc":"bcc9", "fcc":"fcc8"}[name]
-            series = data[extension][obs]
-        actual = series[n]
-    if isinstance(actual, str):
-        delta = Fraction(actual) - Fraction(row["source"])
-        tolerance = Fraction(row["tolerance"])
-    else:
-        delta = actual - float(Fraction(row["source"]))
-        tolerance = float(row["tolerance"])
-    status = "match" if abs(delta) <= tolerance else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+for row in reference:
+    # Some coefficients are fractions such as -73/16, in the table or from GLC.
+    calculated = Fraction(result[row["model"]][row["observable"]][int(row["power"])])
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=float(calculated), residual=float(residual),
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

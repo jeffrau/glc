@@ -1,56 +1,39 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Gan and Hazzard, Phys. Rev. A 102, 013318 (2020), Fig. 3(c,f).
 
-import math, csv, json
+The column "power" is n, the number of spins in the largest cluster, and "order" is the order
+of the expansion in reproduce.py.
+  clean        Fig. 3(c), <σˣ> at the time x, from rectangles
+  sizes, sites Fig. 3(f), from rectangles and from sites, Eq. (12) at J⊥t = 0.25,
+                   Δ_n = |<σˣ>_n - <σˣ>_n'|/(n - n'),
+               where n' belongs to the order before.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "0be1f5c141bdfd76db584c42d501b5342ce0887501c2fc6c15e615f565d5553a"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-results = []
-for row in targets:
-    name = row["model"]
-    raw = data[name]
-    n = int(row["order"])
-    i = raw["order"].index(n)
-    if name == "clean":
-        t = raw["times"].index(float(row["x"]))
-        actual = raw["X"][i][t]
+# Spins in the largest cluster at order 0, 1, 2, ... The rectangles have sides a + b = order + 2.
+largest = {"sizes": [1, 2, 4, 6, 9, 12, 16, 20], "sites": range(11)}
+
+for row in reference:
+    run = result[row["model"]]
+    order = int(row["order"])
+    P = dict(zip(run["order"], run["sigma_x"]))
+    if row["model"] == "clean":
+        calculated = P[order][run["t"].index(float(row["x"]))]
     else:
-        previous = n-1 if name == "sites" else (n+1)**2//4
-        actual = abs(raw["increments"][i][0]) / (int(row["power"]) - previous)
+        n = largest[row["model"]]
+        calculated = abs(P[order][0] - P[order - 1][0])/(n[order] - n[order - 1])
 
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

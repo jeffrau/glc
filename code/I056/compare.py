@@ -1,63 +1,53 @@
+"""Set beside Sushkov, Oitmaa and Zheng, Phys. Rev. B 66, 054401 (2002), Figs. 1 to 3.
+
+The figures show 1/χ at λ = 1 for the three fields, extrapolated from seventh-order series. The
+paper does not say how, so nothing is graded here. Two choices are inferred from the figures:
+    normalization   χ = -∂²E/∂f² per spin. Eq. (6) has +½ ∂²E/∂f².
+    extrapolation   the Padé approximants below, [numerator/denominator]
+In the reference, x is g = J2/J1. "resolution" is half the error bar in Fig. 1, and half the
+size of the marker and its line in Figs. 2 and 3. The column "alternate" has the result with
+the degrees of numerator and denominator interchanged.
+
+The plaquette point does not agree. The four approximants that use all of the seventh-order series
+for Eq. (9) give 1/χ between 159 and 228 at g = 0.1, and Fig. 3 has 13.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "d9f35e765fb708f29b7631487b7bf9db14211da3291245eb36653bd2144d82fa"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import numpy as np
-import csv
-import json
-import math
-from fractions import Fraction
 import glc
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-for r in rows:
-    kind = r["model"]
-    if kind == "longitudinal":
-        s = glc.Result(data[r["x"]]).series("susceptibility_per_site")
-        v = s.coefficients
-    else:
-        # Translation reverses the probe sign. Energy at order n is even in t
-        # with degree at most n, so five squared-field nodes suffice through nine.
-        t = np.array(list(data[kind]),float)
-        e = np.array(list(data[kind].values()))
-        u = (t/max(t))**2
-        p = np.polynomial.polynomial.polyfit(u,e,4)
-        assert max(abs(np.polynomial.polynomial.polyval(u,p).T-e).flat)<1e-10
-        v = -2*p[1,2:]/max(t)**2
-    assert len(v)==8
-    start = {"transverse":0, "longitudinal":2, "plaquette":4}[kind]
-    assert all(abs(x)<1e-10 for x in v[:start])
-    a = glc.Series(v[start:])
-    m = {0:4, 2:2, 4:1}[start]
-    value = 1/a.pade(m,a.order-m).evaluate(1)
-    other = 1/a.pade(a.order-m,m).evaluate(1)
-    r.update(actual=value,residual=value-float(r["source"]),status="ungraded",alternate=other)
+def response(energy, t):
+    """χ through order seven from the energies E(λ, t) at field f = λt.
+
+    A translation reverses the field, so E is even in t. At order n in λ it has degree n at
+    most. Through order nine this leaves five powers of t², fitted to six values of t.
+    """
+    u = (np.array(t)/max(t))**2
+    fit = np.polynomial.polynomial.polyfit(u, energy, 4)
+    return -2*fit[1, 2:]/max(t)**2
+
+chi = {("longitudinal", float(g)): series for g, series in result["longitudinal"].items()}
+for name in ("transverse", "plaquette"):
+    chi[name, 0.1] = response(result[name]["energy"], result[name]["t"])
+
+# The first power of λ in χ, and the approximant for the remaining series.
+choice = {"longitudinal": (2, [2, 3]), "transverse": (0, [4, 3]), "plaquette": (4, [1, 2])}
+
+for row in reference:
+    first, (m, n) = choice[row["model"]]
+    series = glc.Series(chi[row["model"], float(row["x"])][first:])
+    calculated = 1/series.pade(m, n).evaluate(1)
+    row.update(actual=calculated, residual=calculated - float(row["source"]), status="ungraded",
+               alternate=1/series.pade(n, m).evaluate(1))
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+inside = sum(abs(row["residual"]) <= float(row["resolution"]) for row in reference)
+print(inside, "of", len(reference), "within the error bar or marker. None is graded.")

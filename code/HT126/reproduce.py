@@ -1,46 +1,64 @@
-"""Independent x,y,z switches on each bond of a dimer, path and triangle."""
+"""Mason and Tucker, J. Phys. C 13, 837 (1980). Anisotropic paramagnet with diluted bonds.
+
+    H = -½ Σ_mn Σ_α c^α_mn J_α S^α_m S^α_n,  α = x, y, z,  Eq. (2).
+The sum counts each bond twice, so a bond has exchange -J_α. The switches c^α_mn are
+independent: each is 1 with probability c_α and 0 otherwise. Frequency moments at infinite
+temperature, averaged over the switches,
+    <[H,[H,...[H, Sᶻ_f]...]] Sᶻ_i>  (n commutators).
+
+Eq. (3) writes them as a sum over diagrams. The weight of a diagram with initial and final
+sites i and f is the part of the moment that uses every bond of the diagram. Calculated
+here for Diagrams 1 (one bond, sites 1-2), 2 (open chain 1-2-3) and 3 (triangle), for
+three spins and several J_α and c_α.
+"""
 import json
 from itertools import product
-import numpy as np
+from math import fsum, prod
 import glc
 
-def average(s, J, c, bonds):
-    size = min(bonds+1, 3)
-    order = 4 if bonds==3 else 6
-    mean = np.zeros((size, size, order//2), dtype=np.longdouble)
-    c = np.asarray(c, dtype=np.longdouble)
-    for flags in product([0,1], repeat=3*bonds):
-        on = np.array(flags).reshape(bonds,3)
-        probability = np.prod(np.where(on, c, 1-np.array(c)))
-        if not probability or not on.any():
-            continue  # the empty graph has zero positive moments
-        m = glc.model()
-        sites = [m.add_spin(s) for _ in range(size)]
-        for i, mask in enumerate(on):
-            if mask.any():
-                m.add_exchange(sites[i], sites[(i+1)%size], [0], np.diag(-mask*J).tolist())
-        calc = glc.frequency_moments(m, order=order)
-        for i, weights in enumerate(np.eye(len(sites))):
-            calc.add_observable(str(i), glc.spin("z", weights=weights.tolist()))
-        r = calc.run(threads=1)
-        # The switches are fixed for the entire moment, then averaged.
-        for i,j in np.ndindex(mean.shape[:2]):
-            mean[i,j] += probability*np.asarray(r.frequency_correlation(str(i),str(j),[0]).real[2::2], dtype=np.longdouble)
-    return mean
+# Bonds, highest n, and the pairs i-f listed in the paper.
+diagrams = {
+    "D1": ([(0, 1)], 6, ["11", "12"]),
+    "D2": ([(0, 1), (1, 2)], 6, ["11", "12", "13", "22"]),
+    "D3": ([(0, 1), (1, 2), (2, 0)], 4, ["11", "12"]),
+}
+concentrations = [(1, 1, 1), (1/2, 2/3, 1/3)]
+
+def bond_weight(switches, c):
+    """Probability of the three switches of a bond, less 1 if all are off.
+
+    The product of these weights over the bonds averages over the switches and subtracts
+    the average without each bond. What is left uses every bond.
+    """
+    probability = prod(p if on else 1 - p for on, p in zip(switches, c))
+    return probability if any(switches) else probability - 1
 
 data = {}
-for s,x,y,z in product((.5,1,1.5),(1,2),(1,3),(1,2)):
-    for c in [(1,1,1), (.5,2/3,1/3)]:
-        dimer = average(s, [x,y,z], c, 1)
-        path = average(s, [x,y,z], c, 2)
-        path[:2,:2] -= dimer  # remove both single-bond embeddings
-        path[1:,1:] -= dimer
-        triangle = average(s, [x,y,z], c, 3)
-        # Each edge and each two-edge path occurs three times in a triangle.
-        for i in range(3):
-            edge = np.ix_([i,(i+1)%3], [i,(i+1)%3])
-            triangle[edge] -= dimer[:,:,:2]
-            triangle -= np.roll(path[:,:,:2], (i,i), axis=(0,1))
-        data[','.join(map(str,(s,x,y,z,*c)))] = [a.astype(float).tolist() for a in (dimer, path, triangle)]
-with open("result.json","w") as f:
-    json.dump(data, f, allow_nan=False)
+for S, *J in product([0.5, 1, 1.5], [1, 2], [1, 3], [1, 2]):
+    names = {c: ",".join(map(str, (S, *J, *c))) for c in concentrations}
+    data.update({name: {} for name in names.values()})
+    for diagram, (bonds, order, pairs) in diagrams.items():
+        terms = {(c, pair): [] for c in concentrations for pair in pairs}
+        for setting in product(product([0, 1], repeat=3), repeat=len(bonds)):
+            if not any(map(any, setting)):
+                continue  # no exchange, so no moments
+            model = glc.model()
+            sites = [model.add_spin(S) for _ in range(len(set(sum(bonds, ()))))]
+            for (i, j), switches in zip(bonds, setting):
+                if any(switches):
+                    jx, jy, jz = (-on*x for on, x in zip(switches, J))
+                    model.add_exchange(sites[i], sites[j], [0], [[jx, 0, 0], [0, jy, 0], [0, 0, jz]])
+            calc = glc.frequency_moments(model, order=order)
+            calc.add_observable("Sz", glc.spin("z"))
+            result = calc.run()
+            for pair in pairs:
+                i, f = (("Sz", sites[int(k) - 1]) for k in pair)
+                moments = result.frequency_correlation(i, f, [0]).real[2::2]
+                for c in concentrations:
+                    weight = prod(bond_weight(switches, c) for switches in setting)
+                    terms[c, pair].append([weight*m for m in moments])
+        for (c, pair), rows in terms.items():
+            data[names[c]][diagram + pair] = [fsum(column) for column in zip(*rows)]  # n = 2, 4, ...
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

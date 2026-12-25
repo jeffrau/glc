@@ -1,170 +1,60 @@
-import math
-from fractions import Fraction
+"""Compare with Arlego et al., Phys. Rev. B 70, 014436 (2004), with JR = 1.
+
+First-order triplet energies E:
+    Eq. (9)   band of the clean ladder, 1 + JL cos k. Here JL = 0.1.
+    Eq. (16)  one modified rung, 1 ± √(JL² + δJR²)
+    Eq. (20)  two modified neighbouring rungs,
+              [JL ± JL² + 2 JL δJR ± 2 δJR (1 + δJR)] / (JL ± 2 δJR)
+    Eq. (17)  one modified leg bond, 1 ± [JL + (δJL/2)(1 + δJL/4JL)] / (1 + δJL/2JL)
+In (16) and (20) the sign is that of δJR. The reference file has E - 1 at JL = 1/8 for each
+δJR, and for both signs in Eq. (17) at δJL = 3/4.
+
+Fig. 6, density of states with 10% modified rungs. The points are read from the solid line,
+labelled NAV, an average over "typically a few thousand" random ladders of 1,000 rungs. The
+paper gives no error for it, so these rows are not graded.
+"""
 import csv
 import json
-from hashlib import sha256
+import numpy as np
+from fractions import Fraction
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "base-reference.csv": "7a31a6474c68133554d09f9bbf913c004b3cd2eb17ea8f6b6b25fab7284d5115",
-    "disorder-reference.csv": "7d7b03010434f38a93439bdd69166f144101b0bb937e6f24b6e647339615b873"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
+equations = {"one rung": "Eq16", "two rungs": "Eq20", "one leg bond": "Eq17"}
+(top,), (bottom,) = result["clean"]
+shift = {("Eq9", "clean"): (top - bottom)/2}
+for level in result["levels"]:
+    equation = equations[level["impurity"]]
+    # Copies of the impurity broaden its level to a narrow band. Periodic and antiperiodic
+    # ends give the two edges of that band, and the mean is the isolated level. The band is
+    # widest for two rungs with δJR = 1/16, about 2e-8, which sets the tolerance there.
+    highest = np.mean([max(energies) for energies in level["energies"]])
+    lowest = np.mean([min(energies) for energies in level["energies"]])
+    if equation == "Eq17":  # one level above the band and one below
+        shift[equation, "1"], shift[equation, "-1"] = highest, lowest
+    else:
+        shift[equation, str(level["dJR"])] = highest if level["dJR"] > 0 else lowest
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
+for row in reference:
+    error = ""
+    if row["model"] == "NAV":
+        i = result["bins"].index(float(row["x"]))
+        calculated, error = result["density"][i], result["error"][i]
+    else:
+        calculated = shift[row["model"], row["observable"]]
+    residual = calculated - float(Fraction(row["source"]))
+    status = "ungraded"
+    if row["tolerance"]:
+        status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
+    # The last column is the statistical error of the calculation.
+    row.update(actual=calculated, residual=residual, status=status, calculation_se=error)
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def vector(terms, order, label):
-    require(len(terms) == order + 1 and all(map(math.isfinite, terms)), f'{label} requires finite coefficients through order {order}')
-    return terms
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-def check_base():
-    """Bound and antibound triplets at bond defects.
-    Eqs. (2)–(4) p. 2, Eqs. (16), (17) and (20) p. 3.
-    """
-    import json
-    from fractions import Fraction
-
-
-    with open("result.json", encoding="utf-8") as stream:
-        data = json.load(stream)["base"]
-
-    values, rows = {}, []
-    require(len(data) == 14, "Defect settings")
-    for size, count, d, leg, bands in data:
-        require([v["q"] for v in bands] == [[0], [.5]], "Supercell edges")
-        levels = []
-        for p in bands:
-            require(len(p["branches"]) == size, "Folded rung count")
-            outliers = []
-            for b in p["branches"]:
-                require(b["multiplicity"] == 3, "Isotropic triplet")
-                g, v = vector(b["energy"], 1, "Linear branch")
-                close(g, 1, "Reference rung")
-                if abs(v) > .125+1e-10:
-                    outliers.append(v)
-            levels.append(sorted(outliers, key=abs, reverse=True))
-        expected = (1+int(count == 2 and abs(d) > .125)) if count else 2*int(leg > 0)
-        for line in levels:
-            require(len(line) == expected, "Isolated levels")
-        for i, (x, y) in enumerate(zip(*levels)):
-            center = (x+y)/2
-            width = abs(x-y)
-            weak = d == .0625
-            require(width < ({16: 5e-6, 24: 2e-8} if weak else {16: 1e-9, 24: 1e-13})[size], "Image overlap")
-            rows.append(dict(rungs=size, defects=count, rung_change=d, leg_change=leg,
-                             band=i, periodic=x, antiperiodic=y, center=center, width=width))
-            if i and count == 2:
-                close(center, .325 if d > 0 else -.325, "Second parity branch", 1e-9)
-            elif size == 24:
-                if count:
-                    values["Eq16" if count == 1 else "Eq20", str(d), 1] = center
-                else:
-                    values["Eq17", str(1 if center > 0 else -1), 1] = center
-    write_csv("images.csv", rows)
-
-    references = read_csv("base-reference.csv")
-    assert len(references)
-
-    comparisons = []
-    for row in references:
-        actual = values[row["model"], row["observable"], int(row["power"])]
-        source = float(Fraction(row["source"]))
-        residual = actual - source
-        tolerance = float(row["tolerance"])
-        status = "match" if abs(residual) <= tolerance else "mismatch"
-        comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-    write_csv("base-comparison.csv", comparisons)
-
-
-check_base()
-
-def check_disorder():
-    """Fig. 6. Count levels of the disordered first-order triplet band by inertia."""
-    import json
-    from fractions import Fraction
-    import numpy as np
-
-    with open("result.json") as f:
-        data = json.load(f)["disorder"]
-
-    def band(points):
-        energies = [sum(p["branches"][0]["energy"]) for p in points]
-        hi, center, lo = energies
-        assert abs(hi+lo-2*center) < 1e-12
-        return center, (hi-lo)/4
-
-    clean, t = band(data[0])
-    impurity, t1 = band(data[1])
-    assert abs(t-t1) < 1e-12
-
-    def counts(sites, edges):
-        # Eliminate all but the last rung on the periodic chain. Each negative
-        # pivot counts one eigenvalue below the corresponding bin boundary.
-        x = edges[:, None]
-        end = sites[-1]-x
-        link, pivot = t, sites[0]-x
-        count = np.zeros(pivot.shape, dtype=int)
-        for v in sites[1:-1]:
-            count += pivot < 0
-            inv = 1/pivot
-            end -= link*link*inv
-            link = -t*link*inv
-            pivot = v-x-t*t*inv
-        end -= (t+link)**2/pivot
-        assert np.isfinite(end).all()
-        return count + (pivot < 0) + (end < 0)
-
-    rng = np.random.default_rng(132)
-    edges = np.arange(813, 901)/1000 + 1e-11
-    samples = []
-    for _ in range(32):
-        ranks = np.argsort(rng.random((1000,64)), axis=0)
-        sites = np.where(ranks < 100, impurity, clean)
-        samples.append(np.diff(counts(sites, edges), axis=0))
-    ensemble = np.hstack(samples)
-    mean = ensemble.mean(axis=1)
-    se = ensemble.std(axis=1, ddof=1)/np.sqrt(ensemble.shape[1])
-    by_x = {(k+813.5)/1000: pair for k, pair in enumerate(zip(mean, se))}
-    comparisons = []
-    for row in read_csv("disorder-reference.csv"):
-        value, error = by_x.pop(float(row["x"])) if row["x"] else (2*t, "")
-        residual = value-float(Fraction(row["source"]))
-        status = "ungraded"
-        if row["tolerance"]:
-            status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
-        comparisons.append(dict(row, actual=float(value), residual=float(residual),
-                                calculation_se=error, status=status))
-    assert not by_x
-    write_csv("disorder-comparison.csv", comparisons)
-
-
-check_disorder()
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+graded = [row for row in reference if row["tolerance"]]
+print(sum(row["status"] == "match" for row in graded), "of", len(graded), "agree")

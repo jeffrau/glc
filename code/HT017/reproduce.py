@@ -1,31 +1,39 @@
-"""Spin-half antiferromagnetic Heisenberg chain, x = J/T and J = 1."""
-import glc
+"""Burkard, Schneider and Sbierski, Phys. Rev. B 113, 075102 (2026). Spin-1/2 Heisenberg chain.
+
+    H = J Σ_i S_i·S_{i+1},  J = 1.
+High-temperature series through order 12 for the Matsubara correlator of two spins at
+distance d, Eq. (4),
+    G_d(iν) = T ∫∫ dτ dτ' e^{iν(τ-τ')} <T Sᶻ_0(τ) Sᶻ_d(τ')>,  ν = 2πmT.
+At ν = 0 this is the static susceptibility. For large ν the powers of 1/ν² have as coefficients
+the odd frequency moments
+    M_n(d) = <[...[[Sᶻ_0, H], H]..., H] Sᶻ_d>  (n commutators).
+"""
 import json
+import glc
 
-m = glc.model()
-s = m.add_spin(.5)
-link = m.add_exchange(s, s, [1], 1)
-spin = glc.spin("z")
-current = glc.bond_operator(link.bond, [[0,1,0],[-1,0,0],[0,0,0]])
+chain = glc.model()
+spin = chain.add_spin(0.5)
+chain.add_exchange(spin, spin, [1], 1)
+distances = range(13)
 
-# Equal-time correlations and the nearest-neighbor first-moment sum rule.
-calc = glc.high_temperature(m, order=12, symmetry=True)
-calc.add_frequency_moments({"z":spin}, powers=[0])
-r = calc.run(threads=4)
-data = {"equal":[r.frequency_moment_at("z", 0, delta=[d]).real.coefficients for d in range(13)]}
+# The order counts two powers of β that belong to the field, so 14 gives T χ through β¹².
+# "abstract_graphs" calculates each distinct graph once, which suits these long chains.
+calc = glc.high_temperature(chain, order=14, algorithm="abstract_graphs")
+calc.add_expectation("Sz", glc.spin("z"))
+calc.add_susceptibility("Sz", spatial=True)
+result = calc.run(threads=8)
+data = {"chi": [result.susceptibility_at("Sz", delta=[d]).real.coefficients
+                for d in distances],
+        "M": {}}
 
-# The spin continuity equation transfers two commutators to current insertions.
-for p in (1,3,5,7):
-    calc = glc.high_temperature(m, order=10-p, symmetry=True)
-    calc.add_frequency_moments({"j":current}, powers=[p])
-    r = calc.run(threads=4)
-    data[str(p)] = [r.frequency_moment_at("j", p, delta=[d]).real.coefficients for d in range(13)]
+# The paper stops at order 12 and counts each commutator as one order, so M_n is needed
+# through β¹²⁻ⁿ. GLC takes order 2 or more.
+for n in [1, 3, 5, 7, 9, 11]:
+    calc = glc.high_temperature(chain, order=max(2, 12-n), algorithm="abstract_graphs")
+    calc.add_frequency_moments({"Sz": glc.spin("z")}, powers=[n])
+    result = calc.run(threads=8)
+    data["M"][n] = [result.frequency_moment_at("Sz", n, delta=[d]).real.coefficients
+                    for d in distances]
 
-# Only the infinite-temperature coefficient is needed at frequency power 12.
-calc = glc.frequency_moments(m, order=12)
-calc.add_observable("z", spin)
-r = calc.run(threads=1)
-data["infinite"] = [r.frequency_correlation("z", delta=[d]).real for d in range(13)]
-
-with open("result.json","w") as f:
-    json.dump(data, f, allow_nan=False)
+with open("result.json", "w") as f:
+    json.dump(data, f)

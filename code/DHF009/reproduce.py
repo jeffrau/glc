@@ -1,117 +1,60 @@
-import json
-outputs = {}
-"""Square transverse-field Ising model, Eqs. (3), (11) and (15) at d = 2."""
-import json
+"""Coester, Joshi, Vojta and Schmidt, Phys. Rev. B 94, 125109 (2016).
 
-import glc
-
-cell = glc.unit_cell([1, 0], [0, 1])
-cell.add_site([0, 0])
-model = glc.model(cell, spin=0.5, field=[2, 0, 0])  # σˣ = 2Sˣ.
-j = [[0, 0, 0], [0, 0, 0], [0, 0, -4]]  # −σᶻσᶻ = −4 SᶻSᶻ.
-model.add_exchange(glc.neighbours(cell), j)
-calc = glc.high_field(model, order=8, symmetry=True)
-calc.add_observable("mx", glc.spin("x"))  # Along the polarizing field.
-calc.add_excitations(momenta=[[0, 0, 0], [0.25, 0, 0], [0.5, 0, 0]], evaluate_at=0.2)
-result = calc.run(threads=2)
-data = dict(energy=result.energy.coefficients,
-            gap=result.band_series([0, 0, 0]).coefficients)  # Single flip at Γ.
-
-outputs["base"] = data
-
-"""Coester et al., coupled dimers on the simple cubic lattice. J = 1."""
-import json
-import glc
-
-# Each vertex contains a strong dimer. Keep the two layers as distinct spins in one block.
-dimer = glc.block()
-top, bottom = dimer.add_spin(0.5), dimer.add_spin(0.5)
-dimer.add_exchange(top, bottom, 1)
-
-cell = glc.unit_cell([1, 0, 0], [0, 1, 0], [0, 0, 1])
-model = glc.model(cell)
-site = model.add_site(dimer)
-# Orient the cubic links along +x, +y and +z.
-edges = glc.neighbours(cell)
-for spin in (site[top], site[bottom]):
-    for edge in edges:
-        model.add_exchange(spin, spin, edge.reversed().shift, 1)
-
-# Count supports before bridge pruning. Order nine exceeds 600,000 in 3D.
-calc = glc.local_product(model, order=9, limits=dict(max_clusters=4_000_000))
-r = calc.run(threads=1)
-
-outputs["cubic"] = dict(energy=r.energy_per_cell.coefficients, clusters=r['cluster_count'])
-
-"""Coester et al., Eqs. (1), (10) and (14). Coupled Heisenberg dimers at J = 1."""
+Two spin-1/2 models on the hypercubic lattice in d = 1, 2 and 3 dimensions.
+Coupled Heisenberg dimers (CDHM), Eq. (1) with K¹¹ = K²² = K and J = 1,
+    H = J Σ_i S_i1·S_i2 + K Σ_<ij> (S_i1·S_j1 + S_i2·S_j2),
+expanded in k = K/J about singlets on the dimers.
+Transverse-field Ising model (TFIM), Eq. (3) with h = 1,
+    H = -h Σ_i σˣ_i - J Σ_<ij> σᶻ_i σᶻ_j,
+expanded in k = J/h about the polarized state. σ = 2S.
+"""
 import json
 import glc
 
 data = {}
-for d in (1, 2):
+for d in [1, 2, 3]:
     steps = [[int(i == j) for j in range(d)] for i in range(d)]
-    # A separate layer coordinate lets GLC recognize the lattice symmetries.
-    cell = glc.unit_cell([1,0,0], [0,1,0], [0,0,3], dimension=d)
-    a, b = cell.add_site([0,0,0]), cell.add_site([0,0,1])
+    # In three dimensions there are more than the default limit of 100,000 clusters.
+    limits = {"max_clusters": 4_000_000}
+
+    # Coupled dimers. Both spins of a dimer sit at the same lattice point.
+    cell = glc.unit_cell(*steps)
+    a, b = cell.add_site([0]*d), cell.add_site([0]*d)
     model = glc.model(cell, spin=0.5)
-    model.add_exchange(a, b, [0]*d, 1)  # Each dimer starts in a singlet.
+    model.add_exchange(a, b, [0]*d, 1)
     for step in steps:
-        for spin in (a, b):
-            model.add_exchange(spin, spin, step, 1)  # Equal intralayer couplings K.
-
-    # Store nonzero amplitudes to keep the ninth-order triplet waves small.
-    calc = glc.local_product(model, blocks=[[a,b]], order=9, symmetry=True, wave_storage="sparse")
+        model.add_exchange(a, a, step, 1)
+        model.add_exchange(b, b, step, 1)
+    calc = glc.local_product(model, blocks=[[a, b]], order=9, limits=limits)
+    energy = calc.run(threads=8).energy_per_cell
+    # The gap is at Q = (π, ..., π). The paper goes to order 9, which is done here for d = 1
+    # and 2 only.
+    calc = glc.local_product(model, blocks=[[a, b]], order=9 if d < 3 else 8, limits=limits)
     calc.add_excitations()
-    r = calc.run(threads=12)
-    # The gap is at the antiferromagnetic wavevector (π,...,π).
-    band = r.branches([0.5]*d)
-    data[d] = dict(energy=r.energy_per_cell.coefficients, triplet=band)
+    triplet, = calc.run(threads=8).branches([1/2]*d)
+    data[f"CDHM_d{d}"] = {"energy": energy.coefficients, "gap": triplet.energy.coefficients}
 
-outputs["dimers"] = data
-
-"""Coester et al., Eqs. (3), (11) and (15). Ferromagnetic transverse Ising model."""
-import json
-import glc
-
-data = {}
-for d in (1, 2, 3):
-    steps = [[int(i == j) for j in range(d)] for i in range(d)]
+    # Transverse-field Ising model. The gap is at zero momentum.
     cell = glc.unit_cell(*steps)
     cell.add_site([0]*d)
-    # Pauli spins at h = 1. The transverse field is 2 Sx and each bond is -4 Sz Sz.
-    model = glc.model(cell, spin=0.5, field=[2,0,0])
-    model.add_exchange(glc.neighbours(cell), [[0,0,0], [0,0,0], [0,0,-4]])
-    # The cubic lattice already has 499,454 clusters at order eight.
-    limits = dict(max_clusters=4_000_000) if d == 3 else {}
+    model = glc.model(cell, spin=0.5, field=[2, 0, 0])
+    model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -4]])
     calc = glc.high_field(model, order=9, symmetry=True, limits=limits)
     calc.add_excitations()
-    r = calc.run(threads=1)
-    data[d] = dict(energy=r.energy.coefficients, gap=r.band_series([0]*d).coefficients)
+    result = calc.run(threads=8)
+    data[f"TFIM_d{d}"] = {"energy": result.energy.coefficients,
+                          "gap": result.band_series([0]*d).coefficients}
 
-outputs["ising"] = data
-
-"""Coester et al., coupled dimers on the simple cubic lattice. J = 1."""
-import json
-import glc
-
-steps = [[1,0,0],[0,1,0],[0,0,1]]
-cell = glc.unit_cell(*steps)
-a, b = cell.add_site([0,0,0]), cell.add_site([0,0,0])  # Two layers at each cube vertex.
+# A closed ring of six dimers, to examine the energy of the coupled dimers in d = 3.
+cell = glc.unit_cell([12])
+ring = [(cell.add_site([i]), cell.add_site([i])) for i in range(6)]
 model = glc.model(cell, spin=0.5)
-model.add_exchange(a, b, [0,0,0], 1)
-for spin in (a, b):
-    for step in steps:
-        model.add_exchange(spin, spin, step, 1)
-
-# Storing only nonzero amplitudes reduces memory for the triplet.
-# Order eight exceeds 600,000 supports before pruning on the cubic lattice.
-calc = glc.local_product(model, blocks=[[a,b]], order=8, wave_storage="sparse",
-                         limits=dict(max_clusters=2_000_000))
-calc.add_excitations()
-r = calc.run(threads=24)
-band = r.branches([0.5]*3)  # Antiferromagnetic gap.
-
-outputs["triplet"] = dict(energy=r.energy_per_cell.coefficients, triplet=band, clusters=r['cluster_count'])
+for i, (a, b) in enumerate(ring):
+    model.add_exchange(a, b, [0], 1)
+    model.add_exchange(a, ring[(i+1) % 6][0], [0], 1)
+    model.add_exchange(b, ring[(i+1) % 6][1], [0], 1)
+result = glc.local_product(model, blocks=ring, order=7).run()
+data["ring"] = result.energy_per_cell.coefficients
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, allow_nan=False)
+    json.dump(data, f)

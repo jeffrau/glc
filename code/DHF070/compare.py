@@ -1,57 +1,54 @@
-"""Sensitivity to analysis choices. Differences are estimates minus the paper."""
+"""Compare with Oitmaa, Phys. Rev. B 103, 214446 (2021), Fig. 2(a), at J× = 0.2.
+
+The figure shows the ground-state energy per site in units of J: for AF1 a triangle at
+J⊥ = 1.2 and for AF2 a circle at J⊥ = 0.4. "paper" is the centre of the marker and
+"marker_scale" the distance from there to its top, both measured in the figure.
+
+The paper sums the series at λ = 1 with Padé approximants to the energy and to its
+logarithmic derivative, and plots a "subjective average" of them. It does not say which.
+This lists those closest to the diagonal at order 10, and grades none:
+  P46, P55, P64  [4/6], [5/5] and [6/4] approximants to E(λ)
+  D45, D54       [4/5] and [5/4] approximants to E'(λ)/E(λ), with E(1) = E(0) exp ∫₀¹ (E'/E) dλ
+An approximant with a real pole in 0 < λ ≤ 1 gives no energy. The pole is listed instead.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "0c1dfb28123cd33cb8551d23940d8b4f2ade302dbd666b72ba5fd2c2aa181012"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-import glc
 import numpy as np
+import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-# Integrate E′/E from the Ising limit to the isotropic model.
+# Gauss-Legendre points and weights for 0 < λ < 1.
 x, w = np.polynomial.legendre.leggauss(80)
+x, w = (x + 1)/2, w/2
+
+table = []
+for row in reference:
+    paper = float(row["source"])
+    series = glc.Series(result[row["phase"]])
+    for method, L, M in [("P", 4, 6), ("P", 5, 5), ("P", 6, 4), ("D", 4, 5), ("D", 5, 4)]:
+        fit = series.pade(L, M) if method == "P" else series.dlog_pade(L, M)
+        poles = sorted(p.real for p in fit.poles if abs(p.imag) < 1e-9 and 0 < p.real <= 1)
+        if poles:
+            energy = None
+        elif method == "P":
+            energy = fit.evaluate(1)
+        else:
+            energy = series.coefficients[0]*np.exp(w @ [fit.evaluate(p) for p in x])
+        table.append({
+            "phase": row["phase"], "fit": f"{method}{L}{M}", "paper": paper,
+            "marker_scale": row["marker_scale"], "energy": energy,
+            "difference": None if poles else energy - paper,
+            "blocking_pole": poles[0] if poles else None})
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.writer(f)
-    out.writerow(["phase", "method", "L", "M", "paper", "marker_scale", "energy", "difference", "blocking_pole"])
-    for row in rows:
-        phase = row["phase"]
-        case = data[phase]
-        assert case["rung"] == float(row["rung"]) and case["cross"] == float(row["cross"])
-        a = glc.Series(case["energy"])
-        assert a.order == 10
-        target = float(row["source"])
-        for method, degrees in [("Pade", [4, 5, 6]), ("Dlog", [4, 5])]:
-            for l in degrees:
-                m = 10 - l - int(method == "Dlog")
-                fit = a.pade(l, m) if method == "Pade" else a.dlog_pade(l, m)
-                poles = sorted(z.real for z in fit.poles if abs(z.imag) < 1e-9 and 0 < z.real <= 1)
-                value = delta = None
-                if not poles:
-                    if method == "Pade":
-                        value = fit.evaluate(1)
-                    else:
-                        integral = w @ [fit.evaluate(t) for t in (x+1)/2] / 2
-                        value = a.coefficients[0] * np.exp(integral)
-                    delta = value - target
-                out.writerow([phase, method, l, m, target, row["marker_scale"], value, delta,
-                              poles[0] if poles else None])
+    writer = csv.DictWriter(f, table[0])
+    writer.writeheader()
+    writer.writerows(table)
+inside = sum(t["energy"] is not None and abs(t["difference"]) <= float(t["marker_scale"])
+             for t in table)
+print(inside, "of", len(table), "approximants fall within marker_scale of the paper,",
+      sum(t["energy"] is None for t in table), "have a pole")

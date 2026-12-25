@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0158 · The specific heat of planar spin models · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0158">Classical LCE</a> / P0158</div>
+  <h1>The specific heat of planar spin models</h1>
+  <p>M. Ferer, A. Hamid Aidinejad, M. J. Velgakis</p>
+  <p class="pub">J. Appl. Phys. 55, 2438 (1984)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1063/1.333687">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 12 coefficients · 4 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Reduced log partition function · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>12</td><td>4</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Eqs. (2) and (3), p. 2438</h2>
+    <p>The inferred spin scale accounts for the leading terms. Powers ten to thirteen disagree beyond rounding, with a maximum absolute difference about 0.001285. A constant spin rescaling would also change the lower orders. The cause remains open.</p>
+<p>The uniform series uses exact rational arithmetic. Decimal entries allow half a unit in the last printed place.</p>    <a href="../data/P0158-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+  <figcaption>Reduced log partition function · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Reduced log partition function · $K^n$">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>3.0</td><td>3</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>3</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>4</td><td>8.58</td><td>8.58</td><td>0</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>5</td><td>18.24</td><td>18.24</td><td>0</td><td>0.005</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>6</td><td>38.1812244898</td><td>38.1812244897<small>9592</small></td><td>−4.0816 × 10<sup>−12</sup></td><td>5 × 10<sup>−11</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>7</td><td>78.2889795918</td><td>78.2889795918<small>3673</small></td><td>3.6735 × 10<sup>−11</sup></td><td>5 × 10<sup>−11</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>8</td><td>153.212840816</td><td>153.212840816<small>3265</small></td><td>3.2653 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>9</td><td>270.679945578</td><td>270.679945578<small>2313</small></td><td>2.3129 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">373.0451263<span class="differs">11</span></td><td>373.0451263<u>22</u><small>4345</small></td><td>1.1435 × 10<sup>−8</sup></td><td>5 × 10<sup>−10</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>11</td><td class="outside-reference" title="Red digits differ from the underlined ones">107.021865<span class="differs">218</span></td><td>107.021865<u>499</u><small>8434</small></td><td>2.8184 × 10<sup>−7</sup></td><td>5 × 10<sup>−10</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1972.3307<span class="differs">6986</span></td><td>−1972.3307<u>8067</u><small>1210</small></td><td>−1.0811 × 10<sup>−5</sup></td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>13</td><td class="outside-reference" title="Red digits differ from the underlined ones">−10967.8<span class="differs">39831</span>0</td><td>−10967.8<u>41115</u>9<small>5414</small></td><td>−0.001285</td><td>5 × 10<sup>−8</sup></td><td>outside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Triangular free energy of spins on a sphere with planar exchange. The series inside the bracket starts at power two after applying the prefactor. The first coefficient fixes the squared spin radius to three for the uniform sphere, since the second-order pressure is three bonds times one half times two component variances squared. The remaining coefficients test that convention. The authors’ Ref. 5, Table I on p. 315, states the same spin normalization. With unit variance in each active component the triangle has weight two. Two triangles per spin then give four at third order, confirming the coupling scale independently.</summary>
+      <p class="pub">Eqs. (2) and (3), p. 2438</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0158/calculation.zip" download="P0158.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Ferer, Aidinejad and Velgakis, J. Appl. Phys. 55, 2438 (1984), Eqs. (2) and (3).</span>
+
+<span class="sd">Classical XY model on the triangular lattice: three-component spins with</span>
+<span class="sd">    -βH = K Σ_&lt;ij&gt; (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j),  K = J/kT.</span>
+<span class="sd">The spins here have length one. The paper uses length √3 (see compare.py).</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">classical_spin</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+
+<span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renormalized_high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">13</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
+<span class="n">log_Z</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">log_partition</span><span class="p">()</span><span class="o">.</span><span class="n">coefficients</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"log Z"</span><span class="p">:</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">log_Z</span><span class="p">]}</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Ferer, Aidinejad and Velgakis, J. Appl. Phys. 55, 2438 (1984), Eq. (2).</span>
+
+<span class="sd">The equation gives -βF per spin in powers of K. The paper does not state the length of the spins.</span>
+<span class="sd">The first term, 3K², requires √3, the length used in the authors' earlier paper,</span>
+<span class="sd">Phys. Rev. B 27, 314 (1983). Going from unit spins to length √3 replaces K by 3K.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"tri_xy"</span><span class="p">,</span> <span class="s2">"logz"</span><span class="p">):</span> <span class="p">[</span><span class="mi">3</span><span class="o">**</span><span class="n">n</span> <span class="o">*</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"log Z"</span><span class="p">])]}</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0158.csv" download>Readings (CSV)</a><a href="../data/P0158.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

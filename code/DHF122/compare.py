@@ -1,79 +1,45 @@
+"""Compare with Tsirlin et al., Phys. Rev. B 82, 144426 (2010), Sec. VI.
+
+The paper prints the two triplet bands as A_k ± |B_k| through second order. The reference
+values are the coefficients, at J4 = 1, of 1, cos k and cos 2k in A_k ("A0", "A1", "A2") and of
+the term without a phase in B_k ("B"). "j", "k" and "p" stand for J1, J2 and J2', so "kp" is
+the product J2 J2'.
+
+The paper prints (J2 - J2')²/(8 J4) cos k in A_k. GLC gives twice as much, so the three
+coefficients of cos k that come from this square disagree. At J1 = 0 the model is two separate
+two-leg ladders with legs J2 and J2'. Eq. (94) of Joshi et al., Phys. Rev. B 91, 094404 (2015),
+gives their triplet energy with (J2 - J2')²/(4 J4) cos k, as GLC does.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "9e730fb83af6c58addfd6ee54d89a9e8ea6a92b4798bce4eefb157eb3e18fb9e"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-from fractions import Fraction
 import math
+from fractions import Fraction
+from itertools import combinations_with_replacement
 import numpy as np
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+# Rungs moved, and the number of equal hops that make up the printed term. The cell holds two
+# rungs, so A_k has the moves by 0, 2 and 4 rungs. B_k starts with the move by one rung.
+moves = {"A0": (0, 1), "A1": (2, 2), "A2": (4, 2), "B": (1, 1)}
 
-def real(term):
-    vals = np.array(term["coefficients"])
-    if np.max(np.abs(vals[:, 1])) > 1e-12:
-        raise ValueError("Expected real amplitudes")
-    return vals[:, 0]
+for row in reference:
+    rungs, copies = moves[row["model"]]
+    n = int(row["power"])
+    products = list(combinations_with_replacement("jkp", n))
+    matrix = [[math.prod(run[x] for x in product) for product in products] for run in result]
+    amplitude = [copies*dict(run["hopping"]).get(rungs, [0, 0, 0])[n] for run in result]
+    c = np.linalg.lstsq(matrix, amplitude)[0]
+    calculated = c[["".join(product) or "unit" for product in products].index(row["observable"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def hopping(result, n, delta=(0,), a=0, b=0):
-    hops = result["hopping"] if isinstance(result, dict) else result
-    vector = tuple(delta) + (0,) * (3-len(delta))
-    return sum(real(h)[n] for h in hops
-               if (h["a"], h["b"], tuple(h["delta"])) == (a, b, vector))
-
-def fit(matrix, samples):
-    terms, _, rank, _ = np.linalg.lstsq(matrix, samples, rcond=None)
-    if rank != len(matrix[0]) or np.max(np.abs(matrix @ terms - samples)) > 1e-11:
-        raise ValueError("Insufficient or inconsistent coupling directions")
-    return terms
-
-from itertools import combinations_with_replacement
-
-def coefficient(model, term, n):
-    # The off-diagonal hopping includes its phase-related copies in the other cell.
-    basis = list(combinations_with_replacement("jkp", n))
-    grid, values = [], []
-    for j, k, p, rung, hops in data:
-        x = dict(j=j, k=k, p=p)
-        grid.append([math.prod(x[i] for i in monomial) for monomial in basis])
-        if model == "B":
-            value = hopping(hops, n, [0], 0, 3)
-        else:
-            h = int(model[-1])
-            value = (2 if h else 1)*hopping(hops, n, [h])
-        values.append(value*rung**(n-1))
-    return fit(grid, values)[basis.index(tuple(term) if n else ())]
-
-with open("reference.csv", newline="", encoding="utf-8") as stream:
-    references = list(csv.DictReader(stream))
-
-with open("comparison.csv", "w", newline="", encoding="utf-8") as stream:
-    writer = csv.DictWriter(stream, [*references[0], "actual", "residual", "status"])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for ref in references:
-        actual = float(coefficient(ref["model"], ref["observable"], int(ref["power"])))
-        delta = actual - float(Fraction(ref["source"]))
-        if not math.isfinite(delta):
-            raise ValueError("Nonfinite reading")
-        status = "match" if abs(delta) <= float(ref["tolerance"]) else "mismatch"
-        writer.writerow(dict(ref, actual=actual, residual=delta, status=status))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

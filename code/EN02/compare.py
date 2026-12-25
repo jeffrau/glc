@@ -1,35 +1,38 @@
+"""Compare with Singh, Melko and Oitmaa, Phys. Rev. B 86, 075106 (2012), supplement.
+
+  high_line    Table I,   coefficients of (J/h)ⁿ per unit length of the boundary
+  low_line     Table II,  coefficients of (h/J)ⁿ per unit length of the boundary
+  high_corner  Table III, coefficients of (J/h)ⁿ from corners
+  low_corner   Table IV,  coefficients of (h/J)ⁿ from corners
+The paper adds the entropies of two opposite quadrants and subtracts those of two half planes.
+That leaves two corners. The paper calls the result a single corner, but Tables III and IV list the
+sum of two. Later papers with Singh as an author say so: Phys. Rev. Lett. 110, 135702, note 21, for
+the coefficient of the logarithm, and arXiv:1406.0185, note 38, for the series. GLC gives one corner.
+
+At low field the line terms and all but one of the corner terms differ from the print beyond its
+last digit. The first line term is exactly 1/18432 = 5.425347e-5, against 5.425349e-5 in Table II:
+two neighbours across the boundary flip together with the amplitude 1/48 - (1/8)² = 1/192 in units
+of (h/J)², and S_2 = 2 (1/192)². The reason for the differences at higher powers is not known.
+"""
 import csv
 import json
-from fractions import Fraction as F
-from decimal import Decimal
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "e6f0c237fdeeeb516f6615334037816eb5b1be6ace9cb3e476a18eb35cf96404":
-    raise ValueError("Changed reference inventory in reference.csv")
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def value(model, observable, n):
-    # Tables III and IV give the sum for two right angles. GLC returns one.
-    # See arXiv:1406.0185v2, note 38. Straight boundaries need no factor.
-    return data[observable][n] * (2 if observable in ("high_corner", "low_corner") else 1)
+corners = 2  # in Tables III and IV
+for row in reference:
+    calculated = result[row["observable"]][int(row["power"])]
+    if row["observable"].endswith("corner"):
+        calculated *= corners
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        bound = Decimal(tol)
-        diff = Decimal(str(actual)) - Decimal(source)
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

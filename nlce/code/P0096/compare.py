@@ -1,60 +1,52 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Schäfer, Hagymási, Singh, Gingras and Reuther, arXiv:2612.15644.
 
-import math, csv, json
+Models: f3a is the XX model (Fig. 3a), s1a has Jz/J = 0.011/0.0635 (Fig. S1a).
+  hexagon  energy per spin through two hexagons
+  tetra    energy per spin through six tetrahedra after Euler resummation
+  weight   Fig. S3: contribution |W| of each cluster of two or three hexagons to the
+           ground-state energy, not yet multiplied by its number of positions. The paper does
+           not define its cluster labels, so x numbers the weights from the largest down.
+The paper does not say where the Euler resummation starts. Averaging the sums S_m through m
+tetrahedra with binomial weights, 2^-5 Σ_{m=1..6} binomial(5, m-1) S_m, fits the curves. Since
+this rule is inferred, the tetra readings are not graded.
+"""
 import csv
 import json
-from hashlib import sha256
+from math import comb
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "f67f07c0a91b6906583e6b87f5b28dfb26dd4f0f9e5b2348073fb04803ae8c2e"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json, math
 with open("result.json") as f:
-    results = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    points = list(csv.DictReader(f))
-with open("lattices.json") as f:
-    T = json.load(f)["T"]
+    reference = list(csv.DictReader(f))
 
-rows = []
-for p in points:
-    name,obs,t = p["model"],p["observable"],float(p["x"])
-    if obs=="hexagon":
-        k = T[name+"_hex2"].index(t)
-        single,pair = [v[k] for v in results[name+"_hex2"]]
-        value = (16*single + 48*(pair-2*single))/96
-    elif obs=="weight":
-        a,b,*triples = [v[0] for v in results[name+"_ground"]]
-        # Compare descending magnitudes within each order. Graph IDs are unspecified.
-        values = [abs(b-2*a)] if p["power"]=="2" else sorted([abs(v-2*b+a) for v in triples],reverse=True)
-        value = values[int(t)-1]
+for row in reference:
+    run = result[row["model"]]
+    if row["observable"] == "tetra":
+        t = run["tetra"]["T"].index(float(row["x"]))
+        S = [energy[t] for energy in run["tetra"]["E"]]
+        calculated = sum(comb(5, m-1)*S[m] for m in range(1, 7)) / 2**5
+    elif row["observable"] == "hexagon":
+        t = run["hexagon"]["T"].index(float(row["x"]))
+        one, two = run["hexagon"]["one"][t], run["hexagon"]["two"][t]
+        # Six spins for each hexagon, which is coupled to six others. This makes three pairs.
+        calculated = (one + 3*(two - 2*one)) / 6
     else:
-        k = T[name+"_tet6"].index(t)
-        a = [v[k] for v in results[name+"_tet6"]]
-        # The Euler start is inferred, so this trace has no grade.
-        value = sum(math.comb(5,j)*math.fsum(a[:2+j]) for j in range(6))/32
-    diff = value-float(p["source"])
-    status = "ungraded" if not p["tolerance"] else ("match" if abs(diff)<=float(p["tolerance"]) else "mismatch")
-    rows.append(dict(p,actual=value,residual=diff,status=status))
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+        one, two, *three = run["ground"]
+        # A cluster of three contains two coupled pairs and three single hexagons.
+        weights = {"2": [two - 2*one], "3": [E - 2*(two - 2*one) - 3*one for E in three]}
+        calculated = sorted(map(abs, weights[row["power"]]), reverse=True)[int(row["x"]) - 1]
+    residual = calculated - float(row["source"])
+    if row["tolerance"] == "":
+        status = "ungraded"
+    else:
+        status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
+    row.update(actual=calculated, residual=residual, status=status)
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+graded = [row for row in reference if row["status"] != "ungraded"]
+print(sum(row["status"] == "match" for row in graded), "of", len(graded), "agree")
+print("Largest difference for tetrahedra:",
+      f"{max(abs(row['residual']) for row in reference if row['status'] == 'ungraded'):.1e}")

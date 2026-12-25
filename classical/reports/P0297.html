@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0297 · High-temperature series expansions for random Potts models · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0297">Classical LCE</a> / P0297</div>
+  <h1>High-temperature series expansions for random Potts models</h1>
+  <p>M. Hellmund, W. Janke</p>
+  <p class="pub">arXiv:cond-mat/0502152 (2005)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.5488/cmp.8.1.59">DOI</a><a href="https://arxiv.org/abs/cond-mat/0502152">arXiv</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 27 figure samples · Within tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Ising · normalized ratios</td><td>Paired</td><td>15</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Ising · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Ising · unscaled ratios</td><td>Paired</td><td>2</td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td>Four-state Potts · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>6</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{6}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>2</td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td>Four-state Potts · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>4</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Figs. 3 and 5 and Table 2</h2>
+    <p>The printed terms tested agree within their stated precision.</p>
+<p>Vector path vertices at the reciprocal orders use 706.8 and 744.1 points per vertical unit. The allowances cover line width, coordinate precision and pure-scale rounding, then both readings for a quotient. The shared denominator correlates the relative points.</p>    <a href="../data/P0297-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (5)</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-2">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M66.767 35v5 M66.767 211v-5" stroke="currentColor"/>
+  <text x="66.767" y="229">0.05</text>
+  <path d="M146.851 35v5 M146.851 211v-5" stroke="currentColor"/>
+  <text x="146.851" y="229">0.1</text>
+  <path d="M226.934 35v5 M226.934 211v-5" stroke="currentColor"/>
+  <text x="226.934" y="229">0.15</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">0.2</text>
+  <path d="M58 176.721h5 M320 176.721h-5" stroke="currentColor"/>
+  <text x="51" y="181.521" class="ordinate">1.02</text>
+  <path d="M58 138.276h5 M320 138.276h-5" stroke="currentColor"/>
+  <text x="51" y="143.076" class="ordinate">1.03</text>
+  <path d="M58 99.832h5 M320 99.832h-5" stroke="currentColor"/>
+  <text x="51" y="104.632" class="ordinate">1.04</text>
+  <path d="M58 61.388h5 M320 61.388h-5" stroke="currentColor"/>
+  <text x="51" y="66.188" class="ordinate">1.05</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 75.665,201.562 80.899,196.002 86.788,195.285 93.462,188.105 101.089,187.028 109.889,177.874 120.156,176.438 132.29,163.52 146.851,161.719 164.647,142.519 186.893,140.365 215.494,108.6 253.629,105.728 307.018,43.808 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M66.767 35v5 M66.767 211v-5" stroke="currentColor"/>
+  <text x="66.767" y="229">0.05</text>
+  <path d="M146.851 35v5 M146.851 211v-5" stroke="currentColor"/>
+  <text x="146.851" y="229">0.1</text>
+  <path d="M226.934 35v5 M226.934 211v-5" stroke="currentColor"/>
+  <text x="226.934" y="229">0.15</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">0.2</text>
+  <path d="M58 176.721h5 M320 176.721h-5" stroke="currentColor"/>
+  <text x="51" y="181.521" class="ordinate">1.02</text>
+  <path d="M58 138.276h5 M320 138.276h-5" stroke="currentColor"/>
+  <text x="51" y="143.076" class="ordinate">1.03</text>
+  <path d="M58 99.832h5 M320 99.832h-5" stroke="currentColor"/>
+  <text x="51" y="104.632" class="ordinate">1.04</text>
+  <path d="M58 61.388h5 M320 61.388h-5" stroke="currentColor"/>
+  <text x="51" y="66.188" class="ordinate">1.05</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.249 75.665,201.52 80.899,196.068 86.788,195.193 93.462,188.185 101.089,187.112 109.889,177.786 120.156,176.439 132.29,163.448 146.851,161.74 164.647,142.453 186.893,140.313 215.494,108.661 253.629,105.799 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Coefficient ratio in indicated scale)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 75.665,43.721 80.899,43.721 86.788,43.721 93.462,43.721 101.089,43.721 109.889,43.721 120.156,43.721 132.29,43.721 146.851,43.721 164.647,43.721 186.893,43.721 215.494,43.721 253.629,43.721 307.018,43.721 307.018,202.279 253.629,202.279 215.494,202.279 186.893,202.279 164.647,202.279 146.851,202.279 132.29,202.279 120.156,202.279 109.889,202.279 101.089,202.279 93.462,202.279 86.788,202.279 80.899,202.279 75.665,202.279 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 75.665,43.721 80.899,43.721 86.788,43.721 93.462,43.721 101.089,43.721 109.889,43.721 120.156,43.721 132.29,43.721 146.851,43.721 164.647,43.721 186.893,43.721 215.494,43.721 253.629,43.721 307.018,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.665,202.279 80.899,202.279 86.788,202.279 93.462,202.279 101.089,202.279 109.889,202.279 120.156,202.279 132.29,202.279 146.851,202.279 164.647,202.279 186.893,202.279 215.494,202.279 253.629,202.279 307.018,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M66.767 35v5 M66.767 211v-5" stroke="currentColor"/>
+  <text x="66.767" y="229">0.05</text>
+  <path d="M146.851 35v5 M146.851 211v-5" stroke="currentColor"/>
+  <text x="146.851" y="229">0.1</text>
+  <path d="M226.934 35v5 M226.934 211v-5" stroke="currentColor"/>
+  <text x="226.934" y="229">0.15</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">0.2</text>
+  <path d="M58 195.072h5 M320 195.072h-5" stroke="currentColor"/>
+  <text x="51" y="199.872" class="ordinate">−5</text>
+  <path d="M58 159.036h5 M320 159.036h-5" stroke="currentColor"/>
+  <text x="51" y="163.836" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 86.964h5 M320 86.964h-5" stroke="currentColor"/>
+  <text x="51" y="91.764" class="ordinate">2.5</text>
+  <path d="M58 50.928h5 M320 50.928h-5" stroke="currentColor"/>
+  <text x="51" y="55.728" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">1/n</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,121.853 75.665,121.444 80.899,125.46 86.788,119.56 93.462,126.003 101.089,126.172 109.889,119.72 120.156,123.061 132.29,120.297 146.851,123.766 164.647,120.544 186.893,121.053 215.494,125.271 253.629,125.645 307.018,119.734 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Ising · normalized ratios, Ising, p = 0. Comparison allowance on the difference plot (±0.00055).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-17">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 178.215h5 M320 178.215h-5" stroke="currentColor"/>
+  <text x="51" y="183.015" class="ordinate">0.978</text>
+  <path d="M58 135.51h5 M320 135.51h-5" stroke="currentColor"/>
+  <text x="51" y="140.31" class="ordinate">0.98</text>
+  <path d="M58 92.805h5 M320 92.805h-5" stroke="currentColor"/>
+  <text x="51" y="97.605" class="ordinate">0.982</text>
+  <path d="M58 50.1h5 M320 50.1h-5" stroke="currentColor"/>
+  <text x="51" y="54.9" class="ordinate">0.984</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="17 18" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,89.329 307.018,44.294 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="19 20" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 307.018,81.828 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 178.215h5 M320 178.215h-5" stroke="currentColor"/>
+  <text x="51" y="183.015" class="ordinate">0.978</text>
+  <path d="M58 135.51h5 M320 135.51h-5" stroke="currentColor"/>
+  <text x="51" y="140.31" class="ordinate">0.98</text>
+  <path d="M58 92.805h5 M320 92.805h-5" stroke="currentColor"/>
+  <text x="51" y="97.605" class="ordinate">0.982</text>
+  <path d="M58 50.1h5 M320 50.1h-5" stroke="currentColor"/>
+  <text x="51" y="54.9" class="ordinate">0.984</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="17 18" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,88.986 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="19 20" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.196 307.018,81.666 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Coefficient ratio in indicated scale)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 307.018,43.721 307.018,202.279 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 307.018,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 307.018,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 189.066h5 M320 189.066h-5" stroke="currentColor"/>
+  <text x="51" y="193.866" class="ordinate">−1</text>
+  <path d="M58 156.033h5 M320 156.033h-5" stroke="currentColor"/>
+  <text x="51" y="160.833" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 89.967h5 M320 89.967h-5" stroke="currentColor"/>
+  <text x="51" y="94.767" class="ordinate">0.5</text>
+  <path d="M58 56.934h5 M320 56.934h-5" stroke="currentColor"/>
+  <text x="51" y="61.734" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">1/n</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="17 18" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="121.94" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="121.225" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="19 20" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="122.741" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="122.499" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, p = 0.25, relative to order 5</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, p = 0.5, relative to order 5</span>
+</div>
+  <figcaption>Ising · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. Comparison allowance on the difference plot (±0.0012).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-21">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 172.754h5 M320 172.754h-5" stroke="currentColor"/>
+  <text x="51" y="177.554" class="ordinate">1.12</text>
+  <path d="M58 125.023h5 M320 125.023h-5" stroke="currentColor"/>
+  <text x="51" y="129.823" class="ordinate">1.13</text>
+  <path d="M58 77.291h5 M320 77.291h-5" stroke="currentColor"/>
+  <text x="51" y="82.091" class="ordinate">1.14</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="21 22" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 307.018,43.849 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 172.754h5 M320 172.754h-5" stroke="currentColor"/>
+  <text x="51" y="177.554" class="ordinate">1.12</text>
+  <path d="M58 125.023h5 M320 125.023h-5" stroke="currentColor"/>
+  <text x="51" y="129.823" class="ordinate">1.13</text>
+  <path d="M58 77.291h5 M320 77.291h-5" stroke="currentColor"/>
+  <text x="51" y="82.091" class="ordinate">1.14</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="21 22" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.221 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Coefficient ratio in indicated scale)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 307.018,43.721 307.018,202.279 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 307.018,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 307.018,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 195.072h5 M320 195.072h-5" stroke="currentColor"/>
+  <text x="51" y="199.872" class="ordinate">−5</text>
+  <path d="M58 159.036h5 M320 159.036h-5" stroke="currentColor"/>
+  <text x="51" y="163.836" class="ordinate">−2.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 86.964h5 M320 86.964h-5" stroke="currentColor"/>
+  <text x="51" y="91.764" class="ordinate">2.5</text>
+  <path d="M58 50.928h5 M320 50.928h-5" stroke="currentColor"/>
+  <text x="51" y="55.728" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">1/n</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="21 22" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,121.249 307.018,119.114 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Ising · unscaled ratios, Ising, p = 0.75. Comparison allowance on the difference plot (±0.00055).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-23">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M71.1 35v5 M71.1 211v-5" stroke="currentColor"/>
+  <text x="71.1" y="229">0.13</text>
+  <path d="M162.8 35v5 M162.8 211v-5" stroke="currentColor"/>
+  <text x="162.8" y="229">0.14</text>
+  <path d="M254.5 35v5 M254.5 211v-5" stroke="currentColor"/>
+  <text x="254.5" y="229">0.15</text>
+  <path d="M58 202.944h5 M320 202.944h-5" stroke="currentColor"/>
+  <text x="51" y="207.744" class="ordinate">0.966</text>
+  <path d="M58 167.17h5 M320 167.17h-5" stroke="currentColor"/>
+  <text x="51" y="171.97" class="ordinate">0.9665</text>
+  <path d="M58 131.395h5 M320 131.395h-5" stroke="currentColor"/>
+  <text x="51" y="136.195" class="ordinate">0.967</text>
+  <path d="M58 95.62h5 M320 95.62h-5" stroke="currentColor"/>
+  <text x="51" y="100.42" class="ordinate">0.9675</text>
+  <path d="M58 59.845h5 M320 59.845h-5" stroke="currentColor"/>
+  <text x="51" y="64.645" class="ordinate">0.968</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="23" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="45.399" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="201.563" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M71.1 35v5 M71.1 211v-5" stroke="currentColor"/>
+  <text x="71.1" y="229">0.13</text>
+  <path d="M162.8 35v5 M162.8 211v-5" stroke="currentColor"/>
+  <text x="162.8" y="229">0.14</text>
+  <path d="M254.5 35v5 M254.5 211v-5" stroke="currentColor"/>
+  <text x="254.5" y="229">0.15</text>
+  <path d="M58 202.944h5 M320 202.944h-5" stroke="currentColor"/>
+  <text x="51" y="207.744" class="ordinate">0.966</text>
+  <path d="M58 167.17h5 M320 167.17h-5" stroke="currentColor"/>
+  <text x="51" y="171.97" class="ordinate">0.9665</text>
+  <path d="M58 131.395h5 M320 131.395h-5" stroke="currentColor"/>
+  <text x="51" y="136.195" class="ordinate">0.967</text>
+  <path d="M58 95.62h5 M320 95.62h-5" stroke="currentColor"/>
+  <text x="51" y="100.42" class="ordinate">0.9675</text>
+  <path d="M58 59.845h5 M320 59.845h-5" stroke="currentColor"/>
+  <text x="51" y="64.645" class="ordinate">0.968</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="23" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="43.721" r="2.1" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="202.279" r="2.1" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Coefficient ratio in indicated scale)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <path d="M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4" fill="none" stroke="#163d65" stroke-width=".9" opacity=".48"/>
+  <path d="M189.0,43.721V202.279m-2,0h4M189.0,43.721m-2,0h4" fill="none" stroke="#a73f1b" stroke-width=".9" opacity=".48"/>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M71.1 35v5 M71.1 211v-5" stroke="currentColor"/>
+  <text x="71.1" y="229">0.13</text>
+  <path d="M162.8 35v5 M162.8 211v-5" stroke="currentColor"/>
+  <text x="162.8" y="229">0.14</text>
+  <path d="M254.5 35v5 M254.5 211v-5" stroke="currentColor"/>
+  <text x="254.5" y="229">0.15</text>
+  <path d="M58 189.066h5 M320 189.066h-5" stroke="currentColor"/>
+  <text x="51" y="193.866" class="ordinate">−1</text>
+  <path d="M58 156.033h5 M320 156.033h-5" stroke="currentColor"/>
+  <text x="51" y="160.833" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 89.967h5 M320 89.967h-5" stroke="currentColor"/>
+  <text x="51" y="94.767" class="ordinate">0.5</text>
+  <path d="M58 56.934h5 M320 56.934h-5" stroke="currentColor"/>
+  <text x="51" y="61.734" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">1/n</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="23" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="121.45" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="24" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="189.0" cy="123.661" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#163d65" stroke-width="1.6" fill="none"/></svg><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0, relative to order 6</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><circle cx="16" cy="5" r="2.5" stroke="#a73f1b" stroke-width="1.6" fill="none"/></svg><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.25, relative to order 6</span>
+</div>
+  <figcaption>Four-state Potts · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>6</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{6}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. Comparison allowance on the difference plot (±0.0012).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-25">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 155.854h5 M320 155.854h-5" stroke="currentColor"/>
+  <text x="51" y="160.654" class="ordinate">1.02</text>
+  <path d="M58 95.559h5 M320 95.559h-5" stroke="currentColor"/>
+  <text x="51" y="100.359" class="ordinate">1.04</text>
+  <path d="M58 35.264h5 M320 35.264h-5" stroke="currentColor"/>
+  <text x="51" y="40.064" class="ordinate">1.06</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="25 26" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,170.627 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="27 28" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.269 307.018,55.213 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Coefficient ratio in indicated scale</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 155.854h5 M320 155.854h-5" stroke="currentColor"/>
+  <text x="51" y="160.654" class="ordinate">1.02</text>
+  <path d="M58 95.559h5 M320 95.559h-5" stroke="currentColor"/>
+  <text x="51" y="100.359" class="ordinate">1.04</text>
+  <path d="M58 35.264h5 M320 35.264h-5" stroke="currentColor"/>
+  <text x="51" y="40.064" class="ordinate">1.06</text>
+  <text x="189" y="254" class="abscissa">1/n</text>
+  <g data-lines="25 26" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,170.658 307.018,43.732 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="27 28" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 307.018,55.168 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against 1/n">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Coefficient ratio in indicated scale)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 307.018,43.721 307.018,202.279 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 307.018,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 307.018,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M92.225 35v5 M92.225 211v-5" stroke="currentColor"/>
+  <text x="92.225" y="229">0.145</text>
+  <path d="M141.793 35v5 M141.793 211v-5" stroke="currentColor"/>
+  <text x="141.793" y="229">0.15</text>
+  <path d="M191.36 35v5 M191.36 211v-5" stroke="currentColor"/>
+  <text x="191.36" y="229">0.155</text>
+  <path d="M240.928 35v5 M240.928 211v-5" stroke="currentColor"/>
+  <text x="240.928" y="229">0.16</text>
+  <path d="M290.495 35v5 M290.495 211v-5" stroke="currentColor"/>
+  <text x="290.495" y="229">0.165</text>
+  <path d="M58 189.066h5 M320 189.066h-5" stroke="currentColor"/>
+  <text x="51" y="193.866" class="ordinate">−1</text>
+  <path d="M58 156.033h5 M320 156.033h-5" stroke="currentColor"/>
+  <text x="51" y="160.833" class="ordinate">−0.5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 89.967h5 M320 89.967h-5" stroke="currentColor"/>
+  <text x="51" y="94.767" class="ordinate">0.5</text>
+  <path d="M58 56.934h5 M320 56.934h-5" stroke="currentColor"/>
+  <text x="51" y="61.734" class="ordinate">1</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">1/n</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="25 26" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.694" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="123.25" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="27 28" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.225" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="122.008" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.5, relative to order 5</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.6, relative to order 5</span>
+</div>
+  <figcaption>Four-state Potts · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. Comparison allowance on the difference plot (±0.0012).</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+  <figcaption>Ising · normalized ratios.</figcaption>
+  <div class="table-wrap"><table aria-label="Ising · normalized ratios">
+  <thead><tr><th scope="col">1/n</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>0.05263157894736842</td><td>1.0133<small>518</small></td><td>1.0133<small>59758193434</small></td><td>7.9582 × 10<sup>−6</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>0.05555555555555555</td><td>1.0135<small>385</small></td><td>1.0135<small>492950479086</small></td><td>1.0795 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>0.058823529411764705</td><td>1.0149<small>845</small></td><td>1.0149<small>67431112188</small></td><td>−1.7069 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>0.0625</td><td>1.0151<small>712</small></td><td>1.0151<small>950628398725</small></td><td>2.3863 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>0.06666666666666667</td><td>1.0170<small>388</small></td><td>1.0170<small>179661759124</small></td><td>−2.0834 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>0.07142857142857142</td><td>1.0173<small>190</small></td><td>1.0172<small>969950947957</small></td><td>−2.2005 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>0.07692307692307693</td><td>1.0197<small>001</small></td><td>1.0197<small>228524091584</small></td><td>2.2752 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>0.08333333333333333</td><td>1.0200<small>736</small></td><td>1.0200<small>73175418392</small></td><td>−4.2458 × 10<sup>−7</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>0.09090909090909091</td><td>1.0234<small>338</small></td><td>1.0234<small>525546686581</small></td><td>1.8755 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>0.1</td><td>1.0239<small>021</small></td><td>1.0238<small>967862434354</small></td><td>−5.3138 × 10<sup>−6</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>0.1111111111111111</td><td>1.0288<small>965</small></td><td>1.0289<small>135365990179</small></td><td>1.7037 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>0.125</td><td>1.0294<small>567</small></td><td>1.0294<small>70206808061</small></td><td>1.3507 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>0.14285714285714285</td><td>1.0377<small>193</small></td><td>1.0377<small>035439856372</small></td><td>−1.5756 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>0.16666666666666666</td><td>1.0384<small>663</small></td><td>1.0384<small>479487179488</small></td><td>−1.8351 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>0.2</td><td>1.0545<small>728</small></td><td>1.0545<small>954545454546</small></td><td>2.2655 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-17">
+  <figcaption>Ising · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Ising · $r_n/r_{5}$">
+  <thead><tr><th scope="col">Term</th><th scope="col">1/n</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-17-row-17" data-row="17"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, p = 0.25, relative to order 5</td><td>0.14285714285714285</td><td>0.982<small>1628</small></td><td>0.982<small>1788444143369</small></td><td>1.6044 × 10<sup>−5</sup></td><td>0.0012</td><td>inside</td></tr>
+  <tr id="table-17-row-18" data-row="18"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, p = 0.25, relative to order 5</td><td>0.16666666666666666</td><td>0.984<small>2719</small></td><td>0.984<small>2987657212116</small></td><td>2.6866 × 10<sup>−5</sup></td><td>0.0012</td><td>inside</td></tr>
+  <tr id="table-17-row-19" data-row="19"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, p = 0.5, relative to order 5</td><td>0.14285714285714285</td><td>0.976<small>8730</small></td><td>0.976<small>8769140249957</small></td><td>3.914 × 10<sup>−6</sup></td><td>0.0012</td><td>inside</td></tr>
+  <tr id="table-17-row-20" data-row="20"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>, p = 0.5, relative to order 5</td><td>0.16666666666666666</td><td>0.982<small>5141</small></td><td>0.982<small>5216775634628</small></td><td>7.5776 × 10<sup>−6</sup></td><td>0.0012</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-21">
+  <figcaption>Ising · unscaled ratios.</figcaption>
+  <div class="table-wrap"><table aria-label="Ising · unscaled ratios">
+  <thead><tr><th scope="col">1/n</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-21-row-21" data-row="21"><td>0.14285714285714285</td><td>1.1138<small>144</small></td><td>1.1138<small>265500190185</small></td><td>1.215 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-21-row-22" data-row="22"><td>0.16666666666666666</td><td>1.1470<small>062</small></td><td>1.1470<small>331588132634</small></td><td>2.6959 × 10<sup>−5</sup></td><td>5.5 × 10<sup>−4</sup></td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-23">
+  <figcaption>Four-state Potts · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>6</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{6}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Four-state Potts · $r_n/r_{6}$">
+  <thead><tr><th scope="col">Term</th><th scope="col">1/n</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-23-row-23" data-row="23"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0, relative to order 6</td><td>0.14285714285714285</td><td>0.968<small>2019</small></td><td>0.968<small>2253612162182</small></td><td>2.3461 × 10<sup>−5</sup></td><td>0.0012</td><td>inside</td></tr>
+  <tr id="table-23-row-24" data-row="24"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.25, relative to order 6</td><td>0.14285714285714285</td><td>0.966<small>0193</small></td><td>0.966<small>0092946405356</small></td><td>−1.0005 × 10<sup>−5</sup></td><td>0.0012</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-25">
+  <figcaption>Four-state Potts · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>n</mi></msub><mi mathvariant="normal">/</mi><msub><mi>r</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">r_n/r_{5}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Four-state Potts · $r_n/r_{5}$">
+  <thead><tr><th scope="col">Term</th><th scope="col">1/n</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-25-row-25" data-row="25"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.5, relative to order 5</td><td>0.14285714285714285</td><td>1.015<small>0999</small></td><td>1.015<small>0893885095003</small></td><td>−1.0511 × 10<sup>−5</sup></td><td>0.0012</td><td>inside</td></tr>
+  <tr id="table-25-row-26" data-row="26"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.5, relative to order 5</td><td>0.16666666666666666</td><td>1.057<small>1949</small></td><td>1.057<small>191116929605</small></td><td>−3.7831 × 10<sup>−6</sup></td><td>0.0012</td><td>inside</td></tr>
+  <tr id="table-25-row-27" data-row="27"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.6, relative to order 5</td><td>0.14285714285714285</td><td>1.004<small>6040</small></td><td>1.004<small>6005957702995</small></td><td>−3.4042 × 10<sup>−6</sup></td><td>0.0012</td><td>inside</td></tr>
+  <tr id="table-25-row-28" data-row="28"><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p = 0.6, relative to order 5</td><td>0.16666666666666666</td><td>1.053<small>3828</small></td><td>1.053<small>3978206398265</small></td><td>1.5021 × 10<sup>−5</sup></td><td>0.0012</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Susceptibility coefficient ratios on the simple cubic lattice. Average the GLC colour correlations on the square, hexagon and two squares sharing an edge. The correlation across a single bond is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> by definition. Any proper subset of the last support has at most one loop. A path contributes <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi></mrow><annotation encoding="application/x-tex">v</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span></span></span></span> per edge and factors at a cut vertex. Average the occupation of each distinct bond once, then invert the correlation matrix and subtract smaller irreducible supports. These are all possible irreducible graphs through seven bonds on the hypercubic lattice. The pure Ising series uses the full lattice through 19 and the printed critical factor 0.21813. For <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.75</mn></mrow><annotation encoding="application/x-tex">p=0.75</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.75</span></span></span></span> the Ising plot is unscaled. Where the vertical multiplier is unspecified, divide by the first fully visible marker at order five or six. This checks relative changes only. No critical factor is fitted. Diluted Ising ratios stop at seven. Higher ratios need the eight-bond graphs and beyond. The four-state series also stops at seven of eighteen. For the two curves clipped at order five only a single ratio of visible ordinates is tested. The collective exponent estimates require further choices of approximants. The 21 Ising ratios are also in Fig. 1 of the authors&#39; earlier paper on the Ising case, Comput. Phys. Commun. 147, 435 (2002). The two comparisons share a susceptibility series and are not independent.</summary>
+      <p class="pub">Figs. 3 and 5 and Table 2</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0297/calculation.zip" download="P0297.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Hellmund and Janke, Condens. Matter Phys. 8, 59 (2005), Figs. 3 and 5.</span>
+
+<span class="sd">Bond-diluted q-state Potts models on the simple cubic lattice, Eqs. (1) and (4),</span>
+<span class="sd">    H = -Σ_&lt;ij&gt; J_ij δ(s_i, s_j),  s_i = 1, ..., q,</span>
+<span class="sd">where J_ij is J0 with probability 1 - p and zero with probability p. q = 2 is the Ising model.</span>
+<span class="sd">The paper expands the susceptibility in v = (e^K - 1)/(e^K - 1 + q), K = J0/kT.</span>
+
+<span class="sd">1. Undiluted clusters: a ring of four sites, a ring of six and two squares sharing an edge, for</span>
+<span class="sd">   q = 2 and 4. GLC gives their correlations in powers of K. compare.py adds the dilution and builds</span>
+<span class="sd">   the lattice series from them through v⁷. The paper goes to v¹⁹ for q = 2 and v¹⁸ for q = 4.</span>
+<span class="sd">2. The undiluted Ising model on the lattice, in powers of K/2, through v¹⁹.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">combinations</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
+
+<span class="n">rings</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"square"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s2">"hexagon"</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="s2">"two squares"</span><span class="p">:</span> <span class="mi">6</span><span class="p">}</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="c1"># Operators that are 1 in state a and 0 in the others. Their products sum to δ(s_i, s_j).</span>
+    <span class="n">states</span> <span class="o">=</span> <span class="p">{</span><span class="nb">str</span><span class="p">(</span><span class="n">a</span><span class="p">):</span> <span class="p">[[</span><span class="nb">int</span><span class="p">(</span><span class="n">i</span> <span class="o">==</span> <span class="n">j</span> <span class="o">==</span> <span class="n">a</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">q</span><span class="p">)]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">q</span><span class="p">)]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">q</span><span class="p">)}</span>
+    <span class="n">spin</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_space</span><span class="p">([[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="n">q</span><span class="p">]</span><span class="o">*</span><span class="n">q</span><span class="p">,</span> <span class="n">states</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">N</span> <span class="ow">in</span> <span class="n">rings</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">bonds</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">)]</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"two squares"</span><span class="p">:</span>
+            <span class="n">bonds</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>  <span class="c1"># the shared edge</span>
+        <span class="c1"># The cluster is one cell of a chain with no bonds between cells.</span>
+        <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="n">N</span><span class="p">])</span>
+        <span class="n">sites</span> <span class="o">=</span> <span class="p">[</span><span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">)]</span>
+        <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">sites</span><span class="o">=</span><span class="p">{</span><span class="n">site</span><span class="p">:</span> <span class="n">spin</span> <span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">})</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">bonds</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">states</span><span class="p">:</span>
+                <span class="n">model</span><span class="o">.</span><span class="n">add_product</span><span class="p">(</span><span class="n">sites</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a</span><span class="p">,</span> <span class="n">sites</span><span class="p">[</span><span class="n">j</span><span class="p">],</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+        <span class="c1"># Correlations of state 0. The other states give the same.</span>
+        <span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">):</span> <span class="n">glc</span><span class="o">.</span><span class="n">operator</span><span class="p">(</span><span class="n">site</span><span class="p">,</span> <span class="s2">"0"</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">site</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">sites</span><span class="p">)})</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># about 1 GB for each thread at q = 4</span>
+        <span class="n">data</span><span class="p">[</span><span class="n">q</span><span class="p">][</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">real</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">connected_correlation</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">j</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">])]]</span>
+                         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">combinations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">),</span> <span class="mi">2</span><span class="p">)]</span>
+
+<span class="c1"># In Ising spins S = ±1, -J0 δ(s_i, s_j) is -(J0/2) S_i S_j and a constant. This is a series in K/2.</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">classical_ising</span><span class="p">())</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="c1"># The order counts two powers of 1/T that belong to the field.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renormalized_high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">21</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">)</span>
+<span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"S"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"lattice"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"S"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Hellmund and Janke, Condens. Matter Phys. 8, 59 (2005), Figs. 3 and 5.</span>
+
+<span class="sd">The figures plot r_n v_c with r_n = a_n/a_(n-1), where a_n is the coefficient of vⁿ in</span>
+<span class="sd">    χ = (1/N) Σ_ij [(q&lt;δ(s_i, s_j)&gt; - 1)/(q - 1)],  Eq. (3).</span>
+<span class="sd">[...] is the average over the dilution. The curves in reference.csv are</span>
+<span class="sd">    pure       Ising, p = 0: r_n v_c with v_c = 0.21813 from the paper's Table 2</span>
+<span class="sd">    strong     Ising, p = 0.75: r_n alone, as the caption says</span>
+<span class="sd">    q2p25 ...  q = 2, p = 0.25 and so on: r_n divided by r_5, or by r_6 if r_5 lies outside the</span>
+<span class="sd">               figure. The paper does not print these v_c, and they cancel in this quotient.</span>
+
+<span class="sd">From clusters to the lattice. Let A_ij be the averaged correlation in χ. If two parts of a cluster</span>
+<span class="sd">share only site c, then A_ij = A_ic A_cj for i and j in different parts. The sum of all elements of</span>
+<span class="sd">A⁻¹, less one per site, is then the sum over the two parts. So 1/χ - 1 on the lattice is a sum over</span>
+<span class="sd">clusters that cannot be cut at a single site. Each of their bonds gives at least one power of v.</span>
+<span class="sd">Those with up to seven bonds are a bond, a square, a six-site ring and two squares sharing an edge.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">substitute</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Insert the power series x(v), which starts at v, in a series in x."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">series</span><span class="p">):</span>
+        <span class="n">out</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">convolve</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">x</span><span class="p">)[:</span><span class="nb">len</span><span class="p">(</span><span class="n">series</span><span class="p">)]</span>
+        <span class="n">out</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reciprocal</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""1/a for a series that starts with 1."""</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)):</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">*</span><span class="n">out</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">paths</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">bonds</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""All ways from i to j along the bonds without visiting a site twice, as sets of bonds."""</span>
+    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="nb">set</span><span class="p">()]</span>
+    <span class="n">onward</span> <span class="o">=</span> <span class="p">[</span><span class="n">bond</span> <span class="k">for</span> <span class="n">bond</span> <span class="ow">in</span> <span class="n">bonds</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">bond</span><span class="p">]</span>
+    <span class="c1"># The bond (i, k) leads to k = sum(bond) - i.</span>
+    <span class="k">return</span> <span class="p">[{</span><span class="n">bond</span><span class="p">}</span> <span class="o">|</span> <span class="n">path</span> <span class="k">for</span> <span class="n">bond</span> <span class="ow">in</span> <span class="n">bonds</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">bond</span>
+            <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">paths</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">bond</span><span class="p">)</span> <span class="o">-</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">onward</span><span class="p">)]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cluster_sum</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">bonds</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Sum of all elements of A⁻¹, less one per site, through v⁷."""</span>
+    <span class="c1"># GLC gives &lt;n_i n_j&gt; - 1/q², where n_i is 1 if s_i is in state 0. That is (q-1)/q² times the</span>
+    <span class="c1"># correlation in χ. With e^K = (1 + (q-1)v)/(1 - v), K = Σ_n [1 - (1-q)ⁿ] vⁿ/n.</span>
+    <span class="n">K</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[(</span><span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="n">q</span><span class="p">)</span><span class="o">**</span><span class="n">n</span><span class="p">)</span><span class="o">/</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">)]</span>
+    <span class="n">correlation</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">{(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">):</span> <span class="n">q</span><span class="o">*</span><span class="n">q</span><span class="o">/</span><span class="p">(</span><span class="n">q</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">substitute</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">K</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">}</span>
+                   <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">pairs</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">q</span><span class="p">)]</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+
+    <span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">))</span>  <span class="c1"># the first index is the power of v</span>
+    <span class="n">A</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="n">N</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">present</span> <span class="ow">in</span> <span class="n">product</span><span class="p">([</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">],</span> <span class="n">repeat</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">bonds</span><span class="p">)):</span>
+        <span class="n">probability</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">([</span><span class="mi">1</span><span class="o">-</span><span class="n">p</span> <span class="k">if</span> <span class="n">x</span> <span class="k">else</span> <span class="n">p</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">present</span><span class="p">])</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="p">[</span><span class="n">bond</span> <span class="k">for</span> <span class="n">bond</span><span class="p">,</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="n">present</span><span class="p">)</span> <span class="k">if</span> <span class="n">x</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="n">N</span><span class="p">):</span>
+                <span class="n">routes</span> <span class="o">=</span> <span class="n">paths</span><span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">left</span><span class="p">)</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">routes</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">routes</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>  <span class="c1"># Only the two squares with all seven bonds.</span>
+                    <span class="n">c</span> <span class="o">=</span> <span class="n">correlation</span><span class="p">[</span><span class="s2">"two squares"</span><span class="p">][</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="c1"># Each bond outside a ring gives a factor v.</span>
+                    <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+                    <span class="n">c</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="o">.</span><span class="n">intersection</span><span class="p">(</span><span class="o">*</span><span class="n">routes</span><span class="p">))]</span> <span class="o">=</span> <span class="mi">1</span>
+                    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">routes</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+                        <span class="n">ring</span> <span class="o">=</span> <span class="s2">"square"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">routes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">^</span> <span class="n">routes</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">==</span> <span class="mi">4</span> <span class="k">else</span> <span class="s2">"hexagon"</span>
+                        <span class="n">c</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">convolve</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">correlation</span><span class="p">[</span><span class="n">ring</span><span class="p">][</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">routes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">routes</span><span class="p">[</span><span class="mi">1</span><span class="p">])])[:</span><span class="mi">8</span><span class="p">]</span>
+                <span class="n">A</span><span class="p">[:,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">+=</span> <span class="n">probability</span><span class="o">*</span><span class="n">c</span>
+                <span class="n">A</span><span class="p">[:,</span> <span class="n">j</span><span class="p">,</span> <span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">A</span><span class="p">[:,</span> <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
+
+    <span class="c1"># A u = (1, 1, ..., 1), order by order.</span>
+    <span class="n">u</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">N</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+        <span class="n">u</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="o">-</span><span class="nb">sum</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">@</span> <span class="n">u</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">u</span><span class="p">[</span><span class="mi">1</span><span class="p">:]])</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ratios</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""a_n/a_(n-1) for n = 1 to 7."""</span>
+    <span class="n">ring</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">6</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">6</span><span class="p">)]</span>
+    <span class="c1"># Subtract from each cluster the smaller ones it contains.</span>
+    <span class="n">bond</span> <span class="o">=</span> <span class="n">cluster_sum</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span>
+    <span class="n">square</span> <span class="o">=</span> <span class="n">cluster_sum</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span> <span class="o">-</span> <span class="mi">4</span><span class="o">*</span><span class="n">bond</span>
+    <span class="n">hexagon</span> <span class="o">=</span> <span class="n">cluster_sum</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">ring</span><span class="p">)</span> <span class="o">-</span> <span class="mi">6</span><span class="o">*</span><span class="n">bond</span>
+    <span class="n">two_squares</span> <span class="o">=</span> <span class="n">cluster_sum</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="n">ring</span> <span class="o">+</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">3</span><span class="p">)])</span> <span class="o">-</span> <span class="mi">7</span><span class="o">*</span><span class="n">bond</span> <span class="o">-</span> <span class="mi">2</span><span class="o">*</span><span class="n">square</span> <span class="o">-</span> <span class="n">hexagon</span>
+    <span class="c1"># The simple cubic lattice has 3 bonds, 3 squares and 18 pairs of squares sharing an edge per</span>
+    <span class="c1"># site. Its 22 six-site rings are the outlines of those pairs and four rings around each cube.</span>
+    <span class="n">chi</span> <span class="o">=</span> <span class="n">reciprocal</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">8</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">3</span><span class="o">*</span><span class="n">bond</span> <span class="o">+</span> <span class="mi">3</span><span class="o">*</span><span class="n">square</span> <span class="o">+</span> <span class="mi">22</span><span class="o">*</span><span class="n">hexagon</span> <span class="o">+</span> <span class="mi">18</span><span class="o">*</span><span class="n">two_squares</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">chi</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span><span class="o">/</span><span class="n">chi</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">1</span><span class="p">))</span>
+
+<span class="n">calculated</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="c1"># The lattice series is in K/2 = atanh v = v + v³/3 + v⁵/5 + ...</span>
+<span class="n">atanh</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"lattice"</span><span class="p">]))]</span>
+<span class="n">chi</span> <span class="o">=</span> <span class="n">substitute</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"lattice"</span><span class="p">],</span> <span class="n">atanh</span><span class="p">)</span>
+<span class="n">calculated</span><span class="p">[</span><span class="s2">"ising"</span><span class="p">,</span> <span class="s2">"pure"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">/</span><span class="n">chi</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mf">0.21813</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chi</span><span class="p">))}</span>
+<span class="n">calculated</span><span class="p">[</span><span class="s2">"ising"</span><span class="p">,</span> <span class="s2">"strong"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ratios</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mf">0.75</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">first</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"ising"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"ising"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"potts"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+                           <span class="p">(</span><span class="s2">"potts"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="s2">"potts"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"potts"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]:</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">ratios</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">p</span><span class="p">)</span>
+    <span class="n">calculated</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"q</span><span class="si">{</span><span class="n">q</span><span class="si">}</span><span class="s2">p</span><span class="si">{</span><span class="mi">100</span><span class="o">*</span><span class="n">p</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">n</span><span class="p">:</span> <span class="n">r</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">/</span><span class="n">r</span><span class="p">[</span><span class="n">first</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">r</span><span class="p">}</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]))</span>  <span class="c1"># the horizontal axis is 1/n</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">calculated</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="n">n</span><span class="p">]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0297.csv" download>Readings (CSV)</a><a href="../data/P0297.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

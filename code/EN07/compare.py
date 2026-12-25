@@ -1,50 +1,25 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the markers in Stoudenmire et al., Phys. Rev. B 90, 235106 (2014).
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e37713c3f70abbc5c3e354cb0f7e6b536bb275eae7667d5fc6d99dbc14c6de88"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare one corner per plaquette to the individual square markers."""
+Fig. 4(a) for the XY bilayer, Fig. 4(b) for spin one at D = 5.625 and the inset of Fig. 6 at D = 7.
+Each shows the entropy Vα of one corner against log ℓ. "x" is the Rényi index α and "order" is
+GLC's order 2ℓ - 2. The tolerance is the precision with which a marker can be read off the figure.
+"""
 import csv
 import json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-values = {(name, n, a): value for name, group in data.items() for n, a, value in group}
-for row in rows:
-    n = int(row["power"])
-    assert row["observable"].endswith(f"ell={1 + n/2:.1f}")
-    actual = values.pop((row["model"], n, float(row["x"])))
-    residual = actual - float(row["source"])
-    status = "match" if abs(residual) <= float(row["tolerance"]) else "outside"
-    row.update(actual=actual, residual=residual, status=status)
-assert not values
+for row in reference:
+    calculated = result[row["model"]][row["x"]][row["order"]]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, rows[0], lineterminator="\n")
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

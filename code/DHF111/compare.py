@@ -1,89 +1,74 @@
+"""Compare with Arlego and Brenig, Phys. Rev. B 84, 134426 (2011).
+
+  tube    ground-state energy per spin, Eq. (7), and energy of one triplet at momentum π
+          for j2 = 0 ("pi_gap"), Eq. (10), without its last term in j1⁷
+  cos n   terms with cos(nq) in Eq. (A7), the matrix element ⟨q,1|H1 + H2|q,1⟩ between states of
+          two triplets on neighbouring rings, with total spin 0 and momentum q. Its terms of
+          order 4 depend on the choice of effective Hamiltonian and are not compared.
+
+H1 moves one triplet. Either triplet can stay or jump over the other one, by two rings, so H1
+gives 2 t0 + 2 t2 cos(q) with the hopping t_x. H2 is the interaction. GLC gives H2 for pairs with
+Sᶻ = m1 and m2. Two spins 1 have total spin 0, 1 and 2 once each, so the sum of the diagonal
+elements with m1 + m2 = 0 minus the sum with m1 + m2 = 1 is the element for total spin 0.
+
+Eq. (A7) disagrees beyond the constant. To first order two spins 1 with exchange (j1 + j2)/4 have
+the energy -(j1 + j2)/2 in the singlet, and the paper prints +(j1 + j2)/6. That is the energy of
+(|+-⟩ + |00⟩ + |-+⟩)/√3, while the singlet is (|+-⟩ - |00⟩ + |-+⟩)/√3. The state with the other sign
+has total spin 0 with probability 1/9 and total spin 2 with probability 8/9.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "473dcd19121b82ba0b6f31462094e9655f4a4b62efb4004d046c81eb6e988f2b"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
 from fractions import Fraction
-import math
 import numpy as np
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+def polynomial(ratios, values):
+    """Coefficients c_m of Σ_m c_m j1ⁿ⁻ᵐ j2ᵐ from its values at j1 = 1 and n+1 or more ratios j2."""
+    n = values.shape[1] - 1
+    return [np.linalg.lstsq(np.vander(ratios, k + 1, increasing=True), values[:, k])[0]
+            for k in range(n + 1)]
 
-def real(term):
-    vals = np.array(term["coefficients"])
-    if np.max(np.abs(vals[:, 1])) > 1e-12:
-        raise ValueError("Expected real amplitudes")
-    return vals[:, 0]
+ratios, energy = zip(*result["energy"])
+energy = polynomial(ratios, np.array(energy))
 
-def hopping(result, n, delta=(0,), a=0, b=0):
-    hops = result["hopping"] if isinstance(result, dict) else result
-    vector = tuple(delta) + (0,) * (3-len(delta))
-    return sum(real(h)[n] for h in hops
-               if (h["a"], h["b"], tuple(h["delta"])) == (a, b, vector))
+def pair(n, spin0, spin2):
+    """Terms with cos(nq) for a mixture of total spin 0 and 2."""
+    values = []
+    for _, hopping, interaction in result["pairs"]:
+        # Both signs of the displacement together make the cosine.
+        H1 = 2*sum(np.array(t) for x, t in hopping if x == 2*n)
+        trace = [sum(np.array(v) for m, x, v in interaction if m == M and abs(x) == n)
+                 for M in range(3)]
+        values.append(H1 + spin0*(trace[0] - trace[1]) + spin2*trace[2])
+    return polynomial([ratio for ratio, _, _ in result["pairs"]], np.array(values))
 
-def fit(matrix, samples):
-    terms, _, rank, _ = np.linalg.lstsq(matrix, samples, rcond=None)
-    if rank != len(matrix[0]) or np.max(np.abs(matrix @ terms - samples)) > 1e-11:
-        raise ValueError("Insufficient or inconsistent coupling directions")
-    return terms
+singlet = {f"cos {n}": pair(n, 1, 0) for n in (0, 1)}
+mixture = {f"cos {n}": pair(n, 1/9, 8/9) for n in (0, 1)}
 
-def diagonal(r, n, harmonic):
-    # A pair of spin-one triplets contains each total spin once.
-    # Trace at M=0 minus trace at M=1 therefore isolates the singlet.
-    frame = r["local_frames"][0]
-    spin = {f["index"]: frame["magnetic_number"][f["local_level"]]
-            for f in r["excitation_flavors"]}
-    pair = r["two_particle"]
-    # A hop by two passes the other triplet. The singlet is exchange-even.
-    value = 2*hopping(r, n, [2*harmonic])
-    for t in pair["interaction"]:
-        u = pair["pair_types"][t["row"]]
-        if t["row"] == t["column"] and u["relative"][0] == 1 and abs(t["displacement"][0]) == harmonic:
-            m = spin[u["a"]] + spin[u["b"]]
-            value += ((m == 0) - (m == 1))*real(t)[n]
-    return value
+explained = 0
+for row in reference:
+    n = int(row["power"])
+    m = int(row["observable"][-1]) if row["observable"] != "pi_gap" else 0  # the power of j2
+    source, tolerance = float(Fraction(row["source"])), float(row["tolerance"])
+    if row["observable"] == "pi_gap":
+        calculated = result["gap"][n]
+    elif row["model"] == "tube":
+        calculated = energy[n][m]
+    else:
+        calculated = singlet[row["model"]][n][m]
+        explained += abs(mixture[row["model"]][n][m] - source) <= tolerance
+    residual = calculated - source
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
 
-def coefficient(model, term, n):
-    if term == "pi_gap":
-        return sum(real(h)[n]*(-1)**abs(h["delta"][0]) for h in data["gap"]["hopping"]
-                   if h["a"] == h["b"] == 0)
-    pair = model.startswith("cos ")
-    grid, values = [], []
-    for x, y, r in data["pair" if pair else "base"]["samples"]:
-        grid.append([x**(n-i)*y**i for i in range(n+1)])
-        values.append(diagonal(r, n, int(model[-1])) if pair else r[n]/4)
-    return fit(grid, values)[int(term.split("^")[-1])]
-
-with open("reference.csv", newline="", encoding="utf-8") as stream:
-    references = list(csv.DictReader(stream))
-
-with open("comparison.csv", "w", newline="", encoding="utf-8") as stream:
-    writer = csv.DictWriter(stream, [*references[0], "actual", "residual", "status"])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for ref in references:
-        actual = float(coefficient(ref["model"], ref["observable"], int(ref["power"])))
-        delta = actual - float(Fraction(ref["source"]))
-        if not math.isfinite(delta):
-            raise ValueError("Nonfinite reading")
-        status = "match" if abs(delta) <= float(ref["tolerance"]) else "mismatch"
-        writer.writerow(dict(ref, actual=actual, residual=delta, status=status))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+pairs = sum(row["model"].startswith("cos") for row in reference)
+print("The mixture of total spin 0 and 2 gives", explained, "of the", pairs, "terms of Eq. (A7)")

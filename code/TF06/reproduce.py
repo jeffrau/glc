@@ -1,74 +1,80 @@
-"""Table 2. Pauli field −σᶻ and high-field perturbation −x σˣσˣ."""
+"""Zheng, Oitmaa and Hamer, J. Phys. A 27, 5425 (1994), Tables 2 and 3.
+
+Ising model in a transverse field on the simple, body-centred and face-centred cubic
+lattices, with Pauli matrices σ. In the disordered phase, Eq. (2.1),
+    H = -Σ_i σᶻ_i - x Σ_<ij> σˣ_i σˣ_j - h Σ_i σˣ_i,
+expanded in x about the state with every σᶻ = 1 (Table 2). In the ordered phase the same
+model is written as H' = λH, with x = 1/(4λ), h' = 2λh and the axes x and z exchanged,
+    H' = -¼ Σ_<ij> σᶻ_i σᶻ_j - λ Σ_i σˣ_i - (h'/2) Σ_i σᶻ_i,
+expanded in λ about the state with every σᶻ = 1 (Table 3). Both at zero field h. Ground-state
+energy, susceptibility to h and gap, and the magnetization in the ordered phase.
+"""
 import json
 import glc
 
-cells = {"sc": ([1,0,0], [0,1,0], [0,0,1]),
-         "bcc": ([-1,1,1], [1,-1,1], [1,1,-1]),
-         "fcc": ([0,1,1], [1,0,1], [1,1,0])}
+vectors = {"sc": ([1, 0, 0], [0, 1, 0], [0, 0, 1]),
+           "bcc": ([-1, 1, 1], [1, -1, 1], [1, 1, -1]),
+           "fcc": ([0, 1, 1], [1, 0, 1], [1, 1, 0])}
+
+def ising_model(lattice, field, exchange):
+    """One spin per cell in terms of S = σ/2."""
+    cell = glc.unit_cell(*vectors[lattice])
+    cell.add_site([0, 0, 0])
+    model = glc.model(cell, spin=0.5, field=field)
+    model.add_exchange(glc.neighbours(cell), exchange)
+    return model
+
 data = {}
-for lattice, vectors in cells.items():
-    cell = glc.unit_cell(*vectors)
-    cell.add_site([0,0,0])
-    model = glc.model(cell, spin=0.5, field=[0,0,2])  # σ = 2S
-    model.add_exchange(glc.neighbours(cell), [[-4,0,0], [0,0,0], [0,0,0]])
+# The longest series need several million clusters. The default limit is 100,000.
+limits = {"max_clusters": 6_000_000}
 
-    n = {"sc":9, "bcc":8, "fcc":7}[lattice]
-    # The cubic lattices exceed the default cluster allowance even with symmetry.
-    opts = dict(axes=[[0,0,1]], algorithm="sites", symmetry=True, limits=dict(max_clusters=2_500_000))
-    calc = glc.ising(model, order=n, arithmetic="rational", **opts)
-    calc.add_excitations()
-    result = calc.run(threads=4)
-    gap = result.band_series([0,0,0]).coefficients
-    energy = result.energy.coefficients
-    if lattice != "bcc":  # One more energy term is cheap without the gap.
-        e = glc.ising(model, order=n+1, arithmetic="rational", **opts)
-        energy = e.run(threads=4).energy.coefficients
+# Table 2. GLC expands in the exchange, so x is set to one. Highest powers of x for the
+# energy and gap, and for the susceptibility. The paper goes to 14, 14 and 12 for the energy
+# and susceptibility and one order less for the gap.
+for lattice, order, order_chi in [("sc", 10, 9), ("bcc", 9, 8), ("fcc", 8, 7)]:
+    model = ising_model(lattice, [0, 0, 2], [[-4, 0, 0], [0, 0, 0], [0, 0, 0]])
+    options = dict(axes=[[0, 0, 1]], algorithm="sites", symmetry=True, limits=limits)
 
-    response = glc.ising(model, order=n, **opts)
-    response.add_static_response(glc.spin([2,0,0]))  # Uniform probe along the ordering axis.
-    chi = response.run(threads=4).static_response().susceptibility.coefficients
-    data[lattice] = dict(energy=list(map(str, energy)), gap=list(map(str, gap)), chi=chi)
-
-
-# Longer Γ series on the three lattices.
-for name,n in [("sc",10),("bcc",9),("fcc",8)]:
-    cell = glc.unit_cell(*cells[name])
-    cell.add_site([0,0,0])
-    model = glc.model(cell, spin=.5, field=[0,0,2])
-    model.add_exchange(glc.neighbours(cell), [[-4,0,0],[0,0,0],[0,0,0]])
-    if name == "sc":
-        calc = glc.high_field(model, order=n, symmetry=True, limits=dict(max_clusters=400000))
-        calc.add_excitations(momenta=[[0,0,0]])
-        r = calc.run(threads=8)
-        data["sc10"] = dict(energy=r.energy.coefficients, gap=r.band_series([0,0,0]).coefficients,
-                            clusters=r["cluster_count"], orbits=r["cluster_orbits"])
+    if lattice == "sc":
+        # The same expansion in floating point, which is enough for the printed digits.
+        calc = glc.high_field(model, order=order, symmetry=True, limits=limits)
     else:
-        calc = glc.ising(model, order=n, axes=[[0,0,1]], algorithm="sites",
-                         arithmetic="rational", symmetry=True, limits=dict(max_clusters=6000000))
-        calc.add_excitations()
-        r = calc.run(threads=6)
-        data[name+str(n)] = dict(energy=r.energy.coefficients_text,
-                                 gap=r.band_series([0,0,0]).coefficients_text)
+        calc = glc.ising(model, order=order, arithmetic="rational", **options)
+    calc.add_excitations()
+    result = calc.run(threads=8)
+    energy = [str(c) for c in result.energy.coefficients]
+    gap = [str(c) for c in result.band_series([0, 0, 0]).coefficients]  # at zero momentum
 
-# Table 3. Resolve small ordered-phase coefficients in binary128.
-for name, nm, nc, ng in [('sc', 20, 18, 16), ('bcc', 18, 16, 14), ('fcc', 16, 14, 12)]:
-    cell = glc.unit_cell(*cells[name], coordinates="fractional")
-    cell.add_site([0,0,0])
-    model = glc.model(cell, spin=.5, field=[2,0,0])
-    model.add_exchange(glc.neighbours(cell), [[0,0,0],[0,0,0],[0,0,-1]])
-    opts = dict(axes=[[0,0,1]], algorithm="sites", symmetry=True, arithmetic="quad",
-                limits=dict(max_clusters=20000000, max_support_workspace_bytes=1400*1024**2))
-    z = glc.spin("z")
-    c = glc.ising(model, order=nm, **opts)
-    c.add_observable("M", z)
-    r = c.run(threads=1)
-    data[name+"_EM"] = [r.energy.coefficients, r.expectation("M").coefficients]
-    x = glc.ising(model, order=nc, **opts)
-    x.add_static_response(z, method="direct")
-    data[name+"_chi"] = x.run(threads=3 if name == "sc" and nc == 18 else 1).static_response().susceptibility.coefficients
-    g = glc.ising(model, order=ng, **opts)
-    g.add_excitations()
-    data[name+"_gap"] = g.run(threads=1).band_series([0,0,0]).coefficients
+    # The response to h is available in floating point only.
+    calc = glc.ising(model, order=order_chi, **options)
+    calc.add_static_response(glc.spin([2, 0, 0]))  # σˣ
+    chi = calc.run(threads=8).static_response().susceptibility.coefficients
+    data[lattice] = {"energy": energy, "gap": gap, "chi": chi}
+
+# Table 3. GLC expands in the transverse field, so λ is set to one. Only even powers of λ
+# appear. Highest powers for the energy and magnetization, the susceptibility and the gap.
+# The paper goes to 24, 24 and 18 on the three lattices, and to 20, 20 and 12 for the gap.
+for lattice, order_EM, order_chi, order_gap in [("sc", 20, 18, 16), ("bcc", 18, 16, 14),
+                                                ("fcc", 16, 14, 12)]:
+    model = ising_model(lattice, [2, 0, 0], [[0, 0, 0], [0, 0, 0], [0, 0, -1]])
+    # Large contributions of single clusters cancel, which costs digits. Quadruple precision
+    # keeps the thirteen printed ones.
+    options = dict(axes=[[0, 0, 1]], algorithm="sites", symmetry=True, limits=limits,
+                   arithmetic="quad")
+
+    calc = glc.ising(model, order=order_EM, **options)
+    calc.add_observable("M", glc.spin("z"))
+    result = calc.run(threads=8)
+    energy, moment = result.energy.coefficients, result.expectation("M").coefficients
+
+    calc = glc.ising(model, order=order_chi, **options)
+    calc.add_static_response(glc.spin("z"))
+    chi = calc.run(threads=8).static_response().susceptibility.coefficients
+
+    calc = glc.ising(model, order=order_gap, **options)
+    calc.add_excitations()
+    gap = calc.run(threads=8).band_series([0, 0, 0]).coefficients
+    data[f"{lattice}_weak"] = {"energy": energy, "M": moment, "chi": chi, "gap": gap}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

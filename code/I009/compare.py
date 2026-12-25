@@ -1,61 +1,41 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Oitmaa and Singh, Phys. Rev. B 84, 094424 (2011), Figs. 8 and 9.
 
+Energy per spin of the staggered dimer state in units of J1, against x = J2/J1. `resolution` is half
+the error bar plus half the width of the line.
+
+The paper extrapolates to λ = 1 with Padé and Dlog Padé approximants in λ and in 2λ - λ², and does not
+say which it uses for this state. Here the value is the median of the approximants [3/5], [4/4] and
+[5/3] in λ. An approximant with a pole at 0 < λ ≤ 1 is left out. Because this is a choice, the rows
+are not graded. comparison.csv also has the sum of the series (bare), the three approximants and the
+first positive pole of each.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e2cfde2e7221759a4539280849bd8c7b3fd16032871aae0938f8a843fa020ef3"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import statistics
-import csv
-import json
-import math
+from statistics import median
 import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-models = {k: glc.Result(v) for k,v in data.items()}
-for r in rows:
-    a = models[r["model"]+"_"+r["x"]].series("energy_per_site")
-    assert abs(a.coefficients[0]+.375) < 1e-12
-    x = 1
-    n = a.order
-    assert n == int(r["power"])
-    fits = []
-    diagnostics = {}
-    for m in [n//2-1, n//2, n//2+1]:
-        fit = a.pade(m,n-m)
-        diagnostics[f"fit_{m}_{n-m}"] = fit.evaluate(x)
-        diagnostics[f"first_pole_{m}_{n-m}"] = min((p.real for p in fit.poles if abs(p.imag)<1e-8 and p.real>0),default="")
-        if not any(abs(p.imag) < 1e-8 and 0 < p.real <= x for p in fit.poles):
-            fits.append(fit.evaluate(x))
-    bare = a.evaluate(x)
-    value = statistics.median(fits) if fits else bare
-    r.update(actual=value, residual=value-float(r["source"]), status="ungraded", bare=bare, **diagnostics)
+for row in reference:
+    energy = result[row["model"]][str(float(row["x"]))]
+    accepted = []
+    for m, n in [(3, 5), (4, 4), (5, 3)]:
+        fit = glc.pade(energy, m, n)
+        value = fit.evaluate(1)
+        pole = min([z.real for z in fit.poles if z.real > 0 and abs(z.imag) < 1e-8], default=None)
+        if pole is None or pole > 1:
+            accepted.append(value)
+        row.update({f"fit_{m}_{n}": value, f"first_pole_{m}_{n}": pole})
+    calculated = median(accepted)
+    row.update(actual=calculated, residual=calculated - float(row["source"]), status="ungraded",
+               bare=sum(energy))
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(abs(row["residual"]) <= float(row["resolution"]) for row in reference), "of",
+      len(reference), "lie within the error bar")

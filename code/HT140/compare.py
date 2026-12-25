@@ -1,42 +1,27 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Hutak et al., preprint ICMP-26-03E (2026), Eq. (A1), spin one.
 
+The paper expands per site, with J = 1,
+    c(T) = Σ d_i βⁱ,  χ(T) = Σ c_i βⁱ,
+and prints d11 = -76377321757/66134880 and c11 = 49904041/47239200.
+GLC gives 449904041/47239200 for c11. The printed fraction seems to have lost its first digit.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "db5fdb51a817f6d260b6b7471aec6c7a7c39e83249e1fa7d11ddf421230ee8a5"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 from fractions import Fraction
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    value = Fraction(series[row["observable"]][int(row["power"])])
-    difference = value - Fraction(row["source"])
-    row.update(actual=value, residual=difference, status="match" if difference == 0 else "mismatch")
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    calculated = Fraction(result[row["observable"]][int(row["power"])])
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

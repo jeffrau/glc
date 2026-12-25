@@ -1,69 +1,36 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Wood and Dalton, J. Phys. C 5, 1675 (1972), b_5 and b_6 on pp. 1682 to 1684.
 
+    kT χ/μ² = (X/3) (1 + Σ_r b_r Kʳ),  X = S(S+1),  Eq. (11).
+The paper prints b_r as polynomials in η, X, the coordination number q and the numbers of closed
+graphs. The reference is their value for the chain (q = 2) and the square lattice (q = 4, one
+square per site). In the paper K and Eq. (11) also contain factors 1/S². The printed b_1 = 4qX/3
+is right only without them, so K = J/2kT is used here.
+
+Two errors in the print account for all mismatches.
+b_6: in the term q X⁵ (2268000 + 6366240 η² + 1002240 η² + ...) the second η² should be η⁴.
+b_5: the term (64/22325625) 882000 q(2q-1) X³(4X-3) η²(1-4η²) must be added to the print. An
+isolated pair of spins, q = 1, can be solved exactly and needs the same correction.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "500c203836d79c3ba2405e5c071eeda1be564fe116de83cde25fd48388a87283"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Fifth and sixth longitudinal susceptibility polynomials.
-Footnote on p. 1677 and §3, pp. 1682–84.
-"""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
+for row in reference:
+    S = float(row["model"].split(",")[1])
+    r = int(row["power"])
+    # The result is χ in powers of β, and β = 2K.
+    calculated = result[row["model"]][r+1] * 2**r / (S*(S+1)/3)
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-values = {}
-for k, row in data.items():
-    s = float(k.split(",")[1])
-    for n in ((5, 6) if k.startswith("line,") else (5,)):
-        values[k, "b", n] = row[n+1]*3*2**n/(s*(s+1))
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

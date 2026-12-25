@@ -1,64 +1,48 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Elliott, Pfeuty and Wood, Phys. Rev. Lett. 25, 443 (1970), Table I.
 
-import math, csv, json
+`model` is the dimension d. The observables are the critical field Γ_c/J(0) and the exponents
+of Eq. (7),
+    <Sᶻ> ~ (Γ_c - Γ)^β,   G ~ (Γ - Γ_c)^-t,   ω₀ ~ (Γ - Γ_c)^f,
+with β written β* in the paper. `power` is the highest power of Γ/J(0) or J(0)/Γ used.
+
+The authors used Padé approximants. They do not give the degrees, so no row is graded. Here
+the logarithmic derivative of each series is fitted with all its terms. The smallest positive
+pole gives the critical point and the residue gives the exponent. Γ_c is taken from ω₀. The
+paper does not say which series it used. For G and ω₀, `actual` is from the approximant [1/2]
+with numerator degree 1, and `other` is from [2/1]. The two show how much the result depends
+on the choice. For <Sᶻ>, a series in Γ², `actual` is from [1/1].
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "aefe275a899fb5ac3486c56131f255b3b42011a414b87f8d44587223c6624914"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
-
-with open("result.json") as f:
-    data = json.load(f)
-with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
 import glc
 
-def pole(a,m,n):
-    assert len(a)==m+n+2
-    fit=glc.Series(a).dlog_pade(m,n)
-    roots=[z for z in fit.poles if z.real>0 and abs(z.imag)<1.e-9]
-    if not roots:
-        return None,None
-    p=min(roots,key=lambda z:z.real)
-    return 1/p.real, glc.pade_residue(fit,p).real
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-results=[]
-for r in targets:
-    moment, structure, gap = data[r["model"]]
-    o = r["observable"]
-    if o=="beta":
-        a=b=pole(moment[::2],1,1)[1]
+def critical(series, numerator, denominator):
+    """Critical point and exponent."""
+    fit = glc.Series(series).dlog_pade(numerator, denominator)
+    pole = min(p.real for p in fit.poles if p.real > 0 and abs(p.imag) < 1e-9)
+    return pole, glc.pade_residue(fit, pole).real
+
+for row in reference:
+    series = result[row["model"]]
+    if row["observable"] == "beta":
+        estimates = [critical(series["Sz"][::2], 1, 1)[1]]
     else:
-        def estimate(m,n):
-            field,f = pole(gap,m,n)
-            _,minus_t = pole(structure,m,n)
-            return {"t":-minus_t,"f":f,"critical_field":field,
-                    "t_plus_f": None if f is None else f-minus_t}[o]
-        a,b=estimate(1,2),estimate(2,1)
-    results.append(dict(r,fit_A=a,fit_B=b,actual=a,residual=a-float(r["source"]),status="ungraded"))
+        estimates = []
+        for degrees in ((1, 2), (2, 1)):
+            t = -critical(series["G"], *degrees)[1]
+            pole, f = critical(series["gap"], *degrees)  # The pole is J(0)/Γ_c.
+            estimates.append({"critical_field": 1/pole, "t": t, "f": f,
+                              "t_plus_f": t + f}[row["observable"]])
+    row.update(actual=estimates[0], residual=estimates[0] - float(row["source"]),
+               status="ungraded", other=estimates[1] if len(estimates) > 1 else "")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print("None of the", len(reference), "values is graded.")

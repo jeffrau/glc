@@ -1,41 +1,54 @@
-"""Square J₁-J₂ band states near the Ising degeneracy in Fig. 6."""
-import glc
+"""Oitmaa and Zheng, Phys. Rev. B 54, 3022 (1996). Spin-1/2 J1-J2 model on the square lattice.
+
+    H = Σ_<ij> [Sᶻ_i Sᶻ_j + x (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j)] + y Σ_[ij] [the same],
+with first neighbours <ij>, second neighbours [ij] and y = J2/J1, expanded in x about an
+ordered Ising state.
+
+1. Energy at y = 1/2 to order x³ for the band states <k> of Fig. 6, and dE/dy at x = 0. The
+   spins change sign from row to row and after every k columns. <1> is the Néel state and
+   <∞> the collinear state, with alternating rows.
+2. Energy and moment of the collinear state at y = 0.7 to order x⁹, for Figs. 2 and 3.
+"""
 import json
+import glc
 
 data = {}
-for k in (1,2,3,4,None):  # None denotes the infinitely wide collinear band.
-    width = 2*k if k else 1
-    cell = glc.unit_cell([width,0],[0,2],coordinates="cartesian")
-    axes = []
-    for x in range(width):
-        for row in range(2):
-            cell.add_site([x,row])
-            sign = (-1)**(row + (x//k if k else 0))
-            axes.append([0,0,sign])
-    # At exactly y = 1/2 all patterns minimize the classical energy.
-    diagonal = list(glc.neighbours(cell, shell=2))
-    m = glc.model(cell, spin=.5)
-    m.add_exchange(glc.neighbours(cell), 1)
-    m.add_exchange(diagonal, .5)
-    c = glc.ising(m, axes=axes, order=3, algorithm="sites", symmetry=True)
-    # Differentiate the diagonal exchange on this fixed Ising branch.
-    slope = sum(axes[b.a.index][2]*axes[b.b.index][2] for b in diagonal)/(4*len(axes))
-    data[str(k or "inf")] = [slope, c.run(threads=1).energy.coefficients]
 
-# For Figs. 2–3 rotate the two sublattices about y to a common local z axis.
-cell = glc.unit_cell([1,0],[0,1])
-a = cell.add_site([0,0])
-for phase, y, n in [('stripe', 0.7, 9)]:
-    m = glc.model(cell, spin=.5)
-    for step in ([0,1],[1,0],[1,1],[1,-1]):
-        z = (-1)**(step[1] if phase=="stripe" else sum(step))
-        v = y if all(step) else 1
-        m.add_exchange(a,a,step,[[z*v,0,0],[0,v,0],[0,0,z*v]])
-    calc = glc.ising(m, order=n, algorithm="sites", axes=[[0,0,1]], symmetry=True,
-                     limits=dict(max_clusters=12_000_000))
-    calc.add_observable("M", glc.spin("z"))
-    r = calc.run(threads=1)
-    data[phase] = [r.energy.coefficients,r.expectation("M").coefficients]
+for k in [1, 2, 3, 4, "inf"]:
+    width = 1 if k == "inf" else 2*k
+    cell = glc.unit_cell([width, 0], [0, 2])
+    axes = []  # direction of each spin in the Ising state
+    for column in range(width):
+        for row in range(2):
+            cell.add_site([column, row])
+            block = 0 if k == "inf" else column//k
+            axes.append([0, 0, (-1)**(row + block)])
+    diagonals = glc.neighbours(cell, shell=2)
+    model = glc.model(cell, spin=0.5)
+    model.add_exchange(glc.neighbours(cell), 1)
+    model.add_exchange(diagonals, 1/2)
+    calc = glc.ising(model, axes=axes, order=3, algorithm="sites", symmetry=True)
+    # At x = 0, dE/dy is the expectation value of Σ Sᶻ_i Sᶻ_j over the second neighbours.
+    calc.add_observable("SzSz", glc.bond_operator(diagonals, [[0, 0, 0], [0, 0, 0], [0, 0, 1]]))
+    result = calc.run()
+    data[k] = {"dE/dy": result.expectation("SzSz").coefficients[0],
+               "E": result.energy.coefficients}
+
+# Rotating every second row by π about y makes the collinear state a ferromagnet with one
+# site per cell. Sˣ and Sᶻ change sign on bonds between neighbouring rows.
+y = 0.7
+cell = glc.unit_cell([1, 0], [0, 1])
+site = cell.add_site([0, 0])
+model = glc.model(cell, spin=0.5)
+for step, J in [([0, 1], 1), ([1, 0], 1), ([1, 1], y), ([1, -1], y)]:
+    s = 1 if step[1] == 0 else -1
+    model.add_exchange(site, site, step, [[s*J, 0, 0], [0, J, 0], [0, 0, s*J]])
+# With eight neighbours there are far more clusters than the default limit of 100,000.
+calc = glc.ising(model, axes=[[0, 0, 1]], order=9, algorithm="sites", symmetry=True,
+                 limits={"max_clusters": 12_000_000})
+calc.add_observable("M", glc.spin("z"))
+result = calc.run(threads=8)
+data["stripe"] = {"E": result.energy.coefficients, "M": result.expectation("M").coefficients}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

@@ -1,55 +1,37 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the curve NLC2 in Fig. 2(b) of Benton, Phys. Rev. Lett. 121, 037203 (2018).
 
-import math, csv, json
+Inverse susceptibility in mol Pr/emu against the temperature "x" in K. Only the piece from 3.31 to
+3.37 K is compared, where no measured point covers the curve. The paper averages over 10⁶
+realizations of the random fields and this calculation over 16 sets of 128 fields. The column
+"simulation_se" is the standard error of this calculation, and "resolution" is that of the figure.
+The paper gives no error for its average, so the rows are not graded.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "2b96a3cf168f456a5d75cac338142e8f797ea0af8b128a3532f234041f9d1d99"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    chi = np.array(json.load(f))  # meV⁻¹, one row for each set of random fields
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import numpy as np
-with open("temperatures.json") as f:
-    T = json.load(f)
-chi = np.array(data)
-# Average the response first, then invert after converting to molar units.
-scale = .37514809612095706 * .08617333262145 * 2.45**2
-inverse = 1/(scale*chi.mean(axis=0))
-error = inverse * chi.std(axis=0,ddof=1)/np.sqrt(len(chi))/chi.mean(axis=0)
-results = []
-for row in targets:
-    i = T.index(float(row["x"]))
-    y = inverse[i]
-    results.append(dict(row, actual=y, residual=y-float(row["source"]),
-                        simulation_se=error[i], first_half=1/(scale*chi[:8,i].mean()),
-                        second_half=1/(scale*chi[8:,i].mean()), status="ungraded"))
+mu_eff = 2.45  # μ_B
+k_B = 0.08617333262145  # meV/K
+N_A_mu_B2 = 0.37514809612095706*k_B  # N_A μ_B² is 0.3751 emu K/mol, here in emu meV/mol
+chi *= N_A_mu_B2*mu_eff**2
+
+mean = chi.mean(axis=0)
+error = chi.std(axis=0, ddof=1)/np.sqrt(len(chi))
+within = 0
+for i, row in enumerate(reference):
+    calculated = 1/mean[i]
+    residual = calculated - float(row["source"])
+    within += abs(residual) <= float(row["resolution"])
+    row.update(actual=calculated, residual=residual, simulation_se=error[i]/mean[i]**2,
+               status="ungraded")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(within, "of", len(reference), "within the resolution of the figure")

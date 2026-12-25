@@ -1,66 +1,62 @@
-"""Ground-state and thermal response of the transverse Ising ferromagnet."""
+"""Oitmaa and Coombs, J. Phys. C 14, 143 (1981), Tables 1, 2 and 4.
+
+Ising model of spin S in a transverse field on the simple, body-centred and face-centred
+cubic lattices, Eqs. (1) and (4),
+    H = -(Δ/2S) Σ_i Sˣ_i - (J/S²) Σ_<ij> Sᶻ_i Sᶻ_j - (h/S) Σ_i Sᶻ_i.
+The susceptibility to h at h = 0 is expanded in J. Two calculations with Δ = 1. At zero
+temperature the series is expanded directly (Table 4). At βΔ = 1, 2, 5 and 10, χ is
+calculated for a set of small J, and compare.py extracts the powers (Tables 1 and 2).
+"""
+import json
+import numpy as np
 import glc
-import json, numpy as np
 
-cells = {"sc":([1,0,0],[0,1,0],[0,0,1]),
-         "bcc":([-1,1,1],[1,-1,1],[1,1,-1]),
-         "fcc":([0,1,1],[1,0,1],[1,1,0])}
-data = {}
-for s in (1,2,10):
-    for name,axes in cells.items():
-        cell = glc.unit_cell(*axes)
-        cell.add_site([0,0,0])
-        # Set Δ to one, with the spin normalization of Eq. (1).
-        m = glc.model(cell,spin=s,field=[1/(2*s),0,0])
-        m.add_exchange(glc.neighbours(cell),[[0,0,0],[0,0,0],[0,0,-1/s**2]])
-        c = glc.ising(m,order=5 if s<10 else 3,algorithm="sites",axes=[[1,0,0]],symmetry=True)
-        c.add_static_response(glc.spin([0,0,1/s]))
-        data[f"{name},{s}"] = c.run(threads=1).static_response().susceptibility.coefficients
+vectors = {"sc": ([1, 0, 0], [0, 1, 0], [0, 0, 1]),
+           "bcc": ([-1, 1, 1], [1, -1, 1], [1, 1, -1]),
+           "fcc": ([0, 1, 1], [1, 0, 1], [1, 1, 0])}
 
-data = {"cold":data, "levels":{}}
+# Zero temperature, about the state with every spin along x. A site is described by its lowest
+# levels, labelled by the number m of units by which Sˣ is below S. They have energy mΔ/2S,
+# and Sᶻ/S = (S⁺ + S⁻)/2S moves m by one. In a term of order J⁵ with two factors h, Sᶻ acts
+# at most seven times on a site. Reaching m = 4 and returning takes eight, so m ≤ 3 is exact.
+ground_state = {}
+for S in [1, 2, 10]:
+    m = np.arange(min(2*S + 1, 4))
+    energy = np.diag(m/(2*S))
+    raising = np.diag(np.sqrt(m[1:]*(2*S - m[1:] + 1)), 1)
+    order_parameter = (raising + raising.T)/(2*S)
+    for lattice in vectors:
+        cell = glc.unit_cell(*vectors[lattice])
+        site = cell.add_site([0, 0, 0])
+        levels = glc.local_space(energy.tolist(), {"Sz/S": order_parameter.tolist()})
+        model = glc.model(cell, sites={site: levels})
+        for bond in glc.neighbours(cell):
+            model.add_product(bond, "Sz/S", "Sz/S", -1)
+        # GLC expands in the exchange, so J is set to one. The table also stops at order 5.
+        calc = glc.local_product(model, order=5, algorithm="abstract_graphs")
+        calc.add_static_response(glc.operator(site, "Sz/S"))
+        chi = calc.run(threads=8).static_response(per="cell").susceptibility
+        ground_state[f"{lattice},{S}"] = chi.coefficients
 
-for s in (2,10):
-    # A return path with five exchanges and two probe insertions hits
-    # each site at most seven times. A fourth local excitation needs eight.
-    h = np.diag(np.arange(4)/(2*s))
-    m = np.arange(1,4)
-    x = np.diag(np.sqrt(m*(2*s-m+1))/(2*s),1)
-    x += x.T.copy()
-    for name,axes in cells.items():
-        cell = glc.unit_cell(*axes)
-        site = cell.add_site([0,0,0])
-        model = glc.model(cell, sites={site:glc.local_space(h.tolist(), {"x":x.tolist()},physical_spins=1)})
-        for link in glc.neighbours(cell):
-            model.add_product(link,"x","x",-1)
-        c = glc.local_product(model,order=5,algorithm="abstract_graphs")
-        c.add_static_response(glc.operator(site,"x"))
-        r = c.run(threads=2)
-        data["levels"][f"{name},{s}"] = r.static_response().susceptibility.coefficients
-
-# Each grid samples the response at fixed transverse field.
-jobs = [
-    ('fcc', 1, 5, [(14, 0.022), (17, 0.029)]),
-    ('sc', 1, 5, [(13, 0.022), (16, 0.029)]),
-    ('bcc', 1, 5, [(14, 0.062), (17, 0.077)]),
-    ('fcc', 2, 4, [(6, 0.011), (8, 0.017)]),
-    ('fcc', 10, 2, [(12, 0.023), (17, 0.032)]),
-]
-for name, s, sites, grids in jobs:
-    cell = glc.unit_cell(*cells[name])
-    cell.add_site([0,0,0])
-    data[f"{name},{s}"] = []
-    for degree, span in grids:
-        nodes = np.polynomial.chebyshev.chebpts1(degree+1)
-        samples = []
-        for j in span*nodes:
-            # Work in the transverse z basis. The exchange and probe point along x.
-            m = glc.model(cell,spin=s,field=[0,0,1/(2*s)])
-            m.add_exchange(glc.neighbours(cell),[[-float(j)/s**2,0,0],[0,0,0],[0,0,0]])
-            c = glc.nlce(m,betas=[1,2,5,10],order=sites, arithmetic="double")
-            c.add_observable("x", glc.spin([1/s,0,0]))
-            r = c.run(threads=2).susceptibility("x")
-            samples.append(r.increments)
-        data[f"{name},{s}"].append(dict(nodes=nodes.tolist(),span=span,samples=samples))
+# Finite temperature, on clusters of up to `sites` sites. The values of J are Chebyshev points
+# between -span and span, wide enough for the highest power to stand out from rounding errors.
+betas = [1, 2, 5, 10]
+thermal = {}
+for lattice, S, sites, points, span in [("fcc", 1, 5, 18, 0.029), ("sc", 1, 5, 18, 0.029),
+                                        ("bcc", 1, 5, 18, 0.077), ("fcc", 2, 4, 9, 0.017),
+                                        ("fcc", 10, 2, 18, 0.032)]:
+    couplings = span*np.cos(np.pi*(np.arange(points) + 1/2)/points)
+    chi = []
+    cell = glc.unit_cell(*vectors[lattice])
+    cell.add_site([0, 0, 0])
+    for J in couplings:
+        model = glc.model(cell, spin=S, field=[1/(2*S), 0, 0])
+        model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -J/S**2]])
+        calc = glc.nlce(model, order=sites, betas=betas)
+        calc.add_observable("Sz/S", glc.spin([0, 0, 1/S]))
+        chi.append(calc.run(threads=8).susceptibility("Sz/S").at_order(sites))
+    thermal[f"{lattice},{S}"] = {"sites": sites, "J": couplings.tolist(),
+                                 "chi": np.real(chi).tolist()}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump({"ground state": ground_state, "beta": betas, "thermal": thermal}, f)

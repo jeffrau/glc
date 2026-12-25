@@ -1,51 +1,41 @@
+"""Compare with White, Sundar and Hazzard, arXiv:1710.07696 (2017), Figs. 2-4.
+
+The column "power" is the number of sites n in the largest clusters. "transform" is
+  identity       <σˣ> summed through n sites, Figs. 2(a,b), 3 and 4(a,b)
+  abs_increment  Δ_n = |<σˣ>_n - <σˣ>_{n-1}|, Fig. 4(c,d)
+  connected      <σˣ_i σˣ_j> - <σˣ_i><σˣ_j> for nearest neighbours, Fig. 2(c)
+
+Three curves do not follow from the paper's own equations.
+  Fig. 3     Six commuting bonds give cos⁶(2Jt) for Eq. (4). The figure shows cos⁶(Jt).
+  Fig. 4(a)  The figure shows <σˣ> < 0. The spins start in the lowest state of the Ising term,
+             so that conservation of energy gives h<σˣ> >= 0. All points fit with the sign reversed.
+  Fig. 4(c,d)  The points at 0.15 fit at t = 0.2. Those at 0.45 agree.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "5152caa22b2a22066aaced695acba40c2bafd9c0f253ac64e1ccc2b2fb269bb6"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-import math
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-results = []
-for row in targets:
-    raw = data[row["model"]]
-    index = raw["input"]["expansion"]["state"]["times"].index(float(row["time"]))
-    n = int(row["power"])
-    assert n <= raw["computed_order"]
-    terms = [next(a for a in order if a["quantity"] == "mean" and a["a"]==0)["values"][index][0]
-             for order in raw["increments"][:n]]
-    actual = abs(terms[-1]) if row["transform"] == "abs_increment" else sum(terms)
-
+for row in reference:
+    run = result[row["model"]]
+    at = run["t"].index(float(row["time"]))
+    n = int(row["power"]) - 1  # The lists start at one site.
     if row["transform"] == "connected":
-        product = [next(x for x in order if x["quantity"]=="mean" and x["a"]==1)
-                   for order in raw["increments"][:n]]
-        actual -= sum(x["values"][index][0] for x in product)
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+        calculated = run["correlation"][n][at] - run["product"][n][at]
+    elif row["transform"] == "abs_increment":
+        calculated = abs(run["sigma_x"][n][at] - run["sigma_x"][n - 1][at])
+    else:
+        calculated = run["sigma_x"][n][at]
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

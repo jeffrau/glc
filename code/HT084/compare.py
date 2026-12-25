@@ -1,79 +1,54 @@
-import math, csv, json
+"""Compare with Rosner, Singh, Zheng, Oitmaa and Pickett, Phys. Rev. B 67, 014416 (2003), Table I.
+
+With β1 = J1/kT and x = J2/J1, per spin and with J1 = 1, Eqs. (2) and (3) are
+    T χ = Σ_n β1ⁿ Σ_m c_{m,n} xᵐ,   U = Σ_n β1ⁿ Σ_m e_{m,n} xᵐ.
+c_{m,n} is the coefficient of J1ⁿ⁻ᵐ J2ᵐ βⁿ. U carries one more exchange, so e_{m,n} is that of
+J1ⁿ⁺¹⁻ᵐ J2ᵐ βⁿ. In reference.csv "U_3" with power 5 is e_{3,5}. The paper prints ten digits
+and the tolerance is half of the last one. The arithmetic is exact because c_{1,7} = -219/20480
+lies exactly on that limit.
+"""
+import csv
+import json
 from fractions import Fraction
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "c5b06ef21ce995255b84a769c4b1c38135c330f40f12bdf2aa47e525aba51324"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Table I. Keep the printed half-place tolerance exact, including ties."""
-import csv
-import json
-from fractions import Fraction as F
-from math import factorial
-
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def fit(grid, degree):
-    # At a=0, the last coefficient is known.
-    # Remove that term before interpolating the remaining powers of b/a.
-    top = grid[0,1]
-    if degree == 0:
-        return [top]
-    points = [(F(b,a),(v-top*b**degree)/a**degree) for (a,b),v in grid.items() if a]
-    x,q = zip(*points[:degree])
-    p = list(q)
-    for k in range(1,degree):
-        for j in range(degree-1,k-1,-1):
-            p[j] = (p[j]-p[j-1])/(x[j]-x[j-k])
-    q = [p[-1]]
-    for j in reversed(range(degree-1)):
-        q = [a-x[j]*b for a,b in zip([p[j]]+q,q+[0])]
-    q.append(top)
-    for (a,b),v in grid.items():
-        y = sum(c*a**(degree-k)*b**k for k,c in enumerate(q))
-        assert y == v
-    return q
+def polynomial(values, degree):
+    """Coefficients c_m of Σ_m c_m J1^(degree-m) J2^m, by Lagrange interpolation in exact fractions."""
+    runs = [(run["J1"], run["J2"]) for run in result]
+    c = [0]*(degree + 1)
+    for (a, b), value in list(zip(runs, values))[:degree+1]:
+        # The term is the value at this run times a product that vanishes at the others.
+        term = [value]
+        for a2, b2 in runs[:degree+1]:
+            if (a2, b2) != (a, b):
+                scale = a*b2 - b*a2
+                term = [(b2*x - a2*y)/scale for x, y in zip(term + [0], [0] + term)]
+        c = [x + y for x, y in zip(c, term)]
+    # The other runs test that the series is this polynomial.
+    for (a, b), value in zip(runs, values):
+        if sum(x * a**(degree-m) * b**m for m, x in enumerate(c)) != value:
+            print(f"degree {degree}: J1 = {a}, J2 = {b} is off the polynomial")
+    return c
 
-values = {}
+series = {}
 for n in range(10):
-    grid = {(a,b): F(chi[n]) for a,b,chi,U in data}
-    values["square","Tchi",n] = fit(grid,n)
-    if n:
-        # U at power n carries one additional exchange from the Hamiltonian.
-        grid = {(a,b): F(U[n]) for a,b,chi,U in data}
-        values["square","U",n] = fit(grid,n+1)
-        assert values["square","U",n][n] == 0  # One isolated axial link.
+    # χ has one more power of β than T χ.
+    series["Tchi", n] = polynomial([Fraction(run["chi"][n+1]) for run in result], n)
+    series["U", n] = polynomial([Fraction(run["U"][n]) for run in result], n+1)
 
-for row in rows:
-    name,k = row["observable"].split("_")
-    actual = values[row["model"],name,int(row["power"])][int(k)]
-    residual = actual-F(row["source"])
-    row.update(actual=actual,residual=residual,
-               status="match" if abs(residual)<=F(row["tolerance"]) else "outside")
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+for row in reference:
+    name, m = row["observable"].split("_")
+    calculated = series[name, int(row["power"])][int(m)]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

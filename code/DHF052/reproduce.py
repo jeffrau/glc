@@ -1,48 +1,52 @@
-import json, glc
-outputs = {}
-"""Collins and Hamer, Table I. One-triplet and total transverse weights."""
+"""Collins and Hamer, Phys. Rev. B 78, 054419 (2008). Spin-1/2 bilayer on the square lattice.
 
+    H = J1 Σ_l Σ_<ij> S_{l,i}·S_{l,j} + J2 Σ_i S_{1,i}·S_{2,i},  l = 1, 2 for the layers,
+expanded in λ = J1/J2 about decoupled interlayer dimers, with J2 = 1. Two calculations:
+  1. the structure factor and the part of it due to one triplet, Table I
+  2. the bound and antibound states of two triplets at k = (π, π), Table II
+"""
+import json
+import glc
 
-q = [[0.5, 0.5], [0, 0]]  # In-plane (π,π) and (0,0) in reciprocal cells.
-points = [k + [1] for k in q]
-
-
-def bilayer(order, *, full=False, **options):
-    # Half a cell between layers gives a minus sign at qz = 1. The x control uses no offsets.
-    cell = glc.unit_cell([1, 0, 0], [0, 1, 0], [0, 0, 1 if full else 2],
-                         dimension=2, coordinates="fractional")
-    z = 0 if full else 0.25
-    a, b = cell.add_site([0, 0, -z]), cell.add_site([0, 0, z])
-    model = glc.model(cell, spin=0.5)
-    model.add_exchange(a, b, [0, 0], 1)
+cell = glc.unit_cell([1, 0], [0, 1])
+dimer = [cell.add_site([0, 0]) for layer in (1, 2)]
+model = glc.model(cell, spin=0.5)
+model.add_exchange(*dimer, [0, 0], 1)
+for spin in dimer:
     for shift in ([1, 0], [0, 1]):
-        for site in (a, b):
-            model.add_exchange(site, site, shift, 1)
-    # Retain the rung centre as the origin of both Fourier amplitudes.
-    return glc.local_product(model, blocks=[[a, b]], block_origins=[[0, 0, 0]], order=order, **options)
+        model.add_exchange(spin, spin, shift, 1)
 
+# Exchange inside a dimer is the unperturbed part. The rest is multiplied by λ.
+def expansion(order):
+    return glc.local_product(model, blocks=[dimer], order=order, symmetry=True)
 
-calc = bilayer(8, symmetry=True, limits=dict(max_clusters=3000000, worker_batch_size=256))
-calc.add_excitations(momenta=points)
-calc.add_dynamical_structure_factor({"odd":glc.spin("z")})
-calc.add_static_structure_factor({"odd":glc.spin("z")}, momenta=points)
-r = calc.run(threads=5)
-outputs["base"] = r['series']
-calc = bilayer(6, symmetry=True, limits=dict(max_clusters=3000000, worker_batch_size=256))
+# 1. The paper takes kz = π, so the two layers enter with opposite signs. It goes to order 9.
+momenta = {"pi": [1/2, 1/2], "zero": [0, 0]}  # (π, π) and (0, 0) in units of 2π
+probe = {"Sz": glc.spin("z", weights=[1, -1])}
+calc = expansion(8)
+calc.add_excitations(momenta=list(momenta.values()))
+calc.add_dynamical_structure_factor(probe)
+calc.add_static_structure_factor(probe)
+result = calc.run(threads=8)
+data = {}
+for name, k in momenta.items():
+    data[f"one_{name}"] = result.one_particle_weight("Sz", momentum=k).coefficients
+    data[f"total_{name}"] = result.variance("Sz", momentum=k).coefficients
+
+# 2. The paper goes to order 8.
+calc = expansion(6)
 calc.add_two_particle()
-r = calc.run(threads=4)
-
-# Compare bound levels to the lower continuum edge at Γ + M, and
-# the antibound level to the upper edge at the diagonal midpoint.
-bands = r.band_branches([[0,0],[.5,.5],[.25,.25],[.5,0]])
-levels = []
-for symmetry in ["symmetric","antisymmetric"]:
-    item, = r.pair_bound_series([[.5,.5]], cutoff=4, mesh=16, max_dimension=3500, flavor_exchange=symmetry)
-    assert item["status"] == "resolved"
-    shell, = item["shells"]
-    for p in shell["poles"]:
-        levels.append([p["multiplicity"], p["energy"], p["cutoff_error"], p["leakage"]])
-outputs["binding"] = [bands, levels]
+result = calc.run(threads=8)
+# Pairs of total spin 0 and 2 are symmetric in the two triplets, and pairs of spin 1 are
+# antisymmetric. Order 4 already needs about 2000 pair states, close to GLC's usual limit of
+# 2048, so the limit is raised. The mesh only estimates the edges of the continuum.
+data["pairs"] = []
+for exchange in ["symmetric", "antisymmetric"]:
+    pairs = result.pair_bound_series([[1/2, 1/2]], flavor_exchange=exchange, mesh=16,
+                                     max_dimension=3500)[0]
+    data["pairs"] += [[state.multiplicity, state.energy.coefficients] for state in pairs.poles]
+data["triplet"] = [[k, result.branches(k)[0].energy.coefficients]
+                   for k in ([0, 0], [1/2, 1/2], [1/4, 1/4])]
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f)

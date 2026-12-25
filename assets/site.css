@@ -33,8 +33,8 @@ pre code{font:inherit;padding:0;background:none}
 .code-block{position:relative;min-width:0}
 .code-block pre{padding-top:42px}
 .code-tools{position:absolute;top:7px;right:8px;display:flex;gap:6px}
-.code-block button{background:transparent;border:0;color:var(--muted);padding:2px 7px;font-size:.8rem;min-height:28px}
-.code-block button:hover{background:white;color:var(--ink)}
+.code-block button,button.copy-csv{background:transparent;border:0;color:var(--muted);padding:2px 7px;font-size:.8rem;min-height:28px}
+.code-block button:hover,button.copy-csv:hover{background:white;color:var(--ink)}
 input,select,button{font:inherit;color:var(--ink);border:1px solid #bfbfbf;border-radius:4px;background:white}
 button,select,summary{cursor:pointer}
 button,.primary,.button{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:9px 17px;font-size:.94rem;font-weight:600;
@@ -295,7 +295,7 @@ pre code :is(.o,.p){color:#545454}
 .calculation summary code{background:none;margin-left:12px;font-weight:400;font-size:.88rem;color:var(--muted)}
 .lines{float:right;font-size:.86rem;font-weight:400;color:var(--muted);line-height:1.8}
 .calculation pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;font-size:.93rem;line-height:1.58}
-.calculation .code-block button{color:var(--red);font-size:.845rem}
+.calculation .code-block button,.paper-table button.copy-csv{color:var(--red);font-size:.845rem}
 .file-list{padding:0 21px 19px;border-top:1px solid var(--line)}
 .file-list h3{margin:17px 0 5px;font-size:1.12rem}
 .file-list ul{display:flex;flex-wrap:wrap;gap:5px 22px;list-style:none;padding:0;margin:0}
@@ -428,6 +428,12 @@ pre code :is(.o,.p){color:#545454}
 .paper-legend{display:flex;align-items:baseline;justify-content:center;gap:2px 1.3em;flex-wrap:wrap;margin:.25em 0;font-size:.93em}
 .paper-legend svg{width:32px;margin-right:6px;vertical-align:middle}
 .paper-table{width:fit-content;max-width:100%}
+@media screen{
+  .paper-table figcaption:has(.copy-csv){display:flex;gap:1em;justify-content:space-between;align-items:baseline}
+  .copy-csv{flex:none;font-family:Inter,Arial,sans-serif}
+  .manual-csv{display:block;margin-top:.6em;font:500 .84rem/1.45 Inter,Arial,sans-serif}
+  .manual-csv textarea{display:block;width:100%;height:6em;margin-top:.4em;padding:.5em;font:inherit;font-family:var(--mono)}
+}
 .paper-table .table-wrap{margin:.65em auto 0}
 .paper-table table{width:100%;min-width:min(570px,100%);border-collapse:collapse;font-variant-numeric:tabular-nums;border-block:1.5px solid}
 .paper-table thead{border-bottom:1px solid}
@@ -446,9 +452,16 @@ pre code :is(.o,.p){color:#545454}
 @media print{
   .paper-panels{grid-template-columns:repeat(var(--panels),minmax(0,1fr));max-width:none}
   .paper-figure,.paper-table{font-size:10pt}
+  .copy-csv,.manual-csv{display:none}
 }
 
-.paper-table td.outside-allowance {
+.paper-table td sup{font-size:.72em;line-height:0;vertical-align:.45em}
+
+.paper-table td u{text-decoration-thickness:.11em;text-underline-offset:.16em}
+
+.paper-table td small{font-size:inherit;color:#767676}
+
+.paper-table :is(td.outside-allowance,.differs) {
   color: #b11324;
   font-weight: 700;
   text-decoration: underline;

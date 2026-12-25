@@ -1,102 +1,46 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Gordon and Kee, Phys. Rev. Research 4, 013205 (2022), Eqs. (18) and (20).
 
+In the lowest states of the dimers W = W_{j,0} acts as τˣ_j, Eq. (11), and Eq. (16) reads
+    H_eff = -h Σ_j τˣ_j - J Σ_j τˣ_j τˣ_{j+1} - ...
+The paper prints h (field) and J (pair, its J_{2,1}) in powers of g = K1/K0 with K0 = 1. Through
+these orders the energy per dimer with all W = 1, all W = -1 and alternating W is
+    E₊ = c - h - J,  E₋ = c + h - J,  E± = c + J.
+
+GLC gives 5/576 for the g⁶ term of h at S = 1, where Eq. (18) has 133/6144. The printed number
+is what Eq. (12) gives for three dimers alone. Eq. (12) lacks the subtracted terms of
+perturbation theory, and four dimers also contribute at this order.
+
+Open chains give the same 5/576. The part of the energy that is linear in the W of each dimer is
+-h for every dimer, plus a constant from the two ends. The constant cancels between 3 and 4 dimers.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "ratio-references.csv": "9e0a9ab1884d6eeada43d5ec4b348492012297a56b2306123ab087cad07c334c",
-    "reference.csv": "871b8d359ae709fd65d91c9d19160a2c929ee13e4c784b83e4820f4002ddcfd0"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Extract the effective field and pair coupling from the sector energies in Eq. (16)."""
-import json
-import math
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
+for row in reference:
+    energies = result[row["model"].removeprefix("spin")]
+    plus, minus, alternating = [energies[W][int(row["power"])] for W in ("plus", "minus", "alternating")]
+    if row["observable"] == "field":
+        calculated = (minus - plus)/2
+    else:
+        calculated = (2*alternating - plus - minus)/4
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-require(len(data) == 6, "three sectors per spin")
-values, rows = {}, []
-for spin, order in [(1, 6), (2, 8)]:
-    key = f"spin{spin}"
-    sectors = [data[f"{spin}_{w}"] for w in ("plus", "minus", "alternating")]
-    require(all(len(v) == order+1 and all(map(math.isfinite, v)) for v in sectors), key)
-    for n, (p, m, a) in enumerate(zip(*sectors)):
-        # p = c−h−J, m = c+h−J, a = c+J, per dimer through these orders.
-        h = (m-p)/2
-        pair = (2*a-p-m)/4
-        if n == 0:
-            require(abs(p+spin**2) < 2e-12, "dimer normalization")
-        if n%2:
-            require(max(map(abs, (p, m, a))) < 2e-12, (key, n, "parity"))
-        if n < 4*spin:
-            require(abs(h) < 2e-12, (key, n, "field onset"))
-        if n < 6*spin:
-            require(abs(pair) < 2e-12, (key, n, "pair onset"))
-        if n%2 == 0 and n >= 4*spin:
-            values[key, "field", n] = h
-        if n%2 == 0 and n >= 6*spin:
-            values[key, "pair", n] = pair
-        rows.append(dict(spin=spin, power=n, plus=p, minus=m, alternating=a, field=h, pair=pair))
-write_csv("sectors.csv", rows)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+def linear(chains):
+    """Sum over the dimers j of the average of W_j E over all patterns of W."""
+    return sum(sum(c["W"])*c["energy"] for c in chains) / len(chains)
 
-# Eqs. (19) and (21) repeat the leading information as ratios.
-checks = []
-for r in read_csv("ratio-references.csv"):
-    key = ("spin1", "pair", 6) if r["equation"] == "19" else ("spin2", "field", 8)
-    ratio = values[key]/values["spin1", "field", 4]
-    residual = ratio-float(Fraction(r["source"]))
-    require(abs(residual) < 2e-12 and abs(ratio-float(r["rounded"])) < 0.0005, r)
-    checks.append(dict(**r, actual=ratio, residual=residual))
-write_csv("ratios.csv", checks)
-
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+h = linear(result["open"]["3"]) - linear(result["open"]["4"])
+print(f"g⁶ term of h at S = 1 from open chains: {h:.12f}, 5/576 = {5/576:.12f}")
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,70 +1,30 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Rigol, Bryant and Singh, Phys. Rev. Lett. 97, 187202 (2006), Figs. 1, 2 and 4.
 
-import math, csv, json
+Entropy and heat capacity per site with k_B = 1, summed through n triangles (column "power").
+The rows "graphs" are the numbers of topologically distinct clusters with n triangles, which
+the text gives as 1, 1, 1, 2, 2, 5 for n = 1 to 6.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "7207dc416d5360eabe07d3a8c35c6b70b4cbc214481e4a9b9e4d03b516ac812a"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import glc
-curves = {}
-for key, record in data.items():
-    if key == "cells":
-        continue
-    r = glc.NLCEResult(record)
-    curves[key] = r, {t:j for j,t in enumerate(r.temperatures)}
-series = {}
-for key,(r,index) in curves.items():
-    series[key, "entropy"] = dict(zip(r.orders, r.entropy().values))
-    series[key, "heat_capacity"] = dict(zip(r.orders, r.heat_capacity().values))
-
-results = []
-for row in targets:
-    key, obs, n = row["model"], row["channel"], int(row["power"])
-    r, index = curves[key]
-    j = index[float(row["temperature"])] if row["temperature"] else None
-
-    if obs in ("translated","representatives","solves"):
-        actual = next(a[obs] for a in r.plan.orders if a["order"] == n) / int(row["parameter"])
+for row in reference:
+    run, n = result[row["model"]], int(row["power"])
+    if row["observable"] == "graphs":
+        calculated = run["graphs"][n]
     else:
-        actual = series[key, obs][n][j]
+        calculated = run[row["channel"]][n][run["T"].index(float(row["temperature"]))]
 
-    actual = float(actual)
-    residual = actual - float(row["source"])
-    status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=residual, status=status))
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

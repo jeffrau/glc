@@ -1,46 +1,75 @@
-"""Néel expansion for nearest-neighbour spin-half antiferromagnets, Jz = 1."""
+"""Zheng, Oitmaa and Hamer, cond-mat/0412184, Tables I and II.
+
+Spin-1/2 antiferromagnet on the square and simple cubic lattices,
+    H = Σ_<ij> [Sᶻ_i Sᶻ_j + λ (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j)],
+expanded in λ about the Néel state. Magnon dispersion, equal-time structure factors
+and one-magnon spectral weight.
+
+Rotating every spin of one sublattice by π about y turns the Néel state into a
+ferromagnet with one site per cell: Sˣ and Sᶻ change sign there and Sʸ does not. So
+Sʸ keeps its momentum k, and Sᶻ at k becomes Sᶻ at k - Q, with Q = (π, π) or (π, π, π).
+"""
 import json
-import math
+from math import pi
 import glc
 
+# Highest order for each quantity. The paper goes to 14, 14, 14 and 10 (square)
+# and to 10 or less (cubic).
+lattices = {
+    "square": (2, dict(dispersion=12, transverse=12, longitudinal=12, weight=10)),
+    "cubic": (3, dict(dispersion=10, transverse=9, longitudinal=10, weight=8)),
+}
 data = {}
-# Orders for the band, static yy and zz pairs, and exclusive yy pole respectively.
-for lattice, dim, orders in [("square", 2, (12, 12, 12, 10)), ("cubic", 3, (10, 9, 10, 8))]:
-    cell = glc.unit_cell([1, 0], [0, 1]) if dim == 2 else glc.unit_cell([1, 0, 0], [0, 1, 0], [0, 0, 1])
+for lattice, (dim, order) in lattices.items():
+    cell = glc.unit_cell(*[[int(i == j) for j in range(dim)] for i in range(dim)])
     cell.add_site([0]*dim)
     model = glc.model(cell, spin=0.5)
-    # A π rotation about y on sublattice B aligns the Néel axes and leaves Sy unchanged.
     model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
-    # The longer series exceed 100,000 clusters, including the pole by order nine.
-    options = dict(axes=[[0, 0, 1]], algorithm="sites", symmetry=True, limits={"max_clusters": 4000000})
-    q = [0.5]*dim + [0]*(3-dim)
-    momenta = [q, [0.5, 0, 0], [v/2 for v in q]]
-    calc = glc.ising(model, order=orders[0], arithmetic="rational", **options)
+
+    def expansion(quantity, **options):
+        # Up to several million clusters, above the default limit of 100,000.
+        return glc.ising(model, axes=[[0, 0, 1]], order=order[quantity], algorithm="sites",
+                         symmetry=True, limits={"max_clusters": 4_000_000}, **options)
+
+    # The tables use k = (π, π), (π, 0) and (π/2, π/2), and the same in three dimensions.
+    # Momenta are in units of 2π.
+    k_points = [[1/2]*dim, [1/2] + [0]*(dim-1), [1/4]*dim]
+
+    calc = expansion("dispersion", arithmetic="rational")
     calc.add_excitations()
-    r = calc.run(threads=4)
-    branch, = r.branches([0, 0, 0], direction=[1/math.tau, 0, 0])
-    block = {"bands": [r.band_series(k).coefficients_text for k in momenta],
-             "curvature": branch.curvature.coefficients}
+    result = calc.run(threads=8)
+    dispersion = [result.band_series(k).coefficients_text for k in k_points]
+    # Second derivative along kx at k = 0, with kx in radians.
+    branch, = result.branches([0]*dim, direction=[1/(2*pi)] + [0]*(dim-1))
 
-    for axis, n in zip(("y", "z"), orders[1:3]):
-        calc = glc.ising(model, order=n, **options)
-        calc.add_static_structure_factor({axis: glc.spin(axis)})
-        r = calc.run(threads=4)
-        # Sz changes sign on B. Shift its momentum by the ordering vector.
-        ks = [k[:dim] for k in momenta] + [[0]*dim]
-        if axis == "z":
-            ks = [[v-0.5 for v in k] for k in ks]
-        block[axis] = {"values": [r.variance(axis, momentum=k).coefficients for k in ks],
-                       "pairs": [[d, [z.real for z in row]] for d, row in r.connected_correlations(axis, axis).items()]}
+    calc = expansion("transverse")
+    calc.add_static_structure_factor({"Sy": glc.spin("y")})
+    result = calc.run(threads=8)
+    transverse = [result.variance("Sy", momentum=k).coefficients for k in k_points]
+    transverse_pairs = [[r, [c.real for c in series]]
+                        for r, series in result.connected_correlations("Sy", "Sy").items()]
 
-    # A line of 24 points about Q resolves the quadratic term through tenth order.
-    line = [[0.5+i/24, *q[1:]] for i in range(24)] + momenta[1:]
-    calc = glc.ising(model, order=orders[3], **options)
-    calc.add_excitations(momenta=line)
-    calc.add_dynamical_structure_factor({"y": glc.spin("y")})
-    r = calc.run(threads=4)
-    block["pole"] = [[2*v for v in r.one_particle_weight("y", momentum=k).coefficients] for k in line]
-    data[lattice] = block
+    calc = expansion("longitudinal")
+    calc.add_static_structure_factor({"Sz": glc.spin("z")})
+    result = calc.run(threads=8)
+    longitudinal = [result.variance("Sz", momentum=[x - 1/2 for x in k]).coefficients
+                    for k in k_points]
+    longitudinal_pairs = [[r, [c.real for c in series]]
+                          for r, series in result.connected_correlations("Sz", "Sz").items()]
+
+    # A line of 24 momenta along kx through Q gives the q² coefficient.
+    line = [[1/2 + j/24] + [1/2]*(dim-1) for j in range(24)]
+    calc = expansion("weight")
+    calc.add_excitations(momenta=line + k_points[1:])  # line[0] is k_points[0]
+    calc.add_dynamical_structure_factor({"Sy": glc.spin("y")})
+    result = calc.run(threads=8)
+    weight = [result.one_particle_weight("Sy", momentum=k).coefficients for k in k_points]
+    weight_line = [result.one_particle_weight("Sy", momentum=k).coefficients for k in line]
+
+    data[lattice] = {"dispersion": dispersion, "curvature": branch.curvature.coefficients,
+                     "transverse": transverse, "transverse pairs": transverse_pairs,
+                     "longitudinal": longitudinal, "longitudinal pairs": longitudinal_pairs,
+                     "weight": weight, "weight line": weight_line}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump(data, f)

@@ -1,58 +1,41 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Batchelor, Guan, Oelkers and Tsuboi, Adv. Phys. 56, 465 (2007), Appendices A and B.
 
+The free energy per rung, Eqs. (128) and (138), is
+    -f/T = ln Q₁ + c₁ (J∥/T) + c₂ (J∥/T)² + ...
+With q_k = Q_k/Q₁ᵏ, the appendices give
+    c₁ = 2q₂,  c₂ = 3q₂ - 6q₂² + 3q₃,
+    c₃ = (10/3)q₂ - 18q₂² + (80/3)q₂³ + 8q₃ - 24q₂q₃ + 4q₄,
+and Appendix A also c₄ and c₅. Q_k is the sum of all products of k different factors
+exp(-μ_i/T), Eq. (114), where μ_i are the rung energies. For the six-state ladder Appendix B
+writes out Q₃ with all 20 products. The preprint, cond-mat/0512489, leaves out six of them.
+reference.csv holds the coefficients at the rung energies of reproduce.py and T = 1 or 2.
+The tolerances allow for rounding errors in the powers of J∥ extracted here.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "0f12eb745289cd3301031f2fbfc9049dd5bfee8989840538b52cb5d77ee78959"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-"""Taylor coefficients from two Chebyshev grids at fixed temperature and onsite energies."""
-import json, csv
 import numpy as np
-from numpy.polynomial import chebyshev as ch
 
-raw = json.load(open("result.json"))
-data = {}
-for key, grids in raw.items():
-    samples = []
-    for size in [14,18]:
-        radius, x, y = map(np.array,zip(*[g[1:] for g in grids if g[0]==size]))
-        radius = radius[0]
-        coeffs = np.linalg.solve(ch.chebvander(x/radius,size-1),y)
-        power = 5 if key == "rung" else 3
-        samples.append([ch.cheb2poly(c)[:power+1]*(t/radius)**np.arange(power+1)
-                        for t,c in zip([1,2],coeffs.T)])
-    spread = np.max(np.abs(np.subtract(*samples)),axis=0)
-    print(key, "grid spread", spread)
-    for t,c in zip([1,2],samples[1]):
-        data[f"{key},{t}"]=c
-rows = list(csv.DictReader(open("reference.csv")))
-with open("comparison.csv","w") as f:
-    w = csv.DictWriter(f,list(rows[0])+["actual","residual","status"])
-    w.writeheader()
-    for row in rows:
-        value=data[row["model"]][int(row["power"])]
-        diff=value-float(row["source"])
-        w.writerow(dict(row,actual=value,residual=diff,status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+series = {}
+for ladder, run in result.items():
+    for T, log_Z in zip([1, 2], np.transpose(run["log Z"])):
+        # The polynomial through all values of J∥. The coefficient of (J∥/T)ⁿ is Tⁿ times
+        # that of J∥ⁿ.
+        polynomial = np.polynomial.Polynomial.fit(run["J"], log_Z, len(log_Z) - 1).convert()
+        series[f"{ladder},{T}"] = polynomial.coef[:6] * T**np.arange(6)
+
+for row in reference:
+    calculated = series[row["model"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

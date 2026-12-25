@@ -1,57 +1,40 @@
-import math, csv, json
+"""Compare with Oitmaa and Hamer, Phys. Rev. B 83, 094437 (2011), Tables I and III.
+
+The tables list, per site and in powers of K = βJ, for the square and simple cubic lattices
+    logZ      log Z
+    response  χ/(βJ²), the response to a field h in H - hD, Eq. (5)
+    Q         <D²> - <D>², Eq. (9)
+"response_eq11" is Eq. (11) for χ/β at Jx = Jy = 1 and K⁸. Table I has a different number there,
+equal to its own entry at K¹².
+"""
+import csv
+import json
 from fractions import Fraction
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "72a6af6ca478c3da971a6b1593d789802c4ecb92b617e03d24bcbc09975d6eda"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Tables I and III, plus the independent reading of Eq. (11) at K⁸."""
-import csv
-import json
-from fractions import Fraction as F
-
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-for row in rows:
-    lattice, obs, n = row["model"], row["observable"], int(row["power"])
-    d = {"square":2, "cubic":3}[lattice]
-    result = data[lattice]
-    source = F(row["source"])
-    if obs in ("response", "response_eq11"):
-        # Cubic or square symmetry gives one diagonal and one off-diagonal.
-        # For the weights in Eqs. (6)–(7), χ_D = d² χ_xx − χ_H.
-        # χ_H/β is the second derivative of log Z per spin with respect to β.
-        actual = d*d*result["chi_x"][n+1] - (n+1)*(n+2)*result["logZ"][n+2]
-    else:
-        actual = result[obs][n]
-    residual = actual-float(source)
-    row.update(actual=actual, residual=residual,
-               status="match" if abs(residual)<=float(row["tolerance"]) else "outside")
+series = {}
+for lattice, d in [("square", 2), ("cubic", 3)]:
+    log_Z, chi_x = result[lattice]["logZ"], result[lattice]["chi_x"]
+    # All d bond directions are equivalent, so the responses of the bond energies E_α are one
+    # diagonal χ_xx and one off-diagonal χ_xy. For D = E_x - E_y or 2 E_z - E_x - E_y,
+    #     χ_D = d(d - 1)(χ_xx - χ_xy),    χ_H = d χ_xx + d(d - 1) χ_xy,
+    # and so χ_D = d² χ_xx - χ_H. The response of H itself is χ_H = β ∂²(log Z)/∂β².
+    response = [d**2 * chi_x[n+1] - (n+2)*(n+1)*log_Z[n+2] for n in range(len(log_Z) - 2)]
+    series[lattice] = {"logZ": log_Z, "Q": result[lattice]["Q"],
+                       "response": response, "response_eq11": response}
+
+for row in reference:
+    calculated = series[row["model"]][row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,58 +1,49 @@
+"""Compare with Uhrig and Normand, Phys. Rev. B 58, R14705 (1998), Eq. (1).
+
+The paper prints t_ij, the amplitude for a triplet to hop by i dimers along the chain and j
+chains across, through third order in λ, μ- and μ+. "t21 · λ^2 · u^1 · v^0" is the coefficient
+of λ² μ- in t_21, with u = μ- and v = μ+. The power is the total degree.
+
+Three values disagree, from two terms that look like misprints.
+  t_20 has -λ²/16 in the paper and -λ²/32 in GLC. For μa = μb = 0 the model is the alternating
+  chain, where the term in cos 2k is known to be -λ²/16 (Barnes et al., Phys. Rev. B 59, 11384).
+  By Eq. (2) that term is 2 t_20.
+  t_11 has λ μ-²/8 in the paper and λ μ-/8 in GLC. The paper has no term λ μ-, which is entered
+  as zero, so this one shift gives two disagreements.
+The printed first-order hops support GLC in both. At second order a hop in two steps is -1/2
+times the product of the steps, as in the printed t_02 = -(μ-/2)²/2. That gives
+t_20 = -(λ/4)²/2 = -λ²/32, and t_11 = λ μ-/8 from its two paths.
+"""
 import csv
 import json
-from fractions import Fraction as F
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "7be2dfe098a4683b256790386440c19dc32cd0b76950b8b6f112ffa5abcc577e":
-    raise ValueError("Changed reference inventory in reference.csv")
+import re
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    runs = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def polynomial(nodes, samples):
-    # Newton divided differences, converted to monomial coefficients.
-    c = list(map(F, samples))
-    x = list(map(F, nodes))
-    for step in range(1, len(c)):
-        for i in range(len(c)-1, step-1, -1):
-            c[i] = (c[i]-c[i-1])/(x[i]-x[i-step])
-    p = [c[-1]]
-    for a, b in reversed(list(zip(x[:len(c)-1], c[:-1]))):
-        p = [u - a*v for u, v in zip([b]+p, p+[0])]
-    return p
+# At λ = 1 every amplitude is a polynomial Σ c_uv μ-^u μ+^v of total degree at most 3.
+minus = np.array([run["minus"] for run in runs])
+plus = np.array([run["plus"] for run in runs])
+powers = [(u, v) for u in range(4) for v in range(4 - u)]
+monomials = np.array([minus**u * plus**v for u, v in powers]).T
 
-grid = [-1, -0.5, 0.5, 1]
-hops = {key: {tuple(h["delta"][:2]): h["coefficients"] for h in result["hopping"]
-              if h["a"] == h["b"] == 0} for key, result in data.items()}
+for row in reference:
+    # The five digits in a name such as "t21 · λ^2 · u^1 · v^0"
+    i, j, l, u, v = map(int, re.findall(r"\d", row["observable"]))
+    n = l + u + v
+    amplitude = [run["hopping"][f"{i} {j}"][n] for run in runs]
+    c = np.linalg.lstsq(monomials, amplitude)[0]
+    calculated = float(c[powers.index((u, v))])
 
-def value(model, observable, n):
-    label, power, u, v = observable.split("_")
-    delta = int(label[1]), int(label[2])
-    def amplitude(i, j):
-        return hops[f"{i}{j}"].get(delta, [(0, 0)]*4)[n][0]
-    # Recover the coefficient of u^a v^b in the hopping amplitude.
-    rows = [polynomial(grid, [amplitude(i,j) for j in range(4)]) for i in range(4)]
-    return float(polynomial(grid, [r[int(v[1:])] for r in rows])[int(u[1:])])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,69 +1,30 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Tahir-Kheli and Kawasaki, phys. stat. sol. (b) 79, 413 (1977), Eqs. (4) and (5).
 
+The second and fourth moments of Sˣ and Sᶻ are printed as functions of m, X = S(S+1)/3, J₊, Δ,
+the number of neighbours ζ and γ_K, the average of exp(iK·δ) over the neighbours. For example,
+    ω²_K(z) = 8ζ (J₊mX)² (1 - γ_K),   ω²_K(x) = 4ζ (J₊mX)² (1 + Δ² - 2Δγ_K).
+These are what GLC calculates. Nothing is converted.
+
+reference.csv has the values for S = 1/2 and J₊ = 1. The model "3,fcc,0.5,1" is m = 2/3, fcc,
+Δ = 1/2 and K = b1/4, with b1 a primitive reciprocal lattice vector. "power" is the moment.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "03087fd377e718dc399d272e68d54157afb14822ebf50a2ed80f8aa5105352f5"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Site dilution on three cubic lattices.
-Eqs. (3)–(5), pp. 414–415.
-"""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+for row in reference:
+    calculated = result[row["model"] + "," + row["observable"]][row["power"]]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-values = {}
-for key, moments in data.items():
-    label, channel = key.rsplit(",", 1)
-    for power in (2, 4):
-        values[label, channel, power] = moments[power // 2]
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

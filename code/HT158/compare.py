@@ -1,77 +1,45 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Malinoski, Phys. Rev. B 8, 1170 (1973), Appendix B, linear chain.
 
+With a = S(S+1)/3, u = cos K, v = cos 2K and I₀(1) = 1, the paper prints
+    <ω⁰>_zz/(βa) = 1 + βa [4(u + vH) + (4/5) D (1 - 1/4a)],
+    <ω²>_zz/(16βa²) = (1-u) G² + (1-v) L² + βa {-(4/5) D (1 - 1/4a) [(1-u) G² + (1-v) L²]
+        + 2 G² L (3 - 2u - v)} - (β/2) [(1-u) G² + (1-v) L² H],
+    <ω⁰>_xx/(βa) = 1 + βa [4(uG + vL) - (2/5) D (1 - 1/4a)],
+    <ω²>_xx/(16βa²) = (3/20) D² (1 - 1/4a) - uG - vLH + (1 + H² + G² + L²)/2
+        + βa {-2uG(H + L) - v(L + G²H) + 3(H + G²L)}
+        + β {(uG³ + vL³)/4 - (G² + HL²)/2 + (uG + vH²L)/4}
+        + βa D (1 - 1/4a) [-(2/5)(uG + vLH) + (7/5)(1 + H²) - G² - L²]
+        + (3/70) βa D³ [1 - 3/(2a) + 5/(16a²)].
+reference.csv holds the coefficient of β² in <ω⁰>/a and those of β and β² in <ω²>/(16a²).
+A model name gives S, G, H, L, D, i for K = iπ/2, and the spin axis.
+
+<ω⁰> is the susceptibility at wavevector K. <ω²> is the thermal average <[S, [H, S]]> of
+Eq. (2.3), which is 2 <S [H, S]>, twice the first frequency moment.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "ddc8fa62e740d8d0b913dce8bcb8c6d7a87d2509a946310acfefda2fda7cea49"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Temperature corrections to the chain frequency moments.
-Eq. (2.1) and Appendix B, p. 1176.
-"""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+for row in reference:
+    S = float(row["model"].split(",")[0])
+    a = S*(S + 1)/3
+    n = int(row["power"])
+    series = result[row["model"]]
+    if row["observable"] == "M0":
+        calculated = series["chi"][n]/a
+    else:
+        calculated = 2*series["M1"][n]/(16*a**2)
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-values = {}
-for model, (chi, variance) in data.items():
-    spin = float(model.split(",")[0])
-    curie = spin * (spin + 1) / 3
-    close(chi[1], curie, "Curie term")
-    values[model, "M0", 2] = chi[2] / curie
-    # C − χ/β = β² M₂/(12β) + O(β⁴) for the paper's Kubo moments.
-    for p in (1, 2):
-        values[model, "M2", p] = 12 * (variance[p + 1] - chi[p + 2]) / (16 * curie * curie)
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

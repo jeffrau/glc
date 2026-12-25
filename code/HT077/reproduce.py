@@ -1,37 +1,47 @@
-"""Isotropic spin-half quantum compass model. K=β with J=1."""
+"""Oitmaa and Hamer, Phys. Rev. B 83, 094437 (2011), Tables I and III. Quantum compass model.
+
+With Pauli matrices σ, on the square and simple cubic lattices, Eq. (1),
+    H = Σ_α J_α Σ_<ij>∥α σᵅ_i σᵅ_j,  α = x, y (square) or x, y, z (cubic),
+so each spin component couples only along its own bond direction. Isotropic case, J_α = 1.
+High-temperature series for log Z, for the response of the energy E_x of the x bonds, and for the
+variance of the order parameter D, Eqs. (6) and (7),
+    D = E_x - E_y (square),    D = 2 E_z - E_x - E_y (cubic).
+"""
 import json
+import numpy as np
 import glc
 
 data = {}
-for name, order, weights in [("square",12,[1,-1]), ("cubic",10,[-1,-1,2])]:
-    dim = len(weights)
-    axes = [[int(i==j) for i in range(dim)] for j in range(dim)]
-    cell = glc.unit_cell(*axes)
-    site = cell.add_site([0]*dim)
-    model = glc.model(cell, spin=.5)
-    bonds, energies, tensors = [], [], []
-    for k, step in enumerate(axes):
-        bond = cell.bond(site,site,step)
-        J = [[0]*3 for _ in range(3)]
-        J[k][k] = 4  # Each Pauli matrix is twice the spin operator.
-        bonds.append(bond)
-        energies.append(model.add_exchange(bond,J))
-        tensors.append([[weights[k]*v for v in row] for row in J])
+for lattice, order, weights in [("square", 12, [1, -1]), ("cubic", 10, [-1, -1, 2])]:
+    d = len(weights)
+    vectors = np.eye(d, dtype=int).tolist()
+    cell = glc.unit_cell(*vectors)
+    site = cell.add_site([0]*d)
+    model = glc.model(cell, spin=0.5)
 
-    # Cubic graphs exceed the default count. Square order twelve needs
-    # 3 GiB per worker for dense response blocks.
-    limits = dict(max_clusters=500_000, max_local_workspace_bytes=18 << 30)
-    calc = glc.high_temperature(model, order=order, symmetry=True, limits=limits)
-    calc.add_expectation("x", glc.bond_energy(energies[0]))
+    bonds = [cell.bond(site, site, v) for v in vectors]
+    # σᵅσᵅ = 4 SᵅSᵅ on the bonds along direction α.
+    exchange = [4*np.diag(np.eye(3)[a]) for a in range(d)]
+    E = [model.add_exchange(bond, J.tolist()) for bond, J in zip(bonds, exchange)]
+
+    # log Z per site, and χ_xx = ∂<E_x>/∂s per site for H - s E_x. Limits: the cubic lattice has
+    # more than the default 100,000 clusters. Order 12 on the square lattice needs 3 GiB for each
+    # of six threads. The default total is 8 GiB.
+    calc = glc.high_temperature(model, order=order, symmetry=True,
+                                limits={"max_clusters": 500_000,
+                                        "max_local_workspace_bytes": 18 * 2**30})
+    calc.add_expectation("x", glc.bond_energy(E[0]))
     calc.add_susceptibility("x")
-    r = calc.run(threads=6)
-    data[name] = dict(logZ=r.log_partition().coefficients, chi_x=r.susceptibility("x").coefficients)
+    result = calc.run(threads=6)
+    data[lattice] = {"logZ": result.log_partition().coefficients,
+                     "chi_x": result.susceptibility("x").coefficients}
 
-    # D does not commute with H. Its equal-time variance needs a separate insertion.
-    D = glc.bond_operator(bonds, tensors=tensors)
-    calc = glc.high_temperature(model, order=6, limits=dict(max_clusters=1_500_000))
-    calc.add_static_structure_factor({"D": D}, momenta=[[0]*dim])
-    data[name]["Q"] = calc.run(threads=4).variance("D").coefficients
+    # <D²> - <D>² per site. This is a separate calculation because D does not commute with H.
+    # The cubic lattice again needs more than the default number of clusters.
+    D = glc.bond_operator(bonds, tensors=[(w*J).tolist() for w, J in zip(weights, exchange)])
+    calc = glc.high_temperature(model, order=6, limits={"max_clusters": 1_500_000})
+    calc.add_static_structure_factor({"D": D}, momenta=[[0]*d])
+    data[lattice]["Q"] = calc.run(threads=8).variance("D").coefficients
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

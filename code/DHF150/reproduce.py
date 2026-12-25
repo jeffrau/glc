@@ -1,26 +1,42 @@
-"""Anisotropic ladder. Unit rung exchange and opposite DM signs on the legs."""
-import glc
+"""Blosser, Bhartiya, Voneshen and Zheludev, Phys. Rev. B 100, 144406 (2019).
+
+Spin-1/2 ladder with anisotropic exchange, Eqs. (1), (3), (6) and (7). In units of J⊥,
+    H = Σ_R S_{R,1}·S_{R,2} + λ H',
+    H' = Σ_R Σ_{α=1,2} [S_{R,α}·S_{R+1,α} + A Sᶻ_{R,α} Sᶻ_{R+1,α}
+                        + B (-1)^α e_z·(S_{R,α} × S_{R+1,α})] + C Σ_R Sᶻ_{R,1} Sᶻ_{R,2}.
+R counts the rungs and α the legs. Energies of the triplet excitations to third order in λ
+about isolated rungs.
+"""
 import json
+import glc
 
-# Four values resolve A³. Leg exchange through third order is even in B.
-grid = [(a,b,0) for a in (0,1,-1,2) for b in (0,1)]
-grid += [(0,0,c) for c in (1,-1,2)] + [(.25,-.5,0)]
-j,d = 3.55,1.44  # Fitted exchanges in kelvin, Eq. (12).
-t = j-d*d/(4*j)
-grid.append((d*d/(2*j*t),d/t,0))
+cell = glc.unit_cell([1])
+leg1, leg2 = cell.add_site([0]), cell.add_site([0.5])
+
+# Through order λ³ the energies are polynomials of at most third degree in A, B and C, and even in
+# B because exchanging the legs changes its sign. The paper treats C separately from A and B. Nine
+# points then fix the coefficients of 1, A, A², A³, B², AB², C, C² and C³.
+points = [(0, 0, 0), (1, 0, 0), (-1, 0, 0), (2, 0, 0), (0, 1, 0), (1, 1, 0),
+          (0, 0, 1), (0, 0, -1), (0, 0, 2)]
 data = []
-for A,B,C in grid:
-    # The field labels Sz without changing the exchange series. Retain all triplets.
-    m = glc.model(field=[0,0,.125])
-    a,b = m.add_spin(.5,[0]),m.add_spin(.5,[.5])
-    rung = m.add_exchange(a,b,[0],[[1,0,0],[0,1,0],[0,0,1+C]])
-    for site,d in [(a,-B),(b,B)]:
-        m.add_exchange(site,site,[1],[[1,d,0],[-d,1,0],[0,0,1+A]])
-    # Only the isotropic part of the rung is in H₀.
-    calc = glc.local_product(m,blocks=[[a,b]],reference_exchanges={rung:1},order=3)
-    calc.add_excitations(levels="all")
-    r = calc.run(threads=1)
-    data.append([A,B,C,r.band_branches([[i/8] for i in range(5)])])
+for A, B, C in points:
+    # Total Sᶻ is conserved. The field only shifts the energies by -0.125 Sᶻ, so that the
+    # triplet states appear in the order Sᶻ = 1, 0, -1.
+    model = glc.model(cell, spin=0.5, field=[0, 0, 0.125])
+    rung = model.add_exchange(leg1, leg2, [0], [[1, 0, 0], [0, 1, 0], [0, 0, 1+C]])
+    for leg, D in [(leg1, -B), (leg2, B)]:
+        model.add_exchange(leg, leg, [1], [[1, D, 0], [-D, 1, 0], [0, 0, 1+A]])
 
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+    # The unperturbed rung exchange is 1. The term with C belongs to λ H'.
+    calc = glc.local_product(model, blocks=[[leg1, leg2]], reference_exchanges={rung: 1}, order=3)
+    calc.add_excitations(levels="all")
+    hopping = calc.run().hopping
+    # Amplitude to hop by d rungs.
+    amplitudes = {}
+    for state, Sz in [(0, "Sz=1"), (1, "Sz=0")]:
+        series = [hopping.get((state, state, (d, 0, 0)), [0]*4) for d in range(4)]
+        amplitudes[Sz] = [[c.real for c in t] for t in series]
+    data.append({"A": A, "B": B, "C": C, "hopping": amplitudes})
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

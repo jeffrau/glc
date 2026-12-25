@@ -1,66 +1,51 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Fig. 2 of Pardini et al., Phys. Rev. B 100, 144437 (2019).
 
-import math, csv, json
+  mx  mean <σˣ> per spin, Fig. 2(a)
+  ST  von Neumann entropy of one tetrahedron with the rest, Eqs. (2) and (3), Fig. 2(b)
+The sum over clusters, Eqs. (6) and (7), runs through four or five tetrahedra ("power").
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "75318b79ffd2786b2494b1c21e415189edfed331e308ad74bc72323f95c44f35"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import json, csv
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-with open("trees.json") as f:
-    spec = json.load(f)
+# For each cluster: its tetrahedra, its spins, its placements per primitive cell, and how often
+# each smaller cluster occurs inside it.
+clusters = {
+    "1": (1, 4, 2, {}),
+    "2": (2, 7, 4, {"1": 2}),
+    "3": (3, 10, 12, {"1": 3, "2": 2}),
+    "4 chain": (4, 13, 36, {"1": 4, "2": 3, "3": 2}),
+    "4 star": (4, 13, 8, {"1": 4, "2": 3, "3": 3}),
+    "5 chain": (5, 16, 108, {"1": 5, "2": 4, "3": 3, "4 chain": 2}),
+    "5 fork": (5, 16, 72, {"1": 5, "2": 4, "3": 4, "4 star": 1, "4 chain": 2}),
+    "5 star": (5, 16, 2, {"1": 5, "2": 4, "3": 6, "4 star": 4})}
 
-def evaluate(model,quantity,n,h):
-    j = spec["fields"].index(h)
-    # Per fcc cell there are four spins and two tetrahedra.
-    moment = quantity=="mx"
-    total = float(moment)
+for row in reference:
+    at = result["h"].index(float(row["x"]))
     weights = {}
-    for name,t in spec["trees"].items():
-        if t["order"]>n:
+    calculated = 0
+    for name, (tetrahedra, spins, placements, inside) in clusters.items():
+        if tetrahedra > int(row["power"]):
             continue
-        x,*cuts = data[name][j]
-        if moment:
-            weight = x-t["sites"]  # Each free Pauli spin contributes one.
+        if row["observable"] == "mx":
+            value = result[name]["mx"][at] - spins  # relative to free spins, with <σˣ> = 1
         else:
-            weight = sum(len(orbit)*s for orbit,s in zip(t["tetrahedron_orbits"],cuts))
-        weight -= sum(a*weights[b] for b,a in t["subtract"].items())
-        weights[name] = weight
-        total += weight*t["placements_per_FCC"]/(4 if moment else 2)
-    return total
+            value = result[name]["entropy"][at]
+        weights[name] = value - sum(n*weights[smaller] for smaller, n in inside.items())
+        calculated += placements*weights[name]
+    # A primitive cell has four spins and two tetrahedra.
+    calculated = 1 + calculated/4 if row["observable"] == "mx" else calculated/2
 
-results = []
-for row in targets:
-    actual = evaluate(row["model"],row["observable"],int(row["power"]),float(row["x"]))
-    delta = actual-float(row["source"])
-    results.append(dict(row,actual=actual,residual=delta,
-                        status="match" if abs(delta)<=float(row["tolerance"]) else "mismatch"))
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=results[0])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

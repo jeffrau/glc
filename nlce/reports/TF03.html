@@ -57,7 +57,7 @@
   <section class="finding">
     <h2>Sec. 2.3, Fig. 1(a,b), p. 1653</h2>
     <p>Figure 1(a) plots the negative curvature per site. All 74 dashes agree with this calculation. The definition in Eq. (2.3) includes an extra factor of x² relative to this plot and misses all 74 dashes. The normalization in the paper is inconsistent. All 61 susceptibility readings in Fig. 1(b) agree.</p>
-<p>At x = 0 the three bonds per site each create a pair of flips at energy cost four. The resulting energy per site starts with −3x²/4. Its negative curvature tends to 1.5, the intercept in Fig. 1(a), whereas Eq. (2.3) tends to zero. For example, at x = 0.02873046, Fig. 1(a) gives 1.50212 ± 0.04549. The curvature is 1.49954. Equation (2.3) gives 0.00124. The comparison CSV includes the literal equation and its signed residual as a diagnostic. Fig. 4 uses an odd-sector construction with disconnected terms. Tables 1–3 give perturbative results in a separate expansion.</p>    <a href="../data/TF03-findings.json" download>Finding (JSON)</a>
+<p>At x = 0 the three bonds per site each create a pair of flips at energy cost four. The resulting energy per site starts with −3x²/4. Its negative curvature tends to 1.5, the intercept in Fig. 1(a), whereas Eq. (2.3) tends to zero. For example, at x = 0.02873046, Fig. 1(a) gives 1.50212 ± 0.04549. The curvature is 1.49954. Equation (2.3) gives 0.00124. compare.py also counts the readings that agree with the literal equation. None do. Fig. 4 uses an odd-sector construction with disconnected terms. Tables 1–3 give perturbative results in a separate expansion.</p>    <a href="../data/TF03-findings.json" download>Finding (JSON)</a>
   </section>
   <nav class="pilot-nav" aria-label="Report sections">
     <a href="#code">Code</a>
@@ -307,151 +307,151 @@
   </section>
   <section class="pilot-block" id="samples">
     <h2>Figure data</h2>
-<figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
   <figcaption>Fig. 1(a) · Negative energy curvature per site.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 1(a) · Negative energy curvature per site">
   <thead><tr><th scope="col">Links</th><th scope="col">Exchange ratio x</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>1</td><td>0.02873046</td><td>1.50211886</td><td>1.4995358101155987</td><td>-0.002583</td><td>0.0454931</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>1</td><td>0.04469375</td><td>1.51526672</td><td>1.4988770896317514</td><td>-0.01639</td><td>0.04464817</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>1</td><td>0.05991841</td><td>1.5131234</td><td>1.4979827669690617</td><td>-0.015141</td><td>0.04102564</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>1</td><td>0.07223619</td><td>1.51219083</td><td>1.4970696161682806</td><td>-0.015121</td><td>0.03990923</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>1</td><td>0.08866843</td><td>1.51008878</td><td>1.4955884147176663</td><td>-0.0145</td><td>0.04135075</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>1</td><td>0.1045385</td><td>1.50726062</td><td>1.4938737588258693</td><td>-0.013387</td><td>0.04399093</td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>1</td><td>0.12030305</td><td>1.50645963</td><td>1.4918957013990544</td><td>-0.014564</td><td>0.04268943</td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>1</td><td>0.13641944</td><td>1.50413594</td><td>1.489592278395939</td><td>-0.014544</td><td>0.03863184</td><td>inside</td></tr>
-  <tr id="table-2-row-10" data-row="10"><td>1</td><td>0.15207843</td><td>1.50662901</td><td>1.4870839797852191</td><td>-0.019545</td><td>0.04141208</td><td>inside</td></tr>
-  <tr id="table-2-row-11" data-row="11"><td>1</td><td>0.1684183</td><td>1.4992867</td><td>1.48418510824634</td><td>-0.015102</td><td>0.04494742</td><td>inside</td></tr>
-  <tr id="table-2-row-12" data-row="12"><td>1</td><td>0.1847319</td><td>1.49360156</td><td>1.4810068877026084</td><td>-0.012595</td><td>0.03879181</td><td>inside</td></tr>
-  <tr id="table-2-row-13" data-row="13"><td>1</td><td>0.20040796</td><td>1.49776003</td><td>1.4776883826851313</td><td>-0.020072</td><td>0.04099773</td><td>inside</td></tr>
-  <tr id="table-2-row-14" data-row="14"><td>1</td><td>0.21629734</td><td>1.50203268</td><td>1.474063263556569</td><td>-0.027969</td><td>0.04558166</td><td>inside</td></tr>
-  <tr id="table-2-row-15" data-row="15"><td>1</td><td>0.23228965</td><td>1.49566067</td><td>1.4701522103305567</td><td>-0.025508</td><td>0.03989072</td><td>inside</td></tr>
-  <tr id="table-2-row-16" data-row="16"><td>1</td><td>0.24859765</td><td>1.48477215</td><td>1.465896527977114</td><td>-0.018876</td><td>0.03907204</td><td>inside</td></tr>
-  <tr id="table-2-row-17" data-row="17"><td>1</td><td>0.26474201</td><td>1.47974901</td><td>1.461421505894705</td><td>-0.018328</td><td>0.04558166</td><td>inside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>1</td><td>0.28126732</td><td>1.46920421</td><td>1.456575202970128</td><td>-0.012629</td><td>0.0443419</td><td>inside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>1</td><td>0.29705574</td><td>1.46817021</td><td>1.4516981879357078</td><td>-0.016472</td><td>0.04453348</td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>1</td><td>0.31309056</td><td>1.4586645</td><td>1.4465026370934588</td><td>-0.012162</td><td>0.04304177</td><td>inside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>1</td><td>0.32912853</td><td>1.44884448</td><td>1.4410663067383933</td><td>-0.0077782</td><td>0.04767936</td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>1</td><td>0.34473452</td><td>1.44588623</td><td>1.4355507970585504</td><td>-0.010335</td><td>0.04449159</td><td>inside</td></tr>
-  <tr id="table-2-row-23" data-row="23"><td>2</td><td>0.08003286</td><td>1.56000683</td><td>1.5322180306985953</td><td>-0.027789</td><td>0.04196584</td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>2</td><td>0.0967145</td><td>1.56988709</td><td>1.5469087943409734</td><td>-0.022978</td><td>0.04595994</td><td>inside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>2</td><td>0.10786258</td><td>1.57613973</td><td>1.5582121242859175</td><td>-0.017928</td><td>0.04058317</td><td>inside</td></tr>
-  <tr id="table-2-row-26" data-row="26"><td>2</td><td>0.1200845</td><td>1.58590137</td><td>1.5719489635719779</td><td>-0.013952</td><td>0.04504545</td><td>inside</td></tr>
-  <tr id="table-2-row-27" data-row="27"><td>2</td><td>0.13661129</td><td>1.60188644</td><td>1.592717780902962</td><td>-0.0091687</td><td>0.04454057</td><td>inside</td></tr>
-  <tr id="table-2-row-28" data-row="28"><td>2</td><td>0.15203613</td><td>1.62520333</td><td>1.6143217961969354</td><td>-0.010882</td><td>0.04580278</td><td>inside</td></tr>
-  <tr id="table-2-row-29" data-row="29"><td>2</td><td>0.1690914</td><td>1.64922406</td><td>1.6406281170682135</td><td>-0.0085959</td><td>0.04469778</td><td>inside</td></tr>
-  <tr id="table-2-row-30" data-row="30"><td>2</td><td>0.18038595</td><td>1.66685488</td><td>1.6594038728007843</td><td>-0.007451</td><td>0.04418113</td><td>inside</td></tr>
-  <tr id="table-2-row-31" data-row="31"><td>2</td><td>0.19674187</td><td>1.6971412</td><td>1.688439645012951</td><td>-0.0087016</td><td>0.04618923</td><td>inside</td></tr>
-  <tr id="table-2-row-32" data-row="32"><td>2</td><td>0.21281659</td><td>1.74127852</td><td>1.7190225605705884</td><td>-0.022256</td><td>0.04421456</td><td>inside</td></tr>
-  <tr id="table-2-row-33" data-row="33"><td>2</td><td>0.22879036</td><td>1.76720856</td><td>1.7513283407494524</td><td>-0.01588</td><td>0.04357424</td><td>inside</td></tr>
-  <tr id="table-2-row-34" data-row="34"><td>2</td><td>0.24519149</td><td>1.78882676</td><td>1.7863802044048298</td><td>-0.0024466</td><td>0.04379199</td><td>inside</td></tr>
-  <tr id="table-2-row-35" data-row="35"><td>2</td><td>0.26061459</td><td>1.81708337</td><td>1.8209808633023037</td><td>0.0038975</td><td>0.0458667</td><td>inside</td></tr>
-  <tr id="table-2-row-36" data-row="36"><td>2</td><td>0.27689954</td><td>1.85250567</td><td>1.8591276890305346</td><td>0.006622</td><td>0.04523613</td><td>inside</td></tr>
-  <tr id="table-2-row-37" data-row="37"><td>2</td><td>0.29285542</td><td>1.89062376</td><td>1.897995351473016</td><td>0.0073716</td><td>0.04415278</td><td>inside</td></tr>
-  <tr id="table-2-row-38" data-row="38"><td>2</td><td>0.30882987</td><td>1.93585485</td><td>1.9382675689138398</td><td>0.0024127</td><td>0.04620153</td><td>inside</td></tr>
-  <tr id="table-2-row-39" data-row="39"><td>2</td><td>0.32450349</td><td>1.97922531</td><td>1.9789845122417407</td><td>-0.0002408</td><td>0.04463882</td><td>inside</td></tr>
-  <tr id="table-2-row-40" data-row="40"><td>2</td><td>0.34090439</td><td>2.02798411</td><td>2.0227358186718973</td><td>-0.0052483</td><td>0.04599208</td><td>inside</td></tr>
-  <tr id="table-2-row-41" data-row="41"><td>3</td><td>0.06443141</td><td>1.82023881</td><td>1.810075280511905</td><td>-0.010164</td><td>0.04911918</td><td>inside</td></tr>
-  <tr id="table-2-row-42" data-row="42"><td>3</td><td>0.08054357</td><td>1.90863586</td><td>1.893740651765327</td><td>-0.014895</td><td>0.04756143</td><td>inside</td></tr>
-  <tr id="table-2-row-43" data-row="43"><td>3</td><td>0.09644831</td><td>1.99031002</td><td>1.9787487300523872</td><td>-0.011561</td><td>0.04750793</td><td>inside</td></tr>
-  <tr id="table-2-row-44" data-row="44"><td>3</td><td>0.11253262</td><td>2.07322719</td><td>2.0672213246530937</td><td>-0.0060059</td><td>0.04873891</td><td>inside</td></tr>
-  <tr id="table-2-row-45" data-row="45"><td>3</td><td>0.12884583</td><td>2.17106413</td><td>2.159614411225773</td><td>-0.01145</td><td>0.04919697</td><td>inside</td></tr>
-  <tr id="table-2-row-46" data-row="46"><td>3</td><td>0.14458185</td><td>2.26634183</td><td>2.251385224911533</td><td>-0.014957</td><td>0.05020167</td><td>inside</td></tr>
-  <tr id="table-2-row-47" data-row="47"><td>3</td><td>0.16024007</td><td>2.36358738</td><td>2.3454049156233614</td><td>-0.018182</td><td>0.04838605</td><td>inside</td></tr>
-  <tr id="table-2-row-48" data-row="48"><td>3</td><td>0.17598731</td><td>2.45830711</td><td>2.442816232243818</td><td>-0.015491</td><td>0.04829667</td><td>inside</td></tr>
-  <tr id="table-2-row-49" data-row="49"><td>3</td><td>0.19338206</td><td>2.56693816</td><td>2.5539321140975018</td><td>-0.013006</td><td>0.04948483</td><td>inside</td></tr>
-  <tr id="table-2-row-50" data-row="50"><td>3</td><td>0.20829792</td><td>2.67089492</td><td>2.652310094805059</td><td>-0.018585</td><td>0.04900639</td><td>inside</td></tr>
-  <tr id="table-2-row-51" data-row="51"><td>3</td><td>0.22460479</td><td>2.78100809</td><td>2.7633120999669005</td><td>-0.017696</td><td>0.05179109</td><td>inside</td></tr>
-  <tr id="table-2-row-52" data-row="52"><td>3</td><td>0.2396468</td><td>2.87768065</td><td>2.8690582070549446</td><td>-0.0086224</td><td>0.0499212</td><td>inside</td></tr>
-  <tr id="table-2-row-53" data-row="53"><td>3</td><td>0.25651422</td><td>2.99778572</td><td>2.9916538017629506</td><td>-0.0061319</td><td>0.05108919</td><td>inside</td></tr>
-  <tr id="table-2-row-54" data-row="54"><td>3</td><td>0.2730216</td><td>3.13078613</td><td>3.1159323818880984</td><td>-0.014854</td><td>0.05180175</td><td>inside</td></tr>
-  <tr id="table-2-row-55" data-row="55"><td>3</td><td>0.28785791</td><td>3.25196919</td><td>3.231409718546298</td><td>-0.020559</td><td>0.05106301</td><td>inside</td></tr>
-  <tr id="table-2-row-56" data-row="56"><td>3</td><td>0.30473725</td><td>3.3893973</td><td>3.3672995577598948</td><td>-0.022098</td><td>0.05213055</td><td>inside</td></tr>
-  <tr id="table-2-row-57" data-row="57"><td>3</td><td>0.32056349</td><td>3.51288889</td><td>3.499207958385397</td><td>-0.013681</td><td>0.05042444</td><td>inside</td></tr>
-  <tr id="table-2-row-58" data-row="58"><td>3</td><td>0.33630801</td><td>3.64278955</td><td>3.6348662188378604</td><td>-0.0079233</td><td>0.0515666</td><td>inside</td></tr>
-  <tr id="table-2-row-59" data-row="59"><td>3</td><td>0.35312274</td><td>3.78956768</td><td>3.78472338551701</td><td>-0.0048443</td><td>0.05238858</td><td>inside</td></tr>
-  <tr id="table-2-row-60" data-row="60"><td>4</td><td>0.11202982</td><td>2.27327491</td><td>2.2508838803197</td><td>-0.022391</td><td>0.0554466</td><td>inside</td></tr>
-  <tr id="table-2-row-61" data-row="61"><td>4</td><td>0.12795861</td><td>2.43513034</td><td>2.405627055046952</td><td>-0.029503</td><td>0.05411542</td><td>inside</td></tr>
-  <tr id="table-2-row-62" data-row="62"><td>4</td><td>0.14446994</td><td>2.61176674</td><td>2.5809897581680743</td><td>-0.030777</td><td>0.05537667</td><td>inside</td></tr>
-  <tr id="table-2-row-63" data-row="63"><td>4</td><td>0.15932782</td><td>2.78180402</td><td>2.7524740552246367</td><td>-0.02933</td><td>0.05533472</td><td>inside</td></tr>
-  <tr id="table-2-row-64" data-row="64"><td>4</td><td>0.17521673</td><td>2.96776628</td><td>2.9508916680351662</td><td>-0.016875</td><td>0.05509051</td><td>inside</td></tr>
-  <tr id="table-2-row-65" data-row="65"><td>4</td><td>0.19196423</td><td>3.18818333</td><td>3.1776230452139527</td><td>-0.01056</td><td>0.05755451</td><td>inside</td></tr>
-  <tr id="table-2-row-66" data-row="66"><td>4</td><td>0.20796559</td><td>3.4388562</td><td>3.4118698263339375</td><td>-0.026986</td><td>0.06005008</td><td>inside</td></tr>
-  <tr id="table-2-row-67" data-row="67"><td>4</td><td>0.22402228</td><td>3.69125149</td><td>3.664962046136417</td><td>-0.026289</td><td>0.05997279</td><td>inside</td></tr>
-  <tr id="table-2-row-68" data-row="68"><td>4</td><td>0.24006216</td><td>3.96857738</td><td>3.9365354474115843</td><td>-0.032042</td><td>0.06176568</td><td>inside</td></tr>
-  <tr id="table-2-row-69" data-row="69"><td>4</td><td>0.25502738</td><td>4.23273537</td><td>4.207419633815128</td><td>-0.025316</td><td>0.06093561</td><td>inside</td></tr>
-  <tr id="table-2-row-70" data-row="70"><td>4</td><td>0.27242337</td><td>4.5617177</td><td>4.544281673386465</td><td>-0.017436</td><td>0.064961</td><td>inside</td></tr>
-  <tr id="table-2-row-71" data-row="71"><td>4</td><td>0.28793416</td><td>4.88377266</td><td>4.86520222684956</td><td>-0.01857</td><td>0.06585799</td><td>inside</td></tr>
-  <tr id="table-2-row-72" data-row="72"><td>4</td><td>0.30328914</td><td>5.21558833</td><td>5.202560021781649</td><td>-0.013028</td><td>0.06493179</td><td>inside</td></tr>
-  <tr id="table-2-row-73" data-row="73"><td>4</td><td>0.32040168</td><td>5.62174296</td><td>5.602195254805913</td><td>-0.019548</td><td>0.06931</td><td>inside</td></tr>
-  <tr id="table-2-row-74" data-row="74"><td>4</td><td>0.33590143</td><td>5.99952018</td><td>5.986204512001029</td><td>-0.013316</td><td>0.06940341</td><td>inside</td></tr>
-  <tr id="table-2-row-75" data-row="75"><td>4</td><td>0.35255066</td><td>6.43701382</td><td>6.4225176481080535</td><td>-0.014496</td><td>0.07534158</td><td>inside</td></tr>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>1</td><td>0.02873046</td><td>1.50<small>211886</small></td><td>1.49<small>95358101155987</small></td><td>−0.002583</td><td>0.0454931</td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>1</td><td>0.04469375</td><td>1.51<small>526672</small></td><td>1.49<small>88770896317514</small></td><td>−0.01639</td><td>0.04464817</td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>1</td><td>0.05991841</td><td>1.51<small>31234</small></td><td>1.49<small>79827669690617</small></td><td>−0.015141</td><td>0.04102564</td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>1</td><td>0.07223619</td><td>1.51<small>219083</small></td><td>1.49<small>70696161682806</small></td><td>−0.015121</td><td>0.03990923</td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>1</td><td>0.08866843</td><td>1.51<small>008878</small></td><td>1.49<small>55884147176663</small></td><td>−0.0145</td><td>0.04135075</td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>1</td><td>0.1045385</td><td>1.50<small>726062</small></td><td>1.49<small>38737588258693</small></td><td>−0.013387</td><td>0.04399093</td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>1</td><td>0.12030305</td><td>1.50<small>645963</small></td><td>1.49<small>18957013990544</small></td><td>−0.014564</td><td>0.04268943</td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>1</td><td>0.13641944</td><td>1.50<small>413594</small></td><td>1.48<small>9592278395939</small></td><td>−0.014544</td><td>0.03863184</td><td>inside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>1</td><td>0.15207843</td><td>1.50<small>662901</small></td><td>1.48<small>70839797852191</small></td><td>−0.019545</td><td>0.04141208</td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>1</td><td>0.1684183</td><td>1.49<small>92867</small></td><td>1.48<small>418510824634</small></td><td>−0.015102</td><td>0.04494742</td><td>inside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>1</td><td>0.1847319</td><td>1.49<small>360156</small></td><td>1.48<small>10068877026084</small></td><td>−0.012595</td><td>0.03879181</td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>1</td><td>0.20040796</td><td>1.49<small>776003</small></td><td>1.47<small>76883826851313</small></td><td>−0.020072</td><td>0.04099773</td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>1</td><td>0.21629734</td><td>1.50<small>203268</small></td><td>1.47<small>4063263556569</small></td><td>−0.027969</td><td>0.04558166</td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>1</td><td>0.23228965</td><td>1.49<small>566067</small></td><td>1.47<small>01522103305567</small></td><td>−0.025508</td><td>0.03989072</td><td>inside</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>1</td><td>0.24859765</td><td>1.48<small>477215</small></td><td>1.46<small>5896527977114</small></td><td>−0.018876</td><td>0.03907204</td><td>inside</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>1</td><td>0.26474201</td><td>1.47<small>974901</small></td><td>1.46<small>1421505894705</small></td><td>−0.018328</td><td>0.04558166</td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>1</td><td>0.28126732</td><td>1.46<small>920421</small></td><td>1.45<small>6575202970128</small></td><td>−0.012629</td><td>0.0443419</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>1</td><td>0.29705574</td><td>1.46<small>817021</small></td><td>1.45<small>16981879357078</small></td><td>−0.016472</td><td>0.04453348</td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>1</td><td>0.31309056</td><td>1.45<small>86645</small></td><td>1.44<small>65026370934588</small></td><td>−0.012162</td><td>0.04304177</td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>1</td><td>0.32912853</td><td>1.44<small>884448</small></td><td>1.44<small>10663067383933</small></td><td>−0.0077782</td><td>0.04767936</td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>1</td><td>0.34473452</td><td>1.44<small>588623</small></td><td>1.43<small>55507970585504</small></td><td>−0.010335</td><td>0.04449159</td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>2</td><td>0.08003286</td><td>1.56<small>000683</small></td><td>1.53<small>22180306985953</small></td><td>−0.027789</td><td>0.04196584</td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>2</td><td>0.0967145</td><td>1.56<small>988709</small></td><td>1.54<small>69087943409734</small></td><td>−0.022978</td><td>0.04595994</td><td>inside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>2</td><td>0.10786258</td><td>1.57<small>613973</small></td><td>1.55<small>82121242859175</small></td><td>−0.017928</td><td>0.04058317</td><td>inside</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>2</td><td>0.1200845</td><td>1.58<small>590137</small></td><td>1.57<small>19489635719779</small></td><td>−0.013952</td><td>0.04504545</td><td>inside</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>2</td><td>0.13661129</td><td>1.60<small>188644</small></td><td>1.59<small>2717780902962</small></td><td>−0.0091687</td><td>0.04454057</td><td>inside</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>2</td><td>0.15203613</td><td>1.62<small>520333</small></td><td>1.61<small>43217961969354</small></td><td>−0.010882</td><td>0.04580278</td><td>inside</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>2</td><td>0.1690914</td><td>1.64<small>922406</small></td><td>1.64<small>06281170682135</small></td><td>−0.0085959</td><td>0.04469778</td><td>inside</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>2</td><td>0.18038595</td><td>1.66<small>685488</small></td><td>1.65<small>94038728007843</small></td><td>−0.007451</td><td>0.04418113</td><td>inside</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>2</td><td>0.19674187</td><td>1.69<small>71412</small></td><td>1.68<small>8439645012951</small></td><td>−0.0087016</td><td>0.04618923</td><td>inside</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>2</td><td>0.21281659</td><td>1.74<small>127852</small></td><td>1.71<small>90225605705884</small></td><td>−0.022256</td><td>0.04421456</td><td>inside</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>2</td><td>0.22879036</td><td>1.76<small>720856</small></td><td>1.75<small>13283407494524</small></td><td>−0.01588</td><td>0.04357424</td><td>inside</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>2</td><td>0.24519149</td><td>1.78<small>882676</small></td><td>1.78<small>63802044048298</small></td><td>−0.0024466</td><td>0.04379199</td><td>inside</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>2</td><td>0.26061459</td><td>1.81<small>708337</small></td><td>1.82<small>09808633023037</small></td><td>0.0038975</td><td>0.0458667</td><td>inside</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>2</td><td>0.27689954</td><td>1.85<small>250567</small></td><td>1.85<small>91276890305346</small></td><td>0.006622</td><td>0.04523613</td><td>inside</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>2</td><td>0.29285542</td><td>1.89<small>062376</small></td><td>1.89<small>7995351473016</small></td><td>0.0073716</td><td>0.04415278</td><td>inside</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>2</td><td>0.30882987</td><td>1.93<small>585485</small></td><td>1.93<small>82675689138398</small></td><td>0.0024127</td><td>0.04620153</td><td>inside</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>2</td><td>0.32450349</td><td>1.97<small>922531</small></td><td>1.97<small>89845122417407</small></td><td>−2.408 × 10<sup>−4</sup></td><td>0.04463882</td><td>inside</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>2</td><td>0.34090439</td><td>2.02<small>798411</small></td><td>2.02<small>27358186718973</small></td><td>−0.0052483</td><td>0.04599208</td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>3</td><td>0.06443141</td><td>1.82<small>023881</small></td><td>1.81<small>0075280511905</small></td><td>−0.010164</td><td>0.04911918</td><td>inside</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>3</td><td>0.08054357</td><td>1.90<small>863586</small></td><td>1.89<small>3740651765327</small></td><td>−0.014895</td><td>0.04756143</td><td>inside</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>3</td><td>0.09644831</td><td>1.99<small>031002</small></td><td>1.97<small>87487300523872</small></td><td>−0.011561</td><td>0.04750793</td><td>inside</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>3</td><td>0.11253262</td><td>2.07<small>322719</small></td><td>2.06<small>72213246530937</small></td><td>−0.0060059</td><td>0.04873891</td><td>inside</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>3</td><td>0.12884583</td><td>2.17<small>106413</small></td><td>2.15<small>9614411225773</small></td><td>−0.01145</td><td>0.04919697</td><td>inside</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>3</td><td>0.14458185</td><td>2.26<small>634183</small></td><td>2.25<small>1385224911533</small></td><td>−0.014957</td><td>0.05020167</td><td>inside</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>3</td><td>0.16024007</td><td>2.36<small>358738</small></td><td>2.34<small>54049156233614</small></td><td>−0.018182</td><td>0.04838605</td><td>inside</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>3</td><td>0.17598731</td><td>2.45<small>830711</small></td><td>2.44<small>2816232243818</small></td><td>−0.015491</td><td>0.04829667</td><td>inside</td></tr>
+  <tr id="table-2-row-49" data-row="49"><td>3</td><td>0.19338206</td><td>2.56<small>693816</small></td><td>2.55<small>39321140975018</small></td><td>−0.013006</td><td>0.04948483</td><td>inside</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>3</td><td>0.20829792</td><td>2.67<small>089492</small></td><td>2.65<small>2310094805059</small></td><td>−0.018585</td><td>0.04900639</td><td>inside</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>3</td><td>0.22460479</td><td>2.78<small>100809</small></td><td>2.76<small>33120999669005</small></td><td>−0.017696</td><td>0.05179109</td><td>inside</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>3</td><td>0.2396468</td><td>2.87<small>768065</small></td><td>2.86<small>90582070549446</small></td><td>−0.0086224</td><td>0.0499212</td><td>inside</td></tr>
+  <tr id="table-2-row-53" data-row="53"><td>3</td><td>0.25651422</td><td>2.99<small>778572</small></td><td>2.99<small>16538017629506</small></td><td>−0.0061319</td><td>0.05108919</td><td>inside</td></tr>
+  <tr id="table-2-row-54" data-row="54"><td>3</td><td>0.2730216</td><td>3.13<small>078613</small></td><td>3.11<small>59323818880984</small></td><td>−0.014854</td><td>0.05180175</td><td>inside</td></tr>
+  <tr id="table-2-row-55" data-row="55"><td>3</td><td>0.28785791</td><td>3.25<small>196919</small></td><td>3.23<small>1409718546298</small></td><td>−0.020559</td><td>0.05106301</td><td>inside</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>3</td><td>0.30473725</td><td>3.38<small>93973</small></td><td>3.36<small>72995577598948</small></td><td>−0.022098</td><td>0.05213055</td><td>inside</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>3</td><td>0.32056349</td><td>3.51<small>288889</small></td><td>3.49<small>9207958385397</small></td><td>−0.013681</td><td>0.05042444</td><td>inside</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>3</td><td>0.33630801</td><td>3.64<small>278955</small></td><td>3.63<small>48662188378604</small></td><td>−0.0079233</td><td>0.0515666</td><td>inside</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>3</td><td>0.35312274</td><td>3.78<small>956768</small></td><td>3.78<small>472338551701</small></td><td>−0.0048443</td><td>0.05238858</td><td>inside</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>4</td><td>0.11202982</td><td>2.27<small>327491</small></td><td>2.25<small>08838803197</small></td><td>−0.022391</td><td>0.0554466</td><td>inside</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>4</td><td>0.12795861</td><td>2.43<small>513034</small></td><td>2.40<small>56270550469514</small></td><td>−0.029503</td><td>0.05411542</td><td>inside</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>4</td><td>0.14446994</td><td>2.61<small>176674</small></td><td>2.58<small>09897581680743</small></td><td>−0.030777</td><td>0.05537667</td><td>inside</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>4</td><td>0.15932782</td><td>2.78<small>180402</small></td><td>2.75<small>24740552246367</small></td><td>−0.02933</td><td>0.05533472</td><td>inside</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>4</td><td>0.17521673</td><td>2.96<small>776628</small></td><td>2.95<small>08916680351662</small></td><td>−0.016875</td><td>0.05509051</td><td>inside</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>4</td><td>0.19196423</td><td>3.18<small>818333</small></td><td>3.17<small>76230452139527</small></td><td>−0.01056</td><td>0.05755451</td><td>inside</td></tr>
+  <tr id="table-2-row-66" data-row="66"><td>4</td><td>0.20796559</td><td>3.43<small>88562</small></td><td>3.41<small>18698263339375</small></td><td>−0.026986</td><td>0.06005008</td><td>inside</td></tr>
+  <tr id="table-2-row-67" data-row="67"><td>4</td><td>0.22402228</td><td>3.69<small>125149</small></td><td>3.66<small>4962046136417</small></td><td>−0.026289</td><td>0.05997279</td><td>inside</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>4</td><td>0.24006216</td><td>3.96<small>857738</small></td><td>3.93<small>65354474115843</small></td><td>−0.032042</td><td>0.06176568</td><td>inside</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>4</td><td>0.25502738</td><td>4.23<small>273537</small></td><td>4.20<small>7419633815128</small></td><td>−0.025316</td><td>0.06093561</td><td>inside</td></tr>
+  <tr id="table-2-row-70" data-row="70"><td>4</td><td>0.27242337</td><td>4.56<small>17177</small></td><td>4.54<small>4281673386465</small></td><td>−0.017436</td><td>0.064961</td><td>inside</td></tr>
+  <tr id="table-2-row-71" data-row="71"><td>4</td><td>0.28793416</td><td>4.88<small>377266</small></td><td>4.86<small>520222684956</small></td><td>−0.01857</td><td>0.06585799</td><td>inside</td></tr>
+  <tr id="table-2-row-72" data-row="72"><td>4</td><td>0.30328914</td><td>5.21<small>558833</small></td><td>5.20<small>2560021781649</small></td><td>−0.013028</td><td>0.06493179</td><td>inside</td></tr>
+  <tr id="table-2-row-73" data-row="73"><td>4</td><td>0.32040168</td><td>5.62<small>174296</small></td><td>5.60<small>2195254805913</small></td><td>−0.019548</td><td>0.06931</td><td>inside</td></tr>
+  <tr id="table-2-row-74" data-row="74"><td>4</td><td>0.33590143</td><td>5.99<small>952018</small></td><td>5.98<small>6204512001029</small></td><td>−0.013316</td><td>0.06940341</td><td>inside</td></tr>
+  <tr id="table-2-row-75" data-row="75"><td>4</td><td>0.35255066</td><td>6.43<small>701382</small></td><td>6.42<small>25176481080535</small></td><td>−0.014496</td><td>0.07534158</td><td>inside</td></tr>
 </tbody></table></div>
 </figure>
 <figure class="paper-table" id="table-76">
   <figcaption>Fig. 1(b) · Longitudinal susceptibility.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 1(b) · Longitudinal susceptibility">
   <thead><tr><th scope="col">Links</th><th scope="col">Exchange ratio x</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-76-row-76" data-row="76"><td>1</td><td>0.03231298</td><td>1.1855016</td><td>1.1962269140520347</td><td>0.010725</td><td>0.05097574</td><td>inside</td></tr>
-  <tr id="table-76-row-77" data-row="77"><td>1</td><td>0.04819888</td><td>1.30001806</td><td>1.2944190626804433</td><td>-0.005599</td><td>0.04870066</td><td>inside</td></tr>
-  <tr id="table-76-row-78" data-row="78"><td>1</td><td>0.06355671</td><td>1.39906528</td><td>1.390425212976102</td><td>-0.0086401</td><td>0.04943357</td><td>inside</td></tr>
-  <tr id="table-76-row-79" data-row="79"><td>1</td><td>0.08022911</td><td>1.50040391</td><td>1.4958475581834647</td><td>-0.0045564</td><td>0.04877663</td><td>inside</td></tr>
-  <tr id="table-76-row-80" data-row="80"><td>1</td><td>0.09621327</td><td>1.60213204</td><td>1.5980878034094346</td><td>-0.0040442</td><td>0.04768247</td><td>inside</td></tr>
-  <tr id="table-76-row-81" data-row="81"><td>1</td><td>0.11192014</td><td>1.69703314</td><td>1.6996679110319235</td><td>0.0026348</td><td>0.0487203</td><td>inside</td></tr>
-  <tr id="table-76-row-82" data-row="82"><td>1</td><td>0.12812813</td><td>1.8082646</td><td>1.8056436338449393</td><td>-0.002621</td><td>0.05021173</td><td>inside</td></tr>
-  <tr id="table-76-row-83" data-row="83"><td>1</td><td>0.14351852</td><td>1.91056375</td><td>1.9073565636400054</td><td>-0.0032072</td><td>0.04736091</td><td>inside</td></tr>
-  <tr id="table-76-row-84" data-row="84"><td>1</td><td>0.15953383</td><td>2.01933195</td><td>2.0143166815894986</td><td>-0.0050153</td><td>0.04867875</td><td>inside</td></tr>
-  <tr id="table-76-row-85" data-row="85"><td>1</td><td>0.17576285</td><td>2.12635038</td><td>2.1238629293985687</td><td>-0.0024875</td><td>0.04870345</td><td>inside</td></tr>
-  <tr id="table-76-row-86" data-row="86"><td>1</td><td>0.19178082</td><td>2.23663953</td><td>2.233124629239379</td><td>-0.0035149</td><td>0.04764852</td><td>inside</td></tr>
-  <tr id="table-76-row-87" data-row="87"><td>1</td><td>0.20763572</td><td>2.36130671</td><td>2.342385279218164</td><td>-0.018921</td><td>0.04845854</td><td>inside</td></tr>
-  <tr id="table-76-row-88" data-row="88"><td>1</td><td>0.22353435</td><td>2.46998337</td><td>2.4530531003368097</td><td>-0.01693</td><td>0.0485244</td><td>inside</td></tr>
-  <tr id="table-76-row-89" data-row="89"><td>1</td><td>0.23651568</td><td>2.55660829</td><td>2.5442320133967966</td><td>-0.012376</td><td>0.0499753</td><td>inside</td></tr>
-  <tr id="table-76-row-90" data-row="90"><td>1</td><td>0.25114155</td><td>2.65899027</td><td>2.647839274071507</td><td>-0.011151</td><td>0.051598</td><td>inside</td></tr>
-  <tr id="table-76-row-91" data-row="91"><td>1</td><td>0.26740596</td><td>2.77991216</td><td>2.764140542652399</td><td>-0.015772</td><td>0.05075749</td><td>inside</td></tr>
-  <tr id="table-76-row-92" data-row="92"><td>1</td><td>0.28298161</td><td>2.8969944</td><td>2.876584271289144</td><td>-0.02041</td><td>0.0489338</td><td>inside</td></tr>
-  <tr id="table-76-row-93" data-row="93"><td>1</td><td>0.29925381</td><td>3.01596034</td><td>2.9951660733165584</td><td>-0.020794</td><td>0.04987763</td><td>inside</td></tr>
-  <tr id="table-76-row-94" data-row="94"><td>1</td><td>0.31554276</td><td>3.1346664</td><td>3.114999019654218</td><td>-0.019667</td><td>0.05110886</td><td>inside</td></tr>
-  <tr id="table-76-row-95" data-row="95"><td>1</td><td>0.33186076</td><td>3.25338968</td><td>3.2361714573587705</td><td>-0.017218</td><td>0.05053776</td><td>inside</td></tr>
-  <tr id="table-76-row-96" data-row="96"><td>1</td><td>0.3478534</td><td>3.36868681</td><td>3.35601421903603</td><td>-0.012673</td><td>0.05045453</td><td>inside</td></tr>
-  <tr id="table-76-row-97" data-row="97"><td>2</td><td>0.06745538</td><td>1.58100489</td><td>1.5586065252264516</td><td>-0.022398</td><td>0.05644962</td><td>inside</td></tr>
-  <tr id="table-76-row-98" data-row="98"><td>2</td><td>0.08409988</td><td>1.77198744</td><td>1.7466186133071637</td><td>-0.025369</td><td>0.05759321</td><td>inside</td></tr>
-  <tr id="table-76-row-99" data-row="99"><td>2</td><td>0.0995409</td><td>1.97304959</td><td>1.9400370344325533</td><td>-0.033013</td><td>0.05680753</td><td>inside</td></tr>
-  <tr id="table-76-row-100" data-row="100"><td>2</td><td>0.11643185</td><td>2.20251647</td><td>2.1732673699800795</td><td>-0.029249</td><td>0.05665578</td><td>inside</td></tr>
-  <tr id="table-76-row-101" data-row="101"><td>2</td><td>0.13137936</td><td>2.42683241</td><td>2.399136704614156</td><td>-0.027696</td><td>0.05788388</td><td>inside</td></tr>
-  <tr id="table-76-row-102" data-row="102"><td>2</td><td>0.14511638</td><td>2.65350148</td><td>2.6233344124073716</td><td>-0.030167</td><td>0.06120705</td><td>inside</td></tr>
-  <tr id="table-76-row-103" data-row="103"><td>2</td><td>0.15825179</td><td>2.87937175</td><td>2.853017336693771</td><td>-0.026354</td><td>0.05944276</td><td>inside</td></tr>
-  <tr id="table-76-row-104" data-row="104"><td>2</td><td>0.17241671</td><td>3.15464072</td><td>3.117923578818135</td><td>-0.036717</td><td>0.06119796</td><td>inside</td></tr>
-  <tr id="table-76-row-105" data-row="105"><td>2</td><td>0.18466033</td><td>3.38362611</td><td>3.361670980136436</td><td>-0.021955</td><td>0.06331391</td><td>inside</td></tr>
-  <tr id="table-76-row-106" data-row="106"><td>2</td><td>0.19629066</td><td>3.61980588</td><td>3.6062076779350543</td><td>-0.013598</td><td>0.0649821</td><td>inside</td></tr>
-  <tr id="table-76-row-107" data-row="107"><td>2</td><td>0.20679158</td><td>3.86114293</td><td>3.8381174987534665</td><td>-0.023025</td><td>0.06805446</td><td>inside</td></tr>
-  <tr id="table-76-row-108" data-row="108"><td>2</td><td>0.21732869</td><td>4.11104835</td><td>4.081653952533063</td><td>-0.029394</td><td>0.06671473</td><td>inside</td></tr>
-  <tr id="table-76-row-109" data-row="109"><td>2</td><td>0.22735377</td><td>4.36711919</td><td>4.32362161036549</td><td>-0.043498</td><td>0.06963591</td><td>inside</td></tr>
-  <tr id="table-76-row-110" data-row="110"><td>2</td><td>0.23726897</td><td>4.62490797</td><td>4.5729704283066965</td><td>-0.051938</td><td>0.07353022</td><td>inside</td></tr>
-  <tr id="table-76-row-111" data-row="111"><td>2</td><td>0.24799876</td><td>4.92031268</td><td>4.8542594491381434</td><td>-0.066053</td><td>0.07246046</td><td>inside</td></tr>
-  <tr id="table-76-row-112" data-row="112"><td>2</td><td>0.2583895</td><td>5.20051613</td><td>5.138224530456055</td><td>-0.062292</td><td>0.07443337</td><td>inside</td></tr>
-  <tr id="table-76-row-113" data-row="113"><td>2</td><td>0.26913652</td><td>5.50751546</td><td>5.444128989417562</td><td>-0.063386</td><td>0.076752</td><td>inside</td></tr>
-  <tr id="table-76-row-114" data-row="114"><td>2</td><td>0.27989544</td><td>5.81715604</td><td>5.7630398394792755</td><td>-0.054116</td><td>0.0780575</td><td>inside</td></tr>
-  <tr id="table-76-row-115" data-row="115"><td>3</td><td>0.09207371</td><td>2.0095819</td><td>1.968355931601999</td><td>-0.041226</td><td>0.06033573</td><td>inside</td></tr>
-  <tr id="table-76-row-116" data-row="116"><td>3</td><td>0.10556922</td><td>2.24669728</td><td>2.2106345377791814</td><td>-0.036063</td><td>0.06199214</td><td>inside</td></tr>
-  <tr id="table-76-row-117" data-row="117"><td>3</td><td>0.1181537</td><td>2.52601351</td><td>2.4684575538158136</td><td>-0.057556</td><td>0.06544385</td><td>inside</td></tr>
-  <tr id="table-76-row-118" data-row="118"><td>3</td><td>0.13025229</td><td>2.80210399</td><td>2.7482636726854284</td><td>-0.05384</td><td>0.06826925</td><td>inside</td></tr>
-  <tr id="table-76-row-119" data-row="119"><td>3</td><td>0.14380743</td><td>3.1224441</td><td>3.1025092403316643</td><td>-0.019935</td><td>0.07586173</td><td>inside</td></tr>
-  <tr id="table-76-row-120" data-row="120"><td>3</td><td>0.15416395</td><td>3.42348465</td><td>3.404685021706681</td><td>-0.0188</td><td>0.07826542</td><td>inside</td></tr>
-  <tr id="table-76-row-121" data-row="121"><td>3</td><td>0.16390439</td><td>3.74648643</td><td>3.715727434952714</td><td>-0.030759</td><td>0.08015752</td><td>inside</td></tr>
-  <tr id="table-76-row-122" data-row="122"><td>3</td><td>0.17291909</td><td>4.05803584</td><td>4.028273381842771</td><td>-0.029762</td><td>0.08305184</td><td>inside</td></tr>
-  <tr id="table-76-row-123" data-row="123"><td>3</td><td>0.18188737</td><td>4.40777169</td><td>4.364156147585906</td><td>-0.043616</td><td>0.09183117</td><td>inside</td></tr>
-  <tr id="table-76-row-124" data-row="124"><td>3</td><td>0.1896087</td><td>4.73278751</td><td>4.6743454727371745</td><td>-0.058442</td><td>0.09346445</td><td>inside</td></tr>
-  <tr id="table-76-row-125" data-row="125"><td>3</td><td>0.19745128</td><td>5.07782488</td><td>5.01030508618272</td><td>-0.06752</td><td>0.09310842</td><td>inside</td></tr>
-  <tr id="table-76-row-126" data-row="126"><td>3</td><td>0.20588816</td><td>5.47677761</td><td>5.396374300810768</td><td>-0.080403</td><td>0.09926383</td><td>inside</td></tr>
-  <tr id="table-76-row-127" data-row="127"><td>3</td><td>0.2143405</td><td>5.89484171</td><td>5.810022121437903</td><td>-0.08482</td><td>0.10771552</td><td>inside</td></tr>
-  <tr id="table-76-row-128" data-row="128"><td>4</td><td>0.12027524</td><td>2.72912203</td><td>2.6840998150702684</td><td>-0.045022</td><td>0.07441498</td><td>inside</td></tr>
-  <tr id="table-76-row-129" data-row="129"><td>4</td><td>0.13272946</td><td>3.11864544</td><td>3.0648482586984644</td><td>-0.053797</td><td>0.08042074</td><td>inside</td></tr>
-  <tr id="table-76-row-130" data-row="130"><td>4</td><td>0.14377593</td><td>3.51907039</td><td>3.4587659323045097</td><td>-0.060304</td><td>0.08809335</td><td>inside</td></tr>
-  <tr id="table-76-row-131" data-row="131"><td>4</td><td>0.15360223</td><td>3.92081698</td><td>3.8596631416030145</td><td>-0.061154</td><td>0.09627542</td><td>inside</td></tr>
-  <tr id="table-76-row-132" data-row="132"><td>4</td><td>0.16256228</td><td>4.3245521</td><td>4.271542195034854</td><td>-0.05301</td><td>0.10101269</td><td>inside</td></tr>
-  <tr id="table-76-row-133" data-row="133"><td>4</td><td>0.17012303</td><td>4.71122273</td><td>4.656929774173627</td><td>-0.054293</td><td>0.10536881</td><td>inside</td></tr>
-  <tr id="table-76-row-134" data-row="134"><td>4</td><td>0.17729297</td><td>5.13269568</td><td>5.0571969961157786</td><td>-0.075499</td><td>0.10686861</td><td>inside</td></tr>
-  <tr id="table-76-row-135" data-row="135"><td>4</td><td>0.18418418</td><td>5.52893362</td><td>5.476330227350861</td><td>-0.052603</td><td>0.12215239</td><td>inside</td></tr>
-  <tr id="table-76-row-136" data-row="136"><td>4</td><td>0.19030632</td><td>5.91700461</td><td>5.879016549120921</td><td>-0.037988</td><td>0.1181891</td><td>inside</td></tr>
+  <tbody>  <tr id="table-76-row-76" data-row="76"><td>1</td><td>0.03231298</td><td>1.18<small>55016</small></td><td>1.19<small>62269140520347</small></td><td>0.010725</td><td>0.05097574</td><td>inside</td></tr>
+  <tr id="table-76-row-77" data-row="77"><td>1</td><td>0.04819888</td><td>1.30<small>001806</small></td><td>1.29<small>44190626804433</small></td><td>−0.005599</td><td>0.04870066</td><td>inside</td></tr>
+  <tr id="table-76-row-78" data-row="78"><td>1</td><td>0.06355671</td><td>1.39<small>906528</small></td><td>1.39<small>0425212976102</small></td><td>−0.0086401</td><td>0.04943357</td><td>inside</td></tr>
+  <tr id="table-76-row-79" data-row="79"><td>1</td><td>0.08022911</td><td>1.50<small>040391</small></td><td>1.49<small>58475581834647</small></td><td>−0.0045564</td><td>0.04877663</td><td>inside</td></tr>
+  <tr id="table-76-row-80" data-row="80"><td>1</td><td>0.09621327</td><td>1.60<small>213204</small></td><td>1.59<small>80878034094346</small></td><td>−0.0040442</td><td>0.04768247</td><td>inside</td></tr>
+  <tr id="table-76-row-81" data-row="81"><td>1</td><td>0.11192014</td><td>1.69<small>703314</small></td><td>1.69<small>96679110319235</small></td><td>0.0026348</td><td>0.0487203</td><td>inside</td></tr>
+  <tr id="table-76-row-82" data-row="82"><td>1</td><td>0.12812813</td><td>1.80<small>82646</small></td><td>1.80<small>56436338449393</small></td><td>−0.002621</td><td>0.05021173</td><td>inside</td></tr>
+  <tr id="table-76-row-83" data-row="83"><td>1</td><td>0.14351852</td><td>1.91<small>056375</small></td><td>1.90<small>73565636400054</small></td><td>−0.0032072</td><td>0.04736091</td><td>inside</td></tr>
+  <tr id="table-76-row-84" data-row="84"><td>1</td><td>0.15953383</td><td>2.01<small>933195</small></td><td>2.01<small>43166815894986</small></td><td>−0.0050153</td><td>0.04867875</td><td>inside</td></tr>
+  <tr id="table-76-row-85" data-row="85"><td>1</td><td>0.17576285</td><td>2.12<small>635038</small></td><td>2.12<small>38629293985687</small></td><td>−0.0024875</td><td>0.04870345</td><td>inside</td></tr>
+  <tr id="table-76-row-86" data-row="86"><td>1</td><td>0.19178082</td><td>2.23<small>663953</small></td><td>2.23<small>3124629239379</small></td><td>−0.0035149</td><td>0.04764852</td><td>inside</td></tr>
+  <tr id="table-76-row-87" data-row="87"><td>1</td><td>0.20763572</td><td>2.36<small>130671</small></td><td>2.34<small>2385279218164</small></td><td>−0.018921</td><td>0.04845854</td><td>inside</td></tr>
+  <tr id="table-76-row-88" data-row="88"><td>1</td><td>0.22353435</td><td>2.46<small>998337</small></td><td>2.45<small>30531003368097</small></td><td>−0.01693</td><td>0.0485244</td><td>inside</td></tr>
+  <tr id="table-76-row-89" data-row="89"><td>1</td><td>0.23651568</td><td>2.55<small>660829</small></td><td>2.54<small>42320133967966</small></td><td>−0.012376</td><td>0.0499753</td><td>inside</td></tr>
+  <tr id="table-76-row-90" data-row="90"><td>1</td><td>0.25114155</td><td>2.65<small>899027</small></td><td>2.64<small>7839274071507</small></td><td>−0.011151</td><td>0.051598</td><td>inside</td></tr>
+  <tr id="table-76-row-91" data-row="91"><td>1</td><td>0.26740596</td><td>2.77<small>991216</small></td><td>2.76<small>4140542652399</small></td><td>−0.015772</td><td>0.05075749</td><td>inside</td></tr>
+  <tr id="table-76-row-92" data-row="92"><td>1</td><td>0.28298161</td><td>2.89<small>69944</small></td><td>2.87<small>6584271289144</small></td><td>−0.02041</td><td>0.0489338</td><td>inside</td></tr>
+  <tr id="table-76-row-93" data-row="93"><td>1</td><td>0.29925381</td><td>3.01<small>596034</small></td><td>2.99<small>51660733165584</small></td><td>−0.020794</td><td>0.04987763</td><td>inside</td></tr>
+  <tr id="table-76-row-94" data-row="94"><td>1</td><td>0.31554276</td><td>3.13<small>46664</small></td><td>3.11<small>4999019654218</small></td><td>−0.019667</td><td>0.05110886</td><td>inside</td></tr>
+  <tr id="table-76-row-95" data-row="95"><td>1</td><td>0.33186076</td><td>3.25<small>338968</small></td><td>3.23<small>61714573587705</small></td><td>−0.017218</td><td>0.05053776</td><td>inside</td></tr>
+  <tr id="table-76-row-96" data-row="96"><td>1</td><td>0.3478534</td><td>3.36<small>868681</small></td><td>3.35<small>601421903603</small></td><td>−0.012673</td><td>0.05045453</td><td>inside</td></tr>
+  <tr id="table-76-row-97" data-row="97"><td>2</td><td>0.06745538</td><td>1.58<small>100489</small></td><td>1.55<small>86065252264516</small></td><td>−0.022398</td><td>0.05644962</td><td>inside</td></tr>
+  <tr id="table-76-row-98" data-row="98"><td>2</td><td>0.08409988</td><td>1.77<small>198744</small></td><td>1.74<small>66186133071637</small></td><td>−0.025369</td><td>0.05759321</td><td>inside</td></tr>
+  <tr id="table-76-row-99" data-row="99"><td>2</td><td>0.0995409</td><td>1.97<small>304959</small></td><td>1.94<small>00370344325533</small></td><td>−0.033013</td><td>0.05680753</td><td>inside</td></tr>
+  <tr id="table-76-row-100" data-row="100"><td>2</td><td>0.11643185</td><td>2.20<small>251647</small></td><td>2.17<small>32673699800795</small></td><td>−0.029249</td><td>0.05665578</td><td>inside</td></tr>
+  <tr id="table-76-row-101" data-row="101"><td>2</td><td>0.13137936</td><td>2.42<small>683241</small></td><td>2.39<small>9136704614156</small></td><td>−0.027696</td><td>0.05788388</td><td>inside</td></tr>
+  <tr id="table-76-row-102" data-row="102"><td>2</td><td>0.14511638</td><td>2.65<small>350148</small></td><td>2.62<small>33344124073716</small></td><td>−0.030167</td><td>0.06120705</td><td>inside</td></tr>
+  <tr id="table-76-row-103" data-row="103"><td>2</td><td>0.15825179</td><td>2.87<small>937175</small></td><td>2.85<small>3017336693771</small></td><td>−0.026354</td><td>0.05944276</td><td>inside</td></tr>
+  <tr id="table-76-row-104" data-row="104"><td>2</td><td>0.17241671</td><td>3.15<small>464072</small></td><td>3.11<small>7923578818135</small></td><td>−0.036717</td><td>0.06119796</td><td>inside</td></tr>
+  <tr id="table-76-row-105" data-row="105"><td>2</td><td>0.18466033</td><td>3.38<small>362611</small></td><td>3.36<small>1670980136436</small></td><td>−0.021955</td><td>0.06331391</td><td>inside</td></tr>
+  <tr id="table-76-row-106" data-row="106"><td>2</td><td>0.19629066</td><td>3.61<small>980588</small></td><td>3.60<small>62076779350543</small></td><td>−0.013598</td><td>0.0649821</td><td>inside</td></tr>
+  <tr id="table-76-row-107" data-row="107"><td>2</td><td>0.20679158</td><td>3.86<small>114293</small></td><td>3.83<small>81174987534665</small></td><td>−0.023025</td><td>0.06805446</td><td>inside</td></tr>
+  <tr id="table-76-row-108" data-row="108"><td>2</td><td>0.21732869</td><td>4.11<small>104835</small></td><td>4.08<small>1653952533063</small></td><td>−0.029394</td><td>0.06671473</td><td>inside</td></tr>
+  <tr id="table-76-row-109" data-row="109"><td>2</td><td>0.22735377</td><td>4.36<small>711919</small></td><td>4.32<small>362161036549</small></td><td>−0.043498</td><td>0.06963591</td><td>inside</td></tr>
+  <tr id="table-76-row-110" data-row="110"><td>2</td><td>0.23726897</td><td>4.62<small>490797</small></td><td>4.57<small>29704283066965</small></td><td>−0.051938</td><td>0.07353022</td><td>inside</td></tr>
+  <tr id="table-76-row-111" data-row="111"><td>2</td><td>0.24799876</td><td>4.92<small>031268</small></td><td>4.85<small>42594491381434</small></td><td>−0.066053</td><td>0.07246046</td><td>inside</td></tr>
+  <tr id="table-76-row-112" data-row="112"><td>2</td><td>0.2583895</td><td>5.20<small>051613</small></td><td>5.13<small>8224530456055</small></td><td>−0.062292</td><td>0.07443337</td><td>inside</td></tr>
+  <tr id="table-76-row-113" data-row="113"><td>2</td><td>0.26913652</td><td>5.50<small>751546</small></td><td>5.44<small>4128989417562</small></td><td>−0.063386</td><td>0.076752</td><td>inside</td></tr>
+  <tr id="table-76-row-114" data-row="114"><td>2</td><td>0.27989544</td><td>5.81<small>715604</small></td><td>5.76<small>30398394792755</small></td><td>−0.054116</td><td>0.0780575</td><td>inside</td></tr>
+  <tr id="table-76-row-115" data-row="115"><td>3</td><td>0.09207371</td><td>2.00<small>95819</small></td><td>1.96<small>8355931601999</small></td><td>−0.041226</td><td>0.06033573</td><td>inside</td></tr>
+  <tr id="table-76-row-116" data-row="116"><td>3</td><td>0.10556922</td><td>2.24<small>669728</small></td><td>2.21<small>06345377791814</small></td><td>−0.036063</td><td>0.06199214</td><td>inside</td></tr>
+  <tr id="table-76-row-117" data-row="117"><td>3</td><td>0.1181537</td><td>2.52<small>601351</small></td><td>2.46<small>84575538158136</small></td><td>−0.057556</td><td>0.06544385</td><td>inside</td></tr>
+  <tr id="table-76-row-118" data-row="118"><td>3</td><td>0.13025229</td><td>2.80<small>210399</small></td><td>2.74<small>82636726854284</small></td><td>−0.05384</td><td>0.06826925</td><td>inside</td></tr>
+  <tr id="table-76-row-119" data-row="119"><td>3</td><td>0.14380743</td><td>3.12<small>24441</small></td><td>3.10<small>25092403316643</small></td><td>−0.019935</td><td>0.07586173</td><td>inside</td></tr>
+  <tr id="table-76-row-120" data-row="120"><td>3</td><td>0.15416395</td><td>3.42<small>348465</small></td><td>3.40<small>4685021706681</small></td><td>−0.0188</td><td>0.07826542</td><td>inside</td></tr>
+  <tr id="table-76-row-121" data-row="121"><td>3</td><td>0.16390439</td><td>3.74<small>648643</small></td><td>3.71<small>5727434952714</small></td><td>−0.030759</td><td>0.08015752</td><td>inside</td></tr>
+  <tr id="table-76-row-122" data-row="122"><td>3</td><td>0.17291909</td><td>4.05<small>803584</small></td><td>4.02<small>8273381842771</small></td><td>−0.029762</td><td>0.08305184</td><td>inside</td></tr>
+  <tr id="table-76-row-123" data-row="123"><td>3</td><td>0.18188737</td><td>4.40<small>777169</small></td><td>4.36<small>4156147585906</small></td><td>−0.043616</td><td>0.09183117</td><td>inside</td></tr>
+  <tr id="table-76-row-124" data-row="124"><td>3</td><td>0.1896087</td><td>4.73<small>278751</small></td><td>4.67<small>43454727371745</small></td><td>−0.058442</td><td>0.09346445</td><td>inside</td></tr>
+  <tr id="table-76-row-125" data-row="125"><td>3</td><td>0.19745128</td><td>5.07<small>782488</small></td><td>5.01<small>030508618272</small></td><td>−0.06752</td><td>0.09310842</td><td>inside</td></tr>
+  <tr id="table-76-row-126" data-row="126"><td>3</td><td>0.20588816</td><td>5.47<small>677761</small></td><td>5.39<small>6374300810768</small></td><td>−0.080403</td><td>0.09926383</td><td>inside</td></tr>
+  <tr id="table-76-row-127" data-row="127"><td>3</td><td>0.2143405</td><td>5.8<small>9484171</small></td><td>5.8<small>10022121437903</small></td><td>−0.08482</td><td>0.10771552</td><td>inside</td></tr>
+  <tr id="table-76-row-128" data-row="128"><td>4</td><td>0.12027524</td><td>2.72<small>912203</small></td><td>2.68<small>40998150702684</small></td><td>−0.045022</td><td>0.07441498</td><td>inside</td></tr>
+  <tr id="table-76-row-129" data-row="129"><td>4</td><td>0.13272946</td><td>3.11<small>864544</small></td><td>3.06<small>48482586984644</small></td><td>−0.053797</td><td>0.08042074</td><td>inside</td></tr>
+  <tr id="table-76-row-130" data-row="130"><td>4</td><td>0.14377593</td><td>3.51<small>907039</small></td><td>3.45<small>87659323045097</small></td><td>−0.060304</td><td>0.08809335</td><td>inside</td></tr>
+  <tr id="table-76-row-131" data-row="131"><td>4</td><td>0.15360223</td><td>3.92<small>081698</small></td><td>3.85<small>96631416030145</small></td><td>−0.061154</td><td>0.09627542</td><td>inside</td></tr>
+  <tr id="table-76-row-132" data-row="132"><td>4</td><td>0.16256228</td><td>4.3<small>245521</small></td><td>4.2<small>71542195034854</small></td><td>−0.05301</td><td>0.10101269</td><td>inside</td></tr>
+  <tr id="table-76-row-133" data-row="133"><td>4</td><td>0.17012303</td><td>4.7<small>1122273</small></td><td>4.6<small>56929774173627</small></td><td>−0.054293</td><td>0.10536881</td><td>inside</td></tr>
+  <tr id="table-76-row-134" data-row="134"><td>4</td><td>0.17729297</td><td>5.1<small>3269568</small></td><td>5.0<small>571969961157786</small></td><td>−0.075499</td><td>0.10686861</td><td>inside</td></tr>
+  <tr id="table-76-row-135" data-row="135"><td>4</td><td>0.18418418</td><td>5.5<small>2893362</small></td><td>5.4<small>76330227350861</small></td><td>−0.052603</td><td>0.12215239</td><td>inside</td></tr>
+  <tr id="table-76-row-136" data-row="136"><td>4</td><td>0.19030632</td><td>5.9<small>1700461</small></td><td>5.8<small>79016549120921</small></td><td>−0.037988</td><td>0.1181891</td><td>inside</td></tr>
 </tbody></table></div>
 </figure>
   </section>
@@ -468,78 +468,80 @@
     <div class="calculation">
     <details class="script" open>
       <summary><code>reproduce.py</code></summary>
-      <pre class="python" data-script="reproduce.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Hamer and Irving, J. Phys. A 17, 1649 (1984), Fig. 1.</span>
+
+<span class="sd">Ising model in a transverse field on the triangular lattice, Eq. (2.1),</span>
+<span class="sd">    H = Σ_i [1 - σ₃(i)] - x Σ_&lt;ij&gt; σ₁(i) σ₁(j) - h Σ_i σ₁(i),</span>
+<span class="sd">with Pauli matrices σ. The broken curves are numerical linked cluster sums in the ground</span>
+<span class="sd">state at h = 0. They include every cluster of up to L = 1, 2, 3 or 4 links.</span>
+<span class="sd">Calculated here: the second derivatives of the energy per site with respect to x and h.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
-<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">3</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">/</span> <span class="mi">2</span><span class="p">])</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">])</span>
 <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-<span class="n">bonds</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"grid.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">grid</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="n">links</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+
+<span class="c1"># Evaluate at the values of x read from the figure.</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">)})</span>
 
 <span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">:</span>
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">points</span><span class="p">:</span>
+    <span class="c1"># With S = σ/2 the transverse field is 2 and the exchange is -4x.</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span>
-    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="p">[[</span><span class="o">-</span><span class="mi">4</span><span class="o">*</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">links</span><span class="p">,</span> <span class="p">[[</span><span class="o">-</span><span class="mi">4</span><span class="o">*</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+
+    <span class="c1"># Any set of connected links is a cluster, even if it leaves out a link between its sites.</span>
     <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">ground_state</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">bonds</span><span class="p">(),</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"chi"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>
-    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"curvature"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="p">[[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]))</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">data</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">n</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)]</span>
+    <span class="c1"># For a term -b B in H, the susceptibility of B is -∂²E/∂b².</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"chi"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]))</span>  <span class="c1"># σ₁, which couples to h</span>
+    <span class="c1"># σ₁(i) σ₁(j) on each link, which couples to x</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"curvature"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">bond_operator</span><span class="p">(</span><span class="n">links</span><span class="p">,</span> <span class="p">[[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]))</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">at_order</span><span class="p">(</span><span class="n">L</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">L</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]</span>
                <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"chi"</span><span class="p">,</span> <span class="s2">"curvature"</span><span class="p">)}</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 </code></pre>
     </details>
     <details class="script">
       <summary><code>compare.py</code></summary>
-      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Hamer and Irving, J. Phys. A 17, 1649 (1984), Fig. 1, broken curves.</span>
+
+<span class="sd">  chi        (b) susceptibility -(1/N) ∂²w₀/∂h², Eq. (2.4)</span>
+<span class="sd">  curvature  (a) labelled "specific heat", defined in Eq. (2.3) as -(x²/N) ∂²w₀/∂x²</span>
+<span class="sd">The curves in (a) start at 1.5 for x = 0, where Eq. (2.3) gives zero. They are compared</span>
+<span class="sd">with -(1/N) ∂²w₀/∂x², without the factor x². The column "power" holds the cut-off L.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
-
-<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
-<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
-<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
-<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"4c3c051355fc40077a08c5a8b4c2c7c484f361d7e446648c412f05cb5416d3ae"</span>
-<span class="p">}</span>
-<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
-           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-
-<span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">targets</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
-<span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
-    <span class="n">x</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
-    <span class="n">value</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">x</span><span class="p">)][</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-    <span class="n">diff</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">curvature</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"curvature"</span>
-    <span class="c1"># Fig. 1(a) has a finite intercept. Eq. (2.3) includes an extra x squared.</span>
-    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">diff</span><span class="p">,</span> <span class="n">eq23</span><span class="o">=</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">value</span> <span class="k">if</span> <span class="n">curvature</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
-                        <span class="n">eq23_residual</span><span class="o">=</span><span class="n">x</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">value</span><span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span> <span class="k">if</span> <span class="n">curvature</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
-                        <span class="n">status</span><span class="o">=</span>
-                        <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">))</span>
+<span class="n">literal</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Does Fig. 1(a) agree with Eq. (2.3) as printed?</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]][</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"curvature"</span><span class="p">:</span>
+        <span class="n">with_x2</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">calculated</span>
+        <span class="n">literal</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">with_x2</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">]))</span>
+
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
-    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">literal</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">literal</span><span class="p">),</span> <span class="s2">"in Fig. 1(a) agree with the factor x² of Eq. (2.3)"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>

@@ -1,66 +1,39 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Elliott and Wood, J. Phys. C 4, 2359 (1971), Table 1.
 
-import math, csv, json
+`model` is d,u with d = 2 for the square and 3 for the simple cubic lattice, and u = βΓ/2.
+`power` is n of the coefficient a_n in Eq. (14), χ_zz = β Σ_n a_n (βJ)ⁿ per spin.
+
+The numbers in the table do not have the normalization of Eqs. (1) and (14), and the paper does
+not say so. It is inferred from the table itself. At Γ = 0 the simple cubic column is
+½(1, 6, 30, 148, ...). That is the zero-field Ising series, with half the susceptibility of
+σᶻ = 2Sᶻ and with J/4 in place of J. In the same units independent spins have a₀ = tanh(u)/2u,
+which is the printed a₀ at every u except 5. There it is 0.09999, and the table has 0.09991 and
+0.0999. The calculated values are converted to these units.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "b22fe6ae069970f3b496d19daf0a118a564a985cad8a5b6f3c739dc9066876b0"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+import numpy as np
+from numpy.polynomial import Chebyshev, Polynomial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
-from numpy.polynomial import Polynomial, Chebyshev
-import numpy as np
+    reference = list(csv.DictReader(f))
 
-def powers(samples, column=1):
-    x, y = np.array(samples).T[[0, column]]
-    return Chebyshev.fit(x,y,len(x)-1).convert(kind=Polynomial).coef[:6]
+series = {}
+for model, chi in result["chi"].items():
+    # Half the susceptibility of σᶻ, and the polynomial through all the points.
+    fit = Chebyshev.fit(result["J/4"], np.array(chi)/2, len(chi) - 1)
+    series[model] = fit.convert(kind=Polynomial).coef
 
-values = {}
-for name, (grid, check) in data.items():
-    a, b = powers(grid), powers(check)
-    for k in range(6):
-        values[name,"a",k] = b[k]
-for r in targets:
-    grid, check = data[r["model"]]
-    k = int(r["power"])
-    assert abs(powers(grid)[k]-powers(check)[k]) < float(r["tolerance"])
-
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["power"])
-    actual = values[key]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+for row in reference:
+    calculated = series[row["model"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

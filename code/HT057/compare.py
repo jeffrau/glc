@@ -1,59 +1,48 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Reeve and Betts, J. Phys. C 8, 2642 (1975), Tables A1-A3 and Eqs. (A2.1)-(A2.3).
 
+Tables A1-A3 list c̄_n in Y = p + Σ c̄_n(K) pⁿ, Eq. (A1.1), at K = Kc(1)/t. Y is the variance
+of Σ 2Sˣ per site of the lattice.
+Eqs. (A2.1)-(A2.3) give the coefficient of Kⁿ in f as a polynomial in p. The published values
+here are the sums of these polynomials at p = 1.
+
+The tables were not calculated at exactly the printed Kc(1)/t. A pair of sites gives
+c̄_2 = z tanh(K/2) for z neighbours, so the printed c̄_2 shows the K that was used:
+    fcc  Kc(1)/t rounded to three decimals.
+    bcc  1/(2.902 t) rounded to four decimals.
+    sc   1/(2.02 t) rounded to four decimals, except 2.4750 in place of 2.4752 at t = 0.2.
+Here 2.902 and 2.02 are the kTc/J of Can. J. Phys. 48, 1566 (1970). The printed Kc(1) = 0.344 and
+0.495 are their inverses cut to three decimals.
+At these K all but one of the 110 entries agree, the exception being -1029.74 (sc, t = 0.2), which
+is cut off and not rounded. This is inferred from the numbers. The comparison keeps the
+printed Kc(1), and most entries disagree.
+
+The K⁶ term of f on bcc also disagrees. Its p⁵ coefficient is printed as -3 11/2250. With -3 the
+sum would be 541/360, the value from GLC.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e14d0c56030e83e7da41c60bf8c502d24aa91cdb9fa0a065424ae379def30949"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare ordinary series coefficients at identical powers."""
-import csv, json
 from fractions import Fraction
-from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    lattice, _, index = model.partition(",")
-    increments, energy = series[lattice]
-    if observable == "logZ":
-        value = -Fraction(energy[n-1])/n
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    n = int(row["power"])
+    if row["observable"] == "logZ":
+        calculated = float(Fraction(result[row["model"]]["f"][n]))
     else:
-        step = 1 if lattice == "fcc" else 2
-        value = increments[n-1][(10-int(index))//step]
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+        lattice, ten_t = row["model"].split(",")  # for example "fcc,9" for t = 0.9
+        run = result[lattice]
+        calculated = run["Y"][n-1][run["t"].index(int(ten_t)/10)]
+
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,19 +1,25 @@
-"""Spin-½ nearest-neighbour pyrochlore antiferromagnet. Per-spin series in βJ."""
+"""Derzhko et al., Phys. Rev. B 101, 174426 (2020), Appendix B. Spin-1/2 pyrochlore antiferromagnet.
+
+    H = J Σ_<ij> S_i·S_j,  J = 1.
+High-temperature series per spin for the specific heat c and the uniform susceptibility χ, with
+exact fractions as coefficients. The paper prints both through β¹³.
+"""
 import json
 import glc
 
-cell = glc.unit_cell([0,.5,.5], [.5,0,.5], [.5,.5,0], coordinates="fractional")
-for site in ([0,0,0], [.5,0,0], [0,.5,0], [0,0,.5]):
-    cell.add_site(site)
+cell = glc.unit_cell([0, 1/2, 1/2], [1/2, 0, 1/2], [1/2, 1/2, 0], coordinates="fractional")
+for position in ([0, 0, 0], [1/2, 0, 0], [0, 1/2, 0], [0, 0, 1/2]):
+    cell.add_site(position)
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
-# The four-site pyrochlore cell exceeds the default 100,000 clusters at these orders.
+
+# Order 11 gives c through β¹¹. It gives χ through β¹⁰, because the order counts two powers of β
+# that belong to the field. There are more clusters than the default limit of 100,000.
 calc = glc.high_temperature(model, order=11, symmetry=True, arithmetic="rational",
-                            limits=dict(max_clusters=4_000_000))
-calc.add_observable("z", glc.spin("z"))  # Uniform χ through β¹⁰.
-r = calc.run(threads=6)
-data = dict(C=r.heat_capacity().coefficients, log_z=r.log_partition().coefficients,
-            chi=r.susceptibility("z").coefficients)
+                            limits={"max_clusters": 4_000_000})
+calc.add_observable("Sz", glc.spin("z"))
+result = calc.run(threads=8)
 
 with open("result.json", "w") as f:
-    json.dump(data, f, default=str)  # Keep the exact fractions.
+    json.dump({"C": result.heat_capacity().coefficients,
+               "chi": result.susceptibility("Sz").coefficients}, f, default=str)  # fractions as text

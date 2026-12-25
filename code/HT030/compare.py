@@ -1,62 +1,47 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Misguich and Bernu, Phys. Rev. B 71, 014417 (2005).
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "6aee4dd0e6b617b6fdeb4474f73ca5d82b606e5ff48a98e46ccdc07bb7445b47"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Entropy per spin as bare polynomials in e and as functions of T."""
+The text gives the leading heat capacity per spin, c = (3/2) β² + ... Since c = β² ∂²(ln Z)/∂β²,
+this is twice the β² coefficient of ln Z. Fig. 2 shows s/ln 2 from the series s(e) cut
+after orders 11 to 15, on the left against e and on the right against T = 1/s'(e), Eq. (2).
+"""
 import csv
 import json
 from fractions import Fraction
 from math import log
+import numpy as np
 
 with open("result.json") as f:
     result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("reference.csv") as f, open("comparison.csv", "w", newline="") as output:
-    rows = csv.DictReader(f)
-    writer = csv.DictWriter(output, rows.fieldnames + ["actual", "residual", "status"])
-    writer.writeheader()
-    for row in rows:
-        n, x = int(row["power"]), float(row["x"] or 1)
-        if n == 2:
-            actual = 2*result["logz"][2]
+for row in reference:
+    order = int(row["power"])
+    if row["observable"] == "p1 heat capacity coefficient":
+        calculated = 2*result["ln Z"][2]
+    else:
+        s = np.polynomial.Polynomial(result["s(e)"][:order+1])
+        if row["observable"].endswith("temperature"):
+            # Find e with s'(e) = 1/T by bisection. The slope falls from e = -0.91, the lower
+            # bound on the ground-state energy where the curves end, to zero at e = 0.
+            slope = s.deriv()
+            low, high = -0.91, 0
+            for _ in range(48):
+                e = (low + high)/2
+                if slope(e) > 1/float(row["x"]):
+                    low = e
+                else:
+                    high = e
         else:
-            a = result["entropy"][:n+1]
-            assert len(a) == n+1
-            e = x
-            if row["observable"].endswith("temperature"):
-                # Invert T=1/s'(e) on the branch shown in Fig. 2.
-                lo, hi = -0.91, 0.0
-                for _ in range(48):
-                    e = (lo+hi)/2
-                    slope = sum(k*a[k]*e**(k-1) for k in range(1, n+1))
-                    if slope > 1/x:
-                        lo = e
-                    else:
-                        hi = e
-            actual = sum(c*e**k for k, c in enumerate(a))/log(2)
-        residual = actual - float(Fraction(row["source"]))
-        status = "match" if abs(residual) <= float(row["tolerance"]) else "difference"
-        writer.writerow(dict(row, actual=actual, residual=residual, status=status))
+            e = float(row["x"])
+        calculated = s(e)/log(2)
+
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

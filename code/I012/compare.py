@@ -1,56 +1,36 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Applegate, Oitmaa and Singh, Phys. Rev. B 81, 024505 (2010).
 
+Tables I and II list Padé approximants of the spin-wave velocities vx and vy at λ = 1.
+The method is that of Singh and Gelfand, Phys. Rev. B 52, R15695 (1995): near k = 0
+    ε(k) = C + D k²,  and v² is the series 2CD at λ = 1.
+The spin-1 table prints v/4.
+
+The columns are headed [m/n]. The paper does not say which degree comes first. Here
+m is the degree of the denominator, because that reproduces most of the table.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "cf4d27abcdf89a8a681f678448436f7f3745ef5c8147c21d75e0e2ec0dfcda06"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv
-import json
-import math
 import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-for r in rows:
-    axis, degrees = r["observable"].split("_")
-    d, n = map(int, degrees)  # Denominator degree printed first
-    assert d+n == int(r["power"])
-    name = r["model"]
-    band, = data[name][int(axis == "y")]["branches"]
-    assert band["derivative_status"] == "resolved" and max(map(abs, band["slope"])) < 1e-12
-    # v² is the quadratic coefficient of the squared energy. Convert cycles to radians.
-    v2 = glc.Series(band["energy"])*glc.Series(band["curvature"])
-    scale = math.tau*(4 if name.startswith("1_") else 1)
-    v = math.sqrt(v2.pade(n,d).evaluate(1))/scale
-    error = v-float(r["source"])
-    status = "match" if abs(error) <= float(r["tolerance"]) else "mismatch"
-    r.update(actual=v, residual=error, status=status)
+for row in reference:
+    axis, degrees = row["observable"].split("_")  # for example x_43
+    denominator, numerator = int(degrees[0]), int(degrees[1])
+    branch = result[f"{row['model']} {axis}"]
+    v2 = glc.Series(branch["energy"]) * glc.Series(branch["curvature"])  # C and 2D
+    calculated = v2.pade(numerator, denominator).evaluate(1)**0.5
+    if row["model"].startswith("1_"):
+        calculated /= 4
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

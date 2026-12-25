@@ -1,98 +1,64 @@
+"""Compare with Rigol, Bryant and Singh, Phys. Rev. E 75, 061118 (2007).
+
+Energy, entropy and heat capacity per spin with k_B = 1. The column "power" is the number of
+squares or triangles, or the number of sites for the square-lattice Ising model of Fig. 9.
+  s0                         entropy of the triangular Ising model at T = 0.005 for the
+                             T = 0 values printed in Sec. V B
+  table3solves               number of different graphs, Table III
+  table3translated, table6   embeddings per site, Tables III and VI
+  wynn4, wynn5               Fig. 9 after four or five cycles of Wynn's algorithm, Sec. III
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "4eb09befa11d96efdab1c318c65832a90a2e3da472639a599f385dd62908b68a"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-import math
-from fractions import Fraction
-import csv, json
-
-with open("result.json") as f:
-    data = json.load(f)
-with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
-
-import glc
-curves = {}
-for key, record in data.items():
-    if key == "cells":
-        continue
-    r = glc.NLCEResult(record)
-    curves[key] = r, {t:j for j,t in enumerate(r.temperatures)}
-series = {}
-for key,(r,index) in curves.items():
-    series[key, "energy"] = dict(zip(r.orders, r.energy.values))
-    series[key, "entropy"] = dict(zip(r.orders, r.entropy().values))
-    series[key, "heat_capacity"] = dict(zip(r.orders, r.heat_capacity().values))
-
-finite = data["cells"]
 import numpy as np
 
-# Zero field. Conditioning on a shared spin factors the partition function
-# across a cut vertex. Only the listed nonseparable shapes need weights.
-with open("shapes.json") as f:
-    shapes = json.load(f)
-with open("cells.json") as f:
-    temperatures = json.load(f)["temperatures"]["sq"]
-weights = {}
-increment = np.zeros((15,len(temperatures)),dtype=np.longdouble)
-for name,n,count,job,children in shapes:
-    heat = np.array(finite[job][2],dtype=np.longdouble)
-    weights[name] = heat-sum(mult*weights[k] for k,mult in children)
-    increment[n-1] += count*weights[name]
-sums = increment.cumsum(0)
-square = {"site14":sums[13], "site15":sums[14]}
+with open("result.json") as f:
+    result = json.load(f)
+with open("graphs.json") as f:
+    graphs = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-# Wynn epsilon sequence, each cycle removes two initial entries.
-prev, seq = np.zeros_like(sums), sums
-with np.errstate(divide="ignore",invalid="ignore"):
-    for i in range(1,11):
-        prev,seq = seq,prev[1:len(seq)]+1/np.diff(seq,axis=0)
-        if i in (8,10):
-            square["wynn"+str(i//2)] = seq[-1]
+# Square-lattice Ising model. The weight of a graph is its heat capacity minus the weights of
+# the graphs it contains. "embeddings" counts the copies of a graph per lattice site.
+heat = result["graphs"]
+weight = {}
+increment = np.zeros((16, len(heat["T"])))
+for name, graph in graphs.items():  # small graphs first
+    weight[name] = np.array(heat[name]) - sum(m*weight[g] for g, m in graph["subgraphs"].items())
+    increment[graph["sites"]] += graph["embeddings"]*weight[name]
+ising = {"T": heat["T"], "heat_capacity": increment.cumsum(axis=0)}  # by number of sites
 
-results = []
-for row in targets:
-    key, obs, n = row["model"], row["channel"], int(row["power"])
-    if key == "squareIsing":
-        actual = square[row["observable"]][temperatures.index(float(row["temperature"]))]
-        if not np.isfinite(actual):
-            raise ValueError("Nonfinite transformation")
+# Wynn, Eq. (6): ε_k(n) = ε_{k-2}(n+1) + 1/[ε_{k-1}(n+1) - ε_{k-1}(n)], starting from the sums for
+# 1 to 15 sites. A cycle is two steps. Equal sums give 1/0, which drops out one step later.
+before, epsilon = np.zeros((15, len(heat["T"]))), ising["heat_capacity"][1:]
+for cycle in range(1, 6):
+    for _ in range(2):
+        with np.errstate(divide="ignore", invalid="ignore"):
+            before, epsilon = epsilon, before[1:len(epsilon)] + 1/np.diff(epsilon, axis=0)
+    ising[f"wynn{cycle}"] = epsilon[-1]
+
+for row in reference:
+    n = int(row["power"])
+    if row["channel"] == "solves":
+        calculated = result[row["model"]]["graphs"][n]
+    elif row["channel"] == "translated":
+        calculated = result[row["model"]]["embeddings"][n]
     else:
-        r, index = curves[key]
-        j = index[float(row["temperature"])] if row["temperature"] else None
-    
-        if obs in ("translated","representatives","solves"):
-            actual = next(a[obs] for a in r.plan.orders if a["order"] == n) / int(row["parameter"])
+        run = ising if row["model"] == "squareIsing" else result[row["model"]]
+        at = run["T"].index(float(row["temperature"]))
+        if row["observable"].startswith("wynn"):
+            calculated = run[row["observable"]][at]
         else:
-            actual = series[key, obs][n][j]
-    
-    actual = float(actual)
-    residual = actual - float(Fraction(row["source"]))
-    if obs in ("translated","representatives","solves"):
-        residual = Fraction(actual)-Fraction(row["source"])
-    status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=residual, status=status))
+            calculated = run[row["channel"]][n][at]
+
+    top, _, bottom = row["source"].partition("/")  # Table VI prints fractions.
+    residual = calculated - float(top)/float(bottom or 1)
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

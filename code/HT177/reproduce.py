@@ -1,50 +1,58 @@
-"""SU(4) ladder, Eq. (1). Energies are in units of the rung exchange."""
-from itertools import product
+"""Batchelor et al., Phys. Rev. Lett. 91, 217202 (2003). Integrable SU(4) spin ladder.
+
+    H = (J∥/γ) Σ_j (S_j·S_{j+1} + T_j·T_{j+1} + 4 (S_j·S_{j+1})(T_j·T_{j+1}))
+        + J⊥ Σ_j S_j·T_j - μ_B g H Σ_j (Sᶻ_j + Tᶻ_j),  Eq. (1),
+where S_j and T_j are the two spins 1/2 on rung j. The paper expands the free energy in
+J∥/(γT) at fixed J⊥/T. Here log Z and the zero-field susceptibility are calculated for several
+values of J∥, and compare.py fits a polynomial to them. The sum over linked clusters of up to
+n rungs is exact to order n - 1 in J∥, since n rungs are joined by at least n - 1 leg terms. For a
+cluster, log Z contains all powers of J∥, so the fits need many more values than the order compared.
+
+Energies are in units of J⊥ and the leg coupling is j = J∥/(γJ⊥).
+"""
+import csv
 import json
 import numpy as np
+from numpy.polynomial.chebyshev import chebpts1
 import glc
 
-d = range(4)
-op = {f"{a}{b}": [[int(i == a and j == b) for j in d] for i in d] for a, b in product(d, repeat=2)}
-op["I"] = np.eye(4).tolist()
+def ladder(j, h):
+    """The ladder with leg coupling j in a field h = μ_B g H/J⊥, with one site for each rung."""
+    # A rung is in one of the triplets Sᶻ = 1, 0, -1, or in the singlet, which lies 1 lower.
+    # As in Eq. (5), the triplet energy is 0 instead of the 1/4 of S·T.
+    model = glc.model()
+    operators = {f"{a}{b}": [[int((a, b) == (m, n)) for n in range(4)] for m in range(4)]
+                 for a in range(4) for b in range(4)}  # |a><b|
+    operators |= {"1": np.eye(4).tolist(), "Sz": np.diag([1, 0, -1, 0]).tolist()}
+    rung = model.add_local(np.diag([-h, 0, h, -1]).tolist(), operators)
 
-temperatures = [.5, 1, 2]
-data = []
-for h in [0, .75]:
-    # The transfer matrix in Eq. (5) uses a singlet energy of −1 and a triplet centre of zero.
-    rung = [[-h, 0, 0, 0], [0, -.5, .5, 0], [0, .5, -.5, 0], [0, 0, 0, h]]
-    for count, radius in [(16, .12), (20, .16), (24, .20), (0, 0)]:
-        exchanges = radius * np.polynomial.chebyshev.chebpts1(count) if count else [-.083, .037]
-        for j in exchanges:
-            m = glc.model()
-            r = m.add_local(rung, op)
-            # Exchange both spins together. The leg interaction in this energy convention is j(P − I).
-            for a, b in product(d, repeat=2):
-                m.add_product(r, f"{a}{b}", r, f"{b}{a}", [1], float(j))
-            m.add_product(r, "I", r, "I", [1], -float(j))
-            # Two insertions can connect at most three neighbouring rungs.
-            calc = glc.nlce(m, expansion=glc.cells(), order=3, temperatures=temperatures)
-            data.append([h, count, radius, float(j), calc.run().log_partition(per="cell").values])
+    # The leg term of Eq. (1) is P - 1/4, where P exchanges the states of two rungs. The free
+    # energy in Eq. (5) belongs to P - 1 instead. The constant has no physical effect.
+    for a in range(4):
+        for b in range(4):
+            model.add_product(rung, f"{a}{b}", rung, f"{b}{a}", [1], j)
+    model.add_product(rung, "1", rung, "1", [1], -j)
+    return model, rung
 
-free_temperatures = temperatures
-# Fig. 3. Order five in the leg exchange requires six adjacent rungs.
-# In the triplet/singlet basis the last state is the nonmagnetic singlet.
-T = [3.295260261, 5.299334638, 7.303409014, 9.293927142, 11.297996709, 13.302071086, 15.292584404, 17.296658781, 19.300733158, 21.304802726, 23.295325662, 25.29939523, 27.303469606, 29.293987734, 31.29806211, 33.301819101, 35.292649805, 37.296406796, 39.300481172, 41.291321495, 43.295068867, 45.299143244, 47.303217621, 49.293730939, 51.297805316, 53.301879693, 55.292402629, 57.296467388, 59.300541764, 61.291055083, 63.295129459, 65.299203836, 67.289726772, 69.293801149, 71.297865908, 73.301940285, 75.292453603, 77.29652798, 79.300602356, 81.291125292, 83.295190051, 85.298947042, 87.289777746, 89.293544354, 91.297609113, 93.288132049, 95.292196808, 97.296280803, 99.300345562, 99.892204012]
-temperatures = [x/13.5 for x in T]
-op["Z"] = np.diag([1.,0.,-1.,0.]).tolist()
-rung = np.diag([0.,0.,0.,-1.]).tolist()
-curves = []
-for count, width in [(14,.08),(18,.115)]:
-    for j in width*np.polynomial.chebyshev.chebpts1(count):
-        m = glc.model()
-        r = m.add_local(rung,op)
-        for a,b in product(d,repeat=2):
-            m.add_product(r,f"{a}{b}",r,f"{b}{a}",[1], j)
-        m.add_product(r,"I",r,"I",[1],-j)
-        calc = glc.nlce(m, expansion=glc.cells(), order=6, temperatures=temperatures)
-        calc.add_observable("Z", glc.operator(r,"Z"))
-        out = calc.run(threads=2)
-        chi = out.susceptibility("Z",per="cell").values
-        curves.append([count,width,float(j),chi[-1]])
-with open("result.json","w") as f:
-    json.dump([free_temperatures, data, T, curves], f, allow_nan=False)
+data = {"free energy": [], "Fig. 3": []}
+
+# Eq. (5), which is of second order in J∥, in zero field and in a field.
+for h in [0, 0.75]:
+    for j in 0.20*chebpts1(24):
+        model, rung = ladder(j, h)
+        result = glc.nlce(model, expansion=glc.cells(), order=3, temperatures=[0.5, 1, 2]).run()
+        data["free energy"].append({"h": h, "j": j,
+                                    "log_partition": result.log_partition(per="cell").at_order(3)})
+
+# Fig. 3, of fifth order in J∥, at the temperatures (K) read from the curve. J⊥ is 13.5 K.
+with open("reference.csv") as f:
+    T = sorted(float(row["x"]) for row in csv.DictReader(f) if row["observable"] == "chi")
+for j in 0.115*chebpts1(18):
+    model, rung = ladder(j, 0)
+    calc = glc.nlce(model, expansion=glc.cells(), order=6, temperatures=[t/13.5 for t in T])
+    calc.add_observable("Sz", glc.operator(rung, "Sz"))
+    result = calc.run(threads=8)
+    data["Fig. 3"].append({"j": j, "susceptibility": result.susceptibility("Sz", per="cell").at_order(6)})
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

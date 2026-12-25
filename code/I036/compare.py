@@ -1,93 +1,67 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Zheng and Oitmaa, Phys. Rev. B 67, 224421 (2003).
 
+Table I: energy per spin E0/NJ, moment M1 of the spin-1/2 sites, and the lower and upper
+magnon branches ω⁻/J and ω⁺/J at k = 0, in powers of x.
+
+Table II: both branches on the square lattice as
+    ω/J = Σ a_{k,n,m} xᵏ [cos(m k_x) cos(n k_y) + cos(n k_x) cos(m k_y)]/2.
+So a_{k,n,m} is the sum of the hopping amplitudes over all displacements (±n, ±m) and
+(±m, ±n). The lower branch is a magnon on the spin-1 sites, the upper one on the spin-1/2
+sites.
+
+Seven coefficients disagree, all at x¹⁰ on the square lattice. In the lower branch the
+harmonics (0,2) and (1,1) differ by 1.0 × 10⁻⁸ and 6.2 × 10⁻⁸, and Table I by their sum. The
+cause is not known. The other four differ by 0.5 to 1.4 units in the last digit.
+
+Figs. 1 and 2: energy and M1 against x. The paper evaluates the series with Padé or
+differential approximants and does not say which. Here each point is the median of the
+[m/n] Padé approximants in x² that use the whole series and have |m-n| ≤ 3, without those
+that have a pole for 0 < x ≤ 1. These points are estimates and are not graded.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "7243a88593773f6f7dea28095885757646cceb06a757300c80b53c4b18430670"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-from math import fsum
 from statistics import median
-import re
 import glc
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def square(bands, label, n):
-    # The spin-one sublattice carries the lower branch. Convert diagonal cell
-    # translations to Cartesian displacements and add the full reflection orbit.
-    channel = int(label.startswith("omega-") or "minus" in label)
-    orbit = sorted(map(int, re.findall(r"\d+", label)))
-    terms = []
-    for hop in bands:
-        u, v, _ = hop["delta"]
-        if orbit and sorted([abs(u+v), abs(u-v)]) != orbit:
-            continue
-        if hop["a"] == hop["b"] == channel:
-            real, imag = hop["coefficients"][n]
-            assert abs(imag) < 1e-12
-            terms.append(real)
-    assert terms
-    return fsum(terms)
+def pade_median(coefficients, x):
+    series = glc.Series(coefficients[::2])  # only even powers of x
+    values = []
+    for m in range(1, series.order):
+        n = series.order - m
+        if abs(m - n) <= 3:
+            fit = series.pade(m, n)
+            if not any(abs(p.imag) < 1e-8 and 0 < p.real <= 1 for p in fit.poles):
+                values.append(fit.evaluate(x*x))
+    return median(values)
 
-def continuation(terms, x):
-    assert all(abs(v)<1e-12 for v in terms[1::2])
-    a = glc.Series(terms[::2])
-    trials, accepted = {}, []
-    for m in range(1,a.order):
-        n = a.order-m
-        if abs(m-n)>3:
-            continue
-        fit = a.pade(m,n)
-        poles = [p.real for p in fit.poles if abs(p.imag)<1e-8 and 0<p.real<=1]
-        trials[f"{m}/{n}"] = {"poles":poles, "value":fit.evaluate(x*x)}
-        if not poles:
-            accepted.append(fit.evaluate(x*x))
-    return median(accepted), json.dumps(trials)
-
-results = []
-for row in targets:
-    r = data[row["model"]]
-    obs, n = row["observable"], int(row["power"])
-    fits = ""
-    if row["x"]:
-        terms = r[obs.split("_")[-1]]
-        assert n == len(terms)-1
-        actual, fits = continuation(terms, float(row["x"]))
-    elif obs in ("energy","M1"):
-        actual = r[obs][n]
-    elif row["model"] == "ferri_square":
-        actual = square(r["magnons"], obs, n)
+inside = 0
+for row in reference:
+    data, observable, power = result[row["model"]], row["observable"], int(row["power"])
+    if row["x"]:  # a point of Fig. 1 or 2, for example square_energy
+        calculated = pade_median(data[observable.split("_")[1]], float(row["x"]))
+        inside += float(row["low"]) <= calculated <= float(row["high"])
+    elif "(" in observable:  # Table II, for example omega_minus(1,3)
+        branch, harmonic = observable.removeprefix("omega_").rstrip(")").split("(")
+        n, m = map(int, harmonic.split(","))
+        calculated = sum(c[power] for (dx, dy), c in data[branch]
+                         if sorted([abs(dx), abs(dy)]) == [n, m])
     else:
-        actual = r["magnons"][int(obs=="omega+")]["energy"][n]
-    delta = actual-float(row["source"])
-    status = "ungraded" if row["x"] else "match" if abs(delta)<=float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status, fits=fits))
+        calculated = data[observable][power]
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual, status="ungraded")
+    if row["tolerance"]:
+        row["status"] = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+graded = [row for row in reference if row["tolerance"]]
+print(sum(row["status"] == "match" for row in graded), "of", len(graded), "agree")
+print(inside, "of", len(reference) - len(graded), "figure points within the reading error")

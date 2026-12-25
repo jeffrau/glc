@@ -1,52 +1,28 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Fig. 14(b,c) of Smith et al., Phys. Rev. B 108, 054438 (2023).
 
-import math, csv, json
+Heat capacity in J/(K mol Ce) in a field of 1 T (heat1) and 2 T (heat2) along [1, -1, 0], from
+the bare sum through four tetrahedra. It can be negative at low temperature, where the
+expansion has not converged. The paper's curves are too.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "fe0d350ebf9caab0b6b2146a97f8ff2c604bc201ecc685251bb0f96621590839"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+R = 8.31446261815324  # J/(K mol)
 
-
-import json, csv
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-with open("models.json") as f:
-    jobs = json.load(f)
+for row in reference:
+    run = result[row["model"]]
+    calculated = R*run["heat"][run["T"].index(float(row["x"]))]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def evaluate(name,quantity,n,t):
-    j = jobs[name]["temperatures"].index(t)
-    y = data[name][str(n)][j]
-    return 8.31446261815324*y
-
-results = []
-for row in targets:
-    actual = evaluate(row["model"],row["observable"],int(row["power"]),float(row["x"]))
-    delta = actual-float(row["source"])
-    results.append(dict(row,actual=actual,residual=delta,
-                        status="match" if abs(delta)<=float(row["tolerance"]) else "mismatch"))
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=results[0])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

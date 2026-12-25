@@ -1,35 +1,45 @@
-"""High-field resonance in D units, with a common exchange multiplier."""
-import json
+"""Psaroudaki et al., Phys. Rev. B 85, 014412 (2012), arXiv:1111.5017. NiCl2-4SC(NH2)2.
 
+Spin 1 on the simple cubic lattice with a large easy-plane anisotropy D, Eq. (1),
+    H = Σ_iν J_ν S_i·S_{i+ν} + Σ_i [D (Sᶻ_i)² + gμ_B H Sᶻ_i],  ν = x, y, z.
+Above the saturation field every spin has Sᶻ = -1. Two excitations are followed to third
+order in J/D: the magnon ε(k), where one spin has Sᶻ = 0, and the single-ion bound state
+E(k), where one spin has Sᶻ = +1. Energies are in units of D.
+"""
+import json
 import glc
 
-sx, sy, sz = glc.spin_components()
-data = {"edge": []}
-# A triangular grid resolves ten cubic monomials. Last two directions use
-# the ratios in Eqs. (12) and (13)–(14), respectively.
-directions = [(i/4, j/4, 1) for i in range(1, 5) for j in range(1, 6-i)]
-directions += [(0.11, 0.62, 0.83), (0.7, 0.3, 0.9),
-               (0.2/7.72, 0.2/7.72, 1.86/7.72), (0.34/8.9, 0.34/8.9, 1.82/8.9)]
-axes = [[1,0,0], [0,1,0], [0,0,1]]
-for direction in directions:
-    cell = glc.unit_cell(*axes)
-    a = cell.add_site([0, 0, 0])
-    model = glc.model(cell, spin=1, field=[0, 0, -3.5])
-    model.set_onsite(a, sz**2)
-    for axis, coupling in zip(axes, direction):
-        model.add_exchange(a, a, axis, coupling)
+h = 3.5  # gμ_B H/D. It adds h to ε and 2h to E, and nothing else.
+Sx, Sy, Sz = glc.spin_components()
+
+def excitations(cell, couplings, momenta):
+    """Series [ε(k), E(k)] at each momentum. The coupling to the neighbour at r is couplings[r]."""
+    site = cell.add_site([0]*len(momenta[0]))
+    model = glc.model(cell, spin=1, field=[0, 0, -h])  # GLC writes the field as -h·S
+    model.set_onsite(site, Sz**2)
+    for r, J in couplings.items():
+        model.add_exchange(site, site, r, J)
     calc = glc.high_field(model, order=3)
     calc.add_excitations(levels="all")
-    bands, = calc.run(threads=1).band_branches([[0, 0, 0]])
-    data["edge"].append([direction, bands])
+    # The two branches at each momentum, lowest first.
+    return [[branch["energy"] for branch in point["branches"]]
+            for point in calc.run().band_branches(momenta)]
 
-# Assess propagation of the on-site double independently along a single chain.
-chain = glc.model(field=[0, 0, -3.5])
-site = chain.add_spin(1, onsite=sz**2)
-chain.add_exchange(site, site, [1], 1)
-calc = glc.high_field(chain, order=3)
-calc.add_excitations(levels="all")
-data["chain"] = calc.run(threads=1).band_branches([[j/24] for j in range(13)])
+x, y, z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+data = {"cubic": [], "chain": []}
+
+# At order n the energy is a homogeneous polynomial of degree n in Jx, Jy, Jz.
+# These ten points fix all of its coefficients for n ≤ 3.
+for Jx in range(4):
+    for Jy in range(4 - Jx):
+        J = [Jx, Jy, 3 - Jx - Jy]
+        magnon, bound = excitations(glc.unit_cell(x, y, z), dict(zip([x, y, z], J)), [[0, 0, 0]])[0]
+        data["cubic"].append({"J": J, "magnon": magnon, "bound": bound})
+
+# A single chain, J_z = J alone. Seven momenta fix the coefficients of cos(lk) for l ≤ 3.
+momenta = [[i/7] for i in range(7)]  # k/2π
+for k, (magnon, bound) in zip(momenta, excitations(glc.unit_cell([1]), {(1,): 1}, momenta)):
+    data["chain"].append({"k/2π": k[0], "magnon": magnon, "bound": bound})
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

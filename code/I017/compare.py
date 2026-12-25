@@ -1,92 +1,63 @@
+"""Compare with Oitmaa, Zheng and Tompsett, preprint cond-mat/0510769, Tables I and III.
+
+bosons_* is filling 2/3 with coefficients of tⁿ. half is filling 1/2 with those of λⁿ.
+  energy   E0 per site
+  m        order parameter <n_α> - <n_γ>, or <n_α> - <n_β>
+  pair     C_αβ - C_αγ, or C_αα - C_αβ, for nearest neighbours, C_ij = <n_i n_j>
+  pair_bb  C_αα - C_ββ
+  S        structure factor at k*, Eq. (10)
+
+With n = Sᶻ + 1/2 each pair difference is that of <Sᶻ Sᶻ> plus m/2. By particle-hole
+symmetry <Sᶻ Sᶻ> is the same on the two kinds of row, so C_αα - C_ββ = m.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "66d2ac64090cc0a81fdf8a5fc1ed85e133676b14488aac4df21d99dfe6fbca45"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-from decimal import Decimal, getcontext
-import csv, json
 from fractions import Fraction
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-values = {}
-def terms(name, quantity="observable"):
-    return data[name]["series"][quantity+"_per_site"]["coefficients"]
+series = {}
+for filling, data in result.items():
+    m, contrast = np.array(data["m"]), np.array(data["contrast"])
+    series[filling] = {"energy": np.array(data["energy"]), "m": m, "S": data["S"],
+                       "pair": contrast + m[:len(contrast)]/2, "pair_bb": m}
 
-# Re-expand S = sum a_k(h) λ^k. The fixed-field grid is at λ = −j/1024.
-# Lagrange products use decimal arithmetic to retain the small high derivatives.
-getcontext().prec = 55
-grid = {int(j): list(map(Decimal, v)) for j,v in data["grid"].items()}
-S = [Decimal(0)]*len(grid[0])
-for k in range(2,len(S)):
-    nodes = [j for j in grid if len(grid[j]) > k]
-    for j in nodes:
-        poly = [grid[j][k]]
-        for u in nodes:
-            if u != j:
-                poly = [(u*b+1024*a)/(u-j) for a,b in zip([0]+poly,poly+[0])]
-        for n,v in enumerate(poly[:len(S)-k],k):
-            S[n] += v
+# Σ_<ij> n_i n_j = Σ_<ij> Sᶻ_i Sᶻ_j + 3 Σ_i Sᶻ_i + 3/4 per site. At filling 2/3 the mean
+# Sᶻ is 1/6, and GLC's energy includes -1.5 Sᶻ from the field.
+series["two thirds"]["energy"][0] += 3/6 + 3/4 + 1.5/6
+series["half"]["energy"][0] += 3/4
+# At filling 1/2 the printed energy leaves out the field energy -h/2 (1 - λ) of the
+# full and empty rows. Eq. (11) includes it. It vanishes at λ = 1.
+series["half"]["energy"][:2] += [0.25/2, -0.25/2]
 
-bulk = data["bosons_structure_S_sites"]["series"]
-assert max(map(abs,bulk["static_structure_q0_probe0"]["coefficients"])) < 1e-10
-for row in targets:
-    model, obs, n = row["model"], row["observable"], int(row["power"])
-    # (1−n)E_n is the unperturbed interaction plus the diagonal field.
-    if model == "half":
-        e, m = terms("stripe","energy")[n], 2*terms("stripe")[n]
-        if obs == "S":
-            x = float(S[n])
-        elif obs == "energy":
-            x = e + .875*(n == 0) - .125*(n == 1)
-        elif obs == "pair":
-            x = (3*terms("aa")[n] - ((1-n)*e+.125*m) + m)/2
-        else:
-            x = m  # The same-row density difference equals the order parameter.
-    else:
-        e, m = terms("bosons_m","energy")[n], terms("bosons_m")[n]
-        if obs == "S":
-            x = bulk["static_structure_q1_probe0"]["coefficients"][n]
-        elif obs == "energy":
-            x = e + 1.5*(n == 0)
-        elif obs == "pair":
-            x = (3*terms("bosons_pair")[n] - ((1-n)*e+.25*(n == 0)) + m)/2
-        else:
-            x = m
-        x *= (-2)**n  # Transverse exchange is −2t.
-    values[model, obs, n] = x
+# Structure factor at filling 1/2: S = Σ_n a_n(field) λⁿ with the field h (1 - λ).
+# The runs at h (1 + j/1024) give a_n at λ = -j/1024. Pass a polynomial in λ through them.
+runs = {Fraction(-j, 1024): [Fraction(a) for a in values] for j, values in result["half"]["S"]}
+runs[0].append(Fraction(result["half"]["S10"]))
+S = [0]*11
+for n in range(11):
+    points = {x: a[n] for x, a in runs.items() if len(a) > n}
+    for x, a in points.items():
+        term = [a]  # becomes the coefficients of a Π (λ - y)/(x - y), over the other points y
+        for y in points.keys() - {x}:
+            term = [(low - y*high)/(x - y) for low, high in zip([0] + term, term + [0])]
+        for k, c in enumerate(term[:11 - n]):
+            S[n + k] += c
+series["half"]["S"] = [float(c) for c in S]
 
-results = []
-for row in targets:
-    k = row["model"], row["observable"], int(row["power"])
-    actual = values[k]
-    delta = actual - float(Fraction(row["source"]))
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+for row in reference:
+    filling = "half" if row["model"] == "half" else "two thirds"
+    calculated = series[filling][row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

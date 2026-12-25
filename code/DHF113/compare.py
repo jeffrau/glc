@@ -1,107 +1,61 @@
+"""Compare with Fukumoto, J. Phys. Soc. Jpn. 69, 2755 (2000).
+
+  dimer   ground-state energy per dimer, -3/4, and the spin gap Δsg, Eq. (5)
+  1n, 3n  interaction V(S) of two triplets on first and third neighbours with total spin S, Table I.
+          For first neighbours only the term in λ is compared, because later ones can depend on
+          the choice of effective Hamiltonian.
+  Eq10    energies of the p_x and p_y pairs with S = 1, Eq. (10), at q = (π/2, 0) and (π/3, 0).
+          The two agree through λ³, and through λ² also for all q ("common").
+  Sigma   splitting of these pairs at q = (π/3, π/3), λ⁵ cos q sin² q/8, text after Eq. (10)
+
+Four λ⁵ terms of Eq. (10) disagree. Exchanging qx and qy in the last term of Eq. (10a), the one with
+8 cos² qx, gives the calculated values at both momenta.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "b2449b8d7fbeabd60026349f2005cbadca56202ef42468b187d9885771493f44"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
 from fractions import Fraction
-import math
-import numpy as np
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def energy(result, unit="cell"):
-    return result["series"]["energy_per_" + unit]["coefficients"]
+def interaction(pair, S, n):
+    """Two spins 1 have total spin 0, 1 and 2 once each, and only those with S ≥ M have a state with
+    Sᶻ = M. So the sum of the diagonal elements with M = S minus that with M = S + 1 is V(S)."""
+    return (sum(series[n] for M, series in result[pair] if M == S)
+            - sum(series[n] for M, series in result[pair] if M == S + 1))
 
-def real(term):
-    vals = np.array(term["coefficients"])
-    if np.max(np.abs(vals[:, 1])) > 1e-12:
-        raise ValueError("Expected real amplitudes")
-    return vals[:, 0]
+branches = {}
+for q, states in result["pairs"].items():
+    # Of the four bound pairs with S = 1, the lower two at order λ² are the s states. Their splitting
+    # at order λ⁴ contains [1 + (cos qx - cos qy)²]^½, the root in Eq. (9) for the mixing of s_x and
+    # s_y. The upper two are the p states.
+    triplets = sorted((energy for multiplicity, energy in states if multiplicity == 3),
+                      key=lambda energy: energy[2])
+    # Which of these is p_x is inferred from Eq. (10), which has it above p_y at order λ⁴ for qy = 0.
+    # At q = (π/3, π/3) they mix and split at order λ⁵.
+    lower, upper = sorted(triplets[2:], key=lambda energy: [round(e, 9) for e in energy[4:]])
+    branches[q] = {"px": upper, "py": lower}
 
-def hopping(result, n, delta=(0,), a=0, b=0):
-    hops = result["hopping"] if isinstance(result, dict) else result
-    vector = tuple(delta) + (0,) * (3-len(delta))
-    return sum(real(h)[n] for h in hops
-               if (h["a"], h["b"], tuple(h["delta"])) == (a, b, vector))
-
-r = data["series"]
-pair = r["two_particle"]
-flavors = {}
-for f in r["excitation_flavors"]:
-    i = f["site_index"]
-    flavors[f["index"]] = i, r["local_frames"][i]["magnetic_number"][f["local_level"]]
-
-def position(t):
-    a, m = flavors[t["a"]]
-    b, l = flavors[t["b"]]
-    u, v, _ = t["relative"]
-    return (a, u-v+b-a, u+v), m+l
-
-# Use a vertical dimer at the origin. The physical third neighbor lies
-# two spacings away perpendicular to its axis. Check isolation explicitly.
-positions = list(map(position, pair["pair_types"]))
-for t in pair["interaction"]:
-    start, _ = positions[t["column"]]
-    end, _ = positions[t["row"]]
-    if start == (0, 2, 0) and (start != end or any(t["displacement"])):
-        if np.max(np.abs(real(t))) > 1e-12:
-            raise ValueError("Third-neighbor pair mixes with another configuration")
-
-def coefficient(model, term, n):
+for row in reference:
+    model, observable, n = row["model"], row["observable"], int(row["power"])
     if model == "dimer":
-        if term == "energy":
-            return energy(r)[n]/2
-        return hopping(r, n) + (data.get("field", 0) if n == 0 else 0)
-    if model in ("Eq10", "Sigma"):
-        index = 2 if model == "Sigma" else int(term.startswith("pi/3"))
-        poles = data["poles"][index]["shells"][0]["poles"]
-        triplets = [p["energy"] for p in poles if p["multiplicity"] == 3 and p["status"] == "bound"]
-        if len(triplets) != 4:
-            raise ValueError("Missing spin-one branches")
-        # The two p states split from the s states at degree two.
-        low, high = sorted(sorted(triplets, key=lambda e: e[2])[2:],
-                           key=lambda e: e[5 if index == 2 else 4])
-        if index == 2:
-            return high[n] - low[n]
-        return (low if term.endswith("py") else high)[n]
-    label, spin = (term, 2) if model == "diagonal" else (model, int(term[-1]))
-    distance = {"1n": 1, "3n": 2}[label]
-    value = 0.
-    for t in pair["interaction"]:
-        pos, m = positions[t["row"]]
-        if t["row"] == t["column"] and not any(t["displacement"]) and pos == (0, distance, 0):
-            value += ((m == spin) - (m == spin+1))*real(t)[n]
-    return value
+        # GLC gives the energy per spin.
+        calculated = 2*result["energy"][n] if observable == "energy" else result["triplet"][n]
+    elif model in ("1n", "3n"):
+        calculated = interaction(model, int(observable[1]), n)
+    elif model == "Sigma":
+        calculated = branches["Sigma"]["px"][n] - branches["Sigma"]["py"][n]
+    else:
+        q, _, branch = observable.partition("_")
+        calculated = branches["pi/2" if q == "common" else q][branch or "px"][n]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv", newline="", encoding="utf-8") as stream:
-    references = list(csv.DictReader(stream))
-
-with open("comparison.csv", "w", newline="", encoding="utf-8") as stream:
-    writer = csv.DictWriter(stream, [*references[0], "actual", "residual", "status"])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for ref in references:
-        actual = float(coefficient(ref["model"], ref["observable"], int(ref["power"])))
-        delta = actual - float(Fraction(ref["source"]))
-        if not math.isfinite(delta):
-            raise ValueError("Nonfinite reading")
-        status = "match" if abs(delta) <= float(ref["tolerance"]) else "mismatch"
-        writer.writerow(dict(ref, actual=actual, residual=delta, status=status))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

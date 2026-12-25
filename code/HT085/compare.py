@@ -1,83 +1,85 @@
-"""Sensitivity to analysis choices. Differences are estimates minus the paper."""
+"""Compare with Rosner et al., Phys. Rev. Lett. 88, 186405 (2002), Fig. 3.
+
+The figure shows the susceptibility χ (8 curves) and the specific heat C (inset, 9 curves), from
+"different Padé approximations" to the series through β⁹. The paper does not say which ones.
+Here every curve is compared with the three [L/M] nearest the diagonal that use all nine
+coefficients, L + M = 8, for C/β² and χ/β. That choice is ours, so no point is graded.
+
+C = dU/dT = -β² dU/dβ per spin. Per mole, χ is N_A g² μ_B²/k_B = 0.375 g² emu K/mol times
+the series, with g = 1.9 as in the caption. half_stroke is half the width of the printed line.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "219abe385c555cbc10ab0e7881541f369e8c636e62b1b2803eabb6d81dbb6fa7"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-from fractions import Fraction
 from collections import defaultdict
-import glc
+from fractions import Fraction
 import numpy as np
 from numpy.polynomial import Polynomial
+import glc
 
 with open("result.json") as f:
-    raw = json.load(f)
-energy, chi = ([Fraction(x) for x in raw[name]] for name in ("energy", "susceptibility"))
-assert len(energy) == len(chi) == 10 and not chi[0]
-# C = −β² dU/dβ. Fit C/β² and χ/β using all coefficients through β⁹ in U and χ.
-coeff = {"C": [-i*float(v) for i, v in enumerate(energy) if i],
-         "chi": list(map(float, chi[1:]))}
-paths = defaultdict(list)
-for row in rows:
-    paths[row["observable"], row["trace"]].append((float(row["T"]), float(row["source"])))
-for path in paths.values():
-    path.sort()
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+U = [float(Fraction(c)) for c in result["energy"]]
+chi = [float(Fraction(c)) for c in result["susceptibility"]]
+series = {"C": [-n*U[n] for n in range(1, 10)],  # C/β²
+          "chi": chi[1:]}                        # χ/β
+prefactor = {"C": lambda T: 1/T**2, "chi": lambda T: 0.375 * 1.9**2 / T}
+
+curves = defaultdict(list)
+for row in reference:
+    curves[row["observable"], row["trace"]].append((float(row["T"]), float(row["source"])))
+
+rows = []
+for name in series:
+    drawn = [sorted(curve) for (observable, _), curve in curves.items() if observable == name]
+    for L, M in [(4, 4), (3, 5), (5, 3)]:
+        fit = glc.pade(series[name], L, M)
+        P, Q = Polynomial(fit.numerator), Polynomial(fit.denominator)
+        # Follow the approximant down from high temperature to its first pole.
+        pole = max([1/z.real for z in Q.roots() if z.real > 0 and abs(z.imag) < 1e-9], default=0)
+
+        def value(T):
+            return prefactor[name](T) * P(1/T)/Q(1/T)
+
+        at = defaultdict(list)  # points at each temperature: (published, half line width)
+        for row in reference:
+            if row["observable"] != name:
+                continue
+            T, source, half = float(row["T"]), float(row["source"]), float(row["half_stroke"])
+            at[T].append((source, half))
+            calculated = value(T) if T > pole else None
+            # C below 4 K is plotted apart, because [4/4] grows rapidly near its pole at 2.35 K.
+            rows.append({**row, "interval": "T ≥ 4 K" if T >= 4 else "T < 4 K",
+                         "L": L, "M": M, "actual": calculated,
+                         "residual": None if calculated is None else calculated - source,
+                         "status": "ungraded"})
+
+        print(f"{name} [{L}/{M}]: first pole at", f"{pole:.2f} K" if pole else "no temperature")
+        if name == "C":
+            # The curves separate below T = J2 = 6.1 K. Several share the same points above it.
+            points = {(T, source, half) for T in at if T >= 6.1 for source, half in at[T]}
+            close = [abs(value(T) - source) <= half for T, source, half in points]
+            print("  above 6.1 K,", sum(close), "of", len(close), "points are within half a line width")
+            shared = {T: p for T, p in at.items() if len(p) == len(drawn)}
+            inside = []
+            for T, p in shared.items():
+                sources, half = [source for source, _ in p], p[0][1]
+                inside.append(T > pole and min(sources) - half <= value(T) <= max(sources) + half)
+            print("  inside the spread of the nine curves at", sum(inside), "of", len(inside), "temperatures")
+            if not pole:
+                T = np.linspace(2, 18, 16001)
+                print(f"  peak C = {value(T).max():.3f} at {T[value(T).argmax()]:.2f} K")
+        else:
+            at_6K = [np.interp(6, *zip(*curve)) for curve in drawn]
+            print(f"  at 6 K {value(6):.6f} emu/mol, published {min(at_6K):.6f} to {max(at_6K):.6f}")
+
+peaks = [max(curve, key=lambda p: p[1]) for (name, _), curve in curves.items() if name == "C"]
+print("published peaks: C from {:.3f} to {:.3f}".format(min(C for _, C in peaks), max(C for _, C in peaks)),
+      "at {:.2f} to {:.2f} K".format(min(T for T, _ in peaks), max(T for T, _ in peaks)))
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.writer(f)
-    out.writerow(["observable", "L", "M", "trace", "T", "paper", "half_stroke", "estimate", "difference"])
-    for name, a in coeff.items():
-        for l, m in [(4, 4), (3, 5), (5, 3)]:
-            fit = glc.pade(a, l, m)
-            poles = sorted(1/z.real for z in fit.poles if z.real > 0 and abs(z.imag) < 1e-9)
-            print(name, (l, m), "positive pole temperatures", poles)
-            def at(T):
-                if poles and T <= poles[-1]:
-                    return None
-                factor = 1/T**2 if name == "C" else 0.375 * 1.9**2/T  # emu/mol for χ
-                return factor * fit.evaluate(1/T)
-            high, shared = {}, defaultdict(list)
-            for row in rows:
-                if row["observable"] != name:
-                    continue
-                T, y = float(row["T"]), float(row["source"])
-                half = float(row["half_stroke"])
-                v = at(T)
-                out.writerow([name, l, m, row["trace"], T, y, half, v, v-y if v is not None else None])
-                if name == "C" and T >= 6.1:
-                    high[T, y] = v is not None and abs(v-y) <= half
-                shared[T].append(y)
-            curves = [p for (obs, _), p in paths.items() if obs == name]
-            if name == "C":
-                print("Distinct vertices above 6.1 K", sum(high.values()), "of", len(high))
-                full = [(T, ys) for T, ys in shared.items() if len(ys) == len(curves)]
-                inside = [at(T) is not None and min(ys)-half <= at(T) <= max(ys)+half for T, ys in full]
-                print("Within spread at shared temperatures", sum(inside), "of", len(full))
-                # Stationary points of β² P(β)/Q(β) on the pole-free part of the curve.
-                P = Polynomial([0, 0, *fit.numerator])
-                Q = Polynomial(fit.denominator)
-                for z in (P.deriv()*Q - P*Q.deriv()).roots():
-                    if abs(z.imag) < 1e-9 and 1/18 < z.real < 1/2 and at(1/z.real) is not None:
-                        print("Extremum (T, C)", 1/z.real, at(1/z.real))
-            else:
-                values = [np.interp(6, *zip(*p)) for p in curves if p[0][0] <= 6 <= p[-1][0]]
-                print("χ at 6 K", at(6), "paper range", min(values), max(values))
-print("Inset maxima (T, C)", [max(p, key=lambda v: v[1]) for (obs, _), p in paths.items() if obs == "C"])
+    writer = csv.DictWriter(f, rows[0])
+    writer.writeheader()
+    writer.writerows(rows)

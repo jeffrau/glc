@@ -1,62 +1,48 @@
+"""Compare with Knetter and Uhrig, cond-mat/9906243, Eq. (44) and Appendix C.
+
+"α^m" is the coefficient of αᵐ in the energy per spin ε0/J, Eq. (44), without the
+prefactor (1 - 2α)². The constant -3/8 of the dimers is not part of Eq. (44).
+
+"cos j ᾱ^m" is the coefficient of ᾱᵐ in a_j of Appendix C, with ᾱ = 1 - 2α.
+For j = 0 this is a_0 - E_0, the energy of a triplet that does not move.
+The paper expands in λ/4. The reference values are coefficients of λⁿ.
+
+Eq. (39b) writes the dispersion as a_0 - E_0 + Σ_j 2 a_j cos(jk), with a_j the hopping
+amplitude of Eq. (38). Appendix C gives a_1 = -ᾱλ/2 at first order, but the amplitude is
+-ᾱλ/4. So for j > 0 the printed a_j must be the coefficients of cos(jk), which are twice
+the amplitudes.
+"""
 import csv
 import json
-from fractions import Fraction as F
-import math
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "9cec11af6baf665e79da73939a67ce3ec15ffa9bb4b5c3e5ed3e7ad8820c1080":
-    raise ValueError("Changed reference inventory in reference.csv")
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv", encoding="utf-8") as f:
+    reference = list(csv.DictReader(f))
 
-def polynomial(nodes, samples):
-    # Newton divided differences, converted to monomial coefficients.
-    c = list(map(F, samples))
-    x = list(map(F, nodes))
-    for step in range(1, len(c)):
-        for i in range(len(c)-1, step-1, -1):
-            c[i] = (c[i]-c[i-1])/(x[i]-x[i-step])
-    p = [c[-1]]
-    for a, b in reversed(list(zip(x[:len(c)-1], c[:-1]))):
-        p = [u - a*v for u, v in zip([b]+p, p+[0])]
-    return p
+def polynomial(x, y, degree):
+    return np.polynomial.Polynomial.fit(x, y, degree).convert().coef
 
-def value(model, observable, n):
-    degree = int(observable.split("^")[1])
-    if observable.startswith("energy"):
-        grid = [0, 8, -8, 2, -2, 6, -6, 5, -5]
-        nodes = [F(i, 8) for i in grid]
-        values = [F(data[f"energy_{i}"]["series"]["energy_per_site"]["coefficients"][n])
-                  / (1-2*x)**2 for i, x in zip(grid, nodes)]
+for row in reference:
+    quantity, power = row["observable"].split("^")
+    n = int(row["power"])
+    if quantity == "α":
+        x = [alpha for alpha, _ in result["energy"]]
+        y = [energy[n] / (1 - 2*alpha)**2 for alpha, energy in result["energy"]]
+        coefficients = polynomial(x, y, n - 2)
     else:
-        grid = [0, 8, -2, 10, 2, 6, 4]
-        nodes = [1-F(i, 4) for i in grid]
-        distance = int(observable.split()[1])
-        values = [math.fsum(h["coefficients"][n][0] for h in data[f"dispersion_{i}"]["hopping"]
-                            if h["a"] == h["b"] == 0 and abs(h["delta"][0]) == distance)
-                  for i in grid]
-    return float(polynomial(nodes, values)[degree])
+        j = int(quantity.split()[1])
+        x = [1 - 2*alpha for alpha, _ in result["hopping"]]
+        y = [(2 if j else 1)*hopping[j][n] for _, hopping in result["hopping"]]
+        coefficients = polynomial(x, y, n)
+    calculated = coefficients[int(power)]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

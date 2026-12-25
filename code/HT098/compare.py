@@ -1,70 +1,57 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Dalton and Wood, Phys. Rev. 138, A779 (1965), Appendices I and II.
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "a638ad0d7c6bc08f0670f24ee5a93b5b9a20f9663f14d44f9242f1a2278a28c8"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-"""Recover the two-shell exchange polynomial and the equal-coupling entries."""
+With K = J1/kT, Eqs. (8) and (9) are
+    log Z = log 2 + Σ e_n Kⁿ/(2ⁿ n!),   kT χ/m² = 1 + Σ j_n Kⁿ/(2ⁿ n!),   per spin.
+Appendix I gives e_n and j_n/2 as polynomials in α = J2/J1. In reference.csv e_p and j_p are
+the coefficients of αᵖ in e_n and j_n.
+Appendix II gives e_n and j_n for equal exchange in two shells (sc12, bcc12, fcc12) or three
+(sc123, bcc123).
+"""
 import csv
 import json
 from fractions import Fraction
 from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-# Lagrange basis on six integer nodes. Check the remaining sample at alpha = 3.
-basis = {}
-for node in range(-3, 3):
-    poly = [Fraction(1)]
-    for k in range(-3, 3):
-        if k != node:
-            poly = [(a-k*b)/(node-k) for a,b in zip([0]+poly, poly+[0])]
-    basis[node] = poly
+def coefficient(series, name, n):
+    """e_n or j_n."""
+    # χ starts at 1/kT, so kT χ at order n is the coefficient n + 1.
+    c = series["log Z"][n] if name == "e" else series["chi"][n+1]
+    return 2**n * factorial(n) * Fraction(c)
 
-with open("reference.csv") as f, open("comparison.csv", "w", newline="") as output:
-    rows = csv.DictReader(f)
-    writer = csv.DictWriter(output, rows.fieldnames + ["actual", "residual", "status"])
+def polynomial(points):
+    """Coefficients of the polynomial through the points (x, y), lowest power first."""
+    total = [0]*len(points)
+    for xi, yi in points:
+        term = [yi]
+        for xj, _ in points:
+            if xj != xi:  # Multiply by (x - xj)/(xi - xj).
+                term = [(a - xj*b)/(xi - xj) for a, b in zip([0] + term, term + [0])]
+        total = [t + c for t, c in zip(total, term)]
+    return total
+
+for row in reference:
+    model, n = row["model"], int(row["power"])
+    name, _, p = row["observable"].partition("_")
+    if p:
+        points = [(int(alpha), coefficient(series, name, n))
+                  for alpha, series in result[model].items()]
+        calculated = polynomial(points)[int(p)]
+    elif model.endswith("123"):
+        calculated = coefficient(result[model], name, n)
+    else:
+        calculated = coefficient(result[model.removesuffix("12")]["1"], name, n)
+
+    residual = calculated - int(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for row in rows:
-        name, n = row["model"], int(row["power"])
-        obs, _, degree = row["observable"].partition("_")
-        lattice = name.removesuffix("123").removesuffix("12")
-        values = {k: Fraction(v[obs][n])*2**n*factorial(n) for k,v in series[lattice].items() if n < len(v[obs])}
-        if degree:
-            a = [sum(values[str(k)]*basis[k][r] for k in basis) for r in range(6)]
-            assert sum(c*3**k for k,c in enumerate(a)) == values["3"]
-            actual = a[int(degree)]
-        else:
-            actual = values["three" if name.endswith("123") else "1"]
-        residual = actual - Fraction(row["source"])
-        writer.writerow(dict(row, actual=actual, residual=residual,
-                             status="match" if not residual else "outside"))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

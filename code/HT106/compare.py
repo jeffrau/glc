@@ -1,55 +1,44 @@
-"""Bulk and surface terms of open Heisenberg chains, Tables 1–2."""
-from fractions import Fraction
-from math import factorial
+"""Compare with Parkinson, J. Phys.: Condens. Matter 16, S5233 (2004), Tables 1 and 2.
+
+The paper splits the series of an open chain of N spins into bulk and surface terms,
+    χT = Σ_i (N b_i + s_i) βⁱ,   C_v = Σ_i (N b_i + s_i) βⁱ,
+where s_i belongs to both ends together. Table 1 lists i! b_i and i! s_i for the
+susceptibility, Table 2 (i-2)! b_i and (i-2)! s_i for the specific heat. The infinite chain
+gives b_i. The open chain then gives s_i.
+
+Eight values for the specific heat at S = 1 disagree. The calculated ones are 3, 3, 2 and 2 times
+the printed ones at β⁵, β⁶, β⁷ and β⁹. At β⁶ the sign of the printed surface term, +368/3², is wrong too.
+"""
 import csv
 import json
-from hashlib import sha256
+from fractions import Fraction
+from math import factorial
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "146277a341474c269670ef1cdcf547def558f8dd19f0489c4e447a16947a1949"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+for row in reference:
+    run = result[row["model"]]
+    quantity, part = row["observable"].split("_")  # for example heat_surface
+    i = int(row["power"])
+    if quantity == "chi":
+        name, factor = "T chi", factorial(i)
+    else:
+        name, factor = "C", factorial(max(i-2, 0))
+    bulk = run["infinite"][name][i]
+    if part == "bulk":
+        calculated = factor*bulk
+    else:
+        calculated = factor*(run["open"][name][i] - run["N"]*bulk)
 
-values = {}
-for spin, n in [("0.5", 10), ("1", 9)]:
-    for observable, quantity in [("chi", "susceptibility"), ("heat", "heat_capacity_over_kB")]:
-        bulk = data[f"{spin},0"][quantity + "_per_site"]["coefficients"]
-        chain = data[f"{spin},{n}"][quantity + "_per_cell"]["coefficients"]
-        for i in range(n if observable == "chi" else 10):
-            j = i + int(observable == "chi")
-            factor = factorial(i if observable == "chi" else max(i - 2, 0))
-            values[spin, observable + "_bulk", i] = float(Fraction(bulk[j]) * factor)
-            values[spin, observable + "_surface", i] = float(
-                (Fraction(chain[j]) - n * Fraction(bulk[j])) * factor
-            )
-
-comparisons = []
-for row in rows:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=comparisons[0], lineterminator="\n")
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(comparisons)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

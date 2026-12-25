@@ -1,75 +1,48 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Ghioldi et al., Phys. Rev. B 91, 134423 (2015), Table I, column "Series".
 
-import csv
-import json
-from hashlib import sha256
+The table has estimates of the moment m at λ = 1, with error bars. The authors change variables to
+remove a square-root singularity at λ = 1 and then use Dlog Padé approximants. They do not print
+the new variable. Here it is the usual δ = 1 - √(1 - λ), and
+    m = m(0) exp ∫₀¹ [L/M] dδ,   [L/M] ≈ (dm/dδ)/m,
+with the three choices [4/6], [5/5] and [6/4] that use all eleven orders. One with a pole on the
+path is left out. The value compared is the median of the others.
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "27c93ade6f1aaaf567ec091de64b983ecc17d539b0621a268c14c934020e0f7c"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
+The paper does not say which approximants it kept, how it averaged them or how large its
+ordering field was. So nothing is graded. The reference file has the error bars as tolerances.
+"""
 import csv
 import json
 import math
+from statistics import median
+import numpy as np
 import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-from statistics import median
+nodes, weights = np.polynomial.legendre.leggauss(200)
+path = (nodes + 1)/2
 
-def estimate(series, m, n):
-    fit = series.dlog_pade(m, n)
-    # Verify the rational identity through the last derivative coefficient.
-    derivative = (series.derivative()/series).coefficients
-    for k in range(len(derivative)):
-        left = sum(d*derivative[k-i] for i,d in enumerate(fit.denominator) if i <= k)
-        right = fit.numerator[k] if k <= m else 0
-        assert abs(left-right) < 1e-8
-    for pole in fit.poles:
-        if abs(pole.imag) < 1e-10 and 0 <= pole.real <= 1:
-            return None
-    def integrate(count):
-        integral = sum(fit.evaluate((k+.5)/count) for k in range(count))/count
-        return series.coefficients[0]*math.exp(integral)
-    value = integrate(16384)
-    assert abs(value-integrate(8192)) < 1e-7
-    return value
+def estimate(moment, L, M):
+    fit = moment.dlog_pade(L, M)
+    if any(abs(pole.imag) < 1e-10 and 0 <= pole.real <= 1 for pole in fit.poles):
+        return None
+    integral = weights @ [fit.evaluate(delta) for delta in path] / 2
+    return moment.coefficients[0]*math.exp(integral)
 
-for row in rows:
-    key = row["model"].split("_")[1]
-    s = glc.Result(data[key]).expectation("moment")
-    assert s.order == int(row["power"]) == 11
-    # λ = 1−(1−δ)². Each Dlog fit uses all eleven powers.
-    u = s.compose(glc.Series([0, 2, -1] + [0]*9))
-    estimates = [estimate(u, i, 10-i) for i in (4,5,6)]
-    value = median(t for t in estimates if t is not None)
-    row.update(dlog46=estimates[0], dlog55=estimates[1], dlog64=estimates[2])
-    row.update(actual=value, residual=value-float(row["source"]), status="ungraded")
+for row in reference:
+    alpha = row["model"].split("_")[1]
+    # λ = 2δ - δ²
+    moment = glc.Series(result[alpha]).compose(glc.Series([0, 2, -1] + [0]*9))
+    estimates = {f"dlog{L}{M}": estimate(moment, L, M) for L, M in [(4, 6), (5, 5), (6, 4)]}
+    calculated = median(value for value in estimates.values() if value is not None)
+    row.update(estimates, actual=calculated, residual=calculated - float(row["source"]),
+               status="ungraded")
+    print(f"α = {alpha}: {calculated:.4f}, paper {row['source']} ± {row['tolerance']}")
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)

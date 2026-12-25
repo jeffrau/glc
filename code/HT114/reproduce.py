@@ -1,39 +1,25 @@
-"""Spin-1/2 Heisenberg chain, exchange -2 in units of J.
-Even frequency moments of the Pauli z correlation and thermal spin and torque terms.
+"""Böhm and Leschke, J. Phys. A 25, 1043 (1992), Table 1. Spin-1/2 Heisenberg chain.
+
+    H = -2J Σ_n S_n·S_{n+1},  J = 1.
+At infinite temperature the correlations have the short-time expansion, Eqs. (2) and (8),
+    <Sᶻ_0 Sᶻ_n(t)> / <Sᶻ_0 Sᶻ_0> = Σ_l (-1)ˡ M_2l(n) (Jt)²ˡ / (2l)!
+GLC returns the moments M. They are calculated through order 30 in the infinite chain, where
+they vanish for n > 15.
 """
 import json
-
 import glc
 
 chain = glc.model()
-site = chain.add_spin(0.5)
-chain.add_exchange(site, site, [1], -2)
-moments = glc.frequency_moments(chain, order=30)
-moments.add_observable("z", glc.spin([0, 0, 2]))
-result = moments.run()
-data = {"moments": [result.frequency_correlation("z", delta=[j]).real[::2]
-                          for j in range(16)]}
+spin = chain.add_spin(0.5)
+chain.add_exchange(spin, spin, [1], -2)
 
-# A seven-site ring supplies the thermal coefficients at separations 0, 1 and 2.
-ring = glc.model()
-sites = [ring.add_spin(0.5) for i in range(7)]
-bonds = [ring.cell.bond(sites[i-1], sites[i], [0]) for i in range(7)]
-ring.add_exchange(bonds, [[-2, 0, 0], [0, -2, 0], [0, 0, -2]])
-torque = [[0, 4, 0], [-4, 0, 0], [0, 0, 0]]
-calc = glc.high_temperature(ring, order=4)
-for i in range(3):
-    calc.add_observable(f"s{i}", glc.spin([0, 0, 2], site=sites[i]))
-    probe = glc.bond_operator(bonds[i:i+2], tensors=[list(zip(*torque)), torque])
-    calc.add_observable(f"t{i}", probe)
-calc.add_covariances()
+# The moments are integers of up to 23 digits, too long for double precision.
+calc = glc.frequency_moments(chain, order=30, arithmetic="quad")
+calc.add_observable("z", glc.spin([0, 0, 2]))  # 2Sᶻ has unit variance, so this is the ratio above.
 result = calc.run()
-rows = {}
-for op in ("s", "t"):
-    for j in range(3):
-        a, b = op + "0", op + str(j)
-        rows[b] = [result.covariance(a, b, per="cell").real.coefficients[2],
-                   result.susceptibility(a, b, per="cell").coefficients[3]]
-data["ring"] = {"1,1,1": rows}
 
+# The decimal output keeps every digit. Each number is written as text.
+moments = result.to_decimal_dict()["frequency_moments"]["covariance"]
+data = {row["delta"][0]: [str(real) for real, imaginary in row["coefficients"]] for row in moments}
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump(data, f)

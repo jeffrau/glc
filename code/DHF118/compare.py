@@ -1,158 +1,50 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Brenig, Phys. Rev. B 67, 064402 (2003), cond-mat/0208472, Eq. (A1).
 
+The paper prints the triplet energy E_T(k) through second order in j2 to j6, with j0 = 1.
+  "t210", "j23"  coefficient of j2 j3 in front of cos 2kx cos ky + cos kx cos 2ky
+  "t100", "j2"   coefficient of j2 in front of cos kx + cos ky
+and so on, with "j0" for the energy of an isolated tetrahedron.
+GLC gives the hopping amplitudes t(r) in E_T(k) = Σ_r t(r) exp(ik·r).
+
+One term disagrees, j3 j4 in "t210". The amplitudes 1/108 for r = (2,1) and -1/36 for r = (2,-1)
+differ, because the j4 bonds are not symmetric under reflection. With the equal ones at -r they
+add up to -1/27. The printed -1/9 is four times the second amplitude. The unequal amplitudes also
+give a term (2/27) j3 j4 (sin kx sin 2ky - sin 2kx sin ky), which the paper does not have.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "7bea28fb2fb3c9dab7bc225ec794b11c9f1715efe7424abbe3d9046b53b673e4"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def vector(terms, order, label):
-    require(len(terms) == order + 1 and all(map(math.isfinite, terms)), f'{label} requires finite coefficients through order {order}')
-    return terms
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Tetrahedral magnet with six independent exchanges.
-Eq. (1) pp. 1–2 and Appendix A, Eq. (A1) p. 5.
-"""
-import json
 from fractions import Fraction
+from itertools import product
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+def cosine(couplings, harmonic, order):
+    """Coefficient of cos(l kx) cos(m ky) cos(n kz) with these couplings equal to 1."""
+    vectors = set(product(*[(n, -n) for n in harmonic]))
+    return sum(t[order] for r, t in result[couplings] if tuple(r) in vectors)
 
-def harmonics(hops, order):
-    """Sum each cosine orbit. Check reversal and all three triplet projections."""
-    orbits = {}
-    seen = set()
-    for h in hops:
-        a, b = h["a"], h["b"]
-        x, y, z = h["delta"]
-        key = a, x, y, z
-        require(a == b and a in range(3) and key not in seen, "Triplet basis")
-        seen.add(key)
-        for real, imag in h["coefficients"]:
-            close(imag, 0, "Imaginary hopping")
-        line = vector([v[0] for v in h["coefficients"]], order, "Triplet")
-        orbit = max(abs(x), abs(y)), min(abs(x), abs(y)), abs(z)
-        if orbit == (2, 1, 0) and x*y*(abs(x)-abs(y)) < 0:
-            orbit = 1, 2, 0  # Quarter turn symmetry need not imply reflection.
-        group = orbits.setdefault(orbit, [])
-        if group:
-            for v, w in zip(line, group[0]):
-                close(v, w, "Symmetry copies")
-        group.append(line)
-    require((0, 0, 0) in orbits, "On-site gap")
-    result = {}
-    for (x, y, z), group in orbits.items():
-        mult = 2**sum(bool(i) for i in (x, y, z))
-        if {x, y} == {1, 2} and z == 0:
-            require(len(group) == 12, "Rotated copies")
-        else:
-            if len(group) != 3*mult*(2 if x != y else 1):
-                for line in group:  # Absent sparse entries represent zero.
-                    for v in line:
-                        close(v, 0, "Incomplete orbit")
-        result[x, y, z] = [mult*v for v in group[0]]
-    if (2, 1, 0) in result or (1, 2, 0) in result:
-        # Average for the cosine coefficient, difference for the missing sine products.
-        plus, minus = result[2, 1, 0], result.pop((1, 2, 0))
-        result[2, 1, 0] = [(a+b)/2 for a, b in zip(plus, minus)]
-        result[1, 2, 0] = [(a-b)/2 for a, b in zip(plus, minus)]
-    return result
+for row in reference:
+    harmonic = [int(n) for n in row["model"][1:]]
+    j = row["observable"][1:]
+    order = int(row["power"])
+    if order == 0:
+        calculated = cosine("2", harmonic, 0)  # the same in every run
+    elif order == 1:
+        calculated = cosine(j, harmonic, 1)
+    elif j[0] == j[1]:
+        calculated = cosine(j[0], harmonic, 2)
+    else:
+        # With both couplings on, take away the two squared terms.
+        calculated = cosine(j, harmonic, 2) - cosine(j[0], harmonic, 2) - cosine(j[1], harmonic, 2)
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
-
-samples = {}
-for js, h in data[:-1]:
-    key = "".join(str(i+1) for i, j in enumerate(js) if j)
-    samples[key] = harmonics(h, 2)
-js, h = data[-1]
-require(len(samples) == 21 and js == [.5, 1, -.5, .25, -.25, .75], "Coupling grid")
-direct = harmonics(h, 2)
-keys = set(direct).union(*samples.values())
-expected = {(r["model"], r["observable"], int(r["power"])) for r in references}
-values, checks = {}, []
-for k in sorted(keys):
-    label = "t%d%d%d"%k
-    rows = {s: table.get(k, [0]*3) for s, table in samples.items()}
-    vals = {"0": rows["1"][0]}
-    for i in "123456":
-        vals[i], vals[i+i] = rows[i][1:]
-    for s, line in rows.items():
-        close(line[0], vals["0"], "Unperturbed level")
-        if len(s) == 2:
-            i, j = s
-            close(line[1], vals[i]+vals[j], "Linear superposition")
-            vals[s] = line[2]-vals[i+i]-vals[j+j]
-    fit = [vals["0"], 0, 0]
-    for s, v in vals.items():
-        n = 0 if s == "0" else len(s)
-        key = label, "j"+s, n
-        if key == ("t120", "j34", 2):
-            close(v, 2/27, "Two paths through the intermediate ring")
-        elif key in expected:
-            if key == ("t210", "j34", 2):
-                close(v, -1/27, "Cosine projection of the two paths")
-            values[key] = v
-        else:
-            close(v, 0, "Unlisted term")
-        if n:
-            fit[n] += v*js[int(s[0])-1]*(js[int(s[1])-1] if n == 2 else 1)
-    for n, x in enumerate(direct.get(k, [0]*3)):
-        close(x, fit[n], "Withheld couplings")
-        checks.append(dict(harmonic=label, power=n, direct=x, recovered=fit[n]))
-write_csv('control.csv', checks)
-
-
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

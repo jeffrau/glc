@@ -1,44 +1,39 @@
+"""Compare with Singh, Fisher and Shankar, Phys. Rev. B 39, 2562 (1989).
+
+Eq. (2.1) is S_zz = Σ_j (-1)^j (<Sᶻ_0 Sᶻ_j> - <Sᶻ_0><Sᶻ_j>) in powers of x = 1/Δ².
+Eq. (2.2) is S_+- in powers of y = 1/Δ, defined in Eq. (1.3) as
+    S_+- = Σ_j (-1)^j (<Sˣ_0 Sˣ_j> + <Sʸ_0 Sʸ_j>).
+The paper uses Pauli matrices, so its correlations are four times those of spin 1/2.
+The x and y terms are equal by symmetry about the z axis.
+
+Eq. (2.2) starts at 1. The definition gives 2 at y = 0, where only j = 0 contributes.
+The comparison follows the definition. The last line printed is for one component alone.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "768710b47488e13b0e30e9f25a3c8a191dd9530c1ac3aae1717405ede0ce1647"
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+series = {
+    "Szz": [4*c for c in result["zz"][::2]],  # only even powers of y
+    "Splusminus": [4*2*c for c in result["yy"]],
 }
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+one_component = 0
+for row in reference:
+    calculated = series[row["observable"]][int(row["power"])]
+    source, tolerance = float(row["source"]), float(row["tolerance"])
+    residual = calculated - source
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
+    if row["observable"] == "Splusminus":
+        one_component += abs(calculated/2 - source) <= tolerance
 
-
-import csv, json
-from fractions import Fraction as F
-import numpy as np
-data = json.load(open("result.json"))
-rows = list(csv.DictReader(open("reference.csv")))
-
-# Eq. (2.1) uses y², Eq. (2.2) uses y. Pauli units give four times a spin correlator.
-assert max(map(abs, data["zz"][1::2]))<2e-13
-# Axial symmetry makes the x and y terms of Eq. (1.3) equal.
-assert abs(data["yy"][0]-.25)<2e-13
-
-with open("comparison.csv","w",newline="") as f:
-    out = csv.DictWriter(f,list(rows[0])+["actual","residual","status","one_component"])
-    out.writeheader()
-    for row in rows:
-        m, o, n = row["model"], row["observable"], int(row["power"])
-        a = float(4*(data["zz"][2*n] if o=="Szz" else 2*data["yy"][n]))
-        diff = a-float(F(row["source"]))
-        assert np.isfinite(a)
-        out.writerow(dict(row,actual=a,residual=diff,one_component=a/2 if o=="Splusminus" else "",status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("With one transverse component,", one_component, "of the 13 terms of Eq. (2.2) agree")

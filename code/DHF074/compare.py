@@ -1,146 +1,63 @@
+"""Compare with Müller, Mikeska and Cavadini, cond-mat/0312042, Eqs. (7) to (10) and Figs. 1 and 2.
+
+Through order 4 in λ the paper writes the intensity per dimer as
+    I(q) = sin²(qd/2) Σ_j μ_j cos(j qa) + sin(qd) Σ_j ν_j sin(j qa) + Λ,
+    Λ = λ⁴ [cos(2qd) - cos(2qa)] / 128.                                          (10)
+  mu0 to mu4  μ_j. μ_0 is twice the average over qa and qd, as in the sum rule, Eq. (12).
+  nu1 to nu4  ν_j
+  Lambda_a2   coefficient of cos(2qa) in Λ
+  Lambda_d2   coefficient of cos(2qd) in Λ
+Rows named figure_λ_order, such as 1_0.8_10, are points on the curves of Figs. 1 and 2 at
+x = qa/π, with the series summed through that order. The tolerance is half the width of the
+drawn line.
+
+GLC gives cos(qd) in Λ where the paper prints cos(2qd). This looks like a misprint: two spins
+of the chain are n a or n a ± d apart, so by the paper's own Eq. (A.2) the intensity has no
+harmonic 2qd. The curves at λ = 0.8 agree with GLC, and the printed term would move them by up
+to 2λ⁴/128 = 0.0064, which is more than the tolerance.
+"""
 import csv
 import json
-from hashlib import sha256
+import numpy as np
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "figure-reference.csv": "e33f3052fe60456c08900546d20c27ce09b982f070aba9535b61d39c4faec789",
-    "reference.csv": "fd55e8575565ade95ff28a4d13dcf6cc9541e83684b307167e6953761141871d"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-import csv, json, math
-from fractions import Fraction
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
+# Intensity per dimer, which has two spins. The last index is the power of λ.
+grid = 2*np.array(result["grid"]).reshape(12, 4, -1)
+figure = {"1": 2*np.array(result["figure 1"]), "2": 2*np.array(result["figure 2"])}
 
-def curve_point(row, actual, source, width=None, *, pade=None, **details):
-    source = float(source)
-    lo, hi = (float(row['low']), float(row['high'])) if width is None else (source - float(width), source + float(width))
-    require(math.isfinite(actual) and lo <= source <= hi, f'Invalid figure data {row}')
-    point = dict(row, actual=actual, residual=actual - source, raw_inside=lo <= actual <= hi)
-    if pade is not None:
-        require(math.isfinite(pade), 'Invalid Padé value')
-        point.update(pade=pade, pade_residual=pade - source, pade_inside=lo <= pade <= hi)
-    elif 'pade_degrees' in details:
-        point.update(pade='', pade_residual='', pade_inside='')
-    return dict(point, **details)
+qa = 2*np.pi*np.arange(12)/12
+I0, I90, I180, I270 = grid.transpose(1, 0, 2)  # at qd = 0, π/2, π and 3π/2
+average = (I0 + I90 + I180 + I270)/4  # ½ Σ_j μ_j cos(j qa) + the terms of Λ without qd
 
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
+series = {"mu0": 2*average.mean(axis=0)}
+for j in range(1, 5):
+    # sin²(qd/2) is 0 at qd = 0 and 1 at π. sin(qd) is 1 at π/2 and -1 at 3π/2.
+    series[f"mu{j}"] = 2*np.cos(j*qa) @ (I180 - I0)/12
+    series[f"nu{j}"] = 2*np.sin(j*qa) @ (I90 - I270)/2 / 12
+series["Lambda_a2"] = 2*np.cos(2*qa) @ average/12 - series["mu2"]/2
+series["Lambda_d2"] = (I0 - I90 + I180 - I270).mean(axis=0)/4
+# Averaged over qa, I0 - I180 is -μ_0 plus twice the coefficient of cos(qd) in Λ.
+cos_qd = ((I0 - I180).mean(axis=0) + series["mu0"])/2
+print("coefficient of λ⁴ cos(qd) in Λ, times 128:", 128*cos_qd[4])
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
+for row in reference:
+    order = int(row["power"])
+    if row["x"]:
+        number, coupling, _ = row["model"].split("_")
+        point = round(float(row["x"])*749/8)  # the 750 points divide 0 ≤ qa/π ≤ 8 evenly
+        calculated = figure[number][point, :order+1] @ float(coupling)**np.arange(order + 1)
+    else:
+        calculated = series[row["observable"]][order]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Eqs. (7)–(10) and (12), Figs. 1–2.
-Project the intensity and evaluate both figures at the displayed truncations.
-"""
-import json
-import math
-from fractions import Fraction as F
-
-
-SAMPLES = (12, 16)
-
-
-def read_series(r, name):
-    s = r["series"][name]
-    values = s["coefficients"]
-    if (s["known_order"] != r["computed_order"] or len(values) != r["computed_order"]+1
-            or not all(map(math.isfinite, values))):
-        raise ValueError(f"Incomplete {name} series")
-    return values
-
-
-def projection(samples, k, trig=math.cos):
-    size = len(samples)
-    return (2 if k else 1)*math.fsum(x*trig(math.tau*i*k/size) for i, x in enumerate(samples))/size
-
-
-def intensity_data(runs, mode):
-    count = SAMPLES[mode]
-    r = runs[f"weights{mode}"]
-    samples = [read_series(r, f"one_particle_weight_q{i}_probe0") for i in range(4*count)]
-    terms = {}
-    for n in range(5):
-        mu, nu, d2, mean = [], [], [], []
-        for i in range(count):
-            a, b, c, d = (2*w[n] for w in samples[4*i:4*i+4])
-            mu.append(c-a)
-            nu.append((b-d)/2)
-            d2.append((a+c-b-d)/4)
-            mean.append((a+b+c+d)/4)
-        # Define mu0 by the independent integral (12). It need not equal
-        # minus twice the coefficient of cos(qd) if (10) is incomplete.
-        terms["mu0", n] = 2*projection(mean, 0)
-        for k in range(1, 5):
-            terms[f"mu{k}", n] = projection(mu, k)
-            terms[f"nu{k}", n] = projection(nu, k, math.sin)
-        terms["Lambda_d2", n] = projection(d2, 0)
-        terms["Lambda_a2", n] = projection(mean, 2)-terms["mu2", n]/2
-    return terms
-
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-orders = {"weights0": 4, "weights1": 4, "curves": 10}
-require(set(data) == set(orders), "Missing or unexpected calculations")
-for model, order in orders.items():
-    require(data[model]["computed_order"] == order, f"Wrong order for {model}")
-
-references = read_csv("reference.csv")
-keys = [(r["model"], r["observable"], int(r["power"])) for r in references]
-values = {}
-main, alternate = [intensity_data(data, mode) for mode in (0, 1)]
-for key in keys:
-    model, obs, n = key
-    values[key] = main[obs, n]
-for idx, x in main.items():
-    close(x, alternate[idx], idx)
-rows = []
-figure_points = read_csv("figure-reference.csv")
-for row in figure_points:
-    i = 750*(int(row["figure"])-1) + int(row["i"])
-    coeffs = read_series(data["curves"], f"one_particle_weight_q{i}_probe0")
-    value = 2*math.fsum(x*float(row["coupling"])**j
-                        for j, x in enumerate(coeffs[:int(row["order"])+1]))
-    rows.append(curve_point(row, value, row["source"], .0042857))
-write_csv("figure-comparison.csv", rows)
-
-assert len(values) == len(references)
-
-comparisons = []
-for row in references:
-    actual = float(values[row["model"], row["observable"], int(row["power"])])
-    source = float(row["source"])
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

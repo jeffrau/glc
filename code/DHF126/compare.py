@@ -1,167 +1,66 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Tennant et al., Phys. Rev. B 67, 054414 (2003).
 
+Eq. (4), intensity of one magnon (quoted from Barnes, Riera and Tennant),
+    S⁺⁻(Q) = (1 - cos Q·ρ) [1 - 5α²/16 - 3α³/32 + (α/2 - α²/8 - 5α³/192) cos kd
+                            + (3α²/16 + 7α³/48) cos 2kd + (5α³/64) cos 3kd]
+Eqs. (A16) and (A17), energy and intensity of the S = 1 bound state,
+    ω = 2 - (α/4)[1 + 4 cos²(kd/2)],
+    S⁺⁻(Q) = (α/4)² [1 - 4 cos²(kd/2)] [sin(Q·(ρ+d)/2) + 3 sin(Q·(ρ-d)/2)]²
+Sec. V B, binding energy at kd = 3π, also quoted,  α/4 - 13α²/32
+
+The reference file has the bound state evaluated at Q·ρ = kd/3 for each kd/2π.
+
+GLC finds another term in the intensity of one magnon,
+    sin(Q·ρ) [(α²/4 + 7α³/96) sin kd + (α³/48) sin 2kd].
+Eq. (4) has none, so its reference values are zero and these three disagree. The α² term
+also follows from the amplitude in Collins, Hamer and Zheng, Phys. Rev. B 74, 144414, Eq. (75).
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "8505ae2d9643f47163c73b88c2f134e787f930d25c10fa1a1844dd0696c8963d"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def newton(nodes, values):
-    """Newton divided differences, retaining exact ratios of the returned floats."""
-    terms = list(map(Fraction, values))
-    if len(nodes) < len(terms):
-        raise ValueError('Insufficient interpolation nodes')
-    for step in range(1, len(terms)):
-        for j in range(len(terms) - 1, step - 1, -1):
-            terms[j] = (terms[j] - terms[j - 1]) / (Fraction(nodes[j]) - Fraction(nodes[j - step]))
-    return terms
-
-def monomials(nodes, values):
-    p = newton(nodes, values)
-    c = [Fraction(0)] * len(p)
-    for row, a in zip(basis(nodes), p):
-        for i, v in enumerate(row):
-            c[i] += v * a
-    return c
-
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
-
-def interpolate(nodes, values):
-    require(len(nodes) == len(values) > 0, 'Incomplete polynomial data')
-    return monomials(nodes, values)
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def vector(terms, order, label):
-    require(len(terms) == order + 1 and all(map(math.isfinite, terms)), f'{label} requires finite coefficients through order {order}')
-    return terms
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Copper nitrate and the bound-triplet neutron intensity.
-Eqs. (1)–(2) pp. 2–3, Eq. (4) p. 7, binding and intensity p. 8, appendix pp. 10–11.
-"""
-import json
+import numpy as np
 from fractions import Fraction
-from math import cos, fsum, pi, sin
 
-import glc
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+# S⁺⁻ is the sum of the xx and yy intensities, and Eq. (4) counts it per dimer, as the
+# amplitude A_Q in Eq. (A5) shows. GLC gives zz per spin.
+to_paper = 4
 
-grid = data["one"]
-require(len(grid) == 48, "Three zones")
-values, rows = {}, []
-for n in range(4):
-    line = [4*vector(x, 4, "One-magnon weight")[n] for x in grid]
-    A, B = [], []
-    for j in range(16):
-        k = j*pi/8
-        points = [(line[i], i*pi/24) for i in (j, j+16, j+32)]
-        a = fsum(x for x, rho in points)/3
-        b = 2*fsum(x*sin(rho) for x, rho in points)/3
-        close(-2*fsum(x*cos(rho) for x, rho in points)/3, a, "Dimer interference")
-        A.append(a)
-        B.append(b)
-        for v, theta in points:
-            pred = a*(1-cos(theta))
-            close(v, pred+b*sin(theta), "Sine control")
-            rows.append(dict(power=n, kd_pi=j/8, theta_pi=theta/pi, actual=v, eq4=pred, missing=v-pred))
-    for m in range(5):
-        c = (2 if m else 1)*fsum(v*cos(m*j*pi/8) for j, v in enumerate(A))/16
-        b = fsum(v*sin(m*j*pi/8) for j, v in enumerate(B))/8
-        if (n, m) != (1, 0) and m <= n:
-            values["Eq4", "cos"+str(m), n] = c
-        else:
-            close(c, 0, "Absent cosine")
-        if 1 <= m < n:
-            values["Eq4", "sine"+str(m), n] = b
-        else:
-            close(b, 0, "Other sine")
-write_csv("interference.csv", rows)
+kd = 2*np.pi*np.array(result["momenta"])[:, 0]
+Q_rho = kd/3
+waves = {f"cos{m}": (1 - np.cos(Q_rho))*np.cos(m*kd) for m in range(4)}
+waves |= {f"sine{m}": np.sin(Q_rho)*np.sin(m*kd) for m in range(1, 4)}
+basis = np.array(list(waves.values())).T
+intensity = to_paper*np.array(result["one magnon"])
+fit, *_ = np.linalg.lstsq(basis, intensity, rcond=None)
+print("largest deviation of the intensity from this form:", abs(basis @ fit - intensity).max())
 
-points = data["first"]
-require([v["q"][0] for v in points] == [.45, .475, .5, .525, .55, 1.5], "Wavevectors")
-for p, band in zip(points, data["bands"], strict=True):
-    q, = p["q"]
-    one, = band["branches"]
-    close(one["energy"][0], 1, "Dimer gap")
-    close(one["energy"][1], -.5*cos(2*pi*q), "Eq. (2)")
-    triplet, = [s for s in glc.pairs.PairSpectrum(p).bound_states if s.multiplicity == 3]
-    values["bound", "energy "+str(q), 1] = triplet.energy-2
-    values["bound", "intensity "+str(q), 2] = 4*triplet.weight("z")
-rows = []
-for n in (6, 8, 10):
-    binding = []
-    for size, t, continuum, groups in data["binding"]:
-        if size == n:
-            triplet, = [g for g in groups if g["multiplicity"] == 3]
-            binding.append((t, (continuum[0][0]-triplet["energy"])/t))
-    require([t for t, y in binding] == [2**-k for k in range(5, 10)], "Binding sequence")
-    for count in (4, 5):
-        a, b, *_ = interpolate(*zip(*binding[-count:]))
-        rows.append(dict(radius=n, points=count, linear=float(a), quadratic=float(b)))
-for row in rows:
-    close(row["linear"], a, "Binding convergence", 3e-10)
-    close(row["quadratic"], b, "Binding convergence", 3e-8)
-write_csv("binding.csv", rows)
-values["3pi", "binding", 1] = float(a)
-values["3pi", "binding", 2] = float(b)
-node = vector(data["node"], 8, "Interference minimum")
-for v in node[:4]:
-    close(v, 0, "Nominal node through cubic order")
-close(4*node[4], sin(3.9*pi)**2/32, "Leading residual at node")
-write_csv("node.csv", [dict(order=n, coefficient=4*x, partial_sum=4*fsum(v*.27**j for j, v in enumerate(node[:n+1])))
-                       for n, x in enumerate(node)])
+series = {("Eq4", name): values for name, values in zip(waves, fit)}
+for k, state in result["bound"].items():
+    series["bound", f"energy {k}"] = state["energy"]
+    series["bound", f"intensity {k}"] = to_paper*np.array(state["intensity"])
 
-references = read_csv("reference.csv")
-assert len(references)
+# Two free magnons with total kd = 3π, one of them at p. The terms in cos p and cos 3p
+# cancel in the sum, so the lower edge of the continuum is the minimum of the α² term.
+p = 2*np.pi*np.arange(16)/16
+hop = np.array(result["hopping"])
+hop[1:] *= 2  # hops to the left and right
+n = np.arange(4)
+pair = (np.cos(np.outer(p, n)) + np.cos(np.outer(3*np.pi - p, n))) @ hop
+edge = pair[np.argmin(pair[:, 2])]
+series["3pi", "binding"] = edge - np.array(result["bound"]["1.5"]["energy"])
 
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

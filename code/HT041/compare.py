@@ -1,53 +1,31 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Schmidt, Lohmann and Richter, arXiv:1012.4166, Eqs. (41)-(43) and (52)-(55).
 
+The equations give the coefficients a_2 to a_4 of ln Z and c_2 to c_5 of χ. The paper also has
+a_5, a_6 and c_6, which are not compared. Each coefficient is a sum of polynomials in r = s(s+1)
+times numbers G_ν, for example a_2 = r² G_2/6. For equal exchange 1 between neighbours, G_ν counts
+the ways to place graph ν of Table 1 on the lattice.
+reference.csv has the sums per spin, with these counts per spin:
+    chain   G_5 = G_10 = G_16 = 2 and G_7 = G_13 = G_14 = G_19 = G_21 = 0. The others are 1.
+    square  G_1 = G_2 = G_4 = G_9 = 2, G_3 = G_12 = 6, G_5 = G_10 = G_13 = 12,
+            G_8 = G_15 = 18, G_16 = 36, G_21 = 1, G_22 = 50 and G_7 = G_14 = G_19 = 0.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "9cd44ed6b981b65d3247b94eefd031e04292c4e724770010f58149dd06a9950f"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare ordinary series coefficients at identical powers."""
-import csv, json
 from fractions import Fraction
-from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    value = series[model][observable][n]
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    calculated = result[row["model"]][row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

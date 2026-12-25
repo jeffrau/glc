@@ -1,51 +1,105 @@
-"""Infinite-temperature XXZ moments with binary bond occupations."""
-import json
-import glc
-import numpy as np
+"""Tucker, J. Phys. C 11, 4377 (1978). Heisenberg paramagnet with diluted bonds.
 
-data = {}
-for lat, vectors in {"line":[[1]], "square":[[1,0],[0,1]], "sc":np.eye(3).tolist(),
-                     "bcc":[[-1,1,1],[1,-1,1],[1,1,-1]], "fcc":[[0,1,1],[1,0,1],[1,1,0]]}.items():
+    H = -½ Σ_mn [J0(R_mn) c⁰_mn Sᶻ_m Sᶻ_n + J+(R_mn) c⁺_mn S⁺_m S⁻_n],
+Eqs. (1) and (18) for spin 1/2 without single-ion anisotropy. The sum counts each bond
+twice, so a bond has -J0 c⁰ SᶻSᶻ - J+ c⁺ (SˣSˣ + SʸSʸ). The switches c⁰ and c⁺ are 0 or 1 at
+random. In model (a) they are the same for a bond, and in model (b) they are independent.
+Frequency moments at infinite temperature, averaged over the switches,
+    <[H,[H,...[H, Sᵅ_R]...]] Sᵅ_0>  (n commutators),
+for n = 2 and 4 on five lattices, and n = 6 for the isotropic chain and square lattice.
+
+Each site gets a label that H does not change, and the label sets the switches of its bonds.
+At infinite temperature all labels are equally likely, which averages over the switches.
+A switch is on if (label & mask) has an odd number of binary ones. With a different mask for
+each bond, every switch is on with probability 1/2 and any two of them are independent.
+That is enough for n = 4, where at most two switches of one label occur together. For n = 6
+a label has only one switch on the chain and two on the square lattice.
+"""
+import json
+import numpy as np
+import glc
+
+S = {"x": np.array([[0, 1], [1, 0]])/2,
+     "y": np.array([[0, -1j], [1j, 0]])/2,
+     "z": np.array([[1, 0], [0, -1]])/2}
+
+def diluted(vectors, bonds, independent):
+    """Model with switches on bonds = [(shift, J0, J+), ...], and its site."""
+    labels = 2**(len(bonds)*(1 + independent)).bit_length()  # more than the largest mask
+
+    def switched(k, mask):
+        on = [(label & mask).bit_count() % 2 for label in range(labels)]
+        return np.kron(np.diag(on), S[k])
+
+    operators = {k: np.kron(np.eye(labels), S[k]) for k in S}
+    terms = []
+    for mask, (shift, J0, Jplus) in enumerate(bonds, start=1):
+        for k, J in [("x", Jplus), ("y", Jplus), ("z", J0)]:
+            if k == "z" and independent:
+                # The label at the far end of the bond has the second switch.
+                name = f"z{mask + len(bonds)}"
+                operators[name] = switched(k, mask + len(bonds))
+                terms.append((k, name, shift, -J))
+            else:
+                operators[f"{k}{mask}"] = switched(k, mask)
+                terms.append((f"{k}{mask}", k, shift, -J))
+    model = glc.model(glc.unit_cell(*vectors))
+    site = model.add_local(np.zeros((2*labels, 2*labels)), operators, [0]*len(vectors))
+    for left, right, shift, coupling in terms:
+        model.add_product(site, left, site, right, shift, coupling)
+    return model, site
+
+lattices = {
+    "line":   [[1]],
+    "square": [[1, 0], [0, 1]],
+    "sc":     [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    "bcc":    [[-1, 1, 1], [1, -1, 1], [1, 1, -1]],
+    "fcc":    [[0, 1, 1], [1, 0, 1], [1, 1, 0]],
+}
+separations = {"line": [[0], [1], [2], [3]],
+               "square": [[0, 0], [1, 0], [2, 0], [3, 0], [1, 1], [2, 1]]}
+J = 2
+
+def sixth_moments(result, lattice, operator):
+    return {"".join(map(str, R)): result.frequency_correlation(operator, delta=R)[6].real
+            for R in separations[lattice]}
+
+data = {"n=2,4": {}, "n=6": {}}
+for lattice, vectors in lattices.items():
     cell = glc.unit_cell(*vectors)
     cell.add_site([0]*len(vectors))
-    links = [list(b.shift) for b in glc.neighbours(cell)]
-    for mode in ("a","b"):
-        for g,h,l in [(1,0,0),(.5,0,0),(2,0,0),(.5,-1,.25)]:
-            if h and mode=="b" and lat in ("sc","fcc"):
-                continue
-            bonds = links + ([list(b.shift) for b in glc.neighbours(cell,shell=2)] if h else [])
-            sixth = mode=="a" and g==1 and lat in ("line","square")
-            for occupied in ([1,0] if sixth else [1]):
-                # At fourth order at most two distinct bonds meet at a site. Distinct
-                # parity masks make their labels pairwise independent. In model b,
-                # opposite endpoints carry the planar and axial flags of each bond.
-                masks = len(bonds)*(1 if mode=="a" else 2)*occupied
-                n = 1 << masks.bit_length()
-                matrices = {"x":[[0,.5],[.5,0]], "y":[[0,-.5j],[.5j,0]], "z":[[.5,0],[0,-.5]]}
-                op = {k:np.kron(np.eye(n),s).tolist() for k,s in matrices.items()}
-                model = glc.model(glc.unit_cell(*vectors))
-                terms = []
-                for j,shift in enumerate(bonds):
-                    for k,s in matrices.items():
-                        bit = (1+j+(len(bonds) if mode=="b" and k=="z" else 0))*occupied
-                        key = k+str(bit)
-                        flags = [1 if not bit else (i & bit).bit_count()%2 for i in range(n)]
-                        op[key] = np.kron(np.diag(flags),s).tolist()
-                        x,z = (l,h) if j>=len(links) else (g,1)
-                        terms.append((k,key,shift,-2*(z if k=="z" else x)))
-                a = model.add_local(np.zeros((2*n,2*n)).tolist(),op,[0]*len(vectors))
-                for k,key,shift,v in terms:
-                    left,right = (k,key) if mode=="b" and k=="z" else (key,k)
-                    model.add_product(a,left,a,right,shift,v)
-                calc = glc.frequency_moments(model,order=6 if sixth else 4)
-                calc.add_observable({k:glc.operator(a,k) for k in "xz"})
-                r = calc.run(threads=1)
-                if sixth:
-                    data[f"{len(vectors)},{occupied}"] = [v for v in r["frequency_moments"]["covariance"] if v["a"]==v["b"]==1]
-                if occupied:
-                    for j in range(1,5):
-                        for k in "xz":
-                            v = r.frequency_moments(k,momentum=[j/8]+[0]*(len(vectors)-1),per="cell")
-                            data[f"{lat},{mode},{g},{h},{l},{j},{k}"] = v.real[::2]
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+    for model_name in ["a", "b"]:
+        # J0 = J and J+ = GJ for first neighbours, J0 = HJ and J+ = LJ for second neighbours.
+        for G, H, L in [(1, 0, 0), (0.5, 0, 0), (2, 0, 0), (0.5, -1, 0.25)]:
+            bonds = [(b.shift, J, G*J) for b in glc.neighbours(cell)]
+            if H:
+                if model_name == "b" and lattice in ("sc", "fcc"):
+                    continue  # 18 switches per site, and matrices twice as large
+                bonds += [(b.shift, H*J, L*J) for b in glc.neighbours(cell, shell=2)]
+            isotropic = lattice in separations and model_name == "a" and G == 1
+
+            model, site = diluted(vectors, bonds, independent=model_name == "b")
+            calc = glc.frequency_moments(model, order=6 if isotropic else 4)
+            calc.add_observable({k: glc.operator(site, k) for k in "xz"})
+            result = calc.run()
+            for q in [1, 2, 3, 4]:  # in eighths of the first reciprocal vector
+                for k in "xz":
+                    moments = result.frequency_moments(
+                        k, momentum=[q/8] + [0]*(len(vectors) - 1), per="cell")
+                    data["n=2,4"][f"{lattice},{model_name},{G},{H},{L},{q},{k}"] = {
+                        n: moments[n].real for n in (2, 4)}
+            if isotropic:
+                data["n=6"][f"{lattice} c=1/2"] = sixth_moments(result, lattice, "z")
+
+# The same isotropic magnets with every bond present.
+for lattice in separations:
+    cell = glc.unit_cell(*lattices[lattice])
+    cell.add_site([0]*len(lattices[lattice]))
+    model = glc.model(cell, spin=0.5)
+    model.add_exchange(glc.neighbours(cell), -J)
+    calc = glc.frequency_moments(model, order=6)
+    calc.add_observable("z", glc.spin("z"))
+    data["n=6"][f"{lattice} c=1"] = sixth_moments(calc.run(), lattice, "z")
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

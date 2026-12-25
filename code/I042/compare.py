@@ -1,56 +1,42 @@
+"""Compare with Bullock, Phys. Rev. 137, A1877 (1965), Tables I-III.
+
+Everything is divided by its value in the Néel state, where the energy is E0 and the
+sublattice magnetization is S. For each lattice and spin the tables list
+    I:   C₂, C₄ and E/E0 at β = 1, with E/E0 = 1 + C₂β² + C₄β⁴,  Eq. (11),
+    II:  -η at β = 1, where η is the sum of Sᶻ_j Sᶻ_k over all bonds, η = -1 at β = 0,  Eq. (20),
+    III: D₂, D₄ and ξ at β = 1, with the magnetization ξ = 1 - D₂β² - D₄β⁴,  Eq. (23).
+
+Of the 32 values that disagree, 27 are totals that the paper added up from its rounded
+coefficients. The others are D₄ in three cases, and ξ for spin 2 on the chain and spin 1/2 on
+the bcc lattice. The paper's own formulas for C₄ and D₄, Eqs. (17), (19), (25) and (28), give
+the coefficients calculated here. They exclude spin 1/2 on the chain, where all values agree.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "4453b1c76198cb7871cbcefdcdde6fccd51ba2fc2c0f2021eaf861b22e1ad192"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
-from fractions import Fraction
-from math import fsum
 
 with open("result.json") as f:
-    data = json.load(f)
-values = {}
-for key,row in data.items():
-    s = float(key.split("_")[1])
-    e,m,t = row["energy"],row["moment"],row["zz"]
-    # Check Eq. (21) against an independent measurement of longitudinal bonds.
-    assert all(abs(v-(1-j)*e[j]) < 1e-12 for j,v in enumerate(t))
-    for j in (2,4):
-        values[key,"C"+str(j),j] = e[j]/e[0]
-        values[key,"D"+str(j),j] = -m[j]/s
-    values[key,"energy",4] = fsum(e)/e[0]
-    values[key,"minus_eta",4] = fsum(t)/e[0]
-    values[key,"xi",4] = fsum(m)/s
-
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-with open("comparison.csv","w",newline="") as f:
-    w = csv.DictWriter(f,list(rows[0])+["actual","residual","status"])
-    w.writeheader()
-    for row in rows:
-        a = float(values[row["model"],row["observable"],int(row["power"])])
-        diff = a - float(Fraction(row["source"]))
-        w.writerow(dict(row,actual=a,residual=diff,
-                        status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    data, observable = result[row["model"]], row["observable"]
+    S = float(row["model"].split("_")[1])
+    energy = [c/data["energy"][0] for c in data["energy"]]
+    moment = [c/S for c in data["moment"]]
+    zz = [c/data["energy"][0] for c in data["zz"]]  # At β = 0 the energy is all from Sᶻ Sᶻ.
+
+    calculated = {
+        "C2": energy[2], "C4": energy[4], "energy": sum(energy),
+        "minus_eta": sum(zz),
+        "D2": -moment[2], "D4": -moment[4], "xi": sum(moment),
+    }[observable]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

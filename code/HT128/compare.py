@@ -1,46 +1,32 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Tucker, J. Phys. C 18, 885 (1985), Eqs. (4), (7) and (9).
 
-import csv
-import json
-from hashlib import sha256
+The paper gives the longitudinal sixth moment for any couplings and concentrations, Eq. (4)
+for diluted sites, (7) for diluted bonds and (9) for independent longitudinal and transverse
+bonds. reference.csv holds their values for the spin-1/2 nearest-neighbour chain with J+ = 1
+and ħ = 1. The model name is the kind of dilution, c+, c0, J0/J+ and q, with k = 2π/q. For
+diluted sites and bonds the first number is c and the second has no meaning.
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "1793d5e2f50c49e93c19ca9ecf632d78f41f004e86d65fcf44d0e9e92011ad81"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare ħ⁶ times the longitudinal sixth moment, in units of J₊⁶."""
+For independent bonds with c+ ≠ c0 every value disagrees. All of them agree if the J+(R)⁴ J0(R)²
+term of Eq. (9) has -350 c+³ c0 in place of -350 c+ c0³. With the c+ c0 in front, the printed
+term has four factors of c0 but only two of J0.
+"""
 import csv
 import json
 from fractions import Fraction
 
 with open("result.json") as f:
-    moments = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-assert set(moments) == {r["model"] for r in rows}
-for r in rows:
-    actual = moments[r["model"]]
-    residual = actual - float(Fraction(r["source"]))
-    status = "match" if abs(residual) <= float(r["tolerance"]) else "outside"
-    r.update(actual=actual, residual=residual, status=status)
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    calculated = result[row["model"]]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

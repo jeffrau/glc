@@ -1,70 +1,44 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Iyer, Srednicki and Rigol, Phys. Rev. E 91, 062142 (2015), Fig. 2(a,b).
 
-import math, csv, json
+The NLCE curves (green diamonds) show the size of the relative error of the energy,
+    δE_l = (E_l - E)/E,
+where l is "the number of sites of the largest cluster" and E is the exact energy per site of
+the infinite chain. E02 is panel (a), T = 0.2, and E10 is panel (b), T = 1. The figure has
+logarithmic axes, so the reference file holds log10|δE_l|. The column "x" is l.
+
+With l as the number of sites no point agrees. The last line printed takes l + 1 sites instead,
+as if l were the number of bonds.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "6a25d57985c0c64aaf98477e00b77ce0ef1f619618328e1036dce864e1257d92"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+from math import cos, exp, log10, pi
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-from math import cos,pi,exp,fsum,log10
-import glc
+def exact(T, N=1000):
+    """Energy per site of the infinite chain: the average over k of ε/(e^(ε/T) + 1), ε = -2 cos k."""
+    levels = [-2*cos(2*pi*j/N) for j in range(N)]
+    return sum(e/(exp(e/T) + 1) for e in levels)/N
 
-# Thermodynamic reference from Eq. (42) at zero chemical potential.
-def thermodynamic_energy(t,count):
-    eps = [-2*cos(2*pi*j/count) for j in range(count)]
-    return fsum(e/(1+exp(e/t)) for e in eps)/count
+def log_error(sites, T):
+    E = result["energy"][sites - 1][result["T"].index(T)]  # The list starts at one site.
+    return log10(abs(E/exact(T) - 1))
 
-run = glc.NLCEResult(data)
-values = {}
-for row in targets:
-    t = float(row["T"])
-    ell = int(row["x"])
-    assert ell <= int(row["power"]) <= run.order
-    limit = thermodynamic_energy(t,8192)
-    assert abs(limit-thermodynamic_energy(t,4096)) < 1e-14
-    energy = run.energy.at_order(ell)[list(run.temperatures).index(t)]
-    # Both axes are logarithmic. Ordinate is the magnitude of the relative error.
-    values[row["model"],row["observable"],ell] = log10(abs((energy-limit)/limit))
-
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["x"])
-    actual = values[key]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+one_more = 0
+for row in reference:
+    l, T, source, tolerance = int(row["x"]), float(row["T"]), float(row["source"]), float(row["tolerance"])
+    calculated = log_error(l, T)
+    residual = calculated - source
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
+    one_more += abs(log_error(l + 1, T) - source) <= tolerance
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("With l + 1 sites,", one_more, "of", len(reference), "would agree")

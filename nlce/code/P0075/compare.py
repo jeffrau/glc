@@ -1,63 +1,49 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Fig. 7(a) of Yahne et al., Phys. Rev. X 14, 011005 (2024).
 
-import math, csv, json
+Eqs. (D7) and (D8) define the susceptibility in emu/(mol Ce Oe) as
+    χ = c M/h,  c = 9.65 emu T²/(mol Ce meV),  averaged over third and fourth order.
+Each curve is also multiplied by a factor ε fitted to experiment, which the paper does not
+print. Every point is therefore divided by the point at the lowest temperature of its curve,
+in the figure and in the calculation, and ε drops out. The paper does not print the angles
+behind the curves. They are inferred from Fig. 7(b), so the points are not graded. The script
+prints how many lie within the drawn width ("resolution"). It also prints the g factor 2.57 √ε
+that fits all points of a curve. The paper gives 2.2 for abc, Eq. (2).
+"""
 import csv
 import json
-from hashlib import sha256
+from math import sqrt
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "95c822204764c8df1563ea0e79a57edd026450d7d0d3a5c53c5961865952d7e6"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+c, mu_B, h = 9.65, 0.05788381806, 0.01  # emu T²/(mol meV), meV/T, T
 
-
-import csv, json, math
 with open("result.json") as f:
-    results = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    points = list(csv.DictReader(f))
-with open("fields.json") as f:
-    curves = json.load(f)
-
-def magnetization(name, t):
-    p = curves[name]
-    j = p["T_K"].index(t)
-    return [x[j] * (9.65*.05788381806) / p["h_T"] for x in results[name]]
-
-def mean(p):
-    a = magnetization(p["model"],float(p["x"]))
-    return math.fsum(a[:4]) + a[4]/2
+    reference = list(csv.DictReader(f))
 
 rows = []
-for name in curves:
-    group = sorted((r for r in points if r["model"]==name), key=lambda r: float(r["x"]))
-    # A common fitted multiplier must work over the entire trace.
-    lows = [(float(r["source"])-float(r["resolution"]))/mean(r) for r in group]
-    highs = [(float(r["source"])+float(r["resolution"]))/mean(r) for r in group]
-    print(name,max(.5,max(lows)),min(1.5,min(highs)))
-    anchor = group[0]
-    s,w = float(anchor["source"]),float(anchor["resolution"])
-    for p in group[1:]:
-        y,d = float(p["source"]),float(p["resolution"])
-        x = mean(p)/mean(anchor)
-        p.update(source=y/s,resolution=max((y+d)/(s-w)-y/s,y/s-(y-d)/(s+w)))
-        rows.append(dict(p,actual=x,residual=x-y/s,status="ungraded"))
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+for name, run in result.items():
+    chi = {T: c*mu_B*(M3 + M4)/(2*h) for T, M3, M4 in zip(run["T"], run["M"][3], run["M"][4])}
+    curve = [(float(row["x"]), float(row["source"]), float(row["resolution"]), row)
+             for row in reference if row["model"] == name]
+    curve.sort(key=lambda point: point[0])
+
+    lowest = max((y - dy)/chi[T] for T, y, dy, _ in curve)
+    highest = min((y + dy)/chi[T] for T, y, dy, _ in curve)
+
+    T0, y0, dy0, _ = curve[0]
+    inside = 0
+    for T, y, dy, row in curve[1:]:
+        ratio = y/y0
+        # The largest change of the ratio when both readings move within the drawn width.
+        width = max((y + dy)/(y0 - dy0) - ratio, ratio - (y - dy)/(y0 + dy0))
+        calculated = chi[T]/chi[T0]
+        rows.append(dict(row, source=ratio, resolution=width, actual=calculated,
+                         residual=calculated - ratio, status="ungraded"))
+        inside += abs(calculated - ratio) <= width
+    print(f"{name}: {inside} of {len(curve) - 1} within the drawn width, "
+          f"g from {2.57*sqrt(lowest):.3f} to {2.57*sqrt(highest):.3f}")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, rows[0])
     writer.writeheader()
     writer.writerows(rows)

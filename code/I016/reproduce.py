@@ -1,42 +1,51 @@
-"""Competing orders in spin-1 and spin-3/2 XXZ kagome antiferromagnets: A series expansion study"""
-import json
-from math import sqrt
+"""Oitmaa and Singh, Phys. Rev. B 93, 014424 (2016). Antiferromagnets on the kagome lattice.
 
+    H = Σ_<ij> (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j + Δ Sᶻ_i Sᶻ_j)
+
+1. Trimerized state for spin 1 and Δ = 1. Exchange 1 on up triangles and α on down
+   triangles, expanded in α about singlets on the up triangles, Eq. (6).
+2. Energies of the two 120° states, q = 0 and √3 x √3 (called Q0 and RT3), for spin 1
+   and 3/2, Tables I and II. The spins lie in the xy plane. In both states they turn
+   by 120° from A to B to C around every up triangle. Around the down triangles they
+   turn the same way for Q0 and the opposite way for RT3.
+   Use axes that turn with the spins, with local z along the spin and local y along the
+   old z. The state is then a ferromagnet, and a bond with turning angle a is, Eqs. (3)-(4),
+       Δ Sʸ_i Sʸ_j + cos a (Sˣ_i Sˣ_j + Sᶻ_i Sᶻ_j) + sin a (Sᶻ_i Sˣ_j - Sˣ_i Sᶻ_j).
+   The SᶻSᶻ part is unperturbed and the rest is multiplied by λ. A field t (1 - λ) along
+   the spins improves convergence and drops out at λ = 1, Eq. (2).
+"""
+import json
+from math import cos, pi, sin, sqrt
 import glc
 
+cell = glc.unit_cell([1, 0], [1/2, sqrt(3)/2])
+A, B, C = [cell.add_site(r) for r in ([0, 0], [1/2, 0], [1/4, sqrt(3)/4])]
+# Each pair of sublattices, and the cell of the second site on a down triangle.
+pairs = [(A, B, [-1, 0]), (B, C, [1, -1]), (C, A, [0, 1])]
+
 data = {}
-# Eq. (6) gives 3e₀, the energy per three-spin cell, through order seven.
-cell = glc.unit_cell([1, 0, 0], [0.5, sqrt(3)/2, 0], [0, 0, 2],
-                     dimension=2, coordinates="fractional")
-a, b, c = cell.add_site([0, 0]), cell.add_site([0.5, 0]), cell.add_site([0, 0.5])
+
+# 1. Trimerized state. Exchange inside a block is unperturbed. The rest carries α.
 model = glc.model(cell, spin=1)
 model.add_exchange(glc.neighbours(cell), 1)
-# Up triangles form the singlets. Intercell links carry alpha.
-calc = glc.local_product(model, order=7, blocks=[[a, b, c]], symmetry=True,
-                         limits=dict(worker_batch_size=8))
-data["triangles"] = calc.run(threads=2).to_dict()
+calc = glc.local_product(model, blocks=[[A, B, C]], order=7, symmetry=True)
+data["triangles"] = calc.run(threads=8).energy_per_cell.coefficients
 
-
-cell = glc.unit_cell([1,0], [0.5,sqrt(3)/2], coordinates="fractional")
-for r in ([0,0], [0.5,0], [0,0.5]):
-    cell.add_site(r)
-
-for spin in (1, 1.5):
-    for delta in (1, 0.8, 0.6, 0.4, 0.2, 0):
-        for phase in ("RT3", "Q0"):
+# 2. Ordered states. The paper goes to λ¹² for spin 1 and λ¹⁰ for spin 3/2.
+for spin in [1, 1.5]:
+    for Delta in [1, 0.8, 0.6, 0.4, 0.2, 0]:
+        for state, down in [("RT3", -2*pi/3), ("Q0", 2*pi/3)]:
             model = glc.model(cell, spin=spin)
-            for bond in glc.neighbours(cell):
-                # Eq. (5) is positive along A → B → C → A on up triangles.
-                s = sqrt(3)/2 if (bond.b.index-bond.a.index) % 3 == 1 else -sqrt(3)/2
-                if phase == "RT3" and any(bond.shift):
-                    s = -s  # Reverse the chirality on down triangles only.
-                model.add_exchange(bond, [[-0.5,0,-s], [0,delta,0], [s,0,-0.5]])
-            for t in (0, 0.5, 1):
-                # The longitudinal field t cancels at λ = 1. Both orders agree through λ⁶.
-                calc = glc.ising(model, order=9, algorithm="sites", symmetry=True,
-                                 axes=[[0,0,1]]*3, auxiliary_field=t)
-                r = calc.run(threads=8)  # Share the larger ninth-order site clusters.
-                data[f"{spin} {delta} {t} {phase}"] = r.energy.coefficients
+            for i, j, shift in pairs:
+                for r, a in [([0, 0], 2*pi/3), (shift, down)]:
+                    model.add_exchange(i, j, r, [[cos(a), 0, -sin(a)],
+                                                 [0, Delta, 0],
+                                                 [sin(a), 0, cos(a)]])
+            for t in [0, 0.5, 1]:
+                calc = glc.ising(model, axes=[[0, 0, 1]]*3, order=9, auxiliary_field=t,
+                                 algorithm="sites", symmetry=True)
+                energy = calc.run(threads=8).energy.coefficients
+                data[f"{spin} {Delta} {t} {state}"] = energy
 
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump(data, f)

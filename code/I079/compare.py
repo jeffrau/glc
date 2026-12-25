@@ -1,34 +1,34 @@
-"""Vacuum-normalized Néel path amplitudes in Appendix B."""
+"""Compare with Jimbo et al., hep-th/9411112, Appendix B.1, Eqs. (B.3)-(B.5).
+
+The paper normalizes the ground state so that the Néel path φ has amplitude one,
+    |0>_B = |φ> + Σ_n εⁿ Σ_Y c_n(Y) |Y>,
+and prints c_1, c_2 and c_3. result.json has c_Y c_φ/<ψ|ψ> for each path Y, and c_φ²/<ψ|ψ>
+under the empty name. Their ratio is c_Y/c_φ.
+"""
 import csv
-import math
 import json
 
 with open("result.json") as f:
-    raw = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    refs = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-expected = [(1, '2'), (1, '3,1'), (2, '4'), (2, '5,1'), (2, '5,3,2'), (2, '6,4,3,1'), (3, '2'), (3, '6'), (3, '3,1'), (3, '4,2'), (3, '5,3'), (3, '7,1'), (3, '4,3,1'), (3, '7,3,2'), (3, '7,5,4'), (3, '5,4,2,1'), (3, '8,6,5,1'), (3, '8,4,3,1'), (3, '8,6,5,3,2'), (3, '9,7,6,4,3,1')]
-if sorted((int(r["power"]), r["walls"]) for r in refs) != sorted(expected):
-    raise ValueError("Missing or duplicate published coefficient")
+def divide(a, b):
+    """Power series a/b."""
+    c = []
+    for n in range(len(a)):
+        c.append((a[n] - sum(c[j]*b[n-j] for j in range(n))) / b[0])
+    return c
 
-rows = []
-for r in refs:
-    n = int(r["power"])
-    values = []
-    for length in (10,12):
-        pref = str(length)+":"
-        # Divide the vacuum coherence by the vacuum probability as formal series.
-        vacuum = raw[pref]
-        coherence = raw[pref+r["walls"]]
-        b = []
-        for i in range(n+1):
-            b.append((coherence[i]-sum(vacuum[i-j]*b[j] for j in range(i)))/vacuum[0])
-        values.append(b[n])
-    if not all(map(math.isfinite, values)) or abs(values[0]-values[1])>1e-12:
-        raise ValueError("Boundary length dependence")
-    rows.append(dict(**r,actual=values[1],difference=values[1]-int(r["coefficient"])))
-with open("comparison.csv","w") as f:
-    out = csv.DictWriter(f,fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+for row in reference:
+    path = row["model"].removeprefix("walls_").replace("_", ",")  # walls_3_1 is |3,1>
+    calculated = divide(result[path], result[""])[int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

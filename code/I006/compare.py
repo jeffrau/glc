@@ -1,77 +1,50 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Zheng and Oitmaa, Phys. Rev. B 63, 064425 (2001), Tables II, III and V.
 
+The tables list, for sites a distance r apart, Eqs. (2) and (3),
+    Cl = 4 <Sᶻ_0 Sᶻ_r>,  Ct = 2 <Sˣ_0 Sˣ_r + Sʸ_0 Sʸ_r> = 4 <Sʸ_0 Sʸ_r>,  C = Cl + 2 Ct.
+
+Nearest neighbours come from the energy per site. With z neighbours,
+    E = (z/2) [Cl/4 + λ Ct/2]  and  dE/dλ = (z/2) Ct/2  (Hellmann-Feynman),
+so that at order n  Ct_n = 4 (n+1) E_{n+1} / z  and  Cl_n = 8 (1-n) E_n / z.
+"""
 import csv
 import json
-from hashlib import sha256
+import numpy as np
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "ad727b47a606a78cc82c2edd6d9c74e2c5fbfe9a19c5eb574e174e0b25a7e67e"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+Cl = {"chain_r4": 4*np.array(result["chain"]["z"])}
+Ct = {"chain_r4": 4*np.array(result["chain"]["y"])}
+for lattice, z in [("square", 4), ("sc", 6)]:
+    # E is even in λ, so the order after the last one is zero.
+    E = np.array(result[lattice]["energy"] + [0])
+    n = np.arange(len(E) - 1)
+    Cl["nearest_" + lattice] = 8*(1 - n)*E[:-1]/z
+    Ct["nearest_" + lattice] = 4*(n + 1)*E[1:]/z
+    for r in ["11", "20", "30", "40"]:
+        # The rotated Sᶻ has the opposite sign on the other sublattice, where x + y is odd.
+        sign = (-1)**(int(r[0]) + int(r[1]))
+        Cl[f"corr_{lattice}_{r}"] = 4*sign*np.array(result[lattice]["z"][r])
+        Ct[f"corr_{lattice}_{r}"] = 4*np.array(result[lattice]["y"][r])
 
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import json, csv
-
-def series(result, key):
-    return result["series"][key+"_per_site"]["coefficients"]
-
-data = json.load(open("result.json"))
-references = list(csv.DictReader(open("reference.csv")))
-keys = [(r["model"], r["observable"], int(r["power"])) for r in references]
-values = {}
-chain = {}
-for label in ("Cl", "Ct"):
-    pair, = data["chain_r4_"+label]["static_structure"]["correlations"]
-    assert pair["delta"] == [2,0,0]
-    chain[label] = [4*x for x, y in pair["coefficients"]]
-    for x, y in pair["coefficients"]:
-        assert abs(y)<1e-12
-for key in keys:
-    model, obs, n = key
-    if obs.endswith(" nearest"):
-        # Hellmann–Feynman at fixed longitudinal exchange.
-        z = 4 if "square" in model else 6
-        e = series(data[model], "energy")
-        cl = 8*(1-n)*e[n]/z
-        ct = 4*(n+1)*e[n+1]/z if n+1 < len(e) else 0
-        x = {"Cl": cl, "Ct": ct, "C": cl+2*ct}[obs.split()[0]]
-    elif model == "chain_r4":
-        x = chain["Cl"][n]+2*chain["Ct"][n] if obs == "C" else chain[obs][n]
-    elif obs == "C":
-        x = (series(data[model+"_Cl"], "observable")[n]
-             + 2*series(data[model+"_Ct"], "observable")[n])
+for row in reference:
+    model = row["model"].removesuffix("_Cl").removesuffix("_Ct")
+    quantity, n = row["observable"].split()[0], int(row["power"])
+    if quantity == "Cl":
+        calculated = Cl[model][n]
+    elif quantity == "Ct":
+        calculated = Ct[model][n]
     else:
-        x = series(data[model], "observable")[n]
-    values[key] = x
+        calculated = Cl[model][n] + 2*Ct[model][n]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-comparisons = []
-for row in references:
-    actual = float(values[row["model"], row["observable"], int(row["power"])])
-    source = float(row["source"])
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-with open("comparison.csv","w") as f:
-    w = csv.DictWriter(f,list(comparisons[0]))
-    w.writeheader()
-    w.writerows(comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

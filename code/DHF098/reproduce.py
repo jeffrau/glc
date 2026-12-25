@@ -1,21 +1,27 @@
-"""Excitation spectrum of Heisenberg spin ladders"""
-import json
+"""Barnes, Dagotto, Riera and Swanson, Phys. Rev. B 47, 3196 (1993). Two-leg spin-1/2 ladder,
 
+    H = J⊥ Σ_rungs S_i·S_j + J Σ_chains S_i·S_j,  Eqs. (2) and (3).
+Ground-state energy and energy of one triplet, to second order in J/J⊥ about isolated
+rungs, each in its singlet, with J⊥ = 1.
+"""
+import json
 import glc
 
-# Use the isotropic ladder for both the energy and the excited-state dispersion.
-data = {}
 cell = glc.unit_cell([1])
-a, b = [cell.add_site(x) for x in [[0], [0.5]]]
+a, b = cell.add_site([0]), cell.add_site([0.5])
 model = glc.model(cell, spin=0.5)
-model.add_exchange(a, b, [0], 1)
-model.add_exchange(a, a, [1], 1)
+model.add_exchange(a, b, [0], 1)  # rung
+model.add_exchange(a, a, [1], 1)  # chains
 model.add_exchange(b, b, [1], 1)
-# The long ladder series requires the engine's vacuum bridge certificate.
-limits = dict(require_vacuum_bridge=False)
-calc = glc.local_product(model, order=6, blocks=[[a, b]], limits=limits)
-calc.add_excitations(momenta=[])
-data['xxz_1'] = calc.run(threads=3).to_dict()
+
+# The rungs are the unperturbed blocks. The chain exchange is multiplied by J/J⊥.
+calc = glc.local_product(model, blocks=[[a, b]], order=2)
+calc.add_excitations()
+result = calc.run()
+
+# The three triplet states are equivalent. Keep the hopping of the first, by distance in rungs.
+hopping = [[shift[0], [c.real for c in series]]
+           for (i, j, shift), series in result.hopping.items() if i == j == 0]
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump({"energy": result.energy.coefficients, "hopping": hopping}, f)

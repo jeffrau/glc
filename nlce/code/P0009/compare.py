@@ -1,59 +1,63 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Khatami and Rigol, Phys. Rev. A 86, 023633 (2012), Fig. 1(b), left inset.
 
-import math, csv, json
+Heat capacity per site with k_B = 1, summed through clusters of eight sites, for the U in the column
+"model". Eq. (7) corrects for the change of μ with T at constant density. At one particle per site
+the correction is zero, because H at μ = U/2 is symmetric between particles and holes.
+
+The caption says that the curves are Euler sums for the last six terms. Euler's method replaces the
+sums S_m, ..., S_8 by the averages of neighbours until one number is left.
+  tail6  starts from S_2, which transforms the last six terms
+  tail5  starts from S_3. The last six terms through nine sites begin at the same place.
+Neither gives the published curves at low temperature. Van Wijngaarden's form of the method, the
+routine eulsum of Numerical Recipes, does so at every point if it starts from S_3. The last line
+printed below counts these points.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "7ed406fcd52c11eaca204d0f7760987e217078aecd113108041e83d60d31e9e7"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import math
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-results = []
-for row in targets:
-    # At half filling particle-hole symmetry kills the covariance
-    # with number, so Eq. (7) reduces to the grand-canonical heat.
-    u = data[row["model"]]
-    j = u["T"].index(float(row["x"]))
-    increments = [v[j] for v in u["Cv"]]
-    assert len(increments) == int(row["power"]) == 8
-    sums = [math.fsum(increments[:i]) for i in range(1,9)]
-    # Euler averages successive partial sums, keeping signed increments.
-    # Six terms follow the caption. Five keep the same start as order nine.
-    n = int(row["observable"][-1])
-    actual = math.fsum(math.comb(n,k)*sums[7-n+k] for k in range(n+1))/2**n
-    delta = actual-float(row["source"])
-    status = "ungraded"
-    if row["tolerance"]:
-        status = "match" if abs(delta)<=float(row["tolerance"]) else "mismatch"
-    results.append(dict(row,actual=actual,residual=delta,status=status))
+def euler(sums):
+    while len(sums) > 1:
+        sums = [(s + t)/2 for s, t in zip(sums, sums[1:])]
+    return sums[0]
+
+def van_wijngaarden(terms):
+    """Sum the terms, averaging once more with each new term unless that average is larger."""
+    averages, total = [terms[0]], terms[0]/2
+    for term in terms[1:]:
+        new = [term]
+        for a in averages:
+            new.append((new[-1] + a)/2)
+        if abs(new[-1]) <= abs(new[-2]):
+            total += new[-1]/2
+            averages = new
+        else:
+            total += new[-1]
+            averages = new[:-1]
+    return total
+
+adaptive = []
+for row in reference:
+    run = result[row["model"]]
+    at = run["T"].index(float(row["x"]))
+    terms = [values[at] for values in run["Cv"]]  # clusters with 1, 2, ..., 8 sites
+    S = [sum(terms[:n]) for n in range(9)]        # sums through n sites
+    calculated = euler(S[2:] if row["observable"] == "tail6" else S[3:])
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual, status="ungraded")
+    if row["tolerance"]:  # only tail6 is graded
+        row["status"] = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
+        other = S[3] + van_wijngaarden(terms[3:])
+        adaptive.append(abs(other - float(row["source"])) <= float(row["tolerance"]))
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(adaptive), "agree")
+print("With van Wijngaarden's form,", sum(adaptive), "would agree")

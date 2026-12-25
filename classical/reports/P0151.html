@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0151 · High temperature series for the susceptibility of the Ising model. I. Two dimensional lattices · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0151">Classical LCE</a> / P0151</div>
+  <h1>High temperature series for the susceptibility of the Ising model. I. Two dimensional lattices</h1>
+  <p>M F Sykes, D S Gaunt, P D Roberts, J A Wyles</p>
+  <p class="pub">J. Phys. A 5, 624 (1972)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1088/0305-4470/5/5/004">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 53 coefficients · 2 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>3</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>53</td><td>2</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Even susceptibility from the triangular series · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">w^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Dependent check</td><td>8</td><td>0</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Eqs. (2.1), (3.1), (4.3) and (5.1)</h2>
+    <p>The square coefficients at powers 20 and 21 exceed print by 64 and 512. The earlier coefficients agree. The integral differences cannot arise from rounding. The affected graph counts remain unidentified.</p>
+<p>The uniform series uses exact rational arithmetic. Decimal entries allow half a unit in the last printed place. The expansion variable is the hyperbolic tangent of the bond coupling. Formal substitution of its inverse converts the pressure or response series.</p>    <a href="../data/P0151-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#derived">Dependent checks</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<figure class="paper-table" id="table-3">
+  <figcaption>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Reduced susceptibility · $v^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td>Triangular Ising</td><td>1</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-4" data-row="4"><td>Triangular Ising</td><td>2</td><td>30</td><td>30</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-5" data-row="5"><td>Triangular Ising</td><td>3</td><td>138</td><td>138</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-6" data-row="6"><td>Triangular Ising</td><td>4</td><td>606</td><td>606</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-7" data-row="7"><td>Triangular Ising</td><td>5</td><td>2586</td><td>2586</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-8" data-row="8"><td>Triangular Ising</td><td>6</td><td>10818</td><td>10818</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-9" data-row="9"><td>Triangular Ising</td><td>7</td><td>44574</td><td>44574</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-10" data-row="10"><td>Triangular Ising</td><td>8</td><td>181542</td><td>181542</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-11" data-row="11"><td>Triangular Ising</td><td>9</td><td>732678</td><td>732678</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-12" data-row="12"><td>Triangular Ising</td><td>10</td><td>2935218</td><td>2935218</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-13" data-row="13"><td>Triangular Ising</td><td>11</td><td>11687202</td><td>11687202</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-14" data-row="14"><td>Triangular Ising</td><td>12</td><td>46296210</td><td>46296210</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-15" data-row="15"><td>Triangular Ising</td><td>13</td><td>182588850</td><td>182588850</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-16" data-row="16"><td>Triangular Ising</td><td>14</td><td>717395262</td><td>717395262</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-17" data-row="17"><td>Triangular Ising</td><td>15</td><td>2809372302</td><td>2809372302</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-18" data-row="18"><td>Triangular Ising</td><td>16</td><td>10969820358</td><td>10969820358</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-20" data-row="20"><td>Square Ising</td><td>1</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-21" data-row="21"><td>Square Ising</td><td>2</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-22" data-row="22"><td>Square Ising</td><td>3</td><td>36</td><td>36</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-23" data-row="23"><td>Square Ising</td><td>4</td><td>100</td><td>100</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-24" data-row="24"><td>Square Ising</td><td>5</td><td>276</td><td>276</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-25" data-row="25"><td>Square Ising</td><td>6</td><td>740</td><td>740</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-26" data-row="26"><td>Square Ising</td><td>7</td><td>1972</td><td>1972</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-27" data-row="27"><td>Square Ising</td><td>8</td><td>5172</td><td>5172</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-28" data-row="28"><td>Square Ising</td><td>9</td><td>13492</td><td>13492</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-29" data-row="29"><td>Square Ising</td><td>10</td><td>34876</td><td>34876</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-30" data-row="30"><td>Square Ising</td><td>11</td><td>89764</td><td>89764</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-31" data-row="31"><td>Square Ising</td><td>12</td><td>229628</td><td>229628</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-32" data-row="32"><td>Square Ising</td><td>13</td><td>585508</td><td>585508</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-33" data-row="33"><td>Square Ising</td><td>14</td><td>1486308</td><td>1486308</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-34" data-row="34"><td>Square Ising</td><td>15</td><td>3763460</td><td>3763460</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-35" data-row="35"><td>Square Ising</td><td>16</td><td>9497380</td><td>9497380</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-36" data-row="36"><td>Square Ising</td><td>17</td><td>23918708</td><td>23918708</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-37" data-row="37"><td>Square Ising</td><td>18</td><td>60080156</td><td>60080156</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-38" data-row="38"><td>Square Ising</td><td>19</td><td>150660388</td><td>150660388</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-39" data-row="39"><td>Square Ising</td><td>20</td><td class="outside-reference" title="Red digits differ from the underlined ones">3770093<span class="differs">00</span></td><td>3770093<u>64</u></td><td>64</td><td>0</td><td>outside</td></tr>
+  <tr id="table-3-row-40" data-row="40"><td>Square Ising</td><td>21</td><td class="outside-reference" title="Red digits differ from the underlined ones">94210<span class="differs">5604</span></td><td>94210<u>6116</u></td><td>512</td><td>0</td><td>outside</td></tr>
+  <tr id="table-3-row-42" data-row="42"><td>Honeycomb Ising</td><td>1</td><td>3</td><td>3</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-43" data-row="43"><td>Honeycomb Ising</td><td>2</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-44" data-row="44"><td>Honeycomb Ising</td><td>3</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-45" data-row="45"><td>Honeycomb Ising</td><td>4</td><td>24</td><td>24</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-46" data-row="46"><td>Honeycomb Ising</td><td>5</td><td>48</td><td>48</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-47" data-row="47"><td>Honeycomb Ising</td><td>6</td><td>90</td><td>90</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-48" data-row="48"><td>Honeycomb Ising</td><td>7</td><td>168</td><td>168</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-49" data-row="49"><td>Honeycomb Ising</td><td>8</td><td>318</td><td>318</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-50" data-row="50"><td>Honeycomb Ising</td><td>9</td><td>600</td><td>600</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-51" data-row="51"><td>Honeycomb Ising</td><td>10</td><td>1098</td><td>1098</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-52" data-row="52"><td>Honeycomb Ising</td><td>11</td><td>2004</td><td>2004</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-53" data-row="53"><td>Honeycomb Ising</td><td>12</td><td>3696</td><td>3696</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-54" data-row="54"><td>Honeycomb Ising</td><td>13</td><td>6792</td><td>6792</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-55" data-row="55"><td>Honeycomb Ising</td><td>14</td><td>12270</td><td>12270</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-56" data-row="56"><td>Honeycomb Ising</td><td>15</td><td>22140</td><td>22140</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-3-row-57" data-row="57"><td>Honeycomb Ising</td><td>16</td><td>40224</td><td>40224</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="derived">
+    <h2>Dependent checks</h2>
+    <p>These reuse the series above and add no independent comparisons.</p>
+<figure class="paper-table" id="table-58">
+  <figcaption>Even susceptibility from the triangular series · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>w</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">w^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Even susceptibility from the triangular series · $w^n$">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-58-row-58" data-row="58"><td>18</td><td>130650</td><td>130650</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-58-row-59" data-row="59"><td>20</td><td>421176</td><td>421176</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-58-row-60" data-row="60"><td>22</td><td>1348998</td><td>1348998</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-58-row-61" data-row="61"><td>24</td><td>4299018</td><td>4299018</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-58-row-62" data-row="62"><td>26</td><td>13635630</td><td>13635630</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-58-row-63" data-row="63"><td>28</td><td>43092888</td><td>43092888</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-58-row-64" data-row="64"><td>30</td><td>135698970</td><td>135698970</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-58-row-65" data-row="65"><td>32</td><td>426144654</td><td>426144654</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-2">
+  <figcaption>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">v^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Reduced susceptibility · $v^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Triangular Ising</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Square Ising</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>Honeycomb Ising</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Triangular and square susceptibilities through powers 16 and 21. Honeycomb powers zero through 16 come from the two-site cell. Summing over one sublattice gives Eq. (4.3) and checks all remaining even powers through 32 with the triangular series. The odd powers from 17 through 31 remain open. Of the six new honeycomb terms, this checks 28, 30 and 32. The low-temperature antiferromagnetic series in Section 6 are attributed to separate work. The unit constant of the reduced susceptibility checks the isolated-spin normalization.</summary>
+      <p class="pub">Eqs. (2.1), (3.1), (4.3) and (5.1)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0151/calculation.zip" download="P0151.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Sykes, Gaunt, Roberts and Wyles, J. Phys. A 5, 624 (1972), Eqs. (2.1), (3.1), (4.3) and (5.1).</span>
+
+<span class="sd">Ising model on the triangular, square and honeycomb lattices, with energy -J</span>
+<span class="sd">for a parallel pair of neighbours,</span>
+<span class="sd">    H = -J Σ_&lt;ij&gt; σ_i σ_j,  σ = ±1.</span>
+<span class="sd">High-temperature series in K = J/kT for the susceptibility.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
+
+<span class="c1"># The order counts two powers of K that belong to the field, so the susceptibility goes to</span>
+<span class="c1"># K^16 on the triangular, K^21 on the square and K^16 on the honeycomb lattice.</span>
+<span class="c1"># The paper goes to orders 16, 21 and 32.</span>
+<span class="n">lattices</span> <span class="o">=</span> <span class="p">{</span>  <span class="c1"># Order, lattice vectors and sites. Neighbours are at distance one.</span>
+    <span class="s2">"tri_ising"</span><span class="p">:</span> <span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span>
+    <span class="s2">"sq_ising"</span><span class="p">:</span> <span class="p">(</span><span class="mi">23</span><span class="p">,</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span>
+    <span class="s2">"hon_ising"</span><span class="p">:</span> <span class="p">(</span><span class="mi">18</span><span class="p">,</span> <span class="p">[[</span><span class="mi">3</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]),</span>
+<span class="p">}</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">vectors</span><span class="p">,</span> <span class="n">sites</span><span class="p">)</span> <span class="ow">in</span> <span class="n">lattices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">vectors</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">position</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">:</span>
+        <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">classical_ising</span><span class="p">())</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+    <span class="c1"># The first two lattices have more than the default limit of 100,000 graphs.</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renormalized_high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">,</span>
+                                            <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">2_000_000</span><span class="p">})</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
+    <span class="n">chi</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chi</span><span class="p">[</span><span class="mi">1</span><span class="p">:]]</span>  <span class="c1"># T χ</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Sykes, Gaunt, Roberts and Wyles, J. Phys. A 5, 624 (1972).</span>
+
+<span class="sd">The paper prints the reduced susceptibility χ = Σ_r &lt;σ_0 σ_r&gt; in powers of v = tanh K, for the</span>
+<span class="sd">triangular (2.1), square (3.1) and honeycomb (5.1) lattices. The even part of the honeycomb</span>
+<span class="sd">series χ_H is a sum over one sublattice, which is a triangular lattice:</span>
+<span class="sd">    χ_T(v) = [χ_H(w) + χ_H(-w)]/2,  w² = v(1+v)/(1+v³) = v/(1-v+v²).                 (4.1), (4.2)</span>
+<span class="sd">Eq. (4.3) prints χ_T in powers of w. These are the even powers of χ_H, here through w^32.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">times</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Product of a polynomial or power series a and a power series b, to the order of b."""</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">*</span><span class="n">b</span><span class="p">[</span><span class="n">n</span><span class="o">-</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">n</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">b</span><span class="p">))]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">compose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The power series a(x), where x is itself a power series with no constant term."""</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+        <span class="n">total</span> <span class="o">=</span> <span class="n">times</span><span class="p">(</span><span class="n">total</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="n">total</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="n">c</span>
+    <span class="k">return</span> <span class="n">total</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">in_v</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Rewrite a series in K as a series in v = tanh K, using K = v + v³/3 + v⁵/5 + ..."""</span>
+    <span class="k">return</span> <span class="n">compose</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="n">Fraction</span><span class="p">(</span><span class="n">n</span> <span class="o">%</span> <span class="mi">2</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">a</span><span class="p">))])</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{(</span><span class="n">name</span><span class="p">,</span> <span class="s2">"chi"</span><span class="p">):</span> <span class="n">in_v</span><span class="p">([</span><span class="n">Fraction</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">chi</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">chi</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">chi_T</span><span class="p">,</span> <span class="n">chi_H</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="s2">"tri_ising"</span><span class="p">,</span> <span class="s2">"chi"</span><span class="p">],</span> <span class="n">series</span><span class="p">[</span><span class="s2">"hon_ising"</span><span class="p">,</span> <span class="s2">"chi"</span><span class="p">]</span>
+
+<span class="c1"># Invert Eq. (4.2), v = w² (1 - v + v²). Each pass fixes one more power of w².</span>
+<span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">chi_T</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">)):</span>
+    <span class="n">bracket</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">times</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="n">v</span><span class="p">))]</span>
+    <span class="n">bracket</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">bracket</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">even</span> <span class="o">=</span> <span class="p">{</span><span class="mi">2</span><span class="o">*</span><span class="n">n</span><span class="p">:</span> <span class="n">c</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">compose</span><span class="p">(</span><span class="n">chi_T</span><span class="p">,</span> <span class="n">v</span><span class="p">))}</span>
+<span class="n">series</span><span class="p">[</span><span class="s2">"hon_ising"</span><span class="p">,</span> <span class="s2">"even"</span><span class="p">]</span> <span class="o">=</span> <span class="n">even</span>
+
+<span class="c1"># The honeycomb series itself goes to w^16. Its even powers must be the same.</span>
+<span class="k">assert</span> <span class="nb">all</span><span class="p">(</span><span class="n">even</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">==</span> <span class="n">chi_H</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">chi_H</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="n">residual</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0151.csv" download>Readings (CSV)</a><a href="../data/P0151.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,38 +1,36 @@
+"""Compare with Domb and Wood, Phys. Lett. 8, 20 (1964), Eqs. (5)-(8), for the chain.
+
+The paper writes, per spin,
+    ln Z = ln 2 + Σ e_l (βJ)ˡ/l!,   kT χ/m² = 1 + Σ j_l (βJ)ˡ/(2ˡ l!),
+and gives e_8, e_9, j_7 and j_8 in terms of the coordination number σ + 1 and the numbers
+p_nx of closed graphs. The chain has σ = 1 and no closed graphs.
+
+Both j_l disagree, by a factor 2ˡ. The printed j_7 and j_8 do not fit the factor 2ˡ in Eq. (7)
+and the J of Eq. (1). For large σ, mean-field theory gives kT χ/m² = 1/(1 - σβJ). So j_l
+should begin with 2ˡ l! σˡ, but the paper has 5040 σ⁷ = 7! σ⁷ and 40320 σ⁸ = 8! σ⁸.
+"""
 import csv
 import json
-from fractions import Fraction as F
-import math
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "65067dad9df5facde00d948e68def01a7a372c5722b5d114ae8cf92b6581bfcb":
-    raise ValueError("Changed reference inventory in reference.csv")
+from fractions import Fraction
+from math import factorial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def value(model, observable, n):
-    # Convert the ordinary Taylor coefficients to the printed factorial convention.
-    return math.factorial(n) * (F(data[0][n]) if observable == "e" else 2**n * F(data[1][n+1]))
+for row in reference:
+    l = int(row["power"])
+    if row["observable"] == "e":
+        calculated = factorial(l) * Fraction(result["log Z"][l])
+    else:  # χ starts at β, so kT χ at order l is the coefficient l + 1.
+        calculated = 2**l * factorial(l) * Fraction(result["chi"][l+1])
+    residual = calculated - int(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

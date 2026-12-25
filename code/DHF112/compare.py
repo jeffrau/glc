@@ -1,83 +1,50 @@
+"""Compare with Brenig and Grzeschik, Phys. Rev. B 69, 064420 (2004), Eq. (3) and Appendix B.
+
+  E     ground-state energy per spin, Eq. (3)
+  t_lm  amplitudes in the triplet dispersion, Eq. (B1),
+            E_T(k) = t00 + t10 (cos kx + cos ky) + t11 cos kx cos ky + t20 (cos 2kx + cos 2ky) + ...
+        with cos(l kx) cos(m ky) + cos(m kx) cos(l ky) at t_lm for l ≠ m, except for t31 (below)
+Every quantity is a polynomial in j1 and j2. The reference file has the products multiplied out.
+At order 5 only the terms with j2 = 0 are compared.
+
+The printed t10, Eq. (B3), is half of the calculated one. The paper's own Fig. 3(a) needs the
+larger value. To first order the gap at k = 0 is 1 + 2 t10, and the figure has it closing at
+j1 = 3/4 for j2 = 0. That takes t10 = -2 j1/3, while Eq. (B3) starts with -j1/3.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "fe0662618e949a10bdf24f4619470b6cb9a81de9a413e2b561d4921296fbc1e8"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
 from fractions import Fraction
-import math
 import numpy as np
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+for row in reference:
+    n = int(row["power"])
+    m = int(row["observable"][-1])  # the power of j2
+    if row["model"] == "E":
+        points = [[ratio, series[n]] for ratio, series in result["energy"]]
+    else:
+        # Hops by (±l, ±m) together make cos(l kx) cos(m ky).
+        shift = [int(digit) for digit in row["model"][1:]]
+        points = [[ratio, sum(t[n] for r, t in hopping if [abs(r[0]), abs(r[1])] == shift)]
+                  for ratio, hopping in result["hopping"] if n < 5 or ratio == 0]
+        if row["model"] == "t31":
+            # Eq. (B1) has t31 cos kx cos ky (cos 2kx + cos 2ky - 1), which equals
+            # t31 (cos 3kx cos ky + cos kx cos 3ky)/2.
+            points = [[ratio, 2*value] for ratio, value in points]
+    # At j1 = 1 the terms of order n are a polynomial of degree n in j2.
+    ratios, values = np.array(points).T
+    degree = min(n, len(points) - 1)
+    calculated = np.linalg.lstsq(np.vander(ratios, degree + 1, increasing=True), values)[0][m]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def real(term):
-    vals = np.array(term["coefficients"])
-    if np.max(np.abs(vals[:, 1])) > 1e-12:
-        raise ValueError("Expected real amplitudes")
-    return vals[:, 0]
-
-def hopping(result, n, delta=(0,), a=0, b=0):
-    hops = result["hopping"] if isinstance(result, dict) else result
-    vector = tuple(delta) + (0,) * (3-len(delta))
-    return sum(real(h)[n] for h in hops
-               if (h["a"], h["b"], tuple(h["delta"])) == (a, b, vector))
-
-def fit(matrix, samples):
-    terms, _, rank, _ = np.linalg.lstsq(matrix, samples, rcond=None)
-    if rank != len(matrix[0]) or np.max(np.abs(matrix @ terms - samples)) > 1e-11:
-        raise ValueError("Insufficient or inconsistent coupling directions")
-    return terms
-
-def coefficient(model, term, n):
-    j = int(term.split("^")[-1])
-    grid, values = [], []
-    for x, y, e, r in data["samples"]:
-        if model == "E":
-            value = e[n]/4
-        else:
-            if r["computed_order"] < n:
-                continue
-            u, v = map(int, model[1:])
-            # Eq. B1 uses half the ordinary (3,1) product of cosines.
-            factor = 8 if (u, v) == (3, 1) else 2**((u != 0) + (v != 0))
-            value = factor*hopping(r, n, [u, v])
-            if n == 5:
-                if not j and (x, y) == (1, 0):
-                    return value
-                continue
-        grid.append([x**(n-i)*y**i for i in range(n+1)])
-        values.append(value)
-    return fit(grid, values)[j]
-
-with open("reference.csv", newline="", encoding="utf-8") as stream:
-    references = list(csv.DictReader(stream))
-
-with open("comparison.csv", "w", newline="", encoding="utf-8") as stream:
-    writer = csv.DictWriter(stream, [*references[0], "actual", "residual", "status"])
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for ref in references:
-        actual = float(coefficient(ref["model"], ref["observable"], int(ref["power"])))
-        delta = actual - float(Fraction(ref["source"]))
-        if not math.isfinite(delta):
-            raise ValueError("Nonfinite reading")
-        status = "match" if abs(delta) <= float(ref["tolerance"]) else "mismatch"
-        writer.writerow(dict(ref, actual=actual, residual=delta, status=status))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

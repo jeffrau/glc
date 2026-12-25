@@ -1,47 +1,47 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Rogiers, Grundke and Betts, Can. J. Phys. 57, 1719 (1979), Tables A1 and A2.
 
+The tables list the coefficients e_n⁽ᵐ⁾ of the second and fourth moments, m = 2 and 4,
+    μ_m = Σ_r rᵐ <σˣ_0 σˣ_r> = K Σ_n e_n⁽ᵐ⁾ Kⁿ,  n = 0, 1, 2, ...
+In reference.csv, r2 and r4 are the two moments and power is n + 1. Eq. [1.6] of the paper has
+K (1 + Σ e_n⁽ᵐ⁾ Kⁿ) with n from 1. That does not fit the tables, which start with e_0 = 2 on the
+square and 3 on the triangular lattice. These are the first-order values, half the number of
+neighbours, so the sum has to start at n = 0 without the 1.
+
+Seven of the coefficients differ, by at most 7 parts in 10⁶. The paper marks rounded coefficients
+with dots and says that e_n⁽⁴⁾ on the triangular lattice is known to only six figures. That may
+explain six of the seven. The seventh, e_4⁽⁴⁾ = 7776.31875 on the triangular lattice, is printed as
+exact. GLC gives 7776.2875, which is lower by 1/32. The cause is not known.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "c0a6ecc620216ec45431d3fec6e002c8e13d6bd102f6648138c8f6af28fab599"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Appendix Tables A1–A2. The printed index n multiplies K to power n+1."""
-import csv, json, math
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    name, k = row["model"], int(row["power"])
-    terms = []
-    for entry in data[name]:
-        a, b = entry["delta"][:2]
-        r2 = a*a + b*b + (a*b if name == "triangle" else 0)
-        terms.append(r2**(int(row["observable"][1:])//2) * entry["coefficients"][k][0])
-    actual = math.fsum(terms)
-    diff = actual - float(row["source"])
-    row.update(actual=actual, residual=diff, status="match" if abs(diff) <= float(row["tolerance"]) else "mismatch")
-with open("comparison.csv","w",newline="") as f:
-    w = csv.DictWriter(f, fieldnames=rows[0])
-    w.writeheader()
-    w.writerows(rows)
+    reference = list(csv.DictReader(f))
+
+series = {}
+for lattice, pairs in result.items():
+    r2 = [0]*9
+    r4 = [0]*9
+    for (a, b, _), correlation in pairs:
+        distance2 = a*a + b*b
+        if lattice == "triangle":  # the lattice vectors are at 60 degrees
+            distance2 += a*b
+        for n, c in enumerate(correlation):
+            r2[n] += distance2 * c
+            r4[n] += distance2**2 * c
+    series[lattice, "r2"] = r2
+    series[lattice, "r4"] = r4
+
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

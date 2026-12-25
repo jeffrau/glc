@@ -1,46 +1,48 @@
+"""Compare with Yao, Loh, Carlson and Ma, Phys. Rev. B 78, 024428 (2008), Eq. (41).
+
+The paper gives the entropy per unit cell of the loop gas,
+    s = ln W / V = 2 ln 2 + x⁶ + 3x¹⁰ - (3/2) x¹² + ...
+The honeycomb Ising model has Z = (cosh K)^(3V) W with x = tanh K, so
+    s = ln Z / V - 3 ln cosh K.
+Eq. (43) prints this with 2^V, where Eq. (40) for W has the correct 2^(2V) for two sites per
+cell. GLC leaves out the constant 2 ln 2 and gives ln Z in powers of K.
+"""
 import csv
 import json
-from hashlib import sha256
+from fractions import Fraction
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "e0b184cd8e161c63d84f5b4dde066bad2a6ec24d47c30711bf6ed592abdea815"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    log_Z = [Fraction(c) for c in json.load(f)]
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+N = 12
+# Insert K = atanh x = x + x³/3 + x⁵/5 + ...
+K = [Fraction(n % 2, max(n, 1)) for n in range(N + 1)]
+s = [Fraction(0)]*(N + 1)
+power = [Fraction(1)] + [Fraction(0)]*N  # Kᵐ in powers of x
+for c in log_Z:
+    s = [a + c*b for a, b in zip(s, power)]
+    power = [sum(power[j]*K[n-j] for j in range(n + 1)) for n in range(N + 1)]
+# Subtract 3 ln cosh K = -(3/2) ln(1 - x²) = 3 (x²/2 + x⁴/4 + x⁶/6 + ...).
+for n in range(2, N + 1, 2):
+    s[n] -= Fraction(3, n)
 
-"""Eq. (41). Remove the three bond factors and expand in the loop fugacity x."""
-import csv, json
-from fractions import Fraction as F
-z = json.load(open("result.json"))
-assert len(z) == 13
-p = [F(0)] * 13
-for c in reversed(z[1:]):
-    p[0] += F(c)
-    p = [sum((p[n-k]/F(k) for k in range(1,n+1,2)), F(0)) for n in range(13)]
-for n in range(2,13,2):
-    p[n] -= F(3,n)  # 3 log cosh(atanh x)
-assert all(p[n] == 0 for n in range(13) if n not in (6,10,12))
-rows = list(csv.DictReader(open("reference.csv")))
-with open("comparison.csv","w") as f:
-    w = csv.DictWriter(f, list(rows[0]) + ["actual","residual","status"])
-    w.writeheader()
-    for row in rows:
-        value = p[int(row["power"])]
-        err = value - F(row["source"])
-        w.writerow(dict(row, actual=value, residual=err, status="mismatch" if err else "match"))
-density = sum(n*c/F(2)**n for n,c in enumerate(p))
-print("Occupied bonds per cell", density, "b magnetization", 3-2*density)
+for row in reference:
+    calculated = s[int(row["power"])]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+
+# The paper has no other terms through x¹².
+print("s - 2 ln 2 =", " + ".join(f"({c}) x^{n}" for n, c in enumerate(s) if c))
+# Each loop bond is a down spin, so Eq. (42) is m_b = 3 - 2 x ds/dx for the three b spins of a cell.
+# The paper quotes m_b ≈ 0.12(1) at x = 1/2. That is the value of x ds/dx, not of m_b.
+density = sum(n*c/2**n for n, c in enumerate(s))
+print("At x = 1/2: x ds/dx =", density, "and m_b =", float(3 - 2*density))

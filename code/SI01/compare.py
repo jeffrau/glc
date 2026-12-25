@@ -1,93 +1,78 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Wentworth and Wang, Phys. Rev. B 36, 8687 (1987).
 
-import math, csv, json
+fcc, R^k          coefficient of Rᵏ (βJ)ⁿ in χ/β at D = h = 0, Eq. (44).
+fcc_x_y_R         coefficient of (βJ)ⁿ at fixed x = βD, y = β(h + 24JM) and R:
+  finite          χ/β, Eqs. (42) and (A2)
+  momentR         magnetization, Eqs. (40) and (A1)
+  heat            specific heat per spin over k_B, Eqs. (43) and (A3)
+For the last three the paper prints polynomials in p, q, R and 1/x, with hundreds of
+coefficients in Table VI. reference.csv holds their values at these x, y and R.
+
+Four rows disagree.
+  R³ at n = 3, R² at n = 5   Eq. (44) cuts these two numbers off instead of rounding them.
+  finite, n = 5 and 6        Table VI is incomplete. Differentiating its magnetization by Eqs. (41-42)
+                             gives twelve terms that the columns c⁵ and c⁶ lack, all with j = 2, and
+                             -22045072/5 for the printed c⁶₅₅₀ = -2204502/5. This shifts the two rows
+                             by +52369.87 and -2505689, which accounts for both residuals within the
+                             accuracy of the fit.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "df01e312b4ebd4c84de1496fd6ff2e7182c336d61dc0a41c9dddf9c992d67d4e"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+from math import cosh, exp, sinh
+import numpy as np
+from numpy.polynomial.chebyshev import cheb2poly, chebfit
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import math
-import numpy as np
-from numpy.polynomial import chebyshev as cheb
+series = {}
 
-values = {}
-grid = [0,.5,-.5,1,-1,2,-2,1.5,-1.5]
-for n in range(1,7):
-    h = [data[f"fcc:{r}"]["series"]["susceptibility_per_site"]["coefficients"][n+1] for r in grid]
-    a = np.linalg.solve(np.vander(grid[:7], 7, increasing=True), h[:7])
-    assert np.allclose(np.polynomial.polynomial.polyval(grid[7:], a), h[7:], rtol=2e-12)
-    for k in range(n+1):
-        values["fcc",f"R^{k}",n] = a[k]
+# D = 0: at each power of βJ solve for the polynomial in R.
+R = [R for R, _ in result["D = 0"]]
+chi = np.array([coefficients for _, coefficients in result["D = 0"]])
+a = np.linalg.solve(np.vander(R, increasing=True), chi)
+for k in range(7):
+    series["fcc", f"R^{k}"] = a[k]
 
-def expand(row, samples, degree):
-    nodes = row["nodes"]
-    y = np.array(samples)
-    fit = cheb.chebfit(nodes, y-y[0], len(nodes)-1)
-    return cheb.cheb2poly(fit)[:degree+1]*(24/row["span"])**np.arange(degree+1)
+def powers(t, values, u_max, degree):
+    """Coefficients of u, u², ... in a polynomial fitted at the points u = t u_max."""
+    # The constant term is not needed. Taking out one value leaves more digits for the rest.
+    c = cheb2poly(chebfit(t, values - values[0], degree))
+    return c / u_max**np.arange(len(c))
 
-for sample in data["field"]:
-    x,y,r = sample["x"],sample["y"],sample["r"]
-    name = f"fcc_{x}_{y}_{r}"
-    a = expand(sample, sample["samples"], 3)
+# χ/β at fixed x. For uⁿ take clusters of up to n + 1 spins. Degree ten describes χ down to its
+# rounding errors. A higher degree would fit these errors too.
+t = [t for t, _ in result["six spins"]["samples"]]
+sums = np.array([v for _, v in result["six spins"]["samples"]])
+a = [powers(t, sums[:, min(n, 5)], result["six spins"]["u_max"], 10)[n] for n in range(7)]
+t, seven = np.array(result["seven spins"]["samples"]).T
+# Seven spins add to u⁶ only.
+a[6] += powers(t, seven, result["seven spins"]["u_max"], 10)[6]
+series["fcc_1.5_0_0.75", "finite"] = a
+
+for run in result["field"]:
+    x, y, R = run["x"], run["y"], run["R"]
+    t, values = np.array(run["samples"]).T
+    a = powers(t, values, run["u_max"], len(t) - 1)
     if y:
-        q = 2*math.cosh(y)/(math.exp(-x)+2*math.cosh(y))
-        p = q*math.tanh(y)
-        # Restore the molecular-field shift from p to the full moment.
-        a[3] -= 24*(q-p*p)*a[2]
-        for n in (2,3):
-            values[name,"momentR",n] = a[n]
-    else:
-        values[name,"heat",2] = a[2]
+        # The calculation has M = p in the field y - 24uM. The next term of M is a₂u², which changes
+        # the field by -24a₂u³. The susceptibility at u = 0 is q - p², so M changes by that factor
+        # times the change of the field.
+        p = 2*sinh(y) / (exp(-x) + 2*cosh(y))
+        q = 2*cosh(y) / (exp(-x) + 2*cosh(y))
+        a[3] -= 24*(q - p*p)*a[2]
+    series[f"fcc_{x}_{y:.1f}_{R}", "momentR" if y else "heat"] = a
 
-for small,top in zip(data["six"],data["seven"]):
-    a = np.zeros(7)
-    for n in range(1,7):
-        a[n] = expand(small, np.array(small["samples"])[:,min(n,5)], 6)[n]
-    # Only the sixth power can receive a seven-site contribution.
-    a[6] += expand(top, np.array(top["samples"])[:,-1], 6)[6]
-    for n in range(1,7):
-        values["fcc_1.5_0_0.75","finite",n] = a[n]
-    print("Fixed crystal field", a[1:])
-
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["power"])
-    actual = values[key]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

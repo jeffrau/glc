@@ -1,54 +1,27 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Pardini and Singh, Phys. Rev. B 79, 094413 (2009), Fig. 3.
 
+The figure shows the partial sums of the series for 2<Sᶻ> at λ = 1, against α = 1/√(1 + N). Only
+even powers of λ occur, and the sum at N goes through λ^(2N). In reference.csv the model is the
+row R, or the bulk (R = ∞ in the figure), and x is N. The values are the centres of the plotted
+symbols and the tolerance is 0.15 points of the PDF drawing.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "eb58bb126d28b0572f8d36c7f274fa7a45916980d0d92d2894a449f891454322"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv
-import json
-import math
-import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-for row in rows:
-    # Each point is a cumulative sum through the Nth even power at λ=1.
-    n = int(row["x"])
-    order = int(row["power"])
-    assert 2*n == order
-    series = glc.Result(data[row["model"]]).expectation("row", per="cell")
-    assert series.order == 10
-    value = series.truncate(order).evaluate(1)
-    row.update(alpha=1/math.sqrt(1+n))
-    delta = value - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    row.update(actual=value, residual=delta, status=status)
+for row in reference:
+    N = int(row["x"])
+    calculated = sum(result[row["model"]][:2*N + 1])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

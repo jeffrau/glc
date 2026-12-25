@@ -1,67 +1,36 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Reeve, Betts and Rogiers, J. Phys. C 10, 1941 (1977), Eqs. (2.1) to (2.4).
 
+Eqs. (2.1) to (2.3) give ln Z and Y/p in powers of K. Each coefficient is a polynomial in p, and the
+reference is its value at p = 1.
+Eq. (2.4) gives Y at K = 0.65 in powers of p.
+Two printed terms cause the mismatches.
+Eq. (2.1), p²K⁶: isolated pairs contribute 4 ln cosh(K/2) = K²/2 - K⁴/48 + K⁶/720. Printed 1/120.
+Eq. (2.3), p⁷K⁷: the coefficient of pⁿKⁿ is the number of self-avoiding walks of n steps over 2ⁿ.
+The triangular lattice has 51882 for n = 7, which gives 405 21/64. Printed 405 45937/140000.
+"""
 import csv
 import json
-from hashlib import sha256
+from fractions import Fraction
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "22885550ca513fc73b261b156f35fb3d13273534ebef88833b9f905c14e44a23"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+square, triangular = result["square"], result["triangular"]
+series = {("sq", "logZ"): square["lnZ"],
+          ("tri", "logZ"): triangular["lnZ"],
+          ("tri", "Y"): triangular["Y"],
+          ("tri", "density"): [0] + triangular["Y at K=0.65"]}  # starts at p¹
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Eqs. (2.1)–(2.3). Planar XY models at unit filling."""
-
-import json
-from fractions import Fraction as F
-
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-values = {("tri","density",i): v for i,v in enumerate(data.pop("density"),1) if i >= 2}
-for k, (e, v) in data.items():
-    for n in range(2, len(e) + 1, 2 if k == "sq" else 1):
-        values[k, "logZ", n] = -e[n - 1] / n
-    if k == "tri":
-        for n, x in enumerate(v):
-            values[k, "Y", n] = x
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(F(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

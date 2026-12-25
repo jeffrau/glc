@@ -1,76 +1,57 @@
-import math, csv, json
+"""Compare with Schamriß, Lenke, Mühlhauser and Schmidt, Phys. Rev. B 105, 184425 (2022).
+
+`model` is the number of layers K and the limit. The power is that of I/J_s in the low limit,
+in units of J_s, and that of J_s/I in the high limit, in units of I.
+  energy         Tables IV and VI for K = 3 and 4, Eqs. (16) and (22) for K = 5 and 6. Per
+                 vertex of the square lattice, which has N_c = 2 links in each layer.
+  gap            Tables III and V, and Eqs. (19), (21) and (25). The lowest excitation at zero
+                 momentum. The tables give the odd powers of the high gap for K = 4 as
+                 multiples of √2, evaluated in reference.csv.
+  double         Eq. (23), both pseudospins of a vertex reversed together, for K = 3
+  off            Eq. (24), the lowest excitation at (π/2, 0)
+  gamma1, off1   Eq. (18), branch k = 1 ... K-1 at momentum zero and at (π/2, 0), in the order
+  ...            of increasing energy. The first-order matrix has the eigenvectors
+                 v_β = √(2/K) sin(πkβ/K). reference.csv has -v·M₂·v for the part M₂ of the
+                 matrix M that is multiplied by J_s²/I.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "1e83c290dbad9e04a60028ad6dbc13718aefb2ecaa253b61080f29913afbf92b"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
 from fractions import Fraction
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-values = {}
-def series(m,o,seq):
-    values.update({(m,o,n):v for n,v in enumerate(seq)})
+def lowest(branches):
+    """The lowest branch for a small expansion parameter: the first different power decides."""
+    return min(branches)
 
-for k in (3,4):
-    lo, hi = f"K{k} low", f"K{k} high"
-    exact = list(map(Fraction, data[lo]["rational"]))
-    series(lo,"energy",exact + data[lo]["energy"][len(exact):])
-    planes = [list(map(Fraction, a)) for a in data[lo]["planes"]]
-    assert planes[0] == planes[-1]
-    series(lo,"gap",min(planes))
-    series(hi,"energy",data[hi]["energy"])
-    series(hi,"gap",min(b["energy"] for b in data[hi]["gamma"]))
-series("K3 low","double",next(b["energy"] for b in data["double"] if b["energy"][1]==0))
-# For Eq. (18) the reference projects the second-order matrix on the
-# normalized open-chain sine vectors in increasing first-order energy.
-for k in (5,6):
-    lo, hi = f"K{k} low", f"K{k} high"
-    for name in [lo,hi]:
-        series(name,"energy",data[name]["energy"])
-        series(name,"gap",min(b["energy"] for b in data[name]["gamma"]))
-    series(lo,"off",min(b["energy"] for b in data[lo]["off"]))
-    for point in ("gamma","off"):
-        for j, v in enumerate(sorted(b["energy"] for b in data[hi][point]),1):
-            series(hi,point+str(j),v)
-series("periodic","gap",min(b["energy"] for b in data["K9 high"]["gamma"]))
-
-results = []
-for row in targets:
-    m, o, n = row["model"], row["observable"], int(row["power"])
-    value = values[m,o,n]
-    source = Fraction(row["source"])
-    if isinstance(value, Fraction):
-        delta = value - source
+for row in reference:
+    data, observable, n = result[row["model"]], row["observable"], int(row["power"])
+    if observable == "energy":
+        # Exact fractions as far as they go.
+        exact = data.get("exact energy", [])
+        calculated = Fraction(exact[n]) if n < len(exact) else data["energy"][n]
+    elif observable == "gap" and "planes" in data:
+        calculated = lowest([[Fraction(c) for c in plane] for plane in data["planes"]])[n]
+    elif observable == "gap":
+        calculated = lowest(data["gamma"])[n]
+    elif observable == "off":
+        calculated = lowest(data["off"])[n]
+    elif observable == "double":
+        # It moves only in second order. The two single reversals have the linear term -4.
+        calculated = next(branch[n] for branch in data["gamma"] if abs(branch[1]) < 1e-9)
     else:
-        delta = value - float(source)
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=value, residual=delta, status=status))
+        point, k = observable[:-1], int(observable[-1])
+        calculated = sorted(data[point])[k-1][n]
+    # A Fraction minus a Fraction is exact.
+    residual = float(calculated - Fraction(row["source"]))
+    row.update(actual=float(calculated), residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

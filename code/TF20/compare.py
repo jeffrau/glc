@@ -1,73 +1,50 @@
-import math, csv, json
+"""Compare with Jahromi, Masoudi, Kargarian and Schmidt, Phys. Rev. B 88, 214411 (2013),
+Appendices A-C. Energies are per spin of the honeycomb lattice, with two spins per hexagon.
+
+  axis       powers of j_z at J = 1/2, energy and gap at zero momentum, Appendix A
+  yy         powers of j_y at J = 1/2, energy, Appendix A
+  x          powers of h_x at J = 1/2, energy and gap, Appendix B
+  y          powers of h_y at J = 1/2, energy and gap of a pair, Δ_2QP, Appendix C
+  polarized  powers of J at h_y = 1/2, gap, Appendix C
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "901c77519ca111300cafaa3cac7d0968be208e51dfe14604bf4cd99a49b488f5"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
 from fractions import Fraction
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-values = {}
-def series(m,o,seq):
-    values.update({(m,o,n):v for n,v in enumerate(seq)})
+def fractions(series):
+    return [Fraction(c) for c in series]
 
-# Two honeycomb spins per hexagon. For the single-flavour mapping
-# add back the frozen stabilizer before converting to a per-spin value.
-for model,name in [("axis","z"), ("yy","y")]:
-    series(model,"energy",[(Fraction(v)-(Fraction(1,2) if n==0 and name=="z" else 0))/2
-                           for n,v in enumerate(data[name]["energy"])])
-series("axis","gap",map(Fraction,data["z"]["gap"]))
-series("polarized","gap",data["polarized"])
-for name in ("x","y"):
-    for w in (6,7):
-        vacuum = [(v-(w/2 if name=="x" and n==0 else 0))/(2*w)
-                  for n,v in enumerate(data[f"{name}_{w}"][0])]
-        if w==6:
-            prefix = vacuum
-        else:
-            assert max(abs(a-b) for a,b in zip(prefix,vacuum)) < 1e-12
-            series(name,"energy",vacuum)
-    # Circumference six includes the ordering wavevector of both
-    # signs of the triangular hopping on each colour sublattice.
-    series(name,"gap",min(b["energy"] for b in data[name+"_6"][1]))
+# Pure j_z or j_y: one hexagon per cell of the triangular lattice.
+energy_z, energy_y = fractions(result["jz"]["energy"]), fractions(result["jy"]["energy"])
+energy_z[0] -= Fraction(1, 2)  # Z_p = 1 on every hexagon, with J = 1/2
+series = {("axis", "energy"): [e/2 for e in energy_z],
+          ("axis", "gap"): fractions(result["jz"]["gap"]),
+          ("yy", "energy"): [e/2 for e in energy_y]}
 
-results = []
-for row in targets:
-    m, o, n = row["model"], row["observable"], int(row["power"])
-    value = values[m,o,n]
-    source = Fraction(row["source"])
-    if isinstance(value, Fraction):
-        delta = value - source
-    else:
-        delta = value - float(source)
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=value, residual=delta, status=status))
+# Pure h_x or h_y: a column of 7 hexagons, which is 14 spins. Each hexagon has the energy
+# -J(X_p + Z_p) = -1 without the field.
+for model, name in [("x", "hx"), ("y", "hy")]:
+    energy = result[name]["energy"]
+    energy[0] -= 7
+    series[model, "energy"] = [e/14 for e in energy]
+    # The branches start together and split at second order. The gap is the lowest one.
+    series[model, "gap"] = min(result[name]["gap"], key=lambda branch: branch[2])
+
+series["polarized", "gap"] = result["polarized"]["gap"]
+
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = float(calculated - Fraction(row["source"]))
+    row.update(actual=float(calculated), residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

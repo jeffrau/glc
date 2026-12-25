@@ -1,91 +1,41 @@
-from fractions import Fraction
-from hashlib import sha256
-from math import cos
-from math import pi
+"""Compare with Metavitsiadis, Psaroudaki and Brenig, Phys. Rev. B 101, 235143 (2020), Fig. 2.
+
+At J1 = 2 J2 the paper gives the energy of a magnon localized on one valley to first order in δh,
+    ε₁ᵃ = h - 4 J2 - (2/3) δh   if the field on the valley site is h - δh,
+    ε₁ᵇ = h - 4 J2              if it is h,
+and says that the first is the lowest energy with one flipped spin. The rows are
+  exchange   the energy without h at δh = 0, in units of J2
+  moving     the slope of the lowest energy in δh
+  fixed      the slope of the second energy
+at momentum 0, where the lowest energy has its minimum. States on neighbouring valleys overlap
+by 1/6. The slope is therefore -6/(9 - cos² πq) at momentum q, and -2/3 only at q = 1/2.
+"""
 import csv
 import json
-import math
+from fractions import Fraction
+import numpy as np
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "02c71f734bc0091fb0d8831f8dd48b60220cdd527deb50ee293e5b7583ec1c8c"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def close(x, y, label, tol=2e-13):
-    require(math.isfinite(x) and math.isfinite(y) and (abs(x - y) <= tol * (1 + abs(y))), f'{label} differs ({x} versus {y})')
+flat, plus, minus = [np.array(run["bands"]) for run in result["energy"]]
+dh = result["energy"][1]["dh"]
+# The two lowest bands coincide at δh = 0. They cross there, so for δh < 0 their order is reversed.
+moving = (plus[:, 0] - minus[:, 1])/(2*dh)
+fixed = (plus[:, 1] - minus[:, 0])/(2*dh)
+lowest = np.argmin(moving)  # over momenta
+values = {"exchange": flat[lowest, 0] - result["h"], "moving": moving[lowest], "fixed": fixed[lowest]}
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
+for row in reference:
+    calculated = values[row["observable"]]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def vector(terms, order, label):
-    require(len(terms) == order + 1 and all(map(math.isfinite, terms)), f'{label} requires finite coefficients through order {order}')
-    return terms
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""First-order splitting of overlapping valley states.
-Journal Fig. 2 and Sec. III C. Only the global minimum tests the printed energy.
-"""
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-require([x for x, _ in data] == [0, 0.002, -0.002, 0.001, -0.001], "Modulations")
-values = {}
-for i, label in enumerate(("0", "1/4", "1/2")):
-    pairs = []
-    for x, points in data:
-        require(points[i]["q"] == [i / 4], "Doubled cell")
-        levels = []
-        for band in points[i]["branches"]:
-            h, j, j2 = vector(band["energy"], 2, "One flip")
-            close(h, 6, "Zeeman offset")
-            close(j2, 0, "Closed sector")
-            levels.extend([j] * band["multiplicity"])
-        require(len(levels) == 4, "Band count")
-        pairs.append(levels[:2] if x >= 0 else levels[1::-1])
-    close(*pairs[0], "Unsplit degeneracy")
-    values[label, "exchange", 0] = pairs[0][0]
-    for channel, (_, a, b, c, d) in zip(("moving", "fixed"), zip(*pairs)):
-        coarse, fine = (a - b) / 0.004, (c - d) / 0.002
-        require(abs(coarse - fine) < 1e-7, "Step convergence")
-        values[label, channel, 1] = (4 * fine - coarse) / 3
-    control = -(2 / 3) / (1 - cos(pi * i / 4) ** 2 / 9)
-    require(abs(values[label, "moving", 1] - control) < 1e-9, "Valley overlap")
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

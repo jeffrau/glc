@@ -1,28 +1,53 @@
-import glc, json
-from itertools import combinations
+"""Smith et al., Phys. Rev. B 108, 054438 (2023). Ce2Zr2O7 in a field along [1, -1, 0].
 
-with open("models.json") as f:
-    jobs = json.load(f)
-cell = glc.unit_cell([0,1,1],[1,0,1],[1,1,0],coordinates="fractional")
-sites = [cell.add_site(p) for p in ([0,0,0],[.5,0,0],[0,.5,0],[0,0,.5])]
-offsets = [[0,0,0],[-1,0,0],[0,-1,0],[0,0,-1]]
-units = glc.units([sites,[s.at(t) for s,t in zip(sites, offsets)]])
+Pseudospin 1/2 on the pyrochlore lattice, Eq. (2),
+    H = Σ_<ij> [Jx Sˣ_i Sˣ_j + Jy Sʸ_i Sʸ_j + Jz Sᶻ_i Sᶻ_j]
+        - g_z μ_B Σ_i (h·ẑ_i) (Sᶻ_i cosθ + Sˣ_i sinθ),
+where ẑ_i is the local [111] axis and x, y, z are the paper's x̃, ỹ, z̃. Numerical linked
+cluster expansion for the heat capacity, summed through clusters of four tetrahedra.
+"""
+import csv
+import json
+import numpy as np
+import glc
+
+k_B = 0.08617333262145  # meV/K
+mu_B = 0.0578838180600  # meV/T
+
+# Caption of Fig. 14: (Jx, Jy, Jz) in meV, g_z and θ/π. s0 is the paper's best fit and s1 to
+# s4 are the sets (1) to (4) of its Ref. [26].
+parameters = {"s0": ((0.063, 0.062, 0.011), 2.24, 0), "s1": ((0.044, 0.087, 0.015), 2.4, 0),
+              "s2": ((0.039, 0.088, 0.02), 2.36, -0.03), "s3": ((0.041, 0.081, 0.027), 2.27, 0.08),
+              "s4": ((0.069, 0.068, 0.013), 2.4, 0)}
+fields = {"h1": 1, "h2": 2}  # tesla
+
+cell = glc.unit_cell([0, 1, 1], [1, 0, 1], [1, 1, 0], coordinates="fractional")
+spins = [cell.add_site(r) for r in ([0, 0, 0], [1/2, 0, 0], [0, 1/2, 0], [0, 0, 1/2])]
+bonds = glc.neighbours(cell)
+# Projection of the field direction on the local axes of the four spins.
+z = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]])/np.sqrt(3)
+projection = z @ np.array([1, -1, 0])/np.sqrt(2)
+
+# Evaluate at the temperatures (K) read from the figure.
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
 data = {}
-for name, p in jobs.items():
-    m = glc.model(cell, spin=.5)
-    x,y,z = [e * 11.604518121550083 for e in p["J_meV"]]
-    for shifts in [[(0,0,0)]*4, offsets]:
-        for i,j in combinations(range(4),2):
-            delta = [b-a for a,b in zip(shifts[i],shifts[j])]
-            m.add_exchange(sites[i],sites[j],delta,[[x,0,0],[0,y,0],[0,0,z]])
-    if p["H_T"]:
-        for s,w in zip(sites,p["weights"]):
-            h = p["H_T"] * 0.6717138156258398 * w
-            m.set_field(s,[h*u for u in p["moment"]])
-    c = glc.nlce(m, expansion=units, order=p["order"], temperatures=p["temperatures"],
-                 solver="ed", arithmetic="double", dense_solver="auto", limits={'nlce_plan_sectors': True, 'nlce_sector_streaming': True})
-    r = c.run(threads=1)
-    print(name,[(a["mkl_blocks"],a["dense_blocks"]) for a in r.plan.orders],flush=True)
-    data[name] = {"4":r.heat_capacity().at_order(4)}
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+for name in dict.fromkeys(row["model"] for row in reference):  # for example s0_h1_4
+    label, h, _ = name.split("_")
+    J, g_z, theta = parameters[label]
+    T = sorted({float(row["x"]) for row in reference if row["model"] == name})
+
+    model = glc.model(cell, spin=0.5)
+    model.add_exchange(bonds, np.diag(J).tolist())
+    for spin, p in zip(spins, projection):
+        moment = np.array([np.sin(np.pi*theta), 0, np.cos(np.pi*theta)])
+        model.set_field(spin, (g_z*mu_B*fields[h]*p*moment).tolist())
+    # Double precision is much faster for the 8192 states of 13 spins.
+    calc = glc.nlce(model, expansion=glc.simplices(4, bonds=bonds), order=4,
+                    temperatures=[k_B*t for t in T], arithmetic="double")
+    result = calc.run(threads=8)
+    data[name] = {"T": T, "heat": result.heat_capacity().at_order(4)}  # k_B per spin
+
+with open("result.json", "w") as f:
+    json.dump(data, f)

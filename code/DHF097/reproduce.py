@@ -1,80 +1,73 @@
-import json, glc
-outputs = {}
+"""Zheng, Hamer, Singh, Trebst and Monien, Phys. Rev. B 63, 144411 (2001).
 
-import math
+Alternating spin-1/2 chain with second-neighbour exchange, Eq. (2),
+    H = J(1 + δ) Σ_i [S_2i·S_2i+1 + λ (S_2i·S_2i-1 + y S_i·S_i+2)],
+expanded in λ about isolated dimers. Energies are in units of J(1 + δ). Bound and antibound
+states of two triplets, and the edges of the two-triplet continuum, for
+  "alternating"  y = 0, that is α = 0 (Table I and Eq. 11),
+  "disorder"     y = 1/2, that is α = (1 - δ)/2, where the dimer state is exact (Table II).
+"""
+import json
+from math import acos, pi
+import glc
 
 cell = glc.unit_cell([1])
 a, b = cell.add_site([0]), cell.add_site([0])
 
 def chain(y):
     model = glc.model(cell, spin=0.5)
-    model.add_exchange(a, b, [0], 1)  # The strong dimer sets the energy unit.
-    model.add_exchange(b, a, [1], 1)  # Weak bond λ.
+    model.add_exchange(a, b, [0], 1)
+    model.add_exchange(b, a, [1], 1)  # λ
     if y:
-        for site in (a, b):
-            model.add_exchange(site, site, [1], y)  # Second neighbour yλ.
+        model.add_exchange(a, a, [1], y)  # λy
+        model.add_exchange(b, b, [1], y)
     return model
 
-alternating = chain(0)
-disorder = chain(0.5)  # Both second-neighbor bonds have strength λ/2.
+def pairs(result, q, parity=None, order=None):
+    """Isolated two-triplet states at total momentum q, by total spin S, T or Q."""
+    states = {}
+    # Exchanging the two spin-1 states is even for total spin 0 and 2 and odd for total spin 1.
+    for exchange in ("symmetric", "antisymmetric"):
+        # The wavefunctions fall off with the distance r between the triplets as 2^(-r/2) or
+        # faster (as λ → 0), so 96 dimers are ample.
+        point, = result.pair_bound_series([[q]], cutoff=96, relative_parity=parity,
+                                          flavor_exchange=exchange, order=order)
+        for pole in point.poles:
+            states[{1: "S", 3: "T", 5: "Q"}[pole.multiplicity]] = pole.energy.coefficients
+    return states
+
+# The cell is a dimer, two spins long, so the paper's k is πq. At k = π/2 (q = 1/2) pairs at odd
+# distance (states 1) and at even distance (states 2) do not mix.
 data = {}
-
-# Tables I and II. Use sparse wave amplitudes at order nine.
-limits = dict(max_local_workspace_bytes=16 * 1024**3)
-for name, model in (("alternating", alternating), ("disorder", disorder)):
-    calc = glc.local_product(model, blocks=[[a, b]], order=9, wave_storage="sparse", limits=limits)
+for name, y in [("alternating", 0), ("disorder", 1/2)]:
+    calc = glc.local_product(chain(y), blocks=[[a, b]], order=9)
     calc.add_two_particle()
-    result = calc.run(threads=3)
-
-    # A cell spans two spins. At k = π/2 (q = 1/2), branches 1 and 2
-    # have odd and even separation. At k = 0 allow both separations.
-    sectors = [(0.5, "odd"), (0.5, "even")]
+    result = calc.run(threads=8)
+    states = {}
+    for label, parity in [("1", "odd"), ("2", "even")]:
+        for spin, energy in pairs(result, 1/2, parity).items():
+            states[f"{spin}{label}_half"] = energy
     if name == "disorder":
-        sectors.append((0, None))
-    levels, bands = [], []
-    for radius, mesh in ((72, 64), (96, 96)):  # Check pair tails and continuum resolution.
-        bands.append(result.band_branches([[j/mesh] for j in range(mesh)]))
-        for q, parity in sectors:
-            # The even states on the alternating chain have longer tails.
-            cutoff = 2*radius if parity == "even" and name == "alternating" else radius
-            for exchange in ("symmetric", "antisymmetric"):  # S,Q versus T.
-                point, = result.pair_bound_series([[q]], cutoff=cutoff, mesh=mesh,
-                                                  relative_parity=parity, flavor_exchange=exchange)
-                levels.append(point)
-    data[name] = dict(levels=levels, bands=bands)
+        for spin, energy in pairs(result, 0).items():
+            states[f"{spin}1_0"] = energy
+    else:
+        # T1 and Q1 to third order, Eq. (11), at four values of k for its four cosines. For λ → 0
+        # these states exist where cos 2k < -1/2, Eq. (12).
+        dispersion = []
+        for cos2k in [-1, -0.92, -0.84, -0.77]:
+            q = acos(cos2k)/(2*pi)
+            dispersion.append({"2k": 2*pi*q, **pairs(result, q, order=3)})
+        data["dispersion"] = dispersion
+        # One triplet at k = 0, π/4 and π/2, for the edges of the continuum.
+        states["triplet"] = [result.branches([q])[0].energy.coefficients for q in (0, 1/4, 1/2)]
+    data[name] = states
 
-# Eq. (11) has four harmonics. A fifth point tests the interpolation.
-calc = glc.local_product(alternating, blocks=[[a, b]], order=3)
-calc.add_two_particle()
-result = calc.run(threads=3)
-# Repeat at 88 and 100 cells with different samples to test the fitted harmonics.
-grids = [(88, [-1, -0.9375, -0.8125, -0.75, -0.875]),
-         (100, [-0.984375, -0.90625, -0.796875, -0.71875, -0.96875])]
-samples = []
-for radius, cosines in grids:
-    points = [[math.acos(x) / math.tau] for x in cosines]  # q in reciprocal cells.
-    # Keep the continuum mesh at 64 while varying the separation cutoff.
-    levels = {name: result.pair_bound_series(points, cutoff=radius, mesh=64, flavor_exchange=sign)
-              for name, sign in (("T1", "antisymmetric"), ("Q1", "symmetric"))}
-    samples.append(dict(cosines=cosines, levels=levels))
-data["dispersion"] = samples
-
-outputs["base"] = data
-
-cell = glc.unit_cell([1])
-a, b = cell.add_site([0]), cell.add_site([0])
-model = glc.model(cell, spin=0.5)
-model.add_exchange(a, b, [0], 1)
-model.add_exchange(b, a, [1], 1)
-for site in (a, b):
-    model.add_exchange(site, site, [1], 0.5)
-
-# The free continuum uses one-triplet energies. Sparse waves keep order 19 manageable.
-calc = glc.local_product(model, blocks=[[a, b]], order=19, wave_storage="sparse")
+# One triplet for y = 1/2, to the order of Table II. Quadruple precision makes sure that rounding
+# is not behind the small disagreements at high order.
+calc = glc.local_product(chain(1/2), blocks=[[a, b]], order=19, arithmetic="quad")
 calc.add_excitations()
-data = calc.run(threads=3).to_dict()
-
-outputs["continuum"] = data
+result = calc.run(threads=8)
+data["disorder"]["triplet"] = [result.branches([q])[0].energy.coefficients for q in (0, 1/4, 1/2)]
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f)

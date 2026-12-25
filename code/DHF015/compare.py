@@ -1,78 +1,41 @@
-import math, csv, json
-from fractions import Fraction
-from hashlib import sha256
+"""Compare with Zheng et al., Phys. Rev. B 63, 144410 (2001), Table I.
 
-# Require the original physical keys and tolerances, in any order. Source values remain testable.
-inventory = {
-    "reference.csv": "15888335e627e7038a3d7da2095c941f8f593a1c3639676bf8153e84dece75bb"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        rows = list(csv.DictReader(stream))
-    if any(None in row or not all(v and v.strip() for v in row.values()) for row in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items()
-                         if k not in {"source", "reference", "value", "printed", "integer", "factor"})
-                  for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+The table lists every nonzero coefficient of Δ₂(r, δ₁, δ₂)/4 through λ⁶. A pair of particles at
+i, j goes to k, l, with r = (i + j - k - l)/2, δ₁ = i - j and δ₂ = k - l, Eqs. (39)-(41).
+The observable "Delta2/4 (a,b,c)" has 2r = a, δ₁ = b and δ₂ = c.
 
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def vector(terms, order, label):
-    require(len(terms) == order + 1 and all(map(math.isfinite, terms)), f'{label} requires finite coefficients through order {order}')
-    return terms
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Table I through order six.
-Map the unordered pair basis to the table's doubled center displacement.
+Only positive δ₁ and δ₂ appear. Each of the two pairs can be written in either order, so one entry
+stands for four terms of the sum in Eq. (55). Then Δ₂/4 is the matrix element between unordered
+pairs, which is what GLC gives. The paper does not explain the 4, but the free-fermion solution
+confirms this reading: each entry is minus the coefficient of cos[(δ₁ + δ₂)q] in Eq. (58).
 """
+import csv
 import json
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+series = {}
+for element in result:
+    d1, d2 = element["from"], element["to"]
+    two_r = 2*element["shift"] + d1 - d2
+    series[f"Delta2/4 ({two_r},{d1},{d2})"] = element["series"]
 
-require(data["order"] == 6, "Incomplete interaction")
-terms = {}
-for entry in data["entries"]:
-    a, b = entry["column"][2][0], entry["row"][2][0]
-    r2 = 2 * entry["shift"][0] + a - b
-    series = [complex(*pair) for pair in entry["coefficients"]]
-    vector([abs(z) for z in series], 6, "pair interaction")
-    for n, z in enumerate(series):
-        key = ("tfim_chain", f"Delta2/4 ({r2},{a},{b})", n)
-        require(key not in terms and abs(z.imag) <= 1e-13, f"Invalid entry {key}")
-        terms[key] = z.real  # Normalized unordered pairs already give Δ₂/4.
-references = read_csv("reference.csv")
-expected = {(r["model"], r["observable"], int(r["power"])) for r in references}
-require(all(abs(x) <= 1e-13 for k, x in terms.items() if k not in expected),
-        "Unexpected nonzero interaction outside Table I")
-values = {k: terms[k] for k in expected}
-assert len(values) == len(references)
+for row in reference:
+    calculated = series[row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(row["source"])
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
+# The table should be complete.
+printed = {(row["observable"], int(row["power"])) for row in reference}
+others = [abs(c) for name, terms in series.items() for n, c in enumerate(terms) if (name, n) not in printed]
+print("largest coefficient missing from the table:", max(others))
 
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

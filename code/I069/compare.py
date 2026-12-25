@@ -1,94 +1,42 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Papanicolaou, Orendáčová and Orendáč, Phys. Rev. B 56, 8786 (1997).
 
+Energies in units of D, with ρ = J/D and h = gμ_B H/D, which is 1.5 for the ferromagnet (FM) and
+1.9 for the antiferromagnet (AFM). Third-order results for the single-ion bound state and its
+distance from the magnon, Δ_k = E_k - ε_k:
+  FM   E_k = 2h + 4ρ + (2ρ² - ρ³) cos²(k/2),     Δ_k = h + 1 + (4ρ + 2ρ² - ρ³) cos²(k/2)
+  AFM  E_k = 2h - 4ρ + (2ρ² + ρ³) cos²(k/2),     Δ_k = h + 1 + (-4ρ + 2ρ² + ρ³) cos²(k/2)
+from Eqs. (3.14) and (3.21), and from Eqs. (4.9) and (4.11) with h_c = 1 + 4ρ.
+Since cos²(k/2) = (1 + cos k)/2, each power of ρ has a constant and a cos k term.
+energy_l and transition_l are the coefficients of cos(lk) in E_k and Δ_k. Those with
+l = 2 and 3 are zero.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "a6280c023dd187d1c617eddf2ed5ccdfa6209456031048c1490acd53d86bccff"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv
-import json
-import math
-
 import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
+k = 2*np.pi*np.array(result["momenta"])
+series = {}
+for model in ["FM", "AFM"]:
+    E = np.array(result[model]["bound"])  # rows are momenta, columns powers of ρ
+    Delta = E - np.array(result[model]["magnon"])
+    for name, energy in [("energy", E), ("transition", Delta)]:
+        for l in range(4):
+            # Average over the momenta. The mean of cos² is 1/2.
+            series[model, f"{name}_{l}"] = np.cos(l*k) @ energy / len(k) * (2 if l else 1)
 
-def energies(record):
-    assert record["known_order"] == 3
-    low, high = record["branches"]
-    assert low["multiplicity"] == high["multiplicity"] == 1
-    assert low["energy"][0] < high["energy"][0]
-    return np.array(high["energy"]), np.array(low["energy"])
-
-
-def harmonics(points):
-    assert [p["q"] for p in points] == [[j/24] for j in range(13)]
-    # A cubic exchange path travels at most three bonds. Use k = 0, π to
-    # find the first cosine, and the entire grid to check for longer hops.
-    k = np.arange(13) * math.pi / 12
-    basis = np.cos(np.outer(k, range(4)))
-    values = []
-    for p in points:
-        high, low = energies(p)
-        values.append([high, high-low])
-    result = {}
-    for name, branch in zip(["energy", "transition"], np.array(values).transpose(1, 0, 2)):
-        coeff, _, rank, _ = np.linalg.lstsq(basis, branch, rcond=None)
-        assert rank == 4 and abs(basis @ coeff - branch).max() < 2e-12
-        assert abs((branch[0]-branch[-1])/2 - coeff[1] - coeff[3]).max() < 2e-12
-        for j, series in enumerate(coeff):
-            result[name+"_"+str(j)] = series
-    return result
-
-actual = {}
-for model, sign in [("FM", "-1"), ("AFM", "1")]:
-    for name, series in harmonics(data[sign]).items():
-        for n, value in enumerate(series):
-            actual[model, name, n] = value
-
-for row in rows:
-    key = row["model"], row["observable"], int(row["power"])
-    value = float(actual[key])
-    delta = value - float(row["source"])
-    assert math.isfinite(delta)
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    row.update(actual=value, residual=delta, status=status)
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

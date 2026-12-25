@@ -1,59 +1,41 @@
-import csv
-import json
-from hashlib import sha256
+"""Compare with Tucker, J. Phys. C 11, 4377 (1978).
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "4e1e93160e0fa08ba499fb88915bcf85b713d32336cfed2dd5d803e765d74e3c"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+Second and fourth moments: Eqs. (5)-(7) for model (a) and (20)-(24) for model (b) give
+    ωⁿ = Σ_R exp(ik·R) <[H,[H,...[H, Sᵅ_R]...]] Sᵅ_0>
+for any couplings. reference.csv holds their values for spin 1/2, concentrations 1/2, J = 2
+and ħ = 1. The model name is lattice, model, G, H, L and k in eighths of the first
+reciprocal vector. Eqs. (5)-(7) refer to Tucker, J. Phys. C 11, 3273 (1978) for diluted sites.
 
-
-"""Tucker, Eqs. (5)–(7), (20)–(24), (46) and (47)."""
+Sixth moments: Eqs. (46) and (47) for the isotropic chain and square lattice, model (a), as
+sums of cosines. The models are d,0 for c = 1 and d,1 for c = 1/2, in d dimensions. The
+observable xy is the coefficient of cos(x kx) cos(y ky). It collects both signs of x and y.
+"""
 import csv
 import json
 from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-values = {}
-for model, series in data.items():
-    if model.count(",") == 1:
-        for row in series:
-            i,j,k = sorted(map(abs, row["delta"]), reverse=True)
-            assert not k
-            # Group both signs of each nonzero displacement into its cosine.
-            value = row["coefficients"][6][0] * 2**((i>0)+(j>0))
-            key = model, f"{i}{j}", 6
-            assert abs(values.setdefault(key, value)-value) < 2e-12
+sixth = {"1,0": "line c=1", "1,1": "line c=1/2", "2,0": "square c=1", "2,1": "square c=1/2"}
+
+for row in reference:
+    model, observable, power = row["model"], row["observable"], row["power"]
+    if power == "6":
+        x, y = observable
+        R = x if model[0] == "1" else x + y
+        calculated = result["n=6"][sixth[model]][R] * (1 if x == "0" else 2) * (1 if y == "0" else 2)
     else:
-        label, axis = model.rsplit(",", 1)
-        for n in (2,4):
-            values[label, axis, n] = series[n//2]
+        calculated = result["n=2,4"][f"{model},{observable}"][power]
 
-assert len(values) == len(rows)
-for row in rows:
-    actual = values.pop((row["model"], row["observable"], int(row["power"])))
-    diff = actual - float(Fraction(row["source"]))
-    status = "match" if abs(diff) <= float(row["tolerance"]) else "mismatch"
-    row.update(actual=actual, residual=diff, status=status)
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

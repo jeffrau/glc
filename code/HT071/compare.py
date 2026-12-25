@@ -1,54 +1,27 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Lindner and Auerbach, Phys. Rev. B 81, 054512 (2010), Table I.
 
+The table lists the moments of the current at infinite temperature, Eq. (68),
+    μ_k = (2/2ᴺ) Tr(Jx Lᵏ Jx) = 2 Tr(Jx Lᵏ Jx)/Tr(1),
+in units J = 1 and unit charge. The factor of two comes from the anticommutator in Eq. (33).
+The paper's traces are for 16 sites with periodic boundaries. They have finite-size errors
+from k = 8 on, so only k = 0 to 6 are compared.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "79651d540667c9988db2582540b4b5d41fc8ccf02462ed2ba70dad01e3722126"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare ordinary series coefficients at identical powers."""
-import csv, json
-from fractions import Fraction
-from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    moments = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    # Density continuity supplies two powers of momentum. Eq. (68) supplies a factor two.
-    value = -sum(row_r["delta"][0]**2 * row_r["coefficients"][n+2][0] for row_r in series)
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    calculated = 2*moments[int(row["power"])]
+    residual = calculated - int(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

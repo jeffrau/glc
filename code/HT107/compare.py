@@ -1,68 +1,31 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Moriya, Prog. Theor. Phys. 16, 23 (1956), Eqs. (3.10)–(3.13).
 
+The paper writes the autocorrelation as
+    <Sᶻ(t) Sᶻ> = X/3 [1 - i t βJ ω_e η1 (1 - βJ η2) - ½ t² ω_e² {1 - βJ η2 + ½ (βJ)² η3}],
+with X = S(S+1). The factor J in the linear term is missing in Eq. (3.10) and present in (3.14).
+So, with J = 1,
+    M_1 = X/3 ω_e η1 (β - β² η2),   M_2 = X/3 ω_e² (1 - β η2 + ½ β² η3),
+    ω_e² = 2zX/3,   η1² = zX/6,   η2 = z'X/3 - 1/4,
+    η3 = (X + ½)²/5 + X (z - 2z' - 1)/6 + (4z''/9 - 1/3) X².
+reference.csv has these values for z, z', z'' = 6, 0, 2 (simple cubic) and 8, 0, 6 (bcc).
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "a2df1a417ff3bd6d8679d185a19acd6cb487f7e6b42753b84c5bde11db0857c8"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Thermal corrections to Moriya’s short-time moments.
-p. 33, Eqs. (3.10)–(3.13).
-"""
-import json
 from fractions import Fraction
-from math import fsum
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+for row in reference:
+    calculated = result[row["model"]][row["observable"]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-values = {}
-for model, (energy, covariances) in data.items():
-    for i in range(3):
-        values[model, "M2", i] = fsum(row[i][0] for row in covariances)
-        if i:
-            values[model, "M1", i] = -2 * energy[i] / 3
-
-references = read_csv("reference.csv")
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

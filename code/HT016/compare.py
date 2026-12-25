@@ -1,38 +1,52 @@
-# Tables I–IV and VII. Each tolerance is half the last printed unit.
+"""Compare with Oitmaa et al., Phys. Rev. B 88, 220404(R) (2013), Supplementary Tables I-VII.
+
+The tables give coefficients of βⁿ per spin, with β in 1/K:
+  I and II  log Z with two and with four couplings
+  III       χ_xx/β and χ_yy/β, which the paper finds equal
+  IV-VI     second, fourth and sixth cumulants of Σ_i Sˣ_i and Σ_i Sʸ_i. The second and the
+            fourth have one column for both
+  VII       χ/β along [111], without the factor μ_B²/k_B
+The last column of Table VI is the difference of its two printed columns.
+
+Where they disagree:
+  Table III at β², β⁵ and β⁶ and Table VII at β¹ are off by up to three units in the last digit.
+  Table VI at β³ has 243.939243681 for x and 243.939243680 for y. The calculated value is
+  243.9392436805 for both, so either row can fail by the last bits of the calculation.
+  The difference in Table VI at β⁴ is off by 6·10⁻⁹. Two rounded numbers allow 10⁻⁸, twice the
+  tolerance used here.
+"""
 import csv
 import json
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "14c9428db297a432e5ee4845b74ebffcb9f293ddf28c99f2e4bfde2a6efbe696":
-    raise ValueError("Changed reference inventory in reference.csv")
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = {name: np.array(series) for name, series in json.load(f).items()}
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-series = {"two": {"lnZ": data["two"]["lnZ"]}, "four": {"lnZ": data["four"]["lnZ"]},
-          "response": {k: data[k] for k in ("chixx_over_beta", "chiyy_over_beta")},
-          "equal": {k: data[k] for k in ("C2_x", "C2_y")},
-          "uniform": {"chi111_over_beta": data["chi111_over_beta"]}}
+series = {
+    "Table I · Log partition function per spin": result["log Z, two couplings"],
+    "Table II · Log partition function per spin": result["log Z"],
+    # Dividing by β shifts the powers by one.
+    "Table III · χxx / β": result["chi x"][1:],
+    "Table III · χyy / β": result["chi y"][1:],
+    "Table IV · Second cumulant along x": result["C2 x"],
+    "Table IV · Second cumulant along y": result["C2 y"],
+    "Table V · Fourth cumulant along x": result["C4 x"],
+    "Table VI · Sixth cumulant along x": result["C6 x"],
+    "Table VI · Sixth cumulant along y": result["C6 y"],
+    "Table VI · Sixth cumulant difference, x minus y": result["C6 x"] - result["C6 y"],
+    "Table VII · Uniform [111] susceptibility / β": result["chi 111"][1:],
+}
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["table", "model", "series", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, table, power, source, tolerance in list(csv.reader(ref))[1:]:
-        for name, values in series[model].items():
-            n = int(power)
-            actual = error = None
-            decision = "open"
-            if n < len(values):
-                actual = values[n]
-                error = actual - float(source)
-                decision = "inside" if abs(error) <= float(tolerance) else "outside"
-            writer.writerow([table, model, name, n, source, tolerance, actual, error, decision])
-            if decision != "inside":
-                print(table, name, n, decision, error)
+for row in reference:
+    calculated = series[row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

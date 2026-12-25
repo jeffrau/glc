@@ -1,76 +1,69 @@
-import json, glc
-outputs = {}
-"""Dusuel, Schmidt and Vidal. Transition weights of the Kitaev hopping problem."""
+"""Dusuel, Schmidt and Vidal, Phys. Rev. Lett. 100, 177204 (2008). The Kitaev honeycomb model,
 
-def hop(t):
-    # XY exchange 2t hops a single spin flip with amplitude t.
+    H = -Σ_α J_α Σ_<ij>_α σᵅ_i σᵅ_j,  α = x, y, z, Eq. (1),
+with Jz = 1/2, expanded in Jx and Jy about isolated z links (dimers).
+
+For a fixed set of vortices the model reduces to one particle hopping on the honeycomb
+lattice, with amplitude ±2J_α on each link. The signs set the vortices, and the ground
+state fills every negative level. The particle is represented here by one flipped spin in
+an XY magnet. Dimers sit at i n1 + j n2, and the x and y links join dimers separated by
+n1 and n2. A σᶻ or σʸσˣ acting on a dimer reverses the sign of two of its links.
+"""
+import json
+import glc
+
+def hopping(t):
+    """XY exchange that moves a flipped spin with amplitude t."""
     return [[2*t, 0, 0], [0, 2*t, 0], [0, 0, 0]]
 
-# A closed path of length six through the origin stays within three dimer steps.
-cell = glc.unit_cell([8, 0], [0, 8])
-sites = {(x,y): (cell.add_site([x,y]), cell.add_site([x+0.25,y]))
-         for x in range(-3,4) for y in range(-3,4) if abs(x)+abs(y) <= 3}
-probes = {f"s{i}": glc.spin([2, 0, 0], site=site) for i, site in enumerate(cell.sites)}
-data = {}
-# Jz = 1/2, Jx = x lambda, Jy = y lambda. Unequal ratios resolve the mixed terms.
-for x, y in [(1,0), (0,1), (1,1), (1,0.5), (0.5,1), (0.75,0.5)]:
-    for op in ["vacuum", "full", "z", "y"]:
-        # The field isolates the polarized vacuum of the auxiliary XY model.
-        model = glc.model(cell, spin=0.5, field=[0,0,6])
-        strong = []
-        for (i,j), (a,b) in sites.items():
-            strong.append(model.add_exchange(a, b, [0,0], hop(1)))
-            # A z flip changes both incoming links. The y operation changes
-            # incoming x and outgoing y. Alternating x signs give uniform vortices.
-            if (i+1,j) in sites:
-                flip = (op in ("z","y") and (i+1,j) == (0,0)) or (op == "full" and j%2)
-                model.add_exchange(a, sites[i+1,j][1], [0,0], hop(-2*x if flip else 2*x))
-            if (i,j+1) in sites:
-                flip = (op == "z" and (i,j+1) == (0,0)) or (op == "y" and (i,j) == (0,0))
-                model.add_exchange(a, sites[i,j+1][1], [0,0], hop(-2*y if flip else 2*y))
+def projector(patch, Jy, flipped_x, flipped_y, order):
+    """Series of the projector onto the negative levels, between the sites of an open patch.
 
-        # The two band projectors coincide at zeroth order, so their squared
-        # difference through order six only needs transition tensors through five.
-        calc = glc.local_product(model, blocks=list(sites.values()), strong=strong, order=5)
-        calc.add_excitations(momenta=[[0,0]], evaluate_at=0)
-        calc.add_dynamical_structure_factor(probes)
-        r = calc.run(threads=3)
-        point = r.spectrum([[0,0]], at=0)[0]
-        data[f"{x}_{y}_{op}"] = point["total_tensor_series"]
-
-outputs["base"] = data
-
-"""Dusuel, Schmidt and Vidal, Eq. (17). No-fermion probability after m spin flips."""
-
-def hop(t):
-    # The hopping of a single reversed spin is half the XY coupling.
-    return [[2*t,0,0], [0,2*t,0], [0,0,0]]
+    Jx = λ and Jy = 0 or λ or λ/2. The lists give the dimers r at which the x link from
+    r - n1 and the y link from r - n2 have a reversed sign.
+    """
+    cell = glc.unit_cell([40, 0], [0, 40])  # The patch does not touch its images.
+    dimers = {r: (cell.add_site(r), cell.add_site([r[0] + 0.25, r[1]])) for r in patch}
+    model = glc.model(cell, spin=0.5, field=[0, 0, 6])  # No flipped spin is the ground state.
+    strong = []
+    for (i, j), (a, b) in dimers.items():
+        strong.append(model.add_exchange(a, b, [0, 0], hopping(1)))
+        for to, J, flipped in [((i+1, j), 1, flipped_x), ((i, j+1), Jy, flipped_y)]:
+            if to in dimers:
+                sign = -1 if to in flipped else 1
+                model.add_exchange(a, dimers[to][1], [0, 0], hopping(2*sign*J))
+    calc = glc.local_product(model, blocks=list(dimers.values()), strong=strong, order=order)
+    calc.add_excitations(momenta=[[0, 0]], evaluate_at=0)
+    calc.add_dynamical_structure_factor(
+        {str(i): glc.spin([2, 0, 0], site=site) for i, site in enumerate(cell.sites)})
+    # Sum over the lower levels k of <0|2Sˣ_i|k><k|2Sˣ_j|0>, normalized per spin.
+    tensor = calc.run(threads=8).spectrum([[0, 0]], at=0)[0]["total_tensor_series"]
+    return [[[len(cell.sites)*re for re, _ in row] for row in matrix] for matrix in tensor]
 
 data = {}
-for m in [1, 2, 3, 4, 25]:  # Figure 3 has three flips. The experimental estimate uses 25.
-    string = [(k,-k) for k in range(m)]  # Horizontal step n1 - n2.
-    # Only the endpoints of changed bonds enter the first-order difference.
-    points = set(string) | {(x-1,y) for x,y in string} | {(x,y-1) for x,y in string}
-    cell = glc.unit_cell([30,0], [0,30])
-    sites = {p: (cell.add_site(p), cell.add_site([p[0]+0.25,p[1]])) for p in sorted(points)}
-    probes = {f"s{i}": glc.spin([2, 0, 0], site=site) for i, site in enumerate(cell.sites)}
-    for y in [1, 0.5]:  # Jx = lambda, Jy = y lambda, Jz = 1/2.
-        for sign in [1, -1]:  # Conjugating by the string reverses both incoming links.
-            model = glc.model(cell, spin=0.5, field=[0,0,6])
-            strong = []
-            for (i,j), (a,b) in sites.items():
-                strong.append(model.add_exchange(a, b, [0,0], hop(1)))
-                for target, t in [((i+1,j), 2), ((i,j+1), 2*y)]:
-                    if target in sites:
-                        model.add_exchange(a, sites[target][1], [0,0], hop(sign*t))
 
-            calc = glc.local_product(model, blocks=list(sites.values()), strong=strong, order=1)
-            calc.add_excitations(momenta=[[0,0]], evaluate_at=0)
-            calc.add_dynamical_structure_factor(probes)
-            r = calc.run(threads=3)
-            data[f"{m}_{y}_{sign}"] = r.spectrum([[0,0]], at=0)[0]["total_tensor_series"]
+# 1. Dimer (0, 0) and its surroundings. Through order six a particle goes at most three
+# dimers away and back. The projectors with and without vortices differ from order one,
+# so order five gives their squared difference through order six.
+patch = [(i, j) for i in range(-3, 4) for j in range(-3, 4) if abs(i) + abs(j) <= 3]
+sectors = {  # dimers with a reversed x link, and with a reversed y link
+    "free": ([], []),                       # no vortices
+    "full": ([r for r in patch if r[1] % 2], []),  # a vortex in every plaquette
+    "z": ([(0, 0)], [(0, 0)]),              # after σᶻ, vortices left and right of the dimer
+    "y": ([(0, 0)], [(0, 1)]),              # after σʸσˣ, vortices above and below it
+}
+for name, flipped in sectors.items():
+    for Jy in [0, 1]:
+        data[f"{name}, Jy {Jy}"] = projector(patch, Jy, *flipped, order=5)
 
-outputs["strings"] = data
+# 2. Strings of m operators σᶻ on neighbouring dimers in a horizontal row, Eq. (17). The
+# second-order probability needs only the links that change and the projectors to order one.
+for m in [1, 2, 3, 4, 25]:
+    string = [(k, -k) for k in range(m)]
+    patch = sorted({(k-di, -k-dj) for k in range(m) for di, dj in [(0, 0), (1, 0), (0, 1)]})
+    for Jy in [1, 0.5]:
+        data[f"string {m}, Jy {Jy}"] = [projector(patch, Jy, *flipped, order=1)
+                                        for flipped in [([], []), (string, string)]]
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f)

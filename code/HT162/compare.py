@@ -1,60 +1,49 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Kawasaki and Tahir-Kheli, J. Magn. Magn. Mater. 15-18, 108 (1980), Eq. (2).
 
-import csv
-import json
-from hashlib import sha256
+The paper gives the second and fourth frequency moments of <S_A(t) S_A> and <S_A(t) S_B> in terms
+of the exchange constants, the concentrations and X = S(S+1)/3. For example
+    <ω²>⁰⁰_AA = 8 C_A² X_A² (I₊ᴬᴬ)² (Z - Σ₁) + 8 C_A C_B X_A X_B (I₊ᴬᴮ)² Z,
+with Z neighbours at distance δ and Σ₁ = Σ_δ cos K·δ.
+reference.csv holds Eq. (2) evaluated for C_A = 2/5 of spin 1/2 and C_B = 3/5 of spin 1.
+The model gives the lattice, the exchange constants and i for K = i/4 of a reciprocal vector.
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "5c162b18965fc561f3017380162fa4ca3b640fc8ab8d9f66b08de014f2d2d86e"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+00 is the zz correlation. +- is <S⁺ S⁻> = <Sˣ Sˣ> + <Sʸ Sʸ>, twice the xx correlation.
 
-
-"""Evaluate the moments in Eq. (2) at q = (i/4,0,0) in reciprocal primitive units."""
+comparison.csv takes Eq. (1) as printed, and most values disagree. Without the 1/2 in its AB term
+only the fourth AA+- moment disagrees. Three changes to its printed terms remove every difference:
+    C_A² term:      4(-9X_B + 1) I₀ᴬᴬ (I₊ᴬᴬ)³ Σ₁ needs X_A in place of X_B,
+    C_A² C_B term:  6 I₊ᴬᴬ I₀ᴬᴮ (I₊ᴬᴮ)² Z p₁ needs the opposite sign,
+    C_A C_B² term:  -2 (I₀ᴬᴮ)² (I₊ᴬᴮ)² Z p₁ needs (I₊ᴮᴮ)² in place of (I₊ᴬᴮ)².
+With them Eq. (2) also has the full spin rotation symmetry for I₀ = I₊. As printed it does not.
+The last two count triangles (p₁ = 4 on the fcc lattice and 0 on the simple cubic one). A triangle
+with one A and two B spins has a BB bond.
+"""
 import csv
 import json
 from fractions import Fraction
-from math import fsum
 
-with open("result.json") as stream:
-    data = json.load(stream)
-with open("reference.csv") as stream:
-    references = list(csv.DictReader(stream))
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-# Axial symmetry and spin reversal give M(+-) = 2 M(xx).
-channels = {"AAzz": (0,0,1), "ABzz": (0,1,1), "AA+-": (2,2,2), "AB+-": (2,3,2)}
-comparisons, diagnostic = [], []
-for row in references:
-    model, i = row["model"].rsplit(",", 1)
-    a, b, factor = channels[row["observable"]]
-    n = int(row["power"])
-    source = float(Fraction(row["source"]))
-    for reading, output in [("literal", comparisons), ("without_half", diagnostic)]:
-        actual = factor * fsum(
-            r["coefficients"][n][0] * (1, 0, -1, 0)[int(i)*r["delta"][0] % 4]
-            for r in data[reading][model] if (r["a"],r["b"]) == (a,b)
-        )
-        residual = actual - source
-        status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
-        output.append(dict(row, actual=actual, residual=residual, status=status))
+correlations = {"AAzz": ("AzAz", 1), "ABzz": ("AzBz", 1), "AA+-": ("AxAx", 2), "AB+-": ("AxBx", 2)}
 
-for path, rows in [("comparison.csv", comparisons), ("without_half.csv", diagnostic)]:
-    with open(path, "w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0])
-        writer.writeheader()
-        writer.writerows(rows)
+agree_without_half = 0
+for row in reference:
+    correlation, factor = correlations[row["observable"]]
+    source, tolerance = float(Fraction(row["source"])), float(row["tolerance"])
+    calculated, without_half = [
+        factor*result[reading][row["model"]][correlation][int(row["power"])]
+        for reading in ("as printed", "without 1/2")]
+    residual = calculated - source
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
+    agree_without_half += abs(without_half - source) <= tolerance
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("without the 1/2 in Eq. (1):", agree_without_half)

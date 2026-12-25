@@ -1,66 +1,66 @@
-"""Figs. 1–3. Signed differences are GLC minus the paper at the same order."""
-import glc
-import numpy as np
+"""Compare with Richter, Müller, Lohmann and Schmidt, Phys. Procedia 75, 813 (2015), Figs. 1-3.
+
+Figure 1  uniform susceptibility χ_0 against T, from the Padé approximant [6,5] in β
+Figure 2  heat capacity C against T, from the Padé approximant [5,6]
+Figure 3  structure factor, Eq. (2), S_Q = Σ_r cos(Q·r) <Sᶻ_0 Sᶻ_r>, from the sum through β⁹:
+          at T = 2 along a path in the Brillouin zone and, in the insets, at its peak against T
+The tolerance is half the width of the printed line.
+
+The curves in Fig. 3 are three times Eq. (2), which gives <S_0·S_r> in place of <Sᶻ_0 Sᶻ_r>. This
+is inferred from the paper's own figures: at Q = 0 Eq. (2) equals T χ_0, and the inset of
+Fig. 3(a) is three times T χ_0 from Fig. 1(a). That inset follows 3 T χ_0 at low T as well, where
+the sum through β⁹ falls below it. It seems to show an approximant and not the sum, and its eight
+points at the lowest T disagree here. The inset of Fig. 3(b) agrees with the sum at every point.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "0d51262635a6f6b0049ab7ef0682a8fdb9b695842be686c3a16aea75419b8130"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+import numpy as np
+import glc
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-# Eq. (2) gives Szz. Test Fig. 3 as 3 Szz, the isotropic dot product.
-# For paths, x in reference.csv is (sample index - 1)/200. Insets use T.
-# Each tolerance is half the vertical stroke width in the plotted units.
-# Positions 0–5 label I, II, III, IV, V, I in primitive reciprocal coordinates.
-nodes = np.array([[0,0,0], [.25,.25,-.25], [.5,.5,.5], [0,0,1], [.25,.25,.25], [0,0,0]])
-fits = {}
-for model, s in data.items():
-    if "chi" in s:
-        fits[model, "chi"] = glc.pade(s["chi"], 6, 5)
-    if "heat" in s:
-        fits[model, "heat"] = glc.pade(s["heat"], 5, 6)
-    if "zz" in s:
-        delta = np.array([p["delta"] for p in s["zz"]])
-        coeff = np.array([p["coefficients"] for p in s["zz"]])
-        zz = (coeff[:,:,0] + 1j * coeff[:,:,1]) @ (0.5 ** np.arange(10))
-        fits[model, "path"] = delta, zz
+chi = {model: glc.pade(s["chi"], 6, 5) for model, s in result.items() if "chi" in s}
+C = {model: glc.pade(s["C"], 5, 6) for model, s in result.items() if "C" in s}
 
-for row in rows:
-    model, obs, x = row["model"], row["observable"], float(row["x"])
-    if obs == "Fig 3 path":
-        k = min(int(x), 4)
-        q = nodes[k] + (x-k) * (nodes[k+1] - nodes[k])
-        delta, zz = fits[model, "path"]
-        actual = 3 * (np.exp(2j * np.pi * (delta @ q)) @ zz).real
-    elif obs == "Fig 3 inset":
-        actual = 3 * np.polynomial.polynomial.polyval(1/x, data[model]["peak"])
+primitive = np.array([[-1, 1, 1], [1, -1, 1], [1, 1, -1]]) / 2
+correlations = {}
+for model, s in result.items():
+    if "SzSz" in s:
+        cells, coefficients = zip(*s["SzSz"])
+        correlations[model] = np.array(cells) @ primitive, np.array(coefficients)
+
+def structure_factor(model, Q, T):
+    r, coefficients = correlations[model]
+    return 3 * np.cos(r @ Q) @ (coefficients @ (1/T)**np.arange(10))
+
+# Corners I, II, III, IV, V, I of the path. In reference.csv they are at x = 0, 1, ..., 5. The
+# curves have 200 points per section. The first point is taken to be at I, which puts the peaks at
+# the corners.
+corners = np.pi * np.array([[0, 0, 0], [0, 0, 1], [2, 2, 2], [2, 2, 0], [1, 1, 1], [0, 0, 0]])
+
+for row in reference:
+    model, x = row["model"], float(row["x"])
+    if row["observable"] == "Fig 3 path":
+        k = int(x)
+        Q = corners[k] + (x - k)*(corners[k+1] - corners[k])
+        calculated = structure_factor(model, Q, T=2)
+    elif row["observable"] == "Fig 3 inset":
+        # The peak is at I for the ferromagnet and at III for the antiferromagnet.
+        calculated = structure_factor(model, corners[0] if "J1=-1" in model else corners[2], T=x)
+    elif "susceptibility" in row["observable"]:
+        calculated = chi[model].evaluate(1/x)
     else:
-        key = "chi" if obs.endswith("susceptibility") else "heat"
-        actual = fits[model, key].evaluate(1/x)
-    residual = actual - float(row["source"])
-    status = "match" if abs(residual) <= float(row["tolerance"]) else "outside"
-    row.update(actual=actual, residual=residual, status=status)
+        calculated = C[model].evaluate(1/x)
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

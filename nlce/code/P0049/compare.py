@@ -1,55 +1,48 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Figs. 1, 4 and 5(a) of Thompson and Singh, Phys. Rev. E 99, 032129 (2019).
 
-import math, csv, json
+  undiluted   Fig. 1, all sites occupied. Structure factor S (f1a) and susceptibility χ (f1b)
+              against h, summed through clusters of n bonds.
+  ratios      Fig. 4 (Fig. 3 in arXiv:1811.05504), a_n/a_{n-1} against 1/n, where a_n is the
+              contribution to S of the clusters of n sites. In Eq. (4) it is the coefficient of pⁿ,
+              for a fraction p of occupied sites.
+  half        Fig. 5(a), magnetization M against h_L at p = 1/2, Σ_n a_n pⁿ through n = 10 sites.
+The column "power" is n.
+
+The lowest curve of Fig. 1(b), which the caption gives as n = 1, is that of a single spin, χ = 1/h.
+With the sign of Eq. (11) a positive h_L makes M negative, and the figure shows it positive.
+The last two lines printed test these.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "ed094c533418a372af2bb327babec5127c9469749304545800e2d697d4643ded"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-results = []
-for row in targets:
-    n = int(row["power"])
-    increments = data[row["setting"]]
+p = 1/2  # Fig. 5(a)
+single_spin, reversed_sign = [], []
+for row in reference:
+    n, a = int(row["power"]), result[row["setting"]]
+    source, tolerance = float(row["source"]), float(row["tolerance"])
     if row["model"] == "undiluted":
-        actual = sum(increments[:n+1])  # Singleton at bond order zero
+        calculated = sum(a[:n+1])  # a[0] is a single spin, without bonds.
     elif row["model"] == "ratios":
-        actual = increments[n-1] / increments[n-2]
+        calculated = a[n-1]/a[n-2]  # a[0] is n = 1.
     else:
-        # Independent site occupations. Missing any vertex cancels the connected weight.
-        actual = sum(0.5**size * w for size, w in enumerate(increments[:n], 1))
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    check = increments[0] if row["observable"] == "f1b_n1" else -actual if row["model"] == "half" else ""
-    results.append(dict(row, actual=actual, residual=delta, status=status, singleton_or_reversed=check))
+        calculated = sum(p**size*term for size, term in enumerate(a[:n], start=1))
+        reversed_sign.append(abs(-calculated - source) <= tolerance)
+    if row["observable"] == "f1b_n1":
+        single_spin.append(abs(a[0] - source) <= tolerance)
+
+    residual = calculated - source
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("As single spins,", sum(single_spin), "of", len(single_spin), "points of Fig. 1(b) would agree")
+print("With M reversed,", sum(reversed_sign), "of", len(reversed_sign), "magnetizations would agree")

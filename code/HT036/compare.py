@@ -1,47 +1,31 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Tsuboi and Shiroishi, J. Phys. A 38, L363 (2005), Table I.
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "233e3902e77496a2b2c94e446b963b22004128c621c9228549ae133246dda561"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Table I. P(3) in powers of J/T with Pauli matrices and zero field."""
+The table lists the coefficients p_k(3) at zero field in  P(3) = Σ_k p_k(3) (J/T)ᵏ.
+Both sides are exact fractions and have to be equal.
+"""
 import csv
 import json
 from fractions import Fraction
 
 with open("result.json") as f:
     result = json.load(f)
-with open("reference.csv") as f, open("comparison.csv", "w", newline="") as output:
-    rows = csv.DictReader(f)
-    writer = csv.DictWriter(output, rows.fieldnames + ["actual", "residual", "status"])
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+# P(3) = 1/8 + <Sᶻ_1 Sᶻ_2> + <Sᶻ_1 Sᶻ_3>/2, and the energy per spin is 3 <Sᶻ_1 Sᶻ_2>.
+# result.json has series in 4J/T, so the coefficient of (J/T)ᵏ gets a factor 4ᵏ.
+P3 = [4**k * (Fraction(energy)/3 + Fraction(c13)/2)
+      for k, (energy, c13) in enumerate(zip(result["energy"], result["S1 S3"]))]
+P3[0] += Fraction(1, 8)
+
+for row in reference:
+    calculated = P3[int(row["power"])]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    for row in rows:
-        n = int(row["power"])
-        # Odd spin moments vanish. Each nearest pair contributes half of E/3.
-        nn = Fraction(result["energy"][n])/3
-        next_nn = Fraction(result["zz2"][n])
-        actual = Fraction(int(n == 0), 8) + 4**n*(nn + next_nn/2)
-        residual = actual - Fraction(row["source"])
-        status = "match" if residual == 0 else "difference"
-        writer.writerow(dict(row, actual=actual, residual=residual, status=status))
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

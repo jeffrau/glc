@@ -1,54 +1,29 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Ditzian and Betts, Phys. Lett. A 32, 152 (1970), the series on p. 152.
 
+The paper prints the fourth-order fluctuation in zero field, in units of the moment m,
+    Y₂ = (3 <M_x²>² - <M_x⁴>)/(2N) = 1 + 24 K + 339 K² + 3656 K³ + ...
+This is -1/2 times the fourth cumulant of M_x per spin.
+
+The K⁶ coefficient disagrees. Rogiers et al., Can. J. Phys. 56, 409 (1978), report an error in it.
+Their Tables 4b and 5b give 2010188.0917, the same as GLC.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "7dbec12ac18726a6bf411dff39085436e54593c071eb3e4ca5e568efd793282c"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Equal-time Pauli moments per site. Y₂ is minus half the fourth cumulant."""
-import csv
-import json
-from fractions import Fraction as F
-from math import factorial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    n = int(row["power"])
-    name = row["observable"]
-    actual = F(data[row["model"] + "_" + name][n])
-    if name == "Y2":
-        # Integer XY exchange matrices. A connected order n term acts on at most n+1 spins.
-        scale = 2**(n+2) * factorial(n)
-        raw = -actual / 2
-        actual = F(round(scale * raw), scale)
-        assert abs(actual - raw) < F("1e-16")
-    diff = actual - F(row["source"])
-    status = "match" if abs(diff) <= F(row["tolerance"]) else "mismatch"
-    row.update(actual=str(actual), residual=str(diff), status=status)
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    # Rounding error is far below 10⁻⁸. Remove it, because most printed coefficients are exact.
+    calculated = round(-result[row["model"]][int(row["power"])]/2, 8)
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

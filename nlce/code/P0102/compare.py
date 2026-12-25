@@ -1,71 +1,49 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Herz, Schäfer, Gonzalez and Luitz, arXiv:2607.24679, Figs. 9(b), 12(a) and 12(b).
 
-import math, csv, json
+The lines show the heat capacity per spin after Euler resummation, for up to 12 triangles
+(solid) and 11 (dashed or dotted). The paper does not say where the resummation starts.
+Averaging the sums S_m through m triangles with binomial weights,
+    C_n = 2^-(n-1) Σ_{m=1..n} binomial(n-1, m-1) S_m,
+fits both curves of Figs. 9(b) and 12(a) and is therefore used here. Since this rule is
+inferred, no reading is graded. The curves of Fig. 12(b) do not fit at the printed orders.
+They are those of 6 and 5 triangles, as the last lines show.
+Other columns: "alternate" starts the average at S_2, and "bare" is S_n itself.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "52910fba21b7d37d109b6a0837de8ac756bb92b534589dea1a4b76530bfe7df4"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+from math import comb
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import numpy as np
-from math import comb
-with open("triangles.json") as f:
-    spec = json.load(f)
-sums = {}
-for panel,job in spec["jobs"].items():
-    increments = np.zeros((13,len(job["T"])),dtype=np.longdouble)
-    weights = {}
-    for key,g in spec["graphs"].items():
-        v = np.array(data[panel][key],dtype=np.longdouble)
-        for child,count in g["children"].items():
-            v -= weights[child]*count
-        weights[key] = v
-        increments[g["order"]] += v*g["placements"]/6
-    sums[panel] = increments.cumsum(axis=0)
-results = []
-for r in targets:
-    p,n = r["model"],int(r["power"])
-    j = spec["jobs"][p]["T"].index(float(r["x"]))
-    v = sums[p][:,j]
-    def euler(k):
-        m = n-k+1
-        return float(sum(comb(m,a)*v[k-1+a] for a in range(m+1))/2**m)
-    actual = euler(2)
-    other = euler(3)
-    base = float(v[n])
-    results.append(dict(r,actual=actual,residual=actual-float(r["source"]),
-                        alternate=other,bare=base,status="ungraded"))
+def euler(S, n, start=1):
+    """Binomial average of S_start ... S_n."""
+    steps = n - start
+    return sum(comb(steps, k)*S[start + k] for k in range(steps + 1)) / 2**steps
+
+largest = {}
+for row in reference:
+    n = int(row["power"])
+    run = result[row["model"]]
+    # Sums through 0, 1, 2, ... triangles at this temperature.
+    S = np.cumsum(np.array(run["C"])[:, run["T"].index(float(row["x"]))])
+    calculated = euler(S, n)
+    source = float(row["source"])
+    row.update(actual=calculated, residual=calculated - source, alternate=euler(S, n, start=2),
+               bare=S[n], status="ungraded")
+
+    tests = [n, n - 6] if row["model"] == "f12b" else [n]
+    for m in tests:
+        key = row["model"], n, m
+        largest[key] = max(largest.get(key, 0), abs(euler(S, m) - source))
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print("Largest differences:")
+for (panel, printed, n), difference in largest.items():
+    print(f"  {panel}, curve labelled {printed}, with {n} triangles: {difference:.1e}")

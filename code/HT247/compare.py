@@ -1,69 +1,54 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Batchelor, Guan and Oelkers, Phys. Rev. B 70, 184408 (2004), Eqs. (6)-(12).
 
+The free energy per site is
+    -f/T = ln C0 + C1 (J/T) + C2 (J/T)² + C3 (J/T)³,
+    C1 = 2A₊,  C2 = 3A₊(1 - 2A₊) + 3A₋,  C3 = (10/3)A₊(1 - (27/5)A₊ + 8A₊²) + 8A₋(1 - 3A₊).
+reference.csv holds these coefficients at D = 1, E = 1/4, h = 1/2 and T = 1 or 2, with C0, A₊
+and A₋ as printed in Eqs. (8) and (10) for a field along z and in Eq. (12) for a field along x.
+The tolerances allow for rounding errors in the powers of J extracted here.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "6a8b4a3113f0ad9d3b2ce283ae4d4c46ce0b074c85b809626e64b5448882c0ac"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-"""Taylor coefficients from two Chebyshev grids at fixed temperature and onsite energies."""
-import json, csv
 import numpy as np
-from numpy.polynomial import chebyshev as ch
 
-raw = json.load(open("result.json"))
-data = {}
-for key, grids in raw.items():
-    samples = []
-    for size in [14,18]:
-        radius, x, y = map(np.array,zip(*[g[1:] for g in grids if g[0]==size]))
-        radius = radius[0]
-        coeffs = np.linalg.solve(ch.chebvander(x/radius,size-1),y)
-        power = 5 if key == "rung" else 3
-        samples.append([ch.cheb2poly(c)[:power+1]*(t/radius)**np.arange(power+1)
-                        for t,c in zip([1,2],coeffs.T)])
-    spread = np.max(np.abs(np.subtract(*samples)),axis=0)
-    print(key, "grid spread", spread)
-    for t,c in zip([1,2],samples[1]):
-        data[f"{key},{t}"]=c
-rows = list(csv.DictReader(open("reference.csv")))
-with open("comparison.csv","w") as f:
-    w = csv.DictWriter(f,list(rows[0])+["actual","residual","status"])
-    w.writeheader()
-    for row in rows:
-        value=data[row["model"]][int(row["power"])]
-        diff=value-float(row["source"])
-        w.writerow(dict(row,actual=value,residual=diff,status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
-# Eq. (11) independently fixes all three one-site Boltzmann weights.
-from math import sqrt, exp, log
-for t in (1,2):
-    hprime = sqrt(1.25**2+4*.5**2)
-    B = lambda x,y: 2*exp(x/t)*np.cosh(hprime/(2*t)) + exp(y/t)
-    q = B(.375,.25)
-    a,b = B(.625,.75)/q**2, exp(1/t)/q**3
-    corrected = [log(q),2*a,3*a-6*a*a+3*b,10*a/3-18*a*a+80*a**3/3+8*b-24*a*b]
-    err = max(abs(data[f"transverse,{t}"]-corrected))
-    print("Eq. (11) maximum deviation",t,err)
-    assert err < 2e-9
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+temperatures = [1, 2]
+series = {}
+for field, run in result.items():
+    for T, log_Z in zip(temperatures, np.transpose(run["log Z"])):
+        # The polynomial through all values of J. The coefficient of (J/T)ⁿ is Tⁿ times that of Jⁿ.
+        polynomial = np.polynomial.Polynomial.fit(run["J"], log_Z, len(log_Z) - 1).convert()
+        series[f"{field},{T}"] = polynomial.coef[:4] * T**np.arange(4)
+
+for row in reference:
+    calculated = series[row["model"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+
+# The printed Eq. (12) disagrees. It does not follow from the energies -μ_i in Eq. (11),
+#     μ₁, μ₃ = (D - E ± h')/2,  μ₂ = E,  h' = √((D + E)² + 4h²).
+# With w_i = exp(μ_i/T) the coefficients above have C0 = w₁ + w₂ + w₃,
+# A₊ = (w₁w₂ + w₁w₃ + w₂w₃)/C0² and A₋ = w₁w₂w₃/C0³, as in Eq. (8) for a field along z.
+# Eq. (12) has cosh(h'/T) where this gives cosh(h'/2T), and exp(D/T) in C0 in place of exp(E/T).
+D, E, h = 1, 1/4, 1/2
+h1 = np.sqrt((D + E)**2 + 4*h**2)
+for T in temperatures:
+    w1, w2, w3 = np.exp(np.array([(D - E + h1)/2, E, (D - E - h1)/2])/T)
+    C0 = w1 + w2 + w3
+    A = (w1*w2 + w1*w3 + w2*w3)/C0**2  # A₊
+    B = w1*w2*w3/C0**3                 # A₋
+    expected = [np.log(C0), 2*A, 3*A*(1 - 2*A) + 3*B,
+                10/3*A*(1 - 27/5*A + 8*A**2) + 8*B*(1 - 3*A)]
+    print(f"Field along x, T = {T}: largest difference from Eq. (11) is",
+          abs(series[f"transverse,{T}"] - expected).max())

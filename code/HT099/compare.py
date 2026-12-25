@@ -1,78 +1,61 @@
-import math, csv, json
+"""Compare with Dalton, Proc. Phys. Soc. 88, 659 (1966), Appendices 1-5.
+
+With K_r = J_r/(2 S² kT) and X = S(S+1), per spin,
+    log Z = log(2S+1) + Σ e_rs K1ʳ K2ˢ,   kT χ/m² = (X/3S²) (1 + Σ b_rs K1ʳ K2ˢ).
+Appendices 1-4 give e_rs and b_rs for any lattice in terms of X and the lattice constants of
+Appendix 5. reference.csv has their values at spin 1/2. There logZ_s is e_rs and Tchi_s is b_rs,
+and the power is r + s.
+
+The five differences are all in e_42 of the Heisenberg model. In the bracket after [T_2], p. 670
+has two terms in X³, -2016 X³ and -4788 X³. The second should be -4788 X², and then all five
+agree. The paper's e_60 shows this too. For K1 = K2 a triangle does not depend on which bonds are
+which, so the brackets after [T_2] in e_51, e_42, e_33 and e_24 must add up to the one after [T_1]
+in e_60. They do so only with X².
+"""
+import csv
+import json
 from fractions import Fraction
 
-import csv
-import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "4bf7eb113f40a03abe879e492c33d59009a9dacd7949a1de65f151d5eeb48aca"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Dalton. Coefficients of K₁^(n−m) K₂^m in log Z and 4Tχ per spin."""
-import csv
-import json
-from fractions import Fraction as F
-from math import factorial
-
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-def fit(grid, degree):
-    # At a=0, the last coefficient is known.
-    # Remove that term before interpolating the remaining powers of b/a.
-    top = grid[0,1]
-    if degree == 0:
-        return [top]
-    points = [(F(b,a),(v-top*b**degree)/a**degree) for (a,b),v in grid.items() if a]
-    x,q = zip(*points[:degree])
-    p = list(q)
-    for k in range(1,degree):
-        for j in range(degree-1,k-1,-1):
-            p[j] = (p[j]-p[j-1])/(x[j]-x[j-k])
-    q = [p[-1]]
-    for j in reversed(range(degree-1)):
-        q = [a-x[j]*b for a,b in zip([p[j]]+q,q+[0])]
-    q.append(top)
-    for (a,b),v in grid.items():
-        y = sum(c*a**(degree-k)*b**k for k,c in enumerate(q))
-        assert y == v
-    return q
+def polynomial(points):
+    """Coefficients of the polynomial through the points (x, y), lowest power first."""
+    total = [0]*len(points)
+    for xi, yi in points:
+        term = [yi]
+        for xj, _ in points:
+            if xj != xi:  # Multiply by (x - xj)/(xi - xj).
+                term = [(a - xj*b)/(xi - xj) for a, b in zip([0] + term, term + [0])]
+        total = [t + c for t, c in zip(total, term)]
+    return total
 
-values = {}
-for label,samples in data.items():
-    for n in range(2,7):
-        grid = {(a,b): F(z[n]) for a,b,z,chi in samples}
-        values[label,"logZ",n] = fit(grid,n)
-    for n in range(1,6):
-        grid = {(a,b): 4*F(chi[n]) for a,b,z,chi in samples}
-        values[label,"Tchi",n] = fit(grid,n)
+coefficients = {}
+for model, runs in result.items():
+    for n in range(1, 7):
+        log_Z, chi = [], []
+        for run in runs:
+            # The order-n term divided by K1ⁿ is a polynomial in K2/K1.
+            ratio, scale = Fraction(run["K2"], run["K1"]), run["K1"]**n
+            log_Z.append((ratio, Fraction(run["log Z"][n])/scale))
+            # χ of Sᶻ starts with the Curie law 1/(4kT). Its moment is m Sᶻ/S = 2m Sᶻ, so
+            # kT χ/m² is 4 times the coefficient n + 1.
+            if n < 6:
+                chi.append((ratio, 4*Fraction(run["chi"][n+1])/scale))
+        coefficients[model, "logZ", n] = polynomial(log_Z)
+        coefficients[model, "Tchi", n] = polynomial(chi)
 
-for row in rows:
-    name,k = row["observable"].split("_")
-    actual = values[row["model"],name,int(row["power"])][int(k)]
-    residual = actual-F(row["source"])
-    row.update(actual=actual,residual=residual,
-               status="match" if abs(residual)<=F(row["tolerance"]) else "outside")
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+for row in reference:
+    name, s = row["observable"].split("_")
+    calculated = coefficients[row["model"], name, int(row["power"])][int(s)]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

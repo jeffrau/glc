@@ -1,41 +1,52 @@
-"""Minakawa, Nasu and Koga. Set Jy = 0, Jz = 1 and Jx = λ."""
+"""Minakawa, Nasu and Koga, Phys. Rev. B 99, 104408 (2019). Kitaev honeycomb model for spin S.
+
+    H = -Jx Σ_<ij>_x Sˣ_i Sˣ_j - Jy Σ_<ij>_y Sʸ_i Sʸ_j - Jz Σ_<ij>_z Sᶻ_i Sᶻ_j
+For Jx, Jy << Jz a z bond has two low states, |S,S> and |-S,-S>, the two states of a
+pseudospin σ. For integer S they are first coupled at order 4S, by a field:
+    H_eff = -J_eff Σ_r σˣ_r,  Eqs. (12) and (14), r = z bonds.
+Here J_eff is found for Jy = 0 and Jz = 1, in powers of Jx. Without y bonds the lattice
+separates into chains of alternating z and x bonds.
+
+A rotation of both spins of a z bond by π about x takes |a,b> to |-a,-b> and leaves H
+unchanged. Even states have σˣ = 1 and odd states σˣ = -1. With every z bond even, or every
+one odd, the ground state at Jx = 0 is unique and the energy can be expanded.
+"""
 import json
-from math import sqrt
+import numpy as np
 import glc
 
-# Eq. (5). A π rotation of both integer spins around x reverses both z projections.
-def dimer(s, parity):
-    m = range(-s, s+1)
-    states = [(a,b) for a in m for b in m if (a,b) > (0,0)]
+def z_bond(S, parity):
+    """Spins A and B of a z bond, for the states even (1) or odd (-1) under the rotation."""
+    m = np.arange(-S, S + 1)
+    Sz = np.diag(m)
+    # <m|Sˣ|m'> = ½ √(S(S+1) - m m') if m and m' differ by one.
+    Sx = np.where(abs(m[:, None] - m) == 1, np.sqrt(S*(S+1) - np.outer(m, m))/2, 0)
+    one = np.eye(2*S + 1)
+
+    # The states |a,b> are listed in order, so |-a,-b> is the same distance from the end.
+    # The state in the middle is |0,0>, which is even.
+    states = np.eye((2*S + 1)**2)
+    middle = len(states)//2
+    basis = (states[middle+1:] + parity*states[:middle][::-1]) / np.sqrt(2)
     if parity == 1:
-        states.append((0,0))  # The fixed state is even.
+        basis = np.vstack([basis, states[middle]])
 
-    def sx(i, j):
-        return sqrt(s*(s+1) - i*j)/2 if abs(i-j) == 1 else 0
-
-    # Use the normalized combinations of |a,b> and parity times |−a,−b>.
-    def element(u, v, i):
-        a, b = u[i], u[1-i]
-        c, d = v[i], v[1-i]
-        norm = sqrt((1+(u==(0,0)))*(1+(v==(0,0))))
-        return (sx(a,c)*(b==d) + parity*sx(a,-c)*(b==-d))/norm
-
-    h0 = [[-a*b if (a,b)==v else 0 for v in states] for a,b in states]
-    x = {side: [[element(u,v,i) for v in states] for u in states]
-         for i,side in enumerate("AB")}
-    return glc.local_space(h0, x, physical_spins=2)
+    def matrix(operator):
+        return (basis @ operator @ basis.T).tolist()
+    return glc.local_space(matrix(-np.kron(Sz, Sz)), {"SxA": matrix(np.kron(Sx, one)),
+                                                      "SxB": matrix(np.kron(one, Sx))})
 
 data = {}
-for spin in (1, 2, 3):
-    # Without y bonds the honeycomb is a set of independent x-z chains.
-    for name, parity in [("plus",1), ("minus",-1)]:
+for S in [1, 2, 3]:
+    data[S] = {}
+    for sector, parity in [("even", 1), ("odd", -1)]:
         cell = glc.unit_cell([1])
-        site = cell.add_site([0])
-        model = glc.model(cell, sites={site:dimer(spin,parity)})
-        model.add_product(site, "B", site, "A", [1], -1)
-        # The first splitting of the uniform sectors occurs at order 4S.
-        result = glc.local_product(model, order=4*spin).run(threads=3)
-        data[f"{spin}_{name}"] = result.energy_per_cell.coefficients
+        site = cell.add_site([0])  # one z bond
+        model = glc.model(cell, sites={site: z_bond(S, parity)})
+        # An x bond joins spin B to spin A of the next z bond.
+        model.add_product(site, "SxB", site, "SxA", [1], -1)
+        result = glc.local_product(model, order=4*S).run(threads=8)
+        data[S][sector] = result.energy_per_cell.coefficients  # per z bond
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

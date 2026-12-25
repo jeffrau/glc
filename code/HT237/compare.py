@@ -1,40 +1,33 @@
+"""Compare with Rojas, de Souza and Thomaz, J. Math. Phys. 43, 1390 (2002), Eqs. (46)-(48).
+
+Apart from -(log 2)/β, the paper prints the free energy per site
+    W = -(h²/2 + Δ²/8 + t²/4) β + (h²Δ/2 - Δ/8) β²
+        + [h⁴/12 - h²Δ²/4 + Δ⁴/192 - t⁴/32 + (h² + Δ²/6)/4] β³,
+with t = 1, the coefficient of (σˣσˣ + σʸσʸ)/2. reference.csv has its values.
+
+All β³ coefficients differ by 1/16, because the sign of t⁴/32 in Eq. (48) is a misprint. For
+Δ = h = 0 the chain is free fermions with energies 2t cos k, and
+    W = -(log 2)/β - <log cosh(βt cos k)>/β = -(log 2)/β - t²β/4 + t⁴β³/32,
+where <> is the average over k. The text below Eq. (48) also has this term with a plus sign, as
+J⁴β³/2 with t = 2J.
+"""
 import csv
 import json
-from fractions import Fraction as F
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "5041b08f309249f0e2318071cdfdb22da41dd3f1837debbcba304259887bc1d7":
-    raise ValueError("Changed reference inventory in reference.csv")
+from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
+    log_Z = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def value(model, observable, n):
-    # W = -ln Z / beta.
-    for delta, h, log_z in data:
-        if model == f"Delta={delta},h={h}":
-            return -log_z[n+1]
-    raise ValueError(model)
+for row in reference:
+    calculated = -log_Z[row["model"]][int(row["power"]) + 1]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

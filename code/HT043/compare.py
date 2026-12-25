@@ -1,54 +1,33 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Rogiers, Lookman, Betts and Elliott, Can. J. Phys. 56, 409 (1978).
 
+Tables 3a and 3b list ā_n in  ln Z/N = ln 2 + Σ ā_n Kⁿ/n!,  Eq. [6.2],  named Z in reference.csv.
+Tables 4a and 4b list c̄_n in  Y = Σ c̄_n Kⁿ/n!,  Eq. [7.9].
+ln Z is calculated in rational arithmetic and has to agree exactly.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "fcd18f60eadb3a71f1cba1f03c39d65e1bf045fbbe98d9cd21ff8b537c544b8f"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Compare derivatives at K = 0 at identical powers."""
-import csv, json
 from fractions import Fraction
 from math import factorial
 
 with open("result.json") as f:
-    series = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    model, observable, n = row["model"], row["observable"], int(row["power"])
-    value = series[model+'_'+observable][n]
-    value = factorial(n) * (Fraction(value) if observable == 'Z' else value)
-    expected = Fraction(row["source"])
-    tol = Fraction(row["tolerance"])
-    if tol == 0:
-        value = Fraction(value)
-        residual = value - expected
-    else:
-        value = float(Fraction(value))
-        residual = value - float(expected)
-    row.update(actual=str(value), residual=str(residual),
-               status="match" if abs(residual) <= tol else "outside")
+    reference = list(csv.DictReader(f))
+
+series = {}
+for lattice, run in result.items():
+    series[lattice, "Z"] = [Fraction(c) for c in run["ln Z"]]
+    series[lattice, "Y"] = run["Y"]
+
+for row in reference:
+    n = int(row["power"])
+    calculated = factorial(n) * series[row["model"], row["observable"]][n]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

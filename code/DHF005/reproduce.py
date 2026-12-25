@@ -1,29 +1,37 @@
-"""Spin-S bilayer Heisenberg models: Mean-field arguments and numerical calculations"""
-import json
+"""Gelfand, Zheng, Hamer and Oitmaa, Phys. Rev. B 57, 392 (1998), cond-mat/9705201.
 
+Spin-S Heisenberg antiferromagnet on two square layers α = 1, 2, one above the other,
+    H = J1 Σ_α Σ_<ij> S_{α,i}·S_{α,j} + J2 Σ_i S_{1,i}·S_{2,i}.
+Expansion in λ = J1/J2 about isolated interlayer dimers, with J2 = 1: ground-state energy,
+triplet gap at (π, π) and antiferromagnetic susceptibility, for S = 1/2 to 4.
+"""
+import json
 import glc
 
-# The two layers have opposite signs within a rung. The wavevector alternates between rungs.
-data = {}
 cell = glc.unit_cell([1, 0], [0, 1])
-a, b = [cell.add_site([0, 0]) for _ in range(2)]
-for name, spin, order in [('dimer_bilayer_1', 0.5, 7), ('dimer_bilayer_2', 1, 7), ('dimer_bilayer_3', 1.5, 7),
- ('dimer_bilayer_4', 2, 7), ('dimer_bilayer_5', 2.5, 7), ('dimer_bilayer_6', 3, 7),
- ('dimer_bilayer_7', 3.5, 7), ('dimer_bilayer_8', 4, 7), ('bil9_dimer_bilayer_2', 1, 9)]:
-    model = glc.model(cell, spin=spin)
-    model.add_exchange(a, b, [0, 0], 1)
-    model.add_exchange(a, a, [1, 0], 1)
-    model.add_exchange(b, b, [1, 0], 1)
-    model.add_exchange(a, a, [0, 1], 1)
-    model.add_exchange(b, b, [0, 1], 1)
-    # Allow more than 100,000 clusters at this order.
-    # Batch equivalent supports together to reuse finite-cluster solutions.
-    limits = dict(worker_batch_size=4096, max_clusters=3_000_000)
-    calc = glc.local_product(model, order=order, blocks=[[a, b]], limits=limits)
+top, bottom = cell.add_site([0, 0]), cell.add_site([0, 0])
+
+data = {}
+for twice_S in range(1, 9):
+    model = glc.model(cell, spin=twice_S/2)
+    model.add_exchange(top, bottom, [0, 0], 1)
+    for shift in [[1, 0], [0, 1]]:
+        for site in (top, bottom):
+            model.add_exchange(site, site, shift, 1)
+
+    # Table I goes to order 9 for S = 1 and to order 7 or less for S = 2, 3 and 4.
+    # The polynomials of the appendix stop at order 7.
+    calc = glc.local_product(model, blocks=[[top, bottom]], order=9 if twice_S == 2 else 7)
     calc.add_excitations()
-    calc.add_static_response(glc.spin("z", weights=[1, -1]), wavevector=[0.5, 0.5])
-    # Distribute independent clusters across workers.
-    data[name] = calc.run(threads=14).to_dict()
+    # The field alternates between the layers and, with k = (π, π), within each layer.
+    calc.add_static_response(glc.spin("z", weights=[1, -1]), wavevector=[1/2, 1/2])
+    result = calc.run(threads=8)
+
+    triplet, = result.branches([1/2, 1/2])
+    data[f"dimer_bilayer_{twice_S}"] = {
+        "energy": result.energy.coefficients,
+        "gap": triplet.energy.coefficients,
+        "chi": result.static_response().susceptibility.coefficients}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

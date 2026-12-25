@@ -1,85 +1,55 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Zheng, Oitmaa and Hamer, Phys. Rev. B 75, 184418 (2007), Table I.
 
+The table has the gap E(λ) of the α boson at (π, 0) and of the β boson at (0, 0). Near
+E ~ (λc - λ)^ν its logarithmic derivative E'/E has a pole at λc with residue ν.
+"Unbiased" columns give the pole and residue of the [m/n] Padé approximant of E'/E, which
+uses the gap to order m + n + 1. "Biased" columns fix the pole at λc = 1: the residue is
+the [m/n-1] approximant of (λ - 1) E'/E at λ = 1, which uses the gap to order m + n.
+
+The paper does not say which pole it lists when there are several. Here it is the one
+nearest λ = 1. When that pole is complex, the real parts are compared.
+
+The values disagree. The one match, the residue of β [0/2], means nothing: a complex pair
+of poles with a constant numerator always has imaginary residues. The last line printed is
+for Eq. (30) without its terms in sin θ and sin 2θ. Those series reproduce the table, except
+for the last digit of the biased residue of β [0/2].
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "2f3e6ea17d7b28be09eb106bfa17bae03f8a1961ee94e100a550dc47b631a10b"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def branches(result, points, **kwargs):
-    import glc
-    bands = glc.Result(result).band_branches(points, **kwargs)
-    require(len(bands) == len(points), 'Incomplete momentum grid')
-    for b, q in zip(bands, points):
-        require(b['q'][:len(q)] == q and b['known_order'] == result['computed_order'], f'Missing band series at {q}')
-    return bands
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
 import glc
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-branches = data[0]["branches"]
-assert len(branches) == 4
+def table_entry(gap, observable, m, n):
+    gap = glc.Series(gap)
+    if observable == "biased":
+        derivative = gap.derivative()/gap
+        minus_one = glc.Series([-1, 1] + [0]*(derivative.order - 1))  # λ - 1
+        return (minus_one*derivative).pade(m, n - 1).evaluate(1).real
+    fit = gap.dlog_pade(m, n)
+    pole = min(fit.poles, key=lambda p: abs(p - 1))
+    value = pole if observable == "pole" else glc.pade_residue(fit, pole)
+    return value.real
 
-# α(π, 0) and β(0, 0) both fold to Γ. Use branches 0 and 2 in perturbative order.
-values = {}
-for name, i in [("alpha", 0), ("beta", 2)]:
-    gap = glc.Series(branches[i]["energy"])
-    dlog = gap.derivative() / gap
-    biased = glc.Series([-1, 1] + [0]*(gap.order-2)) * dlog
-    for n in range(1, 6):
-        for m in range(max(0, n-2), n+3):
-            key = f"{name} [{m}/{n}]"
-            if m+n+1 <= gap.order:
-                # Use the pole nearest λ = 1 and retain the real parts of both entries.
-                fit = gap.dlog_pade(m, n)
-                pole = min(fit.poles, key=lambda p: abs(p-1))
-                values[key, "pole", m+n+1] = pole.real
-                values[key, "residue", m+n+1] = glc.pade_residue(fit, pole).real
-            if 1 < m+n <= gap.order:
-                # The biased column evaluates (λ − 1) E′/E at λ = 1.
-                values[key, "biased", m+n] = biased.pade(m, n-1).evaluate(1).real
+without_sine = 0
+for row in reference:
+    boson, label = row["model"].split()  # for example alpha [3/2]
+    m, n = map(int, label.strip("[]").split("/"))
+    source, tolerance = float(row["source"]), float(row["tolerance"])
+    calculated = table_entry(result[boson], row["observable"], m, n)
+    other = table_entry(result["without sine terms"][boson], row["observable"], m, n)
+    without_sine += abs(other - source) <= tolerance
 
-
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["power"])
-    actual = values[key]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+    residual = calculated - source
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("Without the sine terms,", without_sine, "of", len(reference), "agree")

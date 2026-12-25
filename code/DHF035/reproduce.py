@@ -1,47 +1,48 @@
-import json, glc
-outputs = {}
-"""Triangular transverse Ising model, Table I. Expand about the polarized state."""
+"""Hamer, Oitmaa and Zheng, Phys. Rev. B 74, 174428 (2006), Table I.
+
+Transverse Ising model on the triangular lattice, with nearest neighbours <ij> and Pauli matrices σ:
+  disordered phase, Eq. (20)   H = Σ_i (1 - σᶻ_i) - λ Σ_<ij> σˣ_i σˣ_j,  expanded in λ
+  ordered phase, Eq. (21)      H = Σ_<ij> (1 - σᶻ_i σᶻ_j) - x Σ_i σˣ_i,  expanded in x = 1/λ
+Energy E(k) of one flipped spin in both phases. In the disordered phase also its spectral weights
+S_1p^xx(k) and S_1p^yy(k), the part of the structure factor of S = σ/2 that comes from states with
+one flipped spin.
+"""
+import json
 from math import sqrt
+import glc
 
-cell = glc.unit_cell([1,0,0], [0.5,sqrt(3)/2,0], [0,0,2], dimension=2, coordinates="fractional")
-cell.add_site([0,0,0])
-# Γ, K and M in reciprocal lattice units, in the column order of Table I.
-q = [[0,0], [2/3,1/3], [0.5,0.5]]
+cell = glc.unit_cell([1, 0], [1/2, sqrt(3)/2])
+cell.add_site([0, 0])
+bonds = glc.neighbours(cell)
 
-# Pauli exchange and field have factors of four and two. The probes measure spin.
-model = glc.model(cell, spin=0.5, field=[0,0,2])
-model.add_exchange(glc.neighbours(cell), [[-4,0,0], [0,0,0], [0,0,0]])
-# Order ten needs more than the default 100,000 symmetry representatives.
-calc = glc.high_field(model, order=10, symmetry=True, limits=dict(max_clusters=3_000_000))
-calc.add_excitations(momenta=q)
+# The paper's k = (0, 0), (4π/3, 0) and (π, π/√3), in units of the reciprocal lattice vectors.
+momenta = [[0, 0], [2/3, 1/3], [1/2, 1/2]]
+
+# With σ = 2S, a field on σ is twice as large on S and an exchange four times. The constants 1 in H
+# do not change E(k) and are left out.
+
+# Disordered phase. The table goes to λ¹², this calculation to λ¹⁰. That takes 865,292 clusters that
+# no lattice symmetry relates, above the default limit of 100,000.
+model = glc.model(cell, spin=0.5, field=[0, 0, 2])
+model.add_exchange(bonds, [[-4, 0, 0], [0, 0, 0], [0, 0, 0]])
+calc = glc.high_field(model, order=10, symmetry=True, limits={"max_clusters": 1_000_000})
+calc.add_excitations(momenta=momenta)
 calc.add_dynamical_structure_factor({"x": glc.spin("x"), "y": glc.spin("y")})
-# Keep the twelve workers of the order-nine timing for comparison.
-r = calc.run(threads=12)
-data = dict(energy=[r.band_series(k).coefficients for k in q],
-            weights=[[r.one_particle_weight(axis, momentum=k).coefficients for axis in ("x", "y")]
-                     for k in q],
-            clusters=r["cluster_count"], orbits=r["cluster_orbits"], states=r["largest_cluster_states"])
+result = calc.run(threads=8)
+data = {"disordered": {
+    "E": [result.band_series(k).coefficients for k in momenta],
+    "Sxx": [result.one_particle_weight("x", momentum=k).coefficients for k in momenta],
+    "Syy": [result.one_particle_weight("y", momentum=k).coefficients for k in momenta]}}
 
-outputs["field10"] = data
-
-"""Ordered triangular Ising dispersion in the inverse coupling, Table I."""
-from math import sqrt
-
-cell = glc.unit_cell([1,0,0], [0.5,sqrt(3)/2,0], [0,0,2], dimension=2, coordinates="fractional")
-cell.add_site([0,0,0])
-# Γ, K and M in reciprocal lattice units, in the column order of Table I.
-q = [[0,0], [2/3,1/3], [0.5,0.5]]
-
-# Rotate the Ising axis to z. Dividing by the exchange leaves a transverse field x = 1/λ.
-model = glc.model(cell, spin=0.5, field=[2,0,0])
-model.add_exchange(glc.neighbours(cell), [[0,0,0], [0,0,0], [0,0,-4]])
-# The order-12 run kept 21,400 clusters. Allow for additional triangular supports before pruning.
-calc = glc.ising(model, axes=[[0,0,1]], order=16, algorithm="sites", symmetry=True, limits=dict(max_clusters=1_500_000))
+# Ordered phase. GLC expands in the transverse field, so x is set to one.
+model = glc.model(cell, spin=0.5, field=[2, 0, 0])
+model.add_exchange(bonds, [[0, 0, 0], [0, 0, 0], [0, 0, -4]])
+# Each power of x flips one site, so the clusters are sets of sites with all the bonds between them.
+# Sets of up to nine sites contribute, 8469 that no lattice symmetry relates, as in the paper.
+calc = glc.ising(model, axes=[[0, 0, 1]], order=16, algorithm="sites", symmetry=True)
 calc.add_excitations()
-r = calc.run(threads=3)
-data = [r.band_series(k).coefficients for k in q]
-
-outputs["sites16"] = data
+result = calc.run()
+data["ordered"] = {"E": [result.band_series(k).coefficients for k in momenta]}
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f)

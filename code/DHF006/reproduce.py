@@ -1,72 +1,87 @@
-"""Spin-1/2 Heisenberg ladders, Tables I–IV. Set the leg coupling to one
-except in the strong-rung series, where the rung coupling sets the energy unit.
+"""Oitmaa, Singh and Zheng, Phys. Rev. B 54, 1009 (1996), cond-mat/9602055, Tables I-IV and Eq. (14).
+
+Spin-1/2 Heisenberg ladder with n_l legs, Eq. (1),
+    H = J∥ Σ_{i,l} S_{l,i}·S_{l,i+1} + J⊥ Σ_{i,l} S_{l,i}·S_{l+1,i},  y = J⊥/J∥.
+Three expansions:
+    Tables I and II      in x about the ordered state, where x multiplies the exchange of Sˣ
+                         and Sʸ. J∥ = 1, y = 1 and -1, two and three legs.
+    Eq. (14), Table III  in 1/y about isolated singlet rungs. J⊥ = 1, two legs.
+    Table IV             in β. J∥ = J⊥ = 1, two and three legs.
 """
 import json
-
 import glc
 
 data = {}
-for legs, thermal, transverse, longitudinal in [(2, 14, 13, 16), (3, 13, 11, 12)]:
-    # Table IV uses isotropic exchange on the legs and rungs.
-    cell = glc.unit_cell([1, 0, 0], [0, legs+1, 0], [0, 0, 2*legs+1],
-                         dimension=1, coordinates="fractional")
-    for i in range(legs):
-        cell.add_site([0, i/(legs+1), 0])
-    model = glc.model(cell, spin=0.5)
-    model.add_exchange(glc.neighbours(cell), 1)
-    # Four workers share each solve. Cache repeated thermal kernels and allow the high-order cluster list.
-    limits = dict(max_clusters=7_000_000, kernel_cache_bytes=1024**3)
-    calc = glc.high_temperature(model, order=thermal, symmetry=True, limits=limits)
-    calc.add_observable("spin", glc.spin("z"))
-    data[f"thermal{thermal}_{legs}_0"] = {f"dhf006_ladder_{legs}": calc.run(threads=4).to_dict()}
 
-    # Tables I and II expand in transverse exchange about two ordered rungs.
+# Tables I and II. For each number of legs and y, the highest order of E and M, of χ∥ and of χ⊥.
+# The paper has more terms for two legs: χ∥ to 16 for y = -1, and χ⊥ to 15.
+orders = {(2, -1): (16, 14, 13), (2, 1): (16, 16, 13), (3, -1): (12, 12, 11), (3, 1): (12, 12, 11)}
+
+for (legs, y), (order_M, order_parallel, order_perp) in orders.items():
+    # The cell has two rungs. Neighbours along a leg are antiparallel. Neighbours on a rung
+    # are antiparallel for y = 1 and parallel for y = -1.
     cell = glc.unit_cell([1])
-    sites = [cell.add_site([0]) for _ in range(2*legs)]
-    for rung in (-1, 1):
-        signs = [(-1)**r * (-rung)**i for r in range(2) for i in range(legs)]
-        axes = [[0, 0, s] for s in signs]
-        model = glc.model(cell, spin=0.5)
-        for i, site in enumerate(sites):
-            model.add_exchange(site, sites[(i+legs) % (2*legs)], [i//legs], 1)
-            if i % legs:
-                model.add_exchange(sites[i-1], site, [0], rung)
-        # The transverse probe needs a larger site-cluster allowance.
-        limits = dict(max_clusters=8_000_000, kernel_cache_bytes=1024**3)
-        calc = glc.ising(model, order=transverse, axes=axes, algorithm="sites", limits=limits)
-        calc.add_static_response(glc.spin([-1, 0, 0]))
-        key = f"ordered_ladder_{legs}_{rung}_chi_perp_sites"
-        data[f"perp{transverse}_{legs}_{rung}"] = {key: calc.run(threads=4).to_dict()}
+    rungs = [[cell.add_site([0]) for _ in range(legs)] for _ in range(2)]
+    model = glc.model(cell, spin=0.5)
+    for a, b in zip(*rungs):
+        model.add_exchange(a, b, [0], 1)
+        model.add_exchange(b, a, [1], 1)
+    for rung in rungs:
+        for a, b in zip(rung, rung[1:]):
+            model.add_exchange(a, b, [0], y)
+    signs = [(-1)**i * (-y)**l for i in range(2) for l in range(legs)]
 
-        # For negative two-leg rungs the complete field sweep stops at order 14.
-        fields = [0, -1, 1, -2, 2, -3, 3, -4, 4]
-        sweeps = [(16, [0]), (14, fields)] if (legs, rung) == (2, -1) else [(longitudinal, fields)]
-        for order, probes in sweeps:
-            label = "fields14" if order == 14 else "fields"
-            rows = {}
-            for j in probes:
-                for site, sign in zip(sites, signs):
-                    h = -j * sign / 4096
-                    model.set_onsite(site, [[h, 0], [0, -h]])
-                calc = glc.ising(model, order=order, axes=axes, algorithm="sites",
-                                 limits=dict(max_clusters=1_500_000))
-                calc.add_observable("spin", glc.spin("z", weights=signs))
-                rows[f"{legs}_{rung}_{j}"] = calc.run(threads=4).to_dict()
-            data[f"{label}_{legs}_{rung}"] = rows
+    def expansion(order):
+        # Counting clusters by their sites gives far fewer than by their bonds, the default here.
+        # The highest orders of χ∥ still have more than the default limit of 100,000 clusters.
+        return glc.ising(model, axes=[[0, 0, s] for s in signs], order=order,
+                         algorithm="sites", limits={"max_clusters": 1_500_000})
 
-# Table III and Eq. (14) expand about isolated singlet rungs.
-cell = glc.unit_cell([1])
-a, b = cell.add_site([0]), cell.add_site([0.5])
-model = glc.model(cell, spin=0.5)
-model.add_exchange(a, b, [0], 1)
-for site in (a, b):
-    model.add_exchange(site, site, [1], 1)
-# Sparse triplet waves limit memory. Keep the local solver workspace allowance.
-limits = dict(max_local_workspace_bytes=12 * 1024**3)
-triplet = glc.local_product(model, order=8, blocks=[[a, b]], wave_storage="sparse", limits=limits)
-triplet.add_excitations(momenta=[])
-ground = glc.local_product(model, order=9, blocks=[[a, b]], limits=limits)
-data["rung9"] = dict(rung_y0_5=triplet.run(threads=4).to_dict(), ground=ground.run(threads=4).to_dict())
+    ordered = glc.spin("z", weights=signs)  # Sᶻ along the ordered moment
+    calc = expansion(order_M)
+    calc.add_observable("M", ordered)
+    result = calc.run(threads=8)
+    series = {"energy": result.energy.coefficients, "M": result.expectation("M").coefficients}
+
+    # χ∥ is the response to a field on M, and χ⊥ to a uniform field along x.
+    for name, field, order in [("chi_parallel", ordered, order_parallel),
+                               ("chi_perp", glc.spin("x"), order_perp)]:
+        calc = expansion(order)
+        calc.add_static_response(field)
+        series[name] = calc.run(threads=8).static_response().susceptibility.coefficients
+    data[f"{legs} legs · y = {y:+d}"] = series
+
+def ladder(legs):
+    """Ladder with J∥ = J⊥ = 1 and one rung per cell. The legs are drawn one lattice constant apart."""
+    cell = glc.unit_cell([1, 0], [0, legs], dimension=1)
+    rung = [cell.add_site([0, l]) for l in range(legs)]
+    model = glc.model(cell, spin=0.5)
+    for site in rung:
+        model.add_exchange(site, site, [1], 1)
+    for a, b in zip(rung, rung[1:]):
+        model.add_exchange(a, b, [0], 1)
+    return model, rung
+
+# Eq. (14) and Table III. The exchange along the legs is multiplied by 1/y. The energy goes to
+# order 9 and the triplet to order 8.
+model, rung = ladder(2)
+calc = glc.local_product(model, blocks=[rung], order=9)
+calc.add_excitations()
+result = calc.run()
+# Amplitude for a triplet to move by m rungs. The three triplets are equivalent.
+hopping = [[c.real for c in result.hopping[0, 0, (m, 0, 0)]] for m in range(9)]
+data["Two legs · strong rungs"] = {"energy": result.energy.coefficients, "hopping": hopping}
+
+# Table IV. The order counts two powers of β for the field, so χ stops at β^(order-1).
+# The paper has χ to β¹⁵ and C to β¹⁴.
+for legs, order in [(2, 14), (3, 13)]:
+    model, _ = ladder(legs)
+    # There are more than the default limit of 100,000 clusters.
+    calc = glc.high_temperature(model, order=order, symmetry=True, limits={"max_clusters": 7_000_000})
+    calc.add_observable("Sz", glc.spin("z"))
+    result = calc.run(threads=8)
+    data[f"{legs} legs · y = +1"].update(chi=result.susceptibility("Sz").coefficients,
+                                         C=result.heat_capacity().coefficients)
 
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump(data, f)

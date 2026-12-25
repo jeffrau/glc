@@ -1,21 +1,30 @@
-"""Uniform in-plane response of easy-plane spin-one ferromagnets."""
-import glc
+"""Lee and Wang, Physica 108B, 1067 (1981), Table I.
+
+Easy-plane ferromagnet of spins 1 at zero temperature, Eq. (1) with a field h in the plane,
+    H = D Σ_i (Sᶻ_i)² - Σ_ij J_ij S_i·S_j - h Σ_i Sˣ_i,  D > 0.
+The sum over ij counts both directions, so a nearest-neighbour bond has -2J S_i·S_j. The
+susceptibility to h, per spin, is expanded in the exchange about the state with every Sᶻ = 0.
+The paper uses J(0) = zJ, where z is the number of neighbours, on the face-centred cubic and
+triangular lattices.
+"""
 import json
 from math import sqrt
+import glc
 
-sx, sy, sz = glc.spin_components()
-fcc = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-tr = glc.unit_cell([1,0],[.5,sqrt(3)/2])
+lattices = {"fcc": (glc.unit_cell([0, 1, 1], [1, 0, 1], [1, 1, 0]), 12),
+            "tr": (glc.unit_cell([1, 0], [1/2, sqrt(3)/2]), 6)}
+Sz = glc.spin_components()[2]
+
 data = {}
-for name,cell,z in [("fcc",fcc,12),("tr",tr,6)]:
-    a = cell.add_site([0,0,0])
-    m = glc.model(cell,spin=1)
-    m.set_onsite(a, sz**2)  # D = 1 selects the m = 0 vacuum.
-    # Eq. (1) counts both directions. Set the row sum J(0) to one.
-    m.add_exchange(glc.neighbours(cell),-2/z)
-    c = glc.local_product(m,order=5,symmetry=True)
-    c.add_static_response(glc.spin("x"))
-    data[name] = c.run(threads=1).static_response().susceptibility.coefficients
+for lattice, (cell, z) in lattices.items():
+    site = cell.add_site([0]*cell.dimension)
+    model = glc.model(cell, spin=1)
+    model.set_onsite(site, Sz**2)  # D = 1
+    # GLC expands in the exchange, so J(0) is set to one.
+    model.add_exchange(glc.neighbours(cell), -2/z)
+    calc = glc.local_product(model, order=5, symmetry=True)
+    calc.add_static_response(glc.spin("x"))
+    data[lattice] = calc.run().static_response().susceptibility.coefficients
 
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+with open("result.json", "w") as f:
+    json.dump(data, f)

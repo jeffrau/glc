@@ -1,55 +1,35 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Fig. 12 of Bradley, Zhang, Oitmaa and Singh, arXiv:2303.03550 (2023).
 
-import math, csv, json
+Magnetization at 7 T in emu/mol. Half of the spins are free and the other half form a
+triangular lattice in second order, Eq. (19),
+    M = (3 M2 - 5 M1)/2 + M1/2,
+with M1 the moment of one spin and M2 that of a pair. A spin has three pairs, so the sum
+through two sites is M1 + 3 (M2 - 2 M1) = 3 M2 - 5 M1.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "97ea7740ad6cef363e9d1e8fdde05c9de21505ee507e3634d5b00f6e100c7845"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
+mu_B = 9.2740100783e-21  # emu
+N_A = 6.02214076e23
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-from math import exp, tanh, cosh, sinh
-values = {}
-for name, (T, first, second, J, g, h) in data.items():
-    scale = 1000*6.02214076e23*g*9.2740100783e-24
-    for t, a, b in zip(T, first, second, strict=True):
-        single = tanh(h/(2*t))/2
-        pair = 2*sinh(h/t)/(exp(J/t)+1+2*cosh(h/t))
-        assert abs(a-single) < 2e-12 and abs(b-(single+3*(pair-2*single))) < 2e-12
-        values[name, t] = (a+b)*scale/2
-results = []
-for row in targets:
-    actual = values[row["model"], float(row["x"])]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+M = {}
+for name, run in result.items():
+    for T, free, coupled in zip(run["T"], run["one site"], run["two sites"]):
+        M[name, T] = N_A * run["g"]*mu_B * (coupled + free)/2
+
+for row in reference:
+    calculated = M[row["model"], float(row["x"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

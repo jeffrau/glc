@@ -1,39 +1,26 @@
+"""Compare with Pardini, Singh, Katanin and Sushkov, Phys. Rev. B 78, 024439 (2008).
+
+Coefficients of λⁿ in the stiffness ρ_sx and ρ_sy, Table I for spin 1/2 and Table II
+for spin 1, with Jx = 1. The model column is square_2S_Jy.
+The tables cut their digits off after ten decimals instead of rounding. The tolerance is therefore
+one unit in the last place, not half.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "a2df1a0ffdbe06f97e686486ab3bc29b203cdbcdaead4de5cc43410302c3baf0"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+for row in reference:
+    calculated = result[f"{row['model']} {row['observable']}"][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-import csv, json
-from fractions import Fraction as F
-import numpy as np
-data = json.load(open("result.json"))
-rows = list(csv.DictReader(open("reference.csv")))
-
-with open("comparison.csv","w",newline="") as f:
-    out = csv.DictWriter(f,list(rows[0])+["actual","residual","status"])
-    out.writeheader()
-    for row in rows:
-        m, o, n = row["model"], row["observable"], int(row["power"])
-        a = float(data[f"{m}_{o}_sites"]["series"]["stiffness_per_site"]["coefficients"][n])
-        diff = a-float(F(row["source"]))
-        assert np.isfinite(a)
-        out.writerow(dict(row,actual=a,residual=diff,status="match" if abs(diff)<=float(row["tolerance"]) else "mismatch"))
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

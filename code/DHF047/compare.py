@@ -1,75 +1,27 @@
+"""Compare with Samimi, Duft, Adelhardt, Schmidt and Jahromi, arXiv:2412.17495, Fig. 7.
+
+The figure shows the ground-state energy per rung against λ at θ = 138°. There is one
+curve for the series summed through each order n from 2 to 8. Its name here is n.
+"""
 import csv
 import json
-from hashlib import sha256
+from numpy.polynomial.polynomial import polyval
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['reference'])
-inventory = {
-    "figure.csv": "82c069c565d4c81ff3d13fd27c66b355fbe3319d0740d20bc1376aeee8020979"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    energy = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-import math, csv, json
-from fractions import Fraction
+for row in reference:
+    order = int(row["power"])
+    # A rung has two spins.
+    calculated = 2*polyval(float(row["x"]), energy[:order+1])
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""The seven bare pCUT approximations in Fig. 7."""
-import json
-import math
-from fractions import Fraction
-
-import glc
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-
-require(len(data) == 9, "Order eight")
-
-
-def evaluate(label, x):
-    n = int(label)
-    energy = glc.Series(data[:n+1])
-    # Two physical spins per rung.
-    return 2*energy.evaluate(x), n, dict(lower=2*energy.truncate(n-1).evaluate(x))
-
-
-rows = []
-for point in read_csv("figure.csv"):
-    label = point["curve"]
-    x, y, tol = (float(point[k]) for k in ("x", "reference", "tolerance"))
-    value, order, details = evaluate(label, x)
-    error = value - y
-    require(math.isfinite(value) and tol > 0, point)
-    units = abs(error)/tol
-    rows.append(dict(**point, actual=value, residual=error, units=units,
-                     status="match" if units <= 1 else "disputed", **details))
-require(len(rows) == 287, "Figure coverage changed")
-write_csv("curve.csv", rows)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

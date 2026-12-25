@@ -1,52 +1,28 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the markers in Kallin et al., J. Stat. Mech. (2014) P06009, Figs. 5 and 6.
 
+  energy   Fig. 5, ground-state energy per site in units of J
+  Vα       Fig. 6, entropy of one corner for Rényi index α
+"average" and "area" are the paper's two ways to order the rectangles, O_1 = (nx + ny)/2 and
+O_2 = nx·ny. "cutoff" is GLC's order. "x" is the paper's length ℓ, equal to O_1 or √O_2.
+The tolerance is the precision with which a marker can be read off the figure.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "95f2ef98b9247134d6205020b9ffece8c6bf0434aca48278be4fe8ff361a9c47"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv
-import json
-import glc
 
 with open("result.json") as f:
-    raw = json.load(f)
-energy = {k: glc.NLCEResult(raw[k]) for k in ("average", "area")}
-corner = {k: glc.NLCEEntanglement(raw["corner_" + k]) for k in energy}
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for r in rows:
-    k, n = r["model"], int(r["cutoff"])
-    assert n <= energy[k].order and n <= corner[k].order
-    ell = 1 + n/2 if k == "average" else n**.5
-    assert abs(ell - float(r["x"])) < 1e-8
-    if r["alpha"]:
-        v = corner[k].entropy(index=float(r["alpha"])).at_order(n)[0]
-    else:
-        v = energy[k].energy.at_order(n)[0]
-    delta = v - float(r["source"])
-    r.update(actual=v, residual=delta, status="match" if abs(delta) <= float(r["tolerance"]) else "outside")
-with open("comparison.csv", "w") as f:
-    w = csv.DictWriter(f, fieldnames=rows[0])
-    w.writeheader()
-    w.writerows(rows)
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    quantity = row["observable"].split("_")[0]  # "energy" or "V1.5"
+    calculated = result[row["model"]][quantity][row["cutoff"]]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

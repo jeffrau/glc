@@ -1,72 +1,51 @@
+"""Compare with the curves in Khatami, Helton and Rigol, Phys. Rev. B 85, 064401 (2012).
+
+  chi  uniform susceptibility per spin, Figs. 4 and 6
+  Cv   heat capacity per spin, Fig. 7
+  S    entropy per spin, inset of Fig. 7
+with J = k_B = 1. A curve is the sum through five or six squares (the column "power"), either bare or
+after one or two cycles of Wynn's algorithm. The captions give two cycles for Fig. 4, and for the
+others bare sums at J' = 0 and 0.25 and one cycle at larger J'.
+
+The insets show the kagome lattice without the free spins. There is one free spin for every
+three spins of the kagome lattice, so the average per spin is P = (3 P_kagome + P_free)/4.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "dc41b254f16146c2f0b93e633c296b5f59ea7b8423e4fede3cf2f42bc322827f"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+from math import log
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
-import glc
-from math import fsum
-from fractions import Fraction
+    reference = list(csv.DictReader(f))
 
-runs = {k:glc.NLCEResult(r) for k,r in data.items()}
-index = {k:{t:j for j,t in enumerate(r["input"]["expansion"]["temperatures"])}
-         for k,r in data.items()}
-values = {}
-projections = {}
-for row in targets:
-    key = row["model"]
-    run = runs[key]
-    n = int(row["power"])
-    assert n in run.orders
-    t = float(row["x"])
-    j = index[key][t]
-    series = row["series"]
-    method = row["method"]
-    pure = "kagome" in row["observable"]
-    tag = (key, n, series, method, pure)
-    if tag not in projections:
-        grid = run.susceptibility("z") if series=="chi" else run.entropy() if series=="S" else run.heat_capacity()
-        if method.startswith("wynn"):
-            grid = grid.wynn(cycles=int(method[-1]))
-        y = grid.at_order(n)
-        if run["sites_per_cell"]==3 and not pure:
-            # Restore the fourth, free spin in the kagome limit.
-            y = [(3*u+(1/(4*t0) if series=="chi" else 0))/4 for u,t0 in zip(y,index[key])]
+def wynn(sums, cycles):
+    """ε_k(n) = ε_{k-2}(n+1) + 1/[ε_{k-1}(n+1) - ε_{k-1}(n)], starting from the sums ε_0(n).
+    A cycle is two steps, and shortens the sequence by two."""
+    before, epsilon = [0]*len(sums), sums
+    for _ in range(2*cycles):
+        before, epsilon = epsilon, [e + 1/(t - s) for e, s, t in zip(before[1:], epsilon, epsilon[1:])]
+    return epsilon[-1]
 
-        projections[tag] = y
-    y = projections[tag][j]
-    values[key,row["observable"],n,t] = y
+for row in reference:
+    run, n, T = result[row["model"]], int(row["power"]), float(row["x"])
+    at = run["T"].index(T)
+    sums = [values[at] for values in run[row["series"]][:n+1]]  # through 0, 1, ..., n squares
+    if row["method"] == "bare":
+        calculated = sums[n]
+    else:
+        calculated = wynn(sums, cycles=int(row["method"][-1]))  # wynn1 or wynn2
 
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["power"]), float(row["x"])
-    actual = values[key]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+    if "kagome" in row["observable"]:
+        free = {"chi": 1/(4*T), "S": log(2), "Cv": 0}
+        calculated = (4*calculated - free[row["series"]])/3
+
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

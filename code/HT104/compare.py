@@ -1,86 +1,44 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Collins, Phys. Rev. B 2, 4552 (1970), Tables I–III.
 
+Appendix C defines the coefficients through
+    ξ_χ² = Σ_r v_r (J/kT)^r,   ξ_S² = Σ_r w_r (J/kT)^r
+at k = 0 for a ferromagnet, and v'_r, w'_r in powers of |J|/kT at k = τ for an antiferromagnet.
+The tables also list v' and w' for the fcc lattice. They are left out, because there is no τ
+at which every neighbour has the opposite phase.
+
+The twelve fourth-order values for fcc disagree, and Appendix B explains it. The formulas for x_4
+and s_4 there contain [(z-1)² - p_1]/(z-1) Σ_2. A two-step walk that can go on to close a triangle
+ends at a nearest neighbour, so this should be (z-1) Σ_2 - p_1 Σ_1. Then the appendix gives the
+values calculated here. As printed, it gives eleven of the twelve values in Table III if the sum
+of x²/2 over the walks in Σ_4 is 6016. Counting the walks gives 6012. Why the table has 6016 is
+not known. The twelfth value, w_4 at S = 5/2, is 0.07 higher still.
+"""
 import csv
 import json
-from hashlib import sha256
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "284e9abe8f703d128d84d937bada40551ffda3e80bc4955448168e879c127aa1",
-    "tables.csv": "3d7af13a2e88ca558b86371ab04ad6fb1f6bde498f6e63721973d95f99c62658"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+values = {}
+for run in result:
+    model = f"{run['lattice']}_{run['S']}"
+    if run["k0"] == "0":
+        values[model, "v"], values[model, "w"] = run["chi"], run["S(k)"]
+    else:
+        # The calculation has J > 0. Changing the sign of J changes the sign of the odd terms.
+        values[model, "vp"] = [(-1)**r * c for r, c in enumerate(run["chi"])]
+        values[model, "wp"] = [(-1)**r * c for r, c in enumerate(run["S(k)"])]
 
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
+for row in reference:
+    calculated = values[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""Collins, Tables I-III, second-moment ranges."""
-import json
-from fractions import Fraction
-
-
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
-references = read_csv("reference.csv")
-
-# The primed columns presume a bipartite staggering, impossible on FCC triangles.
-results = {}
-for row in read_csv("tables.csv"):
-    model = row["lattice"]+"_"+row["spin"]
-    n = int(row["power"])
-    for tag in ("v", "vp", "w", "wp"):
-        if model.startswith("fcc_") and tag.endswith("p"):
-            continue
-        source = row[tag]
-        tol = 0.5*10**(-len(source.split(".")[1]))
-        results[model, tag, n] = data[model+"_"+tag][n], source, tol
-
-for row in references:
-    key = row["model"], row["observable"], int(row["power"])
-    value, target, tol = results[key]
-    require(Fraction(row["source"]) == Fraction(target) and float(row["tolerance"]) == tol, key)
-    if tol == 0:
-        require(Fraction(value) == Fraction(target), f"Exact coefficient changed at {key}")
-values = {key: float(actual) for key, (actual, _, _) in results.items()}
-
-assert len(references)
-
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(row["source"])
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
-
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

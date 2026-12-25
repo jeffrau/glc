@@ -1,43 +1,34 @@
+"""Compare with Mason and Tucker, J. Phys. C 13, 837 (1980), Diagrams 1-3, pp. 838-840.
+
+The paper prints the weight Γ of each diagram as a polynomial in X = S(S+1)/3, J_α and c_α.
+Eq. (3) has the moment as (1/2ħ)ⁿ Σ Γ exp(ik·R), so with ħ = 1
+    Γ = 2ⁿ × (part of the moment that uses every bond of the diagram).
+reference.csv holds the printed polynomials evaluated at each S, J_x, J_y, J_z, c_x, c_y, c_z.
+The observable D213 is Diagram 2 with initial site 1 and final site 3.
+
+Two of the sixth moments disagree. Both agree if one printed sign changes:
+    Diagram 1 (1-1), p. 839: 108X - 37 in place of 108X + 37. (1-2) has 108X - 37.
+    Diagram 2 (1-1), p. 840: 96X - 19 in place of 96X + 19.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "838b883fc508ccf015aef8b617055b8a574e606a9c585c9460520e40a27732e0"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Eq. (3) uses 2^(-n) times the printed diagram weight."""
-import csv, json
 from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for r in rows:
-    n = int(r["power"])
-    diagram, i, j = (int(digit)-1 for digit in r["observable"][1:])
-    actual = 2**n * data[r["model"]][diagram][i][j][n//2-1]
-    diff = actual - float(Fraction(r["source"]))
-    r.update(actual=actual, residual=diff,
-             status="match" if abs(diff)<=float(r["tolerance"]) else "mismatch")
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f,fieldnames=rows[0])
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    n = int(row["power"])
+    calculated = 2**n * result[row["model"]][row["observable"]][n//2 - 1]
+
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

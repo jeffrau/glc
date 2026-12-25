@@ -1,20 +1,31 @@
-"""Staggered antiferromagnetic response, Rushbrooke and Wood, p. 414."""
-import glc
+"""Rushbrooke and Wood, Mol. Phys. 6, 409 (1963). Heisenberg antiferromagnet.
+
+    H = 2|J| Σ_<ij> S_i·S_j,  |J| = 1,  spin 1/2 and 1,
+on the simple cubic and bcc lattices. High-temperature series for the staggered susceptibility
+per spin, the response of Σ_A Sᶻ - Σ_B Sᶻ to the field that couples to it. A and B are the
+two sublattices. Through order six in |J|/kT beyond the Curie law.
+"""
 import json
+import glc
 
-# A and B are the two Néel sublattices. Use an FCC translation cell for simple cubic.
-sc = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-bcc = glc.unit_cell([1,0,0],[0,1,0],[0,0,1])
+# Primitive vectors of sublattice A, and the position of a B site.
+lattices = {
+    "sc":  ([[0, 1, 1], [1, 0, 1], [1, 1, 0]], [1, 0, 0]),
+    "bcc": ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [1/2, 1/2, 1/2]),
+}
+
 data = {}
-for name,cell,offset in [("sc",sc,[1,0,0]),("bcc",bcc,[.5,.5,.5])]:
-    cell.add_site([0,0,0])
-    cell.add_site(offset)
-    for spin in (.5,1):
-        m = glc.model(cell,spin=spin)
-        m.add_exchange(glc.neighbours(cell),2)
-        c = glc.high_temperature(m,algorithm="abstract_graphs",order=8)  # two extra field insertions
-        c.add_observable("N",glc.spin("z", weights=[1,-1]))
-        data[f"{name},{spin}"] = c.run(threads=1).susceptibility("N").coefficients
+for name, (vectors, B) in lattices.items():
+    cell = glc.unit_cell(*vectors)
+    cell.add_site([0, 0, 0])
+    cell.add_site(B)
+    for spin in [0.5, 1]:
+        model = glc.model(cell, spin=spin)
+        model.add_exchange(glc.neighbours(cell), 2)
+        # The order counts two powers of β that belong to the field.
+        calc = glc.high_temperature(model, order=8, algorithm="abstract_graphs")
+        calc.add_observable("staggered", glc.spin("z", weights=[1, -1]))
+        data[f"{name},{spin}"] = calc.run().susceptibility("staggered").coefficients
 
-with open("result.json","w") as f:
-    json.dump(data,f,allow_nan=False)
+with open("result.json", "w") as f:
+    json.dump(data, f)

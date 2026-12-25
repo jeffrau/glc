@@ -1,27 +1,28 @@
-"""Tests of magnetic Hamiltonians for CaV4O9"""
-import json
+"""Gelfand and Singh, cond-mat/9705122 (1997). Pickett's spin-1/2 Heisenberg model for CaV4O9.
 
+The spins form a square lattice with one site in five missing, Fig. 1. The leading exchange J
+joins each spin to the nearest two of the four spins around the same missing site, which form
+a "metaplaquette". Nearest neighbours of the lattice, on different metaplaquettes, are
+joined by λJ:
+    H/J = Σ_metaplaquettes S_i·S_j + λ Σ_neighbours S_i·S_j.
+Triplet gap at wavevector (0,0) through λ⁵, about isolated metaplaquettes.
+"""
+import json
 import glc
 
-
-
-cell = glc.unit_cell([1, 0], [0, 1])
-a, b, c, d = [cell.add_site(x) for x in [[0.4, -0.2], [0.2, 0.4], [-0.4, 0.2], [-0.2, -0.4]]]
+# In units of the nearest-neighbour distance, the missing sites are at the origin of each cell.
+cell = glc.unit_cell([2, 1], [-1, 2], coordinates="cartesian")
+a, b, c, d = [cell.add_site(r) for r in ([1, 0], [0, 1], [-1, 0], [0, -1])]
 model = glc.model(cell, spin=0.5)
-model.add_exchange(a, b, [0, 0], 1)
-model.add_exchange(b, c, [0, 0], 1)
-model.add_exchange(c, d, [0, 0], 1)
-model.add_exchange(d, a, [0, 0], 1)
-model.add_exchange(a, c, [1, 0], 1)
-model.add_exchange(a, d, [1, 0], 1)
-model.add_exchange(b, c, [1, 0], 1)
-model.add_exchange(b, d, [0, 1], 1)
-model.add_exchange(b, a, [0, 1], 1)
-model.add_exchange(c, d, [0, 1], 1)
-# Batch equivalent supports together to reuse finite-cluster solutions.
-limits = dict(worker_batch_size=96)
-calc = glc.local_product(model, order=5, blocks=[[a, b, c, d]], block_origins=[[0, 0]], symmetry=True, limits=limits)
+for i, j in [(a, b), (b, c), (c, d), (d, a)]:
+    model.add_exchange(i, j, [0, 0], 1)
+model.add_exchange(glc.neighbours(cell), 1)
+
+# The exchange inside a metaplaquette is the unperturbed part. The rest is multiplied by λ.
+calc = glc.local_product(model, blocks=[[a, b, c, d]], order=5, symmetry=True)
 calc.add_excitations()
-# Distribute independent clusters across workers.
-with open("result.json","w") as f:
-    json.dump(calc.run(threads=3).to_dict(),f,allow_nan=False)
+point, = calc.run(threads=8).band_branches([[0, 0]])
+triplet, = point["branches"]
+
+with open("result.json", "w") as f:
+    json.dump({"gap": triplet["energy"]}, f)

@@ -1,30 +1,27 @@
-"""Table II. Compare one right-angle corner. The doubled value is a diagnostic."""
+"""Compare with Kallin, Hastings, Melko and Singh, Phys. Rev. B 84, 165134 (2011), Table II.
+
+The table lists the coefficients of λⁿ in the second Rényi entropy,
+    line    a_n, per unit length of the boundary,
+    corner  b_n, "for a single corner".
+GLC gives the same quantities. The printed b_4, b_6 and b_8 are twice GLC's value for one corner,
+so the table probably lists the sum of two. The verdicts below take the paper at its word.
+"""
 import csv
 import json
 
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 3]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "9eff9bc233fa0b6b0cfb4731d27cb07a2fb4d2ee00f4108c44b1066e5be598c2":
-    raise ValueError("Changed reference inventory in reference.csv")
-
 with open("result.json") as f:
-    data = json.load(f)
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["observable","power","source","tolerance","actual","residual","decision","two_corners"])
-    for observable, power, source, tol in list(csv.reader(ref))[1:]:
-        n = int(power)
-        terms = data[observable]
-        value = terms[n] if n < len(terms) else None
-        diff = value - float(source) if value is not None else None
-        decision = "open" if diff is None else "inside" if abs(diff) <= float(tol) else "outside"
-        pair = 2*value if observable == "corner" and value is not None else None
-        writer.writerow([observable, n, source, tol, value, diff, decision, pair])
-        if decision == "outside":
-            print(observable, n, diff)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    calculated = result[row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

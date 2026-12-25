@@ -1,32 +1,46 @@
-"""High-field limit of the FCC susceptibility, spin one half."""
-import glc
+"""Yanase, Takeshige and Suzuki, J. Phys. Soc. Jpn. 41, 1108 (1976), Table II.
+
+Spin-1/2 Ising model in a transverse field on the face-centred cubic lattice,
+    H = (Δ/2) Σ_i σᶻ_i - J Σ_<ij> σˣ_i σˣ_j - F Σ_i σˣ_i,
+with Pauli matrices σ. The susceptibility to F at F = 0 is expanded in J/Δ, Eq. (12),
+    χ = (2/Δ) Σ_n χ_n(βΔ) (J/Δ)ⁿ.
+Eq. (3) of the paper has +J. The positive coefficients in its Table II are those of the
+ferromagnet, which is -J, since Eqs. (12) to (14) leave out the factor (-1)ⁿ of Eq. (9).
+
+Two calculations with Δ = 1. At zero temperature the series is expanded directly. At
+βΔ = 1, 2, 4 and 6, χ is calculated for a set of small J, and compare.py extracts the powers.
+"""
 import json
-
-cell = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-cell.add_site([0,0,0])
-m = glc.model(cell,spin=.5,field=[1,0,0])
-m.add_exchange(glc.neighbours(cell),[[0,0,0],[0,0,0],[0,0,-4]])  # Pauli exchange
-c = glc.ising(m,order=7,algorithm="sites",axes=[[1,0,0]],symmetry=True,
-              limits=dict(max_clusters=2_000_000))  # Twelve neighbours enlarge the order-seven inventory.
-c.add_static_response(glc.spin([0,0,2]))
-data = c.run(threads=1).static_response().susceptibility.coefficients
-
-
-import glc, json
 import numpy as np
+import glc
 
-cell = glc.unit_cell([0,1,1],[1,0,1],[1,1,0])
-cell.add_site([0,0,0])
-grid = []
-for width in (.020, .026):
-    samples = []
-    for j in width*np.cos(np.pi*(np.arange(21)+.5)/21):
-        m = glc.model(cell,spin=.5,field=[1,0,0])
-        m.add_exchange(glc.neighbours(cell), np.diag([0,0,-4*j]).tolist())
-        c = glc.nlce(m,betas=[1,2,4,6],order=6)
-        c.add_observable("z", glc.spin([0,0,2]))
-        r = c.run(threads=4).susceptibility("z").at_order(6)
-        samples.append([float(j)]+(np.ravel(r)/2).tolist())
-    grid.append(samples)
-with open("result.json","w") as f:
-    json.dump([data,grid],f,allow_nan=False)
+cell = glc.unit_cell([0, 1, 1], [1, 0, 1], [1, 1, 0])
+cell.add_site([0, 0, 0])
+
+def ising_model(J):
+    """In terms of S = σ/2. The sign of the transverse field plays no role."""
+    model = glc.model(cell, spin=0.5, field=[0, 0, 1])
+    model.add_exchange(glc.neighbours(cell), [[-4*J, 0, 0], [0, 0, 0], [0, 0, 0]])
+    return model
+
+# Zero temperature, about the state with every spin along the field. GLC expands in the
+# exchange, so J is set to one. The paper also stops at order 7.
+# There are more clusters than the default limit of 100,000.
+calc = glc.ising(ising_model(1), axes=[[0, 0, 1]], order=7, algorithm="sites", symmetry=True,
+                 limits={"max_clusters": 2_000_000})
+calc.add_static_response(glc.spin([2, 0, 0]))  # σˣ
+ground_state = calc.run(threads=8).static_response().susceptibility.coefficients
+
+# Finite temperature. A cluster of m sites first contributes at order J^(m-1), so clusters of
+# up to six sites give χ exactly through J⁵. The 21 values of J are Chebyshev points.
+betas = [1, 2, 4, 6]
+couplings = 0.026*np.cos(np.pi*(np.arange(21) + 1/2)/21)
+chi = []
+for J in couplings:
+    calc = glc.nlce(ising_model(J), order=6, betas=betas)
+    calc.add_observable("σx", glc.spin([2, 0, 0]))
+    chi.append(calc.run(threads=8).susceptibility("σx").at_order(6))
+
+with open("result.json", "w") as f:
+    json.dump({"ground state": ground_state, "beta": betas, "J": couplings.tolist(),
+               "chi": np.real(chi).tolist()}, f)

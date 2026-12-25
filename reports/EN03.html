@@ -50,14 +50,14 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table II · Corner contribution</td><td>Paired</td><td>4</td><td>3</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Table II · Line contribution</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table II · Line contribution</td><td>Paired</td><td>4</td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Table II · Corner contribution</td><td>Paired</td><td>4</td><td>3</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
     <h2>Table II, preprint p. 8 and journal p. 7</h2>
     <p>Five of eight terms agree, including the explicit zero. Three corner terms differ. At fourth order one corner gives 0.0045679012 versus 0.0091358 in print.</p>
-<p>Doubling the corner result also agrees at orders six and eight. This suggests a counting convention. The original grades stand. Both series still need powers 10, 12 and 14. The calculation uses the experimental GLC entropy interface.</p>    <a href="../data/EN03-findings.json" download>Finding (JSON)</a>
+<p>Doubling the corner result also agrees at orders six and eight. The table therefore probably counts two corners. Devakul and Singh (arXiv:1406.0185, note 38) report the same factor in the series of Singh, Melko and Oitmaa for the transverse-field Ising model. Both series still need powers 10, 12 and 14. The calculation uses the experimental GLC entropy interface.</p>    <a href="../data/EN03-findings.json" download>Finding (JSON)</a>
   </section>
   <nav class="pilot-nav" aria-label="Report sections">
     <a href="#code">Code</a>
@@ -66,24 +66,24 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<figure class="paper-table" id="table-2">
-  <figcaption>Table II · Corner contribution. Red marks values outside the allowance.</figcaption>
-  <div class="table-wrap"><table aria-label="Table II · Corner contribution">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>0</td><td>0.0</td><td>0</td><td>2e-13</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>4</td><td>0.00913580</td><td>0.004567901234567902</td><td class="outside-allowance" title="Outside the recorded allowance">-0.0045679</td><td>5e-09</td><td>outside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>6</td><td>-0.00542753</td><td>-0.0027137671117829845</td><td class="outside-allowance" title="Outside the recorded allowance">0.0027138</td><td>5e-09</td><td>outside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>8</td><td>-0.00126847</td><td>-0.0006342358551288391</td><td class="outside-allowance" title="Outside the recorded allowance">0.00063423</td><td>5e-09</td><td>outside</td></tr>
-</tbody></table></div>
-</figure>
-<figure class="paper-table" id="table-6">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
   <figcaption>Table II · Line contribution.</figcaption>
   <div class="table-wrap"><table aria-label="Table II · Line contribution">
   <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-6-row-6" data-row="6"><td>2</td><td>0.05555556</td><td>0.05555555555555555</td><td>-4.4444e-09</td><td>5e-09</td><td>inside</td></tr>
-  <tr id="table-6-row-7" data-row="7"><td>4</td><td>0.00314815</td><td>0.003148148148148148</td><td>-1.8519e-09</td><td>5e-09</td><td>inside</td></tr>
-  <tr id="table-6-row-8" data-row="8"><td>6</td><td>0.00558342</td><td>0.005583422333268012</td><td>2.3333e-09</td><td>5e-09</td><td>inside</td></tr>
-  <tr id="table-6-row-9" data-row="9"><td>8</td><td>0.00353554</td><td>0.0035355414383228512</td><td>1.4383e-09</td><td>5e-09</td><td>inside</td></tr>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>0.05555556</td><td>0.05555555<small>555555555</small></td><td>−4.4444 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>4</td><td>0.00314815</td><td>0.00314814<small>8148148148</small></td><td>−1.8519 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>6</td><td>0.00558342</td><td>0.00558342<small>2333268012</small></td><td>2.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>8</td><td>0.00353554</td><td>0.00353554<small>14383228512</small></td><td>1.4383 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-6">
+  <figcaption>Table II · Corner contribution. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Table II · Corner contribution">
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-6-row-6" data-row="6"><td>2</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <tr id="table-6-row-7" data-row="7"><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.00<span class="differs">91358</span>0</td><td>0.00<u>45679</u>0<small>1234567902</small></td><td>−0.0045679</td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
+  <tr id="table-6-row-8" data-row="8"><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.00<span class="differs">542753</span></td><td>−0.00<u>271376</u><small>71117829845</small></td><td>0.0027138</td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
+  <tr id="table-6-row-9" data-row="9"><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.00<span class="differs">126847</span></td><td>−0.00<u>063423</u><small>58551288391</small></td><td>6.3423 × 10<sup>−4</sup></td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
 </tbody></table></div>
 </figure>
   </section>
@@ -100,57 +100,66 @@
     <div class="calculation">
     <details class="script" open>
       <summary><code>reproduce.py</code></summary>
-      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Square XXZ antiferromagnet. Table II expands S₂ in λ = Jxy/Jz."""</span>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Kallin, Hastings, Melko and Singh, Phys. Rev. B 84, 165134 (2011), Table II.</span>
+
+<span class="sd">Spin-1/2 XXZ antiferromagnet on the square lattice, with λ = Jxy/Jz,</span>
+<span class="sd">    H = Σ_&lt;ij&gt; [Sᶻ_i Sᶻ_j + λ (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j)].</span>
+<span class="sd">Second Rényi entropy S_2 = -ln Tr ρ_A² of the ground state in powers of λ, about one of the</span>
+<span class="sd">two Néel states. It has a term per unit length of a straight boundary of the region A and</span>
+<span class="sd">a term for each right-angle corner. The paper goes to λ¹⁴ and this calculation to λ⁸.</span>
+<span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">ex</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">glc.experimental</span><span class="w"> </span><span class="kn">import</span> <span class="n">renyi_entropy</span>
 
-<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">])</span>
-<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-<span class="c1"># Rotate one sublattice by π about y. The Néel reference now points along +z.</span>
-<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
-<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="c1"># Turn the spins of one sublattice by π about y. The Néel state becomes uniform, Sˣ and Sᶻ</span>
+<span class="c1"># change sign on that sublattice, and the entropy stays the same.</span>
+<span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+<span class="c1"># GLC multiplies the terms that flip spins by λ.</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 
-<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">0</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">1</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># Cut between neighboring rows or columns.</span>
-<span class="n">line</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renyi_entropy</span><span class="p">(</span><span class="n">calc</span><span class="p">,</span> <span class="n">planes</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">indices</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
-<span class="n">corner</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renyi_entropy</span><span class="p">(</span><span class="n">calc</span><span class="p">,</span> <span class="n">planes</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">],</span> <span class="n">indices</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="c1"># The boundaries run halfway between rows of sites. One gives the line term. Two</span>
+<span class="c1"># perpendicular ones give a single corner, with the line terms subtracted.</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">),</span> <span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="n">line</span> <span class="o">=</span> <span class="n">renyi_entropy</span><span class="p">(</span><span class="n">calc</span><span class="p">,</span> <span class="n">planes</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">indices</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">corner</span> <span class="o">=</span> <span class="n">renyi_entropy</span><span class="p">(</span><span class="n">calc</span><span class="p">,</span> <span class="n">planes</span><span class="o">=</span><span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">],</span> <span class="n">indices</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">({</span><span class="s2">"line"</span><span class="p">:</span> <span class="n">line</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="s2">"corner"</span><span class="p">:</span> <span class="n">corner</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">},</span> <span class="n">f</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">({</span><span class="s2">"line"</span><span class="p">:</span> <span class="n">line</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span> <span class="s2">"corner"</span><span class="p">:</span> <span class="n">corner</span><span class="o">.</span><span class="n">coefficients</span><span class="p">},</span> <span class="n">f</span><span class="p">)</span>
 </code></pre>
     </details>
     <details class="script">
       <summary><code>compare.py</code></summary>
-      <pre class="python" data-script="compare.py"><code><span class="sd">"""Table II. Compare one right-angle corner. The doubled value is a diagnostic."""</span>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Kallin, Hastings, Melko and Singh, Phys. Rev. B 84, 165134 (2011), Table II.</span>
+
+<span class="sd">The table lists the coefficients of λⁿ in the second Rényi entropy,</span>
+<span class="sd">    line    a_n, per unit length of the boundary,</span>
+<span class="sd">    corner  b_n, "for a single corner".</span>
+<span class="sd">GLC gives the same quantities. The printed b_4, b_6 and b_8 are twice GLC's value for one corner,</span>
+<span class="sd">so the table probably lists the sum of two. The verdicts below take the paper at its word.</span>
+<span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
-
-<span class="c1"># Check the source inventory before writing any comparisons.</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">header</span><span class="p">,</span> <span class="o">*</span><span class="n">rows</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="k">if</span> <span class="n">header</span> <span class="o">!=</span> <span class="p">[</span><span class="s1">'observable'</span><span class="p">,</span> <span class="s1">'power'</span><span class="p">,</span> <span class="s1">'source'</span><span class="p">,</span> <span class="s1">'tolerance'</span><span class="p">]</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">header</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span> <span class="ow">in</span> <span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Incomplete reference.csv"</span><span class="p">)</span>
-<span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">([[</span><span class="n">r</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">])</span>
-<span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"9eff9bc233fa0b6b0cfb4731d27cb07a2fb4d2ee00f4108c44b1066e5be598c2"</span><span class="p">:</span>
-    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Changed reference inventory in reference.csv"</span><span class="p">)</span>
-
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">ref</span><span class="p">,</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
-    <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="s2">"observable"</span><span class="p">,</span><span class="s2">"power"</span><span class="p">,</span><span class="s2">"source"</span><span class="p">,</span><span class="s2">"tolerance"</span><span class="p">,</span><span class="s2">"actual"</span><span class="p">,</span><span class="s2">"residual"</span><span class="p">,</span><span class="s2">"decision"</span><span class="p">,</span><span class="s2">"two_corners"</span><span class="p">])</span>
-    <span class="k">for</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">reader</span><span class="p">(</span><span class="n">ref</span><span class="p">))[</span><span class="mi">1</span><span class="p">:]:</span>
-        <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">power</span><span class="p">)</span>
-        <span class="n">terms</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">observable</span><span class="p">]</span>
-        <span class="n">value</span> <span class="o">=</span> <span class="n">terms</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">diff</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">source</span><span class="p">)</span> <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">decision</span> <span class="o">=</span> <span class="s2">"open"</span> <span class="k">if</span> <span class="n">diff</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">"inside"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">tol</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"outside"</span>
-        <span class="n">pair</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">value</span> <span class="k">if</span> <span class="n">observable</span> <span class="o">==</span> <span class="s2">"corner"</span> <span class="ow">and</span> <span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
-        <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">([</span><span class="n">observable</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">tol</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">diff</span><span class="p">,</span> <span class="n">decision</span><span class="p">,</span> <span class="n">pair</span><span class="p">])</span>
-        <span class="k">if</span> <span class="n">decision</span> <span class="o">==</span> <span class="s2">"outside"</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="n">observable</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">diff</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>

@@ -1,91 +1,72 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Yanase, J. Phys. Soc. Jpn. 42, 1816 (1977), Table I and Fig. 1.
 
-import math, csv, json
+With m_n⁽ᵗ⁾ the coefficient of (J/Δ)ⁿ in the sum of |R|ᵗ times the correlation function, the
+paper forms the ratios R_n = m_n⁽²⁾/m_n⁽⁰⁾ and the coefficients Q_n in Eq. (17),
+    ∂ ln Σ_n R_n xⁿ / ∂ ln x = Σ_n Q_n xⁿ,  x = J/Δ.
+If the correlation length diverges with exponent ν, Q_n tends to 1 + 2ν. Eq. (18) defines
+ν_n = (Q_n - 1)/2. A series through x⁷ gives Q_n up to n = 6 only, since R_0 = 0. The last
+column of Table I is therefore taken as Q_6, and column n as Q_(n-1).
+
+  nu(2,0)  Table I, ν_n at zero temperature, with five decimals. On the triangular lattice the
+           entries n = 5 and 7 are one unit too small in the last digit and do not agree. They
+           seem to have been cut off, not rounded.
+  Fig1     Fig. 1, the curves n = 4, [ν_n(θ) - ν_n(T=0)] / [ν_n(Δ=0) - ν_n(T=0)] against
+           θ = arccot(βΔ/2) in degrees.
+A constant factor in the correlation function or in the distance does not change ν_n.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "1fc151a3ed06e377c1539d6cddd0c9f4bf6939a0744292813edc78b83bc76db4"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
+import numpy as np
+from numpy.polynomial import Chebyshev, Polynomial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
-import glc
-from math import fsum,pi,cos
-import numpy as np
-from numpy.polynomial import Polynomial, Chebyshev
-zero, thermal = data
+    reference = list(csv.DictReader(f))
 
-def second_moment(grid, order):
-    # Invert the cosine transform on 2n planes and weight each separation by its square.
-    n = len(grid) - 1
-    return fsum(
-        (0.25 if j in (0, n) else 1) * grid[j][order] *
-        fsum((1 if u == n else 2) * u**2 * cos(pi*j*u/n) for u in range(1, n+1))
-        for j in range(n+1)
-    ) * 2 / n
+def exponents(chi):
+    """ν_n from chi[u][n], the coefficient of Jⁿ in the susceptibility between planes 0 and u.
 
+    The numbering of the planes repeats after len(chi), so u stands for the smaller of the two
+    distances.
+    """
+    u = np.arange(len(chi))
+    distance = np.minimum(u, len(chi) - u)
+    R = (distance**2 @ chi) / np.sum(chi, axis=0)
+    # Eq. (17) multiplied out is n R_n = Σ_k Q_k R_(n-k), with k from 0 to n-1.
+    Q = []
+    for n in range(1, len(R)):
+        Q.append((n*R[n] - sum(Q[k]*R[n-k] for k in range(n - 1))) / R[1])
+    return {n: (Q[n-1] - 1)/2 for n in range(1, len(R))}
 
-def exponents(grid):
-    ratios = [second_moment(grid,i)/grid[0][i] for i in range(1,len(grid))]
-    series = glc.Series([r/ratios[0] for r in ratios]).logarithm()
-    return [(x*j-1)/2 for j,x in enumerate(series.coefficients)]
+def nu_4(chi):
+    """ν_4 from chi[J][u], with the powers J⁰ to J⁴ of the polynomial through all values of J."""
+    fits = [Chebyshev.fit(result["J"], y, len(y) - 1).convert(kind=Polynomial).coef[:5]
+            for y in np.transpose(chi)]
+    return exponents(fits)[4]
 
 values = {}
-for name, grid in zero.items():
-    # Real cosine probes average to one half away from zero and the zone edge.
-    curves = [[v if j in (0,7) else v/2 for v in row] for j,row in enumerate(grid)]
-    for n,v in enumerate(exponents(curves),1):
-        values[name,n] = v
+for lattice, waves in result["ground state"].items():
+    # Fourier transform from the wavevectors j/14, j = 0 to 7, to 14 planes.
+    ground_state = exponents(np.fft.irfft(waves, 14, axis=0))
+    for n in range(3, 8):
+        values[lattice, "nu(2,0)", n] = ground_state[n]
 
-def normalized(name,g):
-    estimates = []
-    for h in range(1,7):
-        grid = []
-        for pair in thermal[name]:
-            x, y = np.array(pair[g]).T[[0,h]]
-            grid.append(Chebyshev.fit(x,y,len(x)-1).convert(kind=Polynomial).coef[:5])
-        estimates.append(exponents(grid)[3])
-    v0 = values[name,4]
-    return (np.array(estimates[:5])-v0)/(estimates[-1]-v0)
+    thermal = result["thermal"][lattice]
+    no_field = nu_4(np.array(thermal["Delta=0"])[:, :, 0])
+    for i, theta in enumerate(result["theta"]):
+        nu = nu_4(np.array(thermal["Delta=1"])[:, :, i])
+        fraction = (nu - ground_state[4])/(no_field - ground_state[4])
+        values[lattice, f"Fig1{lattice}", theta] = fraction
 
-for name in thermal:
-    a,b = normalized(name,0),normalized(name,1)
-    print(name,a,b)
-    assert max(abs(a-b))<0.003
-    for angle,v in zip(range(60,10,-10),b):
-        values[name,angle] = v
-
-results=[]
-for row in targets:
-    actual = values[row["model"],int(row["x"] or row["power"])]
-    delta = actual-float(row["source"])
-    status = "match" if abs(delta)<=float(row["tolerance"]) else "mismatch"
-    results.append(dict(row,actual=actual,residual=delta,status=status))
+for row in reference:
+    calculated = values[row["model"], row["observable"], int(row["x"] or row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

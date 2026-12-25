@@ -1,43 +1,43 @@
-"""Series expansions for the zero-temperature transverse Ising model"""
-import json
+"""Marland, J. Phys. A 14, 2047 (1981), Tables 1, 5 and 7.
 
+Ising model in a transverse field λ and a longitudinal field h at zero temperature, with
+Pauli matrices σ. On the chain, Eq. (1),
+    H = Σ_<ij> (1 - σᶻ_i σᶻ_j) + h Σ_i (1 - σᶻ_i) + λ Σ_i σˣ_i,
+and on the square and triangular lattices, Eq. (13),
+    H = ¼ Σ_<ij> (1 - σᶻ_i σᶻ_j) + (h/2) Σ_i (1 - σᶻ_i) + λ Σ_i σˣ_i.
+Expanded in λ about the state with every σᶻ = 1. The energy and <Sᶻ> are calculated for a set
+of small h, and compare.py takes the derivatives at h = 0.
+"""
+import json
+from math import sqrt
 import glc
 
-# Use four workers per field point to reproduce the derivative sweep.
-data = {}
-# The chain uses Pauli matrices. In the two planar lattices the longitudinal
-# field couples to Sz instead. The transverse field in both conventions is +2 Sx.
-z = [0, 0, 1]
-# Preserve the larger cluster budget for the long field-derivative series.
-limits = dict(max_clusters=2_000_000)
-steps = sorted(set(range(-6, 7)) | set(range(-12, 13, 2)))
-for name, order, scale, denominator in [
-    ("tf_chain", 20, 2, 512), ("tf_square", 16, 1, 256), ("tf_triangle", 14, 1, 128)
-]:
-    cell = glc.unit_cell([1]) if name == "tf_chain" else glc.unit_cell([1, 0], [0, 1])
-    a = cell.add_site([0])
-    j = [[0, 0, 0], [0, 0, 0], [0, 0, -scale**2]]
-    algorithm = "rectangles" if name == "tf_square" else "clusters"
-    for i in steps:
-        model = glc.model(cell, spin=0.5, field=[-2, 0, scale*i/denominator])
-        model.add_exchange(glc.neighbours(cell), j)
-        if name == "tf_triangle":
-            model.add_exchange(a, a, [1, -1], j)  # Third direction in lattice coordinates.
+# Lattice vectors, exchange J in -J Sᶻ Sᶻ, field in units of h, highest power of λ and step
+# in h. The orders are those of the paper.
+lattices = {"chain": ([[1]], 4, 2, 20, 1/512),
+            "square": ([[1, 0], [0, 1]], 1, 1, 16, 1/256),
+            "triangle": ([[1, 0], [1/2, sqrt(3)/2]], 1, 1, 14, 1/128)}
 
-        # Take the derivative on the +z branch, which is metastable at negative field.
-        calc = glc.ising(model, order=order, axes=[z], algorithm=algorithm, limits=limits,
-                         reference_branch="formal" if i < 0 else None)
-        calc.add_observable("spin", glc.spin(z))
-        data[f"{name}_h{denominator}_{i}"] = calc.run(threads=4).to_dict()
-        if i == 0:
-            if name != "tf_chain":
-                data[name] = calc.run().to_dict()  # Zero-field control.
-            # Independent direct susceptibility for the first few orders.
-            control = glc.ising(model, order=4, axes=[z], limits=limits)
-            control.add_observable("spin", glc.spin(z))
-            control.add_static_response(glc.spin([0, 0, -scale]), kind="field")
-            key = name if name == "tf_chain" else "field_" + name
-            data[key] = control.run(threads=4).to_dict()
+data = {}
+for lattice, (vectors, J, field, order, step) in lattices.items():
+    cell = glc.unit_cell(*vectors)
+    cell.add_site([0]*len(vectors))
+    fields = [i*step for i in range(-6, 7)]
+    moments = []
+    for h in fields:
+        # In terms of S = σ/2. GLC expands in the transverse field, so λ is set to one.
+        model = glc.model(cell, spin=0.5, field=[-2, 0, field*h])
+        model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -J]])
+        # At h < 0 the state with every spin up is no longer the ground state. Its series is
+        # the smooth continuation of the one at h > 0, which the derivatives at h = 0 need.
+        calc = glc.ising(model, axes=[[0, 0, 1]], order=order, algorithm="sites",
+                         symmetry=True, reference_branch="formal" if h < 0 else None)
+        calc.add_observable("Sz", glc.spin("z"))
+        result = calc.run(threads=8)
+        moments.append(result.expectation("Sz").coefficients)
+        if h == 0:
+            energy = result.energy.coefficients
+    data[lattice] = {"h": fields, "Sz": moments, "energy": energy}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

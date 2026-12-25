@@ -1,64 +1,64 @@
-"""Triplet and singlet excitations in the valence bond crystal phase of the kagome lattice Heisenberg model"""
-import json
+"""Singh and Huse, Phys. Rev. B 77, 144415 (2008), Eqs. (2)-(7).
 
+Spin-1/2 Heisenberg antiferromagnet on the kagome lattice, H = J Σ_<ij> S_i·S_j with J = 1, expanded
+about the covering of the lattice by dimers in Fig. 1. The cell has 36 sites. The bonds of the
+dimers keep the strength J and all others get λJ. Series in λ for
+  Eqs. (2), (5)   the ground-state energy per site
+  Eqs. (3), (4)   <S_i·S_j> on a strong bond (A) and a weak bond (B) of a perfect hexagon
+  Eqs. (6), (7)   the energy of the lowest triplet at zero momentum, the spin gap
+Eqs. (5) and (7) are for the 36-site cluster, one cell with periodic boundaries. The others are for
+the infinite lattice.
+"""
+import json
+from math import sqrt
 import glc
 
-data = {}
-# Weak edges are (first spin, second spin, cell x, cell y). Adjacent pairs are strong dimers.
-pinwheel = [(2, 0, 0, 0), (2, 1, 0, 0), (7, 1, 0, 0), (6, 4, 0, 0), (8, 3, 0, 0), (9, 3, 0, 0),
- (8, 5, 0, -1), (10, 5, 0, -1), (10, 8, 0, 0), (12, 1, 0, 0), (12, 7, 0, 0), (13, 9, 0, 0),
- (14, 6, 0, 0), (14, 7, 0, 0), (15, 10, 0, 1), (15, 11, 0, 1), (16, 9, 0, 0), (17, 11, 0, 0),
- (16, 13, 0, 0), (18, 12, 0, 0), (18, 13, 0, 0), (20, 14, 0, 0), (20, 15, 0, 0),
- (21, 18, 0, 0), (21, 19, 0, 0), (23, 0, 1, -1), (22, 11, 0, 0), (22, 17, 0, 0),
- (24, 16, 0, 0), (24, 17, 0, 0), (26, 20, 0, 0), (26, 21, 0, 0), (27, 22, 0, 1),
- (27, 23, 0, 1), (28, 19, 0, 0), (29, 19, 0, 0), (28, 24, 0, 0), (28, 25, 0, 0), (31, 2, 1, 0),
- (31, 3, 1, 0), (30, 26, 0, 0), (30, 27, 0, 0), (32, 0, 1, -1), (33, 4, 1, -1), (33, 6, 1, -1),
- (32, 23, 0, 0), (32, 25, 0, 0), (33, 25, 0, 0), (35, 4, 1, -1), (35, 5, 1, -1),
- (34, 29, 0, 0), (35, 29, 0, 0), (34, 30, 0, 0), (34, 31, 0, 0)]
-blue = [(2, 0, 0, 0), (2, 1, 0, 0), (7, 1, 0, 0), (6, 4, 0, 0), (8, 3, 0, 0), (9, 3, 0, 0),
- (8, 5, 0, -1), (10, 5, 0, -1), (10, 8, 0, 0), (12, 1, 0, 0), (12, 7, 0, 0), (13, 9, 0, 0),
- (14, 6, 0, 0), (14, 7, 0, 0), (15, 10, 0, 1), (15, 11, 0, 1), (16, 9, 0, 0), (17, 11, 0, 0),
- (16, 13, 0, 0), (18, 12, 0, 0), (18, 13, 0, 0), (20, 14, 0, 0), (20, 15, 0, 0),
- (20, 19, 0, 0), (21, 19, 0, 0), (23, 0, 1, -1), (22, 11, 0, 0), (22, 17, 0, 0),
- (24, 16, 0, 0), (24, 17, 0, 0), (26, 18, 0, 0), (26, 19, 0, 0), (27, 24, 0, 0),
- (27, 25, 0, 0), (28, 21, 0, 0), (29, 21, 0, 0), (28, 22, 0, 1), (28, 23, 0, 1),
- (31, 4, 1, -1), (31, 5, 1, -1), (30, 26, 0, 0), (30, 27, 0, 0), (32, 0, 1, -1),
- (33, 4, 1, -1), (33, 6, 1, -1), (32, 23, 0, 0), (32, 25, 0, 0), (33, 25, 0, 0), (35, 2, 1, 0),
- (35, 3, 1, 0), (34, 29, 0, 0), (35, 29, 0, 0), (34, 30, 0, 0), (34, 31, 0, 0)]
+# Lattice vectors of the covering and its 18 dimers. Lengths are in units of 1/2 along x and
+# √3/2 along y, so the neighbours of a site are at (±2, 0) and (±1, ±1).
+vectors = [(0, -8), (-12, -4)]  # r1 and r2 of the paper
+dimers = [
+    # a perfect hexagon, which holds three dimers, centred at the origin
+    [(2, 0), (1, -1)], [(-1, 1), (1, 1)], [(-1, -1), (-2, 0)],
+    # the other perfect hexagon, centred at (4, 4)
+    [(6, 4), (5, 3)], [(3, 5), (5, 5)], [(3, 3), (2, 4)],
+    # Light Bridging Dimers, which join two empty triangles
+    [(4, 2), (3, 1)], [(1, -3), (0, -2)], [(-5, 1), (-3, 1)],
+    # Heavy Bridging Dimers
+    [(4, -2), (3, -1)], [(1, 3), (0, 2)], [(-3, -1), (-5, -1)],
+    # the pinwheel, centred at (-4, 4)
+    [(-1, 5), (-2, 4)], [(-1, 3), (-3, 3)], [(-3, 5), (-4, 6)],
+    [(-4, 2), (-5, 3)], [(-5, 5), (-7, 5)], [(-6, 4), (-7, 3)]]
 
-# Spin pairs used in the bond-energy measurements.
-probes = {'bulk_A': [(10, 11, 0, 0)], 'bulk_B': [(11, 17, 0, 0)], 'bulk_A_blue': [(10, 11, 0, 0)]}
+cell = glc.unit_cell(*[[x/2, y*sqrt(3)/2] for x, y in vectors])
+sites = {(x, y): cell.add_site([x/2, y*sqrt(3)/2]) for dimer in dimers for x, y in dimer}
 
-# Group equivalent finite clusters.
-jobs = [('bulk_A', pinwheel, 8), ('bulk_B', pinwheel, 6), ('bulk_A_blue', blue, 7),
- ('bulk_e', pinwheel, 8), ('bulk_gap', pinwheel, 7), ('bulk_blue', blue, 7),
- ('bulk_full', blue, 5), ('finite_e', pinwheel, 8), ('finite_gap', pinwheel, 7),
- ('finite_blue', blue, 7), ('finite_full', blue, 5)]
-for name, edges, order in jobs:
-    size = 36
-    cell = glc.unit_cell([1, 0], [0, 1])
-    sites = [cell.add_site([0, 0]) for _ in range(size)]
-    dimers = [sites[i:i+2] for i in range(0, size, 2)]
+def expansion(order, periodic=False):
     model = glc.model(cell, spin=0.5)
-    for a, b in dimers:
-        model.add_exchange(a, b, [0, 0], 1)
-    for i, j, *delta in edges:
-        shift = [0, 0] if name.startswith("finite") else delta  # Fold the torus.
-        model.add_exchange(sites[i], sites[j], shift, 1)
-    limits = dict(max_clusters=5_000_000, worker_batch_size=256)
-    if name == "bulk_A":  # Larger cache and batches for the eighth-order bond insertion.
-        limits.update(worker_batch_size=1024, kernel_cache_bytes=1024**3)
-    if name.endswith("full"):  # Independent unpruned gap check.
-        limits.update(local_graphs=False, compact_states=False, selection_rules=False)
-    calc = glc.local_product(model, blocks=dimers, order=order, limits=limits)
-    if name in ['bulk_gap', 'bulk_blue', 'bulk_full', 'finite_gap', 'finite_blue', 'finite_full']:
-        calc.add_excitations()
-    if name in probes:
-        terms = [glc.product(cell.bond(sites[i], sites[j], shift), axis, axis)
-                 for i, j, *shift in probes[name] for axis in ("sx", "sy", "sz")]
-        calc.add_observable("correlation", glc.components(terms))
-    # Distribute independent clusters across workers.
-    data[name] = calc.run(threads=16 if name == "bulk_A" else 8).to_dict()
+    for bond in glc.neighbours(cell):
+        # On the finite cluster a bond that leaves the cell comes back on the other side.
+        model.add_exchange(bond.a, bond.b, [0, 0] if periodic else bond.shift, 1)
+    # The exchange inside a dimer is the unperturbed part. The rest is multiplied by λ.
+    blocks = [[sites[r] for r in dimer] for dimer in dimers]
+    # Up to 1.6 million clusters contribute, above the default limit of 100,000.
+    return glc.local_product(model, blocks=blocks, order=order, limits={"max_clusters": 5_000_000})
+
+data = {}
+for name, periodic in [("kagome_bulk", False), ("kagome_finite", True)]:
+    energy = expansion(8, periodic).run(threads=8).energy.coefficients
+    calc = expansion(7, periodic)
+    calc.add_excitations()
+    # The lowest branch at zero momentum, a pair of triplets.
+    branches = calc.run(threads=8).band_branches([[0, 0]])[0]["branches"]
+    data[name] = {"energy": energy, "gap": branches[0]["energy"]}
+
+# The two perfect hexagons of the cell differ from λ⁸ on. The pinwheel has two states, which
+# interchange them, and the paper does not say which one it used. The hexagon taken here is inferred
+# from the printed coefficient of λ⁸ for bond A.
+for name, order, i, j in [("bond_A", 8, (3, 5), (5, 5)), ("bond_B", 6, (5, 5), (6, 4))]:
+    calc = expansion(order)
+    calc.add_observable("S.S", glc.bond_operator([cell.bond(sites[i], sites[j], [0, 0])], 1))
+    result = calc.run(threads=8)
+    data["kagome_bulk"][name] = result.expectation("S.S", per="cell").coefficients
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

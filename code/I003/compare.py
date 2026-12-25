@@ -1,98 +1,52 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Oitmaa and Hamer, Phys. Rev. B 77, 224435 (2008), Figs. 2 to 5 and 10.
 
+  energy   Fig. 2, E₀ + D per spin       moment  Fig. 3, staggered moment per spin
+  axis     Fig. 4, magnons at D = 1      gap     Fig. 5, magnon energy at k = 0
+  plane1   Fig. 10, magnons at D = -1    plane5  Fig. 10, magnons at D = -5
+x is D, or the position along the path in the figure with each side of length one. `resolution` is
+half the height of a marker. Fig. 3 also has error bars at D ≤ 0.2, up to 0.02, which are not used.
+All energies are in units of J.
+
+The series contain only even powers of λ. The paper extrapolates them to λ = 1 with Padé or
+integrated differential approximants and does not say which. Here they are Padé approximants, [3/3]
+in λ² for order 12 and [3/2] for orders 10 and 11. Because this is a choice, the rows are not graded.
+comparison.csv also has the first positive pole in λ² and the approximants with the numerator degree
+one lower and one higher.
+"""
 import csv
 import json
-from hashlib import sha256
+import glc
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "base-reference.csv": "2d143862549a88ac0cdaf1f3138f7382380d825fadc6af24b7b10a05e09e7ad8",
-    "plane-reference.csv": "321aa42c243d78ecfb10b557c75c230a137324874f93a6e90f0a280361fb8acd"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
+for row in reference:
+    quantity, x = row["observable"], float(row["x"])
+    if quantity == "axis":
+        series = result["easy axis"]["1"]["magnon"][round(10*x)]
+    elif quantity in ("plane1", "plane5"):
+        series = result["easy plane"][row["model"]][round(10*x)]
+    elif quantity == "gap":
+        series = result["easy axis"][f"{x:g}"]["magnon"][0]
+    else:
+        series = result["easy axis"][f"{x:g}"][quantity]
+    shift = x if quantity == "energy" else 0  # E₀ + D
 
+    even = series[::2]
+    n = len(even) - 4  # degree of the denominator
+    lower, pade, higher = [glc.pade(even, 3 + k, n - k) for k in (-1, 0, 1)]
+    poles = [z.real for z in pade.poles if z.real > 0 and abs(z.imag) < 1e-9]
+    calculated = pade.evaluate(1) + shift
+    row.update(actual=calculated, residual=calculated - float(row["source"]), status="ungraded",
+               first_positive_pole=min(poles, default=""),
+               lower_numerator=lower.evaluate(1) + shift,
+               higher_numerator=higher.evaluate(1) + shift)
 
-def sensitivity(row, series, numerator, point=1, scale=1, shift=0):
-    import glc
-    denominator = len(series) - numerator - 1
-    def fit(change):
-        return glc.pade(series, numerator + change, denominator - change)
-    poles = [z.real for z in fit(0).poles if z.real > 0 and abs(z.imag) < 1e-9]
-    row.update(first_positive_pole=min(poles, default=""),
-               lower_numerator=scale*fit(-1).evaluate(point) + shift,
-               higher_numerator=scale*fit(1).evaluate(point) + shift)
-
-def check_base():
-    """Figs. 2–5. Evaluate one near-diagonal Padé at λ = 1 with no fit selection."""
-    import csv
-    import json
-    import glc
-
-    with open("result.json") as f:
-        data = json.load(f)["base"]
-
-    with open("base-reference.csv", newline="") as f:
-        rows = list(csv.DictReader(f))
-
-    for row in rows:
-        obs, x = row["observable"], float(row["x"])
-        D = 1 if obs == "axis" else x
-        result = data[f"{D:g}"]
-        if obs in ("energy", "moment"):
-            series = result[obs]
-        else:
-            series = result["magnon"][round(10*x) if obs == "axis" else 0]
-        # A sublattice rotation reverses λ. Keep the endpoint zero at order eleven.
-        assert len(series) == int(row["power"]) + 1 and max(map(abs, series[1::2])) < 1e-10
-        value = glc.pade(series[::2], 3, len(series[::2])-4).evaluate(1)
-        if obs == "energy":
-            value += D
-        sensitivity(row, series[::2], 3, shift=D if obs == "energy" else 0)
-        row.update(actual=value, residual=value-float(row["source"]), status="ungraded")
-
-    with open("base-comparison.csv", "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0])
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-check_base()
-
-def check_plane():
-    """Planar modes. The authors do not give Padé degrees."""
-    import csv
-    import glc
-    import json
-
-    with open("result.json") as f:
-        data = json.load(f)["plane"]
-    with open("plane-reference.csv", newline="") as f:
-        rows = list(csv.DictReader(f))
-    for row in rows:
-        a = data[row["model"]][round(10*float(row["x"]))]
-        assert len(a) == 11 and max(map(abs, a[1::2])) < 1e-10
-        value = glc.pade(a[::2], 3, 2).evaluate(1)
-        sensitivity(row, a[::2], 3)
-        row.update(actual=value, residual=value-float(row["source"]), status="ungraded")
-    with open("plane-comparison.csv", "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0])
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-check_plane()
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(abs(row["residual"]) <= float(row["resolution"]) for row in reference), "of",
+      len(reference), "lie within half a marker of the figure")

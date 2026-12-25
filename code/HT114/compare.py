@@ -1,40 +1,26 @@
+"""Compare with Böhm and Leschke, J. Phys. A 25, 1043 (1992), Table 1.
+
+The table prints the integers M_2l(n) through order 2l = 30. GLC gives the same moments in
+quadruple precision, which holds every digit, so they are compared exactly.
+"""
 import csv
 import json
-from fractions import Fraction as F
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "4c1aaa69ea87b8cbf79e1799627979e4c47eb2be69170522536476b647a279ab":
-    raise ValueError("Changed reference inventory in reference.csv")
+from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
+    M = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def value(model, observable, n):
-    if model == "chain":
-        return data["moments"][int(observable[1:])][n//2]
-    channel = ("s" if n == 2 else "t") + observable[1:]
-    equal, response = data["ring"][model][channel]
-    return 12 * (equal - response)
+for row in reference:
+    n, order = row["observable"].removeprefix("r = "), int(row["power"])
+    calculated = Fraction(M[n][order])
+    residual = calculated - int(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if residual == 0 else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

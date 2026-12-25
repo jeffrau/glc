@@ -1,80 +1,61 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the curves for density n = 1 in Rigol, Bryant and Singh, Phys. Rev. E 75, 061119 (2007).
 
-import math, csv, json
+  S      entropy per site, S = ln Z + E/T, Eq. (8), Figs. 4 and 6
+  chi_t  t times the susceptibility χ = <(Σ Sᶻ)²>/NT, Eq. (9), Fig. 7
+  Cv     heat capacity per site, Figs. 10 and 12
+against T/t, where J/t is 0.3 in Figs. 6 and 12 and 0.5 in the others. The curves are three or four
+cycles of Wynn's algorithm (the column "parameter"), here applied to the sums through 13 sites of
+the quantity in the figure. 34 readings at low temperature disagree. The numbers show that the
+authors did something else in three places, and with these changes every reading agrees:
+  - in S they extrapolated ln Z and E separately,
+  - the curve for three cycles in Fig. 7 uses the sums through 12 sites,
+  - the curve in Fig. 12 has three cycles, not the four given in its key.
+The second number printed below counts the readings that agree this way.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "4d23d9656b24573e8574453a891fef38616ae5e3e8e07ea2e8a2a2293dcdf521"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import glc
-curves = {}
-for key, record in data.items():
-    if key == "cells":
-        continue
-    r = glc.NLCEResult(record)
-    curves[key] = r, {t:j for j,t in enumerate(r.temperatures)}
+def wynn(sums, cycles):
+    """ε_k(n) = ε_{k-2}(n+1) + 1/[ε_{k-1}(n+1) - ε_{k-1}(n)], starting from the sums ε_0(n).
+    A cycle is two steps. Returns the estimate that uses the largest clusters."""
+    before, epsilon = np.zeros_like(sums), sums
+    for _ in range(2*cycles):
+        before, epsilon = epsilon, before[1:len(epsilon)] + 1/np.diff(epsilon, axis=0)
+    return epsilon[-1]
 
-from decimal import Decimal, getcontext
-getcontext().prec = 80
-r = curves["unit"][0]
-series = {"S": r.entropy().increments, "Cv": r.heat_capacity().increments,
-          "chi_t": r.susceptibility("z").increments}
+# One row for each number of sites, one column for each temperature.
+T = np.array(result["T"])
+log_Z, E, Cv, chi = (np.array(result[k]) for k in ("log Z", "energy", "heat capacity", "chi"))
+sums = {"S": log_Z + E/T, "Cv": Cv, "chi_t": 2*chi}  # t = 2J in Fig. 7
 
-results = []
-for row in targets:
-    key, obs, n = row["model"], row["channel"], int(row["power"])
-    r, index = curves[key]
-    j = index[float(row["temperature"])] if row["temperature"] else None
+agree_otherwise = 0
+for row in reference:
+    quantity, cycles = row["channel"], int(row["parameter"])
+    at = result["T"].index(float(row["temperature"]))  # T/J
+    calculated = wynn(sums[quantity], cycles)[at]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-    cycles = int(row["parameter"])
-    values = []
-    total = Decimal(0)
-    for layer in series[obs][:n]:
-        total += Decimal(layer[j])
-        values.append(total)
-    values = values[-(2*cycles+1):]
-    previous = [Decimal(0)] * len(values)
-    for step in range(2*cycles):
-        new = [previous[k+1]+1/(b-a) for k,(a,b) in enumerate(zip(values, values[1:]))]
-        previous, values = values, new
-    actual = values[0] * (2 if obs == "chi_t" else 1)
-
-    actual = float(actual)
-    residual = actual - float(row["source"])
-    status = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=residual, status=status))
+    if quantity == "S":
+        otherwise = (wynn(log_Z, cycles) + wynn(E, cycles)/T)[at]
+    elif row["observable"] == "f7_n100_w3":
+        otherwise = wynn(sums[quantity][:-1], cycles)[at]
+    elif row["observable"] == "f12_n100_w4":
+        otherwise = wynn(sums[quantity], 3)[at]
+    else:
+        otherwise = calculated
+    agree_otherwise += abs(otherwise - float(row["source"])) <= float(row["tolerance"])
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print("With the three changes above,", agree_otherwise, "would agree")

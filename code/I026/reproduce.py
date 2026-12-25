@@ -1,25 +1,36 @@
+"""Hamer, Oitmaa and Zheng, Phys. Rev. B 43, 10789 (1991), Tables I and II.
+
+Spin-1/2 ferromagnetic XY model on the square lattice, Eq. (2.1),
+    H = -Σ_<lm> (Sˣ_l Sˣ_m + x Sʸ_l Sʸ_m) + h Σ_i Sˣ_i,
+expanded in x about the ferromagnet ordered along the x axis, at h = 0. Energy, ordered
+moment, susceptibility for uniform fields along x, y and z, and energy gap of one magnon.
+"""
 import json
 import glc
 
-cell = glc.unit_cell([1,0],[0,1])
-cell.add_site([0,0])
-# The ordered, transverse and normal directions x,y,z map to z,x,y.
-m = glc.model(cell,spin=.5)
-m.add_exchange(glc.neighbours(cell),[[-1,0,0],[0,0,0],[0,0,-1]])
-def series(n):
-    return glc.ising(m,axes=[[0,0,1]],order=n,algorithm="sites",symmetry=True,
-                     limits={"max_clusters":2_000_000})
+cell = glc.unit_cell([1, 0], [0, 1])
+cell.add_site([0, 0])
+model = glc.model(cell, spin=0.5)
+model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, -1, 0], [0, 0, 0]])
 
-c = series(12)
-c.add_observable("M",glc.spin("z"))
-r = c.run(threads=4)
-row = dict(energy=r.energy.coefficients,moment=r.expectation("M").coefficients)
-for key,axis,n in [("xx","z",10),("yy","x",11),("zz","y",11)]:
-    c = series(n)
-    c.add_static_response(glc.spin(axis))
-    row[key] = c.run(threads=4).static_response().susceptibility.coefficients
-c = series(10)
-c.add_excitations()
-row["gap"] = c.run(threads=4).band_series([0,0]).coefficients
-with open("result.json","w") as f:
-    json.dump({"square":row},f,allow_nan=False)
+def expansion(order):
+    # The part along the axis of the spins is unperturbed. The rest is multiplied by x.
+    return glc.ising(model, axes=[[1, 0, 0]], order=order, algorithm="sites", symmetry=True)
+
+calc = expansion(12)  # The paper goes to 14.
+calc.add_observable("Mx", glc.spin("x"))
+result = calc.run(threads=8)
+data = {"energy": result.energy.coefficients, "moment": result.expectation("Mx").coefficients}
+
+# The paper goes to 14, 13 and 13.
+for axis, order in [("x", 10), ("y", 11), ("z", 11)]:
+    calc = expansion(order)
+    calc.add_static_response(glc.spin(axis))
+    data[2*axis] = calc.run(threads=8).static_response().susceptibility.coefficients
+
+calc = expansion(10)
+calc.add_excitations()
+data["gap"] = calc.run(threads=8).band_series([0, 0]).coefficients  # at k = 0
+
+with open("result.json", "w") as f:
+    json.dump({"square": data}, f)

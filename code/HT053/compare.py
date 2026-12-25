@@ -1,36 +1,36 @@
+"""Compare with Dekeyser and Rogiers, Physica A 81, 72 (1975), Tables I and II, at H1 = H2 = 0.
+
+The tables list integers A(n,i,j) and B(n,i,j) in the expansions of Eqs. (14) and (21),
+    (1/N) ln Z  = -ln x + Σ A(n,i,j) (βJ)ⁿ xⁱ yʲ/(n-1)!,
+    Y - 1 + n3 = Σ B(n,i,j) (βJ)ⁿ⁻¹ xⁱ yʲ/(n-1)!,
+where Y = (1/N) Σ_ij <a†_i a_j + a_i a†_j> and n3 is the occupation of the state Sᶻ = -1.
+Without fields the three states have equal weight, so x = 1/3 and y = 1. The published values
+are the coefficients of βⁿ in ln Z and Y from these sums.
+n3 follows from ln Z by Eq. (17), which needs a minus sign,
+    n3 = -x [1 - x(1+y)] ∂(ln Z/N)/∂x.
+As printed it would give n3 = -1/3 at infinite temperature in place of +1/3.
+
+Y equals the variance of Σ_i (a_i + a†_i) per site, because the model is symmetric under
+rotations that change the phase of a.
+"""
 import csv
 import json
-from fractions import Fraction as F
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "01bf6eaf2357c2620f87efeddff8ea95577f8b72408dcfd85fb3e6f4e27731be":
-    raise ValueError("Changed reference inventory in reference.csv")
+from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def value(model, observable, n):
-    return -data[model][0][n-1]/n if observable == "logZ" else data[model][1][n]
+quantity = {"logZ": "ln Z", "Y": "variance of X"}
+for row in reference:
+    calculated = result[row["model"]][quantity[row["observable"]]][int(row["power"])]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

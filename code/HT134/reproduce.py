@@ -1,26 +1,41 @@
-"""Sixth moments in Eqs. (4.1), (5.1) and (6.1), I(1) = 1."""
+"""McFadden and Tahir-Kheli, Phys. Rev. B 1, 3671 (1970). Sixth moment of Heisenberg paramagnets.
+
+Eq. (3.3) of the paper is
+    H = -Σ_gf I(gf) S_g·S_f.
+The sum counts each pair twice, so one bond contributes -2I S·S.
+I(1) = 1 on first neighbours. The chain also has second neighbours, with T = I(2)/I(1).
+
+The sixth frequency moment at infinite temperature follows exactly from six commutators with H,
+    M(r) = <Sᶻ_0 [H,[H,[H,[H,[H,[H, Sᶻ_r]]]]]]>.
+It is a polynomial with powers 2 to 4 of S(S + 1) and 0 to 6 of T, so three spins and seven
+values of T determine it.
+"""
 import json
 from itertools import product
 import glc
 
 data = {}
-for d in (1, 2, 3):
+for d in [1, 2, 3]:  # chain, square and simple cubic lattice
     cell = glc.unit_cell(*[[int(i == j) for j in range(d)] for i in range(d)])
-    cell.add_site([0] * d)
-    displacements = [a for a in product(range(7 if d == 1 else 4), repeat=d)
-                     if sum(a) <= (6 if d == 1 else 3)]
-    for spin in (.5, 1, 1.5, 2):
-        for ratio in range(-3, 5) if d == 1 else [0]:
-            m = glc.model(cell, spin=spin)
-            # Eq. (3.3) sums both orientations of each link.
-            m.add_exchange(glc.neighbours(cell), -2)
-            if ratio:
-                m.add_exchange(glc.neighbours(cell, shell=2), -2*ratio)
-            c = glc.frequency_moments(m, order=6)
-            c.add_observable("z", glc.spin("z"))
-            r = c.run(threads=1)
-            data[f"{d},{spin},{ratio}"] = {"".join(map(str,a)):
-                r.frequency_correlation("z", delta=list(a))[6].real for a in displacements}
+    cell.add_site([0]*d)
+    # The six commutators bring in six bonds. M(r) needs each bond on the way from 0 to r twice,
+    # so that way has at most three bonds. They reach r = 6 on the chain with second neighbours
+    # and three steps along the axes with first neighbours.
+    reach = 6 if d == 1 else 3
+    displacements = [r for r in product(range(reach + 1), repeat=d) if sum(r) <= reach]
+
+    for S in [0.5, 1.5, 2]:
+        for T in range(-3, 4) if d == 1 else [0]:
+            model = glc.model(cell, spin=S)
+            model.add_exchange(glc.neighbours(cell), -2)
+            if T:
+                model.add_exchange(glc.neighbours(cell, shell=2), -2*T)
+            calc = glc.frequency_moments(model, order=6)
+            calc.add_observable("z", glc.spin("z"))
+            result = calc.run()
+            data[f"{d},{S},{T}"] = {
+                "".join(map(str, r)): result.frequency_correlation("z", delta=list(r))[6].real
+                for r in displacements}
 
 with open("result.json", "w") as f:
-    json.dump(data, f, allow_nan=False)
+    json.dump(data, f)

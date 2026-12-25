@@ -1,26 +1,35 @@
-"""XYZ chain, Eq. (3). J=1 with single-ion anisotropy and a longitudinal field."""
-import json
+"""Rojas, de Souza, Corrêa Silva and Thomaz, Phys. Rev. B 72, 172414 (2005), Eq. (3).
 
+    H = Σ_i {J [(1 + δ) sˣ_i sˣ_{i+1} + (1 - δ) sʸ_i sʸ_{i+1} + Δ sᶻ_i sᶻ_{i+1}]
+             - h sᶻ_i + D (sᶻ_i)²},
+for the spin-S chain with J = 1. This is Eq. (2) with s⁺ and s⁻ written out. The paper rescales
+the spin operators to unit length, s = S/√(S(S + 1)). Series in β for log Z per spin,
+through β⁴. The field and the single-ion term are part of the Hamiltonian that is expanded.
+"""
+import json
+import numpy as np
 import glc
 
+# S, δ, Δ, h, D
+cases = [(0.5, 0.5, 0.75, 0.25, -0.5),
+         (1, 0.5, 0.75, 0.25, -0.5),
+         (1.5, 0.5, 0.75, 0.25, -0.5),
+         (2, 0.5, 0.75, 0.25, -0.5),
+         (1, -0.25, -1.5, 0.75, 1),
+         (1.5, -0.25, -1.5, 0.75, 1)]
+
 cell = glc.unit_cell([1])
-a = cell.add_site([0])
+site = cell.add_site([0])
 data = {}
-for spins, delta, axial, h, D in [([0.5, 1, 1.5, 2], 0.5, 0.75, 0.25, -0.5),
-                                  ([1, 1.5], -0.25, -1.5, 0.75, 1)]:
-    for spin in spins:
-        r = spin * (spin + 1)  # The paper uses S/√[S(S+1)].
-        J = [[(1+delta)/r, 0, 0], [0, (1-delta)/r, 0], [0, 0, axial/r]]
-        size = int(2 * spin + 1)
-        onsite = [[0] * size for _ in range(size)]
-        for i in range(size):
-            m = spin - i  # Descending Sz basis.
-            onsite[i][i] = D * m**2 / r - h * m / r**0.5
-        model = glc.model(cell, spin=spin)
-        model.set_onsite(a, onsite)
-        model.add_exchange(a, a, [1], J)
-        result = glc.high_temperature(model, order=4).run(threads=3)  # F through β³.
-        data[f"{spin},{delta},{axial},{h},{D}"] = result.log_partition().coefficients
+for i, (S, delta, Delta, h, D) in enumerate(cases):
+    length = np.sqrt(S*(S + 1))
+    model = glc.model(cell, spin=S)
+    exchange = np.diag([1 + delta, 1 - delta, Delta]) / length**2
+    model.add_exchange(glc.neighbours(cell), exchange.tolist())
+    sz = np.diag(np.arange(S, -S - 1, -1)) / length  # basis Sᶻ = S, S - 1, ..., -S
+    model.set_onsite(site, (D * sz @ sz - h * sz).tolist())
+    result = glc.high_temperature(model, order=4).run()
+    data[f"xyz_chain_{i}"] = result.log_partition().coefficients
 
 with open("result.json", "w") as f:
-    json.dump(data, f, indent=2, allow_nan=False)
+    json.dump(data, f)

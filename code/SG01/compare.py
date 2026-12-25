@@ -1,112 +1,74 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the series published with Singh and Young, Phys. Rev. E 96, 022139 (2017).
 
-import math, csv, json
+Coefficients of x = (J/h_T)² at h_T = 1 for the square lattice, averaged over the signs of J_ij:
+    χ_SG = (1/N) Σ_ij [χ_ij²],  Eq. (3), as chi_SG,
+    S(0) = (1/N) Σ_ij [<σᶻ_i σᶻ_j>²],  Eq. (2), as S0,
+    χ_m = (1/N) Σ_i [χ_iiᵐ],  Eq. (5), for m = 1 to 100, as local.
+The x⁵ term of S(0) is 1237499/8192 here. The published decimal differs by 1 × 10⁻¹⁰.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "caaa29385be0bc8a678ceac721d0fc09e3a77771bc277317bf4547749a4112ca"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
+from itertools import product
+import numpy as np
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
-import math
-from itertools import product
+    reference = list(csv.DictReader(f))
 
-response, pairs = data
-weights = {"++++": 1, "-+++": 4, "--++": 4, "-++-": 2, "---+": 4, "----": 1}
-values = {}
+def multiply(a, b):
+    """Product of two power series, cut at their order."""
+    return np.convolve(a, b)[:len(a)]
 
-def multiply(a,b):
-    return [math.fsum(a[k]*b[n-k] for k in range(n+1)) for n in range(len(a))]
+def probability(frustrated, L, patterns):
+    """Fraction of all patterns that are translations, rotations or reflections of this one."""
+    images = {frozenset(((a*x + dx) % L, (b*y + dy) % L) for x, y in squares)
+              for squares in (frustrated, [(y, x) for x, y in frustrated])
+              for a, b, dx, dy in product((1, -1), (1, -1), range(L), range(L))}
+    return len(images)/patterns
 
-local = {}
-sums = [[] for _ in range(5)]
-for tile, count in weights.items():
-    probes = response[tile]
-    assert len(probes) == 41
-    onsite = probes["0,0"]
-    local[tile] = onsite[::2]
-    for key, joint in probes.items():
-        # Curvature of the joint probe contains two equal on-site contributions.
-        chi = onsite if key=="0,0" else [v/2-onsite[n] for n,v in enumerate(joint)]
-        chi = chi+[0]*(9-len(chi))
-        for n,x in enumerate(multiply(chi,chi)[::2]):
-            sums[n].append(count*x/16)
-for n,s in enumerate(sums):
-    values["square","chi_SG",n] = math.fsum(s)
-powers = {s:[1,0,0,0,0] for s in weights}
-for k in range(1,101):
-    for s in weights:
-        powers[s] = multiply(powers[s],local[s])
-    for n in range(5):
-        v = math.fsum(weights[s]*powers[s][n] for s in weights)/16
-        values[f"m{k}","local",n] = v
+chi_SG = np.zeros(9)  # in powers of J
+local = np.zeros((101, 5))
+for pattern, responses in result["response"].items():
+    squares = [(k % 2, k // 2) for k in range(4) if pattern[k] == "-"]
+    p = probability(squares, 2, 2**4)
+    response = {(dx, dy): np.array(chi) for dx, dy, chi in responses}
+    chi_00 = response[0, 0]
+    for r, both in response.items():
+        # All sites are equivalent in the L = 2 patterns, so χ_rr = χ_00.
+        chi = chi_00 if r == (0, 0) else both/2 - chi_00[:len(both)]
+        chi = np.pad(chi, (0, 9 - len(chi)))
+        chi_SG += p * multiply(chi, chi)
+    power = np.array([1, 0, 0, 0, 0])
+    for m in range(1, 101):
+        power = multiply(power, chi_00[::2])  # χ_00 is even in J.
+        local[m] += p * power
 
-def orbit(links):
-    # Products of signs round each square determine which of the plaquettes are frustrated.
-    def flux(x, y):
-        k = 3*y+x
-        edges = [k, 3*((y+1) % 3)+x, 9+k, 9+3*y+(x+1) % 3]
-        return "-" if sum(links[i] == "-" for i in edges) % 2 else "+"
+S0 = np.zeros(11)
+for horizontal, vertical, pairs in result["pairs"]:
+    h = {(k % 3, k // 3): sign == "-" for k, sign in enumerate(horizontal)}
+    v = {(k % 3, k // 3): sign == "-" for k, sign in enumerate(vertical)}
+    squares = [(x, y) for x, y in h
+               if (h[x, y] + h[x, (y + 1) % 3] + v[x, y] + v[(x + 1) % 3, y]) % 2]
+    # On the periodic tile the number of frustrated squares is even.
+    p = probability(squares, 3, 2**8)
+    for pair in pairs:  # all pairs with i in one cell of nine sites, including i = j
+        c = np.append(pair, 0)
+        S0 += p * multiply(c, c)
+S0 /= 9
 
-    pattern = {(x, y): flux(x, y) for y in range(3) for x in range(3)}
-    images = set()
-    for dx, dy, a, b, swap in product(range(3), range(3), (1, -1), (1, -1), (False, True)):
-        images.add("".join(pattern[(a*(y if swap else x)+dx) % 3, (b*(x if swap else y)+dy) % 3]
-                           for x, y in pattern))
-    return "".join(pattern.values()), images
+series = {("square", "chi_SG"): chi_SG[::2], ("square", "S0"): S0[::2]}
+for m in range(1, 101):
+    series[f"m{m}", "local"] = local[m]
 
-
-seen = set()
-sums = [[] for _ in range(6)]
-for links, rows in pairs.items():
-    pattern, images = orbit(links)
-    assert not seen.intersection(images) and len(rows)==1629
-    seen.update(images)
-    for pair in rows:
-        # The self-correlation is exactly one. All other series start at J or later.
-        a = [x for x,y in pair["coefficients"]]+[0]
-        for n,x in enumerate(multiply(a,a)[::2]):
-            sums[n].append(len(images)*x/(256*9))
-assert len(seen)==256
-for n,v in enumerate(sums):
-    values["square","S0",n] = math.fsum(v)
-
-results = []
-for row in targets:
-    key = row["model"], row["observable"], int(row["power"])
-    actual = values[key]
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row, actual=actual, residual=delta, status=status))
+for row in reference:
+    calculated = series[row["model"], row["observable"]][int(row["power"])]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

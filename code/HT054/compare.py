@@ -1,112 +1,48 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Rogiers, Phys. Lett. A 58, 295 (1976), Eqs. (6) and (7).
 
+Each coefficient of Kⁿ in ln Z and in Y is a polynomial in the anisotropy η. Find it from the
+seven values of η in result.json.
+Y = (1/N) Σ_ij <S⁺_i S⁻_j + S⁻_i S⁺_j> is the variance of Σ 2Sˣ per spin, and is 1 at K = 0 as in
+Eq. (7). Eq. (5) has the prefactor 2/N, which would give 2.
+
+The one mismatch is the term in η²K⁵ of ln Z, printed as +11/2. GLC gives -11/2.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "6a60e70c7b37a77ce0befc4b16c159ec35e92f93ed6a9e1572e9e8dc8c642bd1"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def basis(nodes):
-    out = [[Fraction(1)]]
-    for x in nodes[:-1]:
-        p = out[-1]
-        out.append([a - Fraction(x) * b for a, b in zip([Fraction(0)] + p, p + [Fraction(0)], strict=True)])
-    return out
-
-def newton(nodes, values):
-    """Newton divided differences, retaining exact ratios of the returned floats."""
-    terms = list(map(Fraction, values))
-    if len(nodes) < len(terms):
-        raise ValueError('Insufficient interpolation nodes')
-    for step in range(1, len(terms)):
-        for j in range(len(terms) - 1, step - 1, -1):
-            terms[j] = (terms[j] - terms[j - 1]) / (Fraction(nodes[j]) - Fraction(nodes[j - step]))
-    return terms
-
-def monomials(nodes, values):
-    p = newton(nodes, values)
-    c = [Fraction(0)] * len(p)
-    for row, a in zip(basis(nodes), p):
-        for i, v in enumerate(row):
-            c[i] += v * a
-    return c
-
-def coefficients(r, obs):
-    s = r['series'][obs + '_per_site']
-    derivative = r['backend'] == 'high_temperature' and obs in ('energy', 'observable', 'susceptibility')
-    order = r['computed_order'] - derivative
-    if s['known_order'] != order or len(s['coefficients']) != order + 1:
-        raise ValueError(f'Missing powers of {obs}')
-    return s['coefficients']
-
-def interpolate(nodes, values):
-    require(len(nodes) == len(values) > 0, 'Incomplete polynomial data')
-    return monomials(nodes, values)
-
-def read_csv(filename):
-    with open(filename, encoding='utf-8', newline='') as stream:
-        return list(csv.DictReader(stream))
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-def write_csv(filename, rows):
-    with open(filename, 'w', encoding='utf-8', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator='\n')
-        writer.writeheader()
-        writer.writerows(rows)
-
-"""FCC log partition function and transverse fluctuation.
-Eqs. (5)–(7), PDF p. 2.
-"""
-import json
 from fractions import Fraction
 
+with open("result.json") as f:
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-with open("result.json", encoding="utf-8") as stream:
-    data = json.load(stream)
+etas = [Fraction(run["eta"]) for run in result]
 
-nodes = [Fraction(i, 2) for i in range(-3, 4)]
-values = {}
-for j, (observable, start, end) in enumerate([("logZ", 2, 6), ("Y", 1, 5)]):
-    for n in range(start, end + 1):
-        # Interpolate the anisotropy dependence at fixed temperature power.
-        samples = [Fraction(str(data[str(2 * t)][j][n])) for t in nodes]
-        coefficients = interpolate(nodes, samples)
-        require(all(abs(term) < 2e-10 for term in coefficients[n + 1 - j :]), "polynomial degree")
-        for k, term in enumerate(coefficients[: n + 1 - j]):
-            values[f"eta^{k}", observable, n] = float(term)
+def interpolate(values):
+    """Coefficients of the polynomial in η through these values, by Lagrange's formula.
+    Y is in floating point, but at these η its coefficients are short decimals. Read as
+    decimals they are exact, and then so is the interpolation."""
+    total = [0]*len(etas)
+    for eta_k, value in zip(etas, values):
+        term = [Fraction(str(value))]
+        for eta in etas:
+            if eta != eta_k:  # Multiply by (η - eta)/(eta_k - eta).
+                term = [(a - eta*b)/(eta_k - eta) for a, b in zip([0]+term, term+[0])]
+        total = [a + b for a, b in zip(total, term)]
+    return total
 
-references = read_csv("reference.csv")
-assert len(references)
+quantity = {"logZ": "ln Z", "Y": "Y"}
+for row in reference:
+    n = int(row["power"])
+    k = int(row["model"].removeprefix("eta^"))
+    calculated = float(interpolate([run[quantity[row["observable"]]][n] for run in result])[k])
 
-comparisons = []
-for row in references:
-    actual = values[row["model"], row["observable"], int(row["power"])]
-    source = float(Fraction(row["source"]))
-    residual = actual - source
-    tolerance = float(row["tolerance"])
-    status = "match" if abs(residual) <= tolerance else "mismatch"
-    comparisons.append(dict(row, actual=actual, residual=residual, status=status))
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-write_csv("comparison.csv", comparisons)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

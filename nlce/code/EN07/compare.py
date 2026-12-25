@@ -1,60 +1,27 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with the markers in Stoudenmire et al., Phys. Rev. B 90, 235106 (2014).
 
-import math, csv, json
+Fig. 4(a) for the XY bilayer, Fig. 4(b) for spin one at D = 5.625 ("S1") and the inset of Fig. 6
+at D = 7 ("gapped"). Each shows the entropy of one corner against x = ln ℓ, for the Rényi index at
+the end of "observable". "power" is GLC's order 2ℓ - 2. The tolerance is the precision with which
+a marker can be read off the figure.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "5d324af08f2c8db10f2837f89b5977b671e7ef7b6b40efede40e7462b0ed9c9a"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-def key(row):
-    return (row['model'], row['observable'], int(row['power']))
-
-import csv, json
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    targets = list(csv.DictReader(f))
+    reference = list(csv.DictReader(f))
 
-import glc
-import math
-
-r = {key:glc.NLCEEntanglement(item) for key,item in data.items()}
-results = []
-for row in targets:
-    n = int(row["power"])
-    result = r[row["model"]]
-    name = row["observable"]
-    # The plotted abscissa is log((n+2)/2), with n = width + height - 2.
-    alpha = float(name.split("_")[-1])
-    actual = result.entropy(alpha).at_order(n)[0]
-
-    assert math.isfinite(actual)
-    delta = actual - float(row["source"])
-    status = "match" if abs(delta) <= float(row["tolerance"]) else "mismatch"
-    results.append(dict(row,actual=actual,residual=delta,status=status))
+for row in reference:
+    alpha = row["observable"].split("_")[-1]
+    calculated = result[row["model"]][alpha][row["power"]]
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=results[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(results)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

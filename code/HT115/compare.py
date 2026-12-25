@@ -1,45 +1,32 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Böhm and Leschke, Physica A 199, 116 (1993), Tables I-III.
 
+Table I is the XXX chain ("XXXz"). Tables II and III are the z and x correlations of the
+XX chain ("XXz" and "XXx"). They print the integers 2ˡ M_2l(n), with n the distance.
+For spin 1 the paper takes Js² = (3/2) J², Eq. (4), and <SᵅSᵅ> = 2/3. The moments of
+<Sᵅ_0 Sᵅ_n(t)> for Js = 1 therefore have to be multiplied by
+    2ˡ (3/2)ˡ / (2/3) = (3/2) 3ˡ.
+The tolerance allows for rounding errors. It is at most 2·10⁻¹³ of the printed integer and
+always less than half a unit.
+"""
 import csv
 import json
-from hashlib import sha256
+from decimal import Decimal
 
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "eae7b025a6b69861540b796a4af3797ee6036765fea835982602de5f9fd24466"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-import csv, json
-from decimal import Decimal, getcontext
-
-getcontext().prec = 70
 with open("result.json") as f:
-    moments = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
-    channel, j, n = row["model"], row["observable"][1:], int(row["power"])
-    raw = Decimal(moments[channel][j][n])
-    value = raw * Decimal("1.5") * 3**(n//2)
-    diff = value - Decimal(row["source"])
-    row.update(actual=value, residual=diff, status="match" if abs(diff)<=Decimal(row["tolerance"]) else "mismatch")
+    reference = list(csv.DictReader(f))
+
+for row in reference:
+    n, order = row["observable"].removeprefix("r"), int(row["power"])
+    moment = Decimal(result[row["model"]][n][order])
+    calculated = moment * 3 / 2 * 3**(order//2)
+    residual = calculated - int(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

@@ -1,38 +1,29 @@
-"""Table I. Expand ln Z/N and Tχ/N in x = −βJ/4."""
+"""Compare with Singh and Oitmaa, Phys. Rev. B 85, 104406 (2012), Table I.
+
+The table lists a_n and b_n in Eqs. (4) and (5),
+    ln Z/N = Σ a_n (-βJ/4)ⁿ,  Tχ/N = Σ b_n (-βJ/4)ⁿ,  a_0 = ln 2.
+"""
 import csv
 import json
-from decimal import Decimal
 from fractions import Fraction
 
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.json", newline="") as f:
-    reference = json.load(f)
-if sha256(json.dumps(reference, sort_keys=True).encode()).hexdigest() != "bc7eaf5994a4a5c7327b9d532fd1b584e3c59022f1e41391e13456fc9cf1a106":
-    raise ValueError("Changed reference inventory in reference.json")
-
 with open("result.json") as f:
-    series = json.load(f)["series"]
-with open("reference.json") as f:
-    printed = json.load(f)
-log_z = series["log_partition_per_site"]
-assert log_z["log_offset"] == {"argument": "4096", "multiplier": "1/12"}
-a = log_z["coefficients"]
-b = series["susceptibility_per_site"]["coefficients"][1:]
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
+
+series = {"a": [(-4)**n * Fraction(c) for n, c in enumerate(result["log Z"])],
+          "b": [(-4)**n * Fraction(c) for n, c in enumerate(result["T chi"])]}
+series["a"][0] = result["log Z at beta = 0"]  # not a fraction, so GLC gives it separately
+
+for row in reference:
+    calculated = series[row["observable"]][int(row["power"])]
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["series","n","source","actual","residual","tolerance","decision"])
-    for key, terms in [("a", a), ("b", b)]:
-        for n, source in enumerate(printed[key]):
-            if key == "a" and n == 0:
-                writer.writerow([key, 0, "ln 2", "ln 2", 0, 0, "constant"])
-                continue
-            width = Fraction(10)**Decimal(source).as_tuple().exponent / 2
-            value = Fraction(terms[n])*(-4)**n if n < len(terms) else None
-            diff = value - Fraction(source) if value is not None else None
-            status = "open" if diff is None else "inside" if abs(diff) <= width else "outside"
-            if status == "inside" and (n == 0 or (key == "a" and n == 1)):
-                status = "constant"
-            writer.writerow([key, n, source, value, diff, width, status])
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

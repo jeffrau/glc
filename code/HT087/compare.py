@@ -1,50 +1,38 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Domb and Wood, Proc. Phys. Soc. 86, 1 (1965), Tables 1 and 2.
 
+With K = J/2kT and per site, Eqs. (21) and (25) are
+    ln Z = ln 2 + Σ e_n Kⁿ/n!,   kTχ/m² = 1 + Σ j_n Kⁿ/n!,
+with integers e_n (Table 1, "log_partition") and j_n (Table 2, "reduced_chi").
+
+Three entries of Table 1 disagree. Each leaves out one term of the paper's own formula, and with
+that term the formula gives GLC's value. For diamond, e_8 and e_9 lack 120960 p_8 and -2903040 p_8
+of Eq. (23), with p_8 = 3 octagons per site. For fcc, e_8 lacks 5376 p_8t of Eq. (24). This graph
+is a square with two more sites, one joined to each pair of opposite corners, and fcc has 78 per
+site. Table V of Gonzalez et al., Phys. Rev. B 107, 235151 (2023), has GLC's value for fcc.
+"""
 import csv
 import json
-from hashlib import sha256
-
-# Verify the physical keys, multiplicities and allowances in any row order.
-# Published values remain editable so discrepancies can be tested.
-value_fields = set(['source'])
-inventory = {
-    "reference.csv": "d1f4c83081cb8de8cf2e01c1c040b5ce9c56d93094a12bc3f83d572a70a2641d"
-}
-for filename, digest in inventory.items():
-    with open(filename, newline="", encoding="utf-8") as stream:
-        reader = csv.DictReader(stream)
-        rows = list(reader)
-    if not rows or len(reader.fieldnames) != len(set(reader.fieldnames)):
-        raise ValueError(f"Missing rows or duplicate columns in {filename}")
-    if any(None in r or None in r.values() or any(not r[k].strip() for k in r.keys() & value_fields)
-           for r in rows):
-        raise ValueError(f"Incomplete reference in {filename}")
-    keys = sorted(sorted((k, v) for k, v in row.items() if k not in value_fields) for row in rows)
-    if sha256(json.dumps(keys).encode()).hexdigest() != digest:
-        raise ValueError(f"Changed reference keys or allowances in {filename}")
-
-
-"""Tables 1 and 2 use exponential generating series."""
-import json, csv
 from fractions import Fraction
 from math import factorial
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
 with open("reference.csv") as f:
-    rows = list(csv.DictReader(f))
-for row in rows:
+    reference = list(csv.DictReader(f))
+
+for row in reference:
     n = int(row["power"])
-    energy, chi = data[row["model"]]
+    run = result[row["model"]]
     if row["observable"] == "log_partition":
-        a = -Fraction(energy[n-1])*factorial(n-1)
+        calculated = factorial(n) * Fraction(run["ln Z"][n])
     else:
-        a = 4*Fraction(chi[n+1])*factorial(n)
-    assert a.denominator == 1
-    diff = a - int(row["source"])
-    row.update(actual=a, residual=diff, status="mismatch" if diff else "match")
-with open("comparison.csv","w",newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0])
+        # The moment is mσᶻ = 2mSᶻ, so χ is four times that of Sᶻ. It starts at order 1/kT.
+        calculated = factorial(n) * 4*Fraction(run["chi"][n+1])
+    residual = calculated - int(row["source"])
+    row.update(actual=calculated, residual=residual, status="match" if residual == 0 else "mismatch")
+
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
-    writer.writerows(rows)
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

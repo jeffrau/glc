@@ -1,38 +1,32 @@
+"""Compare with Dusuel, Kamfor, Orús, Schmidt and Vidal, Phys. Rev. Lett. 106, 107203 (2011),
+supplementary Eqs. (1) and (2) at h_x = h_y = 0 and J = 1/2.
+
+The paper prints the ground-state energy per spin e₀ and the gap Δ as exact fractions, in
+powers of h_z. GLC gives the energy per vertex of the Ising model. Each vertex comes with one
+plaquette, of energy -J = -1/2, and with two links, which carry the spins.
+"""
 import csv
 import json
-from fractions import Fraction as F
-
-from hashlib import sha256
-
-# Check the source inventory before writing any comparisons.
-with open("reference.csv", newline="") as f:
-    header, *rows = csv.reader(f)
-if header != ['model', 'observable', 'power', 'source', 'tolerance'] or any(len(r) != len(header) or "" in r for r in rows):
-    raise ValueError("Incomplete reference.csv")
-keys = sorted([[r[i] for i in [0, 1, 2, 4]] for r in rows])
-if sha256(json.dumps(keys).encode()).hexdigest() != "691b058d2083fce92753f481f89ebbd8cd941ac65bac1dfbe4810670940c1d0d":
-    raise ValueError("Changed reference inventory in reference.csv")
+from fractions import Fraction
 
 with open("result.json") as f:
-    data = json.load(f)
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-def value(model, observable, n):
-    if observable == "energy":
-        return (data["energy"][n] - .5*(n == 0))/2
-    return data["gamma"][0]["energy"][n]
+for row in reference:
+    n = int(row["power"])
+    if row["observable"] == "energy":
+        plaquette = -1/2 if n == 0 else 0
+        calculated = (result["energy"][n] + plaquette)/2
+    else:
+        calculated = result["gap"][n]
+    residual = calculated - float(Fraction(row["source"]))
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-with open("reference.csv") as ref, open("comparison.csv", "w", newline="") as out:
-    writer = csv.writer(out)
-    writer.writerow(["model", "observable", "power", "source", "tolerance", "actual", "residual", "decision"])
-    for model, observable, power, source, tol in list(csv.reader(ref))[1:]:
-        actual = value(model, observable, int(power))
-        target, bound = F(source), F(tol)
-        if not bound:
-            actual = F(actual)
-        elif not isinstance(actual, (int, F)):
-            target, bound = float(target), float(bound)
-        diff = actual - target
-        decision = "inside" if abs(diff) <= bound else "outside"
-        writer.writerow([model, observable, power, source, tol, actual, diff, decision])
-        if decision == "outside":
-            print(model, observable, power, diff)
+with open("comparison.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

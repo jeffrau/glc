@@ -1,51 +1,60 @@
-import json, glc
-outputs = {}
-"""Square spin-1 antiferromagnet, J = 1. Easy-axis expansion in transverse exchange."""
+"""Oitmaa and Hamer, Phys. Rev. B 77, 224435 (2008). Spin-1 antiferromagnet on the square lattice.
 
-# Equal intervals on Γ → (π,0) → (π/2,π/2) → Γ in reciprocal lattice units.
-path = ([[i/20, 0] for i in range(10)]
-        + [[0.5-i/40, i/40] for i in range(10)]
-        + [[0.25-i/40, 0.25-i/40] for i in range(11)])
+    H = J Σ_<ij> S_i·S_j - D Σ_i (Sᶻ_i)²,  J = 1.
+Expansions in λ about the Néel state. λ multiplies every term that is not diagonal in the spin
+component along the order.
+    D ≥ 0  Order along z, Eqs. (3) and (4). Energy and staggered moment to order 12, magnon
+           energies to order 11 (Figs. 2 to 5).
+    D < 0  Order in the plane. The paper then names the ordering axis z and the hard axis x,
+           Eqs. (8) to (10). Magnon energies to order 10 (Fig. 10).
+
+Rotating every spin of one sublattice by π about y turns the Néel state into a ferromagnet with one
+site per cell: Sˣ and Sᶻ change sign there and Sʸ does not. The staggered moment becomes uniform.
+A magnon at momentum k is created by Sʸ at k, so for D < 0 the Goldstone mode is at (π, π), as in
+the paper.
+"""
+import json
+import glc
+
 cell = glc.unit_cell([1, 0], [0, 1])
-a = cell.add_site([0, 0])
-_, _, z = glc.spin_components()
-data = {}
+site = cell.add_site([0, 0])
+Sx, _, Sz = glc.spin_components()
+
+def expansion(anisotropy, order):
+    model = glc.model(cell, spin=1)
+    model.set_onsite(site, anisotropy)
+    model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
+    return glc.ising(model, axes=[[0, 0, 1]], order=order, algorithm="sites", symmetry=True)
+
+# Momenta in units of 2π, ten steps for each side of the paths in Figs. 4 and 10.
+def path(*corners):
+    points = [corners[0]]
+    for (x, y), (u, v) in zip(corners, corners[1:]):
+        points += [[x + (u - x)*k/10, y + (v - y)*k/10] for k in range(1, 11)]
+    return points
+
+data = {"easy axis": {}, "easy plane": {}}
+
 for D in (0, 0.1, 0.2, 0.5, 1, 2, 5):
-    model = glc.model(cell, spin=1)
-    model.set_onsite(a, -D*z**2)
-    # Rotate one sublattice by π around y. The staggered z moment becomes uniform.
-    model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
-    calc = glc.ising(model, axes=[[0, 0, 1]], order=12, algorithm="sites", symmetry=True)
+    calc = expansion(-D*Sz**2, order=12)
     calc.add_observable("moment", glc.spin("z"))
-    r = calc.run(threads=8)
-    data[str(D)] = dict(energy=r.energy.coefficients, moment=r.expectation("moment").coefficients)
-    if D:
-        calc = glc.ising(model, axes=[[0, 0, 1]], order=11, algorithm="sites", symmetry=True)
+    result = calc.run(threads=8)
+    data["easy axis"][D] = {"energy": result.energy.coefficients,
+                            "moment": result.expectation("moment").coefficients}
+    if D > 0:
+        # Fig. 5 has the gap at k = 0 for each D, and Fig. 4 the band at D = 1.
+        calc = expansion(-D*Sz**2, order=11)
         calc.add_excitations()
-        r = calc.run(threads=8)
-        data[str(D)]["magnon"] = [r.band_series(q).coefficients for q in (path if D == 1 else [[0, 0]])]
+        result = calc.run(threads=8)
+        momenta = path([0, 0], [1/2, 0], [1/4, 1/4], [0, 0]) if D == 1 else [[0, 0]]
+        data["easy axis"][D]["magnon"] = [result.band_series(k).coefficients for k in momenta]
 
-outputs["base"] = data
-
-"""Planar Néel reference with x the hard axis. Eqs. (8)–(10), Fig. 10."""
-
-x, _, _ = glc.spin_components()
-cell = glc.unit_cell([1, 0], [0, 1])
-a = cell.add_site([0, 0])
-# Γ → (π,0) → (π,π) → Γ. Rotating about y preserves the transverse y momentum.
-path = ([[k/20, 0] for k in range(10)] + [[0.5, k/20] for k in range(10)]
-        + [[0.5-k/20, 0.5-k/20] for k in range(11)])
-planar = {}
 for D in (-1, -5):
-    model = glc.model(cell, spin=1)
-    model.set_onsite(a, -D*x**2)
-    model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
-    calc = glc.ising(model, axes=[[0, 0, 1]], order=10, algorithm="sites", symmetry=True)
+    calc = expansion(-D*Sx**2, order=10)
     calc.add_excitations()
-    r = calc.run(threads=10)
-    planar[str(D)] = [r.band_series(q).coefficients for q in path]
-
-outputs["plane"] = planar
+    result = calc.run(threads=8)
+    momenta = path([0, 0], [1/2, 0], [1/2, 1/2], [0, 0])
+    data["easy plane"][D] = [result.band_series(k).coefficients for k in momenta]
 
 with open("result.json", "w") as f:
-    json.dump(outputs, f, default=str, allow_nan=False)
+    json.dump(data, f)

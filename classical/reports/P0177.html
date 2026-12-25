@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0177 · High-temperature series expansion analyses of mixed-spin Ising model · GLC</title>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <script src="../../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../../index.html" aria-label="GLC home"><img src="../../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../../index.html" >Home</a>
+      <a href="../../tutorials.html" >Tutorials</a>
+      <a href="../../verification.html" aria-current="page">Verification</a>
+      <a href="../../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../../verification.html">Verification</a> / <a href="../inventory.html?q=P0177">Classical LCE</a> / P0177</div>
+  <h1>High-temperature series expansion analyses of mixed-spin Ising model</h1>
+  <p>S L Schofield, R G Bowers</p>
+  <p class="pub">J. Phys. A 14, 2163 (1981)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1088/0305-4470/14/8/036">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 35 coefficients · 15 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Heat capacity · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>14</td><td>5</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>3</td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>21</td><td>10</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Table 2 and Eqs. (4)–(6)</h2>
+    <p>Yousif and Bowers attribute errors in the earlier fourth and sixth response terms to omitted correlation lines in symmetric graphs. The later corrections improve the fourth coefficient on all three lattices and the sixth on the square and simple cubic lattices. The body-centred sixth term still disagrees. Some smaller differences are compatible with truncation.</p>
+<p>The calculation uses double precision. The allowance is half the last printed place plus 2 × 10⁻¹¹ times the larger of one and the absolute reference.</p>    <a href="../data/P0177-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#tables">Table comparisons</a><a href="#controls">Controls</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+  <figcaption>Heat capacity · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Heat capacity · $K^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square · 1/2 and 1</td><td>2</td><td>1.00000</td><td>1.0</td><td>0</td><td>5.00002 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Square · 1/2 and 1</td><td>4</td><td>1.25000</td><td>1.25000<small>00000000002</small></td><td>2.2204 × 10<sup>−16</sup></td><td>5.000025 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Square · 1/2 and 1</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.70138<span class="differs">8</span></td><td>0.70138<u>88</u><small>88888889</small></td><td>8.8889 × 10<sup>−7</sup></td><td>5.0002 × 10<sup>−7</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Square · 1/2 and 1</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.42592<span class="differs">3</span></td><td>0.42592<u>5</u><small>92592592593</small></td><td>2.9259 × 10<sup>−6</sup></td><td>5.0002 × 10<sup>−7</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Square · 1/2 and 1</td><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.30<span class="differs">2556</span></td><td>0.30<u>5270</u><small>3373015873</small></td><td>0.0027143</td><td>5.0002 × 10<sup>−7</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Simple cubic · 1/2 and 1</td><td>2</td><td>1.00000</td><td>1.0</td><td>0</td><td>5.00002 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Simple cubic · 1/2 and 1</td><td>4</td><td>2.50000</td><td>2.5</td><td>0</td><td>5.00005 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Simple cubic · 1/2 and 1</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">6.6736<span class="differs">0</span></td><td>6.6736<u>1</u><small>1111111112</small></td><td>1.1111 × 10<sup>−5</sup></td><td>5.000133472 × 10<sup>−6</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>Simple cubic · 1/2 and 1</td><td>8</td><td>18.6551</td><td>18.6550<small>9259259259</small></td><td>−7.4074 × 10<sup>−6</sup></td><td>5.0000373102 × 10<sup>−5</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>Simple cubic · 1/2 and 1</td><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">54.685<span class="differs">0</span></td><td>54.685<u>1</u><small>066468254</small></td><td>1.0665 × 10<sup>−4</sup></td><td>5.00010937 × 10<sup>−5</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>Body-centred cubic · 1/2 and 1</td><td>2</td><td>1.00000</td><td>1.0</td><td>0</td><td>5.00002 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>Body-centred cubic · 1/2 and 1</td><td>4</td><td>6.75000</td><td>6.75</td><td>0</td><td>5.000135 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>Body-centred cubic · 1/2 and 1</td><td>6</td><td>35.3889</td><td>35.3888<small>8888888889</small></td><td>−1.1111 × 10<sup>−5</sup></td><td>5.0000707778 × 10<sup>−5</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>Body-centred cubic · 1/2 and 1</td><td>8</td><td>195.754</td><td>195.754<small>28240740737</small></td><td>2.8241 × 10<sup>−4</sup></td><td>5.0000391508 × 10<sup>−4</sup></td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-17">
+  <figcaption>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Reduced susceptibility · $K^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-17-row-17" data-row="17"><td>Square · 1/2 and 1</td><td>1</td><td>1.45455</td><td>1.45454<small>54545454546</small></td><td>−4.5455 × 10<sup>−6</sup></td><td>5.000029091 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-18" data-row="18"><td>Square · 1/2 and 1</td><td>2</td><td>2.12121</td><td>2.12121<small>2121212121</small></td><td>2.1212 × 10<sup>−6</sup></td><td>5.0000424242 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-19" data-row="19"><td>Square · 1/2 and 1</td><td>3</td><td>2.30303</td><td>2.30303<small>0303030303</small></td><td>3.0303 × 10<sup>−7</sup></td><td>5.0000460606 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-20" data-row="20"><td>Square · 1/2 and 1</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.0<span class="differs">2</span>5<span class="differs">2</span>5</td><td>3.0<u>4</u>5<u>4</u>5<small>45454545454</small></td><td>0.020205</td><td>5.000060505 × 10<sup>−6</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-21" data-row="21"><td>Square · 1/2 and 1</td><td>5</td><td class="outside-reference" title="Red digits differ from the underlined ones">2.9717<span class="differs">1</span></td><td>2.9717<u>17</u><small>1717171715</small></td><td>7.1717 × 10<sup>−6</sup></td><td>5.0000594342 × 10<sup>−6</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-22" data-row="22"><td>Square · 1/2 and 1</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.7<span class="differs">6092</span></td><td>3.7<u>7441</u><small>07744107747</small></td><td>0.013491</td><td>5.0000752184 × 10<sup>−6</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-23" data-row="23"><td>Square · 1/2 and 1</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.5198<span class="differs">1</span></td><td>3.5198<u>17</u><small>2198172197</small></td><td>7.2198 × 10<sup>−6</sup></td><td>5.0000703962 × 10<sup>−6</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-25" data-row="25"><td>Simple cubic · 1/2 and 1</td><td>1</td><td>2.18182</td><td>2.18181<small>8181818182</small></td><td>−1.8182 × 10<sup>−6</sup></td><td>5.0000436364 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-26" data-row="26"><td>Simple cubic · 1/2 and 1</td><td>2</td><td class="outside-reference" title="Red digits differ from the underlined ones">5.1818<span class="differs">1</span></td><td>5.1818<u>18</u><small>181818182</small></td><td>8.1818 × 10<sup>−6</sup></td><td>5.0001036362 × 10<sup>−6</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-27" data-row="27"><td>Simple cubic · 1/2 and 1</td><td>3</td><td>9.45455</td><td>9.45454<small>5454545455</small></td><td>−4.5455 × 10<sup>−6</sup></td><td>5.000189091 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-28" data-row="28"><td>Simple cubic · 1/2 and 1</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">21.5<span class="differs">227</span></td><td>21.5<u>833</u><small>33333333332</small></td><td>0.060633</td><td>5.0000430454 × 10<sup>−5</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-29" data-row="29"><td>Simple cubic · 1/2 and 1</td><td>5</td><td>37.8515</td><td>37.8515<small>1515151515</small></td><td>1.5152 × 10<sup>−5</sup></td><td>5.000075703 × 10<sup>−5</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-30" data-row="30"><td>Simple cubic · 1/2 and 1</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">8<span class="differs">4</span>.<span class="differs">9439</span></td><td>8<u>5</u>.<u>0920</u><small>4545454546</small></td><td>0.14815</td><td>5.0001698878 × 10<sup>−5</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-31" data-row="31"><td>Simple cubic · 1/2 and 1</td><td>7</td><td>146.637</td><td>146.636<small>79653679657</small></td><td>−2.0346 × 10<sup>−4</sup></td><td>5.0000293274 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-33" data-row="33"><td>Body-centred cubic · 1/2 and 1</td><td>1</td><td>2.90909</td><td>2.90909<small>0909090909</small></td><td>9.0909 × 10<sup>−7</sup></td><td>5.0000581818 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-34" data-row="34"><td>Body-centred cubic · 1/2 and 1</td><td>2</td><td>9.57576</td><td>9.57575<small>7575757576</small></td><td>−2.4242 × 10<sup>−6</sup></td><td>5.0001915152 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-35" data-row="35"><td>Body-centred cubic · 1/2 and 1</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">24.484<span class="differs">9</span></td><td>24.484<u>8</u><small>48484848484</small></td><td>−5.1515 × 10<sup>−5</sup></td><td>5.0000489698 × 10<sup>−5</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-36" data-row="36"><td>Body-centred cubic · 1/2 and 1</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">77.<span class="differs">5656</span></td><td>77.<u>8080</u><small>8080808082</small></td><td>0.24248</td><td>5.0001551312 × 10<sup>−5</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-37" data-row="37"><td>Body-centred cubic · 1/2 and 1</td><td>5</td><td>191.539</td><td>191.539<small>39393939396</small></td><td>3.9394 × 10<sup>−4</sup></td><td>5.0000383078 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-17-row-38" data-row="38"><td>Body-centred cubic · 1/2 and 1</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">599</span>.00<span class="differs">6</span></td><td><u>600</u>.00<u>3</u><small>8720538721</small></td><td>0.99787</td><td>5.0001198012 × 10<sup>−4</sup></td><td>outside</td></tr>
+  <tr id="table-17-row-39" data-row="39"><td>Body-centred cubic · 1/2 and 1</td><td>7</td><td>1453.17</td><td>1453.17<small>12842712843</small></td><td>0.0012843</td><td>0.0050000290634</td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="controls">
+    <h2>Controls</h2>
+    <p>These checks do not establish a linked-cluster result.</p>
+<figure class="paper-table" id="table-16">
+  <figcaption>Reduced susceptibility · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
+  <div class="table-wrap"><table aria-label="Reduced susceptibility · $K^n$">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
+  <tbody>  <tr id="table-16-row-16" data-row="16"><td>Square · 1/2 and 1</td><td>0</td><td>1.00000</td><td>1.0</td><td>0</td><td>5.00002 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-16-row-24" data-row="24"><td>Simple cubic · 1/2 and 1</td><td>0</td><td>1.00000</td><td>1.0</td><td>0</td><td>5.00002 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-16-row-32" data-row="32"><td>Body-centred cubic · 1/2 and 1</td><td>0</td><td>1.00000</td><td>1.0</td><td>0</td><td>5.00002 × 10<sup>−6</sup></td><td>inside</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span>Paired · </span>Mixed spin one half and one on three lattices. The field couples equally to both sublattices. Table 2 has unit leading entries. Divide susceptibility by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mi mathvariant="normal">/</mi><mn>24</mn></mrow><annotation encoding="application/x-tex">11/24</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">11/24</span></span></span></span> and heat by <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mi mathvariant="normal">/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">z/12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mord">/12</span></span></span></span> for coordination <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span>. The latter scale is inferred from the leading entries. Heat capacity reaches power 8 of 10 for Body-centred cubic · 1/2 and 1.</summary>
+      <p class="pub">Table 2 and Eqs. (4)–(6)</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0177/calculation.zip" download="P0177.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Schofield and Bowers, J. Phys. A 14, 2163 (1981), Table 2. Ising model with spins 1/2 and 1.</span>
+
+<span class="sd">The two spins alternate on the two sublattices of the square, simple cubic and bcc lattices,</span>
+<span class="sd">    H = -J Σ_&lt;ij&gt; σ_i s_j - h (Σ_i σ_i + Σ_j s_j),  K = J/kT,</span>
+<span class="sd">with σ = ±1/2 and s = -1, 0, 1. High-temperature series in K for ln Z and the uniform</span>
+<span class="sd">zero-field susceptibility.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="c1"># Vectors of the two-site cell, the position of the second site, and the order.</span>
+<span class="c1"># Two powers of 1/T belong to the field, so order 9 gives the susceptibility through K⁷, as</span>
+<span class="c1"># in the paper. The heat capacity in the paper goes to K¹⁰, which takes too long on bcc.</span>
+<span class="n">lattices</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"sq"</span><span class="p">:</span>  <span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mi">10</span><span class="p">),</span>
+    <span class="s2">"sc"</span><span class="p">:</span>  <span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="mi">10</span><span class="p">),</span>
+    <span class="s2">"bcc"</span><span class="p">:</span> <span class="p">([[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">9</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">lattice</span><span class="p">,</span> <span class="p">(</span><span class="n">vectors</span><span class="p">,</span> <span class="n">position</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span> <span class="ow">in</span> <span class="n">lattices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">vectors</span><span class="p">)</span>
+    <span class="n">a</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">vectors</span><span class="p">))</span>
+    <span class="n">b</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">position</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="p">{</span><span class="n">a</span><span class="p">:</span> <span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">b</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]])</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"abstract_graphs"</span><span class="p">)</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"Sz"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+    <span class="n">data</span><span class="p">[</span><span class="sa">f</span><span class="s2">"mixed</span><span class="si">{</span><span class="n">lattice</span><span class="si">}</span><span class="s2">2"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ln Z"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">log_partition</span><span class="p">()</span><span class="o">.</span><span class="n">coefficients</span><span class="p">,</span>
+                                <span class="s2">"T chi"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"Sz"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span><span class="p">[</span><span class="mi">1</span><span class="p">:]}</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Schofield and Bowers, J. Phys. A 14, 2163 (1981), Table 2.</span>
+
+<span class="sd">The table lists the coefficients of Kⁿ in the heat capacity C = K² d²(ln Z)/dK² (c_n) and in</span>
+<span class="sd">the susceptibility kTχ (b_n). Every column starts with 1.00000, although the paper does not</span>
+<span class="sd">mention a normalization. The first terms per spin are</span>
+<span class="sd">    kTχ = (&lt;σ²&gt; + &lt;s²&gt;)/2 = (1/4 + 2/3)/2 = 11/24,</span>
+<span class="sd">    C = (z/2) &lt;σ²&gt; &lt;s²&gt; K² = (z/12) K²  with z neighbours,</span>
+<span class="sd">so both series are divided by these. The entries c_2 and b_0 therefore test nothing.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">model</span><span class="p">,</span> <span class="n">z</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"mixedsq2"</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s2">"mixedsc2"</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="p">(</span><span class="s2">"mixedbcc2"</span><span class="p">,</span> <span class="mi">8</span><span class="p">)]:</span>
+    <span class="n">series</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="s2">"chi"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="o">/</span> <span class="p">(</span><span class="mi">11</span><span class="o">/</span><span class="mi">24</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"T chi"</span><span class="p">]]</span>
+    <span class="n">series</span><span class="p">[</span><span class="n">model</span><span class="p">,</span> <span class="s2">"cv"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span><span class="o">*</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">*</span><span class="n">c</span> <span class="o">/</span> <span class="p">(</span><span class="n">z</span><span class="o">/</span><span class="mi">12</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="n">model</span><span class="p">][</span><span class="s2">"ln Z"</span><span class="p">])]</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0177.csv" download>Readings (CSV)</a><a href="../data/P0177.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../../index.html#about">About the project</a>
+    <a href="../../tutorials/examples.html">Python examples</a>
+    <a href="../../licence.html">Licence and data</a>
+    <a href="../../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>

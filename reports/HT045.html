@@ -57,7 +57,7 @@
   <section class="finding">
     <h2>Eq. [1.6], Sec. 5 and Appendix Tables A1–A2</h2>
     <p>Several moments differ, including 7776.2875 versus 7776.31875 at fifth order in the triangular fourth moment.</p>
-<p>The printed indices start at zero after division by K. Ellipses allow one last displayed unit plus numerical precision. An independent sum of connected Pauli traces confirms all calculated moments through power eight, including the seven disagreements. This favors errors in the published numbers. Their cause remains uncertain.</p>    <a href="../data/HT045-findings.json" download>Finding (JSON)</a>
+<p>The printed indices start at zero after division by K. Ellipses allow one last displayed unit plus numerical precision. The seven disagreements are at most 7 parts in 10⁶. The paper marks rounded coefficients with dots and says that the triangular fourth moment is known to only six figures, which may explain six of them. The coefficient 7776.31875 is printed as exact and differs by 1/32. Its cause is not known.</p>    <a href="../data/HT045-findings.json" download>Finding (JSON)</a>
   </section>
   <nav class="pilot-nav" aria-label="Report sections">
     <a href="#code">Code</a>
@@ -66,48 +66,48 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<figure class="paper-table" id="table-2">
-  <figcaption>Second spatial moment. Red marks values outside the allowance.</figcaption>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+  <figcaption>Second spatial moment. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Second spatial moment">
   <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2e-10</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>Square</td><td>2</td><td>8</td><td>8.0</td><td>0</td><td>8e-10</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>Square</td><td>3</td><td>19.3333333</td><td>19.333333333333332</td><td>3.3333e-08</td><td>1.0193333333e-07</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>Square</td><td>4</td><td>36</td><td>36.0</td><td>0</td><td>3.6e-09</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>Square</td><td>5</td><td>57.94166667</td><td>57.94166666666667</td><td>-3.3333e-09</td><td>1.5794166667e-08</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>Square</td><td>6</td><td>84.28888889</td><td>84.28888888888889</td><td>-1.1111e-09</td><td>1.8428888889e-08</td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>Square</td><td>7</td><td>113.179266</td><td>113.17926587301588</td><td>-1.2698e-07</td><td>1.0113179266e-06</td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>Square</td><td>8</td><td>143.175794</td><td>143.17579365079365</td><td>-3.4921e-07</td><td>1.0143175794e-06</td><td>inside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3e-10</td><td>inside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>Triangular</td><td>2</td><td>18</td><td>18.0</td><td>0</td><td>1.8e-09</td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>Triangular</td><td>3</td><td>70</td><td>70.0</td><td>0</td><td>7.000000000000001e-09</td><td>inside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>Triangular</td><td>4</td><td>215.25</td><td>215.25</td><td>0</td><td>2.1525e-08</td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>Triangular</td><td>5</td><td>572.0875</td><td>572.0875</td><td>0</td><td>5.720875e-08</td><td>inside</td></tr>
-  <tr id="table-2-row-23" data-row="23"><td>Triangular</td><td>6</td><td>1373.825</td><td>1373.825</td><td>0</td><td>1.3738250000000002e-07</td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>Triangular</td><td>7</td><td>3059.8419</td><td>3059.842113095238</td><td class="outside-allowance" title="Outside the recorded allowance">0.0002131</td><td>0.00010030598419</td><td>outside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>Triangular</td><td>8</td><td>6432.1197</td><td>6432.120386904762</td><td class="outside-allowance" title="Outside the recorded allowance">0.0006869</td><td>0.00010064321197</td><td>outside</td></tr>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Square</td><td>2</td><td>8</td><td>8.0</td><td>0</td><td>8 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Square</td><td>3</td><td>19.3333333</td><td>19.3333333<small>33333336</small></td><td>3.3333 × 10<sup>−8</sup></td><td>1.0193333333 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Square</td><td>4</td><td>36</td><td>36.0</td><td>0</td><td>3.6 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Square</td><td>5</td><td>57.94166667</td><td>57.94166666<small>666666</small></td><td>−3.3333 × 10<sup>−9</sup></td><td>1.5794166667 × 10<sup>−8</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Square</td><td>6</td><td>84.28888889</td><td>84.28888888<small>88889</small></td><td>−1.1111 × 10<sup>−9</sup></td><td>1.8428888889 × 10<sup>−8</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Square</td><td>7</td><td>113.179266</td><td>113.179265<small>87301588</small></td><td>−1.2698 × 10<sup>−7</sup></td><td>1.0113179266 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Square</td><td>8</td><td>143.175794</td><td>143.175793<small>6507936</small></td><td>−3.4921 × 10<sup>−7</sup></td><td>1.0143175794 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Triangular</td><td>2</td><td>18</td><td>18.0</td><td>0</td><td>1.8 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Triangular</td><td>3</td><td>70</td><td>70.0</td><td>0</td><td>7.000000000000001 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Triangular</td><td>4</td><td>215.25</td><td>215.25</td><td>0</td><td>2.1525 × 10<sup>−8</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Triangular</td><td>5</td><td>572.0875</td><td>572.0875000<small>000001</small></td><td>1.1369 × 10<sup>−13</sup></td><td>5.720875 × 10<sup>−8</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>Triangular</td><td>6</td><td>1373.825</td><td>1373.8249999<small>999998</small></td><td>−2.2737 × 10<sup>−13</sup></td><td>1.3738250000000002 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Triangular</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">3059.84<span class="differs">19</span></td><td>3059.84<u>21</u><small>1309524</small></td><td>2.131 × 10<sup>−4</sup></td><td>1.0030598419 × 10<sup>−4</sup></td><td>outside</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Triangular</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">6432.1<span class="differs">197</span></td><td>6432.1<u>203</u><small>86904763</small></td><td>6.869 × 10<sup>−4</sup></td><td>1.0064321197 × 10<sup>−4</sup></td><td>outside</td></tr>
 </tbody></table></div>
 </figure>
 <figure class="paper-table" id="table-10">
-  <figcaption>Fourth spatial moment. Red marks values outside the allowance.</figcaption>
+  <figcaption>Fourth spatial moment. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Fourth spatial moment">
   <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2e-10</td><td>inside</td></tr>
-  <tr id="table-10-row-11" data-row="11"><td>Square</td><td>2</td><td>24</td><td>24.0</td><td>0</td><td>2.4e-09</td><td>inside</td></tr>
-  <tr id="table-10-row-12" data-row="12"><td>Square</td><td>3</td><td>115.3333333</td><td>115.33333333333333</td><td>3.3333e-08</td><td>1.1153333333e-07</td><td>inside</td></tr>
-  <tr id="table-10-row-13" data-row="13"><td>Square</td><td>4</td><td>364</td><td>364.0</td><td>0</td><td>3.64e-08</td><td>inside</td></tr>
-  <tr id="table-10-row-14" data-row="14"><td>Square</td><td>5</td><td>897.9416667</td><td>897.9416666666667</td><td>-3.3333e-08</td><td>1.8979416667000002e-07</td><td>inside</td></tr>
-  <tr id="table-10-row-15" data-row="15"><td>Square</td><td>6</td><td>1874.288889</td><td>1874.288888888889</td><td>-1.1111e-07</td><td>1.1874288889e-06</td><td>inside</td></tr>
-  <tr id="table-10-row-16" data-row="16"><td>Square</td><td>7</td><td>3460.3158</td><td>3460.3157738095238</td><td>-2.619e-05</td><td>0.00010034603158</td><td>inside</td></tr>
-  <tr id="table-10-row-17" data-row="17"><td>Square</td><td>8</td><td>5815.3756</td><td>5815.374603174603</td><td class="outside-allowance" title="Outside the recorded allowance">-0.00099683</td><td>0.00010058153756</td><td>outside</td></tr>
-  <tr id="table-10-row-26" data-row="26"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3e-10</td><td>inside</td></tr>
-  <tr id="table-10-row-27" data-row="27"><td>Triangular</td><td>2</td><td>54</td><td>54.0</td><td>0</td><td>5.4e-09</td><td>inside</td></tr>
-  <tr id="table-10-row-28" data-row="28"><td>Triangular</td><td>3</td><td>394</td><td>394.0</td><td>0</td><td>3.94e-08</td><td>inside</td></tr>
-  <tr id="table-10-row-29" data-row="29"><td>Triangular</td><td>4</td><td>1961.25</td><td>1961.25</td><td>0</td><td>1.9612500000000002e-07</td><td>inside</td></tr>
-  <tr id="table-10-row-30" data-row="30"><td>Triangular</td><td>5</td><td>7776.31875</td><td>7776.2875</td><td class="outside-allowance" title="Outside the recorded allowance">-0.03125</td><td>7.776318750000001e-07</td><td>outside</td></tr>
-  <tr id="table-10-row-31" data-row="31"><td>Triangular</td><td>6</td><td>26369.5</td><td>26369.325</td><td class="outside-allowance" title="Outside the recorded allowance">-0.175</td><td>0.10000263695</td><td>outside</td></tr>
-  <tr id="table-10-row-32" data-row="32"><td>Triangular</td><td>7</td><td>79645.4</td><td>79644.95282738096</td><td class="outside-allowance" title="Outside the recorded allowance">-0.44717</td><td>0.10000796454000001</td><td>outside</td></tr>
-  <tr id="table-10-row-33" data-row="33"><td>Triangular</td><td>8</td><td>219956</td><td>219954.7882440476</td><td class="outside-allowance" title="Outside the recorded allowance">-1.2118</td><td>1.0000219956</td><td>outside</td></tr>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-11" data-row="11"><td>Square</td><td>2</td><td>24</td><td>24.0</td><td>0</td><td>2.4 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-12" data-row="12"><td>Square</td><td>3</td><td>115.3333333</td><td>115.3333333<small>3333333</small></td><td>3.3333 × 10<sup>−8</sup></td><td>1.1153333333 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-13" data-row="13"><td>Square</td><td>4</td><td>364</td><td>364.0</td><td>0</td><td>3.64 × 10<sup>−8</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-14" data-row="14"><td>Square</td><td>5</td><td>897.9416667</td><td>897.9416666<small>666666</small></td><td>−3.3333 × 10<sup>−8</sup></td><td>1.8979416667000002 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-15" data-row="15"><td>Square</td><td>6</td><td>1874.288889</td><td>1874.288888<small>888889</small></td><td>−1.1111 × 10<sup>−7</sup></td><td>1.1874288889 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-16" data-row="16"><td>Square</td><td>7</td><td>3460.3158</td><td>3460.3157<small>738095238</small></td><td>−2.619 × 10<sup>−5</sup></td><td>1.0034603158 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-17" data-row="17"><td>Square</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">5815.37<span class="differs">5</span>6</td><td>5815.37<u>4</u>6<small>03174605</small></td><td>−9.9683 × 10<sup>−4</sup></td><td>1.0058153756 × 10<sup>−4</sup></td><td>outside</td></tr>
+  <tr id="table-10-row-26" data-row="26"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-27" data-row="27"><td>Triangular</td><td>2</td><td>54</td><td>54.0</td><td>0</td><td>5.4 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-28" data-row="28"><td>Triangular</td><td>3</td><td>394</td><td>393.99999999<small>999994</small></td><td>−5.6843 × 10<sup>−14</sup></td><td>3.94 × 10<sup>−8</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-29" data-row="29"><td>Triangular</td><td>4</td><td>1961.25</td><td>1961.25</td><td>0</td><td>1.9612500000000002 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <tr id="table-10-row-30" data-row="30"><td>Triangular</td><td>5</td><td class="outside-reference" title="Red digits differ from the underlined ones">7776.<span class="differs">31875</span></td><td>7776.<u>28749</u>9<small>9999985</small></td><td>−0.03125</td><td>7.776318750000001 × 10<sup>−7</sup></td><td>outside</td></tr>
+  <tr id="table-10-row-31" data-row="31"><td>Triangular</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">26369.<span class="differs">5</span></td><td>26369.<u>3</u><small>25000000008</small></td><td>−0.175</td><td>0.10000263695</td><td>outside</td></tr>
+  <tr id="table-10-row-32" data-row="32"><td>Triangular</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">7964<span class="differs">5</span>.<span class="differs">4</span></td><td>7964<u>4</u>.<u>9</u><small>5282738094</small></td><td>−0.44717</td><td>0.10000796454000001</td><td>outside</td></tr>
+  <tr id="table-10-row-33" data-row="33"><td>Triangular</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">21995<span class="differs">6</span></td><td>21995<u>4</u><small>.78824404767</small></td><td>−1.2118</td><td>1.0000219956</td><td>outside</td></tr>
 </tbody></table></div>
 </figure>
   </section>
@@ -124,73 +124,90 @@
     <div class="calculation">
     <details class="script" open>
       <summary><code>reproduce.py</code></summary>
-      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Equal-time Pauli correlations in the spin-half XY magnet, K = βJ."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Rogiers, Grundke and Betts, Can. J. Phys. 57, 1719 (1979). Spin-1/2 XY model in two dimensions.</span>
+
+<span class="sd">Eq. [1.1] in zero field, in terms of spins, is</span>
+<span class="sd">    H = -2J Σ_&lt;rr'&gt; (Sˣ_r Sˣ_r' + Sʸ_r Sʸ_r').</span>
+<span class="sd">Correlations &lt;σˣ_0 σˣ_r&gt; of Pauli matrices for every r on the square and triangular lattices,</span>
+<span class="sd">in powers of K = J/k_BT through K⁸. The paper goes to K⁹.</span>
+<span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">sqrt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="n">lattices</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"square"</span><span class="p">:</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span>
+    <span class="s2">"triangle"</span><span class="p">:</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">]],</span>
+<span class="p">}</span>
 
 <span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
-<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">vector</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"square"</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]),</span> <span class="p">(</span><span class="s2">"triangle"</span><span class="p">,</span> <span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">/</span><span class="mi">2</span><span class="p">])]:</span>
-    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">vector</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">vectors</span> <span class="ow">in</span> <span class="n">lattices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">vectors</span><span class="p">)</span>
     <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
-    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]])</span>
-    <span class="n">c</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">max_clusters</span><span class="o">=</span><span class="mi">8_000_000</span><span class="p">))</span>
-    <span class="n">c</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])})</span>
-    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">c</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_dict</span><span class="p">()[</span><span class="s2">"static_structure"</span><span class="p">][</span><span class="s2">"covariance"</span><span class="p">]</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="p">[[</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>
+
+    <span class="c1"># The triangular lattice has more than the default limit of 100,000 clusters.</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">8_000_000</span><span class="p">})</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="s2">"σx"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])})</span>
+    <span class="n">pairs</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span><span class="o">.</span><span class="n">connected_correlations</span><span class="p">(</span><span class="s2">"σx"</span><span class="p">,</span> <span class="s2">"σx"</span><span class="p">)</span>
+    <span class="c1"># The mean of σˣ is zero, so these are the full correlations. r is (a, b, 0) in units of the</span>
+    <span class="c1"># two lattice vectors.</span>
+    <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">[[</span><span class="n">r</span><span class="p">,</span> <span class="p">[</span><span class="n">c</span><span class="o">.</span><span class="n">real</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">series</span><span class="p">]]</span> <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">series</span> <span class="ow">in</span> <span class="n">pairs</span><span class="o">.</span><span class="n">items</span><span class="p">()]</span>
+
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 </code></pre>
     </details>
     <details class="script">
       <summary><code>compare.py</code></summary>
-      <pre class="python" data-script="compare.py"><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Rogiers, Grundke and Betts, Can. J. Phys. 57, 1719 (1979), Tables A1 and A2.</span>
 
+<span class="sd">The tables list the coefficients e_n⁽ᵐ⁾ of the second and fourth moments, m = 2 and 4,</span>
+<span class="sd">    μ_m = Σ_r rᵐ &lt;σˣ_0 σˣ_r&gt; = K Σ_n e_n⁽ᵐ⁾ Kⁿ,  n = 0, 1, 2, ...</span>
+<span class="sd">In reference.csv, r2 and r4 are the two moments and power is n + 1. Eq. [1.6] of the paper has</span>
+<span class="sd">K (1 + Σ e_n⁽ᵐ⁾ Kⁿ) with n from 1. That does not fit the tables, which start with e_0 = 2 on the</span>
+<span class="sd">square and 3 on the triangular lattice. These are the first-order values, half the number of</span>
+<span class="sd">neighbours, so the sum has to start at n = 0 without the 1.</span>
+
+<span class="sd">Seven of the coefficients differ, by at most 7 parts in 10⁶. The paper marks rounded coefficients</span>
+<span class="sd">with dots and says that e_n⁽⁴⁾ on the triangular lattice is known to only six figures. That may</span>
+<span class="sd">explain six of the seven. The seventh, e_4⁽⁴⁾ = 7776.31875 on the triangular lattice, is printed as</span>
+<span class="sd">exact. GLC gives 7776.2875, which is lower by 1/32. The cause is not known.</span>
+<span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">hashlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256</span>
 
-<span class="c1"># Verify the physical keys, multiplicities and allowances in any row order.</span>
-<span class="c1"># Published values remain editable so discrepancies can be tested.</span>
-<span class="n">value_fields</span> <span class="o">=</span> <span class="nb">set</span><span class="p">([</span><span class="s1">'source'</span><span class="p">])</span>
-<span class="n">inventory</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"reference.csv"</span><span class="p">:</span> <span class="s2">"c0a6ecc620216ec45431d3fec6e002c8e13d6bd102f6648138c8f6af28fab599"</span>
-<span class="p">}</span>
-<span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">digest</span> <span class="ow">in</span> <span class="n">inventory</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
-        <span class="n">reader</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
-        <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reader</span><span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">rows</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">reader</span><span class="o">.</span><span class="n">fieldnames</span><span class="p">)):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing rows or duplicate columns in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span> <span class="ow">or</span> <span class="kc">None</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="n">r</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">value_fields</span><span class="p">)</span>
-           <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Incomplete reference in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">keys</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">value_fields</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">sha256</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span> <span class="o">!=</span> <span class="n">digest</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Changed reference keys or allowances in </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-
-
-<span class="sd">"""Appendix Tables A1–A2. The printed index n multiplies K to power n+1."""</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
-<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
-    <span class="n">name</span><span class="p">,</span> <span class="n">k</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
-    <span class="n">terms</span> <span class="o">=</span> <span class="p">[]</span>
-    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">name</span><span class="p">]:</span>
-        <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"delta"</span><span class="p">][:</span><span class="mi">2</span><span class="p">]</span>
-        <span class="n">r2</span> <span class="o">=</span> <span class="n">a</span><span class="o">*</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="o">*</span><span class="n">b</span> <span class="o">+</span> <span class="p">(</span><span class="n">a</span><span class="o">*</span><span class="n">b</span> <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"triangle"</span> <span class="k">else</span> <span class="mi">0</span><span class="p">)</span>
-        <span class="n">terms</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r2</span><span class="o">**</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">][</span><span class="mi">1</span><span class="p">:])</span><span class="o">//</span><span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="n">entry</span><span class="p">[</span><span class="s2">"coefficients"</span><span class="p">][</span><span class="n">k</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
-    <span class="n">actual</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">fsum</span><span class="p">(</span><span class="n">terms</span><span class="p">)</span>
-    <span class="n">diff</span> <span class="o">=</span> <span class="n">actual</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">actual</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">diff</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
-<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span><span class="s2">"w"</span><span class="p">,</span><span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">w</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">fieldnames</span><span class="o">=</span><span class="n">rows</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-    <span class="n">w</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
-    <span class="n">w</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="n">series</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">lattice</span><span class="p">,</span> <span class="n">pairs</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">r2</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="mi">9</span>
+    <span class="n">r4</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="mi">9</span>
+    <span class="k">for</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">_</span><span class="p">),</span> <span class="n">correlation</span> <span class="ow">in</span> <span class="n">pairs</span><span class="p">:</span>
+        <span class="n">distance2</span> <span class="o">=</span> <span class="n">a</span><span class="o">*</span><span class="n">a</span> <span class="o">+</span> <span class="n">b</span><span class="o">*</span><span class="n">b</span>
+        <span class="k">if</span> <span class="n">lattice</span> <span class="o">==</span> <span class="s2">"triangle"</span><span class="p">:</span>  <span class="c1"># the lattice vectors are at 60 degrees</span>
+            <span class="n">distance2</span> <span class="o">+=</span> <span class="n">a</span><span class="o">*</span><span class="n">b</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">correlation</span><span class="p">):</span>
+            <span class="n">r2</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">+=</span> <span class="n">distance2</span> <span class="o">*</span> <span class="n">c</span>
+            <span class="n">r4</span><span class="p">[</span><span class="n">n</span><span class="p">]</span> <span class="o">+=</span> <span class="n">distance2</span><span class="o">**</span><span class="mi">2</span> <span class="o">*</span> <span class="n">c</span>
+    <span class="n">series</span><span class="p">[</span><span class="n">lattice</span><span class="p">,</span> <span class="s2">"r2"</span><span class="p">]</span> <span class="o">=</span> <span class="n">r2</span>
+    <span class="n">series</span><span class="p">[</span><span class="n">lattice</span><span class="p">,</span> <span class="s2">"r4"</span><span class="p">]</span> <span class="o">=</span> <span class="n">r4</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
+    <span class="n">calculated</span> <span class="o">=</span> <span class="n">series</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])]</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
+               <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>
