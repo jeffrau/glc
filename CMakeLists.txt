@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.31.32 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.31.36 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -63,8 +63,8 @@ endif()
 add_library(glc_core ${glc_solver_sources})
 target_sources(glc_core PRIVATE
   src/abstract_thermal.cpp src/thermal_products.cpp
-  src/nlce.cpp src/nlce_ed.cpp src/nlce_sectors.cpp src/nlce_xdiag.cpp
-  src/nlce_entropy.cpp src/nlce_evolve.cpp src/nlce_krylov.cpp
+  src/nlce.cpp src/nlce_basis.cpp src/nlce_ed.cpp src/nlce_sectors.cpp src/nlce_xdiag.cpp
+  src/nlce_entropy.cpp src/nlce_negativity.cpp src/nlce_evolve.cpp src/nlce_krylov.cpp
 )
 option(GLC_WITH_XDIAG "Enable XDiag iteration for ground-state NLCE" OFF)
 if(GLC_WITH_XDIAG)
@@ -72,7 +72,7 @@ if(GLC_WITH_XDIAG)
   target_link_libraries(glc_core PRIVATE xdiag::xdiag)
   set_property(SOURCE src/nlce_xdiag.cpp APPEND PROPERTY COMPILE_DEFINITIONS GLC_HAVE_XDIAG=1)
 endif()
-option(GLC_WITH_MKL "Enable sequential oneMKL two-stage thermal eigenvalues" OFF)
+option(GLC_WITH_MKL "Enable sequential oneMKL dense thermal eigensolvers" OFF)
 if(GLC_WITH_MKL)
   # Keep the cluster scheduler in charge of the entire thread budget.
   # Do not redirect Eigen or other LAPACK users to this implementation.
@@ -273,6 +273,7 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_sectors.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_xdiag.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_states.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_negativity.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_time.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_ed.py)
       add_test(NAME thermal_response COMMAND ${CMAKE_COMMAND} -E env

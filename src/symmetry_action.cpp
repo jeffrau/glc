@@ -341,7 +341,16 @@ Candidate make_action(const Input &in, const Model &geo, const SymmetryGenerator
             if (sites[a].spins.empty() && !spec.U.size())
                 require(!u.anti && r == Tensor::Identity(), "raw_site",
                         "nontrivial operations need explicit U");
-            auto v = block_rotation(sites[a], sites[b], perm, spec, r, u.anti, tol, cache);
+            // Each column of F is a local spin axis in the common Cartesian frame.
+            // A constituent permutation changes which target frame applies.
+            SymmetryLocalMap local;
+            if (!identity && l.symmetry && !l.symmetry->axial_frames.empty()) {
+                const auto &f = l.symmetry->axial_frames;
+                for (std::size_t i = 0; i < perm.size(); ++i)
+                    local.spins.emplace_back(f[b][perm[i]].transpose() * r * f[a][i]);
+            }
+            auto v = block_rotation(sites[a], sites[b], perm, local.spins.empty() ? spec : local, r,
+                                    u.anti, tol, cache);
             require(v.rows() == sites[b].dimension() && v.cols() == sites[a].dimension(),
                     "matrix_dimension", label);
             w = frames[b].rotation.adjoint() * v * conjugate(frames[a].rotation, u.anti);

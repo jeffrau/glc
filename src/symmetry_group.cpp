@@ -158,14 +158,30 @@ SymmetryInfo verify(Input &in, const Limits &l, const std::string &name) {
         !std::isfinite(l.symmetry_tensor_tolerance) || l.symmetry_tensor_tolerance <= 0 ||
         l.symmetry_tensor_tolerance >= 1e-4L || l.symmetry_geometry_tolerance >= 0.1L)
         throw std::invalid_argument("invalid combined symmetry tolerances");
+    if (!r.axial_frames.empty()) {
+        if (!in.local || (r.mode != Mode::Axial && r.mode != Mode::SpinSpace) ||
+            r.axial_frames.size() != in.local->model.sites.size())
+            throw std::invalid_argument("expected spin frames for every spin block");
+        for (std::size_t a = 0; a < r.axial_frames.size(); ++a) {
+            const auto &axes = r.axial_frames[a];
+            if (axes.size() != in.local->model.sites[a].spins.size())
+                throw std::invalid_argument("expected one spin frame per physical spin");
+            for (const auto &f : axes)
+                if (!f.allFinite() ||
+                    (f.transpose() * f - Tensor::Identity()).norm() > l.symmetry_tensor_tolerance ||
+                    !(f.determinant() > 0))
+                    throw std::invalid_argument(
+                        "spin frames must be right-handed orthonormal matrices");
+        }
+    }
     auto m = geometry(in);
     if (!m.lattice.allFinite() ||
         std::abs(m.lattice.determinant()) <= 1e-14L * std::pow(m.lattice.norm(), 3))
         throw std::invalid_argument("singular symmetry embedding");
     long double bytes = 0;
     for (int a = 0; a < int(m.atoms.size()); ++a) {
-        const long double d = in.local ? in.local->model.sites[a].dimension()
-                                       : m.atoms[a].twice_spin + 1;
+        const long double d =
+            in.local ? in.local->model.sites[a].dimension() : m.atoms[a].twice_spin + 1;
         bytes += d * d * sizeof(Complex);
     }
     if (bytes > r.max_bytes)

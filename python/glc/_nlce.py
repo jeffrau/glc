@@ -360,9 +360,14 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     energies, means and equal-time correlations. Use "ed" to force dense
     solves or "xdiag" to require the optional backend for eligible sectors.
     Set arithmetic="double" for binary64 dense ED and projected Gibbs products.
-    For real double thermal eigenvalues, dense_solver="auto" uses sequential
-    oneMKL on large blocks when available. Use "eigen" for the portable path
-    or "mkl" to require two-stage eigenvalues for all dense blocks.
+    For double thermal ED, dense_solver="auto" uses sequential oneMKL on
+    large real or complex blocks when available, including eigenvectors.
+    Use "eigen" for portable ED or "mkl" to require oneMKL on all dense blocks.
+    For spin models, symmetry={"action": "axial"} rotates probes with the
+    lattice. Use symmetry={"action": "spin_space"} to infer a common spin
+    rotation for each spatial map. Both accept "antiunitary": True to also
+    try improper maps and "frames" for local axes, one 3x3 matrix per
+    physical spin with the local axes as columns in the common frame.
     The default "floating" uses extended precision where available. Trace sums
     and linked subtraction retain that precision with either setting.
     At a single temperature or beta, use add_time_correlations for ordered

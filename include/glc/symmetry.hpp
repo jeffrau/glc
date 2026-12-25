@@ -27,6 +27,9 @@ struct SymmetryRequest {
     std::size_t max_operations = 4096, max_bytes = std::size_t{256} << 20;
     std::function<void(const std::string &, const SymmetryInfo &)> report;
     std::function<void(const std::string &, std::size_t)> reuse;
+    // Optional local-to-Cartesian spin frames, by block and constituent.
+    // The identity frame is implicit when all spin axes are global.
+    std::vector<std::vector<Tensor>> axial_frames;
 };
 struct SymmetryAction;
 struct PermutationSymmetry {

@@ -510,6 +510,12 @@ def test_dense_solver_fallback_requires_eligible_blocks(mode):
     auto = make("auto").run()
     assert _dense_counts(auto)[1] == 0
     compare(auto, make("eigen").run())
+    if glc.has_nlce_mkl and mode in ("complex", "vectors", "forced_complex"):
+        forced = make("mkl").run()
+        compare(auto, forced)
+        kernel = "dsyevd_V" if mode == "vectors" else "zheevd_N"
+        assert forced["plan"]["orders"][0]["mkl_routines"] == {kernel: _dense_counts(forced)[0]}
+        return
     for call in (make("mkl").plan, make("mkl").run):
         with pytest.raises(ValueError, match="dense_solver=mkl"):
             call()
@@ -557,7 +563,8 @@ def test_mkl_dense_budget_and_replay(stream, tmp_path):
 
 
 @pytest.mark.skipif(not glc.has_nlce_mkl, reason="optional oneMKL")
-def test_mkl_cluster_workers_with_runtime_limit():
+@pytest.mark.parametrize("vectors", [True, False])
+def test_mkl_cluster_workers_with_runtime_limit(vectors):
     import json
     import os
     import subprocess
@@ -568,8 +575,12 @@ def test_mkl_cluster_workers_with_runtime_limit():
     m = glc.model(square, spin=.5)
     m.add_exchange(glc.neighbours(square), .73)
     c = glc.nlce(m, order=5, arithmetic="double", dense_solver="mkl",
-                 betas=[0., .27, .8], limits={"nlce_sector_streaming": True})
-    c.add_observable("z", glc.spin("z"))
+                 betas=[0., .27, .8], limits={"nlce_sector_streaming": True,
+                                             "thermal_real_arithmetic": not vectors})
+    if vectors:
+        c.add_static_structure_factor({"x": glc.spin("x"), "y": glc.spin("y")})
+    else:
+        c.add_observable("z", glc.spin("z"))
     serial = c.run(threads=1)
     assert _dense_counts(serial)[0] == _dense_counts(serial)[1] > 0
     if glc.has_openmp:
@@ -584,3 +595,107 @@ def test_mkl_cluster_workers_with_runtime_limit():
     result = json.loads(child.stdout)
     assert _dense_counts(result) == _dense_counts(serial)
     compare(serial, result)
+
+
+@pytest.mark.skipif(not glc.has_nlce_mkl, reason="optional oneMKL")
+@pytest.mark.parametrize("path", ["density", "batch", "full", "transition", "time"])
+@pytest.mark.parametrize("real", [True, False])
+def test_mkl_dense_vectors(path, real):
+    m, sites = clique(5, field=[.1, 0 if real else .24, .29])
+    m.set_onsite(sites[-1], [[0, .17], [.17, 0]])
+    ops = {"u": glc.spin([.2, -.51, .7], site=sites[0]), "y": glc.spin("y", site=sites[1])}
+    stream = path in ("density", "batch")
+
+    def make(solver, **options):
+        limits = dict(nlce_sector_streaming=stream, nlce_plan_sectors=stream,
+                      sector_blocks=path != "full", **options)
+        if path == "full":
+            limits["nlce_batch_columns"] = 1  # Keep the byte boundary independent of batching.
+        if path == "batch":
+            limits["nlce_batch_columns"] = 2
+        c = glc.nlce(m, order=1, expansion=glc.cells(), arithmetic="double",
+                     betas=[.53] if path == "time" else [0., .32, .32, 2.],
+                     dense_solver=solver, limits=limits)
+        if path == "time":
+            c.add_time_correlations(ops, times=[0, -.31, .31], pairs=[("y", "u"), ("u", "y")])
+        else:
+            c.add_static_structure_factor(ops)
+            if path == "transition":
+                c.add_observable(ops)
+        return c
+
+    plan = make("mkl").plan().orders[-1]
+    budget = plan["workspace_bound_bytes"]
+    r = make("mkl", max_local_workspace_bytes=budget).run()
+    row = r["plan"]["orders"][0]
+    assert row["mkl_blocks"] == row["dense_blocks"]
+    assert row["mkl_routines"] == {("dsyevd_V" if real else "zheevd_V"): _dense_counts(r)[0]}
+    compare(r, make("eigen").run())
+    if path in ("full", "density"):
+        with pytest.raises((ValueError, RuntimeError), match="max_local_workspace_bytes"):
+            make("mkl", max_local_workspace_bytes=budget-1).run()
+
+
+@pytest.mark.skipif(not glc.has_nlce_mkl, reason="optional oneMKL")
+def test_mkl_complex_auto_vectors():
+    m = glc.model(field=[.12, -.26, .71])
+    a = [m.add_spin(.5, [i/10]) for i in range(10)]
+    for i in range(9):
+        m.add_exchange(a[i], a[i+1], [0], .17+.1*i)
+    c = glc.nlce(m, order=1, expansion=glc.cells(), arithmetic="double",
+                 limits={"sector_blocks": False}, betas=[0., .5])
+    c.add_static_structure_factor({"x": glc.spin("x", site=a[0])})
+    r = c.run()
+    assert r["plan"]["orders"][0]["mkl_routines"] == {"zheevd_V": 1}
+    assert r.variance("x", per="cell").values[0][0] == pytest.approx(.25, abs=1e-13)
+
+
+@pytest.mark.parametrize("arithmetic", ["floating", "double"])
+def test_unsplit_shared_density(arithmetic):
+    # An asymmetric bond and a tilted field leave a single 64-state block.
+    # Two assignments of the probes can still reuse a single Gibbs matrix.
+    m = glc.model(field=[.24, -.15, .37])
+    a, b = m.add_spin(.5), m.add_spin(.5, [.4])
+    j = [[.5, .11, .07], [.15, .12, .06], [-.07, -.06, .24]]
+    m.add_exchange(a, b, [0], j)
+    m.add_exchange(b, a, [1], j)
+
+    def run(grid, **limits):
+        c = glc.nlce(m, order=6, betas=grid, arithmetic=arithmetic, symmetry=False,
+                     limits=dict(nlce_plan_sectors=True, **limits))
+        c.add_static_structure_factor({"x": glc.spin("x", weights=[1, .37]),
+                                       "w": glc.spin([.51, -.23, .67], weights=[-.2, .93])})
+        return c.run(threads=1)
+
+    grid = [.25, .81]
+    fast = run(grid)
+    row = fast["plan"]["orders"][-1]
+    assert row["solves"] == 1 and row["translated"] == 2
+    assert row["largest_sector"] == 64
+    assert row["density_solves"] == 1
+    assert row["measurement_rank"] == 12 and row["measurement_inputs"] == 24
+    for flags in ({"nlce_batch_columns": 3}, {"nlce_sector_streaming": False}):
+        r = run(grid, **flags)
+        assert not r["plan"]["orders"][-1].get("density_solves")
+        compare(fast, r)
+    # Enough local products now justify a Gibbs matrix even for one assignment.
+    plain = run(grid, nlce_graphs=False)
+    assert plain.plan.orders[-1]["density_solves"] == 2
+    compare(fast, plain)
+    assert run([0, *grid]).plan.orders[-1]["density_solves"] == 1
+    assert not run([0, *grid, 1., 1.5]).plan.orders[-1].get("density_solves")
+
+
+def test_unsplit_gibbs_cost_boundary():
+    m = glc.model(field=[.12, .22, .78])
+    a = m.add_spin(.5)
+    m.add_exchange(a, a, [1], [[.5, .11, .07], [.15, .12, .06], [-.07, -.06, .24]])
+
+    def plan(points):
+        c = glc.nlce(m, order=11, betas=[.1*i for i in range(points)], symmetry=False,
+                     arithmetic="double", limits=dict(nlce_plan_sectors=True))
+        c.add_static_structure_factor({s: glc.spin(s) for s in "xyz"})
+        return {r["largest_dimension"]: r.get("density_solves", 0) for r in c.plan().orders}
+    four, eight = plan(4), plan(8)
+    assert four[512] == eight[512] == four[1024] == 1
+    assert eight[1024] == four[2048] == 0

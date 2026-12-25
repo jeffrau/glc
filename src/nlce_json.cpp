@@ -1,4 +1,5 @@
 #include "nlce_json.hpp"
+#include "glc/symmetry.hpp"
 #include "local_json.hpp"
 #include "nlce_detail.hpp"
 #include "thermal_json.hpp"
@@ -73,10 +74,21 @@ Scheme scheme(const json &s, int dim) {
 }
 void parse_cuts(const json &q, const NLCERequest &r, const OperatorModel &model,
                 nlce_detail::State &state) {
-    allowed(q, {"kind", "planes", "indices"});
-    check(q.at("kind") == "entanglement" && r.ground_state && r.means.empty() &&
-              r.correlations.empty(),
-          "entanglement requires an unmeasured ground-state NLCE");
+    if (q.at("kind") == "log_negativity") {
+        allowed(q, {"kind", "planes"});
+        check(!r.ground_state && !r.betas.empty() && !r.uniform_count() && r.correlations.empty(),
+              "log_negativity requires an unmeasured thermal NLCE");
+        check(!r.sector_streaming.value_or(false) && !r.batch_columns &&
+                  !r.measurement_basis.value_or(false),
+              "log_negativity needs complete components and excludes probe batching, "
+              "measurement basis reduction and sector streaming");
+        state.kind = nlce_detail::State::Kind::negativity;
+    } else {
+        allowed(q, {"kind", "planes", "indices"});
+        check(q.at("kind") == "entanglement" && r.ground_state && r.means.empty() &&
+                  r.correlations.empty(),
+              "entanglement requires an unmeasured ground-state NLCE");
+    }
     check(q.at("planes").is_array() && !q.at("planes").empty() &&
               q.at("planes").size() <= std::size_t(model.dimension),
           "invalid cut planes");
@@ -87,6 +99,8 @@ void parse_cuts(const json &q, const NLCERequest &r, const OperatorModel &model,
         state.planes.push_back(
             {offset(p.at("normal"), model.dimension), p.at("offset").get<Real>()});
     }
+    if (state.thermal_cut())
+        return;
     check(q.at("indices").is_array() && !q.at("indices").empty(), "missing entropy indices");
     std::set<Real> seen;
     for (auto &a : q.at("indices")) {
@@ -167,6 +181,14 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
                  {"factored_operators", result.factored_operators},
                  {"operator_cache_bytes", result.operator_cache_bytes},
                  {"peak_batch_estimate_bytes", result.peak_workspace}};
+    if (r.spatial && r.limits.symmetry) {
+        if (r.limits.symmetry->mode == SymmetryRequest::Mode::Axial)
+            plan["spin_action"] = "axial";
+        if (r.limits.symmetry->mode == SymmetryRequest::Mode::SpinSpace)
+            plan["spin_action"] = "spin_space";
+        if (r.limits.symmetry->antiunitary)
+            plan["antiunitary_operations"] = result.antiunitary_operations;
+    }
     for (auto &u : result.units) {
         auto links = json::array();
         for (auto &l : u)
@@ -184,6 +206,11 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
                   {"largest_sites", row.largest_sites},
                   {"largest_dimension", row.dimension},
                   {"workspace_bound_bytes", row.workspace}};
+        if (row.basis_solves) {
+            j["measurement_basis_solves"] = row.basis_solves;
+            j["measurement_inputs"] = row.basis_inputs;
+            j["measurement_rank"] = row.basis_rank;
+        }
         if (row.sector_streams) {
             j["sector_streams"] = row.sector_streams;
             j["density_solves"] = row.density_solves;
@@ -218,6 +245,8 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
             j["mkl_blocks"] = json::array();
             for (auto [d, count] : row.mkl_blocks)
                 j["mkl_blocks"].push_back({{"dimension", d}, {"count", count}});
+            if (!row.mkl_routines.empty())
+                j["mkl_routines"] = row.mkl_routines;
             j["projected_solves"] = row.projected;
             j["label_solves"] = row.label_solves;
             if (r.ground_state) {
@@ -263,9 +292,14 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
         check(solver == "ed" || solver == "xdiag" || solver == "auto",
               "expected solver auto, ed or xdiag");
     auto s = input.value("symmetry", json::object());
-    allowed(s, {"enabled", "geometry_tolerance", "action"});
-    check(s.value("action", "fixed") == "fixed",
-          "only fixed spin axes are supported for spatial enumeration");
+    const auto action = s.value("action", "fixed");
+    check(action == "fixed" || action == "axial" || action == "spin_space",
+          "expected fixed, axial or spin_space spatial action");
+    if (action != "fixed")
+        allowed(s, {"enabled", "geometry_tolerance", "action", "tensor_tolerance", "frames",
+                    "max_operations", "max_bytes", "require_reduction", "antiunitary"});
+    else
+        allowed(s, {"enabled", "geometry_tolerance", "action"});
     NLCERequest r;
     r.double_precision = arithmetic == "double";
     const auto dense = e.value("dense_solver", "auto");
@@ -288,12 +322,26 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     check(limits.symmetry_geometry_tolerance > 0 && limits.symmetry_geometry_tolerance < 0.1L,
           "invalid geometry tolerance");
     auto l = input.value("limits", json::object());
-    allowed(l, {"threads", "max_clusters", "max_states", "max_local_dimension",
-                "max_local_workspace_bytes", "max_support_workspace_bytes", "kernel_cache_bytes",
-                "parallel_enumeration", "sector_blocks", "nlce_graphs", "nlce_weight_reuse",
-                "nlce_automorphisms", "nlce_pair_sectors", "nlce_batch_columns",
-                "nlce_sector_streaming", "nlce_permutations", "nlce_plan_sectors",
-                "nlce_max_iterations", "thermal_real_arithmetic"});
+    allowed(l, {"threads",
+                "max_clusters",
+                "max_states",
+                "max_local_dimension",
+                "max_local_workspace_bytes",
+                "max_support_workspace_bytes",
+                "kernel_cache_bytes",
+                "parallel_enumeration",
+                "sector_blocks",
+                "nlce_graphs",
+                "nlce_weight_reuse",
+                "nlce_automorphisms",
+                "nlce_pair_sectors",
+                "nlce_batch_columns",
+                "nlce_measurement_basis",
+                "nlce_sector_streaming",
+                "nlce_permutations",
+                "nlce_plan_sectors",
+                "nlce_max_iterations",
+                "thermal_real_arithmetic"});
     auto bound = [&](const char *name, std::size_t fallback) {
         if (!l.contains(name))
             return fallback;
@@ -307,6 +355,11 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
             l["kernel_cache_bytes"].is_number_integer() && l["kernel_cache_bytes"] == 0
                 ? 0
                 : bound("kernel_cache_bytes", 0);
+    if (l.contains("nlce_measurement_basis")) {
+        check(l.at("nlce_measurement_basis").is_boolean(),
+              "expected boolean nlce_measurement_basis");
+        r.measurement_basis = l.at("nlce_measurement_basis").get<bool>();
+    }
     r.batch_columns = bound("nlce_batch_columns", 0);
     limits.max_clusters = bound("max_clusters", limits.max_clusters);
     if (l.contains("max_states"))
@@ -333,7 +386,8 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
               "nlce_max_iterations requires iterative ground-state selection");
         r.max_iterations = integer(l.at("nlce_max_iterations"));
     }
-    if (r.ground_state || e.contains("state")) {
+    const bool negativity = e.contains("state") && e.at("state").at("kind") == "log_negativity";
+    if (r.ground_state || (e.contains("state") && !negativity)) {
         check(!e.contains("temperatures") && !e.contains("betas"),
               "ground state or initial state excludes thermal grids");
     } else {
@@ -353,6 +407,49 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     check(!j.contains("classical_schema"), "NLCE requires quantum sites");
     auto model = nlce_model(j, integer(l.value("max_local_dimension", json(4096))));
     r.scheme = scheme(e.value("scheme", json{{"kind", "sites"}}), model.dimension);
+    if (action != "fixed" && r.spatial) {
+        check(!e.contains("state"),
+              action + " symmetry is unavailable for initial states and cuts");
+        auto request = std::make_shared<SymmetryRequest>();
+        request->mode =
+            action == "axial" ? SymmetryRequest::Mode::Axial : SymmetryRequest::Mode::SpinSpace;
+        request->antiunitary = s.value("antiunitary", false);
+        request->require_reduction = s.value("require_reduction", false);
+        auto size = [&](const char *key, std::size_t fallback) {
+            if (!s.contains(key))
+                return fallback;
+            const auto &x = s.at(key);
+            check(x.is_number_integer() && x > 0 && x <= std::numeric_limits<std::size_t>::max(),
+                  std::string("invalid symmetry ") + key);
+            return x.get<std::size_t>();
+        };
+        request->max_operations = size("max_operations", request->max_operations);
+        request->max_bytes = size("max_bytes", request->max_bytes);
+        limits.symmetry_tensor_tolerance =
+            s.value("tensor_tolerance", limits.symmetry_tensor_tolerance);
+        if (s.contains("frames")) {
+            const auto &frames = s.at("frames");
+            std::size_t i = 0;
+            for (const auto &site : model.sites) {
+                auto &axes = request->axial_frames.emplace_back();
+                for (std::size_t k = 0; k < site.spins.size(); ++k) {
+                    check(frames.is_array() && i < frames.size(), "expected one frame per spin");
+                    const auto &f = frames.at(i++);
+                    check(f.is_array() && f.size() == 3, "expected 3x3 spin frame");
+                    auto &t = axes.emplace_back();
+                    for (int x = 0; x < 3; ++x) {
+                        check(f[x].is_array() && f[x].size() == 3, "expected 3x3 spin frame");
+                        for (int y = 0; y < 3; ++y) {
+                            check(f[x][y].is_number(), "expected numeric spin frame");
+                            t(x, y) = f[x][y].get<Real>();
+                        }
+                    }
+                }
+            }
+            check(i == frames.size(), "expected one frame per spin");
+        }
+        limits.symmetry = std::move(request);
+    }
     for (auto &b : j.value("bonds", json::array()))
         r.declared.push_back({Site{{}, integer(b.at("a"))},
                               Site{offset(b.at("delta"), model.dimension), integer(b.at("b"))}});
@@ -395,7 +492,8 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
         for (const auto &pair : q.at("pairs")) {
             check(pair.is_array() && pair.size() == 2 && pair[0].is_string() && pair[1].is_string(),
                   "expected ordered pairs of time probe names");
-            auto a = index.find(pair[0].get<std::string>()), b = index.find(pair[1].get<std::string>());
+            auto a = index.find(pair[0].get<std::string>()),
+                 b = index.find(pair[1].get<std::string>());
             check(a != index.end() && b != index.end(), "unknown time correlation probe");
             r.time_pairs.emplace_back(a->second, b->second);
         }
@@ -436,7 +534,7 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
         const auto &q = e.at("state");
         state.emplace();
         state->krylov = krylov;
-        if (q.at("kind") == "entanglement")
+        if (q.at("kind") == "entanglement" || negativity)
             parse_cuts(q, r, model, *state);
         else
             parse_initial(q, r, model, *state);
@@ -451,7 +549,7 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                 {"solver", r.ground_state ? "ground_ed" : "full_ed"},
                 {"ground_state", r.ground_state},
                 {"precision_bits", r.double_precision ? std::numeric_limits<double>::digits
-                                                       : std::numeric_limits<Real>::digits},
+                                                      : std::numeric_limits<Real>::digits},
                 {"plan", encode(r, result)},
                 {"betas", r.betas},
                 {"components", components},
@@ -481,6 +579,17 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
         out["sites_per_cell"] = *result.physical_spins;
     if (state) {
         out["nlce_state_schema"] = 1;
+        if (state->thermal_cut())
+            for (auto &entry : out["plan"]["orders"]) {
+                const auto &stats = state->cut_orders[entry.at("order").get<int>()];
+                entry["largest_transpose_block"] = stats.transpose_block;
+                entry["max_density_entries"] = stats.density_entries;
+                entry["distinct_cuts"] = stats.distinct_cuts;
+            }
+        if (state->thermal_cut() && !r.inspect)
+            out["negativity_diagnostics"] = {
+                {"max_trace_error", state->stats.max_trace_error},
+                {"max_small_negative_mass", state->stats.max_small_negative_mass}};
         if (state->krylov) {
             out["solver"] = "krylov";
             out["plan"]["krylov_dimension"] = state->vectors;
@@ -503,9 +612,10 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     for (auto &row : result.orders) {
         json entries = json::array();
         for (auto &[channel, values] : row.increments) {
-            const char *names[] = {"log_partition", "energy",         "entropy",    "heat_capacity",
-                                   "mean",          "susceptibility", "covariance", "entanglement",
-                                   "time_correlation"};
+            const char *names[] = {"log_partition", "energy",       "entropy",
+                                   "heat_capacity", "mean",         "susceptibility",
+                                   "covariance",    "entanglement", "time_correlation",
+                                   "log_negativity"};
             json item = {{"quantity", names[static_cast<int>(channel.quantity)]},
                          {"a", channel.a},
                          {"b", channel.b},

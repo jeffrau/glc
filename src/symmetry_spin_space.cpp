@@ -147,11 +147,18 @@ Texture blocks(const Input &in, Real tol) {
                                         "explicit U for raw local systems");
         int base = int(data.spins.size());
         data.start.push_back(base);
-        auto component = [&](int i, int k) -> const Matrix & {
-            auto it = site.operators.find(LocalSystem::spin_name(i, k));
-            if (it == site.operators.end())
-                throw std::invalid_argument("spin_space needs physical spin operators");
-            return it->second;
+        // Compact NLCE blocks store sparse physical operators. Project both
+        // dipoles and bilinears without expanding the component matrices.
+        auto project = [&](const Sparse &x) {
+            Real sum = 0;
+            for (int col = 0; col < x.outerSize(); ++col)
+                for (Sparse::InnerIterator it(x, col); it; ++it) {
+                    Complex h = site.h0(it.row(), col);
+                    if (site.v.size())
+                        h += site.v(it.row(), col);
+                    sum += (std::conj(it.value()) * h).real();
+                }
+            return sum / x.squaredNorm();
         };
         auto vacuum = cm.frames[a].rotation.col(0);
         std::vector<std::array<Sparse, 3>> operators(site.spins.size());
@@ -160,20 +167,25 @@ Texture blocks(const Input &in, Real tol) {
             auto &s = data.spins.emplace_back(a, i);
             s.onsite = constituent_onsite(site, i, tol);
             for (int k = 0; k < 3; ++k) {
-                const auto &x = component(i, k);
-                if (site.spins.size() > 1)
-                    operators[i][k] = x.sparseView();
-                index[{a, LocalSystem::spin_name(i, k)}] = {base + i, k};
+                const auto name = LocalSystem::spin_name(i, k);
+                if (!site.operators.contains(name) && !site.packed.contains(name))
+                    throw std::invalid_argument("spin_space needs physical spin operators");
+                const auto component = site.named(name);
+                auto &x = operators[i][k];
+                if (auto *packed = component.sparse())
+                    x = *packed;
+                else
+                    x = component.dense().sparseView();
+                if (!x.squaredNorm())
+                    throw std::invalid_argument("spin_space needs nonzero physical spin operators");
+                index[{a, name}] = {base + i, k};
                 if (!in.thermal)
                     s.moment[k] = vacuum.dot(x * vacuum).real();
-                Real h = inner(x, site.h0);
-                if (site.v.size())
-                    h += inner(x, site.v);
-                s.field[k] = -h / x.squaredNorm();
+                s.field[k] = -project(x);
             }
             if (s.moment.norm() <= tol * site.spins[i].twice_spin)
                 s.moment.setZero();
-            normalize_field(s, tol * scale / component(i, 0).norm());
+            normalize_field(s, tol * scale / operators[i][0].norm());
         }
         // Project the strong and weak intra-block Hamiltonian onto spin
         // bilinears. Sparse spin factors avoid a dense matrix product.
@@ -181,18 +193,8 @@ Texture blocks(const Input &in, Real tol) {
             for (int j = 0; j < i; ++j) {
                 Tensor bond;
                 for (int k = 0; k < 3; ++k)
-                    for (int l = 0; l < 3; ++l) {
-                        Sparse xy = operators[i][k] * operators[j][l];
-                        Real sum = 0;
-                        for (int col = 0; col < xy.outerSize(); ++col)
-                            for (Sparse::InnerIterator it(xy, col); it; ++it) {
-                                Complex h = site.h0(it.row(), it.col());
-                                if (site.v.size())
-                                    h += site.v(it.row(), it.col());
-                                sum += (std::conj(it.value()) * h).real();
-                            }
-                        bond(k, l) = sum / xy.squaredNorm();
-                    }
+                    for (int l = 0; l < 3; ++l)
+                        bond(k, l) = project(operators[i][k] * operators[j][l]);
                 if (bond.norm() > tol * scale / site.dimension())
                     data.add({base + i, base + j, {}}, bond);
             }
@@ -477,6 +479,25 @@ std::vector<SymmetryGenerator> spin_space_candidates(const Input &in, const Mode
     bytes += 10 * largest * sizeof(Complex);
     if (bytes > l.symmetry->max_bytes)
         throw std::length_error("spin_space direction workspace exceeds max_bytes");
+    // Fit one common rotation for each spatial map. The verification
+    // lift takes it back to the actual axes at both ends of the map.
+    const auto &frames = l.symmetry->axial_frames;
+    if (!frames.empty()) {
+        auto frame = [&](const Spin &s) -> const Tensor & {
+            return frames.at(s.vertex).at(s.constituent);
+        };
+        for (auto &s : data.spins) {
+            const auto &f = frame(s);
+            s.field = f * s.field;
+            s.moment = f * s.moment;
+            if (s.onsite.size()) {
+                auto u = spin_rotation(int(s.onsite.rows()) - 1, f, false, tol);
+                s.onsite = u * s.onsite * u.adjoint();
+            }
+        }
+        for (auto &[k, j] : data.exchange)
+            j = frame(data.spins[k.a]) * j * frame(data.spins[k.b]).transpose();
+    }
     Span span;
     Vectors from;
     from.reserve(columns);

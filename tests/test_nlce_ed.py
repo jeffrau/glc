@@ -269,6 +269,18 @@ def test_unequal_oriented_probes_and_symmetries():
         close(solve(*flags, True, True), expected)
     close(solve(True, True, True, False, False), expected)
 
+def check_charge_prefix(r, m, n, betas):
+    prev = 0
+    for length in range(1, n+1):
+        finite = ed.system(from_glc(m).finite_cluster([length], periodic=False))
+        ops = {"z": finite.probe([0, 0, 1])}
+        qops = {name: finite.probe(axis, momentum=[length*wave[0]])
+                for name, axis in zip("xyz", np.eye(3))}
+        target = np.array([reference(finite.h, ops, qops, b) for b in betas])
+        close(read(r, length, ops, qops, [wave[0]]), target-prev)
+        prev = target
+
+
 @pytest.mark.parametrize("spin,n", [(.5, 5), (1, 3)])
 @pytest.mark.parametrize("columns", [1, 3, 256])
 @pytest.mark.parametrize("twisted", [True, False])
@@ -290,15 +302,7 @@ def test_component_columns_against_independent_thermal_ed(spin, n, columns, twis
     if not twisted:
         assert last["reused_components"] > 0
         assert last["projected_solves"] > 0
-    prev = 0
-    for length in range(1, n+1):
-        finite = ed.system(from_glc(m).finite_cluster([length], periodic=False))
-        ops = {"z": finite.probe([0, 0, 1])}
-        qops = {name: finite.probe(axis, momentum=[length*wave[0]])
-                for name, axis in zip("xyz", np.eye(3))}
-        target = np.array([reference(finite.h, ops, qops, b) for b in betas])
-        close(read(r, length, ops, qops, [wave[0]]), target-prev)
-        prev = target
+    check_charge_prefix(r, m, n, betas)
 
 
 @pytest.mark.parametrize("seed", [51, 71, 91, 111])
@@ -405,7 +409,8 @@ def test_site_and_bond_increments_from_open_ring(seed, ground):
 
 @pytest.mark.parametrize("ground", [False, True])
 @pytest.mark.parametrize("cache", [0, 1, 2**20])
-def test_factored_unequal_sites_and_ordered_probes(ground, cache):
+@pytest.mark.parametrize("basis", [False, True])
+def test_factored_unequal_sites_and_ordered_probes(ground, cache, basis):
     # D=72. Direct Hilbert-space trace, with a reversed complex link,
     # both ordered non-Hermitian covariances and an independent Kubo source.
     m = glc.model()
@@ -428,13 +433,17 @@ def test_factored_unequal_sites_and_ordered_probes(ground, cache):
     target = (ground_reference(h, ops, qops) if ground else
               [reference(h, ops, qops, k) for k in beta])
     c = glc.nlce(m, order=2, betas=None if ground else beta, ground_state=ground,
-                limits={"kernel_cache_bytes": cache})
+                limits={"kernel_cache_bytes": cache, "nlce_measurement_basis": basis})
     c.add_observable("p", glc.product(m.cell.bond(b, a, [0]), "w", "w"))
     c.add_static_structure_factor({"q": glc.product(m.cell.bond(a, b, [0]), "d", "d"),
                                    "r": glc.product(m.cell.bond(b, a, [0]), "i", "d")})
     p = c.plan()["plan"]
     assert p["factored_operators"] == 4 and p["operator_cache_bytes"] == 0
     r = c.run()
+    if basis:
+        row = r.plan.orders[-1]
+        # Reversal exchanges the 8- and 9-state factors, leaving r = i q.
+        assert row["measurement_rank"] == 2 and row["measurement_inputs"] == 3
     assert 0 <= r["plan"]["operator_cache_bytes"] <= cache
     assert bool(r["plan"]["operator_cache_bytes"]) == (cache > 1)
     close(read(r, 2, ops, qops, q=[0]), target)
@@ -578,3 +587,168 @@ def test_thermal_dense_spectra_against_independent_ed(backend, stream, field):
         assert row["dense_blocks"] and row["label_solves"]
         assert row["mkl_blocks"] == (row["dense_blocks"] if solver == "mkl" else [])
         close(read(r, 1, ops, {}), target)
+
+
+@pytest.mark.skipif(not glc.has_spglib, reason="axial NLCE requires spglib")
+@pytest.mark.parametrize("solver", ["eigen", "mkl"])
+@pytest.mark.parametrize("stream", [True, False])
+@pytest.mark.parametrize("field", [0., .47])
+def test_axial_open_square_against_physical_trace(solver, stream, field):
+    if solver == "mkl" and not glc.has_nlce_mkl:
+        pytest.skip("optional oneMKL")
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, 0, field])
+    sites = [m.add_spin(.5, p) for p in [[-.2, -.2], [.2, -.2], [.2, .2], [-.2, .2]]]
+    # Rotating the directed DM vector and compass tensor around a finite
+    # square leaves a C4 symmetry. The site coefficients break every rotation.
+    rot = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
+    j = np.array([[.6, .12, .1], [-.12, .3, -.19], [-.1, .19, .72]])
+    for i in range(4):
+        m.add_exchange(sites[i], sites[(i+1) % 4], [0, 0], j.tolist())
+        j = rot @ j @ rot.T
+    finite = ed.system(from_glc(m).finite_cluster([1, 1], periodic=False))
+    weights = [1, -.7, .1, 0]
+    probes = {"u": glc.spin([.3, .2, .7], weights=weights), "y": glc.spin("y")}
+    qops = {"u": finite.probe([.3, .2, .7], weights=weights, momentum=wave),
+            "y": finite.probe([0, 1, 0], momentum=wave)}
+    c = glc.nlce(m, order=4, betas=grid, symmetry=dict(action="axial"),
+                 arithmetic="double", dense_solver=solver,
+                 limits=dict(nlce_sector_streaming=stream, nlce_plan_sectors=stream))
+    c.add_static_structure_factor(probes)
+    r = c.run()
+    assert r["plan"]["orders"][1]["solves"] == 1
+    assert r["plan"]["orders"][1]["translated"] == 4
+    close(read(r, 4, {}, qops), [reference(finite.h, {}, qops, beta) for beta in grid])
+
+
+@pytest.mark.skipif(not glc.has_spglib, reason="spin-space inference requires spglib")
+@pytest.mark.parametrize("anti", [False, True])
+@pytest.mark.parametrize("scheme,n", [(glc.sites(), 3), (glc.bonds(), 2)])
+@pytest.mark.parametrize("mode", ["thermal", "time", "ground"])
+@pytest.mark.parametrize("basis", [False, True])
+def test_spin_space_open_elbow(anti, scheme, n, mode, basis):
+    # A finite three-spin cluster. Reflection exchanges two links only
+    # after a spin transformation unrelated to the real-space mirror.
+    normal = np.array([2., -1., 2.])/3
+    mirror = np.eye(3) - 2*np.outer(normal, normal)
+    rotation = mirror if anti else -mirror
+    field = [.6, 1.2, 0] if anti else (1.3*normal).tolist()
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=field)
+    a, b, c = [m.add_spin(.5, p) for p in [[0, 0], [.27, 0], [0, .27]]]
+    j = np.array([[.52, .11, .07], [-.11, .12, .06], [.037, -.06, .24]])
+    m.add_exchange(a, b, [0, 0], j.tolist())
+    m.add_exchange(a, c, [0, 0], (rotation @ j @ rotation.T).tolist())
+    finite = ed.system(from_glc(m).finite_cluster([1, 1], periodic=False))
+    weights = [1., -.7, .33]
+    probes = {"u": glc.spin([.3, .2, .7], weights=weights), "y": glc.spin("y")}
+
+    def matrices(q):
+        return {"u": finite.probe([.3, .2, .7], weights=weights, momentum=q),
+                "y": finite.probe([0, 1, 0], momentum=q)}
+
+    ops, qops = matrices([0, 0]), matrices(wave)
+    ground = mode == "ground"
+    opts = {} if ground else dict(betas=[.73] if mode == "time" else grid)
+    calc = glc.nlce(m, order=n, expansion=scheme, solver="ed", ground_state=ground,
+                    symmetry=dict(action="spin_space", antiunitary=anti, require_reduction=True),
+                    limits=dict(nlce_measurement_basis=basis), **opts)
+    calc.add_observable(probes)
+    calc.add_static_structure_factor(probes)
+    if mode == "time":
+        times = [.61, 0., -.78, .04]
+        pairs = [("u", "y"), ("y", "u"), ("y", "y")]
+        calc.add_time_correlations(probes, pairs=pairs, times=times)
+    r = calc.run()
+    assert r["plan"]["orders"][-2]["solves"] == 1
+    assert r["plan"]["orders"][-2]["translated"] == 2
+    assert bool(r.plan.orders[-2].get("measurement_basis_solves")) == basis
+    assert r["plan"].get("antiunitary_operations", 0) == int(anti)
+    target = (ground_reference(finite.h, ops, qops) if ground else
+              [reference(finite.h, ops, qops, beta) for beta in opts["betas"]])
+    close(read(r, n, ops, qops), target)
+    if mode == "time":
+        traces, _ = trace_in_physical_basis(finite.h, ops, .73, times, pairs)
+        for pair, trace in traces.items():
+            close(r.time_correlation(*pair, per="cell").at_order(n), trace)
+
+
+@pytest.mark.parametrize("spin,n", [(.5, 6), (1, 4)])
+@pytest.mark.parametrize("backend", ["spin", "local"])
+@pytest.mark.parametrize("arithmetic", ["double", "floating"])
+def test_reduced_gibbs_tensor(spin, n, backend, arithmetic):
+    # A complex finite ring with overlapping and disjoint bond products.
+    # All four spin directions include zero masks on some sites.
+    rng = np.random.default_rng(341)
+    m = glc.model(field=[.25, .11, -.71])
+    sites = [m.add_spin(spin, [i/n]) for i in range(n)]
+    links = [m.add_exchange(sites[i], sites[(i+1) % n], [0],
+                            (.14*rng.normal(size=(3, 3))).tolist()) for i in range(n)]
+    sys = ed.system(from_glc(m).finite_cluster([1], periodic=False))
+    weights = [0 if i == 1 else (-1)**i for i in range(n)]
+    dirs = dict(x=[1, 0, 0], y=[0, 1, 0], z=[0, 0, 1], mix=[.21, -.38, .73])
+    probes = {k: glc.spin(d, weights=weights) for k, d in dirs.items()}
+    probes["b"] = glc.bond_energy(links)
+    ops = {k: sys.probe(d, weights=weights) for k, d in dirs.items()}
+    ops["b"] = sys.h - sys.onsite
+    betas = [.71, 0., .71]
+    ref = [reference(sys.h, {}, ops, b) for b in betas]
+    for flags in (dict(nlce_measurement_basis=False, nlce_sector_streaming=False),
+                  dict(nlce_measurement_basis=True, nlce_sector_streaming=True), {}):
+        c = glc.nlce(m, expansion=glc.cells(), order=1, betas=betas, symmetry=False,
+                     arithmetic=arithmetic, backend=backend, limits=flags)
+        c.add_static_structure_factor(probes)
+        r = c.run(threads=1)
+        row = r.plan.orders[-1]
+        if flags.get("nlce_measurement_basis", True):
+            assert row["density_solves"] == 1
+            links_per_bond = 9 if backend == "local" else 1
+            assert row["measurement_inputs"] == n*(4 + links_per_bond)
+            assert row["measurement_rank"] == 3*(n-1)+n*links_per_bond
+        close(read(r, 1, {}, ops, [0.]), ref)
+
+
+@pytest.mark.parametrize("seed", [61, 894, 31])
+def test_complex_linear_span_and_ordered_times(seed):
+    rng = np.random.default_rng(seed)
+    def draw():
+        return (rng.integers(-8, 9, (8, 8)) + 1j*rng.integers(-8, 9, (8, 8)))/32
+    a, b, h = draw(), draw(), draw()
+    h += h.conj().T
+    ops = dict(a=a, b=b, c=a*.5 + 1j*b, d=b - .25j*a)
+    m = glc.model()
+    s = m.add_local(h.tolist(), {k: v.tolist() for k, v in ops.items()})
+    probes = {k: glc.operator(s, k) for k in ops}
+    beta, times = .51, [.3, 0., -.21, .93]
+    pairs = [("c", "d"), ("a", "c"), ("b", "d")]
+    target, _ = trace_in_physical_basis(h, ops, beta, times, pairs)
+    for basis in [False, True]:
+        c = glc.nlce(m, order=1, betas=[beta], limits=dict(nlce_measurement_basis=basis))
+        c.add_static_structure_factor(probes)
+        c.add_time_correlations(probes, times=times, pairs=pairs)
+        r = c.run()
+        row = r.plan.orders[-1]
+        if basis:
+            assert row["measurement_inputs"] == 8 and row["measurement_rank"] == 4
+        assert not row.get("density_solves")
+        for pair in pairs:
+            close(r.time_correlation(*pair, per="cell").at_order(1), target[pair])
+        close(read(r, 1, {}, ops, [0]), [reference(h, {}, ops, beta)])
+
+
+@pytest.mark.parametrize("twisted", [True, False])
+def test_gibbs_covariance_in_charge_sectors(twisted):
+    # In a charge sector the middle of A†B may leave the sector. At zero
+    # field spin reversal and reflection also transport whole components.
+    m = glc.model(field=[0, 0, -.61 if twisted else 0.])
+    a = m.add_spin(.5)
+    m.add_exchange(a, a, [1], [[.7, .32, 0], [-.32, .7, 0], [0, 0, .31]] if twisted else 1.)
+    n, betas = 7, [0., 1.2, 5.]
+    c = glc.nlce(m, order=n, betas=betas, limits=dict(nlce_plan_sectors=True))
+    c.add_observable("z", glc.spin("z"))
+    c.add_static_structure_factor({k: glc.spin(k) for k in "xyz"})
+    r = c.run(threads=1)
+    row = r.plan.orders[-1]
+    assert row["density_solves"] == 1
+    assert row["label_responses"] == 1
+    if not twisted:
+        assert row["reused_components"] > 0 and row["projected_solves"] == 1
+    check_charge_prefix(r, m, n, betas)

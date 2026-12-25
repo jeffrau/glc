@@ -25,6 +25,7 @@ struct SectorSizes {
 using SectorConsumer =
     std::function<void(const ThermalProjection &, const std::vector<std::vector<int>> &)>;
 using Perm = std::vector<int>;
+std::vector<Perm> site_involutions(const Space &, const Perm &tags);
 std::vector<Perm> permutations(const Space &);
 SectorSizes thermal_sectors(const Space &, const NLCERequest &, const SectorConsumer & = {},
                             Size max_entries = 0);

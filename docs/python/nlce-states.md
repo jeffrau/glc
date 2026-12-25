@@ -3,10 +3,11 @@
 [Python guide](../python-interface.md) · [Cluster schemes and limits](nlce.md) · [Perturbative Rényi entropy](renyi.md)
 
 These measurements use the same cluster geometry and linked subtraction
-as `glc.nlce`. Quenches and
-diagonal ensembles start from pure product states on open clusters.
-The entanglement calculation uses each cluster's unique ground state.
-All three return numerical increments and partial sums by cluster order.
+as `glc.nlce`. Quenches and diagonal ensembles start from pure product
+states on open clusters. Spatial cuts measure Rényi entropy in a unique
+ground state or [logarithmic negativity](#thermal-logarithmic-negativity)
+in the Gibbs state. Each calculation supplies numerical increments and
+partial sums by cluster order.
 
 ## Quench from a product state
 
@@ -211,16 +212,105 @@ translated cuts with their signed multiplicities **before** linked
 subtraction. The operation is nonlinear, so subtracting reduced density
 matrices first would change the answer.
 
+## Thermal logarithmic negativity
+
+```text
+glc.log_negativity(calculation, *, planes, threads=None, progress=None, plan_only=False)
+```
+
+For a spin-half Heisenberg chain with unit antiferromagnetic exchange,
+a cut halfway between neighbouring sites gives one interface.
+
+```python
+import glc
+
+heisenberg = glc.model()
+a = heisenberg.add_spin(.5)
+heisenberg.add_exchange(a, a, [1], 1)
+thermal = glc.nlce(heisenberg, expansion=glc.sites(), order=6,
+                   betas=[0, 1, 2, 3, 6], arithmetic="double")
+cut = [([1], .5)]
+plan = glc.log_negativity(thermal, planes=cut, plan_only=True)
+print(plan.orders[-1]["largest_transpose_block"])
+mixed = glc.log_negativity(thermal, planes=cut)
+print(mixed.at_order(2))
+print(mixed.at_order(6))
+print(mixed.negativity.euler(start=4).at_order(6))
+```
+
+Supply an unmeasured thermal calculation with either `betas` or
+`temperatures`. The input grid order is preserved. `mixed.negativity`
+holds the increments and partial sums in nats per primitive interface
+cell. `mixed.at_order(n)` is shorthand for `mixed.negativity.at_order(n)`.
+The usual `energy`, `log_partition()`, `heat_capacity()` and thermodynamic
+`entropy()` are available from the same spectra.
+
+For each cluster and bipartition $A,B$, GLC forms the normalized thermal
+state $\rho=e^{-\beta H}/Z$ across all sectors. Swapping the bra and ket
+indices of $A$ gives a Hermitian matrix with real eigenvalues $\lambda_j$.
+Its logarithmic negativity is
+
+$$
+E_N=\ln\|\rho^{T_A}\|_1
+   =\ln\left(1+2\sum_{\lambda_j<0}|\lambda_j|\right).
+$$
+
+GLC sums these values over translated cuts **before** linked subtraction.
+For a chain, write $P_n$ for the sum over the $n-1$ cuts of an open interval.
+The bare result through order $n$ is $P_n-P_{n-1}$. At order two in this
+example it is $\max(0,\ln[2/(1+3e^{-\beta})])$, zero through $\beta=\ln 3$.
+Individual cut values are nonnegative. Linked increments, truncated sums
+and the signed edge or corner contributions from multiple planes can be
+negative. The [ground-state cut conventions](#ground-state-cuts) apply,
+including the restriction that a cut cannot split a local block.
+
+At large $\beta$, a unique cluster ground state gives the Rényi entropy
+of index $1/2$. A degenerate ground space gives the thermal mixture over
+the ground multiplet. In finite precision, check that $\beta$ times any
+spurious splitting remains small. Near the onset of negativity, tiny
+negative eigenvalues can also arise from roundoff. GLC retains them and
+uses `log1p`. In `mixed["negativity_diagnostics"]`, `max_trace_error`
+records the worst deviation from trace one. `max_small_negative_mass`
+records the largest sum of negative magnitudes at or below
+$16\epsilon d\max_j|\lambda_j|$ within their respective blocks of size $d$,
+summed for one cut at one temperature. This is a sensitivity diagnostic.
+Check small signals with both arithmetic settings.
+
+### Cost and symmetry
+
+The calculation needs dense ED. For each graph GLC stores eigenvectors
+by connected component of the product basis and builds one temperature's
+Gibbs matrices at a time. The partial transpose can mix the Hamiltonian
+sectors. GLC permutes the possible nonzero entries of the **full**
+component matrices to discover new blocks, then diagonalizes one block
+at a time. For a conserved total $S^z$, the transposed matrix conserves
+$S^z_A-S^z_B$. The same algorithm works with parity, unequal local
+dimensions and complex interactions. If no decomposition is available,
+the block can be the full Hilbert space.
+
+The plan lists `max_density_entries` for one graph, `distinct_cuts`
+summed across graphs at that order after symmetry and trivial-cut
+reductions, and `largest_transpose_block`. Check `workspace_bound_bytes`
+first. An oversized request can get a conservative bound before the
+block dimensions are inspected. The
+[dense solver options](nlce.md#dense-diagonalization-precision) apply
+to both the Hamiltonian and the transposed matrices. Set
+`limits={"sector_blocks": False, "nlce_automorphisms": False}` for a small
+unreduced check. Forced sector streaming, probe batching and operator
+basis reduction are unavailable for this nonlinear measurement.
+Cuts use the full list of translated placements. As with ground-state
+cuts, explicit axial and spin-space symmetry requests are unsupported.
+
 ## Scope and checks
 
-All three calculations use the ordinary [schemes and limits](nlce.md).
+All four calculations use the ordinary [schemes and limits](nlce.md).
 Translations preserve the cell pattern. GLC keeps distinct placements
 for state measurements and can reuse equivalent Hamiltonians for ED.
 This avoids assuming that a spatial symmetry preserves a prepared
 state or a particular cut. The plan records the effective reduction.
 Use `result.save("state.json")` and `glc.Result.load("state.json")`
 to retain the request and measured increments. Euler, Wynn and Padé
-operations act on the cluster-order sequence separately at each time.
+operations act on the cluster-order sequence separately at each time or temperature.
 
 The [dense precision option](nlce.md#dense-diagonalization-precision)
 applies to `glc.quench_nlce` and `glc.diagonal_ensemble_nlce` directly.
@@ -243,4 +333,6 @@ $\langle X\rangle=\cos^{2d}(2Jt)$ quench on a hypercubic Ising lattice,
 coherence in a triplet, and the entropy $\log 2$ across a singlet.
 Independent finite-system checks compare open-chain and mixed-spin
 expectations, dephased Néel correlations and small square-lattice line
-and corner terms.
+and corner terms. The [thermal cut tests](../../tests/test_nlce_negativity.py)
+also compare the trace norm against singular values of independently
+constructed finite Gibbs states, including mixed spins and complex exchange.

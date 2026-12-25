@@ -1,7 +1,7 @@
 """Linked-cluster expansions for quantum and classical magnets, backed by the native C++ engine.
 
 Use nlce for thermal or ground-state cluster sums, renyi_entropy for
-ground-state spatial cuts, quench_nlce for real-time evolution and
+ground-state cuts, log_negativity for thermal cuts, quench_nlce for real-time evolution and
 diagonal_ensemble_nlce for infinite-time averages on each cluster.
 
 ``run`` accepts Python mappings with physical spins and native CLI JSON files. Coefficients
@@ -42,7 +42,8 @@ from . import measurements as _measure, neutron as _neutron
 from ._nlce import (NLCEPlan, NLCEResult, nlce, sites, bonds, cells, rectangles,
                     simplices, tiles, unit, units)
 from ._nlce_states import (spin_product, product_state, quench_nlce, diagonal_ensemble_nlce,
-                           renyi_entropy, QuenchResult, DiagonalEnsembleResult, NLCEEntanglement)
+                           renyi_entropy, log_negativity, QuenchResult, DiagonalEnsembleResult,
+                           NLCEEntanglement, NLCELogNegativity)
 
 __version__ = _native.__version__
 has_spglib = _native.has_spglib
@@ -65,7 +66,8 @@ __all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipole
 __all__ += ["nlce", "NLCEPlan", "NLCEResult", "sites", "bonds", "cells", "rectangles",
             "simplices", "tiles", "unit", "units",
             "spin_product", "product_state", "quench_nlce", "diagonal_ensemble_nlce",
-            "renyi_entropy", "QuenchResult", "DiagonalEnsembleResult", "NLCEEntanglement"]
+            "renyi_entropy", "log_negativity", "QuenchResult", "DiagonalEnsembleResult",
+            "NLCEEntanglement", "NLCELogNegativity"]
 __all__ += ["classical_spin", "classical_ising", "classical_planar", "classical_heisenberg",
             "as_classical", "as_classical_ising", "as_classical_planar", "as_classical_heisenberg"]
 __all__ += ["cartesian_moments", "cartesian_spins",
@@ -1761,6 +1763,8 @@ def _result(data):
         return (QuenchResult if data["backend"] == "nlce_quench" else DiagonalEnsembleResult)(data)
     if data.get("backend") == "nlce_entanglement":
         return NLCEEntanglement(data)
+    if data.get("backend") == "nlce_log_negativity":
+        return NLCELogNegativity(data)
     if data.get("backend") in ("nlce", "nlce_plan"):
         return (NLCEResult if data["backend"] == "nlce" else NLCEPlan)(data)
     if "coefficient_encoding" in data or data.get("arithmetic") == "rational":

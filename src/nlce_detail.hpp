@@ -72,19 +72,25 @@ struct Problem {
 struct StateStats {
     Size max_steps = 0, max_vectors = 0;
     Real max_tolerance = 0, max_spread = 0;
+    Real max_trace_error = 0, max_small_negative_mass = 0;
+    Size transpose_block = 0, density_entries = 0, distinct_cuts = 0;
 };
 struct State {
     StateStats stats;
+    std::map<int, StateStats> cut_orders;
     bool krylov = false;
     int vectors = 32, max_steps = 10000;
     Real tolerance = 1e-12L;
-    enum class Kind { entropy, quench, ensemble };
+    enum class Kind { entropy, quench, ensemble, negativity };
     Kind kind = Kind::entropy;
     std::vector<std::vector<Complex>> kets;
     std::vector<Real> times;
     std::optional<Real> energy_tolerance;
     bool evolving() const {
-        return kind != Kind::entropy;
+        return kind == Kind::quench || kind == Kind::ensemble;
+    }
+    bool thermal_cut() const {
+        return kind == Kind::negativity;
     }
     Size points() const {
         return kind == Kind::quench ? times.size() : 1;
@@ -98,23 +104,28 @@ struct Measurement {
     std::vector<int> basis_sites;
     std::vector<Insertion> ops;
     Values raw;
+    bool anti = false;
 };
-using Signature = std::vector<std::array<int, 4>>;
+using InsertionKey = std::array<int, 4>;
+// Identical matrices may require opposite time arguments or conjugate weights.
+using Signature = std::pair<bool, std::vector<InsertionKey>>;
 // A change of embedding can move the same operator to a different
 // sublattice or Fourier position. Contract it once in canonical graph
 // coordinates, then transform the labels and displacements for each copy.
 inline Signature signature(Measurement &m) {
     auto key = [](const Insertion &a) {
-        return std::array<int, 4>{a.correlation ? -1 : a.channel, a.i, a.j, a.color};
+        return InsertionKey{a.correlation ? -1 : a.channel, a.i, a.j, a.color};
     };
     std::sort(m.ops.begin(), m.ops.end(), [&](auto &a, auto &b) { return key(a) < key(b); });
-    Signature result;
+    std::vector<InsertionKey> result;
     result.reserve(m.ops.size());
     for (auto &op : m.ops)
         result.push_back(key(op));
-    return result;
+    return {m.anti, std::move(result)};
 }
+struct MeasurementBasis;
 struct Job {
+    std::shared_ptr<MeasurementBasis> basis;
     const State *state = nullptr;
     StateStats state_stats;
     Problem h;
@@ -123,6 +134,7 @@ struct Job {
     Size bytes = 0, largest = 0, sectors = 0;
     Size generators = 0, reused_components = 0, reused_states = 0;
     std::map<Size, Size> dense_blocks, iterative_blocks, mkl_blocks;
+    std::map<std::string, Size> mkl_routines;
     Size iterative_min = 0, retry_limit = 0, max_iterations = 0, dense_retries = 0, restarts = 0;
     Real max_relative_residual = 0, uncertainty = 0;
     Real dense_epsilon = std::numeric_limits<Real>::epsilon();
@@ -146,6 +158,9 @@ struct FiniteSolver {
     void (*solve)(Job &, const NLCERequest &);
 };
 extern const FiniteSolver dense_ed, iterative_ed;
+Size plan_measurements(Job &, const NLCERequest &, const FiniteSolver &, NLCEOrder &,
+                       Size available);
+void solve_measurements(Job &, const NLCERequest &, const FiniteSolver &);
 inline void accumulate(Values &y, Values &err, const Values &x, Real multiplier) {
     for (auto &[key, row] : x) {
         auto &dest = y[key], &correction = err[key];

@@ -7,7 +7,7 @@ namespace glc::experimental::nlce_detail {
 // Search for a small commuting family, not the full group. Branch limits
 // discard optimization opportunities only. Directed colours encode both
 // orientations of the entire local Hamiltonian, including local dimensions.
-static std::vector<Perm> involutions(const Space &space, const Perm &tags) {
+std::vector<Perm> site_involutions(const Space &space, const Perm &tags) {
     const auto &g = space.h.graph;
     int n = int(g.vertices.size());
     std::vector<Perm> result;
@@ -54,11 +54,15 @@ static std::vector<Perm> involutions(const Space &space, const Perm &tags) {
             }
     };
     search(search, 0);
+    return result;
+}
+
+static std::vector<Perm> involutions(const Space &space, const Perm &tags) {
     std::vector<Perm> maps;
-    for (auto &perm : result) {
+    for (auto &perm : site_involutions(space, tags)) {
         auto &map = maps.emplace_back(space.d, 0);
         for (int x = 0; x < space.d; ++x)
-            for (int i = 0; i < n; ++i)
+            for (Size i = 0; i < perm.size(); ++i)
                 map[x] += (x / space.stride[i] % space.h.dims[i]) * space.stride[perm[i]];
     }
     // The reversal of the local basis is an exact involution only if each

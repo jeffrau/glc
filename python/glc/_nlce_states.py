@@ -1,4 +1,4 @@
-"""Pure-state preparations and time-dependent NLCE results."""
+"""Spatial cuts, state preparations and time-dependent NLCE results."""
 from dataclasses import dataclass
 import math
 from numbers import Real, Complex, Integral
@@ -234,6 +234,33 @@ class NLCEEntanglement(NLCEResult):
         return self._grid("entanglement", "cell", self.indices.index(index))
 
 
+class NLCELogNegativity(NLCEResult):
+    """Thermal logarithmic negativity in nats per primitive interface cell."""
+
+    _backend = "nlce_log_negativity"
+
+    def __init__(self, data):
+        super().__init__(data)
+        state = data["input"]["expansion"]["state"]
+        if self.ground_state or state["kind"] != "log_negativity":
+            raise ValueError("expected a thermal logarithmic negativity result")
+        self.codimension = len(state["planes"])
+        for grade, rows in zip(data["plan"]["orders"], data["increments"]):
+            selected = [row for row in rows if row["quantity"] == "log_negativity"]
+            if (len(selected) != int(bool(grade["translated"])) or
+                    any(row["a"] or row["b"] or any(row["delta"]) for row in selected)):
+                raise ValueError("missing or invalid NLCE logarithmic negativity")
+
+    @property
+    def negativity(self):
+        """Logarithmic negativity grid with signed increments and resummations."""
+        return self._grid("log_negativity", "cell")
+
+    def at_order(self, n):
+        """Bare linked sum through order n, in input temperature order."""
+        return self.negativity.at_order(n)
+
+
 def _cut_planes(planes, dimension):
     cuts = []
     for normal, offset in planes:
@@ -250,6 +277,42 @@ def _cut_planes(planes, dimension):
     return cuts
 
 
+def _cut_request(calculation, planes, plan_only, *, thermal):
+    name = "log_negativity" if thermal else "renyi_entropy"
+    if not isinstance(calculation, _nlce):
+        raise TypeError(f"glc.{name} requires a glc.nlce calculation")
+    if thermal:
+        if not {"temperatures", "betas"}.intersection(calculation.exp):
+            raise ValueError("log_negativity requires a thermal NLCE with temperatures or betas")
+    elif not calculation.exp.get("ground_state"):
+        raise ValueError("entropy requires ground_state=True")
+    if not isinstance(plan_only, bool):
+        raise TypeError("plan_only must be a boolean")
+    if (calculation.obs or calculation.sectors or
+            set(calculation.options) - {"limits", "symmetry"}):
+        raise ValueError("use a calculation without other measurements")
+    cfg = calculation.request()
+    cuts = _cut_planes(planes, cfg["model"]["dimension"])
+    cfg["expansion"]["plan_only"] = plan_only
+    return cfg, cuts
+
+
+def log_negativity(calculation, *, planes, threads=None, progress=None, plan_only=False):
+    """Thermal logarithmic negativity across translated cuts, in nats.
+
+    Supply an unmeasured glc.nlce with temperatures or betas. Each plane is
+    a (primitive integer normal, fractional offset) pair, as for renyi_entropy.
+    Local blocks must stay intact. One plane gives the interface contribution.
+    Multiple planes return the signed edge or corner after face subtraction.
+    The Gibbs state includes every degenerate level. Use plan_only=True to
+    inspect the partial-transpose dimensions and dense ED workspace.
+    """
+    import glc
+    cfg, cuts = _cut_request(calculation, planes, plan_only, thermal=True)
+    cfg["expansion"]["state"] = dict(kind="log_negativity", planes=cuts)
+    return glc.run(cfg, threads=threads, progress=progress)
+
+
 def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=None,
                   plan_only=False):
     """Ground-state Rényi entropy per primitive cell along a spatial cut.
@@ -264,24 +327,14 @@ def renyi_entropy(calculation, *, planes, indices=(2,), threads=None, progress=N
     Spin blocks must stay on one side of every translated cut.
     """
     import glc
-    if not isinstance(calculation, _nlce):
-        raise TypeError("glc.renyi_entropy requires a glc.nlce calculation")
-    if not calculation.exp.get("ground_state"):
-        raise ValueError("entropy requires ground_state=True")
-    if not isinstance(plan_only, bool):
-        raise TypeError("plan_only must be a boolean")
-    if (calculation.obs or calculation.sectors or
-            set(calculation.options) - {"limits", "symmetry"}):
-        raise ValueError("use a calculation without other measurements")
-    cfg = calculation.request()
-    cuts = _cut_planes(planes, cfg["model"]["dimension"])
+    cfg, cuts = _cut_request(calculation, planes, plan_only, thermal=False)
     wanted = list(indices)
     if (not wanted or any(isinstance(i, bool) or not isinstance(i, Real) or
                           not math.isfinite(i) or i <= 0 for i in wanted)
             or len(set(wanted)) != len(wanted)):
         raise ValueError("provide distinct positive Rényi indices")
-    cfg["expansion"].update(state=dict(kind="entanglement", planes=cuts,
-                                      indices=list(map(float, wanted))), plan_only=plan_only)
+    cfg["expansion"]["state"] = dict(kind="entanglement", planes=cuts,
+                                     indices=list(map(float, wanted)))
     return glc.run(cfg, threads=threads, progress=progress)
 
 

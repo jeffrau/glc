@@ -51,6 +51,8 @@ struct NLCERequest {
     // Keep trace accumulation, embedding and linked subtraction in Real.
     bool double_precision = false;
     NLCEDenseSolver dense_solver = NLCEDenseSolver::automatic;
+    // Automatic sharing, or explicitly use the original per-image contractions.
+    std::optional<bool> measurement_basis;
     std::size_t uniform_count() const {
         return means.size() + time_probes.size();
     }
@@ -64,7 +66,8 @@ enum class Quantity {
     susceptibility,
     covariance,
     entanglement,
-    time_correlation
+    time_correlation,
+    log_negativity
 };
 struct Channel {
     Quantity quantity;
@@ -93,10 +96,12 @@ struct NLCEOrder {
     std::map<std::size_t, std::size_t> sizes;
     Values increments;
     std::size_t weights = 0, subtractions = 0;
+    std::size_t basis_solves = 0, basis_inputs = 0, basis_rank = 0;
     std::size_t sector_streams = 0, density_solves = 0, permutation_solves = 0, max_permutation_sites = 0;
     std::map<std::size_t, std::size_t> planned_blocks;
-    // Subset of dense_blocks actually solved by two-stage oneMKL.
+    // Subset of dense_blocks actually solved by oneMKL, with counts by routine.
     std::map<std::size_t, std::size_t> mkl_blocks;
+    std::map<std::string, std::size_t> mkl_routines;
 };
 struct NLCEResult {
     std::optional<int> physical_spins;
@@ -106,6 +111,7 @@ struct NLCEResult {
     std::size_t residual = 0, spatial_operations = 1, peak_workspace = 0;
     std::size_t factored_operators = 0, operator_cache_bytes = 0;
     std::string spatial_note;
+    std::size_t antiunitary_operations = 0;
     double planning_seconds = 0, solve_seconds = 0, subtraction_seconds = 0;
 };
 NLCEResult nlce(const OperatorModel &, const NLCERequest &, Progress = {});

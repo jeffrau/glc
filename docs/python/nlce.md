@@ -17,7 +17,9 @@ glc.nlce(model, *, order, temperatures=None, betas=None, expansion=None, symmetr
 
 The same cluster schemes support [quenches, diagonal ensembles and spatial entanglement](nlce-states.md).
 Use `glc.quench_nlce` or `glc.diagonal_ensemble_nlce` with a prepared product state.
-For a spatial cut, pass a ground-state calculation to `glc.renyi_entropy`.
+For a spatial cut, use `glc.renyi_entropy` with a ground-state calculation
+or [`glc.log_negativity`](nlce-states.md#thermal-logarithmic-negativity)
+with a thermal calculation.
 
 ## A first calculation
 
@@ -78,13 +80,13 @@ precision in `precision_bits`. With `"double"` it also reports
 `accumulation_precision_bits`. In native requests use
 `expansion.arithmetic`. C++ callers set `NLCERequest::double_precision`.
 
-### Optional two-stage eigenvalues
+### Optional oneMKL eigensolvers
 
-For large real thermal blocks, an optional oneMKL solver reduces the matrix
-in two stages and computes all eigenvalues. Use it for thermodynamics or
-probes that are constant on each connected component, such as total $S^z$
-in a spin-conserving model. A general probe can require eigenvectors even
-when the Hamiltonian itself is real.
+A double-precision thermal calculation can use oneMKL for both real
+symmetric and complex Hermitian blocks. This includes the eigenvectors
+needed for general expectations, equal-time correlations, static Kubo
+response and equilibrium time traces. An energy-only calculation or a
+conserved probe may need only eigenvalues.
 
 ```python
 spectrum = glc.nlce(m, order=4, betas=[0, .5], arithmetic="double",
@@ -97,7 +99,7 @@ print(result.plan.orders[-1]["mkl_blocks"])
 
 | `dense_solver` | Choice for a thermal dense block |
 |---|---|
-| `"auto"` | Use oneMKL when available for real double eigenvalues alone at dimension 1,024 or larger. Use Eigen otherwise. |
+| `"auto"` | Use oneMKL when available for double thermal blocks of dimension 1,024 or larger that fit the workspace reservation. Use Eigen otherwise. |
 | `"eigen"` | Use Eigen at all block sizes. |
 | `"mkl"` | Require oneMKL even for small dense blocks. Reject unsupported requests at planning time. |
 
@@ -109,19 +111,27 @@ solver. The plan also includes `dense_solver_request`, `mkl_available`
 and `mkl_auto_dimension`. Native inputs use `expansion.dense_solver`.
 C++ callers use `NLCERequest::dense_solver` and `NLCEDenseSolver`.
 
-Ground states, quenches, complex matrices, extended precision and blocks
-that need eigenvectors keep their existing algorithms in automatic mode.
-The `solver` argument still controls ground-state iteration. A failed
-eigensolve raises an error. The workspace check queries the required
-oneMKL array before allocating it and checks it against the dense
+For orders that used oneMKL, `mkl_routines` reports counts by routine.
+`dsyev_2stage_N` and `zheevd_N` give eigenvalues alone.
+`dsyevd_V` and `zheevd_V` return the complete orthonormal basis as well.
+The solver consumes the vectors in the same basis as the Hamiltonian,
+including when processing one sector at a time. Eigenvectors in a
+degenerate subspace can differ between solvers. Compare complete thermal
+traces or subspace projectors.
+
+Ground states, initial-state calculations and extended precision keep
+their existing algorithms in automatic mode. The `solver` argument still
+controls ground-state iteration. A failed eigensolve raises an error.
+The solver queries the work arrays before allocation and checks their
+combined size, including the integer workspace, against the dense
 reservation. Forcing oneMKL adds 64 KiB to the reservation for small-block
 scratch on each non-diagonal job.
 
 The portable build uses Eigen. Enable the optional path with
 `-DGLC_WITH_MKL=ON` and the oneMKL CMake package on `CMAKE_PREFIX_PATH`
 or set `MKL_DIR` to the directory containing `MKLConfig.cmake`. The
-installation needs the sequential component libraries and the
-`LAPACKE_dsyev_2stage_work_64` entry point. Keep the shared libraries
+installation needs the sequential component libraries and the 64-bit
+LAPACKE work interfaces for DSYEV_2STAGE, DSYEVD and ZHEEVD. Keep the shared libraries
 available at runtime. Each solve runs on the calling thread, leaving
 `threads` for concurrent clusters. GLC does not change the process-wide
 thread settings.
@@ -579,18 +589,144 @@ establish that the largest eigensolve is practical.
 
 ### Symmetries and memory
 
-With spglib available, the solver checks spatial permutations against the
-physical onsite and oriented bond matrices and the chosen covering, with
-spin axes fixed. Otherwise it uses translations. Set `symmetry=False` to
-disable spatial reduction. Different embeddings can share a spectrum
-when the full decorated graphs agree.
+By default, the solver uses spglib when available and keeps spin axes
+fixed. It checks the onsite and oriented bond matrices and the covering.
+Without spglib the default uses translations. Set `symmetry=False` to
+disable spatial reduction. Different embeddings can still share a
+spectrum when their decorated graphs agree.
 
-For thermodynamics, expectations and static susceptibilities, the solver
-also reuses linked weights. Each spatial operation must preserve every
-named operator, including its site weights, bond orientation and matrix
-entries. For example, a uniform magnetization on the square lattice can
-keep the quarter turns. Measuring the horizontal bonds alone removes
-those rotations. Reversing a bond exchanges the two local tensor factors.
+In fixed axes, reusing a uniform expectation or susceptibility requires
+each spatial operation to preserve every named operator, including its
+weights, bond orientation and matrix entries. A uniform magnetization on
+a square lattice can keep the quarter turns, while measuring horizontal
+bonds alone can remove those rotations.
+
+#### Axial spin rotations
+
+Set `symmetry={"action": "axial"}` to rotate spins with the lattice.
+This option requires spglib and physical spin sites or blocks of spins.
+The solver verifies the actual Hamiltonian, including fields and onsite
+terms, before grouping embeddings. It also checks the expansion units.
+A rotation must map cells to cells in a cell expansion and boxes to boxes
+in a rectangle expansion. A field or an inequivalent coupling can shrink
+the usable group. Look at `result["plan"]["spatial_operations"]` and the
+`translated`, `representatives` and `solves` counts for each order.
+
+```python
+if glc.has_spglib:
+    square = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, 0, .7])
+    a = square.add_spin(.5, [0, 0])
+    square.add_exchange(a, a, [1, 0], [[1, 0, 0], [0, .4, 0], [0, 0, .6]])
+    square.add_exchange(a, a, [0, 1], [[.4, 0, 0], [0, 1, 0], [0, 0, .6]])
+    axial = glc.nlce(square, order=3, betas=[.2, 1.],
+                     symmetry={"action": "axial"})
+    axial.add_static_structure_factor({"u": glc.spin([.3, -.2, .7])})
+    measured = axial.run()
+    print(measured.variance("u", momentum=[.17, .29]).values)
+```
+
+#### Inferred spin-space rotations
+
+Set `symmetry={"action": "spin_space"}` when the spin rotation can differ
+from the spatial rotation. For each spatial operation the shared
+spin-space search looks for one orthogonal spin
+map $R$ in a common Cartesian frame. It uses the fields, exchange tensors
+and onsite anisotropies. GLC verifies the complete Hamiltonian and retains
+a closed set of operations compatible with the covering. The search can
+miss a valid symmetry, in which case more clusters may need solving.
+
+For example, on the square lattice below a spatial quarter turn exchanges
+horizontal and vertical links. The spin rotation that exchanges their
+couplings is a quarter turn about the **spin y axis**, which preserves
+the field. This model has four spatial operations with fixed or axial
+spin axes and eight with inferred spin rotations. The fourth order needs
+five finite solves instead of nine.
+
+```python
+if glc.has_spglib:
+    compass = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, .7, 0])
+    a = compass.add_spin(.5, [0, 0])
+    compass.add_exchange(a, a, [1, 0], [[1, 0, 0], [0, .4, 0], [0, 0, .6]])
+    compass.add_exchange(a, a, [0, 1], [[.6, 0, 0], [0, .4, 0], [0, 0, 1]])
+    inferred = glc.nlce(compass, order=4, betas=[.2, 1.],
+                        symmetry={"action": "spin_space", "require_reduction": True})
+    inferred.add_static_structure_factor({"u": glc.spin([.3, -.2, .7])})
+    result = inferred.run()
+    print(result["plan"]["spin_action"], result["plan"]["spatial_operations"])
+    print([row["solves"] for row in result.plan.orders])
+    print(result.variance("u", momentum=[.17, .29]).at_order(4))
+```
+
+#### Measurements and local axes
+
+Both rotation modes require spglib and physical spin sites or blocks.
+The operator can be any supported one-site or bond probe. It need not
+share the symmetry or have partners in the request. For each placement
+the solver takes the requested matrix $O$ back to the solved cluster as
+$U^\dagger O U$. For products it does this on each factor in the
+requested order. Expectation values, Kubo pairs, ordered covariances
+and equilibrium time traces retain their original labels. The physical
+positions and displacements enter linked subtraction and Fourier phases.
+
+GLC can also share measurements. For example, the three Cartesian spin
+operators on a site span all rotated spin directions on that site. Once
+the solver has measured the nine entries of a pair's correlation tensor,
+it can recover any two directions by contracting that tensor. It checks
+linear relations on the actual local matrices of the requested probes.
+This also works for higher-spin multipoles, complex operators, masks and
+oriented bonds. For a factored bond the solver works in the spans of its
+left and right factors.
+
+For means and static susceptibilities the basis consists of independent
+Hermitian sums. For spatial correlations the solver treats each insertion
+separately. For ordered time traces it uses the requested sums and keeps
+the time grid. If $A=\sum_i a_i O_i$ and $B=\sum_j b_j O_j$, their
+connected ordered correlation is $\sum_{ij} a_i^* b_j C_{ij}$.
+The solver reconstructs these quantities on each finite cluster before
+subtracting its children. A small set of directions can cost less to
+measure directly than a complete tensor.
+
+Automatic selection compares the number of operators and pair traces
+before and after sharing. In each order, `measurement_basis_solves`
+counts the finite problems that used this optimization. Over those
+problems `measurement_inputs` counts the operator slots across distinct
+assignments and `measurement_rank` counts the slots measured. These
+fields are absent when no problem used the optimization. To check a
+calculation against the original measurement path use
+`limits={"nlce_measurement_basis": False, "nlce_sector_streaming": False}`.
+
+Both modes first try unitary operations. To allow antiunitary maps as
+well, use e.g. `symmetry={"action": "spin_space", "antiunitary": True}`.
+The plan then reports `antiunitary_operations`, counting retained spatial
+maps that use an antiunitary lift. For $U K$ with complex conjugation $K$,
+the operator in the solved cluster is $(U^\dagger O U)^*$. The solver
+conjugates the resulting trace and reverses the time argument for
+equilibrium dynamics. It preserves the requested order of the operators.
+With a shared basis it obtains the negative time from
+$C_{ij}(-t)=C_{ji}(t)^*$, even for a grid containing only positive times.
+
+For local axes, include `"frames": frames` in either symmetry dictionary.
+Supply one right-handed orthonormal $3\times3$ matrix per physical
+spin, in site order and then constituent order inside a block. Its
+columns are the local $x,y,z$ axes expressed in global Cartesian coordinates.
+Omit `frames` for global axes. For a spatial operation $Q$ taking spin
+$i$ to $j$, the spin map in local coordinates is $F_j^T R F_i$.
+For the unitary axial action $R=\det(Q)Q$. For spin-space symmetry
+the solver infers $R$ after expressing the interactions in the common
+frame. The same rule applies when the operation permutes spins inside a block.
+
+The default geometry and relative tensor tolerances are $10^{-6}$ and
+$10^{-12}$. Use `geometry_tolerance` and `tensor_tolerance` in the symmetry
+dictionary to change them. Resolve weak symmetry breaking with a tighter
+tensor tolerance or check against `symmetry=False`. Set
+`require_reduction=True` in the dictionary to require a nonidentity
+operation after the covering check. The group limits `max_operations`
+and `max_bytes` default to 4,096 and 256 MiB. The inventory also charges
+the symmetry and transformed probes to `max_support_workspace_bytes`.
+Initial states and spatial entropy cuts use translated placements.
+Requesting either rotation mode for them or for raw matrix sites raises an error.
+
+#### Linked weights
 
 Two graphs can share a weight when they have the same order, finite
 Hamiltonian, operator assignments and subtraction rule. For site and bond
@@ -652,7 +788,10 @@ product the solver contracts $\langle A\psi|B\psi\rangle$ in the
 original product basis. Both images can reach other symmetry sectors
 and other connected components. For short temperature grids with
 several small local operators the solver can instead form the Gibbs
-matrix in one block and apply $A^\dagger B$ directly. Both methods
+matrix in one block and apply $A^\dagger B$ directly. For repeated
+products on a small set of sites it can trace out the other sites once
+and reuse the resulting reduced matrix. This cache fits inside the dense
+workspace reservation. Both methods
 retain the complete intermediate space. The solver normalizes by the
 partition function of the **whole finite cluster** and subtracts the
 disconnected product once, before linked subtraction.
@@ -665,7 +804,20 @@ diagonal ensembles use their existing algorithms.
 
 The automatic thermal path considers sector streaming at 512 product
 states and above. For smaller eligible problems it also checks the projected
-blocks if the unreduced dense solve would exceed the memory budget.
+blocks if the unreduced dense solve would exceed the memory budget or
+if many spatial insertions can share a short temperature grid.
+
+The Gibbs path requires at most eight temperatures and small local
+operators. Even an unsplit spectrum qualifies when several distinct
+operator assignments share the spectrum and their number reaches the
+grid size. For 16 through 1,024 product states a single assignment also
+qualifies when it includes spatial insertions and has at least six
+operator slots and at least three slots per temperature. This second
+rule requires the product of dimension and grid size to be at most
+4,096 to limit the cost of forming the Gibbs matrices. The solver
+checks workspace costs including the measurement buffers. An explicit
+column batch size selects the eigenvector route instead.
+
 A uniform longitudinal probe on a Hamiltonian conserving total spin along
 that axis is particularly cheap. Each eigenstate inherits its magnetization
 from its component, so the trace requires only eigenvalues.
@@ -706,6 +858,7 @@ Supply an ordinary `limits` dictionary to the constructor.
 | Key | Effect |
 |---|---|
 | `nlce_graphs=False` | Disable graph reuse for finite solves and weights. Spatial reduction remains independent. |
+| `nlce_measurement_basis` | Omit for automatic sharing. Use `False` to measure each distinct assignment directly or `True` to try a common basis even when the estimated work increases. Unstable relations or insufficient support space retain direct measurements. |
 | `nlce_weight_reuse=False` | Keep the original subtraction for each placement, including every spatial image for measured operators. This leaves spectral graph reuse available. |
 | `sector_blocks=False` | Force one unsplit sector, including for diagonal Hamiltonians. |
 | `nlce_automorphisms=False` | Keep component splitting and skip the involution search. |
@@ -721,8 +874,8 @@ Supply an ordinary `limits` dictionary to the constructor.
 | `nlce_batch_columns` | Positive integer upper bound on thermal measurement columns per batch. An explicit width selects operator columns in place of block Gibbs matrices. |
 | `max_local_workspace_bytes` | Bound the estimated simultaneous ED and measurement workspaces across workers. |
 
-For an unreduced control set `symmetry=False` and both
-`nlce_graphs=False` and `sector_blocks=False`. The default planning estimate uses
+For an unreduced control set `symmetry=False` and use
+`nlce_graphs=False`, `nlce_measurement_basis=False` and `sector_blocks=False`. The default planning estimate uses
 the full dimension before sector reductions so that geometry planning
 can handle very large clusters. Use `nlce_plan_sectors=True` for a closer
 estimate. During a solve GLC automatically counts eligible projected blocks
@@ -803,5 +956,5 @@ the cluster sequence converges. There is no automatic extrapolation.
 NLCE supports finite-range quantum onsite and two-site
 interactions and floating-point arithmetic. Classical spin descriptors,
 partial thermal spectra, frequency-dependent response,
-higher derivatives, rational and quad NLCE, combined spin-space rotations
+higher derivatives, rational and quad NLCE, independent spin-space searches
 and arbitrary non-Abelian symmetry groups are outside this implementation.

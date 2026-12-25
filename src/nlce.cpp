@@ -59,6 +59,7 @@ struct Probe {
     const Action *op;
     bool correlation;
     int index, matrix_color, reversed_color;
+    const FactoredOperator *source;
 };
 
 Real one_norm(const Matrix &v) {
@@ -282,7 +283,8 @@ struct Inventory {
                     }
                     auto tags = make(&a, local[a.sites[0].basis]->dimension, right, corr || timed);
                     int index = corr ? component++ : i + (timed ? int(r.means.size()) : 0);
-                    probes.push_back({a.sites, &actions.at(tags[0]), corr, index, tags[0], tags[1]});
+                    probes.push_back(
+                        {a.sites, &actions.at(tags[0]), corr, index, tags[0], tags[1], &a});
                 }
             }
         };
@@ -387,53 +389,79 @@ bool preserves_probes(const Inventory &m, const PermutationSymmetry &op) {
     return true;
 }
 
+bool rotates_spins(const NLCERequest &r) {
+    return r.spatial && r.limits.symmetry &&
+           (r.limits.symmetry->mode == SymmetryRequest::Mode::Axial ||
+            r.limits.symmetry->mode == SymmetryRequest::Mode::SpinSpace);
+}
+
 bool explicit_images(const NLCERequest &r) {
     // Ordered covariances carry component identities and displacements.
-    return !r.correlations.empty() || (!r.weight_reuse && r.uniform_count());
+    return !r.correlations.empty() || ((!r.weight_reuse || rotates_spins(r)) && r.uniform_count());
 }
 
 SymmetryInfo spatial(const Inventory &m, Kind kind, const NLCERequest &r, NLCEResult &out) {
     SymmetryInfo result;
-    if (!r.spatial || kind == Kind::rectangles)
+    if (!r.spatial || (kind == Kind::rectangles && !rotates_spins(r)))
         return result;
     if (!spglib_available()) {
+        check(!rotates_spins(r), "spin rotation symmetry requires spglib");
         out.spatial_note = "no spglib, using translations";
         return result;
     }
     std::vector<PermutationSymmetry> ops;
-    auto grid = m.model.geometry();
-    for (int i = 0; i < m.count; ++i)
-        grid.atoms[i].twice_spin = m.vertex[i];
-    try {
-        ops = spatial_operations(grid, r.limits.symmetry_geometry_tolerance);
-    } catch (const std::exception &e) {
-        out.spatial_note = std::string("using translations: ") + e.what();
-        return result;
+    if (rotates_spins(r)) {
+        // Verify the Hamiltonian alone. A measured operator need not be
+        // invariant or belong to a closed multiplet of requested probes.
+        LocalRequest trial;
+        trial.thermal = true;
+        trial.limits = r.limits;
+        auto request = std::make_shared<SymmetryRequest>(*r.limits.symmetry);
+        request->max_bytes = std::min(request->max_bytes, r.limits.max_support_workspace_bytes);
+        trial.limits.symmetry = request;
+        auto verified = symmetry_detail::local_plan(m.model, trial);
+        result.bytes = verified.bytes;
+        ops = std::move(verified.operations);
+        out.spatial_note = request->mode == SymmetryRequest::Mode::SpinSpace
+                               ? "verified spin_space rotations"
+                               : "verified axial spin rotations";
+    } else {
+        auto grid = m.model.geometry();
+        for (int i = 0; i < m.count; ++i)
+            grid.atoms[i].twice_spin = m.vertex[i];
+        try {
+            ops = spatial_operations(grid, r.limits.symmetry_geometry_tolerance);
+        } catch (const std::exception &e) {
+            out.spatial_note = std::string("using translations: ") + e.what();
+            return result;
+        }
+        PermutationSymmetry identity;
+        for (int i = 0; i < 3; ++i)
+            identity.rotation[i][i] = 1;
+        for (int a = 0; a < m.count; ++a) {
+            identity.basis_map.push_back(a);
+            identity.basis_shift.push_back({});
+        }
+        ops.insert(ops.begin(), identity);
     }
     std::map<Unit, int> lookup;
     for (auto &u : out.units)
         lookup.emplace(u, int(lookup.size()));
     std::set<std::vector<int>> seen;
-    PermutationSymmetry identity;
-    for (int i = 0; i < 3; ++i)
-        identity.rotation[i][i] = 1;
-    for (int a = 0; a < m.count; ++a) {
-        identity.basis_map.push_back(a);
-        identity.basis_shift.push_back({});
-    }
-    ops.insert(ops.begin(), identity);
     const bool check_probes = !explicit_images(r) && !m.probes.empty();
     for (auto op : ops) {
         auto image = [&](Link l) {
             return Link{transform_site(op, l[0]), transform_site(op, l[1])};
         };
         bool ok = true;
-        for (int a = 0; a < m.count; ++a)
-            ok &= m.vertex[a] == m.vertex.at(op.basis_map[a]);
+        if (!rotates_spins(r))
+            for (int a = 0; a < m.count; ++a)
+                ok &= m.vertex[a] == m.vertex.at(op.basis_map[a]);
         for (auto &[l, e] : m.edge) {
             auto target = image(l);
             auto it = m.edge.find(periodic(target));
-            if (it == m.edge.end() || it->second[target[1] < target[0]] != e[0]) {
+            if (it == m.edge.end() ||
+                (!rotates_spins(r) && it->second[target[1] < target[0]] != e[0])) {
                 ok = false;
                 break;
             }
@@ -445,11 +473,19 @@ SymmetryInfo spatial(const Inventory &m, Kind kind, const NLCERequest &r, NLCERe
         if (kind == Kind::sites) {
             op.term_map = op.basis_map;
             op.term_shift = op.basis_shift;
-        } else if (kind == Kind::cells) {
+        } else if (kind == Kind::cells || kind == Kind::rectangles) {
+            // Boxes must map to boxes in the lattice coordinates.
+            if (kind == Kind::rectangles)
+                for (int i = 0; i < m.dim; ++i) {
+                    int norm = 0;
+                    for (int j = 0; j < m.dim; ++j)
+                        norm += std::abs(op.rotation[i][j]);
+                    ok &= norm == 1;
+                }
             for (auto &s : op.basis_shift)
                 ok &= s == op.basis_shift.front();
             op.term_map = {0};
-            op.term_shift = {{}};
+            op.term_shift = {op.basis_shift.front()};
         } else
             for (auto u : out.units) {
                 for (auto &l : u)
@@ -478,6 +514,11 @@ SymmetryInfo spatial(const Inventory &m, Kind kind, const NLCERequest &r, NLCERe
         out.spatial_note = "incomplete action group, using translations";
         result.operations.clear();
     }
+    if (rotates_spins(r) && r.limits.symmetry->require_reduction)
+        check(result.operations.size() > 1, "no spin symmetry reduction for this covering");
+    for (const auto &op : result.operations)
+        if (op.action && op.action->anti)
+            ++out.antiunitary_operations;
     out.spatial_operations = std::max<Size>(1, result.operations.size());
     return result;
 }
@@ -493,6 +534,17 @@ struct Record {
     Children children;
     Size embeddings;
     Values weight;
+};
+
+// The representative maps to a physical image followed by canonical translation.
+// Keep the slot order of the representative even when a bond reverses.
+struct Image {
+    const PermutationSymmetry *op = nullptr;
+    Cell shift{};
+    Size record = 0;
+    Site operator()(Site site) const {
+        return op ? move_site(transform_site(*op, site), Cell{} - shift) : site;
+    }
 };
 
 struct Planner {
@@ -519,7 +571,6 @@ struct Planner {
             }
         }
         out.physical_spins = cm.physical_spins;
-        out.factored_operators = m.factored;
         for (int i = 0; i <= r.order; ++i) {
             out.orders.emplace_back();
             out.orders.back().order = i;
@@ -531,9 +582,41 @@ struct Planner {
               "cluster inventory exceeds max_support_workspace_bytes");
     }
 
+    // The factored actions in the solver borrow these operators. A probe
+    // component fixes its physical endpoints, hence the inverse endpoints
+    // are unique for a given action, independent of the cluster translation.
+    struct Pullback {
+        FactoredOperator op;
+        int color;
+    };
+    std::map<std::shared_ptr<const SymmetryAction>, std::map<const Probe *, Pullback>> pulled;
+
+    int pull(const SymmetryAction &action, Pullback &item, const Probe &p, int a, int b) {
+        auto &op = item.op;
+        op.sites = p.sites;
+        auto rotate = [&](const LocalMatrix &matrix, int site) {
+            const Matrix &u = action.frame.at(site);
+            check(matrix.rows() == u.rows(), "inconsistent rotated probe dimension");
+            Matrix rotated = u.adjoint() * matrix.dense() * u;
+            if (action.anti)
+                rotated = rotated.conjugate();
+            return LocalMatrix(std::move(rotated));
+        };
+        const Size left = m.local.at(a)->dimension, right = b < 0 ? 0 : m.local.at(b)->dimension;
+        const Size entries = plus(product(left, left), product(right, right));
+        const Size d = product(left, right ? right : 1);
+        const Size keys = right && d > 64 ? 0 : product(3, product(d, d));
+        const Size factors = product(p.source->factors.size(), product(2, entries));
+        reserve(plus(256, product(sizeof(Complex), plus(factors, keys))));
+        for (const auto &f : p.source->factors)
+            op.factors.push_back({symmetry_detail::conjugate(f.c, action.anti), rotate(f.left, a),
+                                  b < 0 ? LocalMatrix{} : rotate(f.right, b)});
+        return m.make(&op, left, right, p.correlation || p.index >= int(r.means.size()))[0];
+    }
+
     template <class Subclusters>
     Size add(int grade, const std::vector<Site> &sites, const std::vector<Link> *selected,
-             Size multiplicity, bool representative, Subclusters subclusters) {
+             Size multiplicity, bool representative, Subclusters subclusters, Image image = {}) {
         check(!sites.empty(), "empty finite problem");
         auto &stats = out.orders.at(grade);
         check(sites.size() < std::numeric_limits<Size>::digits,
@@ -605,7 +688,11 @@ struct Planner {
         for (int i = 0; i < n; ++i)
             idx[canonical.order[i]] = i;
         Size id = jobs.size();
-        if (r.graphs)
+        // A spatial image uses the very same support in the representative
+        // frame. This reuse also works when graph isomorphism is disabled.
+        if (image.op)
+            id = records.at(image.record).job;
+        else if (r.graphs)
             id = cache.try_emplace(std::move(canonical.key), id).first->second;
         if (id == jobs.size()) {
             ++stats.solves;
@@ -631,6 +718,7 @@ struct Planner {
             }
         }
         Measurement meas;
+        meas.anti = image.op && image.op->action->anti && !m.probes.empty();
         if (state && state->evolving()) {
             reserve(product(n, sizeof(int)));
             for (int i : canonical.order)
@@ -643,20 +731,46 @@ struct Planner {
             meas.cuts = cuts->weights(ordered_sites);
             reserve(plus(product(96, meas.cuts.size()), product(384, state->indices.size())));
         }
+        // Match probes on the physical placement. Only the operator factors
+        // are pulled back to the solved basis. Origins, component indices
+        // and the subtraction recipe all stay in physical coordinates.
+        std::vector<Site> mapped;
+        if (image.op) {
+            position.clear();
+            for (int i = 0; i < n; ++i)
+                position[mapped.emplace_back(image(sites[i]))] = i;
+            std::set<Link> links;
+            for (const auto &l : present)
+                links.insert(ordered({image(l[0]), image(l[1])}));
+            present.swap(links);
+        }
+        const auto &physical = image.op ? mapped : sites;
         for (auto &p : m.probes)
             for (int i = 0; i < n; ++i) {
-                if (sites[i].basis != p.sites.front().basis)
+                if (physical[i].basis != p.sites.front().basis)
                     continue;
-                auto shift = sites[i].cell - p.sites.front().cell;
+                auto shift = physical[i].cell - p.sites.front().cell;
                 int j = -1;
                 if (p.sites.size() == 2) {
                     auto b = move_site(p.sites[1], shift);
-                    if (!present.contains(ordered({sites[i], b})))
+                    if (!present.contains(ordered({physical[i], b})))
                         continue;
-                    j = idx[position.at(b)];
+                    j = position.at(b);
                 }
-                meas.ops.push_back(
-                    {{idx[i], j, p.op}, p.index, shift, p.correlation, p.matrix_color});
+                int color = p.matrix_color;
+                if (image.op) {
+                    const auto &action = image.op->action;
+                    auto [it, fresh] = pulled[action].try_emplace(&p);
+                    if (fresh)
+                        it->second.color = pull(*action, it->second, p, sites[i].basis,
+                                                j < 0 ? -1 : sites[j].basis);
+                    color = it->second.color;
+                }
+                meas.ops.push_back({{idx[i], j < 0 ? -1 : idx[j], &m.actions.at(color)},
+                                    p.index,
+                                    shift,
+                                    p.correlation,
+                                    color});
             }
 
         // Induced sites and selected bonds have graph-intrinsic children:
@@ -691,7 +805,7 @@ struct Planner {
                 return it->second;
             }
             reserve(plus(160, plus(product(64, children.size()),
-                                   product(meas.ops.size(), sizeof(Signature::value_type)))));
+                                   product(meas.ops.size(), sizeof(InsertionKey)))));
         }
         if (intrinsic)
             subclusters(collect);
@@ -714,9 +828,11 @@ struct Planner {
                             plus(112, product(r.times.size(), sizeof(Complex)))));
             job.measurements.push_back(std::move(meas));
         }
-        const Size points = state ? state->points() : r.points();
+        const Size points = state && state->evolving() ? state->points() : r.points();
         const Size channels = plus(4, r.means.size());
         reserve(plus(128, product(product(points, sizeof(Complex)), channels)));
+        if (state && state->thermal_cut())
+            reserve(plus(384, product(points, 3 * sizeof(Complex))));
         if (state && state->evolving())
             reserve(product(channels, plus(256, product(points, 2 * sizeof(Complex)))));
         records.push_back(
@@ -731,6 +847,8 @@ struct Planner {
         return result;
     }
     void boxes(Progress progress) {
+        const auto sym = spatial(m, Kind::rectangles, r, out);
+        reserve(sym.bytes);
         using Box = std::array<int, 3>;
         std::map<Box, Size> index;
         std::vector<std::pair<int, Box>> list;
@@ -759,20 +877,40 @@ struct Planner {
             Size volume = product(product(x[0], x[1]), x[2]);
             check(volume <= Size(std::numeric_limits<Size>::digits - 1) / m.count,
                   "box Hilbert space exceeds addressability");
-            Cluster c;
-            for (int i = 0; i < x[0]; ++i)
-                for (int j = 0; j < x[1]; ++j)
-                    for (int k = 0; k < x[2]; ++k)
-                        c.push_back({0, {i, j, k}});
-            Size id = add(n, cells(c), nullptr, 1, true, [&](auto child) {
-                for (auto &[y, sub] : index) {
-                    Size mult = 1;
-                    for (int k = 0; k < 3; ++k)
-                        mult *= std::max(0, x[k] - y[k] + 1);
-                    if (mult)
-                        child(sub, mult);
+            Box rep = x;
+            Image image;
+            for (const auto &op : sym.operations) {
+                Box source{1, 1, 1};
+                Cell low = op.basis_shift.front();
+                for (int i = 0; i < m.dim; ++i)
+                    for (int j = 0; j < m.dim; ++j)
+                        if (op.rotation[i][j]) {
+                            source[j] = x[i];
+                            if (op.rotation[i][j] < 0)
+                                low[i] -= x[i] - 1;
+                        }
+                if (source < rep) {
+                    rep = source;
+                    image = {&op, low, index.at(rep)};
                 }
-            });
+            }
+            Cluster c;
+            for (int i = 0; i < rep[0]; ++i)
+                for (int j = 0; j < rep[1]; ++j)
+                    for (int k = 0; k < rep[2]; ++k)
+                        c.push_back({0, {i, j, k}});
+            Size id = add(
+                n, cells(c), nullptr, 1, rep == x,
+                [&](auto child) {
+                    for (auto &[y, sub] : index) {
+                        Size mult = 1;
+                        for (int k = 0; k < 3; ++k)
+                            mult *= std::max(0, x[k] - y[k] + 1);
+                        if (mult)
+                            child(sub, mult);
+                    }
+                },
+                image);
             index[x] = id;
         }
         if (progress)
@@ -798,11 +936,24 @@ struct Planner {
                     for (auto &v : vertices)
                         ++out.unit_incidence[v.basis];
                 }
-                for (int a = 0; a < m.count; ++a)
-                    singletons.push_back(add(0, {{{}, a}}, nullptr, 1, true, [](auto) {}));
             }
             auto g = geometry(m, kind, out.units);
             auto sym = spatial(m, kind, r, out);
+            reserve(sym.bytes);
+            if (grouped)
+                for (int a = 0; a < m.count; ++a) {
+                    int rep = a;
+                    Image image;
+                    if (rotates_spins(r))
+                        for (const auto &op : sym.operations)
+                            for (int i = 0; i < rep; ++i)
+                                if (op.basis_map[i] == a) {
+                                    rep = i;
+                                    image = {&op, op.basis_shift[i], singletons.at(i)};
+                                }
+                    singletons.push_back(
+                        add(0, {{{}, rep}}, nullptr, 1, rep == a, [](auto) {}, image));
+                }
             auto orbits = sym.operations.size() > 1 ? &sym : nullptr;
             EnumerationStats stats;
             std::vector<Cluster> clusters;
@@ -811,47 +962,59 @@ struct Planner {
                     enumerate_connected_supports(g, r.order, r.limits, progress, stats, orbits);
             std::map<Cluster, Size> index;
             for (auto &c : clusters) {
-                std::set<Cluster> images{c};
+                std::map<Cluster, Image> images;
+                images.try_emplace(c);
                 if (orbits)
-                    for (auto &op : sym.operations)
-                        images.insert(canonicalize(g, transform_cluster(op, c)).terms);
+                    for (const auto &op : sym.operations) {
+                        auto v = canonicalize(g, transform_cluster(op, c));
+                        images.try_emplace(std::move(v.terms),
+                                           Image{rotates_spins(r) ? &op : nullptr, v.shift});
+                    }
                 bool expand = explicit_images(r);
-                for (auto &image : images) {
+                for (auto &[image, mapping] : images) {
                     bool first = image == c;
                     if (!first && !expand)
                         continue;
+                    // Enumeration and the map use the same lexicographic
+                    // minimum, so the representative job is already known.
+                    if (mapping.op)
+                        mapping.record = index.at(c);
+                    const auto &support = mapping.op ? c : image;
                     std::vector<Site> sites;
                     std::vector<Link> placed;
                     if (grouped) {
-                        sites = cluster_sites(g, image);
-                        for (auto &i : image)
+                        sites = cluster_sites(g, support);
+                        for (auto &i : support)
                             for (auto &l : out.units[i.term])
                                 placed.push_back(move_link(l, i.origin));
                     } else if (kind == Kind::sites) {
-                        for (auto &i : image)
+                        for (auto &i : support)
                             sites.push_back({i.origin, i.term});
                     } else
-                        sites = cells(image);
-                    Size id =
-                        add(int(image.size()), sites, grouped ? &placed : nullptr,
-                            expand ? 1 : images.size(), first, [&](auto child) {
-                                if (grouped)
-                                    for (auto &s : sites)
-                                        child(singletons.at(s.basis));
-                                auto budget = (r.limits.max_support_workspace_bytes - retained) /
-                                              (64 + sizeof(Instance) * image.size());
-                                for (auto &sub : local_detail::local_children(
-                                         g, image, budget, "max_support_workspace_bytes")) {
-                                    auto label = support_representative(g, std::move(sub),
-                                                                        expand ? nullptr : orbits);
-                                    child(index.at(label));
-                                }
-                            });
+                        sites = cells(support);
+                    Size id = add(
+                        int(image.size()), sites, grouped ? &placed : nullptr,
+                        expand ? 1 : images.size(), first,
+                        [&](auto child) {
+                            if (grouped)
+                                for (auto &s : sites)
+                                    child(singletons.at(mapping(s).basis));
+                            auto budget = (r.limits.max_support_workspace_bytes - retained) /
+                                          (64 + sizeof(Instance) * image.size());
+                            for (auto &sub : local_detail::local_children(
+                                     g, image, budget, "max_support_workspace_bytes")) {
+                                auto label = support_representative(g, std::move(sub),
+                                                                    expand ? nullptr : orbits);
+                                child(index.at(label));
+                            }
+                        },
+                        mapping);
                     index.emplace(image, id);
                 }
             }
         }
         weights.clear();
+        out.factored_operators = m.factored;
         // Build optional column tables only for retained jobs, using the
         // support budget left after geometry, subtraction and measurements.
         if (!r.inspect && m.factored && r.limits.kernel_cache_bytes) {
@@ -873,14 +1036,16 @@ struct Planner {
             reserve(out.operator_cache_bytes);
         }
         for (auto &job : jobs) {
-            job.bytes = solver.estimate(job, r);
             auto &row = out.orders[job.grade];
+            reserve(plan_measurements(job, r, solver, row,
+                                      r.limits.max_support_workspace_bytes - retained));
             row.workspace = std::max(row.workspace, job.bytes);
             if (job.sector_stream) {
                 ++row.sector_streams;
                 row.density_solves += job.sector_density;
                 row.permutation_solves += job.permutation_sites != 0;
-                row.max_permutation_sites = std::max(row.max_permutation_sites, job.permutation_sites);
+                row.max_permutation_sites =
+                    std::max(row.max_permutation_sites, job.permutation_sites);
                 for (auto [d, count] : job.planned_blocks)
                     row.planned_blocks[d] += count;
             }
@@ -895,8 +1060,8 @@ struct Planner {
         for (const auto &job : jobs) {
             if (job.bytes <= r.limits.max_dense_workspace_bytes)
                 continue;
-            std::string detail = "order " + std::to_string(job.grade) + " dimension " +
-                                 std::to_string(job.h.size);
+            std::string detail =
+                "order " + std::to_string(job.grade) + " dimension " + std::to_string(job.h.size);
             if (!job.planned_blocks.empty())
                 detail += " (largest projected block " +
                           std::to_string(job.planned_blocks.rbegin()->first) + ")";
@@ -914,7 +1079,7 @@ struct Planner {
 #endif
             for (Size k = i; k < end; ++k) {
                 try {
-                    solver.solve(jobs[k], r);
+                    solve_measurements(jobs[k], r, solver);
                 } catch (...) {
                     jobs[k].error = std::current_exception();
                 }
@@ -935,6 +1100,8 @@ struct Planner {
                     s.dense_blocks[d] += count;
                 for (auto [d, count] : job.mkl_blocks)
                     s.mkl_blocks[d] += count;
+                for (const auto &[name, count] : job.mkl_routines)
+                    s.mkl_routines[name] += count;
                 for (auto [d, count] : job.iterative_blocks)
                     s.iterative_blocks[d] += count;
                 s.iterative_solves += !job.iterative_blocks.empty();
@@ -958,7 +1125,15 @@ struct Planner {
         std::vector<Values> errors(out.orders.size());
         for (auto &record : records) {
             auto &w = record.weight;
-            w = jobs[record.job].measurements[record.measurement].raw;
+            const auto &placement = jobs[record.job].measurements[record.measurement];
+            w = placement.raw;
+            // An antiunitary image gives the conjugate trace in the solved
+            // basis, evaluated at -t for dynamics. Restore the physical
+            // value before subtracting children in their own orientations.
+            if (placement.anti)
+                for (auto &[key, row] : w)
+                    for (auto &z : row)
+                        z = std::conj(z);
             Values err;
             for (auto [id, mult] : record.children)
                 accumulate(w, err, records[id].weight, -Real(mult));
@@ -996,6 +1171,15 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
         }
     }
     auto kind = r.scheme.kind;
+    if (r.spatial && r.limits.symmetry)
+        check(rotates_spins(r) || r.limits.symmetry->mode == SymmetryRequest::Mode::Fixed,
+              "expected fixed, axial or spin_space spatial action");
+    if (rotates_spins(r)) {
+        check(!state, "spin rotation symmetry is unavailable for initial states and cuts");
+        for (const auto &site : model.sites)
+            check(!site.spins.empty(),
+                  "spin rotation symmetry requires physical spin representations");
+    }
     const bool zero = kind == Kind::bonds || kind == Kind::units ||
                       (kind == Kind::rectangles && r.scheme.ordering == Order::arithmetic);
     check(r.order >= (zero ? 0 : 1) && r.order <= int(std::numeric_limits<int>::max() / 1024) &&
@@ -1004,7 +1188,8 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
     check(kind == Kind::units ? !r.scheme.units.empty()
                               : (r.scheme.units.empty() && !r.scheme.remaining_bonds),
           "invalid scheme units");
-    check((state || r.ground_state) ? r.betas.empty() : !r.betas.empty(),
+    const bool thermal = !r.ground_state && (!state || state->thermal_cut());
+    check(thermal ? !r.betas.empty() : r.betas.empty(),
           "supply a nonempty thermal grid or request the ground state");
     check(r.max_iterations > 0, "invalid nlce_max_iterations");
     if (r.solver == NLCESolver::xdiag) {
@@ -1014,8 +1199,8 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
     }
     if (r.dense_solver == NLCEDenseSolver::mkl) {
         check(has_nlce_mkl(), "dense_solver=mkl requires GLC_WITH_MKL=ON");
-        check(r.double_precision && !r.ground_state && !state && r.limits.thermal_real_arithmetic,
-              "dense_solver=mkl requires real double thermal eigenvalues only");
+        check(r.double_precision && thermal,
+              "dense_solver=mkl requires double thermal equilibrium ED");
     }
     check(!r.ground_state || !r.batch_columns, "nlce_batch_columns is thermal only");
     for (auto b : r.betas)
@@ -1039,6 +1224,14 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
             t.max_vectors = std::max(t.max_vectors, s.max_vectors);
             t.max_tolerance = std::max(t.max_tolerance, s.max_tolerance);
             t.max_spread = std::max(t.max_spread, s.max_spread);
+            if (state->thermal_cut()) {
+                t.max_trace_error = std::max(t.max_trace_error, s.max_trace_error);
+                t.max_small_negative_mass = std::max(t.max_small_negative_mass, s.max_small_negative_mass);
+                auto &row = state->cut_orders[job.grade];
+                row.transpose_block = std::max(row.transpose_block, s.transpose_block);
+                row.density_entries = std::max(row.density_entries, s.density_entries);
+                row.distinct_cuts = plus(row.distinct_cuts, s.distinct_cuts);
+            }
         }
     if (!zero)
         plan.out.orders.erase(plan.out.orders.begin());

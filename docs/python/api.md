@@ -19,6 +19,8 @@ restrictions, see [which expansions support each observable](observables.md#whic
 For [quantum numerical linked-cluster expansions](nlce.md),
 use `glc.nlce(model, order=..., temperatures=..., expansion=...)`.
 Use `ground_state=True` in place of a thermal grid for zero temperature.
+Use `symmetry={"action": "spin_space"}` to
+[infer spin rotations](nlce.md#inferred-spin-space-rotations) for each spatial map.
 Use `calc.plan()` to inspect the finite spaces before a run. On a live or saved
 result, `r.plan.orders` gives the recorded cluster counts. Use
 `r.connected_correlation(a, b, delta)` for real-space pairs,
@@ -34,6 +36,8 @@ For [product-state evolution](nlce-states.md), use `glc.quench_nlce` for
 time samples and `glc.diagonal_ensemble_nlce` for dephased averages.
 For [numerical ground-state entanglement](nlce-states.md#ground-state-cuts),
 use `glc.renyi_entropy` with a ground-state NLCE calculation.
+For [thermal logarithmic negativity](nlce-states.md#thermal-logarithmic-negativity),
+use `glc.log_negativity` with an unmeasured thermal NLCE calculation.
 
 For a [perturbative Rényi series](renyi.md), use
 `glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))`.
@@ -111,7 +115,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.example_names`](migration.md#edit-and-export-an-input) | List the installed input configurations. |
 | [`glc.frequency_moments`](frequency-moments.md) | Compute ordered moments of the spectrum at infinite temperature. |
 | [`glc.has_exact`](getting-started.md#install-and-check-the-package) | Check whether GMP rational calculations are available. |
-| [`glc.has_nlce_mkl`](nlce.md#optional-two-stage-eigenvalues) | Check for two-stage real double eigenvalues in thermal NLCE. |
+| [`glc.has_nlce_mkl`](nlce.md#optional-onemkl-eigensolvers) | Check for double-precision real and complex oneMKL eigensolvers in thermal NLCE. |
 | [`glc.has_openmp`](performance.md#read-the-timings) | Check whether the extension supports worker teams. |
 | [`glc.has_quad`](accuracy.md#quadruple-precision) | Check whether binary128 calculations are available. |
 | [`glc.has_spglib`](performance.md#check-the-symmetry-action) | Check whether spatial symmetry discovery is available. |
@@ -123,6 +127,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.load_example`](migration.md#edit-and-export-an-input) | Read a packaged input into an editable Python dictionary. |
 | [`glc.local_product`](references.md#local-product-expansion) | Expand about independent finite systems, optionally grouping physical spins. |
 | [`glc.local_space`](hamiltonians.md#finite-matrix-spaces) | Specify local matrices, named operators and offsets. |
+| [`glc.log_negativity`](nlce-states.md#thermal-logarithmic-negativity) | Calculate logarithmic negativity across spatial cuts at each temperature. |
 | [`glc.magnetic_moments`](migration.md#thermal-response-matrix) | Obtain the list of source records for a direct request. |
 | [`glc.model`](#hamiltonians) | Build the physical Hamiltonian independently of the expansion. |
 | [`glc.Model`](migration.md#translating-individual-calls) | Construct an explicit local request with fractional coordinates. |
@@ -132,6 +137,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.neighbours`](hamiltonians.md#choose-bonds-by-displacement-or-distance) | List each link in a distance shell once per cell. |
 | [`glc.nlce`](nlce.md#a-first-calculation) | Calculate thermal or ground-state observables on open quantum clusters. |
 | [`glc.NLCEEntanglement`](nlce-states.md#ground-state-cuts) | Read entropy increments and partial sums by index and cluster order. |
+| [`glc.NLCELogNegativity`](nlce-states.md#thermal-logarithmic-negativity) | Read negativity increments and partial sums by temperature and cluster order. |
 | [`glc.NLCEPlan`](nlce.md#inspect-the-calculation) | Read cluster counts and workspace estimates by order. |
 | [`glc.NLCEResult`](nlce.md#inspect-the-calculation) | Read numerical increments, partial sums and the recorded plan. |
 | [`glc.onsite`](observables.md#spin-and-magnetic-moment) | Supply onsite probe matrices in the physical basis. |
@@ -413,7 +419,7 @@ have their own references.
 | Keywords | Meaning |
 |---|---|
 | `temperatures`, `betas`, `ground_state` | Choose [positive temperatures or inverse temperatures](nlce.md#a-first-calculation), or the [unique ground state](nlce.md#zero-temperature) of every cluster. |
-| `dense_solver` | [Thermal NLCE eigenvalues](nlce.md#optional-two-stage-eigenvalues) with `"auto"`, `"eigen"` or `"mkl"`. |
+| `dense_solver` | [Thermal NLCE eigensolvers](nlce.md#optional-onemkl-eigensolvers) with `"auto"`, `"eigen"` or `"mkl"`. |
 | `solver` | [Ground-state selection](nlce.md#optional-xdiag-solver) with `"auto"`, `"ed"` or `"xdiag"`. [Quenches](nlce-states.md#matrix-free-propagation) support `"ed"` and `"krylov"`. |
 | `expansion`, `ordering` | Specify [which clusters enter each order](nlce.md#choose-what-grows). The default is `glc.sites()`. |
 | `bonds`, `links`, `remaining` | Select the [network or template](nlce.md#triangles-tetrahedra-and-custom-groups) and how to treat uncovered bonds. |

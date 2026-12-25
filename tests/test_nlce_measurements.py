@@ -552,3 +552,451 @@ def test_large_site_plan_and_implicit_zero_link():
     assert r["plan"]["operator_cache_bytes"] < 1024**2
     assert r.expectation("zz", per="cell").at_order(2) == pytest.approx(
         [0., math.tanh(.25)**2/4], abs=2e-14)
+
+
+spin_symmetry = pytest.mark.skipif(not glc.has_spglib, reason="spin rotations require spglib")
+
+
+def _axial_square(spin=.5, breaking=0.):
+    # Each directed bond has symmetric and antisymmetric terms. A quarter
+    # turn relates the two axes, while a half turn reverses the bond.
+    cell = glc.unit_cell([1, 0], [0, 1])
+    a = cell.add_site([0, 0])
+    m = glc.model(cell, spin=spin, field=[0, 0, 1.34])
+    x = m.add_exchange(a, a, [1, 0], [[.5, .11, .07], [.11, .12, .06], [-.07, -.06, .24]])
+    m.add_exchange(a, a, [0, 1], [[.12, -.11, -.06], [-.11, .5+breaking, .07], [.06, -.07, .24]])
+    return m, x.bond
+
+
+_no_reuse = dict(nlce_graphs=False, nlce_weight_reuse=False, sector_blocks=False)
+
+
+@spin_symmetry
+@pytest.mark.parametrize("scheme,order", [(glc.sites(), 4), (glc.bonds(), 3), (glc.cells(), 3),
+                                            (glc.rectangles(), 4)])
+@pytest.mark.parametrize("mode", ["thermal", "ground", "time", "uniform", "energy"])
+def test_axial_measurements(scheme, order, mode):
+    m, x = _axial_square()
+    probes = {"s": glc.spin([.24, -.37, .61]),
+              "b": glc.bond_operator(x, [[.23, .41, .14], [-.6, .45, .58], [.19, -.31, .33]])}
+
+    def run(symmetry, **limits):
+        options = dict(ground_state=True) if mode == "ground" else dict(
+            betas=[.5] if mode == "time" else [0, .4, 2.])
+        c = glc.nlce(m, order=order, expansion=scheme, solver="ed",
+                     symmetry=symmetry, limits=limits, **options)
+        if mode == "time":
+            c.add_time_correlations(probes, times=[-.25, 0, .63],
+                                    pairs=[("s", "b"), ("b", "s"), ("s", "s")])
+        elif mode != "energy":
+            c.add_expectation(probes)
+            c.add_susceptibility("s", "b")
+            if mode != "uniform":
+                c.add_static_structure_factor(probes)
+        return c.run(threads=1)
+
+    ref = run(False, **_no_reuse)
+    opt = run(dict(action="axial", require_reduction=True))
+    assert opt["plan"]["spin_action"] == "axial"
+    assert opt["plan"]["spatial_operations"] == 4
+    assert opt["plan"]["orders"][-1]["solves"] < ref["plan"]["orders"][-1]["solves"]
+    same_increments(opt, ref)
+    if mode == "thermal":
+        # Spatial reuse is independent of graph isomorphism.
+        plain = run(dict(action="axial"), **_no_reuse)
+        assert all(q["solves"] == q["representatives"] for q in plain["plan"]["orders"])
+        same_increments(plain, ref)
+        args = dict(momentum=[.147, -.239])
+        assert opt.covariance("s", "b", **args).values[-1] == pytest.approx(
+            ref.covariance("s", "b", **args).values[-1], abs=2e-13)
+
+
+@spin_symmetry
+def test_axial_arbitrary_spin_matrix_and_broken_exchange():
+    # A single rank-mixing operator with no rotated partner in the request.
+    op = glc.onsite([[[.1, .3j, .7], [-.3j, -.12, .6-.11j], [.7, .6+.11j, .9]]])
+
+    def run(symmetry, breaking, **limits):
+        m, _ = _axial_square(1, breaking)
+        c = glc.nlce(m, order=3, betas=[.2, 1.2], symmetry=symmetry, limits=limits)
+        c.add_observable("matrix", op)
+        c.add_covariances()
+        return c.run()
+    for eps, count in [(0, 4), (1e-8, 2)]:
+        r = run(dict(action="axial"), eps)
+        assert r["plan"]["spatial_operations"] == count
+        same_increments(r, run(False, eps, **_no_reuse))
+
+
+@spin_symmetry
+@pytest.mark.parametrize("action_name", ["axial", "spin_space"])
+def test_rotated_local_frames_and_covering(action_name):
+    # Four distinct local [111] axes. The oriented exchange is the pullback
+    # of a cubic tensor. No lattice or phase conventions are built into NLCE.
+    from math import sqrt
+    np = pytest.importorskip("numpy")
+    cell = glc.unit_cell([0, 1, 1], [1, 0, 1], [1, 1, 0], coordinates="fractional")
+    d = [[0, 0, 0], [-1, 0, 0], [0, -1, 0], [0, 0, -1]]
+    sites = [cell.add_site([-.5*j for j in t]) for t in d]
+    m = glc.model(cell, spin=.5)
+    f = [[-2/sqrt(6), 0, 1/sqrt(3)], [1/sqrt(6), -1/sqrt(2), 1/sqrt(3)],
+         [1/sqrt(6), 1/sqrt(2), 1/sqrt(3)]]
+    frames = [np.diag(s) @ f for s in [(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)]]
+    for i, j in itertools.combinations(range(4), 2):
+        a, b = frames[i][:, 2], frames[j][:, 2]
+        v = a-b
+        tensor = .32*np.eye(3) + .41*np.outer(v, v) + .16*np.outer(a, b)
+        exchange = frames[i].T @ tensor @ frames[j]
+        m.add_exchange(sites[i], sites[j], [0, 0, 0], exchange.tolist())
+        m.add_exchange(sites[i], sites[j], (np.array(d[j])-d[i]).tolist(), exchange.tolist())
+    units = glc.units([sites, [s.at(t) for s, t in zip(sites, d)]])
+    action = dict(action=action_name, frames=[x.tolist() for x in frames])
+
+    def calc(n, symmetry, **limits):
+        c = glc.nlce(m, expansion=units, order=n, betas=[.4], symmetry=symmetry, limits=limits)
+        c.add_static_structure_factor({"u": glc.spin([.31, -.17, .57], weights=[1, 0, .2, -.4]),
+                                       "v": glc.spin([-.42, .73, .15])})
+        return c
+
+    plan = calc(4, action).plan()["plan"]
+    assert plan["spatial_operations"] == 48
+    assert [r["solves"] for r in plan["orders"][1:]] == [1, 1, 1, 3]
+    assert [r["translated"] for r in plan["orders"][1:]] == [2, 4, 12, 44]
+    same_increments(calc(2, action).run(), calc(2, False, **_no_reuse).run())
+
+
+@spin_symmetry
+@pytest.mark.parametrize("frames,match", [
+    ([], "one frame"), ([[[1]]], "3x3"), ([[[1, 0, 0], [0, 1, 0], [0, 0, -1]]], "right-handed"),
+    ([[[1, 0, 0], [0, 1, 0], [0, .1, 1]]], "orthonormal")])
+@pytest.mark.parametrize("action_name", ["axial", "spin_space"])
+def test_rotated_invalid_frames(frames, match, action_name):
+    m, _ = _axial_square()
+    with pytest.raises(ValueError, match=match):
+        glc.nlce(m, order=2, betas=[0], symmetry=dict(action=action_name, frames=frames)).plan()
+
+
+@pytest.mark.parametrize("action_name", ["axial", "spin_space"])
+def test_rotated_limits_and_scope(action_name):
+    m, _ = _axial_square()
+    def plan(model=m, **options):
+        return glc.nlce(model, order=2, betas=[0], symmetry=dict(action=action_name, **options)).plan()
+    assert plan(enabled=False)["plan"]["spatial_operations"] == 1
+    state = glc.quench_nlce(m, initial=glc.spin_product([0, 0, 1]), times=[0], order=1)
+    with pytest.raises(ValueError, match="initial states and cuts"):
+        glc.run(dict(state.request(), symmetry=dict(action=action_name)))
+    raw = glc.model()
+    raw.add_local([[1, 0], [0, -1]], {})
+    with pytest.raises(ValueError, match="physical spin"):
+        plan(raw)
+    if glc.has_spglib:
+        for limit in ("max_bytes", "max_operations"):
+            with pytest.raises((ValueError, RuntimeError), match=limit):
+                plan(**{limit: 1})
+    else:
+        with pytest.raises(ValueError, match="spglib"):
+            plan()
+
+
+@spin_symmetry
+@pytest.mark.parametrize("cache", [0, 1 << 20])
+@pytest.mark.parametrize("action_name", ["axial", "spin_space"])
+def test_rotated_reflection_permuted_block_and_factored_link(cache, action_name):
+    # A mirror swaps the constituents. The pair dimension 9^2 exceeds
+    # the dense operator cutoff. Both factors must use the block unitary.
+    block = glc.block()
+    a = block.add_spin(1, [-.11, .11])
+    b = block.add_spin(1, [.11, -.11])
+    block.add_exchange(a, b, .87)
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]))
+    site = m.add_site(block, [0, 0])
+    j = [[.43, .23, .17], [-.13, .25, .1], [-.11, -.09, .57]]
+    mirror = [[j[x][y] for y in (1, 0, 2)] for x in (1, 0, 2)]
+    link = m.add_exchange(site[a], site[b], [1, 0], j)
+    m.add_exchange(site[b], site[a], [0, 1], mirror)
+
+    def run(symmetry, **limits):
+        c = glc.nlce(m, order=2, betas=[0, .31, 1.], symmetry=symmetry, limits=limits)
+        c.add_expectation("x", glc.bond_energy([link]))
+        c.add_static_structure_factor({"s": glc.spin([.2, .6, -.3], weights=[1, .3]),
+                                       "b": glc.bond_energy([link])})
+        return c.run()
+    r = run(dict(action=action_name), kernel_cache_bytes=cache)
+    assert r["plan"]["orders"][1]["solves"] == 1
+    assert r["plan"]["spatial_operations"] == 2
+    assert r["plan"]["factored_operators"]
+    same_increments(r, run(False, **_no_reuse))
+
+
+@spin_symmetry
+@pytest.mark.parametrize("scheme", [glc.sites(), glc.bonds()])
+@pytest.mark.parametrize("action_name", ["axial", "spin_space"])
+def test_rotated_nonhermitian_and_site_frames(scheme, tmp_path, action_name):
+    np = pytest.importorskip("numpy")
+    rng = np.random.default_rng(529)
+    frames = [np.linalg.qr(rng.normal(size=(3, 3)))[0] for _ in range(2)]
+    for f in frames:
+        f[:, 2] *= np.linalg.det(f)
+    j = rng.normal(size=(3, 3))
+    field = [.18, -.17, .92]
+    m = glc.model()
+    a, b = [m.add_spin(.5, [i/2], field=(f.T @ field).tolist()) for i, f in enumerate(frames)]
+    for i, (left, right) in enumerate([(a, b), (b, a)]):
+        m.add_exchange(left, right, [i], (frames[i].T @ (j+j.T) @ frames[1-i]).tolist())
+    matrices = [(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2))).tolist() for _ in frames]
+
+    def run(symmetry, **limits):
+        c = glc.nlce(m, order=3, expansion=scheme, betas=[.35, 1.2], symmetry=symmetry, limits=limits)
+        v = glc.spin([.2, .51, .74], weights=[.3, -.91])
+        c.add_static_structure_factor({"u": glc.onsite(matrices), "v": v})
+        c.add_observable("s", v)
+        return c.run(threads=2 if symmetry and glc.has_openmp else 1)
+
+    r = run(dict(action=action_name, frames=[f.tolist() for f in frames]))
+    assert all(q["solves"] == 1 for q in r["plan"]["orders"])
+    r.save(tmp_path / "rotated.json")
+    replay = glc.NLCEResult.load(tmp_path / "rotated.json")
+    same_increments(replay, run(False, **_no_reuse))
+    same_increments(r, glc.run(replay["input"]))
+
+
+def _tilted_square(anti, breaking=0., spin=.5):
+    # Reflection across x=y exchanges two *directed* links. The required
+    # spin map is an independent half turn, or a mirror that fixes the field.
+    np = pytest.importorskip("numpy")
+    n = np.array([2., -1., 2.])/3
+    mirror = np.eye(3) - 2*np.outer(n, n)
+    rotation = mirror if anti else -mirror
+    field = [.6, 1.2, 0] if anti else (1.3*n).tolist()
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=field)
+    a = m.add_spin(spin, [0, 0])
+    j = np.array([[.52, .11, .07], [-.11, .12, .06], [.037, -.06, .24]])
+    link = m.add_exchange(a, a, [1, 0], j.tolist())
+    m.add_exchange(a, a, [0, 1], (rotation @ j @ rotation.T + breaking*np.eye(3)).tolist())
+    return m, link.bond
+
+
+@spin_symmetry
+@pytest.mark.parametrize("anti", [False, True])
+@pytest.mark.parametrize("scheme,n", [(glc.sites(), 4), (glc.bonds(), 3), (glc.cells(), 3),
+                                      (glc.rectangles(), 4)])
+@pytest.mark.parametrize("mode", ["thermal", "ground", "time", "uniform", "energy"])
+def test_spin_space_images(anti, scheme, n, mode):
+    m, x = _tilted_square(anti)
+    probes = {"u": glc.spin([.24, -.37, .61]),
+              "b": glc.bond_operator(x, [[.23, .41, .14], [-.6, .45, .58], [.19, -.31, .33]])}
+    ordered = dict(probes, a=glc.onsite([[[.27j, .31], [.7j, -.6+.1j]]]))
+
+    def calc(symmetry, **limits):
+        opts = dict(ground_state=True) if mode == "ground" else dict(
+            betas=[.73] if mode == "time" else [0, .4, 2.])
+        c = glc.nlce(m, order=n, expansion=scheme, solver="ed",
+                     symmetry=symmetry, limits=limits, **opts)
+        if mode == "time":
+            c.add_time_correlations(ordered, times=[.71, -.24, 0., .39],
+                                    pairs=[("a", "b"), ("b", "u"), ("a", "a")])
+        elif mode != "energy":
+            c.add_expectation(probes)
+            c.add_susceptibility("u", "b")
+            if mode != "uniform":
+                c.add_static_structure_factor(ordered)
+        return c
+
+    ref = calc(False, **_no_reuse).run()
+    group = dict(action="spin_space", antiunitary=anti, require_reduction=True)
+    r = calc(group).run(threads=2 if glc.has_openmp else 1)
+    if mode != "energy":
+        forced = calc(group, nlce_measurement_basis=True).run()
+        assert any(row.get("measurement_basis_solves") for row in forced.plan.orders)
+        same_increments(forced, ref)
+        same_increments(calc(group, nlce_measurement_basis=False).run(), ref)
+    plan = r["plan"]
+    assert plan["spin_action"] == "spin_space"
+    assert plan["spatial_operations"] == 2
+    assert plan.get("antiunitary_operations", 0) == int(anti)
+    assert plan["orders"][-1]["solves"] < ref["plan"]["orders"][-1]["solves"]
+    same_increments(r, ref)
+    if mode == "thermal":
+        for other in ["fixed", "axial"] + (["spin_space"] if anti else []):
+            assert calc(dict(action=other)).plan()["plan"]["spatial_operations"] == 1
+        same_increments(calc(group, **_no_reuse).run(), ref)
+        args = dict(momentum=[.147, -.239])
+        for a, b in itertools.product(ordered, repeat=2):
+            assert r.covariance(a, b, **args).values[-1] == pytest.approx(
+                ref.covariance(a, b, **args).values[-1], abs=2e-13)
+
+
+@spin_symmetry
+@pytest.mark.parametrize("anti", [False, True])
+def test_spin_space_broken_exchange(anti):
+    m, _ = _tilted_square(anti, breaking=1e-8, spin=1)
+    action = dict(action="spin_space", antiunitary=anti)
+    def run(symmetry):
+        c = glc.nlce(m, order=3, betas=[0, .73], symmetry=symmetry)
+        c.add_static_structure_factor({"z": glc.spin("z")})
+        return c.run()
+    r = run(action)
+    assert r["plan"]["spatial_operations"] == 1
+    same_increments(r, run(False))
+    with pytest.raises(ValueError, match="no .*symmetry"):
+        run(dict(action, require_reduction=True))
+
+
+@spin_symmetry
+@pytest.mark.parametrize("anti", [False, True])
+def test_spin_space_compact_blocks(anti):
+    # Four spin halves force packed spin matrices. The pair has 256 states
+    # and both the Hamiltonian and measured link have factored operators.
+    np = pytest.importorskip("numpy")
+    block = glc.block()
+    spins = [block.add_spin(.5, [x, x]) for x in (-.2, -.1, .1, .2)]
+    for a, b in zip(spins, spins[1:]):
+        block.add_exchange(a, b, .31)
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, 0, .47])
+    s = m.add_site(block, [0, 0])
+    mirror = np.diag([1 if anti else -1, -1, 1])
+    j = np.array([[.43, .23, .17], [-.13, .25, .1], [-.11, -.09, .57]])
+    x = m.add_exchange(s[spins[0]], s[spins[3]], [1, 0], j.tolist())
+    m.add_exchange(s[spins[0]], s[spins[3]], [0, 1], (mirror @ j @ mirror.T).tolist())
+
+    def run(symmetry):
+        c = glc.nlce(m, order=2, betas=[0, .32], symmetry=symmetry)
+        c.add_static_structure_factor({"u": glc.spin("y", weights=[0, 1, 0, -.31]),
+                                       "b": glc.bond_energy([x])})
+        return c.run()
+
+    r = run(dict(action="spin_space", antiunitary=anti))
+    assert r["plan"]["factored_operators"]
+    assert r["plan"]["orders"][-1]["solves"] == 1
+    assert r["plan"].get("antiunitary_operations", 0) == int(anti)
+    same_increments(r, run(False))
+
+
+@spin_symmetry
+def test_spin_space_local_onsite_axes():
+    # Two spin-one sites with a common physical field. Only the onsite
+    # multipoles determine the remaining rotation around that field.
+    np = pytest.importorskip("numpy")
+    m = glc.model(field=[0, 0, .81])
+    h = np.array([[.2, .04j, .2+.1j], [-.04j, .1, -.04j], [.2-.1j, .04j, .2]])
+    frames = []
+    sites = []
+    for i, phi in enumerate([.23, -.47]):
+        c, s = math.cos(phi), math.sin(phi)
+        frames.append(np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]]))
+        u = np.diag(np.exp(1j*(phi-i*math.pi)*np.array([1, 0, -1])))
+        sites.append(m.add_spin(1, [i/2], onsite=(u @ h @ u.conj().T).tolist()))
+    for i in (0, 1):
+        m.add_exchange(sites[i], sites[1-i], [i], (.31*frames[i].T @ frames[1-i]).tolist())
+
+    def run(symmetry):
+        c = glc.nlce(m, order=3, betas=[.53], symmetry=symmetry)
+        c.add_observable("x", glc.spin("x", weights=[1, -.42]))
+        c.add_covariances()
+        return c.run()
+
+    r = run(dict(action="spin_space", frames=[f.tolist() for f in frames]))
+    assert r["plan"]["orders"][0]["solves"] == 1
+    same_increments(r, run(False))
+
+
+@spin_symmetry
+@pytest.mark.skipif(not glc.has_xdiag, reason="optional XDiag")
+@pytest.mark.parametrize("anti", [False, True])
+def test_spin_space_iterative(anti):
+    m, _ = _tilted_square(anti)
+    def run(symmetry, solver):
+        c = glc.nlce(m, order=5, ground_state=True, solver=solver, symmetry=symmetry,
+                     limits=dict(nlce_measurement_basis=bool(symmetry)))
+        c.add_expectation("x", glc.spin([.2, .3, .4]))
+        c.add_static_structure_factor({s: glc.spin(s) for s in "xyz"})
+        return c.run()
+
+    r = run(dict(action="spin_space", antiunitary=anti), "xdiag")
+    row = r.plan.orders[-1]
+    assert row["xdiag_solves"] > 0 and row["measurement_rank"] < row["measurement_inputs"]
+    same_increments(r, run(False, "ed"))
+
+
+@spin_symmetry
+@pytest.mark.parametrize("solver", ["eigen", "mkl"])
+@pytest.mark.parametrize("action", ["axial", "spin_space"])
+def test_antiunitary_ordered_trace(action, solver):
+    if solver == "mkl" and not glc.has_nlce_mkl:
+        pytest.skip("optional oneMKL")
+    np = pytest.importorskip("numpy")
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[.26, .26, 1.3])
+    a = m.add_spin(.5, [0, 0])
+    j = np.array([[.52, .11, .07], [-.11, .12, .06], [.037, -.06, .24]])
+    mirror = np.eye(3)[[1, 0, 2]]
+    m.add_exchange(a, a, [1, 0], j.tolist())
+    m.add_exchange(a, a, [0, 1], (mirror @ j @ mirror.T).tolist())
+    def run(symmetry, dense):
+        c = glc.nlce(m, order=4, betas=[.72], arithmetic="double", dense_solver=dense,
+                     symmetry=symmetry)
+        c.add_time_correlations({"x": glc.spin("x"), "z": glc.spin("z")},
+                                pairs=[("x", "z"), ("z", "x")], times=[.71, -.17, .23])
+        return c.run()
+    r = run(dict(action=action, antiunitary=True), solver)
+    assert r["plan"]["antiunitary_operations"] == 1
+    assert bool(r.plan.orders[-1]["mkl_blocks"]) == (solver == "mkl")
+    same_increments(r, run(False, "eigen"))
+
+
+@spin_symmetry
+@pytest.mark.parametrize("anti", [True, False])
+@pytest.mark.parametrize("mode", ["ground", "thermal", "time", "density"])
+def test_measurement_span_dispatch_and_antiunitary(anti, mode):
+    m, x = _tilted_square(anti)
+    xyz = {k: glc.spin(k) for k in "xyz"}
+    # Include a complex raising operator and an oriented bond. Reversing a
+    # time pair cannot be implemented by just transposing a real tensor.
+    probes = dict(xyz, p=glc.onsite([[[0, 1], [0, 0]]]),
+                  b=glc.bond_operator(x, [[0, .31, -.4], [-.1, 0, .23], [.25, -.71, 0]]))
+
+    def run(threads, **limits):
+        opts = dict(ground_state=True) if mode == "ground" else dict(
+            betas=[.71] if mode == "time" else [0., .41])
+        c = glc.nlce(m, order=5, solver="ed", symmetry=dict(action="spin_space", antiunitary=anti),
+                     limits=limits, **opts)
+        c.add_static_structure_factor(probes)
+        if mode == "time":
+            c.add_time_correlations(probes, times=[.1, -.37, 0., .21],
+                                    pairs=[("p", "b"), ("z", "p"), ("x", "y")])
+        elif mode != "density":
+            c.add_expectation(dict(xyz, t=glc.spin([.75, -.25, .5])))
+            c.add_susceptibility("x", "t")
+            c.add_susceptibility("t")
+        return c.run(threads=threads)
+
+    direct = run(1, nlce_measurement_basis=False, nlce_sector_streaming=False)
+    assert not any(q.get("measurement_basis_solves") for q in direct.plan.orders)
+    for result in (run(1), run(2 if glc.has_openmp else 1, nlce_measurement_basis=True)):
+        top = result.plan.orders[-1]
+        assert top["measurement_rank"] < top["measurement_inputs"]
+        assert bool(top.get("density_solves")) == (mode == "density")
+        assert top["subtractions"] == direct.plan.orders[-1]["subtractions"]
+        same_increments(result, direct)
+
+
+def test_measurement_span_safety_and_explicit_controls():
+    def run(delta, **limits):
+        m = glc.model(field=[.1, .21, .3])
+        a = m.add_spin(.5)
+        m.add_exchange(a, a, [1], .31)
+        c = glc.nlce(m, order=4, betas=[0., .65], limits=limits)
+        c.add_static_structure_factor(dict(x=glc.spin("x"), y=glc.spin("y"),
+                                           u=glc.spin([1., 1., delta])))
+        return c.run(threads=1)
+    ref = run(0., nlce_measurement_basis=False, nlce_sector_streaming=False)
+    r = run(0.)
+    assert r.plan.orders[-1]["measurement_rank"] == 8
+    same_increments(ref, r)
+    # Near dependence with an additional nonzero component must never
+    # remove that component, even if its norm is below the roundoff guard.
+    for eps in [1e-10, 1e-19]:
+        q = run(eps, nlce_measurement_basis=True)
+        assert not q.plan.orders[-1].get("measurement_basis_solves")
+        same_increments(q, run(eps, nlce_measurement_basis=False))
+    with pytest.raises(ValueError, match="nlce_measurement_basis"):
+        run(0., nlce_measurement_basis=1)
