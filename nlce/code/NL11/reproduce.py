@@ -3,11 +3,12 @@
 Pseudospin 1/2 on the pyrochlore lattice, Eq. (2),
     H = Σ_<ij> [Ja Sᵃ_i Sᵃ_j + Jb Sᵇ_i Sᵇ_j + Jc Sᶜ_i Sᶜ_j].
 Numerical linked cluster expansion in tetrahedra: the heat capacity to fourth order without
-vacancies (Fig. 6) and with 5% (Fig. 13), and the susceptibility to second order with 14%
-(Fig. 7).
+vacancies (Fig. 6) and with 5% (Fig. 13), the susceptibility to second order with 14%
+(Fig. 7), and the scattering of polarized neutrons to third order (Fig. 8).
 """
 import csv
 import json
+import numpy as np
 import glc
 
 k_B = 0.08617333262145  # meV/K
@@ -76,6 +77,62 @@ for key, piece in pieces["chi"].items():
         calc.add_susceptibility(axis)
     result = calc.run()
     data["chi"][key] = [result.susceptibility(axis, per="cell").at_order(1) for axis in "xyz"]
+
+# Fig. 8(b,d), set A without vacancies. The neutrons see moments along the local z axes, from
+# Eqs. (E1)-(E3) at θ = 0. Equal-time correlations at 0.5 K minus those at 10 K.
+model = glc.model(cell, spin=0.5)
+model.add_exchange(bonds, coupling(*exchange["A"]))
+calc = glc.nlce(model, expansion=glc.simplices(4, bonds=bonds), order=3,
+                temperatures=[k_B*0.5, k_B*10], arithmetic="double")
+calc.add_static_structure_factor({"Sz": glc.spin("z")})
+result = calc.run(threads=8)
+z = np.array([[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]])/np.sqrt(3)
+primitive = np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])/2  # in units of the lattice constant
+sites = np.array([[0, 0, 0], [1/2, 0, 0], [0, 1/2, 0], [0, 0, 1/2]])
+
+def form_factor(s2):
+    """Dipole form factor of Ce3+ with g_J = 6/7, for s2 = (|Q|/4π)² in 1/Å²."""
+    j0 = 0.2291*np.exp(-18.18*s2) + 0.7897*np.exp(-5.807*s2) - 0.0191
+    j2 = s2*(2.1284*np.exp(-8.9174*s2) + 1.1229*np.exp(-2.8371*s2) + 0.01108)
+    return j0 + 4*j2/3
+
+def intensity(channel, h, l):
+    """Scattering at Q = (h, h, l) in units of 2π/a, per spin. The spin flips for moments in the
+    scattering plane and perpendicular to Q, and not for moments along n."""
+    n = np.array([1, -1, 0])/np.sqrt(2)
+    Q = np.array([h, h, l])
+    length = np.sqrt((Q**2).sum(axis=0))
+    if channel == "flip":
+        direction = np.divide(np.cross(n, Q, axisb=0, axisc=0), length,
+                              out=np.full_like(Q, np.nan), where=length > 1e-9)
+    else:
+        direction = np.broadcast_to(n[:, None, None], Q.shape)
+    moment = np.tensordot(z, direction, 1)  # for each of the four sites
+    total = 0
+    for increment in result["increments"]:
+        for term in increment:
+            if term["quantity"] == "covariance":
+                i, j = term["a"], term["b"]
+                r = (np.add(term["delta"], sites[j]) - sites[i]) @ primitive
+                (cold, _), (hot, _) = term["values"]
+                total += (cold - hot)/4 * moment[i]*moment[j]*np.cos(2*np.pi*np.tensordot(r, Q, 1))
+    return total * form_factor((length/(2*10.735))**2)**2
+
+# The authors' units are arbitrary. Both maps are divided by the mean without spin flip over the
+# momenta where its colour can be read, on the authors' two grids.
+paper, maps = {}, {}
+for panel, channel in (("fig8b", "flip"), ("fig8d", "no flip")):
+    with open(f"map-{panel}.json") as f:
+        paper[panel] = json.load(f)
+    spec = paper[panel]["spec"]
+    maps[panel] = intensity(channel, *np.meshgrid(spec["x"]["centres"], spec["y"]["centres"]))
+mean = maps["fig8d"][np.array(paper["fig8d"]["mask"]) == ""].mean()
+data["maps"] = {panel: {
+    "spec": paper[panel]["spec"], "kind": "glc",
+    "values": np.where(np.isfinite(values), values/mean, None).tolist(),
+    "mask": np.where(np.isfinite(values), "", "undefined").tolist(),
+    "method": "Fourier sum of the spin correlations from GLC with the form factor of Ce³⁺."}
+    for panel, values in maps.items()}
 
 with open("result.json", "w") as f:
     json.dump(data, f)

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DHF068 · Quantum Disordered State without Frustration in the Double Layer Heisenberg Antiferromagnet—Dimer Expansion and Projector Monte Carlo Study · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,9 +50,9 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Staggered susceptibility</td><td>Paired</td><td>7</td><td>1</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Intralayer structure factor</td><td>Paired</td><td>7</td><td>1</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Squared correlation length</td><td>Paired</td><td>7</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Staggered susceptibility</a></td><td>Paired</td><td><a href="#table-2">7</a></td><td>1</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-9">Intralayer structure factor</a></td><td>Paired</td><td><a href="#table-9">7</a></td><td>1</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-16">Squared correlation length</a></td><td>Paired</td><td><a href="#table-16">7</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -67,50 +67,50 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Staggered susceptibility. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Staggered susceptibility">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>0</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">0.0</span></td><td><u>2.0</u></td><td>2</td><td>0.05</td><td>outside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>1</td><td>8.0</td><td>8.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>2</td><td>26.0</td><td>26.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>3</td><td>79.0</td><td>79.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>4</td><td>225.62</td><td>225.62<small>5</small></td><td>0.005</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>5</td><td>626.22</td><td>626.21<small>52777777778</small></td><td>−0.0047222</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>6</td><td>1707.0</td><td>1707.0<small>335648148148</small></td><td>0.033565</td><td>0.05</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>0</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">0.0</span></td><td><u>2.0</u></td><td>2</td><td>0.05</td><td>✗</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>1</td><td>8.0</td><td>8.0</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>2</td><td>26.0</td><td>26.0</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>3</td><td>79.0</td><td>79.0</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>4</td><td>225.62</td><td>225.62<span class="fine">5</span></td><td>0.005</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>5</td><td>626.22</td><td>626.21<span class="fine">52777777778</span></td><td>−0.0047222</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>6</td><td>1707.0</td><td>1707.0<span class="fine">335648148148</span></td><td>0.033565</td><td>0.05</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-9">
+<figure class="paper-table graded" id="table-9">
   <figcaption>Intralayer structure factor. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Intralayer structure factor">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-9-row-9" data-row="9"><td>0</td><td>0.75</td><td>0.75</td><td>0</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-9-row-10" data-row="10"><td>1</td><td>1.5</td><td>1.5</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-9-row-11" data-row="11"><td>2</td><td>4.5</td><td>4.5</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-9-row-12" data-row="12"><td>3</td><td>9.75</td><td>9.75</td><td>0</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-9-row-13" data-row="13"><td>4</td><td>20.0625</td><td>20.0625</td><td>0</td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-9-row-14" data-row="14"><td>5</td><td class="outside-reference" title="Red digits differ from the underlined ones">45.363<span class="differs">5</span></td><td>45.363<u>2</u><small>8125</small></td><td>−2.1875 × 10<sup>−4</sup></td><td>5 × 10<sup>−5</sup></td><td>outside</td></tr>
-  <tr id="table-9-row-15" data-row="15"><td>6</td><td>110.45</td><td>110.45<small>1416015625</small></td><td>0.001416</td><td>0.005</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-9-row-9" data-row="9"><td>0</td><td>0.75</td><td>0.75</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-9-row-10" data-row="10"><td>1</td><td>1.5</td><td>1.5</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-9-row-11" data-row="11"><td>2</td><td>4.5</td><td>4.5</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-9-row-12" data-row="12"><td>3</td><td>9.75</td><td>9.75</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-9-row-13" data-row="13"><td>4</td><td>20.0625</td><td>20.0625</td><td>0</td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-9-row-14" data-row="14"><td>5</td><td class="outside-reference" title="Red digits differ from the underlined ones">45.363<span class="differs">5</span></td><td>45.363<u>2</u><span class="fine">8125</span></td><td>−2.1875 × 10<sup>−4</sup></td><td>5 × 10<sup>−5</sup></td><td>✗</td></tr>
+  <tr id="table-9-row-15" data-row="15"><td>6</td><td>110.45</td><td>110.45<span class="fine">1416015625</span></td><td>0.001416</td><td>0.005</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-16">
+<figure class="paper-table graded" id="table-16">
   <figcaption>Squared correlation length.</figcaption>
   <div class="table-wrap"><table aria-label="Squared correlation length">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-16-row-16" data-row="16"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-16-row-17" data-row="17"><td>1</td><td>2.0</td><td>2.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-16-row-18" data-row="18"><td>2</td><td>9.5</td><td>9.5</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-16-row-19" data-row="19"><td>3</td><td>27.0</td><td>27.0</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-16-row-20" data-row="20"><td>4</td><td>79.781</td><td>79.781<small>25</small></td><td>2.5 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-16-row-21" data-row="21"><td>5</td><td>254.67</td><td>254.67<small>1875</small></td><td>0.001875</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-16-row-22" data-row="22"><td>6</td><td>744.56</td><td>744.56<small>15234375</small></td><td>0.0015234</td><td>0.005</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-16-row-16" data-row="16"><td>0</td><td>0.0</td><td>0.0</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-16-row-17" data-row="17"><td>1</td><td>2.0</td><td>2.0</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-16-row-18" data-row="18"><td>2</td><td>9.5</td><td>9.5</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-16-row-19" data-row="19"><td>3</td><td>27.0</td><td>27.0</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-16-row-20" data-row="20"><td>4</td><td>79.781</td><td>79.781<span class="fine">25</span></td><td>2.5 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-16-row-21" data-row="21"><td>5</td><td>254.67</td><td>254.67<span class="fine">1875</span></td><td>0.001875</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-16-row-22" data-row="22"><td>6</td><td>744.56</td><td>744.56<span class="fine">15234375</span></td><td>0.0015234</td><td>0.005</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>All 21 printed coefficients of staggered susceptibility per rung, intralayer spin structure factor and squared correlation length through sixth order.</summary>
+      <summary><span class="role">Paired · </span>All 21 printed coefficients of staggered susceptibility per rung, intralayer spin structure factor and squared correlation length through sixth order.</summary>
       <p class="pub">Table I, p. 1015 and Eqs. (2.3)–(2.6)</p>
     </details>
   </section>

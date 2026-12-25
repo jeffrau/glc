@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>P0204 · Ising models with n &gt; 1 : A series-expansion approach · GLC</title>
-  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/site.css">
-  <script src="../../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../../assets/site.css?v=88e1dea2">
+  <script src="../../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,10 +50,10 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Staggered response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>3</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Staggered response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>18</td><td>1</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Stripe response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>3</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Stripe response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>27</td><td>2</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Staggered response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Control</td><td><a href="#table-2">3</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-3">Staggered response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Paired</td><td><a href="#table-3">18</a></td><td>1</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-23">Stripe response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Control</td><td><a href="#table-23">3</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#table-24">Stripe response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Paired</td><td><a href="#table-24">27</a></td><td>2</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -68,90 +68,90 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-3">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-3">
   <figcaption>Staggered response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Staggered response · $K^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-3-row-3" data-row="3"><td>Body-centred cubic · ratio 0.5</td><td>1</td><td>6.0</td><td>6</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-4" data-row="4"><td>Body-centred cubic · ratio 0.5</td><td>2</td><td>28.0</td><td>28</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-5" data-row="5"><td>Body-centred cubic · ratio 0.5</td><td>3</td><td>142.0</td><td>142</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-6" data-row="6"><td>Body-centred cubic · ratio 0.5</td><td>4</td><td>619.8333333</td><td>619.8333333<small>333333</small></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-3-row-7" data-row="7"><td>Body-centred cubic · ratio 0.5</td><td>5</td><td>3135.8</td><td>3135.8</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-8" data-row="8"><td>Body-centred cubic · ratio 0.5</td><td>6</td><td>12772.24444</td><td>12772.24444<small>444444</small></td><td>4.4444 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-3-row-10" data-row="10"><td>Body-centred cubic · ratio 1.0</td><td>1</td><td>6.0</td><td>6</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-11" data-row="11"><td>Body-centred cubic · ratio 1.0</td><td>2</td><td>22.0</td><td>22</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-12" data-row="12"><td>Body-centred cubic · ratio 1.0</td><td>3</td><td>124.0</td><td>124</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-13" data-row="13"><td>Body-centred cubic · ratio 1.0</td><td>4</td><td>335.3333333</td><td>335.3333333<small>333333</small></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-3-row-14" data-row="14"><td>Body-centred cubic · ratio 1.0</td><td>5</td><td>2976.8</td><td>2976.8</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-15" data-row="15"><td>Body-centred cubic · ratio 1.0</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−580.35555<span class="differs">5</span></td><td>−580.35555<u>55</u><small>555556</small></td><td>−5.5556 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>outside</td></tr>
-  <tr id="table-3-row-17" data-row="17"><td>Body-centred cubic · ratio 1.5</td><td>1</td><td>6.0</td><td>6</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-18" data-row="18"><td>Body-centred cubic · ratio 1.5</td><td>2</td><td>12.0</td><td>12</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-19" data-row="19"><td>Body-centred cubic · ratio 1.5</td><td>3</td><td>94.0</td><td>94</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-20" data-row="20"><td>Body-centred cubic · ratio 1.5</td><td>4</td><td>−225.5</td><td>−225.5</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-21" data-row="21"><td>Body-centred cubic · ratio 1.5</td><td>5</td><td>4431.8</td><td>4431.8</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-3-row-22" data-row="22"><td>Body-centred cubic · ratio 1.5</td><td>6</td><td>−42424.46667</td><td>−42424.46666<small>666667</small></td><td>3.3333 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td>Body-centred cubic · ratio 0.5</td><td>1</td><td>6.0</td><td>6</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-4" data-row="4"><td>Body-centred cubic · ratio 0.5</td><td>2</td><td>28.0</td><td>28</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-5" data-row="5"><td>Body-centred cubic · ratio 0.5</td><td>3</td><td>142.0</td><td>142</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-6" data-row="6"><td>Body-centred cubic · ratio 0.5</td><td>4</td><td>619.8333333</td><td>619.8333333<span class="fine">333333</span></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-3-row-7" data-row="7"><td>Body-centred cubic · ratio 0.5</td><td>5</td><td>3135.8</td><td>3135.8</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-8" data-row="8"><td>Body-centred cubic · ratio 0.5</td><td>6</td><td>12772.24444</td><td>12772.24444<span class="fine">444444</span></td><td>4.4444 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-3-row-10" data-row="10"><td>Body-centred cubic · ratio 1.0</td><td>1</td><td>6.0</td><td>6</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-11" data-row="11"><td>Body-centred cubic · ratio 1.0</td><td>2</td><td>22.0</td><td>22</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-12" data-row="12"><td>Body-centred cubic · ratio 1.0</td><td>3</td><td>124.0</td><td>124</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-13" data-row="13"><td>Body-centred cubic · ratio 1.0</td><td>4</td><td>335.3333333</td><td>335.3333333<span class="fine">333333</span></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-3-row-14" data-row="14"><td>Body-centred cubic · ratio 1.0</td><td>5</td><td>2976.8</td><td>2976.8</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-15" data-row="15"><td>Body-centred cubic · ratio 1.0</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−580.35555<span class="differs">5</span></td><td>−580.35555<u>55</u><span class="fine">555556</span></td><td>−5.5556 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✗</td></tr>
+  <tr id="table-3-row-17" data-row="17"><td>Body-centred cubic · ratio 1.5</td><td>1</td><td>6.0</td><td>6</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-18" data-row="18"><td>Body-centred cubic · ratio 1.5</td><td>2</td><td>12.0</td><td>12</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-19" data-row="19"><td>Body-centred cubic · ratio 1.5</td><td>3</td><td>94.0</td><td>94</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-20" data-row="20"><td>Body-centred cubic · ratio 1.5</td><td>4</td><td>−225.5</td><td>−225.5</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-21" data-row="21"><td>Body-centred cubic · ratio 1.5</td><td>5</td><td>4431.8</td><td>4431.8</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-3-row-22" data-row="22"><td>Body-centred cubic · ratio 1.5</td><td>6</td><td>−42424.46667</td><td>−42424.46666<span class="fine">666667</span></td><td>3.3333 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-24">
+<figure class="paper-table graded" id="table-24">
   <figcaption>Stripe response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Stripe response · $K^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-24-row-24" data-row="24"><td>Square · ratio 0.4</td><td>1</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-24-row-25" data-row="25"><td>Square · ratio 0.4</td><td>2</td><td>11.36</td><td>11.36</td><td>0</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-24-row-26" data-row="26"><td>Square · ratio 0.4</td><td>3</td><td>33.38666667</td><td>33.38666666<small>666667</small></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-27" data-row="27"><td>Square · ratio 0.4</td><td>4</td><td>81.93066667</td><td>81.93066666<small>666667</small></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-28" data-row="28"><td>Square · ratio 0.4</td><td>5</td><td>225.2757333</td><td>225.2757333<small>333333</small></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-29" data-row="29"><td>Square · ratio 0.4</td><td>6</td><td>511.7265465</td><td>511.7265464<small>888889</small></td><td>−1.1111 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-30" data-row="30"><td>Square · ratio 0.4</td><td>7</td><td>1417.041650</td><td>1417.041650<small>184127</small></td><td>1.8413 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-31" data-row="31"><td>Square · ratio 0.4</td><td>8</td><td>2981.887343</td><td>2981.887342<small>852063</small></td><td>−1.4794 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-32" data-row="32"><td>Square · ratio 0.4</td><td>9</td><td>8592.231129</td><td>8592.231128<small>618441</small></td><td>−3.8156 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-34" data-row="34"><td>Square · ratio 0.8</td><td>1</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-24-row-35" data-row="35"><td>Square · ratio 0.8</td><td>2</td><td>9.44</td><td>9.44</td><td>0</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-24-row-36" data-row="36"><td>Square · ratio 0.8</td><td>3</td><td>29.54666667</td><td>29.54666666<small>666667</small></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-37" data-row="37"><td>Square · ratio 0.8</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">3</span>3.77066667</td><td><u>5</u>3.77066666<small>666667</small></td><td>20</td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
-  <tr id="table-24-row-38" data-row="38"><td>Square · ratio 0.8</td><td>5</td><td>190.9717333</td><td>190.9717333<small>333333</small></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-39" data-row="39"><td>Square · ratio 0.8</td><td>6</td><td>224.2397753</td><td>224.2397752<small>888889</small></td><td>−1.1111 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-40" data-row="40"><td>Square · ratio 0.8</td><td>7</td><td>1324.299745</td><td>1324.299745<small>117460</small></td><td>1.1746 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-41" data-row="41"><td>Square · ratio 0.8</td><td>8</td><td>158.1965372</td><td>158.1965372<small>139683</small></td><td>1.3968 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-42" data-row="42"><td>Square · ratio 0.8</td><td>9</td><td>10793.93596</td><td>10793.93595<small>501082</small></td><td>−4.9892 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-44" data-row="44"><td>Square · ratio 1.0</td><td>1</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-24-row-45" data-row="45"><td>Square · ratio 1.0</td><td>2</td><td>8.0</td><td>8</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-24-row-46" data-row="46"><td>Square · ratio 1.0</td><td>3</td><td>26.66666667</td><td>26.66666666<small>666667</small></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-47" data-row="47"><td>Square · ratio 1.0</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">34.666666<span class="differs">7</span>7</td><td>34.666666<u>6</u>6<small>666667</small></td><td>−1.0333 × 10<sup>−7</sup></td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
-  <tr id="table-24-row-48" data-row="48"><td>Square · ratio 1.0</td><td>5</td><td>176.5333333</td><td>176.5333333<small>333333</small></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-49" data-row="49"><td>Square · ratio 1.0</td><td>6</td><td>13.68888889</td><td>13.68888888<small>888889</small></td><td>−1.1111 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-50" data-row="50"><td>Square · ratio 1.0</td><td>7</td><td>1524.317460</td><td>1524.317460<small>317460</small></td><td>3.1746 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-51" data-row="51"><td>Square · ratio 1.0</td><td>8</td><td>−2537.574603</td><td>−2537.574603<small>174603</small></td><td>−1.746 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-24-row-52" data-row="52"><td>Square · ratio 1.0</td><td>9</td><td>17827.05044</td><td>17827.05044<small>091711</small></td><td>9.1711 × 10<sup>−7</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-24-row-24" data-row="24"><td>Square · ratio 0.4</td><td>1</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-24-row-25" data-row="25"><td>Square · ratio 0.4</td><td>2</td><td>11.36</td><td>11.36</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-24-row-26" data-row="26"><td>Square · ratio 0.4</td><td>3</td><td>33.38666667</td><td>33.38666666<span class="fine">666667</span></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-27" data-row="27"><td>Square · ratio 0.4</td><td>4</td><td>81.93066667</td><td>81.93066666<span class="fine">666667</span></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-28" data-row="28"><td>Square · ratio 0.4</td><td>5</td><td>225.2757333</td><td>225.2757333<span class="fine">333333</span></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-29" data-row="29"><td>Square · ratio 0.4</td><td>6</td><td>511.7265465</td><td>511.7265464<span class="fine">888889</span></td><td>−1.1111 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-30" data-row="30"><td>Square · ratio 0.4</td><td>7</td><td>1417.041650</td><td>1417.041650<span class="fine">184127</span></td><td>1.8413 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-31" data-row="31"><td>Square · ratio 0.4</td><td>8</td><td>2981.887343</td><td>2981.887342<span class="fine">852063</span></td><td>−1.4794 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-32" data-row="32"><td>Square · ratio 0.4</td><td>9</td><td>8592.231129</td><td>8592.231128<span class="fine">618441</span></td><td>−3.8156 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-34" data-row="34"><td>Square · ratio 0.8</td><td>1</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-24-row-35" data-row="35"><td>Square · ratio 0.8</td><td>2</td><td>9.44</td><td>9.44</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-24-row-36" data-row="36"><td>Square · ratio 0.8</td><td>3</td><td>29.54666667</td><td>29.54666666<span class="fine">666667</span></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-37" data-row="37"><td>Square · ratio 0.8</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">3</span>3.77066667</td><td><u>5</u>3.77066666<span class="fine">666667</span></td><td>20</td><td>5 × 10<sup>−9</sup></td><td>✗</td></tr>
+  <tr id="table-24-row-38" data-row="38"><td>Square · ratio 0.8</td><td>5</td><td>190.9717333</td><td>190.9717333<span class="fine">333333</span></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-39" data-row="39"><td>Square · ratio 0.8</td><td>6</td><td>224.2397753</td><td>224.2397752<span class="fine">888889</span></td><td>−1.1111 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-40" data-row="40"><td>Square · ratio 0.8</td><td>7</td><td>1324.299745</td><td>1324.299745<span class="fine">117460</span></td><td>1.1746 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-41" data-row="41"><td>Square · ratio 0.8</td><td>8</td><td>158.1965372</td><td>158.1965372<span class="fine">139683</span></td><td>1.3968 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-42" data-row="42"><td>Square · ratio 0.8</td><td>9</td><td>10793.93596</td><td>10793.93595<span class="fine">501082</span></td><td>−4.9892 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-44" data-row="44"><td>Square · ratio 1.0</td><td>1</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-24-row-45" data-row="45"><td>Square · ratio 1.0</td><td>2</td><td>8.0</td><td>8</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-24-row-46" data-row="46"><td>Square · ratio 1.0</td><td>3</td><td>26.66666667</td><td>26.66666666<span class="fine">666667</span></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-47" data-row="47"><td>Square · ratio 1.0</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">34.666666<span class="differs">7</span>7</td><td>34.666666<u>6</u>6<span class="fine">666667</span></td><td>−1.0333 × 10<sup>−7</sup></td><td>5 × 10<sup>−9</sup></td><td>✗</td></tr>
+  <tr id="table-24-row-48" data-row="48"><td>Square · ratio 1.0</td><td>5</td><td>176.5333333</td><td>176.5333333<span class="fine">333333</span></td><td>3.3333 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-49" data-row="49"><td>Square · ratio 1.0</td><td>6</td><td>13.68888889</td><td>13.68888888<span class="fine">888889</span></td><td>−1.1111 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-50" data-row="50"><td>Square · ratio 1.0</td><td>7</td><td>1524.317460</td><td>1524.317460<span class="fine">317460</span></td><td>3.1746 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-51" data-row="51"><td>Square · ratio 1.0</td><td>8</td><td>−2537.574603</td><td>−2537.574603<span class="fine">174603</span></td><td>−1.746 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-24-row-52" data-row="52"><td>Square · ratio 1.0</td><td>9</td><td>17827.05044</td><td>17827.05044<span class="fine">091711</span></td><td>9.1711 × 10<sup>−7</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="controls">
     <h2>Controls</h2>
     <p>These checks do not establish a linked-cluster result.</p>
-<figure class="paper-table" id="table-2">
+<figure class="paper-table graded" id="table-2">
   <figcaption>Staggered response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Staggered response · $K^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Body-centred cubic · ratio 0.5</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>Body-centred cubic · ratio 1.0</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-2-row-16" data-row="16"><td>Body-centred cubic · ratio 1.5</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Body-centred cubic · ratio 0.5</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Body-centred cubic · ratio 1.0</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>Body-centred cubic · ratio 1.5</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-23">
+<figure class="paper-table graded" id="table-23">
   <figcaption>Stripe response · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Stripe response · $K^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-23-row-23" data-row="23"><td>Square · ratio 0.4</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-23-row-33" data-row="33"><td>Square · ratio 0.8</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-23-row-43" data-row="43"><td>Square · ratio 1.0</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-23-row-23" data-row="23"><td>Square · ratio 0.4</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-23-row-33" data-row="33"><td>Square · ratio 0.8</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-23-row-43" data-row="43"><td>Square · ratio 1.0</td><td>0</td><td>1.0</td><td>1</td><td>0</td><td>0.05</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Staggered and stripe response at six coupling ratios. The BCC field changes sign under each cubic translation and the square field alternates along one axis. The second exchange is antiferromagnetic. Values refer to the printed ratios of first to second exchange. Staggered response has 3 incomplete columns. The highest printed power is 9. The BCC comparison stops at the sixth power. The square lattice reaches the printed endpoint.</summary>
+      <summary><span class="role">Paired · </span>Staggered and stripe response at six coupling ratios. The BCC field changes sign under each cubic translation and the square field alternates along one axis. The second exchange is antiferromagnetic. Values refer to the printed ratios of first to second exchange. Staggered response has 3 incomplete columns. The highest printed power is 9. The BCC comparison stops at the sixth power. The square lattice reaches the printed endpoint.</summary>
       <p class="pub">Tables I and II</p>
     </details>
   </section>

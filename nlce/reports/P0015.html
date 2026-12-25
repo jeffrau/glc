@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>P0015 · Quenching the Anisotropic Heisenberg Chain: Exact Solution and Generalized Gibbs Ensemble Predictions · GLC</title>
-  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/site.css">
-  <script src="../../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../../assets/site.css?v=88e1dea2">
+  <script src="../../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,15 +50,15 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Supplement Fig. 4 · Δ = 1.1 · separation 2</td><td>Paired</td><td>1</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Supplement Fig. 4 · Δ = 1.5 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Supplement Fig. 4 · Δ = 2 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Supplement Fig. 4 · Δ = 2.5 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-5" data-row="5"><td>Supplement Fig. 4 · Δ = 3 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-6" data-row="6"><td>Supplement Fig. 5 · Δ = 1 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-7" data-row="7"><td>Supplement Fig. 5 · Δ = 1.01 · separation 2</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-8" data-row="8"><td>Supplement Fig. 5 · Δ = 1.1 · separation 2</td><td>Paired</td><td>3</td><td>0</td></tr>
-  <tr id="coverage-row-9" data-row="9"><td>Supplement Fig. 5 · Δ = 1.2 · separation 2</td><td>Paired</td><td>3</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#figure-2">Supplement Fig. 4 · Δ = 1.1 · separation 2</a></td><td>Paired</td><td><a href="#table-2">1</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#figure-3">Supplement Fig. 4 · Δ = 1.5 · separation 2</a></td><td>Paired</td><td><a href="#table-3">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#figure-7">Supplement Fig. 4 · Δ = 2 · separation 2</a></td><td>Paired</td><td><a href="#table-7">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#figure-11">Supplement Fig. 4 · Δ = 2.5 · separation 2</a></td><td>Paired</td><td><a href="#table-11">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td><a href="#figure-15">Supplement Fig. 4 · Δ = 3 · separation 2</a></td><td>Paired</td><td><a href="#table-15">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td><a href="#figure-19">Supplement Fig. 5 · Δ = 1 · separation 2</a></td><td>Paired</td><td><a href="#table-19">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td><a href="#figure-23">Supplement Fig. 5 · Δ = 1.01 · separation 2</a></td><td>Paired</td><td><a href="#table-23">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td><a href="#figure-27">Supplement Fig. 5 · Δ = 1.1 · separation 2</a></td><td>Paired</td><td><a href="#table-27">3</a></td><td>0</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td><a href="#figure-30">Supplement Fig. 5 · Δ = 1.2 · separation 2</a></td><td>Paired</td><td><a href="#table-30">3</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -989,96 +989,96 @@
   </section>
   <section class="pilot-block" id="samples">
     <h2>Figure data</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Supplement Fig. 4 · Δ = 1.1 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 4 · Δ = 1.1 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>10</td><td>10</td><td>0.2256<small>794259892</small></td><td>0.2257<small>1562006400775</small></td><td>3.6194 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>10</td><td>10</td><td>0.2256<span class="fine">794259892</span></td><td>0.2257<span class="fine">1562006400775</span></td><td>3.6194 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-3">
+<figure class="paper-table graded" id="table-3">
   <figcaption>Supplement Fig. 4 · Δ = 1.5 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 4 · Δ = 1.5 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-3-row-3" data-row="3"><td>10</td><td>10</td><td>0.2947<small>003738012</small></td><td>0.2947<small>283650310567</small></td><td>2.7991 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-3-row-4" data-row="4"><td>11</td><td>11</td><td>0.1115<small>804765302</small></td><td>0.1115<small>5780313641642</small></td><td>−2.2673 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-3-row-5" data-row="5"><td>12</td><td>12</td><td>0.2790<small>190480137</small></td><td>0.2790<small>223546622828</small></td><td>3.3066 × 10<sup>−6</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-3-row-6" data-row="6"><td>13</td><td>13</td><td>0.1297<small>800099339</small></td><td>0.1298<small>089681035543</small></td><td>2.8958 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td>10</td><td>10</td><td>0.2947<span class="fine">003738012</span></td><td>0.2947<span class="fine">283650310567</span></td><td>2.7991 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-3-row-4" data-row="4"><td>11</td><td>11</td><td>0.1115<span class="fine">804765302</span></td><td>0.1115<span class="fine">5780313641642</span></td><td>−2.2673 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-3-row-5" data-row="5"><td>12</td><td>12</td><td>0.2790<span class="fine">190480137</span></td><td>0.2790<span class="fine">223546622828</span></td><td>3.3066 × 10<sup>−6</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-3-row-6" data-row="6"><td>13</td><td>13</td><td>0.1297<span class="fine">800099339</span></td><td>0.1298<span class="fine">089681035543</span></td><td>2.8958 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-7">
+<figure class="paper-table graded" id="table-7">
   <figcaption>Supplement Fig. 4 · Δ = 2 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 4 · Δ = 2 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-7-row-7" data-row="7"><td>10</td><td>10</td><td>0.4632<small>612473322</small></td><td>0.4632<small>941678771872</small></td><td>3.2921 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-7-row-8" data-row="8"><td>11</td><td>11</td><td>0.2312<small>79379053</small></td><td>0.2312<small>959452219819</small></td><td>1.6566 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-7-row-9" data-row="9"><td>12</td><td>12</td><td>0.4454<small>797821189</small></td><td>0.4454<small>8464367873397</small></td><td>4.8616 × 10<sup>−6</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-7-row-10" data-row="10"><td>13</td><td>13</td><td>0.2611<small>004041755</small></td><td>0.2611<small>2971439812954</small></td><td>2.931 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-7-row-7" data-row="7"><td>10</td><td>10</td><td>0.4632<span class="fine">612473322</span></td><td>0.4632<span class="fine">941678771872</span></td><td>3.2921 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-7-row-8" data-row="8"><td>11</td><td>11</td><td>0.2312<span class="fine">79379053</span></td><td>0.2312<span class="fine">959452219819</span></td><td>1.6566 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-7-row-9" data-row="9"><td>12</td><td>12</td><td>0.4454<span class="fine">797821189</span></td><td>0.4454<span class="fine">8464367873397</span></td><td>4.8616 × 10<sup>−6</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-7-row-10" data-row="10"><td>13</td><td>13</td><td>0.2611<span class="fine">004041755</span></td><td>0.2611<span class="fine">2971439812954</span></td><td>2.931 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-11">
+<figure class="paper-table graded" id="table-11">
   <figcaption>Supplement Fig. 4 · Δ = 2.5 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 4 · Δ = 2.5 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-11-row-11" data-row="11"><td>10</td><td>10</td><td>0.6119<small>407674671</small></td><td>0.6119<small>081391155441</small></td><td>−3.2628 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-12" data-row="12"><td>11</td><td>11</td><td>0.3756<small>214417114</small></td><td>0.3755<small>608588142938</small></td><td>−6.0583 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-13" data-row="13"><td>12</td><td>12</td><td>0.5924<small>802459334</small></td><td>0.5924<small>917515969658</small></td><td>1.1506 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-14" data-row="14"><td>13</td><td>13</td><td>0.4237<small>799325913</small></td><td>0.4238<small>4302601586243</small></td><td>6.3093 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-11-row-11" data-row="11"><td>10</td><td>10</td><td>0.6119<span class="fine">407674671</span></td><td>0.6119<span class="fine">081391155441</span></td><td>−3.2628 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-12" data-row="12"><td>11</td><td>11</td><td>0.3756<span class="fine">214417114</span></td><td>0.3755<span class="fine">608588142938</span></td><td>−6.0583 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-13" data-row="13"><td>12</td><td>12</td><td>0.5924<span class="fine">802459334</span></td><td>0.5924<span class="fine">917515969658</span></td><td>1.1506 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-14" data-row="14"><td>13</td><td>13</td><td>0.4237<span class="fine">799325913</span></td><td>0.4238<span class="fine">4302601586243</span></td><td>6.3093 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-15">
+<figure class="paper-table graded" id="table-15">
   <figcaption>Supplement Fig. 4 · Δ = 3 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 4 · Δ = 3 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-15-row-15" data-row="15"><td>10</td><td>10</td><td>0.6671<small>012724307</small></td><td>0.6671<small>432667924524</small></td><td>4.1994 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-15-row-16" data-row="16"><td>11</td><td>11</td><td>0.5733<small>011164511</small></td><td>0.5732<small>459764603843</small></td><td>−5.514 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-15-row-17" data-row="17"><td>12</td><td>12</td><td>0.6524<small>011758007</small></td><td>0.6523<small>836392691131</small></td><td>−1.7537 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-15-row-18" data-row="18"><td>13</td><td>13</td><td>0.6157<small>222243993</small></td><td>0.6156<small>525855313755</small></td><td>−6.9639 × 10<sup>−5</sup></td><td>7.040739719557 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-15-row-15" data-row="15"><td>10</td><td>10</td><td>0.6671<span class="fine">012724307</span></td><td>0.6671<span class="fine">432667924524</span></td><td>4.1994 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-15-row-16" data-row="16"><td>11</td><td>11</td><td>0.5733<span class="fine">011164511</span></td><td>0.5732<span class="fine">459764603843</span></td><td>−5.514 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-15-row-17" data-row="17"><td>12</td><td>12</td><td>0.6524<span class="fine">011758007</span></td><td>0.6523<span class="fine">836392691131</span></td><td>−1.7537 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-15-row-18" data-row="18"><td>13</td><td>13</td><td>0.6157<span class="fine">222243993</span></td><td>0.6156<span class="fine">525855313755</span></td><td>−6.9639 × 10<sup>−5</sup></td><td>7 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-19">
+<figure class="paper-table graded" id="table-19">
   <figcaption>Supplement Fig. 5 · Δ = 1 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 5 · Δ = 1 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-19-row-19" data-row="19"><td>10</td><td>10</td><td>0.2113<small>597588199</small></td><td>0.2113<small>7669779497276</small></td><td>1.6939 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-19-row-20" data-row="20"><td>11</td><td>11</td><td>0.0557<small>5970604465</small></td><td>0.0557<small>70556924957346</small></td><td>1.0851 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-19-row-21" data-row="21"><td>12</td><td>12</td><td>0.1924<small>395017728</small></td><td>0.1924<small>3988179913268</small></td><td>3.8003 × 10<sup>−7</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-19-row-22" data-row="22"><td>13</td><td>13</td><td>0.0648<small>7936933832</small></td><td>0.0648<small>8512329817626</small></td><td>5.754 × 10<sup>−6</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-19-row-19" data-row="19"><td>10</td><td>10</td><td>0.2113<span class="fine">597588199</span></td><td>0.2113<span class="fine">7669779497276</span></td><td>1.6939 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-19-row-20" data-row="20"><td>11</td><td>11</td><td>0.0557<span class="fine">5970604465</span></td><td>0.0557<span class="fine">70556924957346</span></td><td>1.0851 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-19-row-21" data-row="21"><td>12</td><td>12</td><td>0.1924<span class="fine">395017728</span></td><td>0.1924<span class="fine">3988179913268</span></td><td>3.8003 × 10<sup>−7</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-19-row-22" data-row="22"><td>13</td><td>13</td><td>0.0648<span class="fine">7936933832</span></td><td>0.0648<span class="fine">8512329817626</span></td><td>5.754 × 10<sup>−6</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-23">
+<figure class="paper-table graded" id="table-23">
   <figcaption>Supplement Fig. 5 · Δ = 1.01 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 5 · Δ = 1.01 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-23-row-23" data-row="23"><td>10</td><td>10</td><td>0.2131<small>192447186</small></td><td>0.2131<small>170340641526</small></td><td>−2.2107 × 10<sup>−6</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-23-row-24" data-row="24"><td>11</td><td>11</td><td>0.0541<small>195632516</small></td><td>0.0541<small>2748481833876</small></td><td>7.9216 × 10<sup>−6</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-23-row-25" data-row="25"><td>12</td><td>12</td><td>0.1940<small>39511322</small></td><td>0.1940<small>392073841881</small></td><td>−3.0394 × 10<sup>−7</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-23-row-26" data-row="26"><td>13</td><td>13</td><td>0.0631<small>192346343</small></td><td>0.0631<small>3594774151679</small></td><td>1.6713 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-23-row-23" data-row="23"><td>10</td><td>10</td><td>0.2131<span class="fine">192447186</span></td><td>0.2131<span class="fine">170340641526</span></td><td>−2.2107 × 10<sup>−6</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-23-row-24" data-row="24"><td>11</td><td>11</td><td>0.0541<span class="fine">195632516</span></td><td>0.0541<span class="fine">2748481833876</span></td><td>7.9216 × 10<sup>−6</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-23-row-25" data-row="25"><td>12</td><td>12</td><td>0.1940<span class="fine">39511322</span></td><td>0.1940<span class="fine">392073841881</span></td><td>−3.0394 × 10<sup>−7</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-23-row-26" data-row="26"><td>13</td><td>13</td><td>0.0631<span class="fine">192346343</span></td><td>0.0631<span class="fine">3594774151679</span></td><td>1.6713 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-27">
+<figure class="paper-table graded" id="table-27">
   <figcaption>Supplement Fig. 5 · Δ = 1.1 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 5 · Δ = 1.1 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-27-row-27" data-row="27"><td>11</td><td>11</td><td>0.0344<small>3977761368</small></td><td>0.0344<small>2595218492803</small></td><td>−1.3825 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-27-row-28" data-row="28"><td>12</td><td>12</td><td>0.2050<small>395051409</small></td><td>0.2050<small>3024796899394</small></td><td>−9.2572 × 10<sup>−6</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-27-row-29" data-row="29"><td>13</td><td>13</td><td>0.0429<small>5970380001</small></td><td>0.0429<small>4801561378231</small></td><td>−1.1688 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-27-row-27" data-row="27"><td>11</td><td>11</td><td>0.0344<span class="fine">3977761368</span></td><td>0.0344<span class="fine">2595218492803</span></td><td>−1.3825 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-27-row-28" data-row="28"><td>12</td><td>12</td><td>0.2050<span class="fine">395051409</span></td><td>0.2050<span class="fine">3024796899394</span></td><td>−9.2572 × 10<sup>−6</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-27-row-29" data-row="29"><td>13</td><td>13</td><td>0.0429<span class="fine">5970380001</span></td><td>0.0429<span class="fine">4801561378231</span></td><td>−1.1688 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-30">
+<figure class="paper-table graded" id="table-30">
   <figcaption>Supplement Fig. 5 · Δ = 1.2 · separation 2.</figcaption>
   <div class="table-wrap"><table aria-label="Supplement Fig. 5 · Δ = 1.2 · separation 2">
-  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-30-row-30" data-row="30"><td>11</td><td>11</td><td>0.0291<small>1957392908</small></td><td>0.0291<small>09568342221837</small></td><td>−1.0006 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-30-row-31" data-row="31"><td>12</td><td>12</td><td>0.2234<small>800169917</small></td><td>0.2234<small>6721038658632</small></td><td>−1.2807 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-30-row-32" data-row="32"><td>13</td><td>13</td><td>0.0416<small>3977424197</small></td><td>0.0416<small>2688869807646</small></td><td>−1.2886 × 10<sup>−5</sup></td><td>2.025201077882 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Sites</th><th scope="col">Interval length ℓ</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-30-row-30" data-row="30"><td>11</td><td>11</td><td>0.0291<span class="fine">1957392908</span></td><td>0.0291<span class="fine">09568342221837</span></td><td>−1.0006 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-30-row-31" data-row="31"><td>12</td><td>12</td><td>0.2234<span class="fine">800169917</span></td><td>0.2234<span class="fine">6721038658632</span></td><td>−1.2807 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-30-row-32" data-row="32"><td>13</td><td>13</td><td>0.0416<span class="fine">3977424197</span></td><td>0.0416<span class="fine">2688869807646</span></td><td>−1.2886 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>The diagonal-ensemble Pauli correlation at distance two is evaluated on open XXZ intervals through thirteen spins. Tracing the exterior removes the coherence between the two Néel products. Their expectations coincide by global spin reversal. Rotating alternate spins about x makes the initial product uniform and preserves the measured Pauli product 4SᶻᵢSᶻᵢ₊₂. Each bare value subtracts the extensive sum on the preceding interval.</summary>
+      <summary><span class="role">Paired · </span>The diagonal-ensemble Pauli correlation at distance two is evaluated on open XXZ intervals through thirteen spins. Tracing the exterior removes the coherence between the two Néel products. Their expectations coincide by global spin reversal. Rotating alternate spins about x makes the initial product uniform and preserves the measured Pauli product 4SᶻᵢSᶻᵢ₊₂. Each bare value subtracts the extensive sum on the preceding interval.</summary>
       <p class="pub">Supplemental Figs. 4 and 5, pp. 12–13</p>
     </details>
   </section>

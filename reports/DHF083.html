@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DHF083 · Quantum Excitations in Quantum Spin Ice · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,15 +50,15 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Third-neighbour Ising interaction</td><td>Paired</td><td>1</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Magnitude of the ring exchange</td><td>Control</td><td>1</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Local axes · Longitudinal moment squared</td><td>Dependent check</td><td>1</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Local axes · Transverse moment squared</td><td>Dependent check</td><td>2</td><td>0</td></tr>
-  <tr id="coverage-row-5" data-row="5"><td>Local axes · Mixed local moment</td><td>Dependent check</td><td>1</td><td>0</td></tr>
-  <tr id="coverage-row-6" data-row="6"><td>Cubic axes · Transverse moment squared</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-7" data-row="7"><td>Cubic axes · Mixed cubic moment</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-8" data-row="8"><td>Cubic axes · Longitudinal moment squared</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-9" data-row="9"><td>Cubic axes · Curie–Weiss temperature (mK)</td><td>Dependent check</td><td>1</td><td>1</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Third-neighbour Ising interaction</a></td><td>Paired</td><td><a href="#table-2">1</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-3">Magnitude of the ring exchange</a></td><td>Control</td><td><a href="#table-3">1</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-4">Local axes · Longitudinal moment squared</a></td><td>Dependent check</td><td><a href="#table-4">1</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#table-5">Local axes · Transverse moment squared</a></td><td>Dependent check</td><td><a href="#table-5">2</a></td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td><a href="#table-7">Local axes · Mixed local moment</a></td><td>Dependent check</td><td><a href="#table-7">1</a></td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td><a href="#table-8">Cubic axes · Transverse moment squared</a></td><td>Paired</td><td><a href="#table-8">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td><a href="#table-9">Cubic axes · Mixed cubic moment</a></td><td>Paired</td><td><a href="#table-9">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td><a href="#table-10">Cubic axes · Longitudinal moment squared</a></td><td>Paired</td><td><a href="#table-10">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td><a href="#table-20">Cubic axes · Curie–Weiss temperature (mK)</a></td><td>Dependent check</td><td><a href="#table-20">1</a></td><td>1</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -88,104 +88,104 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Third-neighbour Ising interaction.</figcaption>
   <div class="table-wrap"><table aria-label="Third-neighbour Ising interaction">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>3</td><td>3.000000000000<small>0036</small></td><td>3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>3</td><td>3.000000000000<span class="fine">0036</span></td><td>3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-8">
+<figure class="paper-table graded" id="table-8">
   <figcaption>Cubic axes · Transverse moment squared.</figcaption>
   <div class="table-wrap"><table aria-label="Cubic axes · Transverse moment squared">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-8-row-8" data-row="8"><td>J1</td><td>2</td><td>8</td><td>7.999999999999<small>9964</small></td><td>−3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-8-row-11" data-row="11"><td>J2</td><td>2</td><td>2</td><td>1.999999999999<small>9971</small></td><td>−2.8866 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-8-row-14" data-row="14"><td>J3</td><td>2</td><td>−10</td><td>−10.000000000000<small>002</small></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-8-row-17" data-row="17"><td>J4</td><td>2</td><td>4</td><td>4.000000000000<small>003</small></td><td>2.6645 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-8-row-8" data-row="8"><td>J1</td><td>2</td><td>8</td><td>7.999999999999<span class="fine">9964</span></td><td>−3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-8-row-11" data-row="11"><td>J2</td><td>2</td><td>2</td><td>1.999999999999<span class="fine">9971</span></td><td>−2.8866 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-8-row-14" data-row="14"><td>J3</td><td>2</td><td>−10</td><td>−10.000000000000<span class="fine">002</span></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-8-row-17" data-row="17"><td>J4</td><td>2</td><td>4</td><td>4.000000000000<span class="fine">003</span></td><td>2.6645 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-9">
+<figure class="paper-table graded" id="table-9">
   <figcaption>Cubic axes · Mixed cubic moment.</figcaption>
   <div class="table-wrap"><table aria-label="Cubic axes · Mixed cubic moment">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-9-row-9" data-row="9"><td>J1</td><td>2</td><td>8</td><td>8.000000000000<small>004</small></td><td>3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-9-row-12" data-row="12"><td>J2</td><td>2</td><td>8</td><td>8.000000000000<small>004</small></td><td>3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-9-row-15" data-row="15"><td>J3</td><td>2</td><td>8</td><td>8.000000000000<small>002</small></td><td>1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-9-row-18" data-row="18"><td>J4</td><td>2</td><td>−8</td><td>−8.000000000000<small>005</small></td><td>−5.3291 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-9-row-9" data-row="9"><td>J1</td><td>2</td><td>8</td><td>8.000000000000<span class="fine">004</span></td><td>3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-9-row-12" data-row="12"><td>J2</td><td>2</td><td>8</td><td>8.000000000000<span class="fine">004</span></td><td>3.5527 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-9-row-15" data-row="15"><td>J3</td><td>2</td><td>8</td><td>8.000000000000<span class="fine">002</span></td><td>1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-9-row-18" data-row="18"><td>J4</td><td>2</td><td>−8</td><td>−8.000000000000<span class="fine">005</span></td><td>−5.3291 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-10">
+<figure class="paper-table graded" id="table-10">
   <figcaption>Cubic axes · Longitudinal moment squared.</figcaption>
   <div class="table-wrap"><table aria-label="Cubic axes · Longitudinal moment squared">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-10-row-10" data-row="10"><td>J1</td><td>2</td><td>2</td><td>2.000000000000<small>0013</small></td><td>1.3323 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-13" data-row="13"><td>J2</td><td>2</td><td>−1</td><td>−1.000000000000<small>0007</small></td><td>−6.6613 × 10<sup>−16</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-16" data-row="16"><td>J3</td><td>2</td><td>2</td><td>2.000000000000<small>0013</small></td><td>1.3323 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-19" data-row="19"><td>J4</td><td>2</td><td>4</td><td>4.000000000000<small>003</small></td><td>2.6645 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>J1</td><td>2</td><td>2</td><td>2.000000000000<span class="fine">0013</span></td><td>1.3323 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-13" data-row="13"><td>J2</td><td>2</td><td>−1</td><td>−1.000000000000<span class="fine">0007</span></td><td>−6.6613 × 10<sup>−16</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-16" data-row="16"><td>J3</td><td>2</td><td>2</td><td>2.000000000000<span class="fine">0013</span></td><td>1.3323 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-19" data-row="19"><td>J4</td><td>2</td><td>4</td><td>4.000000000000<span class="fine">003</span></td><td>2.6645 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="derived">
     <h2>Dependent checks</h2>
     <p>These reuse the series above and add no independent comparisons.</p>
-<figure class="paper-table" id="table-4">
+<figure class="paper-table graded" id="table-4">
   <figcaption>Local axes · Longitudinal moment squared.</figcaption>
   <div class="table-wrap"><table aria-label="Local axes · Longitudinal moment squared">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-4-row-4" data-row="4"><td>2</td><td>1</td><td>1.000000000000<small>0002</small></td><td>2.2204 × 10<sup>−16</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-4-row-4" data-row="4"><td>2</td><td>1</td><td>1.000000000000<span class="fine">0002</span></td><td>2.2204 × 10<sup>−16</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-5">
+<figure class="paper-table graded" id="table-5">
   <figcaption>Local axes · Transverse moment squared.</figcaption>
   <div class="table-wrap"><table aria-label="Local axes · Transverse moment squared">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-5-row-5" data-row="5"><td>Jpm</td><td>2</td><td>−4</td><td>−4.000000000000<small>002</small></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-5-row-6" data-row="6"><td>Jpp</td><td>2</td><td>−8</td><td>−8.000000000000<small>002</small></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-5-row-5" data-row="5"><td>Jpm</td><td>2</td><td>−4</td><td>−4.000000000000<span class="fine">002</span></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-5-row-6" data-row="6"><td>Jpp</td><td>2</td><td>−8</td><td>−8.000000000000<span class="fine">002</span></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-7">
+<figure class="paper-table graded" id="table-7">
   <figcaption>Local axes · Mixed local moment.</figcaption>
   <div class="table-wrap"><table aria-label="Local axes · Mixed local moment">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-7-row-7" data-row="7"><td>2</td><td>−8</td><td>−8.000000000000<small>002</small></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-7-row-7" data-row="7"><td>2</td><td>−8</td><td>−8.000000000000<span class="fine">002</span></td><td>−1.7764 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-20">
+<figure class="paper-table graded" id="table-20">
   <figcaption>Cubic axes · Curie–Weiss temperature (mK). Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Cubic axes · Curie–Weiss temperature (mK)">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-20-row-20" data-row="20"><td>2</td><td class="outside-reference" title="Red digits differ from the underlined ones">3<span class="differs">1</span>2</td><td>3<u>0</u>2<small>.65670798886947</small></td><td>−9.3433</td><td>0.5</td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-20-row-20" data-row="20"><td>2</td><td class="outside-reference" title="Red digits differ from the underlined ones">3<span class="differs">1</span>2</td><td>3<u>0</u>2<span class="fine">.65670798886947</span></td><td>−9.3433</td><td>0.5</td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="controls">
     <h2>Controls</h2>
     <p>These checks do not establish a linked-cluster result.</p>
-<figure class="paper-table" id="table-3">
+<figure class="paper-table graded" id="table-3">
   <figcaption>Magnitude of the ring exchange.</figcaption>
   <div class="table-wrap"><table aria-label="Magnitude of the ring exchange">
-  <thead><tr><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-3-row-3" data-row="3"><td>3</td><td>12</td><td>12.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td>3</td><td>12</td><td>12.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>The second-order energy difference between periodic ice configurations determines the effective third-neighbour Ising coupling.</summary>
+      <summary><span class="role">Paired · </span>The second-order energy difference between periodic ice configurations determines the effective third-neighbour Ising coupling.</summary>
       <p class="pub">Appendix G</p>
     </details>
     <details id="result-2">
-      <summary><span>Control · </span>Eq. (G1) quotes the ring exchange from Ref. [13].</summary>
+      <summary><span class="role">Control · </span>Eq. (G1) quotes the ring exchange from Ref. [13].</summary>
       <p class="pub">Eq. (G1)</p>
     </details>
     <details id="result-3">
-      <summary><span>Dependent check · </span>The first exchange correction to the high-temperature susceptibility is resolved in the local coordinate frames.</summary>
+      <summary><span class="role">Dependent check · </span>The first exchange correction to the high-temperature susceptibility is resolved in the local coordinate frames.</summary>
       <p class="pub">Eq. (B2)</p>
     </details>
     <details id="result-4">
-      <summary><span>Paired · </span>The cubic-frame expansion resolves the moment factors and evaluates the Curie–Weiss temperature with the printed couplings.</summary>
+      <summary><span class="role">Paired · </span>The cubic-frame expansion resolves the moment factors and evaluates the Curie–Weiss temperature with the printed couplings.</summary>
       <p class="pub">Eq. (B1) and text after Eq. (3)</p>
     </details>
   </section>

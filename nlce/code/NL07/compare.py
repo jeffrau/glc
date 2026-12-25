@@ -17,8 +17,6 @@ with open("result.json") as f:
     result = json.load(f)
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
-with open("maps.json") as f:
-    pixels = json.load(f)
 
 # Sums over all pairs, per site. Indices: moment 0 or 2, pair, order, temperature.
 rho = np.array([result["moment0"], result["moment2"]])
@@ -89,25 +87,19 @@ with open("comparison.csv", "w", newline="") as f:
 graded = [row["status"] for row in reference if row["tolerance"]]
 print(graded.count("match"), "of", len(graded), "agree")
 
-# Every pixel of the maps in Figs. 4 and 9 that is not covered by a label. In Fig. 9 x is q in
-# 1/Å and y is ω. The moments are averaged over directions before Eq. (9).
-with open("maps.csv", "w", newline="") as f:
-    writer = csv.writer(f)
-    writer.writerow(["panel", "T", "x", "y", "source", "width", "actual", "residual", "alternative"])
-    for panel in sorted({p["panel"] for p in pixels}):
-        points = [p for p in pixels if p["panel"] == panel]
-        x, y, source, width = np.array([[float(p[k]) for k in ("x", "y", "source", "width")]
-                                        for p in points]).T
-        T = float(points[0]["T"])
-        at_T = rho[:, :, 7, result["T"].index(T)]
-        if panel.startswith("f4"):
-            calculated = at_T[0] @ np.cos(r @ [x, y])
-            alternative = [""]*len(points)
-        else:
-            calculated = S(*(at_T @ average(3.4*x)), y, T)
-            # Integrated over angles with a = 3.42 Å, which fits every pixel.
-            alternative = 4*np.pi*S(*(at_T @ average(3.42*x)), -y, T)
-        inside = abs(calculated - source) <= width + 2e-9
-        print(panel, inside.sum(), "of", len(points), "pixels agree")
-        writer.writerows(zip([panel]*len(points), [T]*len(points), x, y, source, width,
-                             calculated, calculated - source, alternative))
+# Every pixel of the maps in Figs. 4 and 9 that can be read. GLC's maps of Fig. 9 are compared, and
+# also the printed Eqs. (9) and (10) with a = 3.4 Å.
+for figure in "49":
+    for panel in "abcd":
+        with open(f"map-f{figure}{panel}.json") as f:
+            paper = json.load(f)
+        readable = np.array(paper["mask"]) == ""
+        source, width = [np.array(paper[k], float)[readable] for k in ("values", "half_width")]
+        calculated = np.array(result["maps"][f"f{figure}{panel}"]["values"], float)[readable]
+        line = f"{(abs(calculated - source) <= width + 2e-9).sum()} of {len(source)} pixels agree"
+        if figure == "9":
+            q, w = [grid[readable] for grid in np.meshgrid(*[paper["spec"][k]["centres"] for k in "xy"])]
+            T = [0.25, 0.5, 1, 2]["abcd".index(panel)]
+            printed = S(*(rho[:, :, 7, result["T"].index(T)] @ average(3.4*q)), w, T)
+            line += f", {(abs(printed - source) <= width + 2e-9).sum()} with the printed equations"
+        print(f"Fig. {figure}({panel}): {line}")

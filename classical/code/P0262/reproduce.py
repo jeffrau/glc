@@ -17,12 +17,12 @@ cell.add_site([0, 0, 0])
 
 # Contributions at several v of both signs, small enough to separate the powers of v afterwards.
 v = np.linspace(0, 0.35, 25)[1:]
-data = {"v": [], "T chi": {m: [] for m in range(7)}}  # T chi[m] is the sum over clusters of m bonds
+data = {"v": [], "T chi": {m: [] for m in range(9)}}  # T chi[m] is the sum over clusters of m bonds
 for sign in (1, -1):
     model = glc.model(cell, spin=0.5)
     model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -4*sign]])  # s = 2 Sᶻ
     betas = np.arctanh(v)
-    calc = glc.nlce(model, expansion=glc.bonds(), order=6, betas=betas.tolist())
+    calc = glc.nlce(model, expansion=glc.bonds(), order=8, betas=betas.tolist())
     calc.add_observable("s", glc.spin([0, 0, 2]))
     chi = calc.run(threads=8).susceptibility("s")
     data["v"] += (sign*v).tolist()

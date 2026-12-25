@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>HT001 · High-Temperature Series Expansions for the Spin-1/2 Heisenberg Model by the Method of Irreducible Representations of the Symmetric Group · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,9 +50,9 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Log partition function per spin</td><td>Paired</td><td>20</td><td>6</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Quadratic field coefficient</td><td>Control</td><td>2</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Quadratic field coefficient</td><td>Paired</td><td>9</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Log partition function per spin</a></td><td>Paired</td><td><a href="#table-2">20</a></td><td>6</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-22">Quadratic field coefficient</a></td><td>Control</td><td><a href="#table-22">2</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-23">Quadratic field coefficient</a></td><td>Paired</td><td><a href="#table-23">9</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -67,64 +67,64 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Log partition function per spin. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Log partition function per spin">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>3</td><td>3</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>3</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>4</td><td>−30</td><td>−30</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>5</td><td>360</td><td>360</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>6</td><td>504</td><td>504</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>7</td><td>−44016</td><td>−44016</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>8</td><td>204048</td><td>204048</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>9</td><td>8261760</td><td>8261760</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-10" data-row="10"><td>10</td><td>−128422272</td><td>−128422272</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-11" data-row="11"><td>11</td><td>−1816480512</td><td>−1816480512</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-12" data-row="12"><td>12</td><td>76562054400</td><td>76562054400</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-13" data-row="13"><td>13</td><td>124207469568</td><td>124207469568</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-14" data-row="14"><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−5.104283254<span class="differs">2</span> × 10<sup>13</sup></td><td>−5.104283254<u>27</u><small>20</small> × 10<sup>13</sup></td><td>−720</td><td>500.0</td><td>outside</td></tr>
-  <tr id="table-2-row-15" data-row="15"><td>15</td><td>5.8068671970 × 10<sup>14</sup></td><td>5.8068671969<small>8944</small> × 10<sup>14</sup></td><td>−1056</td><td>5000.0</td><td>inside</td></tr>
-  <tr id="table-2-row-16" data-row="16"><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.663242245<span class="differs">8</span> × 10<sup>16</sup></td><td>3.663242245<u>88</u><small>20608</small> × 10<sup>16</sup></td><td>820610</td><td>500000.0</td><td>outside</td></tr>
-  <tr id="table-2-row-17" data-row="17"><td>17</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1.1411842829<span class="differs">4</span> × 10<sup>18</sup></td><td>−1.1411842829<u>3</u><small>3624832</small> × 10<sup>18</sup></td><td>6.3752 × 10<sup>6</sup></td><td>5000000.0</td><td>outside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>18</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2.361286250<span class="differs">1</span> × 10<sup>19</sup></td><td>−2.361286250<u>2</u><small>431719424</small> × 10<sup>19</sup></td><td>−1.4317 × 10<sup>9</sup></td><td>500000000.0</td><td>outside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>19</td><td>1.881307595 × 10<sup>21</sup></td><td>1.881307594<small>631033978880</small> × 10<sup>21</sup></td><td>−3.6897 × 10<sup>11</sup></td><td>500000000000.0</td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>20</td><td class="outside-reference" title="Red digits differ from the underlined ones">2.530<span class="differs">20316</span> × 10<sup>20</sup></td><td>2.530<u>19693</u><small>533000826880</small> × 10<sup>20</sup></td><td>−6.2247 × 10<sup>14</sup></td><td>500000000000.0</td><td>outside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>21</td><td class="outside-reference" title="Red digits differ from the underlined ones">−3.045527<span class="differs">2</span>1 × 10<sup>24</sup></td><td>−3.045527<u>4</u>1<small>3879852808011776</small> × 10<sup>24</sup></td><td>−2.0388 × 10<sup>17</sup></td><td>5000000000000000.0</td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>3</td><td>3</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>3</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>4</td><td>−30</td><td>−30</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>5</td><td>360</td><td>360</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>6</td><td>504</td><td>504</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>7</td><td>−44016</td><td>−44016</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>8</td><td>204048</td><td>204048</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>9</td><td>8261760</td><td>8261760</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>10</td><td>−128422272</td><td>−128422272</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>11</td><td>−1816480512</td><td>−1816480512</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>12</td><td>76562054400</td><td>76562054400</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>13</td><td>124207469568</td><td>124207469568</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−5.104283254<span class="differs">2</span> × 10<sup>13</sup></td><td>−5.104283254<u>27</u><span class="fine">20</span> × 10<sup>13</sup></td><td>−720</td><td>500</td><td>✗</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>15</td><td>5.8068671970 × 10<sup>14</sup></td><td>5.8068671969<span class="fine">8944</span> × 10<sup>14</sup></td><td>−1056</td><td>5000</td><td>✓</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.663242245<span class="differs">8</span> × 10<sup>16</sup></td><td>3.663242245<u>88</u><span class="fine">20608</span> × 10<sup>16</sup></td><td>820610</td><td>500000</td><td>✗</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>17</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1.1411842829<span class="differs">4</span> × 10<sup>18</sup></td><td>−1.1411842829<u>3</u><span class="fine">3624832</span> × 10<sup>18</sup></td><td>6.3752 × 10<sup>6</sup></td><td>5000000</td><td>✗</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>18</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2.361286250<span class="differs">1</span> × 10<sup>19</sup></td><td>−2.361286250<u>2</u><span class="fine">431719424</span> × 10<sup>19</sup></td><td>−1.4317 × 10<sup>9</sup></td><td>500000000</td><td>✗</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>19</td><td>1.881307595 × 10<sup>21</sup></td><td>1.881307594<span class="fine">631033978880</span> × 10<sup>21</sup></td><td>−3.6897 × 10<sup>11</sup></td><td>500000000000</td><td>✓</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>20</td><td class="outside-reference" title="Red digits differ from the underlined ones">2.530<span class="differs">20316</span> × 10<sup>20</sup></td><td>2.530<u>19693</u><span class="fine">533000826880</span> × 10<sup>20</sup></td><td>−6.2247 × 10<sup>14</sup></td><td>500000000000</td><td>✗</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>21</td><td class="outside-reference" title="Red digits differ from the underlined ones">−3.045527<span class="differs">2</span>1 × 10<sup>24</sup></td><td>−3.045527<u>4</u>1<span class="fine">3879852808011776</span> × 10<sup>24</sup></td><td>−2.0388 × 10<sup>17</sup></td><td>5000000000000000</td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-23">
+<figure class="paper-table graded" id="table-23">
   <figcaption>Quadratic field coefficient.</figcaption>
   <div class="table-wrap"><table aria-label="Quadratic field coefficient">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-23-row-23" data-row="23"><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-25" data-row="25"><td>3</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-26" data-row="26"><td>4</td><td>40</td><td>40</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-27" data-row="27"><td>5</td><td>336</td><td>336</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-28" data-row="28"><td>6</td><td>−6384</td><td>−6384</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-29" data-row="29"><td>7</td><td>−10240</td><td>−10240</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-30" data-row="30"><td>8</td><td>1461888</td><td>1461888</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-31" data-row="31"><td>9</td><td>−9566720</td><td>−9566720</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-23-row-32" data-row="32"><td>10</td><td>−434804480</td><td>−434804480</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-23-row-23" data-row="23"><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-25" data-row="25"><td>3</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-26" data-row="26"><td>4</td><td>40</td><td>40</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-27" data-row="27"><td>5</td><td>336</td><td>336</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-28" data-row="28"><td>6</td><td>−6384</td><td>−6384</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-29" data-row="29"><td>7</td><td>−10240</td><td>−10240</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-30" data-row="30"><td>8</td><td>1461888</td><td>1461888</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-31" data-row="31"><td>9</td><td>−9566720</td><td>−9566720</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-23-row-32" data-row="32"><td>10</td><td>−434804480</td><td>−434804480</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="controls">
     <h2>Controls</h2>
     <p>These checks do not establish a linked-cluster result.</p>
-<figure class="paper-table" id="table-22">
+<figure class="paper-table graded" id="table-22">
   <figcaption>Quadratic field coefficient.</figcaption>
   <div class="table-wrap"><table aria-label="Quadratic field coefficient">
-  <thead><tr><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-22-row-22" data-row="22"><td>0</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{1}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{1}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-22-row-24" data-row="24"><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-22-row-22" data-row="22"><td>0</td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{1}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow><annotation encoding="application/x-tex">\frac{1}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-22-row-24" data-row="24"><td>2</td><td>0</td><td>0</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Spin-half chain in factorial units of K = βJ/2.</summary>
+      <summary><span class="role">Paired · </span>Spin-half chain in factorial units of K = βJ/2.</summary>
       <p class="pub">Eq. (3.5), p. A1275</p>
     </details>
   </section>

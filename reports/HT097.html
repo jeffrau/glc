@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>HT097 · New method of deriving high temperature expansions for the Heisenberg model · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,8 +50,8 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Zero-field free energy</td><td>Restricted limit</td><td>2</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Uniform susceptibility</td><td>Restricted limit</td><td>2</td><td>2</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Zero-field free energy</a></td><td>Restricted limit</td><td><a href="#table-2">2</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-4">Uniform susceptibility</a></td><td>Restricted limit</td><td><a href="#table-4">2</a></td><td>2</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -67,27 +67,27 @@
   <section class="pilot-block" id="limits">
     <h2>Restricted limits</h2>
     <p>These readings apply only at the stated limit.</p>
-<figure class="paper-table" id="table-2">
+<figure class="paper-table graded" id="table-2">
   <figcaption>Zero-field free energy.</figcaption>
   <div class="table-wrap"><table aria-label="Zero-field free energy">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>8</td><td>204048</td><td>204048</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>9</td><td>8261760</td><td>8261760</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>8</td><td>204048</td><td>204048</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>9</td><td>8261760</td><td>8261760</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-4">
+<figure class="paper-table graded" id="table-4">
   <figcaption>Uniform susceptibility. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Uniform susceptibility">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-4-row-4" data-row="4"><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">−20480</span></td><td><u>−2621440</u></td><td>−2.601 × 10<sup>6</sup></td><td>2 × 10<sup>−13</sup></td><td>outside</td></tr>
-  <tr id="table-4-row-5" data-row="5"><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">2923776</span></td><td><u>748486656</u></td><td>7.4556 × 10<sup>8</sup></td><td>2 × 10<sup>−13</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-4-row-4" data-row="4"><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">−20480</span></td><td><u>−2621440</u></td><td>−2.601 × 10<sup>6</sup></td><td>2 × 10<sup>−13</sup></td><td>✗</td></tr>
+  <tr id="table-4-row-5" data-row="5"><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">2923776</span></td><td><u>748486656</u></td><td>7.4556 × 10<sup>8</sup></td><td>2 × 10<sup>−13</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Restricted limit · </span>High-temperature expansion on the spin-half chain</summary>
+      <summary><span class="role">Restricted limit · </span>High-temperature expansion on the spin-half chain</summary>
       <p class="pub">Eqs. (5)–(8) and footnote, p. 21</p>
     </details>
   </section>

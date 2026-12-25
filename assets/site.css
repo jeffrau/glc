@@ -1,5 +1,11 @@
 @font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Inter;src:url(fonts/inter-600.woff2) format("woff2");font-weight:600 800;font-display:swap}
+/* The minus sign, Greek, raised and lowered letters and check marks of the same font. */
+@font-face{font-family:Inter;src:url(fonts/inter-symbols.woff2) format("woff2");font-display:swap;unicode-range:U+300-36F,U+370-3FF,U+1D00-1DBF,U+2010-27BF}
+@font-face{font-family:Inter;src:url(fonts/inter-symbols-600.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+300-36F,U+370-3FF,U+1D00-1DBF,U+2010-27BF}
+/* Digits of equal width for columns of numbers. */
+@font-face{font-family:"Inter Digits";src:url(fonts/inter-symbols.woff2) format("woff2");font-display:swap;unicode-range:U+30-39}
+@font-face{font-family:"Inter Digits";src:url(fonts/inter-symbols-600.woff2) format("woff2");font-weight:600 800;font-display:swap;unicode-range:U+30-39}
 
 :root{
   --ink:#151515; --body:#353535; --muted:#626262; --line:#dedede; --wash:#f6f6f6;
@@ -417,9 +423,10 @@ pre code :is(.o,.p){color:#545454}
 .nlce-report .compare-sides{gap:2em;background:none}
 .nlce-report .compare-sides>div{padding:0}
 .nlce-report .paper-convention{font-size:.9rem;color:var(--muted)}
-.paper-figure,.paper-table{margin:2.1rem auto;break-inside:avoid;color:#151515;font:1.02rem/1.43 'Times New Roman','Liberation Serif',serif}
+.paper-figure,.paper-table{margin:2.1rem auto;break-inside:avoid;color:#151515;font:.92rem/1.5 "Inter Digits",Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.paper-panels{font-family:'Times New Roman','Liberation Serif',serif}
 .paper-figure figcaption,.paper-table figcaption{margin:.55em auto 0;max-width:96ch;text-align:left}
-.paper-figure[data-map] figcaption .katex{font-size:1em;white-space:nowrap}
+.paper-figure[data-map] figcaption .katex{font-size:1.15em;white-space:nowrap}
 .paper-panels{display:grid;grid-template-columns:repeat(var(--panels),minmax(0,1fr));gap:10px}
 .paper-figure img,.paper-panels svg{display:block;width:100%;height:auto}
 .paper-panels text{text-anchor:middle;fill:currentColor;font-size:15px;font-variant-numeric:tabular-nums}
@@ -435,9 +442,9 @@ pre code :is(.o,.p){color:#545454}
   .manual-csv textarea{display:block;width:100%;height:6em;margin-top:.4em;padding:.5em;font:inherit;font-family:var(--mono)}
 }
 .paper-table .table-wrap{margin:.65em auto 0}
-.paper-table table{width:100%;min-width:min(570px,100%);border-collapse:collapse;font-variant-numeric:tabular-nums;border-block:1.5px solid}
+.paper-table table{font-size:.88rem;width:100%;min-width:min(570px,100%);border-collapse:collapse;font-variant-numeric:tabular-nums;border-block:1.5px solid}
 .paper-table thead{border-bottom:1px solid}
-.paper-table td,.paper-table th{padding:3px .9em;text-align:right;white-space:nowrap;background:none;border:0}
+.paper-table td,.paper-table th{padding:3px .62em;text-align:right;white-space:nowrap;background:none;border:0}
 .paper-table th{font-weight:600;padding-block:6px}
 /* Positioned KaTeX spans in scrolling rows must paint below the header. */
 .report .paper-table thead th{position:sticky;top:0;z-index:1;background:#fff;box-shadow:inset 0 -1px currentColor}
@@ -446,20 +453,28 @@ pre code :is(.o,.p){color:#545454}
 .paper-table tbody tr:last-child td{padding-bottom:6px}
 @media(max-width:710px){
   .paper-panels{grid-template-columns:minmax(0,1fr);max-width:400px;margin:auto}
-  .paper-table td,.paper-table th{padding-inline:.44em}
+  .paper-table table{font-size:.8rem}
+  .paper-table td,.paper-table th{padding-inline:.4em}
   .nlce-report .compare-sides{gap:.75em}
 }
 @media print{
   .paper-panels{grid-template-columns:repeat(var(--panels),minmax(0,1fr));max-width:none}
-  .paper-figure,.paper-table{font-size:10pt}
+  .paper-figure,.paper-table,.paper-table table{font-size:9pt}
   .copy-csv,.manual-csv{display:none}
 }
 
-.paper-table td sup{font-size:.72em;line-height:0;vertical-align:.45em}
+.paper-table td sup{font-size:.74em;line-height:0;vertical-align:.45em}
+
+/* A fraction of whole numbers uses the digits of the other cells. */
+.paper-table td .katex:has(.mfrac):not(:has(.mathnormal)){font-family:"Inter Digits",Inter,Arial,sans-serif;font-size:1.08em}
+
+.paper-table.graded :is(td,th):last-child{text-align:center}
+
+.paper-table.graded tr:has(.outside-reference) td:last-child{color:#b11324;font-weight:700}
 
 .paper-table td u{text-decoration-thickness:.11em;text-underline-offset:.16em}
 
-.paper-table td small{font-size:inherit;color:#767676}
+.paper-table td .fine{color:#767676}
 
 .paper-table :is(td.outside-allowance,.differs) {
   color: #b11324;

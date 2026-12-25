@@ -81,3 +81,12 @@ with open("comparison.csv", "w", newline="") as f:
     writer.writeheader()
     writer.writerows(reference)
 print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+
+for panel in ("fig8b", "fig8d"):  # in units of the mean without spin flip
+    with open(f"map-{panel}.json") as f:
+        paper = json.load(f)
+    readable = np.array(paper["mask"]) == ""
+    difference = (np.array(result["maps"][panel]["values"], float)
+                  - np.array(paper["values"], float))[readable]
+    print(f"Fig. 8({panel[-1]}): average difference {abs(difference).mean():.4f}, "
+          f"largest {abs(difference).max():.3f}")

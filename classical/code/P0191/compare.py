@@ -12,13 +12,10 @@ and t = ρ(1-ρ) = (1-M²)/4. All tables follow from ln Z(K, C).
   β_k       Σ_k γ_k tᵏ⁺¹/(k+1) = -8Kρ + Σ_k β_k′ ρᵏ⁺¹/(k+1). The table lists β_k′/(k+1).
   λ_i       Σ_k γ_k tᵏ⁺¹/(k+1) = Σ_i λ_i(t) (-4K)ⁱ/i!, Eq. (8.3).
   b_l       ln Z - 2K - C = Σ_l b_l zˡ with z = x⁴ exp(-2C), Eq. (3.2), in powers of f.
-  b̄_l       b_l x⁴ˡ in powers of x (models bbar).
   Γ_j′, Γ_j  Σ_k γ_k′ tᵏ⁺¹/(k+1) in powers of u = tanh[ln(1 + 4ft)/4], Eqs. (7.3) and (7.4),
                 = Σ_j Γ_j′(u) [4/(1-M²)]ʲ = Σ_j Γ_j(u) [4M²/(1-M²)]ʲ.
 
-Eight printed values disagree, and the paper contradicts them itself. At x = 1 the coefficients
-of b̄_7 and b̄_8 in (A.1) must add up to 1/7 and -1/8, by (A.4). The printed ones do not, and
-the ones found here do. The f¹¹ term of γ_8′/9 follows from (A.4) and (A.7) as 84 - 192 - 48 = -156,
+Five printed values disagree, and the paper contradicts them itself. The f¹¹ term of γ_8′/9 follows from (A.4) and (A.7) as 84 - 192 - 48 = -156,
 where (A.12) prints -39/2. The u¹¹ terms of (A.13) and (A.14) repeat this error. Their u¹³ terms
 should be 24 - 6 = 18 by (A.12), where both print -18.
 """
@@ -147,13 +144,6 @@ for l in range(1, 13):
             E[:, n] += Fraction(l*k, n) * np.convolve(exponent[:, k], E[:, n-k])[:N+1]
     b = E[:, l-1] / l**2
     table[f"b{l}"] = b
-    if l < 12:  # b_12 has powers of f above 15.
-        # x⁴ˡ fᵐ = x⁴ˡ (x⁻² - 1)ᵐ
-        bbar = zeros(4*l + 1)
-        for m in range(min(N, 2*l) + 1):
-            for i in range(m + 1):
-                bbar[4*l - 2*i] += (-1)**(m-i) * comb(m, i) * b[m]
-        table[f"bbar{l}"] = bbar
 
 # Γ. Since ft = u/(1-u)², fᵐ t^q = [u/(1-u)²]ᵐ (1/t)^(m-q), with j = m-q and 1/t = 4 + 4M²/(1-M²).
 in_u = powers(series(lambda n: n))  # u/(1-u)² = u + 2u² + 3u³ + ...

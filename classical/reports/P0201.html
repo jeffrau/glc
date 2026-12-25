@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>P0201 · Analysis of hyperscaling in the Ising model by the high-temperature series method · GLC</title>
-  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/site.css">
-  <script src="../../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../../assets/site.css?v=88e1dea2">
+  <script src="../../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,10 +50,10 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Second derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>3</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Second derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>27</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Fourth derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Control</td><td>6</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Fourth derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>24</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Second derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Control</td><td><a href="#table-2">3</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-3">Second derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Paired</td><td><a href="#table-3">27</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-12">Fourth derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Control</td><td><a href="#table-12">6</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#table-14">Fourth derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Paired</td><td><a href="#table-14">24</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -68,99 +68,99 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<figure class="paper-table" id="table-3">
+<figure class="paper-table graded" id="table-3">
   <figcaption>Second derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Second derivative · $u^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-3-row-3" data-row="3"><td>Square</td><td>1</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-4" data-row="4"><td>Square</td><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-5" data-row="5"><td>Square</td><td>3</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-6" data-row="6"><td>Square</td><td>4</td><td>12</td><td>12</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-7" data-row="7"><td>Square</td><td>5</td><td>−20</td><td>−20</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-8" data-row="8"><td>Square</td><td>6</td><td>44</td><td>44</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-9" data-row="9"><td>Square</td><td>7</td><td>−84</td><td>−84</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-10" data-row="10"><td>Square</td><td>8</td><td>188</td><td>188</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-11" data-row="11"><td>Square</td><td>9</td><td>−372</td><td>−372</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-23" data-row="23"><td>Simple cubic</td><td>1</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-24" data-row="24"><td>Simple cubic</td><td>2</td><td>6</td><td>6</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-25" data-row="25"><td>Simple cubic</td><td>3</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-26" data-row="26"><td>Simple cubic</td><td>4</td><td>30</td><td>30</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-27" data-row="27"><td>Simple cubic</td><td>5</td><td>−54</td><td>−54</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-28" data-row="28"><td>Simple cubic</td><td>6</td><td>318</td><td>318</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-29" data-row="29"><td>Simple cubic</td><td>7</td><td>−726</td><td>−726</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-30" data-row="30"><td>Simple cubic</td><td>8</td><td>3726</td><td>3726</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-31" data-row="31"><td>Simple cubic</td><td>9</td><td>−9718</td><td>−9718</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-43" data-row="43"><td>Four-dimensional simple cubic</td><td>1</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-44" data-row="44"><td>Four-dimensional simple cubic</td><td>2</td><td>8</td><td>8</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-45" data-row="45"><td>Four-dimensional simple cubic</td><td>3</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-46" data-row="46"><td>Four-dimensional simple cubic</td><td>4</td><td>56</td><td>56</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-47" data-row="47"><td>Four-dimensional simple cubic</td><td>5</td><td>−104</td><td>−104</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-48" data-row="48"><td>Four-dimensional simple cubic</td><td>6</td><td>1016</td><td>1016</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-49" data-row="49"><td>Four-dimensional simple cubic</td><td>7</td><td>−2408</td><td>−2408</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-50" data-row="50"><td>Four-dimensional simple cubic</td><td>8</td><td>24152</td><td>24152</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-3-row-51" data-row="51"><td>Four-dimensional simple cubic</td><td>9</td><td>−63784</td><td>−63784</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-3-row-3" data-row="3"><td>Square</td><td>1</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-4" data-row="4"><td>Square</td><td>2</td><td>4</td><td>4</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-5" data-row="5"><td>Square</td><td>3</td><td>−4</td><td>−4</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-6" data-row="6"><td>Square</td><td>4</td><td>12</td><td>12</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-7" data-row="7"><td>Square</td><td>5</td><td>−20</td><td>−20</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-8" data-row="8"><td>Square</td><td>6</td><td>44</td><td>44</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-9" data-row="9"><td>Square</td><td>7</td><td>−84</td><td>−84</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-10" data-row="10"><td>Square</td><td>8</td><td>188</td><td>188</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-11" data-row="11"><td>Square</td><td>9</td><td>−372</td><td>−372</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-23" data-row="23"><td>Simple cubic</td><td>1</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-24" data-row="24"><td>Simple cubic</td><td>2</td><td>6</td><td>6</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-25" data-row="25"><td>Simple cubic</td><td>3</td><td>−6</td><td>−6</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-26" data-row="26"><td>Simple cubic</td><td>4</td><td>30</td><td>30</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-27" data-row="27"><td>Simple cubic</td><td>5</td><td>−54</td><td>−54</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-28" data-row="28"><td>Simple cubic</td><td>6</td><td>318</td><td>318</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-29" data-row="29"><td>Simple cubic</td><td>7</td><td>−726</td><td>−726</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-30" data-row="30"><td>Simple cubic</td><td>8</td><td>3726</td><td>3726</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-31" data-row="31"><td>Simple cubic</td><td>9</td><td>−9718</td><td>−9718</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-43" data-row="43"><td>Four-dimensional simple cubic</td><td>1</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-44" data-row="44"><td>Four-dimensional simple cubic</td><td>2</td><td>8</td><td>8</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-45" data-row="45"><td>Four-dimensional simple cubic</td><td>3</td><td>−8</td><td>−8</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-46" data-row="46"><td>Four-dimensional simple cubic</td><td>4</td><td>56</td><td>56</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-47" data-row="47"><td>Four-dimensional simple cubic</td><td>5</td><td>−104</td><td>−104</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-48" data-row="48"><td>Four-dimensional simple cubic</td><td>6</td><td>1016</td><td>1016</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-49" data-row="49"><td>Four-dimensional simple cubic</td><td>7</td><td>−2408</td><td>−2408</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-50" data-row="50"><td>Four-dimensional simple cubic</td><td>8</td><td>24152</td><td>24152</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-3-row-51" data-row="51"><td>Four-dimensional simple cubic</td><td>9</td><td>−63784</td><td>−63784</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-14">
+<figure class="paper-table graded" id="table-14">
   <figcaption>Fourth derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Fourth derivative · $u^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-14-row-14" data-row="14"><td>Square</td><td>2</td><td>−12</td><td>−12</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-15" data-row="15"><td>Square</td><td>3</td><td>32</td><td>32</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-16" data-row="16"><td>Square</td><td>4</td><td>−132</td><td>−132</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-17" data-row="17"><td>Square</td><td>5</td><td>480</td><td>480</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-18" data-row="18"><td>Square</td><td>6</td><td>−1412</td><td>−1412</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-19" data-row="19"><td>Square</td><td>7</td><td>4032</td><td>4032</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-20" data-row="20"><td>Square</td><td>8</td><td>−11268</td><td>−11268</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-21" data-row="21"><td>Square</td><td>9</td><td>30272</td><td>30272</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-34" data-row="34"><td>Simple cubic</td><td>2</td><td>−18</td><td>−18</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-35" data-row="35"><td>Simple cubic</td><td>3</td><td>48</td><td>48</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-36" data-row="36"><td>Simple cubic</td><td>4</td><td>−306</td><td>−306</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-37" data-row="37"><td>Simple cubic</td><td>5</td><td>1296</td><td>1296</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-38" data-row="38"><td>Simple cubic</td><td>6</td><td>−6906</td><td>−6906</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-39" data-row="39"><td>Simple cubic</td><td>7</td><td>29088</td><td>29088</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-40" data-row="40"><td>Simple cubic</td><td>8</td><td>−131058</td><td>−131058</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-41" data-row="41"><td>Simple cubic</td><td>9</td><td>542304</td><td>542304</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-54" data-row="54"><td>Four-dimensional simple cubic</td><td>2</td><td>−24</td><td>−24</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-55" data-row="55"><td>Four-dimensional simple cubic</td><td>3</td><td>64</td><td>64</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-56" data-row="56"><td>Four-dimensional simple cubic</td><td>4</td><td>−552</td><td>−552</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-57" data-row="57"><td>Four-dimensional simple cubic</td><td>5</td><td>2496</td><td>2496</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-58" data-row="58"><td>Four-dimensional simple cubic</td><td>6</td><td>−19432</td><td>−19432</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-59" data-row="59"><td>Four-dimensional simple cubic</td><td>7</td><td>92544</td><td>92544</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-60" data-row="60"><td>Four-dimensional simple cubic</td><td>8</td><td>−674856</td><td>−674856</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-14-row-61" data-row="61"><td>Four-dimensional simple cubic</td><td>9</td><td>3290752</td><td>3290752</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-14-row-14" data-row="14"><td>Square</td><td>2</td><td>−12</td><td>−12</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-15" data-row="15"><td>Square</td><td>3</td><td>32</td><td>32</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-16" data-row="16"><td>Square</td><td>4</td><td>−132</td><td>−132</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-17" data-row="17"><td>Square</td><td>5</td><td>480</td><td>480</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-18" data-row="18"><td>Square</td><td>6</td><td>−1412</td><td>−1412</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-19" data-row="19"><td>Square</td><td>7</td><td>4032</td><td>4032</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-20" data-row="20"><td>Square</td><td>8</td><td>−11268</td><td>−11268</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-21" data-row="21"><td>Square</td><td>9</td><td>30272</td><td>30272</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-34" data-row="34"><td>Simple cubic</td><td>2</td><td>−18</td><td>−18</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-35" data-row="35"><td>Simple cubic</td><td>3</td><td>48</td><td>48</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-36" data-row="36"><td>Simple cubic</td><td>4</td><td>−306</td><td>−306</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-37" data-row="37"><td>Simple cubic</td><td>5</td><td>1296</td><td>1296</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-38" data-row="38"><td>Simple cubic</td><td>6</td><td>−6906</td><td>−6906</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-39" data-row="39"><td>Simple cubic</td><td>7</td><td>29088</td><td>29088</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-40" data-row="40"><td>Simple cubic</td><td>8</td><td>−131058</td><td>−131058</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-41" data-row="41"><td>Simple cubic</td><td>9</td><td>542304</td><td>542304</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-54" data-row="54"><td>Four-dimensional simple cubic</td><td>2</td><td>−24</td><td>−24</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-55" data-row="55"><td>Four-dimensional simple cubic</td><td>3</td><td>64</td><td>64</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-56" data-row="56"><td>Four-dimensional simple cubic</td><td>4</td><td>−552</td><td>−552</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-57" data-row="57"><td>Four-dimensional simple cubic</td><td>5</td><td>2496</td><td>2496</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-58" data-row="58"><td>Four-dimensional simple cubic</td><td>6</td><td>−19432</td><td>−19432</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-59" data-row="59"><td>Four-dimensional simple cubic</td><td>7</td><td>92544</td><td>92544</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-60" data-row="60"><td>Four-dimensional simple cubic</td><td>8</td><td>−674856</td><td>−674856</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-14-row-61" data-row="61"><td>Four-dimensional simple cubic</td><td>9</td><td>3290752</td><td>3290752</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="controls">
     <h2>Controls</h2>
     <p>These checks do not establish a linked-cluster result.</p>
-<figure class="paper-table" id="table-2">
+<figure class="paper-table graded" id="table-2">
   <figcaption>Second derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Second derivative · $u^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>Simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-42" data-row="42"><td>Four-dimensional simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>Four-dimensional simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-12">
+<figure class="paper-table graded" id="table-12">
   <figcaption>Fourth derivative · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">u^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Fourth derivative · $u^n$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-12-row-12" data-row="12"><td>Square</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-12-row-13" data-row="13"><td>Square</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-12-row-32" data-row="32"><td>Simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-12-row-33" data-row="33"><td>Simple cubic</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-12-row-52" data-row="52"><td>Four-dimensional simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-12-row-53" data-row="53"><td>Four-dimensional simple cubic</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-12-row-12" data-row="12"><td>Square</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-12-row-13" data-row="13"><td>Square</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-12-row-32" data-row="32"><td>Simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-12-row-33" data-row="33"><td>Simple cubic</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-12-row-52" data-row="52"><td>Four-dimensional simple cubic</td><td>0</td><td>1</td><td>1</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-12-row-53" data-row="53"><td>Four-dimensional simple cubic</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Second and fourth density derivatives. At half density the inverse response and fourth derivative of the potential follow from the second and fourth uniform cumulants. Compare the printed brackets in two, three and four dimensions. The full density dependence and arbitrary dimension are outside these specializations. </summary>
+      <summary><span class="role">Paired · </span>Second and fourth density derivatives. At half density the inverse response and fourth derivative of the potential follow from the second and fourth uniform cumulants. Compare the printed brackets in two, three and four dimensions. The full density dependence and arbitrary dimension are outside these specializations. </summary>
       <p class="pub">Eqs. (2.11)–(2.14)</p>
     </details>
   </section>

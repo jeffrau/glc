@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DHF065 · Instabilities of spin-1 Kitaev spin liquid phase in presence of single-ion anisotropies · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,12 +50,12 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Ground-state energy</td><td>Paired</td><td>12</td><td>1</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Ground-state energy</td><td>Paired</td><td>4</td><td>4</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Excited-state occupation</td><td>Dependent check</td><td>12</td><td>1</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Excited-state occupation</td><td>Dependent check</td><td>4</td><td>4</td></tr>
-  <tr id="coverage-row-5" data-row="5"><td>Ground-state energy</td><td>Paired</td><td>2</td><td>1</td></tr>
-  <tr id="coverage-row-6" data-row="6"><td>Excited-state occupation</td><td>Dependent check</td><td>2</td><td>1</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Ground-state energy</a></td><td>Paired</td><td><a href="#table-2">12</a></td><td>1</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-6">Ground-state energy</a></td><td>Paired</td><td><a href="#table-6">4</a></td><td>4</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-10">Excited-state occupation</a></td><td>Dependent check</td><td><a href="#table-10">12</a></td><td>1</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#table-14">Excited-state occupation</a></td><td>Dependent check</td><td><a href="#table-14">4</a></td><td>4</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td><a href="#table-26">Ground-state energy</a></td><td>Paired</td><td><a href="#table-26">2</a></td><td>1</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td><a href="#table-36">Excited-state occupation</a></td><td>Dependent check</td><td><a href="#table-36">2</a></td><td>1</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -80,95 +80,95 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Ground-state energy. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Ground-state energy">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Axial</td><td>2</td><td>−0.500000000000<small>000</small></td><td>−0.5</td><td>0</td><td>3 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>Axial</td><td>4</td><td>0.375000000000<small>000</small></td><td>0.375</td><td>0</td><td>2.7499999999999998 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>Axial</td><td>6</td><td>−0.625000000000<small>000</small></td><td>−0.625</td><td>0</td><td>3.25 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>Axial</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.36<span class="differs">13281</span>25000<small>00</small></td><td>1.36<u>91406</u>25000</td><td>0.0078125</td><td>4.72265625 × 10<sup>−12</sup></td><td>outside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>Trigonal</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>Trigonal</td><td>2</td><td>−0.333333333333<small>333</small></td><td>−0.333333333333<small>33337</small></td><td>−3.8858 × 10<sup>−16</sup></td><td>2.666666666666666 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>Trigonal</td><td>3</td><td>0</td><td><small>8.470410251899698 × 10<sup>−22</sup></small></td><td>8.4704 × 10<sup>−22</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>Trigonal</td><td>4</td><td>7.7160493827<small>08</small> × 10<sup>−2</sup></td><td>7.7160493827<small>16052</small> × 10<sup>−2</sup></td><td>8.0519 × 10<sup>−14</sup></td><td>2.15432098765416 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>Trigonal</td><td>5</td><td>0</td><td><small>4.8144532132917385 × 10<sup>−20</sup></small></td><td>4.8145 × 10<sup>−20</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-23" data-row="23"><td>Trigonal</td><td>6</td><td>−3.1035665294<small>80</small> × 10<sup>−2</sup></td><td>−3.1035665294<small>92457</small> × 10<sup>−2</sup></td><td>−1.2457 × 10<sup>−13</sup></td><td>2.0620713305896 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>Trigonal</td><td>7</td><td>2.746659553<small>923</small> × 10<sup>−3</sup></td><td>2.746659553<small>9297894</small> × 10<sup>−3</sup></td><td>6.7893 × 10<sup>−15</sup></td><td>2.005493319107846 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>Trigonal</td><td>8</td><td>2.5107742880<small>85</small> × 10<sup>−2</sup></td><td>2.5107742880<small>912467</small> × 10<sup>−2</sup></td><td>6.2467 × 10<sup>−14</sup></td><td>2.0502154857616997 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Axial</td><td>2</td><td>−0.500000000000<span class="fine">000</span></td><td>−0.5</td><td>0</td><td>3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Axial</td><td>4</td><td>0.375000000000<span class="fine">000</span></td><td>0.375</td><td>0</td><td>2.7 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Axial</td><td>6</td><td>−0.625000000000<span class="fine">000</span></td><td>−0.625</td><td>0</td><td>3.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Axial</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.36<span class="differs">13281</span>25000<span class="fine">00</span></td><td>1.36<u>91406</u>25000</td><td>0.0078125</td><td>4.7 × 10<sup>−12</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>Trigonal</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Trigonal</td><td>2</td><td>−0.333333333333<span class="fine">333</span></td><td>−0.333333333333<span class="fine">33337</span></td><td>−3.8858 × 10<sup>−16</sup></td><td>2.7 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Trigonal</td><td>3</td><td>0</td><td><span class="fine">8.470410251899698 × 10<sup>−22</sup></span></td><td>8.4704 × 10<sup>−22</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Trigonal</td><td>4</td><td>7.7160493827<span class="fine">08</span> × 10<sup>−2</sup></td><td>7.7160493827<span class="fine">16052</span> × 10<sup>−2</sup></td><td>8.0519 × 10<sup>−14</sup></td><td>2.2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Trigonal</td><td>5</td><td>0</td><td><span class="fine">4.8144532132917385 × 10<sup>−20</sup></span></td><td>4.8145 × 10<sup>−20</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>Trigonal</td><td>6</td><td>−3.1035665294<span class="fine">80</span> × 10<sup>−2</sup></td><td>−3.1035665294<span class="fine">92457</span> × 10<sup>−2</sup></td><td>−1.2457 × 10<sup>−13</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Trigonal</td><td>7</td><td>2.746659553<span class="fine">923</span> × 10<sup>−3</sup></td><td>2.746659553<span class="fine">9297894</span> × 10<sup>−3</sup></td><td>6.7893 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Trigonal</td><td>8</td><td>2.5107742880<span class="fine">85</span> × 10<sup>−2</sup></td><td>2.5107742880<span class="fine">912467</span> × 10<sup>−2</sup></td><td>6.2467 × 10<sup>−14</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-6">
+<figure class="paper-table graded" id="table-6">
   <figcaption>Ground-state energy. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Ground-state energy">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-6-row-6" data-row="6"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">−3.4<span class="differs">0995279</span>94<span class="differs">82</span><small>53</small></td><td>−3.4<u>6073404</u>94<u>79</u><small>1665</small></td><td>−0.050781</td><td>8.81990559896506 × 10<sup>−12</sup></td><td>outside</td></tr>
-  <tr id="table-6-row-7" data-row="7"><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">9.<span class="differs">316</span>6<span class="differs">981449</span>7<small>736</small></td><td>9.<u>559</u>6<u>056337</u>7<small>0978</small></td><td>0.24291</td><td>2.0633396289954722 × 10<sup>−11</sup></td><td>outside</td></tr>
-  <tr id="table-6-row-8" data-row="8"><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2<span class="differs">7</span>.0<span class="differs">1</span>6<span class="differs">0</span>9<span class="differs">301272</span><small>70</small></td><td>−2<u>8</u>.0<u>5</u>6<u>5</u>9<u>023135</u><small>7774</small></td><td>−1.0405</td><td>5.6032186025454 × 10<sup>−11</sup></td><td>outside</td></tr>
-  <tr id="table-6-row-9" data-row="9"><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">8<span class="differs">1</span>.<span class="differs">8162037114</span><small>470</small></td><td>8<u>6</u>.<u>0531944322</u><small>242</small></td><td>4.237</td><td>1.65632407422894 × 10<sup>−10</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-6-row-6" data-row="6"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">−3.4<span class="differs">0995279</span>94<span class="differs">82</span><span class="fine">53</span></td><td>−3.4<u>6073404</u>94<u>79</u><span class="fine">1665</span></td><td>−0.050781</td><td>8.8 × 10<sup>−12</sup></td><td>✗</td></tr>
+  <tr id="table-6-row-7" data-row="7"><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">9.<span class="differs">316</span>6<span class="differs">981449</span>7<span class="fine">736</span></td><td>9.<u>559</u>6<u>056337</u>7<span class="fine">0978</span></td><td>0.24291</td><td>2.1 × 10<sup>−11</sup></td><td>✗</td></tr>
+  <tr id="table-6-row-8" data-row="8"><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2<span class="differs">7</span>.0<span class="differs">1</span>6<span class="differs">0</span>9<span class="differs">301272</span><span class="fine">70</span></td><td>−2<u>8</u>.0<u>5</u>6<u>5</u>9<u>023135</u><span class="fine">7774</span></td><td>−1.0405</td><td>5.6 × 10<sup>−11</sup></td><td>✗</td></tr>
+  <tr id="table-6-row-9" data-row="9"><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">8<span class="differs">1</span>.<span class="differs">8162037114</span><span class="fine">470</span></td><td>8<u>6</u>.<u>0531944322</u><span class="fine">242</span></td><td>4.237</td><td>1.7 × 10<sup>−10</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-26">
+<figure class="paper-table graded" id="table-26">
   <figcaption>Ground-state energy. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Ground-state energy">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-26-row-26" data-row="26"><td>9</td><td>−8.684413923<small>255</small> × 10<sup>−3</sup></td><td>−8.684413923<small>260843</small> × 10<sup>−3</sup></td><td>−5.8425 × 10<sup>−15</sup></td><td>2.01736882784651 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-26-row-27" data-row="27"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">−4.<span class="differs">1507009478</span><small>19</small> × 10<sup>−2</sup></td><td>−4.<u>3919267200</u><small>583305</small> × 10<sup>−2</sup></td><td>−0.0024123</td><td>2.08301401895638 × 10<sup>−12</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-26-row-26" data-row="26"><td>9</td><td>−8.684413923<span class="fine">255</span> × 10<sup>−3</sup></td><td>−8.684413923<span class="fine">260843</span> × 10<sup>−3</sup></td><td>−5.8425 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-26-row-27" data-row="27"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">−4.<span class="differs">1507009478</span><span class="fine">19</span> × 10<sup>−2</sup></td><td>−4.<u>3919267200</u><span class="fine">583305</span> × 10<sup>−2</sup></td><td>−0.0024123</td><td>2.1 × 10<sup>−12</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="derived">
     <h2>Dependent checks</h2>
     <p>These reuse the series above and add no independent comparisons.</p>
-<figure class="paper-table" id="table-10">
+<figure class="paper-table graded" id="table-10">
   <figcaption>Excited-state occupation. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Excited-state occupation">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Axial</td><td>2</td><td>0.500000000000<small>000</small></td><td>0.5</td><td>0</td><td>3 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-11" data-row="11"><td>Axial</td><td>4</td><td>−1.125000000000<small>00</small></td><td>−1.125</td><td>0</td><td>4.25 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-12" data-row="12"><td>Axial</td><td>6</td><td>3.125000000000<small>00</small></td><td>3.125</td><td>0</td><td>8.25 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-13" data-row="13"><td>Axial</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−9.5<span class="differs">292968</span>7500<small>000</small></td><td>−9.5<u>839843</u>7500</td><td>−0.054688</td><td>2.105859375 × 10<sup>−11</sup></td><td>outside</td></tr>
-  <tr id="table-10-row-28" data-row="28"><td>Trigonal</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-29" data-row="29"><td>Trigonal</td><td>2</td><td>0.333333333333<small>3333</small></td><td>0.333333333333<small>33337</small></td><td>5.5511 × 10<sup>−17</sup></td><td>2.6666666666666663 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-30" data-row="30"><td>Trigonal</td><td>3</td><td>0</td><td><small>−1.6940820503799396 × 10<sup>−21</sup></small></td><td>−1.6941 × 10<sup>−21</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-31" data-row="31"><td>Trigonal</td><td>4</td><td>−0.231481481482<small>4</small></td><td>−0.231481481481<small>48157</small></td><td>9.1843 × 10<sup>−13</sup></td><td>2.4629629629648 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-32" data-row="32"><td>Trigonal</td><td>5</td><td>0</td><td><small>−1.9257812853166954 × 10<sup>−19</sup></small></td><td>−1.9258 × 10<sup>−19</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-33" data-row="33"><td>Trigonal</td><td>6</td><td>0.155178326474<small>7</small></td><td>0.155178326474<small>62285</small></td><td>−7.7161 × 10<sup>−14</sup></td><td>2.3103566529494 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-34" data-row="34"><td>Trigonal</td><td>7</td><td>−1.6479957323<small>50</small> × 10<sup>−2</sup></td><td>−1.6479957323<small>578737</small> × 10<sup>−2</sup></td><td>−7.8736 × 10<sup>−14</sup></td><td>2.032959914647 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-35" data-row="35"><td>Trigonal</td><td>8</td><td>−0.175754200165<small>5</small></td><td>−0.175754200166<small>38726</small></td><td>−8.8726 × 10<sup>−13</sup></td><td>2.3515084003309997 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Axial</td><td>2</td><td>0.500000000000<span class="fine">000</span></td><td>0.5</td><td>0</td><td>3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-11" data-row="11"><td>Axial</td><td>4</td><td>−1.125000000000<span class="fine">00</span></td><td>−1.125</td><td>0</td><td>4.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-12" data-row="12"><td>Axial</td><td>6</td><td>3.125000000000<span class="fine">00</span></td><td>3.125</td><td>0</td><td>8.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-13" data-row="13"><td>Axial</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−9.5<span class="differs">292968</span>7500<span class="fine">000</span></td><td>−9.5<u>839843</u>7500</td><td>−0.054688</td><td>2.1 × 10<sup>−11</sup></td><td>✗</td></tr>
+  <tr id="table-10-row-28" data-row="28"><td>Trigonal</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-29" data-row="29"><td>Trigonal</td><td>2</td><td>0.333333333333<span class="fine">3333</span></td><td>0.333333333333<span class="fine">33337</span></td><td>5.5511 × 10<sup>−17</sup></td><td>2.7 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-30" data-row="30"><td>Trigonal</td><td>3</td><td>0</td><td><span class="fine">−1.6940820503799396 × 10<sup>−21</sup></span></td><td>−1.6941 × 10<sup>−21</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-31" data-row="31"><td>Trigonal</td><td>4</td><td>−0.231481481482<span class="fine">4</span></td><td>−0.231481481481<span class="fine">48157</span></td><td>9.1843 × 10<sup>−13</sup></td><td>2.5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-32" data-row="32"><td>Trigonal</td><td>5</td><td>0</td><td><span class="fine">−1.9257812853166954 × 10<sup>−19</sup></span></td><td>−1.9258 × 10<sup>−19</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-33" data-row="33"><td>Trigonal</td><td>6</td><td>0.155178326474<span class="fine">7</span></td><td>0.155178326474<span class="fine">62285</span></td><td>−7.7161 × 10<sup>−14</sup></td><td>2.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-34" data-row="34"><td>Trigonal</td><td>7</td><td>−1.6479957323<span class="fine">50</span> × 10<sup>−2</sup></td><td>−1.6479957323<span class="fine">578737</span> × 10<sup>−2</sup></td><td>−7.8736 × 10<sup>−14</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-35" data-row="35"><td>Trigonal</td><td>8</td><td>−0.175754200165<span class="fine">5</span></td><td>−0.175754200166<span class="fine">38726</span></td><td>−8.8726 × 10<sup>−13</sup></td><td>2.4 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-14">
+<figure class="paper-table graded" id="table-14">
   <figcaption>Excited-state occupation. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Excited-state occupation">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-14-row-14" data-row="14"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">3<span class="differs">0</span>.<span class="differs">68957519</span>53<span class="differs">3</span><small>48</small></td><td>3<u>1</u>.<u>14660644</u>53<u>1</u><small>25</small></td><td>0.45703</td><td>6.33791503906696 × 10<sup>−11</sup></td><td>outside</td></tr>
-  <tr id="table-14-row-15" data-row="15"><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−10<span class="differs">2</span>.<span class="differs">483</span>6<span class="differs">795948</span><small>31</small></td><td>−10<u>5</u>.<u>155</u>6<u>619714</u><small>8075</small></td><td>−2.672</td><td>2.06967359189662 × 10<sup>−10</sup></td><td>outside</td></tr>
-  <tr id="table-14-row-16" data-row="16"><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">3<span class="differs">51</span>.<span class="differs">2092091650</span><small>77</small></td><td>3<u>64</u>.<u>7356730076</u><small>5103</small></td><td>13.526</td><td>7.044184183301541 × 10<sup>−10</sup></td><td>outside</td></tr>
-  <tr id="table-14-row-17" data-row="17"><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">−12<span class="differs">27</span>.<span class="differs">243055669</span><small>77</small></td><td>−12<u>90</u>.<u>797916483</u><small>363</small></td><td>−63.555</td><td>2.45648611133954 × 10<sup>−9</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-14-row-14" data-row="14"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">3<span class="differs">0</span>.<span class="differs">68957519</span>53<span class="differs">3</span><span class="fine">48</span></td><td>3<u>1</u>.<u>14660644</u>53<u>1</u><span class="fine">25</span></td><td>0.45703</td><td>6.3 × 10<sup>−11</sup></td><td>✗</td></tr>
+  <tr id="table-14-row-15" data-row="15"><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−10<span class="differs">2</span>.<span class="differs">483</span>6<span class="differs">795948</span><span class="fine">31</span></td><td>−10<u>5</u>.<u>155</u>6<u>619714</u><span class="fine">8075</span></td><td>−2.672</td><td>2.1 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-14-row-16" data-row="16"><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">3<span class="differs">51</span>.<span class="differs">2092091650</span><span class="fine">77</span></td><td>3<u>64</u>.<u>7356730076</u><span class="fine">5103</span></td><td>13.526</td><td>7 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-14-row-17" data-row="17"><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">−12<span class="differs">27</span>.<span class="differs">243055669</span><span class="fine">77</span></td><td>−12<u>90</u>.<u>797916483</u><span class="fine">363</span></td><td>−63.555</td><td>2.5 × 10<sup>−9</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-36">
+<figure class="paper-table graded" id="table-36">
   <figcaption>Excited-state occupation. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Excited-state occupation">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-36-row-36" data-row="36"><td>9</td><td>6.9475311386<small>01</small> × 10<sup>−2</sup></td><td>6.9475311386<small>08674</small> × 10<sup>−2</sup></td><td>7.6744 × 10<sup>−14</sup></td><td>2.13895062277202 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-36-row-37" data-row="37"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.3<span class="differs">7356</span>3<span class="differs">0853</span>0<span class="differs">2</span><small>6</small></td><td>0.3<u>9527</u>3<u>4048</u>0<u>5</u><small>24975</small></td><td>0.02171</td><td>2.7471261706052 × 10<sup>−12</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-36-row-36" data-row="36"><td>9</td><td>6.9475311386<span class="fine">01</span> × 10<sup>−2</sup></td><td>6.9475311386<span class="fine">08674</span> × 10<sup>−2</sup></td><td>7.6744 × 10<sup>−14</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-36-row-37" data-row="37"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.3<span class="differs">7356</span>3<span class="differs">0853</span>0<span class="differs">2</span><span class="fine">6</span></td><td>0.3<u>9527</u>3<u>4048</u>0<u>5</u><span class="fine">24975</span></td><td>0.02171</td><td>2.7 × 10<sup>−12</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Ground energy and excited-state occupation per site for axial and trigonal anisotropy through eighth order.</summary>
+      <summary><span class="role">Paired · </span>Ground energy and excited-state occupation per site for axial and trigonal anisotropy through eighth order.</summary>
       <p class="pub">Preprint v1, Table I, columns a–d</p>
     </details>
     <details id="result-2">
-      <summary><span>Paired · </span>Axial energy and occupation through power sixteen, corresponding to rows one through eight in columns c and d.</summary>
+      <summary><span class="role">Paired · </span>Axial energy and occupation through power sixteen, corresponding to rows one through eight in columns c and d.</summary>
       <p class="pub">Preprint v1, Table I, columns c and d</p>
     </details>
     <details id="result-3">
-      <summary><span>Paired · </span>Trigonal energy and the corresponding occupation calculated by differentiation at powers nine and ten.</summary>
+      <summary><span class="role">Paired · </span>Trigonal energy and the corresponding occupation calculated by differentiation at powers nine and ten.</summary>
       <p class="pub">Preprint v1, Table I, columns a and b</p>
     </details>
   </section>

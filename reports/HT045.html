@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>HT045 · The spin 1/2 XY model. III. Analysis of high temperature series expansions of some thermodynamic quantities in two dimensions · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,8 +50,8 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Second spatial moment</td><td>Paired</td><td>16</td><td>2</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Fourth spatial moment</td><td>Paired</td><td>16</td><td>5</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Second spatial moment</a></td><td>Paired</td><td><a href="#table-2">16</a></td><td>2</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-10">Fourth spatial moment</a></td><td>Paired</td><td><a href="#table-10">16</a></td><td>5</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -66,55 +66,55 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Second spatial moment. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Second spatial moment">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>Square</td><td>2</td><td>8</td><td>8.0</td><td>0</td><td>8 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>Square</td><td>3</td><td>19.3333333</td><td>19.3333333<small>33333336</small></td><td>3.3333 × 10<sup>−8</sup></td><td>1.0193333333 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>Square</td><td>4</td><td>36</td><td>36.0</td><td>0</td><td>3.6 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>Square</td><td>5</td><td>57.94166667</td><td>57.94166666<small>666666</small></td><td>−3.3333 × 10<sup>−9</sup></td><td>1.5794166667 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>Square</td><td>6</td><td>84.28888889</td><td>84.28888888<small>88889</small></td><td>−1.1111 × 10<sup>−9</sup></td><td>1.8428888889 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>Square</td><td>7</td><td>113.179266</td><td>113.179265<small>87301588</small></td><td>−1.2698 × 10<sup>−7</sup></td><td>1.0113179266 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>Square</td><td>8</td><td>143.175794</td><td>143.175793<small>6507936</small></td><td>−3.4921 × 10<sup>−7</sup></td><td>1.0143175794 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>Triangular</td><td>2</td><td>18</td><td>18.0</td><td>0</td><td>1.8 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>Triangular</td><td>3</td><td>70</td><td>70.0</td><td>0</td><td>7.000000000000001 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>Triangular</td><td>4</td><td>215.25</td><td>215.25</td><td>0</td><td>2.1525 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>Triangular</td><td>5</td><td>572.0875</td><td>572.0875000<small>000001</small></td><td>1.1369 × 10<sup>−13</sup></td><td>5.720875 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-23" data-row="23"><td>Triangular</td><td>6</td><td>1373.825</td><td>1373.8249999<small>999998</small></td><td>−2.2737 × 10<sup>−13</sup></td><td>1.3738250000000002 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>Triangular</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">3059.84<span class="differs">19</span></td><td>3059.84<u>21</u><small>1309524</small></td><td>2.131 × 10<sup>−4</sup></td><td>1.0030598419 × 10<sup>−4</sup></td><td>outside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>Triangular</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">6432.1<span class="differs">197</span></td><td>6432.1<u>203</u><small>86904763</small></td><td>6.869 × 10<sup>−4</sup></td><td>1.0064321197 × 10<sup>−4</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Square</td><td>2</td><td>8</td><td>8.0</td><td>0</td><td>8 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Square</td><td>3</td><td>19.3333333</td><td>19.3333333<span class="fine">33333336</span></td><td>3.3333 × 10<sup>−8</sup></td><td>1 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Square</td><td>4</td><td>36</td><td>36.0</td><td>0</td><td>3.6 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Square</td><td>5</td><td>57.94166667</td><td>57.94166666<span class="fine">666666</span></td><td>−3.3333 × 10<sup>−9</sup></td><td>1.6 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Square</td><td>6</td><td>84.28888889</td><td>84.28888888<span class="fine">88889</span></td><td>−1.1111 × 10<sup>−9</sup></td><td>1.8 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>Square</td><td>7</td><td>113.179266</td><td>113.179265<span class="fine">87301588</span></td><td>−1.2698 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Square</td><td>8</td><td>143.175794</td><td>143.175793<span class="fine">6507936</span></td><td>−3.4921 × 10<sup>−7</sup></td><td>1 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>Triangular</td><td>2</td><td>18</td><td>18.0</td><td>0</td><td>1.8 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>Triangular</td><td>3</td><td>70</td><td>70.0</td><td>0</td><td>7 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>Triangular</td><td>4</td><td>215.25</td><td>215.25</td><td>0</td><td>2.2 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>Triangular</td><td>5</td><td>572.0875</td><td>572.0875000<span class="fine">000001</span></td><td>1.1369 × 10<sup>−13</sup></td><td>5.7 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>Triangular</td><td>6</td><td>1373.825</td><td>1373.8249999<span class="fine">999998</span></td><td>−2.2737 × 10<sup>−13</sup></td><td>1.4 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>Triangular</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">3059.84<span class="differs">19</span></td><td>3059.84<u>21</u><span class="fine">1309524</span></td><td>2.131 × 10<sup>−4</sup></td><td>1 × 10<sup>−4</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Triangular</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">6432.1<span class="differs">197</span></td><td>6432.1<u>203</u><span class="fine">86904763</span></td><td>6.869 × 10<sup>−4</sup></td><td>1 × 10<sup>−4</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-10">
+<figure class="paper-table graded" id="table-10">
   <figcaption>Fourth spatial moment. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Fourth spatial moment">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-11" data-row="11"><td>Square</td><td>2</td><td>24</td><td>24.0</td><td>0</td><td>2.4 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-12" data-row="12"><td>Square</td><td>3</td><td>115.3333333</td><td>115.3333333<small>3333333</small></td><td>3.3333 × 10<sup>−8</sup></td><td>1.1153333333 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-13" data-row="13"><td>Square</td><td>4</td><td>364</td><td>364.0</td><td>0</td><td>3.64 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-14" data-row="14"><td>Square</td><td>5</td><td>897.9416667</td><td>897.9416666<small>666666</small></td><td>−3.3333 × 10<sup>−8</sup></td><td>1.8979416667000002 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-15" data-row="15"><td>Square</td><td>6</td><td>1874.288889</td><td>1874.288888<small>888889</small></td><td>−1.1111 × 10<sup>−7</sup></td><td>1.1874288889 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-16" data-row="16"><td>Square</td><td>7</td><td>3460.3158</td><td>3460.3157<small>738095238</small></td><td>−2.619 × 10<sup>−5</sup></td><td>1.0034603158 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-17" data-row="17"><td>Square</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">5815.37<span class="differs">5</span>6</td><td>5815.37<u>4</u>6<small>03174605</small></td><td>−9.9683 × 10<sup>−4</sup></td><td>1.0058153756 × 10<sup>−4</sup></td><td>outside</td></tr>
-  <tr id="table-10-row-26" data-row="26"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-27" data-row="27"><td>Triangular</td><td>2</td><td>54</td><td>54.0</td><td>0</td><td>5.4 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-28" data-row="28"><td>Triangular</td><td>3</td><td>394</td><td>393.99999999<small>999994</small></td><td>−5.6843 × 10<sup>−14</sup></td><td>3.94 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-29" data-row="29"><td>Triangular</td><td>4</td><td>1961.25</td><td>1961.25</td><td>0</td><td>1.9612500000000002 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-30" data-row="30"><td>Triangular</td><td>5</td><td class="outside-reference" title="Red digits differ from the underlined ones">7776.<span class="differs">31875</span></td><td>7776.<u>28749</u>9<small>9999985</small></td><td>−0.03125</td><td>7.776318750000001 × 10<sup>−7</sup></td><td>outside</td></tr>
-  <tr id="table-10-row-31" data-row="31"><td>Triangular</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">26369.<span class="differs">5</span></td><td>26369.<u>3</u><small>25000000008</small></td><td>−0.175</td><td>0.10000263695</td><td>outside</td></tr>
-  <tr id="table-10-row-32" data-row="32"><td>Triangular</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">7964<span class="differs">5</span>.<span class="differs">4</span></td><td>7964<u>4</u>.<u>9</u><small>5282738094</small></td><td>−0.44717</td><td>0.10000796454000001</td><td>outside</td></tr>
-  <tr id="table-10-row-33" data-row="33"><td>Triangular</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">21995<span class="differs">6</span></td><td>21995<u>4</u><small>.78824404767</small></td><td>−1.2118</td><td>1.0000219956</td><td>outside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Square</td><td>1</td><td>2</td><td>2.0</td><td>0</td><td>2 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-11" data-row="11"><td>Square</td><td>2</td><td>24</td><td>24.0</td><td>0</td><td>2.4 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-12" data-row="12"><td>Square</td><td>3</td><td>115.3333333</td><td>115.3333333<span class="fine">3333333</span></td><td>3.3333 × 10<sup>−8</sup></td><td>1.1 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-13" data-row="13"><td>Square</td><td>4</td><td>364</td><td>364.0</td><td>0</td><td>3.6 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-14" data-row="14"><td>Square</td><td>5</td><td>897.9416667</td><td>897.9416666<span class="fine">666666</span></td><td>−3.3333 × 10<sup>−8</sup></td><td>1.9 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-15" data-row="15"><td>Square</td><td>6</td><td>1874.288889</td><td>1874.288888<span class="fine">888889</span></td><td>−1.1111 × 10<sup>−7</sup></td><td>1.2 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-16" data-row="16"><td>Square</td><td>7</td><td>3460.3158</td><td>3460.3157<span class="fine">738095238</span></td><td>−2.619 × 10<sup>−5</sup></td><td>1 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-17" data-row="17"><td>Square</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">5815.37<span class="differs">5</span>6</td><td>5815.37<u>4</u>6<span class="fine">03174605</span></td><td>−9.9683 × 10<sup>−4</sup></td><td>1 × 10<sup>−4</sup></td><td>✗</td></tr>
+  <tr id="table-10-row-26" data-row="26"><td>Triangular</td><td>1</td><td>3</td><td>3.0</td><td>0</td><td>3 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-27" data-row="27"><td>Triangular</td><td>2</td><td>54</td><td>54.0</td><td>0</td><td>5.4 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-28" data-row="28"><td>Triangular</td><td>3</td><td>394</td><td>393.99999999<span class="fine">999994</span></td><td>−5.6843 × 10<sup>−14</sup></td><td>3.9 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-29" data-row="29"><td>Triangular</td><td>4</td><td>1961.25</td><td>1961.25</td><td>0</td><td>2 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-30" data-row="30"><td>Triangular</td><td>5</td><td class="outside-reference" title="Red digits differ from the underlined ones">7776.<span class="differs">31875</span></td><td>7776.<u>28749</u>9<span class="fine">9999985</span></td><td>−0.03125</td><td>7.8 × 10<sup>−7</sup></td><td>✗</td></tr>
+  <tr id="table-10-row-31" data-row="31"><td>Triangular</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">26369.<span class="differs">5</span></td><td>26369.<u>3</u><span class="fine">25000000008</span></td><td>−0.175</td><td>0.1</td><td>✗</td></tr>
+  <tr id="table-10-row-32" data-row="32"><td>Triangular</td><td>7</td><td class="outside-reference" title="Red digits differ from the underlined ones">7964<span class="differs">5</span>.<span class="differs">4</span></td><td>7964<u>4</u>.<u>9</u><span class="fine">5282738094</span></td><td>−0.44717</td><td>0.1</td><td>✗</td></tr>
+  <tr id="table-10-row-33" data-row="33"><td>Triangular</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">21995<span class="differs">6</span></td><td>21995<u>4</u><span class="fine">.78824404767</span></td><td>−1.2118</td><td>1</td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Second and fourth spatial moments of transverse correlations on square and triangular lattices</summary>
+      <summary><span class="role">Paired · </span>Second and fourth spatial moments of transverse correlations on square and triangular lattices</summary>
       <p class="pub">Eq. [1.6], Sec. 5 and Appendix Tables A1–A2</p>
     </details>
   </section>

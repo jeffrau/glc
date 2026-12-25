@@ -31,6 +31,7 @@ if (outline && matchMedia("(max-width: 800px)").matches) outline.open = false;
 
 // Tables show −4.1 × 10⁻⁵ with a raised power. A CSV file needs -4.1e-5.
 function csvNumber(text) {
+    if (text === "✓" || text === "✗") return text === "✓" ? "yes" : "no";
     return text.replace(/^(−?)(\d*\.?\d+)(?: × 10\^(−?\d+))?$/, (_, sign, mantissa, power) =>
         (sign && "-") + mantissa + (power ? "e" + power.replace("−", "-") : ""));
 }

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>P0072 · Abundance of Hard-Hexagon Crystals in the Quantum Pyrochlore Antiferromagnet · GLC</title>
-  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/site.css">
-  <script src="../../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../../assets/site.css?v=88e1dea2">
+  <script src="../../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,10 +50,10 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table I · Ground-state energy per spin</td><td>Paired</td><td>6</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Fig. 2(a) · Pyrochlore hexagons, S = ½</td><td>Paired</td><td>53</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Table S4 · Energy per strong bond</td><td>Paired</td><td>6</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Table S4 · Energy per weak bond</td><td>Paired</td><td>3</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Table I · Ground-state energy per spin</a></td><td>Paired</td><td><a href="#table-2">6</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#figure-8">Fig. 2(a) · Pyrochlore hexagons, S = ½</a></td><td>Paired</td><td><a href="#table-8">53</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-61">Table S4 · Energy per strong bond</a></td><td>Paired</td><td><a href="#table-61">6</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#table-65">Table S4 · Energy per weak bond</a></td><td>Paired</td><td><a href="#table-65">3</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -176,106 +176,106 @@
   </section>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Table I · Ground-state energy per spin.</figcaption>
   <div class="table-wrap"><table aria-label="Table I · Ground-state energy per spin">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Pyrochlore, S = ½</td><td>2</td><td>−0.4917</td><td>−0.4916<small>504619487813</small></td><td>4.9538 × 10<sup>−5</sup></td><td>5.0000209834 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>Modified ruby, S = ½</td><td>2</td><td>−0.492</td><td>−0.491<small>6504619487813</small></td><td>3.4954 × 10<sup>−4</sup></td><td>0.0010000020984</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>Checkerboard, S = ½</td><td>2</td><td>−0.5138</td><td>−0.5138<small>752971077118</small></td><td>−7.5297 × 10<sup>−5</sup></td><td>2.0000210276 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>Pyrochlore, S = 1</td><td>2</td><td>−1.489</td><td>−1.488<small>9758575833352</small></td><td>2.4142 × 10<sup>−5</sup></td><td>0.0050000022978</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>Modified ruby, S = 1</td><td>2</td><td>−1.489</td><td>−1.488<small>9758575833352</small></td><td>2.4142 × 10<sup>−5</sup></td><td>0.0050000022978</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>Checkerboard, S = 1</td><td>2</td><td>−1.533</td><td>−1.533<small>2498537803412</small></td><td>−2.4985 × 10<sup>−4</sup></td><td>0.0020000023066</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Pyrochlore, S = ½</td><td>2</td><td>−0.4917</td><td>−0.4916<span class="fine">504619487813</span></td><td>4.9538 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Modified ruby, S = ½</td><td>2</td><td>−0.492</td><td>−0.491<span class="fine">6504619487813</span></td><td>3.4954 × 10<sup>−4</sup></td><td>0.001</td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>Checkerboard, S = ½</td><td>2</td><td>−0.5138</td><td>−0.5138<span class="fine">752971077118</span></td><td>−7.5297 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Pyrochlore, S = 1</td><td>2</td><td>−1.489</td><td>−1.488<span class="fine">9758575833352</span></td><td>2.4142 × 10<sup>−5</sup></td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>Modified ruby, S = 1</td><td>2</td><td>−1.489</td><td>−1.488<span class="fine">9758575833352</span></td><td>2.4142 × 10<sup>−5</sup></td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Checkerboard, S = 1</td><td>2</td><td>−1.533</td><td>−1.533<span class="fine">2498537803412</span></td><td>−2.4985 × 10<sup>−4</sup></td><td>0.002</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-61">
+<figure class="paper-table graded" id="table-61">
   <figcaption>Table S4 · Energy per strong bond.</figcaption>
   <div class="table-wrap"><table aria-label="Table S4 · Energy per strong bond">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-61-row-61" data-row="61"><td>Pyrochlore, S = ½</td><td>1</td><td>−0.4671</td><td>−0.4671<small>2927295533246</small></td><td>−2.9273 × 10<sup>−5</sup></td><td>5.000209342 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-61-row-62" data-row="62"><td>Modified ruby, S = ½</td><td>1</td><td>−0.4671</td><td>−0.4671<small>2927295533246</small></td><td>−2.9273 × 10<sup>−5</sup></td><td>5.000209342 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-61-row-63" data-row="63"><td>Checkerboard, S = ½</td><td>1</td><td>−0.5</td><td>−0.5</td><td>0</td><td>0.0500000021</td><td>inside</td></tr>
-  <tr id="table-61-row-64" data-row="64"><td>Pyrochlore, S = ½</td><td>2</td><td>−0.4235</td><td>−0.4234<small>971527673003</small></td><td>2.8472 × 10<sup>−6</sup></td><td>5.00020847 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-61-row-66" data-row="66"><td>Modified ruby, S = ½</td><td>2</td><td>−0.4235</td><td>−0.4234<small>971527673003</small></td><td>2.8472 × 10<sup>−6</sup></td><td>5.00020847 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-61-row-68" data-row="68"><td>Checkerboard, S = ½</td><td>2</td><td>−0.4792</td><td>−0.4792<small>043704907087</small></td><td>−4.3705 × 10<sup>−6</sup></td><td>5.000209584 × 10<sup>−5</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-61-row-61" data-row="61"><td>Pyrochlore, S = ½</td><td>1</td><td>−0.4671</td><td>−0.4671<span class="fine">2927295533246</span></td><td>−2.9273 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-61-row-62" data-row="62"><td>Modified ruby, S = ½</td><td>1</td><td>−0.4671</td><td>−0.4671<span class="fine">2927295533246</span></td><td>−2.9273 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-61-row-63" data-row="63"><td>Checkerboard, S = ½</td><td>1</td><td>−0.5</td><td>−0.5</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-61-row-64" data-row="64"><td>Pyrochlore, S = ½</td><td>2</td><td>−0.4235</td><td>−0.4234<span class="fine">971527673003</span></td><td>2.8472 × 10<sup>−6</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-61-row-66" data-row="66"><td>Modified ruby, S = ½</td><td>2</td><td>−0.4235</td><td>−0.4234<span class="fine">971527673003</span></td><td>2.8472 × 10<sup>−6</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-61-row-68" data-row="68"><td>Checkerboard, S = ½</td><td>2</td><td>−0.4792</td><td>−0.4792<span class="fine">043704907087</span></td><td>−4.3705 × 10<sup>−6</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-65">
+<figure class="paper-table graded" id="table-65">
   <figcaption>Table S4 · Energy per weak bond.</figcaption>
   <div class="table-wrap"><table aria-label="Table S4 · Energy per weak bond">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-65-row-65" data-row="65"><td>Pyrochlore, S = ½</td><td>2</td><td>−0.0341</td><td>−0.0340<small>7665459074049</small></td><td>2.3345 × 10<sup>−5</sup></td><td>5.000200682 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-65-row-67" data-row="67"><td>Modified ruby, S = ½</td><td>2</td><td>−0.0341</td><td>−0.0340<small>7665459074049</small></td><td>2.3345 × 10<sup>−5</sup></td><td>5.000200682 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-65-row-69" data-row="69"><td>Checkerboard, S = ½</td><td>2</td><td>−0.0173</td><td>−0.0173<small>3546330850157</small></td><td>−3.5463 × 10<sup>−5</sup></td><td>5.000200346 × 10<sup>−5</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-65-row-65" data-row="65"><td>Pyrochlore, S = ½</td><td>2</td><td>−0.0341</td><td>−0.0340<span class="fine">7665459074049</span></td><td>2.3345 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-65-row-67" data-row="67"><td>Modified ruby, S = ½</td><td>2</td><td>−0.0341</td><td>−0.0340<span class="fine">7665459074049</span></td><td>2.3345 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-65-row-69" data-row="69"><td>Checkerboard, S = ½</td><td>2</td><td>−0.0173</td><td>−0.0173<span class="fine">3546330850157</span></td><td>−3.5463 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="samples">
     <h2>Figure data</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-8">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-8">
   <figcaption>Fig. 2(a) · Pyrochlore hexagons, S = ½.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 2(a) · Pyrochlore hexagons, S = ½">
-  <thead><tr><th scope="col">Rings</th><th scope="col">T/J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-8-row-8" data-row="8"><td>2</td><td>0.066004535755046</td><td>−0.491<small>38237271147</small></td><td>−0.491<small>382303723056</small></td><td>6.8988 × 10<sup>−8</sup></td><td>0.0013754991069029746</td><td>inside</td></tr>
-  <tr id="table-8-row-9" data-row="9"><td>2</td><td>0.07718688750057</td><td>−0.490<small>75805557771</small></td><td>−0.490<small>7656722087878</small></td><td>−7.6166 × 10<sup>−6</sup></td><td>0.0014554722390918112</td><td>inside</td></tr>
-  <tr id="table-8-row-10" data-row="10"><td>2</td><td>0.086232931008435</td><td>−0.489<small>80220375415</small></td><td>−0.489<small>81095817882636</small></td><td>−8.7544 × 10<sup>−6</sup></td><td>0.0015533719651762408</td><td>inside</td></tr>
-  <tr id="table-8-row-11" data-row="11"><td>2</td><td>0.094467866038921</td><td>−0.488<small>49791388024</small></td><td>−0.488<small>49815102948035</small></td><td>−2.3715 × 10<sup>−7</sup></td><td>0.0016716924069736828</td><td>inside</td></tr>
-  <tr id="table-8-row-12" data-row="12"><td>2</td><td>0.1024235050781</td><td>−0.486<small>78705758724</small></td><td>−0.486<small>7904791545394</small></td><td>−3.4216 × 10<sup>−6</sup></td><td>0.0018014491494816114</td><td>inside</td></tr>
-  <tr id="table-8-row-13" data-row="13"><td>2</td><td>0.1103454324276</td><td>−0.484<small>65033256602</small></td><td>−0.484<small>6569033362137</small></td><td>−6.5708 × 10<sup>−6</sup></td><td>0.0019401969074947666</td><td>inside</td></tr>
-  <tr id="table-8-row-14" data-row="14"><td>2</td><td>0.11840629139372</td><td>−0.482<small>06105512731</small></td><td>−0.482<small>0658723274586</small></td><td>−4.8172 × 10<sup>−6</sup></td><td>0.002088215287688311</td><td>inside</td></tr>
-  <tr id="table-8-row-15" data-row="15"><td>2</td><td>0.127056005248</td><td>−0.478<small>86679977086</small></td><td>−0.478<small>86728029700126</small></td><td>−4.8053 × 10<sup>−7</sup></td><td>0.00224394648423816</td><td>inside</td></tr>
-  <tr id="table-8-row-16" data-row="16"><td>2</td><td>0.1364770292166</td><td>−0.474<small>98050311771</small></td><td>−0.474<small>97975041953183</small></td><td>7.527 × 10<sup>−7</sup></td><td>0.0023997229857100006</td><td>inside</td></tr>
-  <tr id="table-8-row-17" data-row="17"><td>2</td><td>0.14719732555928</td><td>−0.470<small>18917544338</small></td><td>−0.470<small>1859029374677</small></td><td>3.2725 × 10<sup>−6</sup></td><td>0.002551144016994435</td><td>inside</td></tr>
-  <tr id="table-8-row-18" data-row="18"><td>2</td><td>0.16007362402342</td><td>−0.464<small>13950698664</small></td><td>−0.464<small>1394483402308</small></td><td>5.8646 × 10<sup>−8</sup></td><td>0.0026823505418877014</td><td>inside</td></tr>
-  <tr id="table-8-row-19" data-row="19"><td>2</td><td>0.17774013650638</td><td>−0.455<small>7909814935</small></td><td>−0.455<small>79375848563264</small></td><td>−2.777 × 10<sup>−6</sup></td><td>0.0027061463647635965</td><td>inside</td></tr>
-  <tr id="table-8-row-20" data-row="20"><td>2</td><td>0.23366332657345</td><td>−0.433<small>59836380548</small></td><td>−0.433<small>596921327255</small></td><td>1.4425 × 10<sup>−6</sup></td><td>0.0027061463603250727</td><td>inside</td></tr>
-  <tr id="table-8-row-21" data-row="21"><td>2</td><td>0.25359242445954</td><td>−0.427<small>96247706694</small></td><td>−0.427<small>96818097840367</small></td><td>−5.7039 × 10<sup>−6</sup></td><td>0.0024945366535769954</td><td>inside</td></tr>
-  <tr id="table-8-row-22" data-row="22"><td>2</td><td>0.27266590207812</td><td>−0.423<small>68175636504</small></td><td>−0.423<small>6840950051437</small></td><td>−2.3386 × 10<sup>−6</sup></td><td>0.0023249684560905514</td><td>inside</td></tr>
-  <tr id="table-8-row-23" data-row="23"><td>2</td><td>0.29195886799442</td><td>−0.420<small>30602977741</small></td><td>−0.420<small>31440371419754</small></td><td>−8.3739 × 10<sup>−6</sup></td><td>0.002158474071338306</td><td>inside</td></tr>
-  <tr id="table-8-row-24" data-row="24"><td>2</td><td>0.31231747534097</td><td>−0.417<small>63208790829</small></td><td>−0.417<small>6305556456174</small></td><td>1.5323 × 10<sup>−6</sup></td><td>0.0019909874185841175</td><td>inside</td></tr>
-  <tr id="table-8-row-25" data-row="25"><td>2</td><td>0.33475791912263</td><td>−0.415<small>47598676416</small></td><td>−0.415<small>4761523070076</small></td><td>−1.6554 × 10<sup>−7</sup></td><td>0.0018427178169934974</td><td>inside</td></tr>
-  <tr id="table-8-row-26" data-row="26"><td>2</td><td>0.3618152189682</td><td>−0.413<small>65138340292</small></td><td>−0.413<small>65598874310955</small></td><td>−4.6053 × 10<sup>−6</sup></td><td>0.0017116385377578768</td><td>inside</td></tr>
-  <tr id="table-8-row-27" data-row="27"><td>2</td><td>0.40467119623547</td><td>−0.411<small>66710233541</small></td><td>−0.411<small>66722595355265</small></td><td>−1.2362 × 10<sup>−7</sup></td><td>0.0016303172209548205</td><td>inside</td></tr>
-  <tr id="table-8-row-28" data-row="28"><td>2</td><td>0.46109707356192</td><td>−0.409<small>21820029386</small></td><td>−0.409<small>2274661456863</small></td><td>−9.2659 × 10<sup>−6</sup></td><td>0.0017608897494937401</td><td>inside</td></tr>
-  <tr id="table-8-row-29" data-row="29"><td>2</td><td>0.49682396131195</td><td>−0.407<small>25327689581</small></td><td>−0.407<small>2555876631173</small></td><td>−2.3108 × 10<sup>−6</sup></td><td>0.0019136572064908555</td><td>inside</td></tr>
-  <tr id="table-8-row-30" data-row="30"><td>2</td><td>0.53033167830004</td><td>−0.404<small>95681880797</small></td><td>−0.404<small>95954468446277</small></td><td>−2.7259 × 10<sup>−6</sup></td><td>0.0020801785332517637</td><td>inside</td></tr>
-  <tr id="table-8-row-31" data-row="31"><td>2</td><td>0.5637711611503</td><td>−0.402<small>21511586901</small></td><td>−0.402<small>2166012432992</small></td><td>−1.4854 × 10<sup>−6</sup></td><td>0.002260857268555723</td><td>inside</td></tr>
-  <tr id="table-8-row-32" data-row="32"><td>2</td><td>0.59872577061531</td><td>−0.398<small>88777422831</small></td><td>−0.398<small>8927095338221</small></td><td>−4.9353 × 10<sup>−6</sup></td><td>0.0024508852134697548</td><td>inside</td></tr>
-  <tr id="table-8-row-33" data-row="33"><td>2</td><td>0.63647776801188</td><td>−0.394<small>83207490053</small></td><td>−0.394<small>83795808844263</small></td><td>−5.8832 × 10<sup>−6</sup></td><td>0.002652378968578615</td><td>inside</td></tr>
-  <tr id="table-8-row-34" data-row="34"><td>2</td><td>0.67795161080728</td><td>−0.389<small>90766094196</small></td><td>−0.389<small>91795601682355</small></td><td>−1.0295 × 10<sup>−5</sup></td><td>0.0028583418843372323</td><td>inside</td></tr>
-  <tr id="table-8-row-35" data-row="35"><td>2</td><td>0.72367491985581</td><td>−0.384<small>03706476784</small></td><td>−0.384<small>04938253378224</small></td><td>−1.2318 × 10<sup>−5</sup></td><td>0.0030661379491179128</td><td>inside</td></tr>
-  <tr id="table-8-row-36" data-row="36"><td>2</td><td>0.77577174811429</td><td>−0.376<small>94684315023</small></td><td>−0.376<small>9487446903342</small></td><td>−1.9015 × 10<sup>−6</sup></td><td>0.0032818099279098684</td><td>inside</td></tr>
-  <tr id="table-8-row-37" data-row="37"><td>2</td><td>0.83588037112163</td><td>−0.368<small>402305107</small></td><td>−0.368<small>4002223209514</small></td><td>2.0828 × 10<sup>−6</sup></td><td>0.003499310714946461</td><td>inside</td></tr>
-  <tr id="table-8-row-38" data-row="38"><td>2</td><td>0.90618773802099</td><td>−0.358<small>13720425585</small></td><td>−0.358<small>1513751122245</small></td><td>−1.4171 × 10<sup>−5</sup></td><td>0.003704061740412241</td><td>inside</td></tr>
-  <tr id="table-8-row-39" data-row="39"><td>2</td><td>0.99063443626682</td><td>−0.345<small>7547545064</small></td><td>−0.345<small>76908703256315</small></td><td>−1.4333 × 10<sup>−5</sup></td><td>0.003900960837322851</td><td>inside</td></tr>
-  <tr id="table-8-row-40" data-row="40"><td>1</td><td>0.095750044745013</td><td>−0.466<small>86187070959</small></td><td>−0.466<small>86108090745987</small></td><td>7.898 × 10<sup>−7</sup></td><td>0.001365396200441874</td><td>inside</td></tr>
-  <tr id="table-8-row-41" data-row="41"><td>1</td><td>0.11502833831815</td><td>−0.466<small>23755357583</small></td><td>−0.466<small>2409228065321</small></td><td>−3.3692 × 10<sup>−6</sup></td><td>0.0014332916882008107</td><td>inside</td></tr>
-  <tr id="table-8-row-42" data-row="42"><td>1</td><td>0.13133148189832</td><td>−0.465<small>26476148481</small></td><td>−0.465<small>27025262509797</small></td><td>−5.4911 × 10<sup>−6</sup></td><td>0.0015165421753582523</td><td>inside</td></tr>
-  <tr id="table-8-row-43" data-row="43"><td>1</td><td>0.14642813732303</td><td>−0.463<small>94105858109</small></td><td>−0.463<small>9458574058862</small></td><td>−4.7988 × 10<sup>−6</sup></td><td>0.0016132080540789118</td><td>inside</td></tr>
-  <tr id="table-8-row-44" data-row="44"><td>1</td><td>0.16107388690999</td><td>−0.462<small>24717946244</small></td><td>−0.462<small>2505402967432</small></td><td>−3.3608 × 10<sup>−6</sup></td><td>0.001721700162060936</td><td>inside</td></tr>
-  <tr id="table-8-row-45" data-row="45"><td>1</td><td>0.17553938592232</td><td>−0.460<small>17817860417</small></td><td>−0.460<small>1794698112042</small></td><td>−1.2912 × 10<sup>−6</sup></td><td>0.0018413731136122358</td><td>inside</td></tr>
-  <tr id="table-8-row-46" data-row="46"><td>1</td><td>0.19013414828521</td><td>−0.457<small>7026851406</small></td><td>−0.457<small>7004039022898</small></td><td>2.2812 × 10<sup>−6</sup></td><td>0.001975211187216937</td><td>inside</td></tr>
-  <tr id="table-8-row-47" data-row="47"><td>1</td><td>0.205069221434</td><td>−0.454<small>7722034041</small></td><td>−0.454<small>7737306617146</small></td><td>−1.5273 × 10<sup>−6</sup></td><td>0.0021209872189615407</td><td>inside</td></tr>
-  <tr id="table-8-row-48" data-row="48"><td>1</td><td>0.22048602710399</td><td>−0.451<small>35050927153</small></td><td>−0.451<small>3577739528431</small></td><td>−7.2647 × 10<sup>−6</sup></td><td>0.0022776755996569017</td><td>inside</td></tr>
-  <tr id="table-8-row-49" data-row="49"><td>1</td><td>0.23632836910925</td><td>−0.447<small>44483649546</small></td><td>−0.447<small>451311152459</small></td><td>−6.4747 × 10<sup>−6</sup></td><td>0.0024480185677102674</td><td>inside</td></tr>
-  <tr id="table-8-row-50" data-row="50"><td>1</td><td>0.25280780165602</td><td>−0.442<small>98502505748</small></td><td>−0.442<small>98737770168906</small></td><td>−2.3526 × 10<sup>−6</sup></td><td>0.002633484117099605</td><td>inside</td></tr>
-  <tr id="table-8-row-51" data-row="51"><td>1</td><td>0.27016005775569</td><td>−0.437<small>87912141428</small></td><td>−0.437<small>8779293527648</small></td><td>1.1921 × 10<sup>−6</sup></td><td>0.002835149152541124</td><td>inside</td></tr>
-  <tr id="table-8-row-52" data-row="52"><td>1</td><td>0.28866634731999</td><td>−0.432<small>00850678671</small></td><td>−0.432<small>0083159998685</small></td><td>1.9079 × 10<sup>−7</sup></td><td>0.0030513985584858013</td><td>inside</td></tr>
-  <tr id="table-8-row-53" data-row="53"><td>1</td><td>0.3087855841227</td><td>−0.425<small>1941642525</small></td><td>−0.425<small>19224409021</small></td><td>1.9202 × 10<sup>−6</sup></td><td>0.003285335538137433</td><td>inside</td></tr>
-  <tr id="table-8-row-54" data-row="54"><td>1</td><td>0.33064473454054</td><td>−0.417<small>34893816543</small></td><td>−0.417<small>35105158078994</small></td><td>−2.1134 × 10<sup>−6</sup></td><td>0.0035309428174717878</td><td>inside</td></tr>
-  <tr id="table-8-row-55" data-row="55"><td>1</td><td>0.35475341800999</td><td>−0.408<small>27445393376</small></td><td>−0.408<small>2821840820008</small></td><td>−7.7301 × 10<sup>−6</sup></td><td>0.003784572142320791</td><td>inside</td></tr>
-  <tr id="table-8-row-56" data-row="56"><td>1</td><td>0.38186210675731</td><td>−0.397<small>69721296919</small></td><td>−0.397<small>7010342070073</small></td><td>−3.8212 × 10<sup>−6</sup></td><td>0.004046800751358042</td><td>inside</td></tr>
-  <tr id="table-8-row-57" data-row="57"><td>1</td><td>0.41272667166223</td><td>−0.385<small>35104270321</small></td><td>−0.385<small>3522066303802</small></td><td>−1.1639 × 10<sup>−6</sup></td><td>0.0043095918365463086</td><td>inside</td></tr>
-  <tr id="table-8-row-58" data-row="58"><td>1</td><td>0.44933269986173</td><td>−0.370<small>55840625113</small></td><td>−0.370<small>5569123780044</small></td><td>1.4939 × 10<sup>−6</sup></td><td>0.004566751825995281</td><td>inside</td></tr>
-  <tr id="table-8-row-59" data-row="59"><td>1</td><td>0.49373846230049</td><td>−0.352<small>74816932324</small></td><td>−0.352<small>75961152046637</small></td><td>−1.1442 × 10<sup>−5</sup></td><td>0.004795276624195134</td><td>inside</td></tr>
-  <tr id="table-8-row-60" data-row="60"><td>1</td><td>0.55222010114889</td><td>−0.330<small>1103067841</small></td><td>−0.330<small>1144597285503</small></td><td>−4.1529 × 10<sup>−6</sup></td><td>0.004983166800594161</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Rings</th><th scope="col">T/J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-8-row-8" data-row="8"><td>2</td><td>0.066004535755046</td><td>−0.491<span class="fine">38237271147</span></td><td>−0.491<span class="fine">382303723056</span></td><td>6.8988 × 10<sup>−8</sup></td><td>0.0014</td><td>✓</td></tr>
+  <tr id="table-8-row-9" data-row="9"><td>2</td><td>0.07718688750057</td><td>−0.490<span class="fine">75805557771</span></td><td>−0.490<span class="fine">7656722087878</span></td><td>−7.6166 × 10<sup>−6</sup></td><td>0.0015</td><td>✓</td></tr>
+  <tr id="table-8-row-10" data-row="10"><td>2</td><td>0.086232931008435</td><td>−0.489<span class="fine">80220375415</span></td><td>−0.489<span class="fine">81095817882636</span></td><td>−8.7544 × 10<sup>−6</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-8-row-11" data-row="11"><td>2</td><td>0.094467866038921</td><td>−0.488<span class="fine">49791388024</span></td><td>−0.488<span class="fine">49815102948035</span></td><td>−2.3715 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-8-row-12" data-row="12"><td>2</td><td>0.1024235050781</td><td>−0.486<span class="fine">78705758724</span></td><td>−0.486<span class="fine">7904791545394</span></td><td>−3.4216 × 10<sup>−6</sup></td><td>0.0018</td><td>✓</td></tr>
+  <tr id="table-8-row-13" data-row="13"><td>2</td><td>0.1103454324276</td><td>−0.484<span class="fine">65033256602</span></td><td>−0.484<span class="fine">6569033362137</span></td><td>−6.5708 × 10<sup>−6</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-8-row-14" data-row="14"><td>2</td><td>0.11840629139372</td><td>−0.482<span class="fine">06105512731</span></td><td>−0.482<span class="fine">0658723274586</span></td><td>−4.8172 × 10<sup>−6</sup></td><td>0.0021</td><td>✓</td></tr>
+  <tr id="table-8-row-15" data-row="15"><td>2</td><td>0.127056005248</td><td>−0.478<span class="fine">86679977086</span></td><td>−0.478<span class="fine">86728029700126</span></td><td>−4.8053 × 10<sup>−7</sup></td><td>0.0022</td><td>✓</td></tr>
+  <tr id="table-8-row-16" data-row="16"><td>2</td><td>0.1364770292166</td><td>−0.474<span class="fine">98050311771</span></td><td>−0.474<span class="fine">97975041953183</span></td><td>7.527 × 10<sup>−7</sup></td><td>0.0024</td><td>✓</td></tr>
+  <tr id="table-8-row-17" data-row="17"><td>2</td><td>0.14719732555928</td><td>−0.470<span class="fine">18917544338</span></td><td>−0.470<span class="fine">1859029374677</span></td><td>3.2725 × 10<sup>−6</sup></td><td>0.0026</td><td>✓</td></tr>
+  <tr id="table-8-row-18" data-row="18"><td>2</td><td>0.16007362402342</td><td>−0.464<span class="fine">13950698664</span></td><td>−0.464<span class="fine">1394483402308</span></td><td>5.8646 × 10<sup>−8</sup></td><td>0.0027</td><td>✓</td></tr>
+  <tr id="table-8-row-19" data-row="19"><td>2</td><td>0.17774013650638</td><td>−0.455<span class="fine">7909814935</span></td><td>−0.455<span class="fine">79375848563264</span></td><td>−2.777 × 10<sup>−6</sup></td><td>0.0027</td><td>✓</td></tr>
+  <tr id="table-8-row-20" data-row="20"><td>2</td><td>0.23366332657345</td><td>−0.433<span class="fine">59836380548</span></td><td>−0.433<span class="fine">596921327255</span></td><td>1.4425 × 10<sup>−6</sup></td><td>0.0027</td><td>✓</td></tr>
+  <tr id="table-8-row-21" data-row="21"><td>2</td><td>0.25359242445954</td><td>−0.427<span class="fine">96247706694</span></td><td>−0.427<span class="fine">96818097840367</span></td><td>−5.7039 × 10<sup>−6</sup></td><td>0.0025</td><td>✓</td></tr>
+  <tr id="table-8-row-22" data-row="22"><td>2</td><td>0.27266590207812</td><td>−0.423<span class="fine">68175636504</span></td><td>−0.423<span class="fine">6840950051437</span></td><td>−2.3386 × 10<sup>−6</sup></td><td>0.0023</td><td>✓</td></tr>
+  <tr id="table-8-row-23" data-row="23"><td>2</td><td>0.29195886799442</td><td>−0.420<span class="fine">30602977741</span></td><td>−0.420<span class="fine">31440371419754</span></td><td>−8.3739 × 10<sup>−6</sup></td><td>0.0022</td><td>✓</td></tr>
+  <tr id="table-8-row-24" data-row="24"><td>2</td><td>0.31231747534097</td><td>−0.417<span class="fine">63208790829</span></td><td>−0.417<span class="fine">6305556456174</span></td><td>1.5323 × 10<sup>−6</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-8-row-25" data-row="25"><td>2</td><td>0.33475791912263</td><td>−0.415<span class="fine">47598676416</span></td><td>−0.415<span class="fine">4761523070076</span></td><td>−1.6554 × 10<sup>−7</sup></td><td>0.0018</td><td>✓</td></tr>
+  <tr id="table-8-row-26" data-row="26"><td>2</td><td>0.3618152189682</td><td>−0.413<span class="fine">65138340292</span></td><td>−0.413<span class="fine">65598874310955</span></td><td>−4.6053 × 10<sup>−6</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-8-row-27" data-row="27"><td>2</td><td>0.40467119623547</td><td>−0.411<span class="fine">66710233541</span></td><td>−0.411<span class="fine">66722595355265</span></td><td>−1.2362 × 10<sup>−7</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-8-row-28" data-row="28"><td>2</td><td>0.46109707356192</td><td>−0.409<span class="fine">21820029386</span></td><td>−0.409<span class="fine">2274661456863</span></td><td>−9.2659 × 10<sup>−6</sup></td><td>0.0018</td><td>✓</td></tr>
+  <tr id="table-8-row-29" data-row="29"><td>2</td><td>0.49682396131195</td><td>−0.407<span class="fine">25327689581</span></td><td>−0.407<span class="fine">2555876631173</span></td><td>−2.3108 × 10<sup>−6</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-8-row-30" data-row="30"><td>2</td><td>0.53033167830004</td><td>−0.404<span class="fine">95681880797</span></td><td>−0.404<span class="fine">95954468446277</span></td><td>−2.7259 × 10<sup>−6</sup></td><td>0.0021</td><td>✓</td></tr>
+  <tr id="table-8-row-31" data-row="31"><td>2</td><td>0.5637711611503</td><td>−0.402<span class="fine">21511586901</span></td><td>−0.402<span class="fine">2166012432992</span></td><td>−1.4854 × 10<sup>−6</sup></td><td>0.0023</td><td>✓</td></tr>
+  <tr id="table-8-row-32" data-row="32"><td>2</td><td>0.59872577061531</td><td>−0.398<span class="fine">88777422831</span></td><td>−0.398<span class="fine">8927095338221</span></td><td>−4.9353 × 10<sup>−6</sup></td><td>0.0025</td><td>✓</td></tr>
+  <tr id="table-8-row-33" data-row="33"><td>2</td><td>0.63647776801188</td><td>−0.394<span class="fine">83207490053</span></td><td>−0.394<span class="fine">83795808844263</span></td><td>−5.8832 × 10<sup>−6</sup></td><td>0.0027</td><td>✓</td></tr>
+  <tr id="table-8-row-34" data-row="34"><td>2</td><td>0.67795161080728</td><td>−0.389<span class="fine">90766094196</span></td><td>−0.389<span class="fine">91795601682355</span></td><td>−1.0295 × 10<sup>−5</sup></td><td>0.0029</td><td>✓</td></tr>
+  <tr id="table-8-row-35" data-row="35"><td>2</td><td>0.72367491985581</td><td>−0.384<span class="fine">03706476784</span></td><td>−0.384<span class="fine">04938253378224</span></td><td>−1.2318 × 10<sup>−5</sup></td><td>0.0031</td><td>✓</td></tr>
+  <tr id="table-8-row-36" data-row="36"><td>2</td><td>0.77577174811429</td><td>−0.376<span class="fine">94684315023</span></td><td>−0.376<span class="fine">9487446903342</span></td><td>−1.9015 × 10<sup>−6</sup></td><td>0.0033</td><td>✓</td></tr>
+  <tr id="table-8-row-37" data-row="37"><td>2</td><td>0.83588037112163</td><td>−0.368<span class="fine">402305107</span></td><td>−0.368<span class="fine">4002223209514</span></td><td>2.0828 × 10<sup>−6</sup></td><td>0.0035</td><td>✓</td></tr>
+  <tr id="table-8-row-38" data-row="38"><td>2</td><td>0.90618773802099</td><td>−0.358<span class="fine">13720425585</span></td><td>−0.358<span class="fine">1513751122245</span></td><td>−1.4171 × 10<sup>−5</sup></td><td>0.0037</td><td>✓</td></tr>
+  <tr id="table-8-row-39" data-row="39"><td>2</td><td>0.99063443626682</td><td>−0.345<span class="fine">7547545064</span></td><td>−0.345<span class="fine">76908703256315</span></td><td>−1.4333 × 10<sup>−5</sup></td><td>0.0039</td><td>✓</td></tr>
+  <tr id="table-8-row-40" data-row="40"><td>1</td><td>0.095750044745013</td><td>−0.466<span class="fine">86187070959</span></td><td>−0.466<span class="fine">86108090745987</span></td><td>7.898 × 10<sup>−7</sup></td><td>0.0014</td><td>✓</td></tr>
+  <tr id="table-8-row-41" data-row="41"><td>1</td><td>0.11502833831815</td><td>−0.466<span class="fine">23755357583</span></td><td>−0.466<span class="fine">2409228065321</span></td><td>−3.3692 × 10<sup>−6</sup></td><td>0.0014</td><td>✓</td></tr>
+  <tr id="table-8-row-42" data-row="42"><td>1</td><td>0.13133148189832</td><td>−0.465<span class="fine">26476148481</span></td><td>−0.465<span class="fine">27025262509797</span></td><td>−5.4911 × 10<sup>−6</sup></td><td>0.0015</td><td>✓</td></tr>
+  <tr id="table-8-row-43" data-row="43"><td>1</td><td>0.14642813732303</td><td>−0.463<span class="fine">94105858109</span></td><td>−0.463<span class="fine">9458574058862</span></td><td>−4.7988 × 10<sup>−6</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-8-row-44" data-row="44"><td>1</td><td>0.16107388690999</td><td>−0.462<span class="fine">24717946244</span></td><td>−0.462<span class="fine">2505402967432</span></td><td>−3.3608 × 10<sup>−6</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-8-row-45" data-row="45"><td>1</td><td>0.17553938592232</td><td>−0.460<span class="fine">17817860417</span></td><td>−0.460<span class="fine">1794698112042</span></td><td>−1.2912 × 10<sup>−6</sup></td><td>0.0018</td><td>✓</td></tr>
+  <tr id="table-8-row-46" data-row="46"><td>1</td><td>0.19013414828521</td><td>−0.457<span class="fine">7026851406</span></td><td>−0.457<span class="fine">7004039022898</span></td><td>2.2812 × 10<sup>−6</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-8-row-47" data-row="47"><td>1</td><td>0.205069221434</td><td>−0.454<span class="fine">7722034041</span></td><td>−0.454<span class="fine">7737306617146</span></td><td>−1.5273 × 10<sup>−6</sup></td><td>0.0021</td><td>✓</td></tr>
+  <tr id="table-8-row-48" data-row="48"><td>1</td><td>0.22048602710399</td><td>−0.451<span class="fine">35050927153</span></td><td>−0.451<span class="fine">3577739528431</span></td><td>−7.2647 × 10<sup>−6</sup></td><td>0.0023</td><td>✓</td></tr>
+  <tr id="table-8-row-49" data-row="49"><td>1</td><td>0.23632836910925</td><td>−0.447<span class="fine">44483649546</span></td><td>−0.447<span class="fine">451311152459</span></td><td>−6.4747 × 10<sup>−6</sup></td><td>0.0024</td><td>✓</td></tr>
+  <tr id="table-8-row-50" data-row="50"><td>1</td><td>0.25280780165602</td><td>−0.442<span class="fine">98502505748</span></td><td>−0.442<span class="fine">98737770168906</span></td><td>−2.3526 × 10<sup>−6</sup></td><td>0.0026</td><td>✓</td></tr>
+  <tr id="table-8-row-51" data-row="51"><td>1</td><td>0.27016005775569</td><td>−0.437<span class="fine">87912141428</span></td><td>−0.437<span class="fine">8779293527648</span></td><td>1.1921 × 10<sup>−6</sup></td><td>0.0028</td><td>✓</td></tr>
+  <tr id="table-8-row-52" data-row="52"><td>1</td><td>0.28866634731999</td><td>−0.432<span class="fine">00850678671</span></td><td>−0.432<span class="fine">0083159998685</span></td><td>1.9079 × 10<sup>−7</sup></td><td>0.0031</td><td>✓</td></tr>
+  <tr id="table-8-row-53" data-row="53"><td>1</td><td>0.3087855841227</td><td>−0.425<span class="fine">1941642525</span></td><td>−0.425<span class="fine">19224409021</span></td><td>1.9202 × 10<sup>−6</sup></td><td>0.0033</td><td>✓</td></tr>
+  <tr id="table-8-row-54" data-row="54"><td>1</td><td>0.33064473454054</td><td>−0.417<span class="fine">34893816543</span></td><td>−0.417<span class="fine">35105158078994</span></td><td>−2.1134 × 10<sup>−6</sup></td><td>0.0035</td><td>✓</td></tr>
+  <tr id="table-8-row-55" data-row="55"><td>1</td><td>0.35475341800999</td><td>−0.408<span class="fine">27445393376</span></td><td>−0.408<span class="fine">2821840820008</span></td><td>−7.7301 × 10<sup>−6</sup></td><td>0.0038</td><td>✓</td></tr>
+  <tr id="table-8-row-56" data-row="56"><td>1</td><td>0.38186210675731</td><td>−0.397<span class="fine">69721296919</span></td><td>−0.397<span class="fine">7010342070073</span></td><td>−3.8212 × 10<sup>−6</sup></td><td>0.004</td><td>✓</td></tr>
+  <tr id="table-8-row-57" data-row="57"><td>1</td><td>0.41272667166223</td><td>−0.385<span class="fine">35104270321</span></td><td>−0.385<span class="fine">3522066303802</span></td><td>−1.1639 × 10<sup>−6</sup></td><td>0.0043</td><td>✓</td></tr>
+  <tr id="table-8-row-58" data-row="58"><td>1</td><td>0.44933269986173</td><td>−0.370<span class="fine">55840625113</span></td><td>−0.370<span class="fine">5569123780044</span></td><td>1.4939 × 10<sup>−6</sup></td><td>0.0046</td><td>✓</td></tr>
+  <tr id="table-8-row-59" data-row="59"><td>1</td><td>0.49373846230049</td><td>−0.352<span class="fine">74816932324</span></td><td>−0.352<span class="fine">75961152046637</span></td><td>−1.1442 × 10<sup>−5</sup></td><td>0.0048</td><td>✓</td></tr>
+  <tr id="table-8-row-60" data-row="60"><td>1</td><td>0.55222010114889</td><td>−0.330<span class="fine">1103067841</span></td><td>−0.330<span class="fine">1144597285503</span></td><td>−4.1529 × 10<sup>−6</sup></td><td>0.005</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>For a ring of q spins the energy per spin at order two is the single-ring energy divided by q plus half the pair energy after subtracting two single rings. Four exchanges join the two neighboring rings. The pyrochlore and modified ruby lattices have identical pairs at this order. Table S4 distinguishes one strong and two weak bonds per spin.</summary>
+      <summary><span class="role">Paired · </span>For a ring of q spins the energy per spin at order two is the single-ring energy divided by q plus half the pair energy after subtracting two single rings. Four exchanges join the two neighboring rings. The pyrochlore and modified ruby lattices have identical pairs at this order. Table S4 distinguishes one strong and two weak bonds per spin.</summary>
       <p class="pub">Table I, Fig. 2(a) and Supplement Table S4</p>
     </details>
   </section>

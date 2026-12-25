@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>NE008 · Numerical linked cluster expansions for inhomogeneous systems · GLC</title>
-  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/site.css">
-  <script src="../../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../../assets/site.css?v=88e1dea2">
+  <script src="../../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,11 +50,11 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 3(c) · Mean side 3</td><td>Paired</td><td>32</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Fig. 3(c) · Mean side 3.5</td><td>Paired</td><td>38</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Fig. 3(c) · Mean side 4</td><td>Paired</td><td>36</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Fig. 3(f) · Rectangles</td><td>Dependent check</td><td>7</td><td>0</td></tr>
-  <tr id="coverage-row-5" data-row="5"><td>Fig. 3(f) · Site clusters</td><td>Dependent check</td><td>9</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#figure-2">Fig. 3(c) · Mean side 3</a></td><td>Paired</td><td><a href="#table-2">32</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#figure-34">Fig. 3(c) · Mean side 3.5</a></td><td>Paired</td><td><a href="#table-34">38</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#figure-72">Fig. 3(c) · Mean side 4</a></td><td>Paired</td><td><a href="#table-72">36</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#figure-108">Fig. 3(f) · Rectangles</a></td><td>Dependent check</td><td><a href="#table-108">7</a></td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td><a href="#figure-115">Fig. 3(f) · Site clusters</a></td><td>Dependent check</td><td><a href="#table-115">9</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -815,166 +815,166 @@
   <section class="pilot-block" id="derived">
     <h2>Dependent checks</h2>
     <p>These reuse the series above and add no independent comparisons.</p>
-<figure class="paper-table" id="table-108">
+<figure class="paper-table graded" id="table-108">
   <figcaption>Fig. 3(f) · Rectangles.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 3(f) · Rectangles">
-  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">Largest cluster (spins)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-108-row-108" data-row="108"><td>2</td><td>2</td><td>0.35<small>58457408867</small></td><td>0.35<small>58450681838653</small></td><td>−6.727 × 10<sup>−7</sup></td><td>0.07476451255249653</td><td>inside</td></tr>
-  <tr id="table-108-row-109" data-row="109"><td>4</td><td>4</td><td>0.06<small>299438351521</small></td><td>0.06<small>299396370752314</small></td><td>−4.1981 × 10<sup>−7</sup></td><td>0.013235393423336473</td><td>inside</td></tr>
-  <tr id="table-108-row-110" data-row="110"><td>6</td><td>6</td><td>0.046<small>33174808692</small></td><td>0.046<small>3316125294313</small></td><td>−1.3556 × 10<sup>−7</sup></td><td>0.009734501919499483</td><td>inside</td></tr>
-  <tr id="table-108-row-111" data-row="111"><td>9</td><td>9</td><td>0.014<small>3915594378</small></td><td>0.014<small>391152052796655</small></td><td>−4.0739 × 10<sup>−7</sup></td><td>0.00302373065202198</td><td>inside</td></tr>
-  <tr id="table-108-row-112" data-row="112"><td>12</td><td>12</td><td>0.0025<small>12408852665</small></td><td>0.0025<small>124531825336804</small></td><td>4.433 × 10<sup>−8</sup></td><td>6.682726649609818 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-108-row-113" data-row="113"><td>16</td><td>16</td><td>0.00023<small>49583443192</small></td><td>0.00023<small>496108253226455</small></td><td>2.7382 × 10<sup>−9</sup></td><td>6.249855636295166 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-108-row-114" data-row="114"><td>20</td><td>20</td><td>1.3<small>95593782599</small> × 10<sup>−5</sup></td><td>1.3<small>95607969773005</small> × 10<sup>−5</sup></td><td>1.4187 × 10<sup>−10</sup></td><td>3.7141123185161875 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">Largest cluster (spins)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-108-row-108" data-row="108"><td>2</td><td>2</td><td>0.35<span class="fine">58457408867</span></td><td>0.35<span class="fine">58450681838653</span></td><td>−6.727 × 10<sup>−7</sup></td><td>0.075</td><td>✓</td></tr>
+  <tr id="table-108-row-109" data-row="109"><td>4</td><td>4</td><td>0.06<span class="fine">299438351521</span></td><td>0.06<span class="fine">299396370752314</span></td><td>−4.1981 × 10<sup>−7</sup></td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-108-row-110" data-row="110"><td>6</td><td>6</td><td>0.046<span class="fine">33174808692</span></td><td>0.046<span class="fine">3316125294313</span></td><td>−1.3556 × 10<sup>−7</sup></td><td>0.0097</td><td>✓</td></tr>
+  <tr id="table-108-row-111" data-row="111"><td>9</td><td>9</td><td>0.014<span class="fine">3915594378</span></td><td>0.014<span class="fine">391152052796655</span></td><td>−4.0739 × 10<sup>−7</sup></td><td>0.003</td><td>✓</td></tr>
+  <tr id="table-108-row-112" data-row="112"><td>12</td><td>12</td><td>0.0025<span class="fine">12408852665</span></td><td>0.0025<span class="fine">124531825336804</span></td><td>4.433 × 10<sup>−8</sup></td><td>6.7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-108-row-113" data-row="113"><td>16</td><td>16</td><td>0.00023<span class="fine">49583443192</span></td><td>0.00023<span class="fine">496108253226455</span></td><td>2.7382 × 10<sup>−9</sup></td><td>6.2 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-108-row-114" data-row="114"><td>20</td><td>20</td><td>1.3<span class="fine">95593782599</span> × 10<sup>−5</sup></td><td>1.3<span class="fine">95607969773005</span> × 10<sup>−5</sup></td><td>1.4187 × 10<sup>−10</sup></td><td>3.7 × 10<sup>−6</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-115">
+<figure class="paper-table graded" id="table-115">
   <figcaption>Fig. 3(f) · Site clusters.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 3(f) · Site clusters">
-  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">Largest cluster (spins)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-115-row-115" data-row="115"><td>2</td><td>2</td><td>0.35<small>58457408867</small></td><td>0.35<small>58450681838653</small></td><td>−6.727 × 10<sup>−7</sup></td><td>0.07476451255249653</td><td>inside</td></tr>
-  <tr id="table-115-row-116" data-row="116"><td>3</td><td>3</td><td>0.10<small>13732950436</small></td><td>0.10<small>137414476730011</small></td><td>8.4972 × 10<sup>−7</sup></td><td>0.02696408438499466</td><td>inside</td></tr>
-  <tr id="table-115-row-117" data-row="117"><td>4</td><td>4</td><td>0.17<small>32492584733</small></td><td>0.17<small>325210952956194</small></td><td>2.8511 × 10<sup>−6</sup></td><td>0.04608239601849985</td><td>inside</td></tr>
-  <tr id="table-115-row-118" data-row="118"><td>5</td><td>5</td><td>0.11<small>57962097767</small></td><td>0.11<small>579705884081326</small></td><td>8.4906 × 10<sup>−7</sup></td><td>0.03080051804148924</td><td>inside</td></tr>
-  <tr id="table-115-row-119" data-row="119"><td>6</td><td>6</td><td>0.019<small>31928309434</small></td><td>0.019<small>319284165758566</small></td><td>1.0714 × 10<sup>−9</sup></td><td>0.005138736988517857</td><td>inside</td></tr>
-  <tr id="table-115-row-120" data-row="120"><td>7</td><td>7</td><td>0.010<small>15047996905</small></td><td>0.010<small>150516990952485</small></td><td>3.7022 × 10<sup>−8</sup></td><td>0.002699927577595096</td><td>inside</td></tr>
-  <tr id="table-115-row-121" data-row="121"><td>8</td><td>8</td><td>0.008<small>345300127348</small></td><td>0.008<small>345359667054741</small></td><td>5.954 × 10<sup>−8</sup></td><td>0.00221975188644306</td><td>inside</td></tr>
-  <tr id="table-115-row-122" data-row="122"><td>9</td><td>9</td><td>0.0022<small>55970308146</small></td><td>0.0022<small>55926702523725</small></td><td>−4.3606 × 10<sup>−8</sup></td><td>4.739910828604302 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-115-row-123" data-row="123"><td>10</td><td>10</td><td>0.00018<small>19889049533</small></td><td>0.00018<small>208219173831974</small></td><td>9.3287 × 10<sup>−8</sup></td><td>4.840921826160778 × 10<sup>−5</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">Largest cluster (spins)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-115-row-115" data-row="115"><td>2</td><td>2</td><td>0.35<span class="fine">58457408867</span></td><td>0.35<span class="fine">58450681838653</span></td><td>−6.727 × 10<sup>−7</sup></td><td>0.075</td><td>✓</td></tr>
+  <tr id="table-115-row-116" data-row="116"><td>3</td><td>3</td><td>0.10<span class="fine">13732950436</span></td><td>0.10<span class="fine">137414476730011</span></td><td>8.4972 × 10<sup>−7</sup></td><td>0.027</td><td>✓</td></tr>
+  <tr id="table-115-row-117" data-row="117"><td>4</td><td>4</td><td>0.17<span class="fine">32492584733</span></td><td>0.17<span class="fine">325210952956194</span></td><td>2.8511 × 10<sup>−6</sup></td><td>0.046</td><td>✓</td></tr>
+  <tr id="table-115-row-118" data-row="118"><td>5</td><td>5</td><td>0.11<span class="fine">57962097767</span></td><td>0.11<span class="fine">579705884081326</span></td><td>8.4906 × 10<sup>−7</sup></td><td>0.031</td><td>✓</td></tr>
+  <tr id="table-115-row-119" data-row="119"><td>6</td><td>6</td><td>0.019<span class="fine">31928309434</span></td><td>0.019<span class="fine">319284165758566</span></td><td>1.0714 × 10<sup>−9</sup></td><td>0.0051</td><td>✓</td></tr>
+  <tr id="table-115-row-120" data-row="120"><td>7</td><td>7</td><td>0.010<span class="fine">15047996905</span></td><td>0.010<span class="fine">150516990952485</span></td><td>3.7022 × 10<sup>−8</sup></td><td>0.0027</td><td>✓</td></tr>
+  <tr id="table-115-row-121" data-row="121"><td>8</td><td>8</td><td>0.008<span class="fine">345300127348</span></td><td>0.008<span class="fine">345359667054741</span></td><td>5.954 × 10<sup>−8</sup></td><td>0.0022</td><td>✓</td></tr>
+  <tr id="table-115-row-122" data-row="122"><td>9</td><td>9</td><td>0.0022<span class="fine">55970308146</span></td><td>0.0022<span class="fine">55926702523725</span></td><td>−4.3606 × 10<sup>−8</sup></td><td>4.7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-115-row-123" data-row="123"><td>10</td><td>10</td><td>0.00018<span class="fine">19889049533</span></td><td>0.00018<span class="fine">208219173831974</span></td><td>9.3287 × 10<sup>−8</sup></td><td>4.8 × 10<sup>−5</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="samples">
     <h2>Figure data</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Fig. 3(c) · Mean side 3.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 3(c) · Mean side 3">
-  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">J⊥t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>9</td><td>0</td><td>1.000<small>000012331</small></td><td>1.0</td><td>−1.2331 × 10<sup>−8</sup></td><td>0.0016381938629900024</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>9</td><td>0.01</td><td>0.999<small>4228997294</small></td><td>0.999<small>4228895507001</small></td><td>−1.0179 × 10<sup>−8</sup></td><td>0.00164752254681458</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>9</td><td>0.02</td><td>0.997<small>7021669838</small></td><td>0.997<small>7021825148473</small></td><td>1.5531 × 10<sup>−8</sup></td><td>0.0016565990349604333</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>9</td><td>0.03</td><td>0.994<small>8693826474</small></td><td>0.994<small>8693771266953</small></td><td>−5.5207 × 10<sup>−9</sup></td><td>0.0016652314316138765</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>9</td><td>0.04</td><td>0.990<small>9762772192</small></td><td>0.990<small>9757369989399</small></td><td>−5.4022 × 10<sup>−7</sup></td><td>0.0016733225252652554</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>9</td><td>0.05</td><td>0.986<small>0903038177</small></td><td>0.986<small>0904947376774</small></td><td>1.9092 × 10<sup>−7</sup></td><td>0.0016807238679790607</td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>9</td><td>0.06</td><td>0.980<small>2980909904</small></td><td>0.980<small>2984421322917</small></td><td>3.5114 × 10<sup>−7</sup></td><td>0.0016873381511606181</td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>9</td><td>0.07</td><td>0.973<small>6966873737</small></td><td>0.973<small>6970064859234</small></td><td>3.1911 × 10<sup>−7</sup></td><td>0.0016930510258663374</td><td>inside</td></tr>
-  <tr id="table-2-row-10" data-row="10"><td>9</td><td>0.08</td><td>0.966<small>3925751751</small></td><td>0.966<small>3929334451914</small></td><td>3.5827 × 10<sup>−7</sup></td><td>0.001697842105813515</td><td>inside</td></tr>
-  <tr id="table-2-row-11" data-row="11"><td>9</td><td>0.09</td><td>0.958<small>4987722793</small></td><td>0.958<small>4987122371048</small></td><td>−6.0042 × 10<sup>−8</sup></td><td>0.0017017353099327544</td><td>inside</td></tr>
-  <tr id="table-2-row-12" data-row="12"><td>9</td><td>0.1</td><td>0.950<small>1290364587</small></td><td>0.950<small>1288888820805</small></td><td>−1.4758 × 10<sup>−7</sup></td><td>0.0017047142801858073</td><td>inside</td></tr>
-  <tr id="table-2-row-13" data-row="13"><td>9</td><td>0.11</td><td>0.941<small>3964472554</small></td><td>0.941<small>3964163505572</small></td><td>−3.0905 × 10<sup>−8</sup></td><td>0.0017067827926742895</td><td>inside</td></tr>
-  <tr id="table-2-row-14" data-row="14"><td>9</td><td>0.12</td><td>0.932<small>4095215687</small></td><td>0.932<small>4091876774879</small></td><td>−3.3389 × 10<sup>−7</sup></td><td>0.0017080350616209042</td><td>inside</td></tr>
-  <tr id="table-2-row-15" data-row="15"><td>9</td><td>0.13</td><td>0.923<small>2665411817</small></td><td>0.923<small>2668889395265</small></td><td>3.4776 × 10<sup>−7</sup></td><td>0.0017085651319703082</td><td>inside</td></tr>
-  <tr id="table-2-row-16" data-row="16"><td>9</td><td>0.14</td><td>0.914<small>0580807109</small></td><td>0.914<small>0582942011174</small></td><td>2.1349 × 10<sup>−7</sup></td><td>0.0017085857399326161</td><td>inside</td></tr>
-  <tr id="table-2-row-17" data-row="17"><td>9</td><td>0.15</td><td>0.904<small>8591462976</small></td><td>0.904<small>8591047603783</small></td><td>−4.1537 × 10<sup>−8</sup></td><td>0.0017085217599548293</td><td>inside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>9</td><td>0.16</td><td>0.895<small>7308711835</small></td><td>0.895<small>7304111940496</small></td><td>−4.5999 × 10<sup>−7</sup></td><td>0.0017079242356771742</td><td>inside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>9</td><td>0.17</td><td>0.886<small>7175869886</small></td><td>0.886<small>7178298949602</small></td><td>2.4291 × 10<sup>−7</sup></td><td>0.0017069663734215173</td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>9</td><td>0.18</td><td>0.877<small>8510164087</small></td><td>0.877<small>8513372063089</small></td><td>3.208 × 10<sup>−7</sup></td><td>0.0017057887060912033</td><td>inside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>9</td><td>0.19</td><td>0.869<small>1458030596</small></td><td>0.869<small>1457951279085</small></td><td>−7.9317 × 10<sup>−9</sup></td><td>0.0017044924354071606</td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>9</td><td>0.2</td><td>0.860<small>6020394271</small></td><td>0.860<small>6021341389595</small></td><td>9.4712 × 10<sup>−8</sup></td><td>0.0017031670519514078</td><td>inside</td></tr>
-  <tr id="table-2-row-23" data-row="23"><td>9</td><td>0.21</td><td>0.852<small>2091821081</small></td><td>0.852<small>2091321287127</small></td><td>−4.9979 × 10<sup>−8</sup></td><td>0.0017019168649758363</td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>9</td><td>0.22</td><td>0.843<small>9460209812</small></td><td>0.843<small>9457048192317</small></td><td>−3.1616 × 10<sup>−7</sup></td><td>0.0017008601086882043</td><td>inside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>9</td><td>0.23</td><td>0.835<small>7831455004</small></td><td>0.835<small>7836033186147</small></td><td>4.5782 × 10<sup>−7</sup></td><td>0.0017000607189846292</td><td>inside</td></tr>
-  <tr id="table-2-row-26" data-row="26"><td>9</td><td>0.24</td><td>0.827<small>6898811444</small></td><td>0.827<small>690399285593</small></td><td>5.1814 × 10<sup>−7</sup></td><td>0.0016995010384099763</td><td>inside</td></tr>
-  <tr id="table-2-row-27" data-row="27"><td>9</td><td>0.25</td><td>0.819<small>632501354</small></td><td>0.819<small>6326281317605</small></td><td>1.2678 × 10<sup>−7</sup></td><td>0.0016991896564045002</td><td>inside</td></tr>
-  <tr id="table-2-row-28" data-row="28"><td>9</td><td>0.26</td><td>0.811<small>5793450906</small></td><td>0.811<small>5789560234037</small></td><td>−3.8907 × 10<sup>−7</sup></td><td>0.0016993300149418691</td><td>inside</td></tr>
-  <tr id="table-2-row-29" data-row="29"><td>9</td><td>0.27</td><td>0.803<small>5029440142</small></td><td>0.803<small>5032372284828</small></td><td>2.9321 × 10<sup>−7</sup></td><td>0.0016997074070645888</td><td>inside</td></tr>
-  <tr id="table-2-row-30" data-row="30"><td>9</td><td>0.28</td><td>0.795<small>3875138482</small></td><td>0.795<small>3873344201726</small></td><td>−1.7943 × 10<sup>−7</sup></td><td>0.0017000848243465027</td><td>inside</td></tr>
-  <tr id="table-2-row-31" data-row="31"><td>9</td><td>0.29</td><td>0.787<small>2235901928</small></td><td>0.787<small>2235855240116</small></td><td>−4.6688 × 10<sup>−9</sup></td><td>0.001700419535624718</td><td>inside</td></tr>
-  <tr id="table-2-row-32" data-row="32"><td>9</td><td>0.3</td><td>0.779<small>0163830923</small></td><td>0.779<small>0168160260725</small></td><td>4.3293 × 10<sup>−7</sup></td><td>0.0017005904277162765</td><td>inside</td></tr>
-  <tr id="table-2-row-33" data-row="33"><td>9</td><td>0.31</td><td>0.770<small>7859620072</small></td><td>0.770<small>7858146375357</small></td><td>−1.4737 × 10<sup>−7</sup></td><td>0.0017005952018371924</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">J⊥t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>9</td><td>0</td><td>1.000<span class="fine">000012331</span></td><td>1.0</td><td>−1.2331 × 10<sup>−8</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>9</td><td>0.01</td><td>0.999<span class="fine">4228997294</span></td><td>0.999<span class="fine">4228895507001</span></td><td>−1.0179 × 10<sup>−8</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>9</td><td>0.02</td><td>0.997<span class="fine">7021669838</span></td><td>0.997<span class="fine">7021825148473</span></td><td>1.5531 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>9</td><td>0.03</td><td>0.994<span class="fine">8693826474</span></td><td>0.994<span class="fine">8693771266953</span></td><td>−5.5207 × 10<sup>−9</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>9</td><td>0.04</td><td>0.990<span class="fine">9762772192</span></td><td>0.990<span class="fine">9757369989399</span></td><td>−5.4022 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>9</td><td>0.05</td><td>0.986<span class="fine">0903038177</span></td><td>0.986<span class="fine">0904947376774</span></td><td>1.9092 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>9</td><td>0.06</td><td>0.980<span class="fine">2980909904</span></td><td>0.980<span class="fine">2984421322917</span></td><td>3.5114 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>9</td><td>0.07</td><td>0.973<span class="fine">6966873737</span></td><td>0.973<span class="fine">6970064859234</span></td><td>3.1911 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>9</td><td>0.08</td><td>0.966<span class="fine">3925751751</span></td><td>0.966<span class="fine">3929334451914</span></td><td>3.5827 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>9</td><td>0.09</td><td>0.958<span class="fine">4987722793</span></td><td>0.958<span class="fine">4987122371048</span></td><td>−6.0042 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>9</td><td>0.1</td><td>0.950<span class="fine">1290364587</span></td><td>0.950<span class="fine">1288888820805</span></td><td>−1.4758 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>9</td><td>0.11</td><td>0.941<span class="fine">3964472554</span></td><td>0.941<span class="fine">3964163505572</span></td><td>−3.0905 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>9</td><td>0.12</td><td>0.932<span class="fine">4095215687</span></td><td>0.932<span class="fine">4091876774879</span></td><td>−3.3389 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>9</td><td>0.13</td><td>0.923<span class="fine">2665411817</span></td><td>0.923<span class="fine">2668889395265</span></td><td>3.4776 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>9</td><td>0.14</td><td>0.914<span class="fine">0580807109</span></td><td>0.914<span class="fine">0582942011174</span></td><td>2.1349 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>9</td><td>0.15</td><td>0.904<span class="fine">8591462976</span></td><td>0.904<span class="fine">8591047603783</span></td><td>−4.1537 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>9</td><td>0.16</td><td>0.895<span class="fine">7308711835</span></td><td>0.895<span class="fine">7304111940496</span></td><td>−4.5999 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>9</td><td>0.17</td><td>0.886<span class="fine">7175869886</span></td><td>0.886<span class="fine">7178298949602</span></td><td>2.4291 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>9</td><td>0.18</td><td>0.877<span class="fine">8510164087</span></td><td>0.877<span class="fine">8513372063089</span></td><td>3.208 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>9</td><td>0.19</td><td>0.869<span class="fine">1458030596</span></td><td>0.869<span class="fine">1457951279085</span></td><td>−7.9317 × 10<sup>−9</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>9</td><td>0.2</td><td>0.860<span class="fine">6020394271</span></td><td>0.860<span class="fine">6021341389595</span></td><td>9.4712 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>9</td><td>0.21</td><td>0.852<span class="fine">2091821081</span></td><td>0.852<span class="fine">2091321287127</span></td><td>−4.9979 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>9</td><td>0.22</td><td>0.843<span class="fine">9460209812</span></td><td>0.843<span class="fine">9457048192317</span></td><td>−3.1616 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>9</td><td>0.23</td><td>0.835<span class="fine">7831455004</span></td><td>0.835<span class="fine">7836033186147</span></td><td>4.5782 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>9</td><td>0.24</td><td>0.827<span class="fine">6898811444</span></td><td>0.827<span class="fine">690399285593</span></td><td>5.1814 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>9</td><td>0.25</td><td>0.819<span class="fine">632501354</span></td><td>0.819<span class="fine">6326281317605</span></td><td>1.2678 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>9</td><td>0.26</td><td>0.811<span class="fine">5793450906</span></td><td>0.811<span class="fine">5789560234037</span></td><td>−3.8907 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>9</td><td>0.27</td><td>0.803<span class="fine">5029440142</span></td><td>0.803<span class="fine">5032372284828</span></td><td>2.9321 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>9</td><td>0.28</td><td>0.795<span class="fine">3875138482</span></td><td>0.795<span class="fine">3873344201726</span></td><td>−1.7943 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>9</td><td>0.29</td><td>0.787<span class="fine">2235901928</span></td><td>0.787<span class="fine">2235855240116</span></td><td>−4.6688 × 10<sup>−9</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>9</td><td>0.3</td><td>0.779<span class="fine">0163830923</span></td><td>0.779<span class="fine">0168160260725</span></td><td>4.3293 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>9</td><td>0.31</td><td>0.770<span class="fine">7859620072</span></td><td>0.770<span class="fine">7858146375357</span></td><td>−1.4737 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-34">
+<figure class="paper-table graded" id="table-34">
   <figcaption>Fig. 3(c) · Mean side 3.5.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 3(c) · Mean side 3.5">
-  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">J⊥t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-34-row-34" data-row="34"><td>12</td><td>0</td><td>1.000<small>000012331</small></td><td>1.0</td><td>−1.2331 × 10<sup>−8</sup></td><td>0.0016381938629900024</td><td>inside</td></tr>
-  <tr id="table-34-row-35" data-row="35"><td>12</td><td>0.01</td><td>0.999<small>4228997294</small></td><td>0.999<small>4228895262665</small></td><td>−1.0203 × 10<sup>−8</sup></td><td>0.00164752254681458</td><td>inside</td></tr>
-  <tr id="table-34-row-36" data-row="36"><td>12</td><td>0.02</td><td>0.997<small>7021669838</small></td><td>0.997<small>7021809945402</small></td><td>1.4011 × 10<sup>−8</sup></td><td>0.0016565990349604333</td><td>inside</td></tr>
-  <tr id="table-34-row-37" data-row="37"><td>12</td><td>0.03</td><td>0.994<small>8693826474</small></td><td>0.994<small>8693606240675</small></td><td>−2.2023 × 10<sup>−8</sup></td><td>0.0016652314316138765</td><td>inside</td></tr>
-  <tr id="table-34-row-38" data-row="38"><td>12</td><td>0.04</td><td>0.990<small>9762772192</small></td><td>0.990<small>9756505656219</small></td><td>−6.2665 × 10<sup>−7</sup></td><td>0.0016733225252652554</td><td>inside</td></tr>
-  <tr id="table-34-row-39" data-row="39"><td>12</td><td>0.05</td><td>0.986<small>0903038177</small></td><td>0.986<small>0901951044705</small></td><td>−1.0871 × 10<sup>−7</sup></td><td>0.0016807238679790607</td><td>inside</td></tr>
-  <tr id="table-34-row-40" data-row="40"><td>12</td><td>0.06</td><td>0.980<small>2980909904</small></td><td>0.980<small>2976538204987</small></td><td>−4.3717 × 10<sup>−7</sup></td><td>0.0016873467014856182</td><td>inside</td></tr>
-  <tr id="table-34-row-41" data-row="41"><td>12</td><td>0.07</td><td>0.973<small>6956391991</small></td><td>0.973<small>6953238581446</small></td><td>−3.1534 × 10<sup>−7</sup></td><td>0.001693059573412128</td><td>inside</td></tr>
-  <tr id="table-34-row-42" data-row="42"><td>12</td><td>0.08</td><td>0.966<small>3904788259</small></td><td>0.966<small>3899344796756</small></td><td>−5.4435 × 10<sup>−7</sup></td><td>0.0016978596988710957</td><td>inside</td></tr>
-  <tr id="table-34-row-43" data-row="43"><td>12</td><td>0.09</td><td>0.958<small>4945179235</small></td><td>0.958<small>4942691257248</small></td><td>−2.488 × 10<sup>−7</sup></td><td>0.0017017438567829037</td><td>inside</td></tr>
-  <tr id="table-34-row-44" data-row="44"><td>12</td><td>0.1</td><td>0.950<small>1237339284</small></td><td>0.950<small>1237727424027</small></td><td>3.8814 × 10<sup>−8</sup></td><td>0.0017046971816207467</td><td>inside</td></tr>
-  <tr id="table-34-row-45" data-row="45"><td>12</td><td>0.11</td><td>0.941<small>3932410742</small></td><td>0.941<small>3932952854576</small></td><td>5.4211 × 10<sup>−8</sup></td><td>0.0017067219468366482</td><td>inside</td></tr>
-  <tr id="table-34-row-46" data-row="46"><td>12</td><td>0.12</td><td>0.932<small>4137759244</small></td><td>0.932<small>4141068561401</small></td><td>3.3093 × 10<sup>−7</sup></td><td>0.0017078633826867551</td><td>inside</td></tr>
-  <tr id="table-34-row-47" data-row="47"><td>12</td><td>0.13</td><td>0.923<small>2918515153</small></td><td>0.923<small>2912972058179</small></td><td>−5.5431 × 10<sup>−7</sup></td><td>0.0017082554720993703</td><td>inside</td></tr>
-  <tr id="table-34-row-48" data-row="48"><td>12</td><td>0.14</td><td>0.914<small>1213719594</small></td><td>0.914<small>1216441598389</small></td><td>2.722 × 10<sup>−7</sup></td><td>0.0017082759950632744</td><td>inside</td></tr>
-  <tr id="table-34-row-49" data-row="49"><td>12</td><td>0.15</td><td>0.904<small>9920794995</small></td><td>0.904<small>9920039458567</small></td><td>−7.5554 × 10<sup>−8</sup></td><td>0.0017079537067684158</td><td>inside</td></tr>
-  <tr id="table-34-row-50" data-row="50"><td>12</td><td>0.16</td><td>0.895<small>97774713</small></td><td>0.895<small>978243688642</small></td><td>4.9656 × 10<sup>−7</sup></td><td>0.0017069950955315495</td><td>inside</td></tr>
-  <tr id="table-34-row-51" data-row="51"><td>12</td><td>0.17</td><td>0.887<small>1449031092</small></td><td>0.887<small>1447046351951</small></td><td>−1.9847 × 10<sup>−7</sup></td><td>0.0017054953873229806</td><td>inside</td></tr>
-  <tr id="table-34-row-52" data-row="52"><td>12</td><td>0.18</td><td>0.878<small>5441681045</small></td><td>0.878<small>5441559893359</small></td><td>−1.2115 × 10<sup>−8</sup></td><td>0.0017036210079038336</td><td>inside</td></tr>
-  <tr id="table-34-row-53" data-row="53"><td>12</td><td>0.19</td><td>0.870<small>2177465578</small></td><td>0.870<small>2181752258552</small></td><td>4.2867 × 10<sup>−7</sup></td><td>0.0017014028125415493</td><td>inside</td></tr>
-  <tr id="table-34-row-54" data-row="54"><td>12</td><td>0.2</td><td>0.862<small>1983168536</small></td><td>0.862<small>1978726575673</small></td><td>−4.442 × 10<sup>−7</sup></td><td>0.0016988908343636634</td><td>inside</td></tr>
-  <tr id="table-34-row-55" data-row="55"><td>12</td><td>0.21</td><td>0.854<small>5049311066</small></td><td>0.854<small>5048665962686</small></td><td>−6.451 × 10<sup>−8</sup></td><td>0.0016962139305389862</td><td>inside</td></tr>
-  <tr id="table-34-row-56" data-row="56"><td>12</td><td>0.22</td><td>0.847<small>1523254185</small></td><td>0.847<small>1524109297912</small></td><td>8.5511 × 10<sup>−8</sup></td><td>0.0016934360889834651</td><td>inside</td></tr>
-  <tr id="table-34-row-57" data-row="57"><td>12</td><td>0.23</td><td>0.840<small>1468196656</small></td><td>0.840<small>1465790992158</small></td><td>−2.4057 × 10<sup>−7</sup></td><td>0.0016906217612803638</td><td>inside</td></tr>
-  <tr id="table-34-row-58" data-row="58"><td>12</td><td>0.24</td><td>0.833<small>4873656733</small></td><td>0.833<small>4874166434637</small></td><td>5.097 × 10<sup>−8</sup></td><td>0.0016878061385494731</td><td>inside</td></tr>
-  <tr id="table-34-row-59" data-row="59"><td>12</td><td>0.25</td><td>0.827<small>1697707433</small></td><td>0.827<small>1699876790228</small></td><td>2.1694 × 10<sup>−7</sup></td><td>0.0016850031052309542</td><td>inside</td></tr>
-  <tr id="table-34-row-60" data-row="60"><td>12</td><td>0.26</td><td>0.821<small>1855261639</small></td><td>0.821<small>1852576515624</small></td><td>−2.6851 × 10<sup>−7</sup></td><td>0.0016822734894681051</td><td>inside</td></tr>
-  <tr id="table-34-row-61" data-row="61"><td>12</td><td>0.27</td><td>0.815<small>5209748369</small></td><td>0.815<small>5207740472122</small></td><td>−2.0079 × 10<sup>−7</sup></td><td>0.001679709505695195</td><td>inside</td></tr>
-  <tr id="table-34-row-62" data-row="62"><td>12</td><td>0.28</td><td>0.810<small>1613498318</small></td><td>0.810<small>1611270659722</small></td><td>−2.2277 × 10<sup>−7</sup></td><td>0.00167720895098027</td><td>inside</td></tr>
-  <tr id="table-34-row-63" data-row="63"><td>12</td><td>0.29</td><td>0.805<small>0876298627</small></td><td>0.805<small>0881921839422</small></td><td>5.6232 × 10<sup>−7</sup></td><td>0.001674865343313526</td><td>inside</td></tr>
-  <tr id="table-34-row-64" data-row="64"><td>12</td><td>0.3</td><td>0.800<small>2808553006</small></td><td>0.800<small>2811748548982</small></td><td>3.1955 × 10<sup>−7</sup></td><td>0.001672677592508171</td><td>inside</td></tr>
-  <tr id="table-34-row-65" data-row="65"><td>12</td><td>0.31</td><td>0.795<small>7167023293</small></td><td>0.795<small>7164933194408</small></td><td>−2.0901 × 10<sup>−7</sup></td><td>0.0016707021568273404</td><td>inside</td></tr>
-  <tr id="table-34-row-66" data-row="66"><td>12</td><td>0.32</td><td>0.791<small>3678259231</small></td><td>0.791<small>3675478382118</small></td><td>−2.7808 × 10<sup>−7</sup></td><td>0.0016690121261495653</td><td>inside</td></tr>
-  <tr id="table-34-row-67" data-row="67"><td>12</td><td>0.33</td><td>0.787<small>2045997354</small></td><td>0.787<small>2044331405177</small></td><td>−1.6659 × 10<sup>−7</sup></td><td>0.00166745114412792</td><td>inside</td></tr>
-  <tr id="table-34-row-68" data-row="68"><td>12</td><td>0.34</td><td>0.783<small>1933280357</small></td><td>0.783<small>1936552343574</small></td><td>3.272 × 10<sup>−7</sup></td><td>0.0016662364321326656</td><td>inside</td></tr>
-  <tr id="table-34-row-69" data-row="69"><td>12</td><td>0.35</td><td>0.779<small>2980646011</small></td><td>0.779<small>2979139512322</small></td><td>−1.5065 × 10<sup>−7</sup></td><td>0.001665282578464613</td><td>inside</td></tr>
-  <tr id="table-34-row-70" data-row="70"><td>12</td><td>0.36</td><td>0.775<small>475649301</small></td><td>0.775<small>4760089030821</small></td><td>3.596 × 10<sup>−7</sup></td><td>0.0016646774850051298</td><td>inside</td></tr>
-  <tr id="table-34-row-71" data-row="71"><td>12</td><td>0.37</td><td>0.771<small>682737033</small></td><td>0.771<small>6829192887271</small></td><td>1.8226 × 10<sup>−7</sup></td><td>0.0016644276470075474</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">J⊥t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-34-row-34" data-row="34"><td>12</td><td>0</td><td>1.000<span class="fine">000012331</span></td><td>1.0</td><td>−1.2331 × 10<sup>−8</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-34-row-35" data-row="35"><td>12</td><td>0.01</td><td>0.999<span class="fine">4228997294</span></td><td>0.999<span class="fine">4228895262665</span></td><td>−1.0203 × 10<sup>−8</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-34-row-36" data-row="36"><td>12</td><td>0.02</td><td>0.997<span class="fine">7021669838</span></td><td>0.997<span class="fine">7021809945402</span></td><td>1.4011 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-37" data-row="37"><td>12</td><td>0.03</td><td>0.994<span class="fine">8693826474</span></td><td>0.994<span class="fine">8693606240675</span></td><td>−2.2023 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-38" data-row="38"><td>12</td><td>0.04</td><td>0.990<span class="fine">9762772192</span></td><td>0.990<span class="fine">9756505656219</span></td><td>−6.2665 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-39" data-row="39"><td>12</td><td>0.05</td><td>0.986<span class="fine">0903038177</span></td><td>0.986<span class="fine">0901951044705</span></td><td>−1.0871 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-40" data-row="40"><td>12</td><td>0.06</td><td>0.980<span class="fine">2980909904</span></td><td>0.980<span class="fine">2976538204987</span></td><td>−4.3717 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-41" data-row="41"><td>12</td><td>0.07</td><td>0.973<span class="fine">6956391991</span></td><td>0.973<span class="fine">6953238581446</span></td><td>−3.1534 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-42" data-row="42"><td>12</td><td>0.08</td><td>0.966<span class="fine">3904788259</span></td><td>0.966<span class="fine">3899344796756</span></td><td>−5.4435 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-43" data-row="43"><td>12</td><td>0.09</td><td>0.958<span class="fine">4945179235</span></td><td>0.958<span class="fine">4942691257248</span></td><td>−2.488 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-44" data-row="44"><td>12</td><td>0.1</td><td>0.950<span class="fine">1237339284</span></td><td>0.950<span class="fine">1237727424027</span></td><td>3.8814 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-45" data-row="45"><td>12</td><td>0.11</td><td>0.941<span class="fine">3932410742</span></td><td>0.941<span class="fine">3932952854576</span></td><td>5.4211 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-46" data-row="46"><td>12</td><td>0.12</td><td>0.932<span class="fine">4137759244</span></td><td>0.932<span class="fine">4141068561401</span></td><td>3.3093 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-47" data-row="47"><td>12</td><td>0.13</td><td>0.923<span class="fine">2918515153</span></td><td>0.923<span class="fine">2912972058179</span></td><td>−5.5431 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-48" data-row="48"><td>12</td><td>0.14</td><td>0.914<span class="fine">1213719594</span></td><td>0.914<span class="fine">1216441598389</span></td><td>2.722 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-49" data-row="49"><td>12</td><td>0.15</td><td>0.904<span class="fine">9920794995</span></td><td>0.904<span class="fine">9920039458567</span></td><td>−7.5554 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-50" data-row="50"><td>12</td><td>0.16</td><td>0.895<span class="fine">97774713</span></td><td>0.895<span class="fine">978243688642</span></td><td>4.9656 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-51" data-row="51"><td>12</td><td>0.17</td><td>0.887<span class="fine">1449031092</span></td><td>0.887<span class="fine">1447046351951</span></td><td>−1.9847 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-52" data-row="52"><td>12</td><td>0.18</td><td>0.878<span class="fine">5441681045</span></td><td>0.878<span class="fine">5441559893359</span></td><td>−1.2115 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-53" data-row="53"><td>12</td><td>0.19</td><td>0.870<span class="fine">2177465578</span></td><td>0.870<span class="fine">2181752258552</span></td><td>4.2867 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-54" data-row="54"><td>12</td><td>0.2</td><td>0.862<span class="fine">1983168536</span></td><td>0.862<span class="fine">1978726575673</span></td><td>−4.442 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-55" data-row="55"><td>12</td><td>0.21</td><td>0.854<span class="fine">5049311066</span></td><td>0.854<span class="fine">5048665962686</span></td><td>−6.451 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-56" data-row="56"><td>12</td><td>0.22</td><td>0.847<span class="fine">1523254185</span></td><td>0.847<span class="fine">1524109297912</span></td><td>8.5511 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-57" data-row="57"><td>12</td><td>0.23</td><td>0.840<span class="fine">1468196656</span></td><td>0.840<span class="fine">1465790992158</span></td><td>−2.4057 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-58" data-row="58"><td>12</td><td>0.24</td><td>0.833<span class="fine">4873656733</span></td><td>0.833<span class="fine">4874166434637</span></td><td>5.097 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-59" data-row="59"><td>12</td><td>0.25</td><td>0.827<span class="fine">1697707433</span></td><td>0.827<span class="fine">1699876790228</span></td><td>2.1694 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-60" data-row="60"><td>12</td><td>0.26</td><td>0.821<span class="fine">1855261639</span></td><td>0.821<span class="fine">1852576515624</span></td><td>−2.6851 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-61" data-row="61"><td>12</td><td>0.27</td><td>0.815<span class="fine">5209748369</span></td><td>0.815<span class="fine">5207740472122</span></td><td>−2.0079 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-62" data-row="62"><td>12</td><td>0.28</td><td>0.810<span class="fine">1613498318</span></td><td>0.810<span class="fine">1611270659722</span></td><td>−2.2277 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-63" data-row="63"><td>12</td><td>0.29</td><td>0.805<span class="fine">0876298627</span></td><td>0.805<span class="fine">0881921839422</span></td><td>5.6232 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-64" data-row="64"><td>12</td><td>0.3</td><td>0.800<span class="fine">2808553006</span></td><td>0.800<span class="fine">2811748548982</span></td><td>3.1955 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-65" data-row="65"><td>12</td><td>0.31</td><td>0.795<span class="fine">7167023293</span></td><td>0.795<span class="fine">7164933194408</span></td><td>−2.0901 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-66" data-row="66"><td>12</td><td>0.32</td><td>0.791<span class="fine">3678259231</span></td><td>0.791<span class="fine">3675478382118</span></td><td>−2.7808 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-67" data-row="67"><td>12</td><td>0.33</td><td>0.787<span class="fine">2045997354</span></td><td>0.787<span class="fine">2044331405177</span></td><td>−1.6659 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-68" data-row="68"><td>12</td><td>0.34</td><td>0.783<span class="fine">1933280357</span></td><td>0.783<span class="fine">1936552343574</span></td><td>3.272 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-69" data-row="69"><td>12</td><td>0.35</td><td>0.779<span class="fine">2980646011</span></td><td>0.779<span class="fine">2979139512322</span></td><td>−1.5065 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-70" data-row="70"><td>12</td><td>0.36</td><td>0.775<span class="fine">475649301</span></td><td>0.775<span class="fine">4760089030821</span></td><td>3.596 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-34-row-71" data-row="71"><td>12</td><td>0.37</td><td>0.771<span class="fine">682737033</span></td><td>0.771<span class="fine">6829192887271</span></td><td>1.8226 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-72">
+<figure class="paper-table graded" id="table-72">
   <figcaption>Fig. 3(c) · Mean side 4.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 3(c) · Mean side 4">
-  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">J⊥t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-72-row-72" data-row="72"><td>16</td><td>0</td><td>1.000<small>000012331</small></td><td>1.0</td><td>−1.2331 × 10<sup>−8</sup></td><td>0.0016381938629900024</td><td>inside</td></tr>
-  <tr id="table-72-row-73" data-row="73"><td>16</td><td>0.01</td><td>0.999<small>4228997294</small></td><td>0.999<small>4228895262804</small></td><td>−1.0203 × 10<sup>−8</sup></td><td>0.00164752254681458</td><td>inside</td></tr>
-  <tr id="table-72-row-74" data-row="74"><td>16</td><td>0.02</td><td>0.997<small>7021669838</small></td><td>0.997<small>7021809980391</small></td><td>1.4014 × 10<sup>−8</sup></td><td>0.0016565990349604333</td><td>inside</td></tr>
-  <tr id="table-72-row-75" data-row="75"><td>16</td><td>0.03</td><td>0.994<small>8693826474</small></td><td>0.994<small>869360710627</small></td><td>−2.1937 × 10<sup>−8</sup></td><td>0.0016652314316138765</td><td>inside</td></tr>
-  <tr id="table-72-row-76" data-row="76"><td>16</td><td>0.04</td><td>0.990<small>9762772192</small></td><td>0.990<small>9756513877285</small></td><td>−6.2583 × 10<sup>−7</sup></td><td>0.0016733225252652554</td><td>inside</td></tr>
-  <tr id="table-72-row-77" data-row="77"><td>16</td><td>0.05</td><td>0.986<small>0903038177</small></td><td>0.986<small>0901996887566</small></td><td>−1.0413 × 10<sup>−7</sup></td><td>0.0016807238679790607</td><td>inside</td></tr>
-  <tr id="table-72-row-78" data-row="78"><td>16</td><td>0.06</td><td>0.980<small>2980909904</small></td><td>0.980<small>2976719355924</small></td><td>−4.1905 × 10<sup>−7</sup></td><td>0.0016873467014856182</td><td>inside</td></tr>
-  <tr id="table-72-row-79" data-row="79"><td>16</td><td>0.07</td><td>0.973<small>6956391991</small></td><td>0.973<small>6953798550492</small></td><td>−2.5934 × 10<sup>−7</sup></td><td>0.001693059573412128</td><td>inside</td></tr>
-  <tr id="table-72-row-80" data-row="80"><td>16</td><td>0.08</td><td>0.966<small>3904788259</small></td><td>0.966<small>3900778195467</small></td><td>−4.0101 × 10<sup>−7</sup></td><td>0.0016978596988710957</td><td>inside</td></tr>
-  <tr id="table-72-row-81" data-row="81"><td>16</td><td>0.09</td><td>0.958<small>4945179235</small></td><td>0.958<small>494583372117</small></td><td>6.5449 × 10<sup>−8</sup></td><td>0.0017017348071759037</td><td>inside</td></tr>
-  <tr id="table-72-row-82" data-row="82"><td>16</td><td>0.1</td><td>0.950<small>1248437603</small></td><td>0.950<small>1243735478021</small></td><td>−4.7021 × 10<sup>−7</sup></td><td>0.0017046971816209687</td><td>inside</td></tr>
-  <tr id="table-72-row-83" data-row="83"><td>16</td><td>0.11</td><td>0.941<small>3943509062</small></td><td>0.941<small>3943012428969</small></td><td>−4.9663 × 10<sup>−8</sup></td><td>0.0017067139011068702</td><td>inside</td></tr>
-  <tr id="table-72-row-84" data-row="84"><td>16</td><td>0.12</td><td>0.932<small>4158722736</small></td><td>0.932<small>4155599051251</small></td><td>−3.1237 × 10<sup>−7</sup></td><td>0.0017078716775701744</td><td>inside</td></tr>
-  <tr id="table-72-row-85" data-row="85"><td>16</td><td>0.13</td><td>0.923<small>2929305186</small></td><td>0.923<small>2930028960005</small></td><td>7.2377 × 10<sup>−8</sup></td><td>0.0017082557234465862</td><td>inside</td></tr>
-  <tr id="table-72-row-86" data-row="86"><td>16</td><td>0.14</td><td>0.914<small>122420134</small></td><td>0.914<small>1228980801773</small></td><td>4.7795 × 10<sup>−7</sup></td><td>0.001708276246479484</td><td>inside</td></tr>
-  <tr id="table-72-row-87" data-row="87"><td>16</td><td>0.15</td><td>0.904<small>9910004962</small></td><td>0.904<small>9911706661622</small></td><td>1.7017 × 10<sup>−7</sup></td><td>0.0017079710576632001</td><td>inside</td></tr>
-  <tr id="table-72-row-88" data-row="88"><td>16</td><td>0.16</td><td>0.895<small>9724754283</small></td><td>0.895<small>9721600635342</small></td><td>−3.1536 × 10<sup>−7</sup></td><td>0.001707029284671495</td><td>inside</td></tr>
-  <tr id="table-72-row-89" data-row="89"><td>16</td><td>0.17</td><td>0.887<small>128009001</small></td><td>0.887<small>127891234394</small></td><td>−1.1777 × 10<sup>−7</sup></td><td>0.0017055901356176019</td><td>inside</td></tr>
-  <tr id="table-72-row-90" data-row="90"><td>16</td><td>0.18</td><td>0.878<small>5083143675</small></td><td>0.878<small>5078389821761</small></td><td>−4.7539 × 10<sup>−7</sup></td><td>0.001703775610061663</td><td>inside</td></tr>
-  <tr id="table-72-row-91" data-row="91"><td>16</td><td>0.19</td><td>0.870<small>1491836076</small></td><td>0.870<small>149145647358</small></td><td>−3.796 × 10<sup>−8</sup></td><td>0.0017016696058938367</td><td>inside</td></tr>
-  <tr id="table-72-row-92" data-row="92"><td>16</td><td>0.2</td><td>0.862<small>0770060582</small></td><td>0.862<small>0772391092628</small></td><td>2.3305 × 10<sup>−7</sup></td><td>0.0016993210206544013</td><td>inside</td></tr>
-  <tr id="table-72-row-93" data-row="93"><td>16</td><td>0.21</td><td>0.854<small>3066103069</small></td><td>0.854<small>3067887608231</small></td><td>1.7845 × 10<sup>−7</sup></td><td>0.001696841808826322</td><td>inside</td></tr>
-  <tr id="table-72-row-94" data-row="94"><td>16</td><td>0.22</td><td>0.846<small>8431755695</small></td><td>0.846<small>842931850989</small></td><td>−2.4372 × 10<sup>−7</sup></td><td>0.0016943397100326351</td><td>inside</td></tr>
-  <tr id="table-72-row-95" data-row="95"><td>16</td><td>0.23</td><td>0.839<small>6826016335</small></td><td>0.839<small>6827007006095</small></td><td>9.9067 × 10<sup>−8</sup></td><td>0.0016918864237425203</td><td>inside</td></tr>
-  <tr id="table-72-row-96" data-row="96"><td>16</td><td>0.24</td><td>0.832<small>8163489588</small></td><td>0.832<small>8165821306024</small></td><td>2.3317 × 10<sup>−7</sup></td><td>0.0016894928957322697</td><td>inside</td></tr>
-  <tr id="table-72-row-97" data-row="97"><td>16</td><td>0.25</td><td>0.826<small>2297122724</small></td><td>0.826<small>230143349159</small></td><td>4.3108 × 10<sup>−7</sup></td><td>0.0016871969251729426</td><td>inside</td></tr>
-  <tr id="table-72-row-98" data-row="98"><td>16</td><td>0.26</td><td>0.819<small>9057666374</small></td><td>0.819<small>9056629681165</small></td><td>−1.0367 × 10<sup>−7</sup></td><td>0.0016850428316981534</td><td>inside</td></tr>
-  <tr id="table-72-row-99" data-row="99"><td>16</td><td>0.27</td><td>0.813<small>8234252471</small></td><td>0.813<small>8237113259503</small></td><td>2.8608 × 10<sup>−7</sup></td><td>0.001683118568484685</td><td>inside</td></tr>
-  <tr id="table-72-row-100" data-row="100"><td>16</td><td>0.28</td><td>0.807<small>9647458189</small></td><td>0.807<small>964630590636</small></td><td>−1.1523 × 10<sup>−7</sup></td><td>0.0016812799531999492</td><td>inside</td></tr>
-  <tr id="table-72-row-101" data-row="101"><td>16</td><td>0.29</td><td>0.802<small>3096897206</small></td><td>0.802<small>3098720209403</small></td><td>1.823 × 10<sup>−7</sup></td><td>0.0016796062517499379</td><td>inside</td></tr>
-  <tr id="table-72-row-102" data-row="102"><td>16</td><td>0.3</td><td>0.796<small>8434900219</small></td><td>0.796<small>8431551784451</small></td><td>−3.3484 × 10<sup>−7</sup></td><td>0.001678053855944698</td><td>inside</td></tr>
-  <tr id="table-72-row-103" data-row="103"><td>16</td><td>0.31</td><td>0.791<small>5513797924</small></td><td>0.791<small>5514217341372</small></td><td>4.1942 × 10<sup>−8</sup></td><td>0.0016766375818932759</td><td>inside</td></tr>
-  <tr id="table-72-row-104" data-row="104"><td>16</td><td>0.32</td><td>0.786<small>4259601526</small></td><td>0.786<small>4255647170315</small></td><td>−3.9544 × 10<sup>−7</sup></td><td>0.001675355347135192</td><td>inside</td></tr>
-  <tr id="table-72-row-105" data-row="105"><td>16</td><td>0.33</td><td>0.781<small>4609112263</small></td><td>0.781<small>4609224722727</small></td><td>1.1246 × 10<sup>−8</sup></td><td>0.0016739922927971823</td><td>inside</td></tr>
-  <tr id="table-72-row-106" data-row="106"><td>16</td><td>0.34</td><td>0.776<small>6573120167</small></td><td>0.776<small>6575350286573</small></td><td>2.2301 × 10<sup>−7</sup></td><td>0.0016727050404954625</td><td>inside</td></tr>
-  <tr id="table-72-row-107" data-row="107"><td>16</td><td>0.35</td><td>0.772<small>0203725681</small></td><td>0.772<small>0201687497011</small></td><td>−2.0382 × 10<sup>−7</sup></td><td>0.0016713363787350746</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Largest cluster (spins)</th><th scope="col">J⊥t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-72-row-72" data-row="72"><td>16</td><td>0</td><td>1.000<span class="fine">000012331</span></td><td>1.0</td><td>−1.2331 × 10<sup>−8</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-72-row-73" data-row="73"><td>16</td><td>0.01</td><td>0.999<span class="fine">4228997294</span></td><td>0.999<span class="fine">4228895262804</span></td><td>−1.0203 × 10<sup>−8</sup></td><td>0.0016</td><td>✓</td></tr>
+  <tr id="table-72-row-74" data-row="74"><td>16</td><td>0.02</td><td>0.997<span class="fine">7021669838</span></td><td>0.997<span class="fine">7021809980391</span></td><td>1.4014 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-75" data-row="75"><td>16</td><td>0.03</td><td>0.994<span class="fine">8693826474</span></td><td>0.994<span class="fine">869360710627</span></td><td>−2.1937 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-76" data-row="76"><td>16</td><td>0.04</td><td>0.990<span class="fine">9762772192</span></td><td>0.990<span class="fine">9756513877285</span></td><td>−6.2583 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-77" data-row="77"><td>16</td><td>0.05</td><td>0.986<span class="fine">0903038177</span></td><td>0.986<span class="fine">0901996887566</span></td><td>−1.0413 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-78" data-row="78"><td>16</td><td>0.06</td><td>0.980<span class="fine">2980909904</span></td><td>0.980<span class="fine">2976719355924</span></td><td>−4.1905 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-79" data-row="79"><td>16</td><td>0.07</td><td>0.973<span class="fine">6956391991</span></td><td>0.973<span class="fine">6953798550492</span></td><td>−2.5934 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-80" data-row="80"><td>16</td><td>0.08</td><td>0.966<span class="fine">3904788259</span></td><td>0.966<span class="fine">3900778195467</span></td><td>−4.0101 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-81" data-row="81"><td>16</td><td>0.09</td><td>0.958<span class="fine">4945179235</span></td><td>0.958<span class="fine">494583372117</span></td><td>6.5449 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-82" data-row="82"><td>16</td><td>0.1</td><td>0.950<span class="fine">1248437603</span></td><td>0.950<span class="fine">1243735478021</span></td><td>−4.7021 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-83" data-row="83"><td>16</td><td>0.11</td><td>0.941<span class="fine">3943509062</span></td><td>0.941<span class="fine">3943012428969</span></td><td>−4.9663 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-84" data-row="84"><td>16</td><td>0.12</td><td>0.932<span class="fine">4158722736</span></td><td>0.932<span class="fine">4155599051251</span></td><td>−3.1237 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-85" data-row="85"><td>16</td><td>0.13</td><td>0.923<span class="fine">2929305186</span></td><td>0.923<span class="fine">2930028960005</span></td><td>7.2377 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-86" data-row="86"><td>16</td><td>0.14</td><td>0.914<span class="fine">122420134</span></td><td>0.914<span class="fine">1228980801773</span></td><td>4.7795 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-87" data-row="87"><td>16</td><td>0.15</td><td>0.904<span class="fine">9910004962</span></td><td>0.904<span class="fine">9911706661622</span></td><td>1.7017 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-88" data-row="88"><td>16</td><td>0.16</td><td>0.895<span class="fine">9724754283</span></td><td>0.895<span class="fine">9721600635342</span></td><td>−3.1536 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-89" data-row="89"><td>16</td><td>0.17</td><td>0.887<span class="fine">128009001</span></td><td>0.887<span class="fine">127891234394</span></td><td>−1.1777 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-90" data-row="90"><td>16</td><td>0.18</td><td>0.878<span class="fine">5083143675</span></td><td>0.878<span class="fine">5078389821761</span></td><td>−4.7539 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-91" data-row="91"><td>16</td><td>0.19</td><td>0.870<span class="fine">1491836076</span></td><td>0.870<span class="fine">149145647358</span></td><td>−3.796 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-92" data-row="92"><td>16</td><td>0.2</td><td>0.862<span class="fine">0770060582</span></td><td>0.862<span class="fine">0772391092628</span></td><td>2.3305 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-93" data-row="93"><td>16</td><td>0.21</td><td>0.854<span class="fine">3066103069</span></td><td>0.854<span class="fine">3067887608231</span></td><td>1.7845 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-94" data-row="94"><td>16</td><td>0.22</td><td>0.846<span class="fine">8431755695</span></td><td>0.846<span class="fine">842931850989</span></td><td>−2.4372 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-95" data-row="95"><td>16</td><td>0.23</td><td>0.839<span class="fine">6826016335</span></td><td>0.839<span class="fine">6827007006095</span></td><td>9.9067 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-96" data-row="96"><td>16</td><td>0.24</td><td>0.832<span class="fine">8163489588</span></td><td>0.832<span class="fine">8165821306024</span></td><td>2.3317 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-97" data-row="97"><td>16</td><td>0.25</td><td>0.826<span class="fine">2297122724</span></td><td>0.826<span class="fine">230143349159</span></td><td>4.3108 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-98" data-row="98"><td>16</td><td>0.26</td><td>0.819<span class="fine">9057666374</span></td><td>0.819<span class="fine">9056629681165</span></td><td>−1.0367 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-99" data-row="99"><td>16</td><td>0.27</td><td>0.813<span class="fine">8234252471</span></td><td>0.813<span class="fine">8237113259503</span></td><td>2.8608 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-100" data-row="100"><td>16</td><td>0.28</td><td>0.807<span class="fine">9647458189</span></td><td>0.807<span class="fine">964630590636</span></td><td>−1.1523 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-101" data-row="101"><td>16</td><td>0.29</td><td>0.802<span class="fine">3096897206</span></td><td>0.802<span class="fine">3098720209403</span></td><td>1.823 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-102" data-row="102"><td>16</td><td>0.3</td><td>0.796<span class="fine">8434900219</span></td><td>0.796<span class="fine">8431551784451</span></td><td>−3.3484 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-103" data-row="103"><td>16</td><td>0.31</td><td>0.791<span class="fine">5513797924</span></td><td>0.791<span class="fine">5514217341372</span></td><td>4.1942 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-104" data-row="104"><td>16</td><td>0.32</td><td>0.786<span class="fine">4259601526</span></td><td>0.786<span class="fine">4255647170315</span></td><td>−3.9544 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-105" data-row="105"><td>16</td><td>0.33</td><td>0.781<span class="fine">4609112263</span></td><td>0.781<span class="fine">4609224722727</span></td><td>1.1246 × 10<sup>−8</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-106" data-row="106"><td>16</td><td>0.34</td><td>0.776<span class="fine">6573120167</span></td><td>0.776<span class="fine">6575350286573</span></td><td>2.2301 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
+  <tr id="table-72-row-107" data-row="107"><td>16</td><td>0.35</td><td>0.772<span class="fine">0203725681</span></td><td>0.772<span class="fine">0201687497011</span></td><td>−2.0382 × 10<sup>−7</sup></td><td>0.0017</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>A square-lattice XXZ magnet starts polarized along x. The transverse exchange is one and the longitudinal exchange is 0.15. With no disorder the local Pauli magnetization equals the per-spin mean. Rectangle order is the mean side length. Orders 3, 3.5 and 4 reach 9, 12 and 16 spins respectively.</summary>
+      <summary><span class="role">Paired · </span>A square-lattice XXZ magnet starts polarized along x. The transverse exchange is one and the longitudinal exchange is 0.15. With no disorder the local Pauli magnetization equals the per-spin mean. Rectangle order is the mean side length. Orders 3, 3.5 and 4 reach 9, 12 and 16 spins respectively.</summary>
       <p class="pub">Fig. 3(c,f), Eq. (12)</p>
     </details>
   </section>

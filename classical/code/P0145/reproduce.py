@@ -1,4 +1,4 @@
-"""Kramers and Wannier, Phys. Rev. 60, 263 (1941), Eqs. (41), (43) and (45).
+"""Kramers and Wannier, Phys. Rev. 60, 263 (1941), Eqs. (41) and (45).
 
 Ising model on the square lattice. Reversing one spin in the ordered state costs 4J, so
     H = -(J/2) Σ_<ij> μ_i μ_j,  μ = ±1,  K = J/2kT.
@@ -13,7 +13,7 @@ cell.add_site([0, 0])
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)  # Energy in units of J/2.
 
-# Through K^12. Eq. (41) stops at K^8, and Eqs. (43) and (45) need K^10.
+# Through K^12. Eq. (41) stops at K^8, and Eq. (45) needs K^10.
 calc = ex.renormalized_high_temperature(model, order=12, arithmetic="rational")
 log_Z = calc.run().log_partition().coefficients
 

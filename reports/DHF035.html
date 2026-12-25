@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DHF035 · One-particle dispersion and spectral weights in the transverse Ising model · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,10 +50,10 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Field-side excitation energy · Table I</td><td>Paired</td><td>33</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Field-side weight Sxx · Table I</td><td>Paired</td><td>33</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Field-side weight Syy · Table I</td><td>Dependent check</td><td>33</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Ordered-phase energy in inverse coupling · Table I</td><td>Paired</td><td>27</td><td>9</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Field-side excitation energy · Table I</a></td><td>Paired</td><td><a href="#table-2">33</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-35">Field-side weight Sxx · Table I</a></td><td>Paired</td><td><a href="#table-35">33</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-68">Field-side weight Syy · Table I</a></td><td>Dependent check</td><td><a href="#table-68">33</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#table-101">Ordered-phase energy in inverse coupling · Table I</a></td><td>Paired</td><td><a href="#table-101">27</a></td><td>9</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -73,169 +73,169 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Field-side excitation energy · Table I.</figcaption>
   <div class="table-wrap"><table aria-label="Field-side excitation energy · Table I">
-  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>E Gamma</td><td>0</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>E Gamma</td><td>1</td><td>−6.000000000</td><td>−6.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>E Gamma</td><td>2</td><td>−6.000000000</td><td>−6.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>E Gamma</td><td>3</td><td>−1.050000000 × 10<sup>1</sup></td><td>−1.05 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>E Gamma</td><td>4</td><td>−3.150000000 × 10<sup>1</sup></td><td>−3.15 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>E Gamma</td><td>5</td><td>−9.853125000 × 10<sup>1</sup></td><td>−9.853125 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>E Gamma</td><td>6</td><td>−3.467109375 × 10<sup>2</sup></td><td>−3.467109375 × 10<sup>2</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>E Gamma</td><td>7</td><td>−1.255205566 × 10<sup>3</sup></td><td>−1.255205566<small>40625</small> × 10<sup>3</sup></td><td>−4.0625 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-10" data-row="10"><td>E Gamma</td><td>8</td><td>−4.795437012 × 10<sup>3</sup></td><td>−4.795437011<small>71875</small> × 10<sup>3</sup></td><td>2.8125 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-11" data-row="11"><td>E Gamma</td><td>9</td><td>−1.865786989 × 10<sup>4</sup></td><td>−1.865786988<small>8305664</small> × 10<sup>4</sup></td><td>1.6943 × 10<sup>−6</sup></td><td>5.001 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-12" data-row="12"><td>E Gamma</td><td>10</td><td>−7.462728852 × 10<sup>4</sup></td><td>−7.462728851<small>509094</small> × 10<sup>4</sup></td><td>4.9091 × 10<sup>−6</sup></td><td>5.001 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-13" data-row="13"><td>E K</td><td>0</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-14" data-row="14"><td>E K</td><td>1</td><td>3.000000000</td><td>3.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-15" data-row="15"><td>E K</td><td>2</td><td>7.500000000 × 10<sup>−1</sup></td><td>7.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-16" data-row="16"><td>E K</td><td>3</td><td>1.875000000</td><td>1.875</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-17" data-row="17"><td>E K</td><td>4</td><td>3.796875000</td><td>3.796875</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-18" data-row="18"><td>E K</td><td>5</td><td>1.305468750 × 10<sup>1</sup></td><td>1.30546875 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-19" data-row="19"><td>E K</td><td>6</td><td>4.350585938 × 10<sup>1</sup></td><td>4.350585937<small>5</small> × 10<sup>1</sup></td><td>−5 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-20" data-row="20"><td>E K</td><td>7</td><td>1.590380859 × 10<sup>2</sup></td><td>1.590380859<small>375</small> × 10<sup>2</sup></td><td>3.75 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-21" data-row="21"><td>E K</td><td>8</td><td>5.920786743 × 10<sup>2</sup></td><td>5.920786743<small>164062</small> × 10<sup>2</sup></td><td>1.6406 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-22" data-row="22"><td>E K</td><td>9</td><td>2.271617306 × 10<sup>3</sup></td><td>2.271617305<small>7556152</small> × 10<sup>3</sup></td><td>−2.4438 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-23" data-row="23"><td>E K</td><td>10</td><td>8.876906493 × 10<sup>3</sup></td><td>8.876906493<small>18695</small> × 10<sup>3</sup></td><td>1.8695 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>E M</td><td>0</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>E M</td><td>1</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-26" data-row="26"><td>E M</td><td>2</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-27" data-row="27"><td>E M</td><td>3</td><td>1.500000000</td><td>1.5</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-28" data-row="28"><td>E M</td><td>4</td><td>4.500000000</td><td>4.5</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-29" data-row="29"><td>E M</td><td>5</td><td>1.359375000 × 10<sup>1</sup></td><td>1.359375 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-30" data-row="30"><td>E M</td><td>6</td><td>4.613281250 × 10<sup>1</sup></td><td>4.61328125 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-31" data-row="31"><td>E M</td><td>7</td><td>1.652729492 × 10<sup>2</sup></td><td>1.652729492<small>1875</small> × 10<sup>2</sup></td><td>1.875 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-32" data-row="32"><td>E M</td><td>8</td><td>6.175302734 × 10<sup>2</sup></td><td>6.175302734<small>375</small> × 10<sup>2</sup></td><td>3.75 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-33" data-row="33"><td>E M</td><td>9</td><td>2.370463303 × 10<sup>3</sup></td><td>2.370463302<small>6123047</small> × 10<sup>3</sup></td><td>−3.877 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-34" data-row="34"><td>E M</td><td>10</td><td>9.301572660 × 10<sup>3</sup></td><td>9.301572660<small>446167</small> × 10<sup>3</sup></td><td>4.4617 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>E Gamma</td><td>0</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>E Gamma</td><td>1</td><td>−6.000000000</td><td>−6.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>E Gamma</td><td>2</td><td>−6.000000000</td><td>−6.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>E Gamma</td><td>3</td><td>−1.050000000 × 10<sup>1</sup></td><td>−1.05 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>E Gamma</td><td>4</td><td>−3.150000000 × 10<sup>1</sup></td><td>−3.15 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>E Gamma</td><td>5</td><td>−9.853125000 × 10<sup>1</sup></td><td>−9.853125 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>E Gamma</td><td>6</td><td>−3.467109375 × 10<sup>2</sup></td><td>−3.467109375 × 10<sup>2</sup></td><td>0</td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>E Gamma</td><td>7</td><td>−1.255205566 × 10<sup>3</sup></td><td>−1.255205566<span class="fine">40625</span> × 10<sup>3</sup></td><td>−4.0625 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>E Gamma</td><td>8</td><td>−4.795437012 × 10<sup>3</sup></td><td>−4.795437011<span class="fine">71875</span> × 10<sup>3</sup></td><td>2.8125 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>E Gamma</td><td>9</td><td>−1.865786989 × 10<sup>4</sup></td><td>−1.865786988<span class="fine">8305664</span> × 10<sup>4</sup></td><td>1.6943 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>E Gamma</td><td>10</td><td>−7.462728852 × 10<sup>4</sup></td><td>−7.462728851<span class="fine">509094</span> × 10<sup>4</sup></td><td>4.9091 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>E K</td><td>0</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>E K</td><td>1</td><td>3.000000000</td><td>3.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>E K</td><td>2</td><td>7.500000000 × 10<sup>−1</sup></td><td>7.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>E K</td><td>3</td><td>1.875000000</td><td>1.875</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>E K</td><td>4</td><td>3.796875000</td><td>3.796875</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>E K</td><td>5</td><td>1.305468750 × 10<sup>1</sup></td><td>1.30546875 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>E K</td><td>6</td><td>4.350585938 × 10<sup>1</sup></td><td>4.350585937<span class="fine">5</span> × 10<sup>1</sup></td><td>−5 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>E K</td><td>7</td><td>1.590380859 × 10<sup>2</sup></td><td>1.590380859<span class="fine">375</span> × 10<sup>2</sup></td><td>3.75 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>E K</td><td>8</td><td>5.920786743 × 10<sup>2</sup></td><td>5.920786743<span class="fine">164062</span> × 10<sup>2</sup></td><td>1.6406 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>E K</td><td>9</td><td>2.271617306 × 10<sup>3</sup></td><td>2.271617305<span class="fine">7556152</span> × 10<sup>3</sup></td><td>−2.4438 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>E K</td><td>10</td><td>8.876906493 × 10<sup>3</sup></td><td>8.876906493<span class="fine">18695</span> × 10<sup>3</sup></td><td>1.8695 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>E M</td><td>0</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>E M</td><td>1</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>E M</td><td>2</td><td>2.000000000</td><td>2.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>E M</td><td>3</td><td>1.500000000</td><td>1.5</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>E M</td><td>4</td><td>4.500000000</td><td>4.5</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>E M</td><td>5</td><td>1.359375000 × 10<sup>1</sup></td><td>1.359375 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>E M</td><td>6</td><td>4.613281250 × 10<sup>1</sup></td><td>4.61328125 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>E M</td><td>7</td><td>1.652729492 × 10<sup>2</sup></td><td>1.652729492<span class="fine">1875</span> × 10<sup>2</sup></td><td>1.875 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>E M</td><td>8</td><td>6.175302734 × 10<sup>2</sup></td><td>6.175302734<span class="fine">375</span> × 10<sup>2</sup></td><td>3.75 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>E M</td><td>9</td><td>2.370463303 × 10<sup>3</sup></td><td>2.370463302<span class="fine">6123047</span> × 10<sup>3</sup></td><td>−3.877 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>E M</td><td>10</td><td>9.301572660 × 10<sup>3</sup></td><td>9.301572660<span class="fine">446167</span> × 10<sup>3</sup></td><td>4.4617 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-35">
+<figure class="paper-table graded" id="table-35">
   <figcaption>Field-side weight Sxx · Table I.</figcaption>
   <div class="table-wrap"><table aria-label="Field-side weight Sxx · Table I">
-  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-35-row-35" data-row="35"><td>Sxx Gamma</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-36" data-row="36"><td>Sxx Gamma</td><td>1</td><td>7.500000000 × 10<sup>−1</sup></td><td>7.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-37" data-row="37"><td>Sxx Gamma</td><td>2</td><td>2.812500000</td><td>2.8125</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-38" data-row="38"><td>Sxx Gamma</td><td>3</td><td>1.162500000 × 10<sup>1</sup></td><td>1.1625 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-39" data-row="39"><td>Sxx Gamma</td><td>4</td><td>4.985156250 × 10<sup>1</sup></td><td>4.98515625 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-40" data-row="40"><td>Sxx Gamma</td><td>5</td><td>2.191113281 × 10<sup>2</sup></td><td>2.191113281<small>25</small> × 10<sup>2</sup></td><td>2.5 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-41" data-row="41"><td>Sxx Gamma</td><td>6</td><td>9.757946777 × 10<sup>2</sup></td><td>9.757946777<small>34375</small> × 10<sup>2</sup></td><td>3.4375 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-42" data-row="42"><td>Sxx Gamma</td><td>7</td><td>4.392747253 × 10<sup>3</sup></td><td>4.392747253<small>417969</small> × 10<sup>3</sup></td><td>4.1797 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-43" data-row="43"><td>Sxx Gamma</td><td>8</td><td>1.991283980 × 10<sup>4</sup></td><td>1.991283979<small>7973633</small> × 10<sup>4</sup></td><td>−2.0264 × 10<sup>−6</sup></td><td>5.001 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-44" data-row="44"><td>Sxx Gamma</td><td>9</td><td>9.081935849 × 10<sup>4</sup></td><td>9.081935848<small>522186</small> × 10<sup>4</sup></td><td>−4.7781 × 10<sup>−6</sup></td><td>5.001 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-45" data-row="45"><td>Sxx Gamma</td><td>10</td><td>4.160190134 × 10<sup>5</sup></td><td>4.160190133<small>8825625</small> × 10<sup>5</sup></td><td>−1.1744 × 10<sup>−5</sup></td><td>5.0010000000000004 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-46" data-row="46"><td>Sxx K</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-47" data-row="47"><td>Sxx K</td><td>1</td><td>−3.750000000 × 10<sup>−1</sup></td><td>−3.75 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-48" data-row="48"><td>Sxx K</td><td>2</td><td>2.812500000 × 10<sup>−1</sup></td><td>2.8125 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-49" data-row="49"><td>Sxx K</td><td>3</td><td>−8.906250000 × 10<sup>−1</sup></td><td>−8.90625 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-50" data-row="50"><td>Sxx K</td><td>4</td><td>−1.757812500 × 10<sup>−2</sup></td><td>−1.7578125 × 10<sup>−2</sup></td><td>0</td><td>5.000999999999999 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-51" data-row="51"><td>Sxx K</td><td>5</td><td>−4.376953125</td><td>−4.376953125</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-52" data-row="52"><td>Sxx K</td><td>6</td><td>−8.463867187</td><td>−8.463867187<small>5</small></td><td>−5 × 10<sup>−10</sup></td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-53" data-row="53"><td>Sxx K</td><td>7</td><td>−4.177972412 × 10<sup>1</sup></td><td>−4.177972412<small>109375</small> × 10<sup>1</sup></td><td>−1.0938 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-54" data-row="54"><td>Sxx K</td><td>8</td><td>−1.396106415 × 10<sup>2</sup></td><td>−1.396106414<small>794922</small> × 10<sup>2</sup></td><td>2.0508 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-55" data-row="55"><td>Sxx K</td><td>9</td><td>−5.671500452 × 10<sup>2</sup></td><td>−5.671500451<small>564789</small> × 10<sup>2</sup></td><td>4.3521 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-56" data-row="56"><td>Sxx K</td><td>10</td><td>−2.193888803 × 10<sup>3</sup></td><td>−2.193888802<small>8164706</small> × 10<sup>3</sup></td><td>1.8353 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-57" data-row="57"><td>Sxx M</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-58" data-row="58"><td>Sxx M</td><td>1</td><td>−2.500000000 × 10<sup>−1</sup></td><td>−2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-59" data-row="59"><td>Sxx M</td><td>2</td><td>−1.875000000 × 10<sup>−1</sup></td><td>−1.875 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-60" data-row="60"><td>Sxx M</td><td>3</td><td>−1.250000000 × 10<sup>−1</sup></td><td>−1.25 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-61" data-row="61"><td>Sxx M</td><td>4</td><td>−1.210937500</td><td>−1.2109375</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-62" data-row="62"><td>Sxx M</td><td>5</td><td>−3.333984375</td><td>−3.333984375</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-63" data-row="63"><td>Sxx M</td><td>6</td><td>−1.195239258 × 10<sup>1</sup></td><td>−1.195239257<small>8125</small> × 10<sup>1</sup></td><td>1.875 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-64" data-row="64"><td>Sxx M</td><td>7</td><td>−4.418365479 × 10<sup>1</sup></td><td>−4.418365478<small>515625</small> × 10<sup>1</sup></td><td>4.8437 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-65" data-row="65"><td>Sxx M</td><td>8</td><td>−1.670897827 × 10<sup>2</sup></td><td>−1.670897827<small>1484375</small> × 10<sup>2</sup></td><td>−1.4844 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-66" data-row="66"><td>Sxx M</td><td>9</td><td>−6.474000050 × 10<sup>2</sup></td><td>−6.474000050<small>226847</small> × 10<sup>2</sup></td><td>−2.2685 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-35-row-67" data-row="67"><td>Sxx M</td><td>10</td><td>−2.560760103 × 10<sup>3</sup></td><td>−2.560760103<small>1263666</small> × 10<sup>3</sup></td><td>−1.2637 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-35-row-35" data-row="35"><td>Sxx Gamma</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-36" data-row="36"><td>Sxx Gamma</td><td>1</td><td>7.500000000 × 10<sup>−1</sup></td><td>7.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-37" data-row="37"><td>Sxx Gamma</td><td>2</td><td>2.812500000</td><td>2.8125</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-38" data-row="38"><td>Sxx Gamma</td><td>3</td><td>1.162500000 × 10<sup>1</sup></td><td>1.1625 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-39" data-row="39"><td>Sxx Gamma</td><td>4</td><td>4.985156250 × 10<sup>1</sup></td><td>4.98515625 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-40" data-row="40"><td>Sxx Gamma</td><td>5</td><td>2.191113281 × 10<sup>2</sup></td><td>2.191113281<span class="fine">25</span> × 10<sup>2</sup></td><td>2.5 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-41" data-row="41"><td>Sxx Gamma</td><td>6</td><td>9.757946777 × 10<sup>2</sup></td><td>9.757946777<span class="fine">34375</span> × 10<sup>2</sup></td><td>3.4375 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-42" data-row="42"><td>Sxx Gamma</td><td>7</td><td>4.392747253 × 10<sup>3</sup></td><td>4.392747253<span class="fine">417969</span> × 10<sup>3</sup></td><td>4.1797 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-43" data-row="43"><td>Sxx Gamma</td><td>8</td><td>1.991283980 × 10<sup>4</sup></td><td>1.991283979<span class="fine">7973633</span> × 10<sup>4</sup></td><td>−2.0264 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-44" data-row="44"><td>Sxx Gamma</td><td>9</td><td>9.081935849 × 10<sup>4</sup></td><td>9.081935848<span class="fine">522186</span> × 10<sup>4</sup></td><td>−4.7781 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-45" data-row="45"><td>Sxx Gamma</td><td>10</td><td>4.160190134 × 10<sup>5</sup></td><td>4.160190133<span class="fine">8825625</span> × 10<sup>5</sup></td><td>−1.1744 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-46" data-row="46"><td>Sxx K</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-47" data-row="47"><td>Sxx K</td><td>1</td><td>−3.750000000 × 10<sup>−1</sup></td><td>−3.75 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-48" data-row="48"><td>Sxx K</td><td>2</td><td>2.812500000 × 10<sup>−1</sup></td><td>2.8125 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-49" data-row="49"><td>Sxx K</td><td>3</td><td>−8.906250000 × 10<sup>−1</sup></td><td>−8.90625 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-50" data-row="50"><td>Sxx K</td><td>4</td><td>−1.757812500 × 10<sup>−2</sup></td><td>−1.7578125 × 10<sup>−2</sup></td><td>0</td><td>5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-51" data-row="51"><td>Sxx K</td><td>5</td><td>−4.376953125</td><td>−4.376953125</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-52" data-row="52"><td>Sxx K</td><td>6</td><td>−8.463867187</td><td>−8.463867187<span class="fine">5</span></td><td>−5 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-53" data-row="53"><td>Sxx K</td><td>7</td><td>−4.177972412 × 10<sup>1</sup></td><td>−4.177972412<span class="fine">109375</span> × 10<sup>1</sup></td><td>−1.0938 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-54" data-row="54"><td>Sxx K</td><td>8</td><td>−1.396106415 × 10<sup>2</sup></td><td>−1.396106414<span class="fine">794922</span> × 10<sup>2</sup></td><td>2.0508 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-55" data-row="55"><td>Sxx K</td><td>9</td><td>−5.671500452 × 10<sup>2</sup></td><td>−5.671500451<span class="fine">564789</span> × 10<sup>2</sup></td><td>4.3521 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-56" data-row="56"><td>Sxx K</td><td>10</td><td>−2.193888803 × 10<sup>3</sup></td><td>−2.193888802<span class="fine">8164706</span> × 10<sup>3</sup></td><td>1.8353 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-57" data-row="57"><td>Sxx M</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-58" data-row="58"><td>Sxx M</td><td>1</td><td>−2.500000000 × 10<sup>−1</sup></td><td>−2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-59" data-row="59"><td>Sxx M</td><td>2</td><td>−1.875000000 × 10<sup>−1</sup></td><td>−1.875 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-60" data-row="60"><td>Sxx M</td><td>3</td><td>−1.250000000 × 10<sup>−1</sup></td><td>−1.25 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-61" data-row="61"><td>Sxx M</td><td>4</td><td>−1.210937500</td><td>−1.2109375</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-62" data-row="62"><td>Sxx M</td><td>5</td><td>−3.333984375</td><td>−3.333984375</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-63" data-row="63"><td>Sxx M</td><td>6</td><td>−1.195239258 × 10<sup>1</sup></td><td>−1.195239257<span class="fine">8125</span> × 10<sup>1</sup></td><td>1.875 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-64" data-row="64"><td>Sxx M</td><td>7</td><td>−4.418365479 × 10<sup>1</sup></td><td>−4.418365478<span class="fine">515625</span> × 10<sup>1</sup></td><td>4.8437 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-65" data-row="65"><td>Sxx M</td><td>8</td><td>−1.670897827 × 10<sup>2</sup></td><td>−1.670897827<span class="fine">1484375</span> × 10<sup>2</sup></td><td>−1.4844 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-66" data-row="66"><td>Sxx M</td><td>9</td><td>−6.474000050 × 10<sup>2</sup></td><td>−6.474000050<span class="fine">226847</span> × 10<sup>2</sup></td><td>−2.2685 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-35-row-67" data-row="67"><td>Sxx M</td><td>10</td><td>−2.560760103 × 10<sup>3</sup></td><td>−2.560760103<span class="fine">1263666</span> × 10<sup>3</sup></td><td>−1.2637 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-101">
+<figure class="paper-table graded" id="table-101">
   <figcaption>Ordered-phase energy in inverse coupling · Table I. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Ordered-phase energy in inverse coupling · Table I">
-  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-101-row-101" data-row="101"><td>E Gamma</td><td>0</td><td>1.200000000 × 10<sup>1</sup></td><td>1.20 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-102" data-row="102"><td>E Gamma</td><td>2</td><td>−3.333333333 × 10<sup>−1</sup></td><td>−3.333333333<small>333333</small> × 10<sup>−1</sup></td><td>−3.3333 × 10<sup>−11</sup></td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-103" data-row="103"><td>E Gamma</td><td>4</td><td>−4.629629630 × 10<sup>−3</sup></td><td>−4.629629629<small>629629</small> × 10<sup>−3</sup></td><td>3.7037 × 10<sup>−13</sup></td><td>5.001 × 10<sup>−13</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-104" data-row="104"><td>E Gamma</td><td>6</td><td>5.515138154 × 10<sup>−5</sup></td><td>5.515138154<small>027042</small> × 10<sup>−5</sup></td><td>2.7042 × 10<sup>−16</sup></td><td>5.001 × 10<sup>−15</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-105" data-row="105"><td>E Gamma</td><td>8</td><td>−2.819153540 × 10<sup>−6</sup></td><td>−2.819153540<small>258568</small> × 10<sup>−6</sup></td><td>−2.5857 × 10<sup>−16</sup></td><td>5.001 × 10<sup>−16</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-106" data-row="106"><td>E Gamma</td><td>10</td><td>−7.272431671 × 10<sup>−8</sup></td><td>−7.272431671<small>361661</small> × 10<sup>−8</sup></td><td>−3.6166 × 10<sup>−18</sup></td><td>5.0010000000000006 × 10<sup>−18</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-107" data-row="107"><td>E Gamma</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−4.65936812<span class="differs">9</span> × 10<sup>−9</sup></td><td>−4.65936812<u>4</u><small>718074</small> × 10<sup>−9</sup></td><td>4.2819 × 10<sup>−18</sup></td><td>5.001 × 10<sup>−19</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-108" data-row="108"><td>E Gamma</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">5.76096<span class="differs">5917</span> × 10<sup>−10</sup></td><td>5.76096<u>6180</u><small>861474</small> × 10<sup>−10</sup></td><td>2.6386 × 10<sup>−17</sup></td><td>5.001 × 10<sup>−20</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-109" data-row="109"><td>E Gamma</td><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2.3373<span class="differs">4046</span>7 × 10<sup>−11</sup></td><td>−2.3373<u>5990</u>7<small>9145777</small> × 10<sup>−11</sup></td><td>−1.9441 × 10<sup>−16</sup></td><td>5.001 × 10<sup>−21</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-110" data-row="110"><td>E K</td><td>0</td><td>1.200000000 × 10<sup>1</sup></td><td>1.20 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-111" data-row="111"><td>E K</td><td>2</td><td>4.166666667 × 10<sup>−2</sup></td><td>4.166666666<small>6666664</small> × 10<sup>−2</sup></td><td>−3.3333 × 10<sup>−12</sup></td><td>5.000999999999999 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-112" data-row="112"><td>E K</td><td>4</td><td>9.042245370 × 10<sup>−4</sup></td><td>9.042245370<small>37037</small> × 10<sup>−4</sup></td><td>3.7037 × 10<sup>−14</sup></td><td>5.001 × 10<sup>−14</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-113" data-row="113"><td>E K</td><td>6</td><td>−3.901230119 × 10<sup>−5</sup></td><td>−3.901230118<small>5424025</small> × 10<sup>−5</sup></td><td>4.576 × 10<sup>−15</sup></td><td>5.001 × 10<sup>−15</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-114" data-row="114"><td>E K</td><td>8</td><td>7.383986140 × 10<sup>−7</sup></td><td>7.383986140<small>193786</small> × 10<sup>−7</sup></td><td>1.9379 × 10<sup>−17</sup></td><td>5.001 × 10<sup>−17</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-115" data-row="115"><td>E K</td><td>10</td><td>−2.733740451 × 10<sup>−8</sup></td><td>−2.733740450<small>9530183</small> × 10<sup>−8</sup></td><td>4.6982 × 10<sup>−19</sup></td><td>5.0010000000000006 × 10<sup>−18</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-116" data-row="116"><td>E K</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.3912691<span class="differs">15</span> × 10<sup>−10</sup></td><td>3.3912691<u>52</u><small>6751063</small> × 10<sup>−10</sup></td><td>3.7675 × 10<sup>−18</sup></td><td>5.001 × 10<sup>−20</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-117" data-row="117"><td>E K</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.2262<span class="differs">64473</span> × 10<sup>−12</sup></td><td>3.2262<u>49906</u><small>376398</small> × 10<sup>−12</sup></td><td>−1.4567 × 10<sup>−17</sup></td><td>5.001 × 10<sup>−22</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-118" data-row="118"><td>E K</td><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">−6.127<span class="differs">62169</span>0 × 10<sup>−13</sup></td><td>−6.127<u>51690</u>0<small>76907</small> × 10<sup>−13</sup></td><td>1.0479 × 10<sup>−17</sup></td><td>5.0010000000000004 × 10<sup>−23</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-119" data-row="119"><td>E M</td><td>0</td><td>1.200000000 × 10<sup>1</sup></td><td>1.20 × 10<sup>1</sup></td><td>0</td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-120" data-row="120"><td>E M</td><td>2</td><td>0.000000000</td><td>0.0</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-121" data-row="121"><td>E M</td><td>4</td><td>5.787037037 × 10<sup>−4</sup></td><td>5.787037037<small>037037</small> × 10<sup>−4</sup></td><td>3.7036 × 10<sup>−15</sup></td><td>5.001 × 10<sup>−14</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-122" data-row="122"><td>E M</td><td>6</td><td>3.105882110 × 10<sup>−5</sup></td><td>3.105882109<small>7883594</small> × 10<sup>−5</sup></td><td>−2.1164 × 10<sup>−15</sup></td><td>5.001 × 10<sup>−15</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-123" data-row="123"><td>E M</td><td>8</td><td>−1.709376974 × 10<sup>−6</sup></td><td>−1.709376974<small>1921122</small> × 10<sup>−6</sup></td><td>−1.9211 × 10<sup>−16</sup></td><td>5.001 × 10<sup>−16</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-124" data-row="124"><td>E M</td><td>10</td><td>1.358659507 × 10<sup>−8</sup></td><td>1.358659507<small>1164334</small> × 10<sup>−8</sup></td><td>1.1643 × 10<sup>−18</sup></td><td>5.0010000000000006 × 10<sup>−18</sup></td><td>inside</td></tr>
-  <tr id="table-101-row-125" data-row="125"><td>E M</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">7.7773545<span class="differs">38</span> × 10<sup>−10</sup></td><td>7.7773545<u>57</u><small>056152</small> × 10<sup>−10</sup></td><td>1.9056 × 10<sup>−18</sup></td><td>5.001 × 10<sup>−20</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-126" data-row="126"><td>E M</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−6.405778<span class="differs">79</span>1 × 10<sup>−11</sup></td><td>−6.405778<u>02</u>1<small>448909</small> × 10<sup>−11</sup></td><td>7.6955 × 10<sup>−18</sup></td><td>5.001 × 10<sup>−21</sup></td><td>outside</td></tr>
-  <tr id="table-101-row-127" data-row="127"><td>E M</td><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.0685<span class="differs">58443</span> × 10<sup>−12</sup></td><td>1.0685<u>65988</u><small>2501646</small> × 10<sup>−12</sup></td><td>7.5453 × 10<sup>−18</sup></td><td>5.001 × 10<sup>−22</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-101-row-101" data-row="101"><td>E Gamma</td><td>0</td><td>1.200000000 × 10<sup>1</sup></td><td>1.20 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-102" data-row="102"><td>E Gamma</td><td>2</td><td>−3.333333333 × 10<sup>−1</sup></td><td>−3.333333333<span class="fine">333333</span> × 10<sup>−1</sup></td><td>−3.3333 × 10<sup>−11</sup></td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-103" data-row="103"><td>E Gamma</td><td>4</td><td>−4.629629630 × 10<sup>−3</sup></td><td>−4.629629629<span class="fine">629629</span> × 10<sup>−3</sup></td><td>3.7037 × 10<sup>−13</sup></td><td>5 × 10<sup>−13</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-104" data-row="104"><td>E Gamma</td><td>6</td><td>5.515138154 × 10<sup>−5</sup></td><td>5.515138154<span class="fine">027042</span> × 10<sup>−5</sup></td><td>2.7042 × 10<sup>−16</sup></td><td>5 × 10<sup>−15</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-105" data-row="105"><td>E Gamma</td><td>8</td><td>−2.819153540 × 10<sup>−6</sup></td><td>−2.819153540<span class="fine">258568</span> × 10<sup>−6</sup></td><td>−2.5857 × 10<sup>−16</sup></td><td>5 × 10<sup>−16</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-106" data-row="106"><td>E Gamma</td><td>10</td><td>−7.272431671 × 10<sup>−8</sup></td><td>−7.272431671<span class="fine">361661</span> × 10<sup>−8</sup></td><td>−3.6166 × 10<sup>−18</sup></td><td>5 × 10<sup>−18</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-107" data-row="107"><td>E Gamma</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−4.65936812<span class="differs">9</span> × 10<sup>−9</sup></td><td>−4.65936812<u>4</u><span class="fine">718074</span> × 10<sup>−9</sup></td><td>4.2819 × 10<sup>−18</sup></td><td>5 × 10<sup>−19</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-108" data-row="108"><td>E Gamma</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">5.76096<span class="differs">5917</span> × 10<sup>−10</sup></td><td>5.76096<u>6180</u><span class="fine">861474</span> × 10<sup>−10</sup></td><td>2.6386 × 10<sup>−17</sup></td><td>5 × 10<sup>−20</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-109" data-row="109"><td>E Gamma</td><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2.3373<span class="differs">4046</span>7 × 10<sup>−11</sup></td><td>−2.3373<u>5990</u>7<span class="fine">9145777</span> × 10<sup>−11</sup></td><td>−1.9441 × 10<sup>−16</sup></td><td>5 × 10<sup>−21</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-110" data-row="110"><td>E K</td><td>0</td><td>1.200000000 × 10<sup>1</sup></td><td>1.20 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-111" data-row="111"><td>E K</td><td>2</td><td>4.166666667 × 10<sup>−2</sup></td><td>4.166666666<span class="fine">6666664</span> × 10<sup>−2</sup></td><td>−3.3333 × 10<sup>−12</sup></td><td>5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-112" data-row="112"><td>E K</td><td>4</td><td>9.042245370 × 10<sup>−4</sup></td><td>9.042245370<span class="fine">37037</span> × 10<sup>−4</sup></td><td>3.7037 × 10<sup>−14</sup></td><td>5 × 10<sup>−14</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-113" data-row="113"><td>E K</td><td>6</td><td>−3.901230119 × 10<sup>−5</sup></td><td>−3.901230118<span class="fine">5424025</span> × 10<sup>−5</sup></td><td>4.576 × 10<sup>−15</sup></td><td>5 × 10<sup>−15</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-114" data-row="114"><td>E K</td><td>8</td><td>7.383986140 × 10<sup>−7</sup></td><td>7.383986140<span class="fine">193786</span> × 10<sup>−7</sup></td><td>1.9379 × 10<sup>−17</sup></td><td>5 × 10<sup>−17</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-115" data-row="115"><td>E K</td><td>10</td><td>−2.733740451 × 10<sup>−8</sup></td><td>−2.733740450<span class="fine">9530183</span> × 10<sup>−8</sup></td><td>4.6982 × 10<sup>−19</sup></td><td>5 × 10<sup>−18</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-116" data-row="116"><td>E K</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.3912691<span class="differs">15</span> × 10<sup>−10</sup></td><td>3.3912691<u>52</u><span class="fine">6751063</span> × 10<sup>−10</sup></td><td>3.7675 × 10<sup>−18</sup></td><td>5 × 10<sup>−20</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-117" data-row="117"><td>E K</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">3.2262<span class="differs">64473</span> × 10<sup>−12</sup></td><td>3.2262<u>49906</u><span class="fine">376398</span> × 10<sup>−12</sup></td><td>−1.4567 × 10<sup>−17</sup></td><td>5 × 10<sup>−22</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-118" data-row="118"><td>E K</td><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">−6.127<span class="differs">62169</span>0 × 10<sup>−13</sup></td><td>−6.127<u>51690</u>0<span class="fine">76907</span> × 10<sup>−13</sup></td><td>1.0479 × 10<sup>−17</sup></td><td>5 × 10<sup>−23</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-119" data-row="119"><td>E M</td><td>0</td><td>1.200000000 × 10<sup>1</sup></td><td>1.20 × 10<sup>1</sup></td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-120" data-row="120"><td>E M</td><td>2</td><td>0.000000000</td><td>0.0</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-121" data-row="121"><td>E M</td><td>4</td><td>5.787037037 × 10<sup>−4</sup></td><td>5.787037037<span class="fine">037037</span> × 10<sup>−4</sup></td><td>3.7036 × 10<sup>−15</sup></td><td>5 × 10<sup>−14</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-122" data-row="122"><td>E M</td><td>6</td><td>3.105882110 × 10<sup>−5</sup></td><td>3.105882109<span class="fine">7883594</span> × 10<sup>−5</sup></td><td>−2.1164 × 10<sup>−15</sup></td><td>5 × 10<sup>−15</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-123" data-row="123"><td>E M</td><td>8</td><td>−1.709376974 × 10<sup>−6</sup></td><td>−1.709376974<span class="fine">1921122</span> × 10<sup>−6</sup></td><td>−1.9211 × 10<sup>−16</sup></td><td>5 × 10<sup>−16</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-124" data-row="124"><td>E M</td><td>10</td><td>1.358659507 × 10<sup>−8</sup></td><td>1.358659507<span class="fine">1164334</span> × 10<sup>−8</sup></td><td>1.1643 × 10<sup>−18</sup></td><td>5 × 10<sup>−18</sup></td><td>✓</td></tr>
+  <tr id="table-101-row-125" data-row="125"><td>E M</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">7.7773545<span class="differs">38</span> × 10<sup>−10</sup></td><td>7.7773545<u>57</u><span class="fine">056152</span> × 10<sup>−10</sup></td><td>1.9056 × 10<sup>−18</sup></td><td>5 × 10<sup>−20</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-126" data-row="126"><td>E M</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−6.405778<span class="differs">79</span>1 × 10<sup>−11</sup></td><td>−6.405778<u>02</u>1<span class="fine">448909</span> × 10<sup>−11</sup></td><td>7.6955 × 10<sup>−18</sup></td><td>5 × 10<sup>−21</sup></td><td>✗</td></tr>
+  <tr id="table-101-row-127" data-row="127"><td>E M</td><td>16</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.0685<span class="differs">58443</span> × 10<sup>−12</sup></td><td>1.0685<u>65988</u><span class="fine">2501646</span> × 10<sup>−12</sup></td><td>7.5453 × 10<sup>−18</sup></td><td>5 × 10<sup>−22</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="derived">
     <h2>Dependent checks</h2>
     <p>These reuse the series above and add no independent comparisons.</p>
-<figure class="paper-table" id="table-68">
+<figure class="paper-table graded" id="table-68">
   <figcaption>Field-side weight Syy · Table I.</figcaption>
   <div class="table-wrap"><table aria-label="Field-side weight Syy · Table I">
-  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-68-row-68" data-row="68"><td>Syy Gamma</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-69" data-row="69"><td>Syy Gamma</td><td>1</td><td>−7.500000000 × 10<sup>−1</sup></td><td>−7.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-70" data-row="70"><td>Syy Gamma</td><td>2</td><td>−9.375000000 × 10<sup>−1</sup></td><td>−9.375 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-71" data-row="71"><td>Syy Gamma</td><td>3</td><td>−1.125000000</td><td>−1.125</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-72" data-row="72"><td>Syy Gamma</td><td>4</td><td>−3.585937500</td><td>−3.5859375</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-73" data-row="73"><td>Syy Gamma</td><td>5</td><td>−1.041210938 × 10<sup>1</sup></td><td>−1.041210937<small>5</small> × 10<sup>1</sup></td><td>5 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-74" data-row="74"><td>Syy Gamma</td><td>6</td><td>−3.848071289 × 10<sup>1</sup></td><td>−3.848071289<small>0625</small> × 10<sup>1</sup></td><td>−6.25 × 10<sup>−10</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-75" data-row="75"><td>Syy Gamma</td><td>7</td><td>−1.342362671 × 10<sup>2</sup></td><td>−1.342362670<small>8984375</small> × 10<sup>2</sup></td><td>1.0156 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-76" data-row="76"><td>Syy Gamma</td><td>8</td><td>−5.270647430 × 10<sup>2</sup></td><td>−5.270647430<small>419922</small> × 10<sup>2</sup></td><td>−4.1992 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-77" data-row="77"><td>Syy Gamma</td><td>9</td><td>−2.005007241 × 10<sup>3</sup></td><td>−2.005007241<small>2490845</small> × 10<sup>3</sup></td><td>−2.4908 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-78" data-row="78"><td>Syy Gamma</td><td>10</td><td>−8.133133312 × 10<sup>3</sup></td><td>−8.133133312<small>126</small> × 10<sup>3</sup></td><td>−1.26 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-79" data-row="79"><td>Syy K</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-80" data-row="80"><td>Syy K</td><td>1</td><td>3.750000000 × 10<sup>−1</sup></td><td>3.75 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-81" data-row="81"><td>Syy K</td><td>2</td><td>−9.375000000 × 10<sup>−2</sup></td><td>−9.375 × 10<sup>−2</sup></td><td>0</td><td>5.000999999999999 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-82" data-row="82"><td>Syy K</td><td>3</td><td>−4.218750000 × 10<sup>−1</sup></td><td>−4.21875 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-83" data-row="83"><td>Syy K</td><td>4</td><td>−1.283203125</td><td>−1.283203125</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-84" data-row="84"><td>Syy K</td><td>5</td><td>−3.925781250</td><td>−3.92578125</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-85" data-row="85"><td>Syy K</td><td>6</td><td>−1.336816406 × 10<sup>1</sup></td><td>−1.336816406<small>25</small> × 10<sup>1</sup></td><td>−2.5 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-86" data-row="86"><td>Syy K</td><td>7</td><td>−4.722894287 × 10<sup>1</sup></td><td>−4.722894287<small>109375</small> × 10<sup>1</sup></td><td>−1.0938 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-87" data-row="87"><td>Syy K</td><td>8</td><td>−1.741089020 × 10<sup>2</sup></td><td>−1.741089019<small>7753906</small> × 10<sup>2</sup></td><td>2.2461 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-88" data-row="88"><td>Syy K</td><td>9</td><td>−6.616874530 × 10<sup>2</sup></td><td>−6.616874530<small>315399</small> × 10<sup>2</sup></td><td>−3.154 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-89" data-row="89"><td>Syy K</td><td>10</td><td>−2.584259518 × 10<sup>3</sup></td><td>−2.584259518<small>434604</small> × 10<sup>3</sup></td><td>−4.346 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-90" data-row="90"><td>Syy M</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-91" data-row="91"><td>Syy M</td><td>1</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-92" data-row="92"><td>Syy M</td><td>2</td><td>6.250000000 × 10<sup>−2</sup></td><td>6.25 × 10<sup>−2</sup></td><td>0</td><td>5.000999999999999 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-93" data-row="93"><td>Syy M</td><td>3</td><td>−3.750000000 × 10<sup>−1</sup></td><td>−3.75 × 10<sup>−1</sup></td><td>0</td><td>5.0010000000000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-94" data-row="94"><td>Syy M</td><td>4</td><td>−1.148437500</td><td>−1.1484375</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-95" data-row="95"><td>Syy M</td><td>5</td><td>−3.638671875</td><td>−3.638671875</td><td>0</td><td>5.001000000000001 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-96" data-row="96"><td>Syy M</td><td>6</td><td>−1.270434570 × 10<sup>1</sup></td><td>−1.270434570<small>3125</small> × 10<sup>1</sup></td><td>−3.125 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-97" data-row="97"><td>Syy M</td><td>7</td><td>−4.598114014 × 10<sup>1</sup></td><td>−4.598114013<small>671875</small> × 10<sup>1</sup></td><td>3.2813 × 10<sup>−9</sup></td><td>5.0009999999999996 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-98" data-row="98"><td>Syy M</td><td>8</td><td>−1.721021118 × 10<sup>2</sup></td><td>−1.721021118<small>1640625</small> × 10<sup>2</sup></td><td>−1.6406 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-99" data-row="99"><td>Syy M</td><td>9</td><td>−6.603829037 × 10<sup>2</sup></td><td>−6.603829037<small>348429</small> × 10<sup>2</sup></td><td>−3.4843 × 10<sup>−8</sup></td><td>5.0009999999999996 × 10<sup>−8</sup></td><td>inside</td></tr>
-  <tr id="table-68-row-100" data-row="100"><td>Syy M</td><td>10</td><td>−2.589486620 × 10<sup>3</sup></td><td>−2.589486619<small>691054</small> × 10<sup>3</sup></td><td>3.0895 × 10<sup>−7</sup></td><td>5.001 × 10<sup>−7</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-68-row-68" data-row="68"><td>Syy Gamma</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-69" data-row="69"><td>Syy Gamma</td><td>1</td><td>−7.500000000 × 10<sup>−1</sup></td><td>−7.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-70" data-row="70"><td>Syy Gamma</td><td>2</td><td>−9.375000000 × 10<sup>−1</sup></td><td>−9.375 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-71" data-row="71"><td>Syy Gamma</td><td>3</td><td>−1.125000000</td><td>−1.125</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-72" data-row="72"><td>Syy Gamma</td><td>4</td><td>−3.585937500</td><td>−3.5859375</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-73" data-row="73"><td>Syy Gamma</td><td>5</td><td>−1.041210938 × 10<sup>1</sup></td><td>−1.041210937<span class="fine">5</span> × 10<sup>1</sup></td><td>5 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-74" data-row="74"><td>Syy Gamma</td><td>6</td><td>−3.848071289 × 10<sup>1</sup></td><td>−3.848071289<span class="fine">0625</span> × 10<sup>1</sup></td><td>−6.25 × 10<sup>−10</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-75" data-row="75"><td>Syy Gamma</td><td>7</td><td>−1.342362671 × 10<sup>2</sup></td><td>−1.342362670<span class="fine">8984375</span> × 10<sup>2</sup></td><td>1.0156 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-76" data-row="76"><td>Syy Gamma</td><td>8</td><td>−5.270647430 × 10<sup>2</sup></td><td>−5.270647430<span class="fine">419922</span> × 10<sup>2</sup></td><td>−4.1992 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-77" data-row="77"><td>Syy Gamma</td><td>9</td><td>−2.005007241 × 10<sup>3</sup></td><td>−2.005007241<span class="fine">2490845</span> × 10<sup>3</sup></td><td>−2.4908 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-78" data-row="78"><td>Syy Gamma</td><td>10</td><td>−8.133133312 × 10<sup>3</sup></td><td>−8.133133312<span class="fine">126</span> × 10<sup>3</sup></td><td>−1.26 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-79" data-row="79"><td>Syy K</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-80" data-row="80"><td>Syy K</td><td>1</td><td>3.750000000 × 10<sup>−1</sup></td><td>3.75 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-81" data-row="81"><td>Syy K</td><td>2</td><td>−9.375000000 × 10<sup>−2</sup></td><td>−9.375 × 10<sup>−2</sup></td><td>0</td><td>5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-82" data-row="82"><td>Syy K</td><td>3</td><td>−4.218750000 × 10<sup>−1</sup></td><td>−4.21875 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-83" data-row="83"><td>Syy K</td><td>4</td><td>−1.283203125</td><td>−1.283203125</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-84" data-row="84"><td>Syy K</td><td>5</td><td>−3.925781250</td><td>−3.92578125</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-85" data-row="85"><td>Syy K</td><td>6</td><td>−1.336816406 × 10<sup>1</sup></td><td>−1.336816406<span class="fine">25</span> × 10<sup>1</sup></td><td>−2.5 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-86" data-row="86"><td>Syy K</td><td>7</td><td>−4.722894287 × 10<sup>1</sup></td><td>−4.722894287<span class="fine">109375</span> × 10<sup>1</sup></td><td>−1.0938 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-87" data-row="87"><td>Syy K</td><td>8</td><td>−1.741089020 × 10<sup>2</sup></td><td>−1.741089019<span class="fine">7753906</span> × 10<sup>2</sup></td><td>2.2461 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-88" data-row="88"><td>Syy K</td><td>9</td><td>−6.616874530 × 10<sup>2</sup></td><td>−6.616874530<span class="fine">315399</span> × 10<sup>2</sup></td><td>−3.154 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-89" data-row="89"><td>Syy K</td><td>10</td><td>−2.584259518 × 10<sup>3</sup></td><td>−2.584259518<span class="fine">434604</span> × 10<sup>3</sup></td><td>−4.346 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-90" data-row="90"><td>Syy M</td><td>0</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-91" data-row="91"><td>Syy M</td><td>1</td><td>2.500000000 × 10<sup>−1</sup></td><td>2.5 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-92" data-row="92"><td>Syy M</td><td>2</td><td>6.250000000 × 10<sup>−2</sup></td><td>6.25 × 10<sup>−2</sup></td><td>0</td><td>5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-93" data-row="93"><td>Syy M</td><td>3</td><td>−3.750000000 × 10<sup>−1</sup></td><td>−3.75 × 10<sup>−1</sup></td><td>0</td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-94" data-row="94"><td>Syy M</td><td>4</td><td>−1.148437500</td><td>−1.1484375</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-95" data-row="95"><td>Syy M</td><td>5</td><td>−3.638671875</td><td>−3.638671875</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-96" data-row="96"><td>Syy M</td><td>6</td><td>−1.270434570 × 10<sup>1</sup></td><td>−1.270434570<span class="fine">3125</span> × 10<sup>1</sup></td><td>−3.125 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-97" data-row="97"><td>Syy M</td><td>7</td><td>−4.598114014 × 10<sup>1</sup></td><td>−4.598114013<span class="fine">671875</span> × 10<sup>1</sup></td><td>3.2813 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-98" data-row="98"><td>Syy M</td><td>8</td><td>−1.721021118 × 10<sup>2</sup></td><td>−1.721021118<span class="fine">1640625</span> × 10<sup>2</sup></td><td>−1.6406 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-99" data-row="99"><td>Syy M</td><td>9</td><td>−6.603829037 × 10<sup>2</sup></td><td>−6.603829037<span class="fine">348429</span> × 10<sup>2</sup></td><td>−3.4843 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
+  <tr id="table-68-row-100" data-row="100"><td>Syy M</td><td>10</td><td>−2.589486620 × 10<sup>3</sup></td><td>−2.589486619<span class="fine">691054</span> × 10<sup>3</sup></td><td>3.0895 × 10<sup>−7</sup></td><td>5 × 10<sup>−7</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>One-particle energy and both spin weights at Γ, K and M through power ten. Powers 11 and 12 remain open.</summary>
+      <summary><span class="role">Paired · </span>One-particle energy and both spin weights at Γ, K and M through power ten. Powers 11 and 12 remain open.</summary>
       <p class="pub">Table I, field side</p>
     </details>
     <details id="result-2">
-      <summary><span>Paired · </span>Excitation energies at Γ, K and M through power sixteen in the inverse coupling.</summary>
+      <summary><span class="role">Paired · </span>Excitation energies at Γ, K and M through power sixteen in the inverse coupling.</summary>
       <p class="pub">Table I, ordered side</p>
     </details>
   </section>

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DHF044 · Ground-state properties for bilayer Kitaev model: dimer expansion study · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,8 +50,8 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Energy per dimer · Table 1</td><td>Paired</td><td>8</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Rung correlation · Table 1</td><td>Dependent check</td><td>8</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Energy per dimer · Table 1</a></td><td>Paired</td><td><a href="#table-2">8</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-10">Rung correlation · Table 1</a></td><td>Dependent check</td><td><a href="#table-10">8</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -66,43 +66,43 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Energy per dimer · Table 1.</figcaption>
   <div class="table-wrap"><table aria-label="Energy per dimer · Table 1">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>0</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0.0050000000017</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>2</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>5.0000000575000004 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>4</td><td>0.05859375</td><td>0.05859375</td><td>0</td><td>5.0003171875 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>6</td><td>−0.041015625</td><td>−0.041015625</td><td>0</td><td>5.0028203125 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>8</td><td>0.0376968383789</td><td>0.0376968383789<small>0625</small></td><td>6.2519 × 10<sup>−15</sup></td><td>3.253936767578 × 10<sup>−13</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>10</td><td>−0.0399161577225</td><td>−0.0399161577224<small>73145</small></td><td>2.6854 × 10<sup>−14</sup></td><td>3.29832315445 × 10<sup>−13</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>12</td><td>0.0461324302273</td><td>0.0461324302272<small>66416</small></td><td>−3.3584 × 10<sup>−14</sup></td><td>3.422648604546 × 10<sup>−13</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>14</td><td>−0.0565949525058</td><td>−0.0565949525058<small>20625</small></td><td>−2.0622 × 10<sup>−14</sup></td><td>3.631899050116 × 10<sup>−13</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>0</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>2</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>4</td><td>0.05859375</td><td>0.05859375</td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>6</td><td>−0.041015625</td><td>−0.041015625</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>8</td><td>0.0376968383789</td><td>0.0376968383789<span class="fine">0625</span></td><td>6.2519 × 10<sup>−15</sup></td><td>3.3 × 10<sup>−13</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>10</td><td>−0.0399161577225</td><td>−0.0399161577224<span class="fine">73145</span></td><td>2.6854 × 10<sup>−14</sup></td><td>3.3 × 10<sup>−13</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>12</td><td>0.0461324302273</td><td>0.0461324302272<span class="fine">66416</span></td><td>−3.3584 × 10<sup>−14</sup></td><td>3.4 × 10<sup>−13</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>14</td><td>−0.0565949525058</td><td>−0.0565949525058<span class="fine">20625</span></td><td>−2.0622 × 10<sup>−14</sup></td><td>3.6 × 10<sup>−13</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="derived">
     <h2>Dependent checks</h2>
     <p>These reuse the series above and add no independent comparisons.</p>
-<figure class="paper-table" id="table-10">
+<figure class="paper-table graded" id="table-10">
   <figcaption>Rung correlation · Table 1.</figcaption>
   <div class="table-wrap"><table aria-label="Rung correlation · Table 1">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-10-row-10" data-row="10"><td>0</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0.0050000000017</td><td>inside</td></tr>
-  <tr id="table-10-row-11" data-row="11"><td>2</td><td>0.1875</td><td>0.1875</td><td>0</td><td>5.0000000575000004 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-12" data-row="12"><td>4</td><td>−0.17578125</td><td>−0.17578125</td><td>0</td><td>5.0005515625 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-13" data-row="13"><td>6</td><td>0.205078125</td><td>0.205078125</td><td>0</td><td>5.0061015625 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-14" data-row="14"><td>8</td><td>−0.263877868652</td><td>−0.263877868652<small>34375</small></td><td>−3.4373 × 10<sup>−13</sup></td><td>1.2277557373040002 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-15" data-row="15"><td>10</td><td>0.359245419502</td><td>0.359245419502<small>2583</small></td><td>2.5829 × 10<sup>−13</sup></td><td>1.4184908390040002 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-16" data-row="16"><td>12</td><td>−0.5074567325</td><td>−0.5074567324<small>999306</small></td><td>6.9389 × 10<sup>−14</sup></td><td>5.1214913465000004 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-17" data-row="17"><td>14</td><td>0.735734382576</td><td>0.735734382575<small>6681</small></td><td>−3.3185 × 10<sup>−13</sup></td><td>2.171468765152 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>0</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-10-row-11" data-row="11"><td>2</td><td>0.1875</td><td>0.1875</td><td>0</td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-12" data-row="12"><td>4</td><td>−0.17578125</td><td>−0.17578125</td><td>0</td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-13" data-row="13"><td>6</td><td>0.205078125</td><td>0.205078125</td><td>0</td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-14" data-row="14"><td>8</td><td>−0.263877868652</td><td>−0.263877868652<span class="fine">34375</span></td><td>−3.4373 × 10<sup>−13</sup></td><td>1.2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-15" data-row="15"><td>10</td><td>0.359245419502</td><td>0.359245419502<span class="fine">2583</span></td><td>2.5829 × 10<sup>−13</sup></td><td>1.4 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-16" data-row="16"><td>12</td><td>−0.5074567325</td><td>−0.5074567324<span class="fine">999306</span></td><td>6.9389 × 10<sup>−14</sup></td><td>5.1 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-17" data-row="17"><td>14</td><td>0.735734382576</td><td>0.735734382575<span class="fine">6681</span></td><td>−3.3185 × 10<sup>−13</sup></td><td>2.2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Energy per rung and interlayer spin correlation in powers of JK/JH.</summary>
+      <summary><span class="role">Paired · </span>Energy per rung and interlayer spin correlation in powers of JK/JH.</summary>
       <p class="pub">Table 1, p. 3</p>
     </details>
   </section>

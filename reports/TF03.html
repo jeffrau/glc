@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>TF03 · Cluster expansions in the (2+1)-dimensional Ising model · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,16 +50,16 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table 1 · Ground-state energy per site</td><td>Control</td><td>7</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Table 1 · Ground-state energy per site</td><td>Paired</td><td>8</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span></td><td>Control</td><td>2</td><td>0</td></tr>
-  <tr id="coverage-row-4" data-row="4"><td>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span></td><td>Paired</td><td>13</td><td>0</td></tr>
-  <tr id="coverage-row-5" data-row="5"><td>Table 1 · Excitation gap</td><td>Control</td><td>2</td><td>0</td></tr>
-  <tr id="coverage-row-6" data-row="6"><td>Table 1 · Excitation gap</td><td>Paired</td><td>12</td><td>0</td></tr>
-  <tr id="coverage-row-7" data-row="7"><td>Table 2 · Susceptibility critical point</td><td>Dependent check</td><td>12</td><td>0</td></tr>
-  <tr id="coverage-row-8" data-row="8"><td>Table 2 · Susceptibility exponent</td><td>Dependent check</td><td>12</td><td>0</td></tr>
-  <tr id="coverage-row-9" data-row="9"><td>Table 3 · Gap critical point</td><td>Dependent check</td><td>12</td><td>0</td></tr>
-  <tr id="coverage-row-10" data-row="10"><td>Table 3 · Gap exponent</td><td>Dependent check</td><td>12</td><td>0</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Table 1 · Ground-state energy per site</a></td><td>Control</td><td><a href="#table-2">7</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-4">Table 1 · Ground-state energy per site</a></td><td>Paired</td><td><a href="#table-4">8</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-10">Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span></a></td><td>Control</td><td><a href="#table-10">2</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#table-11">Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span></a></td><td>Paired</td><td><a href="#table-11">13</a></td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td><a href="#table-18">Table 1 · Excitation gap</a></td><td>Control</td><td><a href="#table-18">2</a></td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td><a href="#table-19">Table 1 · Excitation gap</a></td><td>Paired</td><td><a href="#table-19">12</a></td><td>0</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td><a href="#table-46">Table 2 · Susceptibility critical point</a></td><td>Dependent check</td><td><a href="#table-46">12</a></td><td>0</td></tr>
+  <tr id="coverage-row-8" data-row="8"><td><a href="#table-47">Table 2 · Susceptibility exponent</a></td><td>Dependent check</td><td><a href="#table-47">12</a></td><td>0</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td><a href="#table-70">Table 3 · Gap critical point</a></td><td>Dependent check</td><td><a href="#table-70">12</a></td><td>0</td></tr>
+  <tr id="coverage-row-10" data-row="10"><td><a href="#table-71">Table 3 · Gap exponent</a></td><td>Dependent check</td><td><a href="#table-71">12</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -74,171 +74,171 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-4">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-4">
   <figcaption>Table 1 · Ground-state energy per site.</figcaption>
   <div class="table-wrap"><table aria-label="Table 1 · Ground-state energy per site">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-4-row-4" data-row="4"><td>Square lattice</td><td>2</td><td>−0.5</td><td>−0.5</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-4-row-6" data-row="6"><td>Square lattice</td><td>4</td><td>−0.46875</td><td>−0.46875</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-4-row-8" data-row="8"><td>Square lattice</td><td>6</td><td>−1.1484375</td><td>−1.1484375</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-4-row-27" data-row="27"><td>Triangular lattice</td><td>2</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-4-row-28" data-row="28"><td>Triangular lattice</td><td>3</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-4-row-29" data-row="29"><td>Triangular lattice</td><td>4</td><td>−1.359375</td><td>−1.359375</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-4-row-30" data-row="30"><td>Triangular lattice</td><td>5</td><td>−3.09375</td><td>−3.09375</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-4-row-31" data-row="31"><td>Triangular lattice</td><td>6</td><td>−8.35546875</td><td>−8.35546875</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-4-row-4" data-row="4"><td>Square lattice</td><td>2</td><td>−0.5</td><td>−0.5</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-4-row-6" data-row="6"><td>Square lattice</td><td>4</td><td>−0.46875</td><td>−0.46875</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-4-row-8" data-row="8"><td>Square lattice</td><td>6</td><td>−1.1484375</td><td>−1.1484375</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-4-row-27" data-row="27"><td>Triangular lattice</td><td>2</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-4-row-28" data-row="28"><td>Triangular lattice</td><td>3</td><td>−0.75</td><td>−0.75</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-4-row-29" data-row="29"><td>Triangular lattice</td><td>4</td><td>−1.359375</td><td>−1.359375</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-4-row-30" data-row="30"><td>Triangular lattice</td><td>5</td><td>−3.09375</td><td>−3.09375</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-4-row-31" data-row="31"><td>Triangular lattice</td><td>6</td><td>−8.35546875</td><td>−8.35546875</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-11">
+<figure class="paper-table graded" id="table-11">
   <figcaption>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Table 1 · Susceptibility $\chi$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-11-row-11" data-row="11"><td>Square lattice</td><td>1</td><td>4</td><td>4.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-12" data-row="12"><td>Square lattice</td><td>2</td><td>13.5</td><td>13.5</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-13" data-row="13"><td>Square lattice</td><td>3</td><td>45</td><td>45.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-14" data-row="14"><td>Square lattice</td><td>4</td><td>144.84375</td><td>144.84375</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-15" data-row="15"><td>Square lattice</td><td>5</td><td>464.444444444</td><td>464.444444444<small>44446</small></td><td>4.4446 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-16" data-row="16"><td>Square lattice</td><td>6</td><td>1469.35850694</td><td>1469.35850694<small>44443</small></td><td>4.4442 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-17" data-row="17"><td>Square lattice</td><td>7</td><td>4639.48234954</td><td>4639.48234953<small>7037</small></td><td>−2.9622 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-33" data-row="33"><td>Triangular lattice</td><td>1</td><td>6</td><td>6.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-34" data-row="34"><td>Triangular lattice</td><td>2</td><td>32.25</td><td>32.25</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-35" data-row="35"><td>Triangular lattice</td><td>3</td><td>166.5</td><td>166.5</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-36" data-row="36"><td>Triangular lattice</td><td>4</td><td>843.046875</td><td>843.046875</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-37" data-row="37"><td>Triangular lattice</td><td>5</td><td>4218.41666667</td><td>4218.41666666<small>6667</small></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-11-row-38" data-row="38"><td>Triangular lattice</td><td>6</td><td>20941.0230035</td><td>20941.0230034<small>72223</small></td><td>−2.7776 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-11-row-11" data-row="11"><td>Square lattice</td><td>1</td><td>4</td><td>4.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-12" data-row="12"><td>Square lattice</td><td>2</td><td>13.5</td><td>13.5</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-13" data-row="13"><td>Square lattice</td><td>3</td><td>45</td><td>45.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-14" data-row="14"><td>Square lattice</td><td>4</td><td>144.84375</td><td>144.84375</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-15" data-row="15"><td>Square lattice</td><td>5</td><td>464.444444444</td><td>464.444444444<span class="fine">44446</span></td><td>4.4446 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-16" data-row="16"><td>Square lattice</td><td>6</td><td>1469.35850694</td><td>1469.35850694<span class="fine">44443</span></td><td>4.4442 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-17" data-row="17"><td>Square lattice</td><td>7</td><td>4639.48234954</td><td>4639.48234953<span class="fine">7037</span></td><td>−2.9622 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-33" data-row="33"><td>Triangular lattice</td><td>1</td><td>6</td><td>6.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-34" data-row="34"><td>Triangular lattice</td><td>2</td><td>32.25</td><td>32.25</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-35" data-row="35"><td>Triangular lattice</td><td>3</td><td>166.5</td><td>166.5</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-36" data-row="36"><td>Triangular lattice</td><td>4</td><td>843.046875</td><td>843.046875</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-37" data-row="37"><td>Triangular lattice</td><td>5</td><td>4218.41666667</td><td>4218.41666666<span class="fine">6667</span></td><td>−3.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-11-row-38" data-row="38"><td>Triangular lattice</td><td>6</td><td>20941.0230035</td><td>20941.0230034<span class="fine">72223</span></td><td>−2.7776 × 10<sup>−8</sup></td><td>5 × 10<sup>−8</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-19">
+<figure class="paper-table graded" id="table-19">
   <figcaption>Table 1 · Excitation gap.</figcaption>
   <div class="table-wrap"><table aria-label="Table 1 · Excitation gap">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-19-row-19" data-row="19"><td>Square lattice</td><td>1</td><td>−4</td><td>−4.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-20" data-row="20"><td>Square lattice</td><td>2</td><td>−2</td><td>−2.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-21" data-row="21"><td>Square lattice</td><td>3</td><td>−3</td><td>−3.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-22" data-row="22"><td>Square lattice</td><td>4</td><td>−4.5</td><td>−4.5</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-23" data-row="23"><td>Square lattice</td><td>5</td><td>−11</td><td>−11.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-24" data-row="24"><td>Square lattice</td><td>6</td><td>−20.5078125</td><td>−20.5078125</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-40" data-row="40"><td>Triangular lattice</td><td>1</td><td>−6</td><td>−6.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-41" data-row="41"><td>Triangular lattice</td><td>2</td><td>−6</td><td>−6.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-42" data-row="42"><td>Triangular lattice</td><td>3</td><td>−10.5</td><td>−10.5</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-43" data-row="43"><td>Triangular lattice</td><td>4</td><td>−31.5</td><td>−31.5</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-44" data-row="44"><td>Triangular lattice</td><td>5</td><td>−98.53125</td><td>−98.53125</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-19-row-45" data-row="45"><td>Triangular lattice</td><td>6</td><td>−346.7109375</td><td>−346.7109375</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-19-row-19" data-row="19"><td>Square lattice</td><td>1</td><td>−4</td><td>−4.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-20" data-row="20"><td>Square lattice</td><td>2</td><td>−2</td><td>−2.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-21" data-row="21"><td>Square lattice</td><td>3</td><td>−3</td><td>−3.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-22" data-row="22"><td>Square lattice</td><td>4</td><td>−4.5</td><td>−4.5</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-23" data-row="23"><td>Square lattice</td><td>5</td><td>−11</td><td>−11.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-24" data-row="24"><td>Square lattice</td><td>6</td><td>−20.5078125</td><td>−20.5078125</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-40" data-row="40"><td>Triangular lattice</td><td>1</td><td>−6</td><td>−6.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-41" data-row="41"><td>Triangular lattice</td><td>2</td><td>−6</td><td>−6.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-42" data-row="42"><td>Triangular lattice</td><td>3</td><td>−10.5</td><td>−10.5</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-43" data-row="43"><td>Triangular lattice</td><td>4</td><td>−31.5</td><td>−31.5</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-44" data-row="44"><td>Triangular lattice</td><td>5</td><td>−98.53125</td><td>−98.53125</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-19-row-45" data-row="45"><td>Triangular lattice</td><td>6</td><td>−346.7109375</td><td>−346.7109375</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="derived">
     <h2>Dependent checks</h2>
     <p>These reuse the series above and add no independent comparisons.</p>
-<figure class="paper-table" id="table-46">
+<figure class="paper-table graded" id="table-46">
   <figcaption>Table 2 · Susceptibility critical point.</figcaption>
   <div class="table-wrap"><table aria-label="Table 2 · Susceptibility critical point">
-  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-46-row-46" data-row="46"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.2973</td><td>0.2972<small>972972972973</small></td><td>−2.7027 × 10<sup>−6</sup></td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-48" data-row="48"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.3279</td><td>0.3279<small>141560295296</small></td><td>1.4156 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-50" data-row="50"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.3597</td><td>0.3596<small>597812879708</small></td><td>−4.0219 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-52" data-row="52"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.3295</td><td>0.3294<small>6736146869693</small></td><td>−3.2639 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-54" data-row="54"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.3291</td><td>0.3290<small>6246768961184</small></td><td>−3.7532 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-56" data-row="56"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.3289</td><td>0.3289<small>0938699006417</small></td><td>9.387 × 10<sup>−6</sup></td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-58" data-row="58"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.2111</td><td>0.2111<small>111111111111</small></td><td>1.1111 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-60" data-row="60"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.21069</td><td>0.21068<small>942338035637</small></td><td>−5.7662 × 10<sup>−7</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-62" data-row="62"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.20961</td><td>0.20960<small>698689956334</small></td><td>−3.0131 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-64" data-row="64"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.20975</td><td>0.20974<small>846418295795</small></td><td>−1.5358 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-66" data-row="66"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.20976</td><td>0.20976<small>005488480018</small></td><td>5.4885 × 10<sup>−8</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
-  <tr id="table-46-row-68" data-row="68"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.20976</td><td>0.20976<small>126041897913</small></td><td>1.2604 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-46-row-46" data-row="46"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.2973</td><td>0.2972<span class="fine">972972972973</span></td><td>−2.7027 × 10<sup>−6</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-48" data-row="48"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.3279</td><td>0.3279<span class="fine">141560295296</span></td><td>1.4156 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-50" data-row="50"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.3597</td><td>0.3596<span class="fine">597812879708</span></td><td>−4.0219 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-52" data-row="52"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.3295</td><td>0.3294<span class="fine">6736146869693</span></td><td>−3.2639 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-54" data-row="54"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.3291</td><td>0.3290<span class="fine">6246768961184</span></td><td>−3.7532 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-56" data-row="56"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.3289</td><td>0.3289<span class="fine">0938699006417</span></td><td>9.387 × 10<sup>−6</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-58" data-row="58"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.2111</td><td>0.2111<span class="fine">111111111111</span></td><td>1.1111 × 10<sup>−5</sup></td><td>5 × 10<sup>−5</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-60" data-row="60"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.21069</td><td>0.21068<span class="fine">942338035637</span></td><td>−5.7662 × 10<sup>−7</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-62" data-row="62"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.20961</td><td>0.20960<span class="fine">698689956334</span></td><td>−3.0131 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-64" data-row="64"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.20975</td><td>0.20974<span class="fine">846418295795</span></td><td>−1.5358 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-66" data-row="66"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.20976</td><td>0.20976<span class="fine">005488480018</span></td><td>5.4885 × 10<sup>−8</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
+  <tr id="table-46-row-68" data-row="68"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.20976</td><td>0.20976<span class="fine">126041897913</span></td><td>1.2604 × 10<sup>−6</sup></td><td>5 × 10<sup>−6</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-47">
+<figure class="paper-table graded" id="table-47">
   <figcaption>Table 2 · Susceptibility exponent.</figcaption>
   <div class="table-wrap"><table aria-label="Table 2 · Susceptibility exponent">
-  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-47-row-47" data-row="47"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.972</td><td>0.972<small>2425127830533</small></td><td>2.4251 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-49" data-row="49"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>1.245</td><td>1.245<small>4206514545685</small></td><td>4.2065 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-51" data-row="51"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>1.721</td><td>1.721<small>3823735601068</small></td><td>3.8237 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-53" data-row="53"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>1.264</td><td>1.263<small>510836182306</small></td><td>−4.8916 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-55" data-row="55"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>1.258</td><td>1.257<small>6070252831533</small></td><td>−3.9297 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-57" data-row="57"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>1.255</td><td>1.254<small>7898392368917</small></td><td>−2.1016 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-59" data-row="59"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>1.270</td><td>1.270<small>1851851851853</small></td><td>1.8519 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-61" data-row="61"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>1.264</td><td>1.264<small>4101037098527</small></td><td>4.101 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-63" data-row="63"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>1.243</td><td>1.243<small>2287180877593</small></td><td>2.2872 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-65" data-row="65"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>1.247</td><td>1.246<small>509522136303</small></td><td>−4.9048 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-67" data-row="67"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>1.247</td><td>1.246<small>8396237659323</small></td><td>−1.6038 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-47-row-69" data-row="69"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>1.247</td><td>1.246<small>8817143235993</small></td><td>−1.1829 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-47-row-47" data-row="47"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.972</td><td>0.972<span class="fine">2425127830533</span></td><td>2.4251 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-49" data-row="49"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>1.245</td><td>1.245<span class="fine">4206514545685</span></td><td>4.2065 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-51" data-row="51"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>1.721</td><td>1.721<span class="fine">3823735601068</span></td><td>3.8237 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-53" data-row="53"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>1.264</td><td>1.263<span class="fine">510836182306</span></td><td>−4.8916 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-55" data-row="55"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>1.258</td><td>1.257<span class="fine">6070252831533</span></td><td>−3.9297 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-57" data-row="57"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>1.255</td><td>1.254<span class="fine">7898392368917</span></td><td>−2.1016 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-59" data-row="59"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>1.270</td><td>1.270<span class="fine">1851851851853</span></td><td>1.8519 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-61" data-row="61"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>1.264</td><td>1.264<span class="fine">4101037098527</span></td><td>4.101 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-63" data-row="63"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>1.243</td><td>1.243<span class="fine">2287180877593</span></td><td>2.2872 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-65" data-row="65"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>1.247</td><td>1.246<span class="fine">509522136303</span></td><td>−4.9048 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-67" data-row="67"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>1.247</td><td>1.246<span class="fine">8396237659323</span></td><td>−1.6038 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-47-row-69" data-row="69"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>1.247</td><td>1.246<span class="fine">8817143235993</span></td><td>−1.1829 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-70">
+<figure class="paper-table graded" id="table-70">
   <figcaption>Table 3 · Gap critical point.</figcaption>
   <div class="table-wrap"><table aria-label="Table 3 · Gap critical point">
-  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-70-row-70" data-row="70"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.324</td><td>0.324<small>32432432432434</small></td><td>3.2432 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-72" data-row="72"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.329</td><td>0.329<small>4313392598153</small></td><td>4.3134 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-74" data-row="74"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.336</td><td>0.336<small>36363636363636</small></td><td>3.6364 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-76" data-row="76"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.330</td><td>0.330<small>3303609338693</small></td><td>3.3036 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-78" data-row="78"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.330</td><td>0.329<small>9728763459278</small></td><td>−2.7124 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-80" data-row="80"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.330</td><td>0.329<small>6720277941982</small></td><td>−3.2797 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-82" data-row="82"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.215</td><td>0.215<small>05376344086022</small></td><td>5.3763 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-84" data-row="84"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.211</td><td>0.210<small>9539817216885</small></td><td>−4.6018 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-86" data-row="86"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.209</td><td>0.209<small>45945945945946</small></td><td>4.5946 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-88" data-row="88"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.210</td><td>0.210<small>4621595956859</small></td><td>4.6216 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-90" data-row="90"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.209</td><td>0.209<small>09244208016994</small></td><td>9.2442 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
-  <tr id="table-70-row-92" data-row="92"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.210</td><td>0.210<small>19506117940814</small></td><td>1.9506 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-70-row-70" data-row="70"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.324</td><td>0.324<span class="fine">32432432432434</span></td><td>3.2432 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-72" data-row="72"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.329</td><td>0.329<span class="fine">4313392598153</span></td><td>4.3134 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-74" data-row="74"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.336</td><td>0.336<span class="fine">36363636363636</span></td><td>3.6364 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-76" data-row="76"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.330</td><td>0.330<span class="fine">3303609338693</span></td><td>3.3036 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-78" data-row="78"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.330</td><td>0.329<span class="fine">9728763459278</span></td><td>−2.7124 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-80" data-row="80"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.330</td><td>0.329<span class="fine">6720277941982</span></td><td>−3.2797 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-82" data-row="82"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.215</td><td>0.215<span class="fine">05376344086022</span></td><td>5.3763 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-84" data-row="84"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.211</td><td>0.210<span class="fine">9539817216885</span></td><td>−4.6018 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-86" data-row="86"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.209</td><td>0.209<span class="fine">45945945945946</span></td><td>4.5946 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-88" data-row="88"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.210</td><td>0.210<span class="fine">4621595956859</span></td><td>4.6216 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-90" data-row="90"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.209</td><td>0.209<span class="fine">09244208016994</span></td><td>9.2442 × 10<sup>−5</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-70-row-92" data-row="92"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.210</td><td>0.210<span class="fine">19506117940814</span></td><td>1.9506 × 10<sup>−4</sup></td><td>5 × 10<sup>−4</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-71">
+<figure class="paper-table graded" id="table-71">
   <figcaption>Table 3 · Gap exponent.</figcaption>
   <div class="table-wrap"><table aria-label="Table 3 · Gap exponent">
-  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-71-row-71" data-row="71"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.63</td><td>0.63<small>1117604090577</small></td><td>0.0011176</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-73" data-row="73"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.66</td><td>0.65<small>55517267561896</small></td><td>−0.0044483</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-75" data-row="75"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.70</td><td>0.70<small>40424492862509</small></td><td>0.0040424</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-77" data-row="77"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.66</td><td>0.66<small>08121792884794</small></td><td>8.1218 × 10<sup>−4</sup></td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-79" data-row="79"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.66</td><td>0.65<small>82557085052435</small></td><td>−0.0017443</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-81" data-row="81"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.66</td><td>0.65<small>54779554065548</small></td><td>−0.004522</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-83" data-row="83"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.69</td><td>0.69<small>37218175511619</small></td><td>0.0037218</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-85" data-row="85"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.66</td><td>0.65<small>82154862912664</small></td><td>−0.0017845</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-87" data-row="87"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.64</td><td>0.64<small>09795107150613</small></td><td>9.7951 × 10<sup>−4</sup></td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-89" data-row="89"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.65</td><td>0.65<small>27815195798609</small></td><td>0.0027815</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-91" data-row="91"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.62</td><td>0.62<small>10601472226643</small></td><td>0.0010601</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-71-row-93" data-row="93"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.65</td><td>0.64<small>91260230414237</small></td><td>−8.7398 × 10<sup>−4</sup></td><td>0.005</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Term</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-71-row-71" data-row="71"><td>Square lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.63</td><td>0.63<span class="fine">1117604090577</span></td><td>0.0011176</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-73" data-row="73"><td>Square lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.66</td><td>0.65<span class="fine">55517267561896</span></td><td>−0.0044483</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-75" data-row="75"><td>Square lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.70</td><td>0.70<span class="fine">40424492862509</span></td><td>0.0040424</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-77" data-row="77"><td>Square lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.66</td><td>0.66<span class="fine">08121792884794</span></td><td>8.1218 × 10<sup>−4</sup></td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-79" data-row="79"><td>Square lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.66</td><td>0.65<span class="fine">82557085052435</span></td><td>−0.0017443</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-81" data-row="81"><td>Square lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.66</td><td>0.65<span class="fine">54779554065548</span></td><td>−0.004522</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-83" data-row="83"><td>Triangular lattice</td><td>Dlog Padé [1/1]</td><td>3</td><td>0.69</td><td>0.69<span class="fine">37218175511619</span></td><td>0.0037218</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-85" data-row="85"><td>Triangular lattice</td><td>Dlog Padé [1/2]</td><td>4</td><td>0.66</td><td>0.65<span class="fine">82154862912664</span></td><td>−0.0017845</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-87" data-row="87"><td>Triangular lattice</td><td>Dlog Padé [2/1]</td><td>4</td><td>0.64</td><td>0.64<span class="fine">09795107150613</span></td><td>9.7951 × 10<sup>−4</sup></td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-89" data-row="89"><td>Triangular lattice</td><td>Dlog Padé [2/2]</td><td>5</td><td>0.65</td><td>0.65<span class="fine">27815195798609</span></td><td>0.0027815</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-91" data-row="91"><td>Triangular lattice</td><td>Dlog Padé [2/3]</td><td>6</td><td>0.62</td><td>0.62<span class="fine">10601472226643</span></td><td>0.0010601</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-71-row-93" data-row="93"><td>Triangular lattice</td><td>Dlog Padé [3/2]</td><td>6</td><td>0.65</td><td>0.64<span class="fine">91260230414237</span></td><td>−8.7398 × 10<sup>−4</sup></td><td>0.005</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="controls">
     <h2>Controls</h2>
     <p>These checks do not establish a linked-cluster result.</p>
-<figure class="paper-table" id="table-2">
+<figure class="paper-table graded" id="table-2">
   <figcaption>Table 1 · Ground-state energy per site.</figcaption>
   <div class="table-wrap"><table aria-label="Table 1 · Ground-state energy per site">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square lattice</td><td>0</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>Square lattice</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>Square lattice</td><td>3</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>Square lattice</td><td>5</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>Square lattice</td><td>7</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>Triangular lattice</td><td>0</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-2-row-26" data-row="26"><td>Triangular lattice</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>Square lattice</td><td>0</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>Square lattice</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>Square lattice</td><td>3</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>Square lattice</td><td>5</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>Square lattice</td><td>7</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>Triangular lattice</td><td>0</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>Triangular lattice</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-10">
+<figure class="paper-table graded" id="table-10">
   <figcaption>Table 1 · Susceptibility <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>χ</mi></mrow><annotation encoding="application/x-tex">\chi</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">χ</span></span></span></span>.</figcaption>
   <div class="table-wrap"><table aria-label="Table 1 · Susceptibility $\chi$">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Square lattice</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-10-row-32" data-row="32"><td>Triangular lattice</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-10-row-10" data-row="10"><td>Square lattice</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-10-row-32" data-row="32"><td>Triangular lattice</td><td>0</td><td>1</td><td>1.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-18">
+<figure class="paper-table graded" id="table-18">
   <figcaption>Table 1 · Excitation gap.</figcaption>
   <div class="table-wrap"><table aria-label="Table 1 · Excitation gap">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-18-row-18" data-row="18"><td>Square lattice</td><td>0</td><td>2</td><td>2.0</td><td>0</td><td>0</td><td>inside</td></tr>
-  <tr id="table-18-row-39" data-row="39"><td>Triangular lattice</td><td>0</td><td>2</td><td>2.0</td><td>0</td><td>0</td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-18-row-18" data-row="18"><td>Square lattice</td><td>0</td><td>2</td><td>2.0</td><td>0</td><td>0</td><td>✓</td></tr>
+  <tr id="table-18-row-39" data-row="39"><td>Triangular lattice</td><td>0</td><td>2</td><td>2.0</td><td>0</td><td>0</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Nearest-neighbour transverse Ising model. Table 1 uses the energy shifted by one per site, longitudinal response and zero-momentum gap. The square energy and susceptibility reach seventh power, the gap sixth. All triangular series reach sixth power.</summary>
+      <summary><span class="role">Paired · </span>Nearest-neighbour transverse Ising model. Table 1 uses the energy shifted by one per site, longitudinal response and zero-momentum gap. The square energy and susceptibility reach seventh power, the gap sixth. All triangular series reach sixth power.</summary>
       <p class="pub">Tables 1–3, Sec. 2, journal edition</p>
     </details>
   </section>

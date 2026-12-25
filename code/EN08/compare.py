@@ -1,56 +1,42 @@
-import math, csv, json
-from fractions import Fraction
+"""Compare with Figs. 4-8 of Sherman et al., Phys. Rev. E 93, 022128 (2016).
 
-"""Logarithmic negativity per cut, in nats. L counts physical sites."""
+The negativity per cut from clusters of up to L sites is either the sum S_L (bare) or an Euler
+average of S_3, ..., S_L,
+    Σ_i C(k,i) S_{3+i} / 2^k,  k = L - 3,
+which is the paper's Euler summation from the fourth term on. In Figs. 4 and 5 the
+horizontal axis x is L. In Figs. 6 and 7 it is β, in Fig. 8 it is J, and "power" is L.
+"""
 import csv
 import json
 from math import comb
-import glc
 
 with open("result.json") as f:
-    raw = json.load(f)
-    data = raw["chains"]
-with open("reference.csv", newline="") as f:
-    rows = list(csv.DictReader(f))
+    result = json.load(f)
+with open("reference.csv") as f:
+    reference = list(csv.DictReader(f))
 
-square = {(n,J): v[0] for J,orders,sums in raw["ground"] for n,v in zip(orders,sums) if n>=7}
-for row in rows:
-    if row["model"] == "Square Ising":
-        y = square.pop((int(row["power"]), float(row["x"])))
-        delta = y - float(row["source"])
-        row.update(actual=y, residual=delta, status="match" if abs(delta)<=float(row["tolerance"]) else "outside")
-        continue
-    run = data[row["model"]]
-    L, x = int(row["power"]), float(row["x"])
-    label = row["observable"]
-    if "β=" in label:  # Figs. .4 and .5 scan L at fixed beta.
-        assert L == x
-        beta = float(label.split("=")[1])
+for row in reference:
+    if row["model"] == "Square Ising":  # Fig. 8
+        calculated = result["Square Ising"][str(float(row["x"]))][row["power"]]
     else:
-        beta = x
-    j = run["betas"].index(beta)
+        run = result[row["model"]]
+        if "β=" in row["observable"]:  # Figs. 4 and 5
+            beta, L = float(row["observable"].split("=")[1]), int(row["x"])
+        else:
+            beta, L = float(row["x"]), int(row["power"])
+        at = run["betas"].index(beta)
+        S = {int(n): values[at] for n, values in run["negativity"].items()}
+        calculated = S[L]
+        if "Euler" in row["observable"] and L > 3:
+            k = L - 3
+            calculated = sum(comb(k, i)*S[3+i] for i in range(k+1)) / 2**k
 
-    # An n-site open interval has n-m+1 embeddings of a shorter interval of length m.
-    weights, sums = [0.,0.], [0.,0.]
-    for n in range(2,L+1):
-        cut = run["intervals"][n-2][j]["cuts"]
-        assert len(cut) == n-1
-        weights.append(sum(cut) - sum((n-m+1)*weights[m] for m in range(2,n)))
-        sums.append(sum(weights))
+    residual = calculated - float(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
-    value = sums[L]
-    if "Euler" in label and L >= 4:
-        value = glc.euler(increments=weights, start=4)
-        # The fourth increment starts the binomial average of partial sums.
-        k = L-3
-        check = sum(comb(k,i)*sums[i+3] for i in range(k+1))/2**k
-        assert abs(check-value) < 1e-10
-    residual = value - float(row["source"])
-    status = "match" if abs(residual) <= float(row["tolerance"]) else "outside"
-    row.update(actual=value, residual=residual, status=status)
-
-assert not square
 with open("comparison.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, fieldnames=rows[0])
-    out.writeheader()
-    out.writerows(rows)
+    writer = csv.DictWriter(f, reference[0])
+    writer.writeheader()
+    writer.writerows(reference)
+print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")

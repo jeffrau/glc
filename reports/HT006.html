@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>HT006 · Random-exchange quantum Heisenberg chains · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,9 +50,9 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Energy per spin</td><td>Paired</td><td>53</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Susceptibility</td><td>Control</td><td>6</td><td>0</td></tr>
-  <tr id="coverage-row-3" data-row="3"><td>Susceptibility</td><td>Paired</td><td>45</td><td>2</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Energy per spin</a></td><td>Paired</td><td><a href="#table-2">53</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-13">Susceptibility</a></td><td>Control</td><td><a href="#table-13">6</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#table-14">Susceptibility</a></td><td>Paired</td><td><a href="#table-14">45</a></td><td>2</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -67,137 +67,137 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Energy per spin.</figcaption>
   <div class="table-wrap"><table aria-label="Energy per spin">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>S = ½, p = 1</td><td>1</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>2.375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>S = ½, p = 1</td><td>2</td><td>0.046875</td><td>0.046875</td><td>0</td><td>2.09375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>S = ½, p = 1</td><td>3</td><td>0.01953125</td><td>0.01953125</td><td>0</td><td>2.0390625 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>S = ½, p = 1</td><td>4</td><td>−0.0146484375</td><td>−0.0146484375</td><td>0</td><td>2.029296875 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>S = ½, p = 1</td><td>5</td><td>−0.001025390625</td><td>−0.001025390625</td><td>0</td><td>2.0020507812499998 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>S = ½, p = 1</td><td>6</td><td>0.003731282552<small>4902344</small></td><td>0.003731282552<small>0833333</small></td><td>−4.069 × 10<sup>−13</sup></td><td>2.6178141276049805 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>S = ½, p = 1</td><td>7</td><td>−0.000617762974<small>3957519</small></td><td>−0.000617762974<small>3303572</small></td><td>6.5395 × 10<sup>−14</sup></td><td>2.2301173618862912 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>S = ½, p = 1</td><td>8</td><td>−0.000781649635<small>0097656</small></td><td>−0.000781649634<small>9516369</small></td><td>5.8129 × 10<sup>−14</sup></td><td>2.0778572445825197 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-10" data-row="10"><td>S = ½, p = 1</td><td>9</td><td>0.000337502817<small>63076783</small></td><td>0.000337502817<small>6282449</small></td><td>−2.5229 × 10<sup>−15</sup></td><td>2.143726153096199 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-11" data-row="11"><td>S = ½, p = 1</td><td>10</td><td>0.000119345982<small>88536072</small></td><td>0.000119345982<small>86946614</small></td><td>−1.5895 × 10<sup>−14</sup></td><td>2.0479224077860833 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-12" data-row="12"><td>S = ½, p = 1</td><td>11</td><td>−0.000114324145<small>59721947</small></td><td>−0.000114324145<small>6175378</small></td><td>−2.0318 × 10<sup>−14</sup></td><td>2.015129809485042 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-24" data-row="24"><td>S = 1, p = 1</td><td>1</td><td>−1.33333333335</td><td>−1.33333333333<small>33333</small></td><td>1.6667 × 10<sup>−11</sup></td><td>2.96666666667 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-25" data-row="25"><td>S = 1, p = 1</td><td>2</td><td>0.33333333335</td><td>0.33333333333<small>33333</small></td><td>−1.6667 × 10<sup>−11</sup></td><td>2.76666666667 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-26" data-row="26"><td>S = 1, p = 1</td><td>3</td><td>0.740740740737<small>5</small></td><td>0.740740740740<small>7407</small></td><td>3.2407 × 10<sup>−12</sup></td><td>9.731481481475 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-27" data-row="27"><td>S = 1, p = 1</td><td>4</td><td>−0.41666666664<small>375</small></td><td>−0.41666666666<small>66667</small></td><td>−2.2917 × 10<sup>−11</sup></td><td>3.7208333333287497 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-28" data-row="28"><td>S = 1, p = 1</td><td>5</td><td>−0.57037037037<small>5</small></td><td>−0.57037037037<small>03704</small></td><td>4.6296 × 10<sup>−12</sup></td><td>5.001574074075 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-29" data-row="29"><td>S = 1, p = 1</td><td>6</td><td>0.49475308642<small>1875</small></td><td>0.49475308641<small>97531</small></td><td>−2.1219 × 10<sup>−12</sup></td><td>1.861450617284375 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-30" data-row="30"><td>S = 1, p = 1</td><td>7</td><td>0.45657456397<small>65625</small></td><td>0.45657456398<small>19714</small></td><td>5.4089 × 10<sup>−12</sup></td><td>1.4631899127953124 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-31" data-row="31"><td>S = 1, p = 1</td><td>8</td><td>−0.57456092007<small>8125</small></td><td>−0.57456092004<small>70312</small></td><td>3.1094 × 10<sup>−11</sup></td><td>8.127412184015626 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-40" data-row="40"><td>S = 1, p = 0</td><td>1</td><td>−1.33333333335</td><td>−1.33333333333<small>33333</small></td><td>1.6667 × 10<sup>−11</sup></td><td>2.96666666667 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-41" data-row="41"><td>S = 1, p = 0</td><td>2</td><td>−0.33333333332<small>5</small></td><td>−0.33333333333<small>33333</small></td><td>−8.3333 × 10<sup>−12</sup></td><td>1.516666666665 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-42" data-row="42"><td>S = 1, p = 0</td><td>3</td><td>0.740740740737<small>5</small></td><td>0.740740740740<small>7407</small></td><td>3.2407 × 10<sup>−12</sup></td><td>9.731481481475 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-43" data-row="43"><td>S = 1, p = 0</td><td>4</td><td>0.416666666668<small>75</small></td><td>0.416666666666<small>6667</small></td><td>−2.0833 × 10<sup>−12</sup></td><td>5.9583333333375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-44" data-row="44"><td>S = 1, p = 0</td><td>5</td><td>−0.57037037037<small>5</small></td><td>−0.57037037037<small>03704</small></td><td>4.6296 × 10<sup>−12</sup></td><td>1.876574074075 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-45" data-row="45"><td>S = 1, p = 0</td><td>6</td><td>−0.49475308642<small>1875</small></td><td>−0.49475308641<small>97531</small></td><td>2.1219 × 10<sup>−12</sup></td><td>1.080200617284375 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-46" data-row="46"><td>S = 1, p = 0</td><td>7</td><td>0.456574563976<small>5625</small></td><td>0.456574563981<small>9714</small></td><td>5.4089 × 10<sup>−12</sup></td><td>6.819399127953125 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-47" data-row="47"><td>S = 1, p = 0</td><td>8</td><td>0.57456092003<small>90625</small></td><td>0.57456092004<small>70312</small></td><td>7.9687 × 10<sup>−12</sup></td><td>2.2680371840078126 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-56" data-row="56"><td>S = ½, p = 0</td><td>1</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>2.375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-57" data-row="57"><td>S = ½, p = 0</td><td>2</td><td>−0.046875</td><td>−0.046875</td><td>0</td><td>2.09375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-58" data-row="58"><td>S = ½, p = 0</td><td>3</td><td>0.01953125</td><td>0.01953125</td><td>0</td><td>2.0390625 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-59" data-row="59"><td>S = ½, p = 0</td><td>4</td><td>0.0146484375</td><td>0.0146484375</td><td>0</td><td>2.029296875 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-60" data-row="60"><td>S = ½, p = 0</td><td>5</td><td>−0.001025390625</td><td>−0.001025390625</td><td>0</td><td>2.0020507812499998 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-61" data-row="61"><td>S = ½, p = 0</td><td>6</td><td>−0.003731282551<small>8798828</small></td><td>−0.003731282552<small>0833333</small></td><td>−2.0345 × 10<sup>−13</sup></td><td>2.3126383463537596 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-62" data-row="62"><td>S = ½, p = 0</td><td>7</td><td>−0.000617762974<small>3957519</small></td><td>−0.000617762974<small>3303572</small></td><td>6.5395 × 10<sup>−14</sup></td><td>2.0775294712612915 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-63" data-row="63"><td>S = ½, p = 0</td><td>8</td><td>0.000781649634<small>9334717</small></td><td>0.000781649634<small>9516369</small></td><td>1.8165 × 10<sup>−14</sup></td><td>2.020636785597992 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-64" data-row="64"><td>S = ½, p = 0</td><td>9</td><td>0.000337502817<small>63076783</small></td><td>0.000337502817<small>6282449</small></td><td>−2.5229 × 10<sup>−15</sup></td><td>2.048358721455574 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-65" data-row="65"><td>S = ½, p = 0</td><td>10</td><td>−0.000119345982<small>86151886</small></td><td>−0.000119345982<small>86946614</small></td><td>−7.9473 × 10<sup>−15</sup></td><td>2.012159620920801 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-66" data-row="66"><td>S = ½, p = 0</td><td>11</td><td>−0.000114324145<small>61510085</small></td><td>−0.000114324145<small>6175378</small></td><td>−2.4369 × 10<sup>−15</sup></td><td>2.0032088805299997 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-67" data-row="67"><td>S = ½, p = 0</td><td>12</td><td>3.863944<small>351673126</small> × 10<sup>−6</sup></td><td>3.863944<small>349064169</small> × 10<sup>−6</sup></td><td>−2.609 × 10<sup>−15</sup></td><td>2.0074583084856273 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-68" data-row="68"><td>S = ½, p = 0</td><td>13</td><td>3.0536170<small>50498724</small> × 10<sup>−5</sup></td><td>3.0536170<small>503463054</small> × 10<sup>−5</sup></td><td>−1.5242 × 10<sup>−15</sup></td><td>2.0019237174902406 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-69" data-row="69"><td>S = ½, p = 0</td><td>14</td><td>6.203455<small>509617924</small> × 10<sup>−6</sup></td><td>6.203455<small>50928896</small> × 10<sup>−6</sup></td><td>−3.2896 × 10<sup>−16</sup></td><td>2.000478068198327 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-82" data-row="82"><td>S = ½, p = ½</td><td>1</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>2.375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-83" data-row="83"><td>S = ½, p = ½</td><td>2</td><td>0.0</td><td>−0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-84" data-row="84"><td>S = ½, p = ½</td><td>3</td><td>0.01953125</td><td>0.01953125</td><td>0</td><td>2.0390625 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-85" data-row="85"><td>S = ½, p = ½</td><td>4</td><td>0.0</td><td>−0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-86" data-row="86"><td>S = ½, p = ½</td><td>5</td><td>−0.002294921875</td><td>−0.002294921875</td><td>0</td><td>2.00458984375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-87" data-row="87"><td>S = ½, p = ½</td><td>6</td><td><small>3.0517578125</small> × 10<sup>−13</sup></td><td><small>−0.00000000023161057151484775</small> × 10<sup>−13</sup></td><td>−3.0518 × 10<sup>−13</sup></td><td>2.4577636718756103 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-94" data-row="94"><td>S = 1, p = ½</td><td>1</td><td>−1.33333333335</td><td>−1.33333333333<small>33333</small></td><td>1.6667 × 10<sup>−11</sup></td><td>2.96666666667 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-95" data-row="95"><td>S = 1, p = ½</td><td>2</td><td>1<small>.25</small> × 10<sup>−11</sup></td><td>−0 × 10<sup>−11</sup></td><td>−1.25 × 10<sup>−11</sup></td><td>2.0750000000025 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-96" data-row="96"><td>S = 1, p = ½</td><td>3</td><td>0.740740740737<small>5</small></td><td>0.740740740740<small>7407</small></td><td>3.2407 × 10<sup>−12</sup></td><td>9.731481481475 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-97" data-row="97"><td>S = 1, p = ½</td><td>4</td><td>1<small>.25</small> × 10<sup>−11</sup></td><td>0<small>.0000000008470329472543003</small> × 10<sup>−11</sup></td><td>−1.25 × 10<sup>−11</sup></td><td>2.0750000000025 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-98" data-row="98"><td>S = 1, p = ½</td><td>5</td><td>−0.58518518518<small>75</small></td><td>−0.58518518518<small>51851</small></td><td>2.3148 × 10<sup>−12</sup></td><td>3.0514120370375 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-99" data-row="99"><td>S = 1, p = ½</td><td>6</td><td>0.0</td><td><small>1.7787691892340307 × 10<sup>−20</sup></small></td><td>1.7788 × 10<sup>−20</sup></td><td>1.371875 × 10<sup>−11</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>S = ½, p = 1</td><td>1</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>2.4 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>S = ½, p = 1</td><td>2</td><td>0.046875</td><td>0.046875</td><td>0</td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>S = ½, p = 1</td><td>3</td><td>0.01953125</td><td>0.01953125</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>S = ½, p = 1</td><td>4</td><td>−0.0146484375</td><td>−0.0146484375</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>S = ½, p = 1</td><td>5</td><td>−0.001025390625</td><td>−0.001025390625</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>S = ½, p = 1</td><td>6</td><td>0.003731282552<span class="fine">4902344</span></td><td>0.003731282552<span class="fine">0833333</span></td><td>−4.069 × 10<sup>−13</sup></td><td>2.6 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>S = ½, p = 1</td><td>7</td><td>−0.000617762974<span class="fine">3957519</span></td><td>−0.000617762974<span class="fine">3303572</span></td><td>6.5395 × 10<sup>−14</sup></td><td>2.2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>S = ½, p = 1</td><td>8</td><td>−0.000781649635<span class="fine">0097656</span></td><td>−0.000781649634<span class="fine">9516369</span></td><td>5.8129 × 10<sup>−14</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>S = ½, p = 1</td><td>9</td><td>0.000337502817<span class="fine">63076783</span></td><td>0.000337502817<span class="fine">6282449</span></td><td>−2.5229 × 10<sup>−15</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>S = ½, p = 1</td><td>10</td><td>0.000119345982<span class="fine">88536072</span></td><td>0.000119345982<span class="fine">86946614</span></td><td>−1.5895 × 10<sup>−14</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>S = ½, p = 1</td><td>11</td><td>−0.000114324145<span class="fine">59721947</span></td><td>−0.000114324145<span class="fine">6175378</span></td><td>−2.0318 × 10<sup>−14</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>S = 1, p = 1</td><td>1</td><td>−1.33333333335</td><td>−1.33333333333<span class="fine">33333</span></td><td>1.6667 × 10<sup>−11</sup></td><td>3 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>S = 1, p = 1</td><td>2</td><td>0.33333333335</td><td>0.33333333333<span class="fine">33333</span></td><td>−1.6667 × 10<sup>−11</sup></td><td>2.8 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>S = 1, p = 1</td><td>3</td><td>0.740740740737<span class="fine">5</span></td><td>0.740740740740<span class="fine">7407</span></td><td>3.2407 × 10<sup>−12</sup></td><td>9.7 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>S = 1, p = 1</td><td>4</td><td>−0.41666666664<span class="fine">375</span></td><td>−0.41666666666<span class="fine">66667</span></td><td>−2.2917 × 10<sup>−11</sup></td><td>3.7 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>S = 1, p = 1</td><td>5</td><td>−0.57037037037<span class="fine">5</span></td><td>−0.57037037037<span class="fine">03704</span></td><td>4.6296 × 10<sup>−12</sup></td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>S = 1, p = 1</td><td>6</td><td>0.49475308642<span class="fine">1875</span></td><td>0.49475308641<span class="fine">97531</span></td><td>−2.1219 × 10<sup>−12</sup></td><td>1.9 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>S = 1, p = 1</td><td>7</td><td>0.45657456397<span class="fine">65625</span></td><td>0.45657456398<span class="fine">19714</span></td><td>5.4089 × 10<sup>−12</sup></td><td>1.5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>S = 1, p = 1</td><td>8</td><td>−0.57456092007<span class="fine">8125</span></td><td>−0.57456092004<span class="fine">70312</span></td><td>3.1094 × 10<sup>−11</sup></td><td>8.1 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>S = 1, p = 0</td><td>1</td><td>−1.33333333335</td><td>−1.33333333333<span class="fine">33333</span></td><td>1.6667 × 10<sup>−11</sup></td><td>3 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>S = 1, p = 0</td><td>2</td><td>−0.33333333332<span class="fine">5</span></td><td>−0.33333333333<span class="fine">33333</span></td><td>−8.3333 × 10<sup>−12</sup></td><td>1.5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>S = 1, p = 0</td><td>3</td><td>0.740740740737<span class="fine">5</span></td><td>0.740740740740<span class="fine">7407</span></td><td>3.2407 × 10<sup>−12</sup></td><td>9.7 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>S = 1, p = 0</td><td>4</td><td>0.416666666668<span class="fine">75</span></td><td>0.416666666666<span class="fine">6667</span></td><td>−2.0833 × 10<sup>−12</sup></td><td>6 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>S = 1, p = 0</td><td>5</td><td>−0.57037037037<span class="fine">5</span></td><td>−0.57037037037<span class="fine">03704</span></td><td>4.6296 × 10<sup>−12</sup></td><td>1.9 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>S = 1, p = 0</td><td>6</td><td>−0.49475308642<span class="fine">1875</span></td><td>−0.49475308641<span class="fine">97531</span></td><td>2.1219 × 10<sup>−12</sup></td><td>1.1 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>S = 1, p = 0</td><td>7</td><td>0.456574563976<span class="fine">5625</span></td><td>0.456574563981<span class="fine">9714</span></td><td>5.4089 × 10<sup>−12</sup></td><td>6.8 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>S = 1, p = 0</td><td>8</td><td>0.57456092003<span class="fine">90625</span></td><td>0.57456092004<span class="fine">70312</span></td><td>7.9687 × 10<sup>−12</sup></td><td>2.3 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>S = ½, p = 0</td><td>1</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>2.4 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>S = ½, p = 0</td><td>2</td><td>−0.046875</td><td>−0.046875</td><td>0</td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>S = ½, p = 0</td><td>3</td><td>0.01953125</td><td>0.01953125</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>S = ½, p = 0</td><td>4</td><td>0.0146484375</td><td>0.0146484375</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>S = ½, p = 0</td><td>5</td><td>−0.001025390625</td><td>−0.001025390625</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>S = ½, p = 0</td><td>6</td><td>−0.003731282551<span class="fine">8798828</span></td><td>−0.003731282552<span class="fine">0833333</span></td><td>−2.0345 × 10<sup>−13</sup></td><td>2.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>S = ½, p = 0</td><td>7</td><td>−0.000617762974<span class="fine">3957519</span></td><td>−0.000617762974<span class="fine">3303572</span></td><td>6.5395 × 10<sup>−14</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>S = ½, p = 0</td><td>8</td><td>0.000781649634<span class="fine">9334717</span></td><td>0.000781649634<span class="fine">9516369</span></td><td>1.8165 × 10<sup>−14</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>S = ½, p = 0</td><td>9</td><td>0.000337502817<span class="fine">63076783</span></td><td>0.000337502817<span class="fine">6282449</span></td><td>−2.5229 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>S = ½, p = 0</td><td>10</td><td>−0.000119345982<span class="fine">86151886</span></td><td>−0.000119345982<span class="fine">86946614</span></td><td>−7.9473 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-66" data-row="66"><td>S = ½, p = 0</td><td>11</td><td>−0.000114324145<span class="fine">61510085</span></td><td>−0.000114324145<span class="fine">6175378</span></td><td>−2.4369 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-67" data-row="67"><td>S = ½, p = 0</td><td>12</td><td>3.863944<span class="fine">351673126</span> × 10<sup>−6</sup></td><td>3.863944<span class="fine">349064169</span> × 10<sup>−6</sup></td><td>−2.609 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>S = ½, p = 0</td><td>13</td><td>3.0536170<span class="fine">50498724</span> × 10<sup>−5</sup></td><td>3.0536170<span class="fine">503463054</span> × 10<sup>−5</sup></td><td>−1.5242 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>S = ½, p = 0</td><td>14</td><td>6.203455<span class="fine">509617924</span> × 10<sup>−6</sup></td><td>6.203455<span class="fine">50928896</span> × 10<sup>−6</sup></td><td>−3.2896 × 10<sup>−16</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-82" data-row="82"><td>S = ½, p = ½</td><td>1</td><td>−0.1875</td><td>−0.1875</td><td>0</td><td>2.4 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-83" data-row="83"><td>S = ½, p = ½</td><td>2</td><td>0.0</td><td>−0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-84" data-row="84"><td>S = ½, p = ½</td><td>3</td><td>0.01953125</td><td>0.01953125</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-85" data-row="85"><td>S = ½, p = ½</td><td>4</td><td>0.0</td><td>−0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-86" data-row="86"><td>S = ½, p = ½</td><td>5</td><td>−0.002294921875</td><td>−0.002294921875</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-87" data-row="87"><td>S = ½, p = ½</td><td>6</td><td><span class="fine">3.0517578125</span> × 10<sup>−13</sup></td><td><span class="fine">−0.00000000023161057151484775</span> × 10<sup>−13</sup></td><td>−3.0518 × 10<sup>−13</sup></td><td>2.5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-94" data-row="94"><td>S = 1, p = ½</td><td>1</td><td>−1.33333333335</td><td>−1.33333333333<span class="fine">33333</span></td><td>1.6667 × 10<sup>−11</sup></td><td>3 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-95" data-row="95"><td>S = 1, p = ½</td><td>2</td><td>1<span class="fine">.25</span> × 10<sup>−11</sup></td><td>−0 × 10<sup>−11</sup></td><td>−1.25 × 10<sup>−11</sup></td><td>2.1 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-96" data-row="96"><td>S = 1, p = ½</td><td>3</td><td>0.740740740737<span class="fine">5</span></td><td>0.740740740740<span class="fine">7407</span></td><td>3.2407 × 10<sup>−12</sup></td><td>9.7 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-97" data-row="97"><td>S = 1, p = ½</td><td>4</td><td>1<span class="fine">.25</span> × 10<sup>−11</sup></td><td>0<span class="fine">.0000000008470329472543003</span> × 10<sup>−11</sup></td><td>−1.25 × 10<sup>−11</sup></td><td>2.1 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-98" data-row="98"><td>S = 1, p = ½</td><td>5</td><td>−0.58518518518<span class="fine">75</span></td><td>−0.58518518518<span class="fine">51851</span></td><td>2.3148 × 10<sup>−12</sup></td><td>3.1 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-99" data-row="99"><td>S = 1, p = ½</td><td>6</td><td>0.0</td><td><span class="fine">1.7787691892340307 × 10<sup>−20</sup></span></td><td>1.7788 × 10<sup>−20</sup></td><td>1.4 × 10<sup>−11</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-14">
+<figure class="paper-table graded" id="table-14">
   <figcaption>Susceptibility. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Susceptibility">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-14-row-14" data-row="14"><td>S = ½, p = 1</td><td>2</td><td>0.125</td><td>0.125</td><td>0</td><td>2.25 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-15" data-row="15"><td>S = ½, p = 1</td><td>3</td><td>0.0</td><td><small>8.470329472543003 × 10<sup>−22</sup></small></td><td>8.4703 × 10<sup>−22</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-16" data-row="16"><td>S = ½, p = 1</td><td>4</td><td>−0.01041666665<small>625</small></td><td>−0.01041666666<small>6666666</small></td><td>−1.0417 × 10<sup>−11</sup></td><td>1.76458333333125 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-17" data-row="17"><td>S = ½, p = 1</td><td>5</td><td>0.003255208332<small>03125</small></td><td>0.003255208333<small>3333335</small></td><td>1.3021 × 10<sup>−12</sup></td><td>3.959635416664063 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-18" data-row="18"><td>S = ½, p = 1</td><td>6</td><td>0.0013671875</td><td>0.0013671875</td><td>0</td><td>2.9792968750000003 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-19" data-row="19"><td>S = ½, p = 1</td><td>7</td><td>−0.001082356770<small>5078125</small></td><td>−0.001082356770<small>8333334</small></td><td>−3.2552 × 10<sup>−13</sup></td><td>2.612516276041016 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-20" data-row="20"><td>S = ½, p = 1</td><td>8</td><td>−6.2003968<small>20068359</small> × 10<sup>−5</sup></td><td>−6.2003968<small>25396825</small> × 10<sup>−5</sup></td><td>−5.3285 × 10<sup>−14</sup></td><td>2.1221943204364013 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-21" data-row="21"><td>S = ½, p = 1</td><td>9</td><td>0.000276620047<small>454834</small></td><td>0.000276620047<small>43303573</small></td><td>−2.1798 × 10<sup>−14</sup></td><td>2.4583169119699095 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-22" data-row="22"><td>S = ½, p = 1</td><td>10</td><td>−5.0284034<small>72900391</small> × 10<sup>−5</sup></td><td>−5.0284034<small>15040785</small> × 10<sup>−5</sup></td><td>5.786 × 10<sup>−13</sup></td><td>3.5259794743194577 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-23" data-row="23"><td>S = ½, p = 1</td><td>11</td><td>−5.7134846<small>87805176</small> × 10<sup>−5</sup></td><td>−5.7134846<small>95138545</small> × 10<sup>−5</sup></td><td>−7.3334 × 10<sup>−14</sup></td><td>2.3339002804359436 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-33" data-row="33"><td>S = 1, p = 1</td><td>2</td><td>0.8888888889</td><td>0.8888888888<small>888888</small></td><td>−1.1111 × 10<sup>−11</sup></td><td>5.37777777778 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-34" data-row="34"><td>S = 1, p = 1</td><td>3</td><td>0.37037037037<small>5</small></td><td>0.37037037037<small>037035</small></td><td>−4.6296 × 10<sup>−12</sup></td><td>4.024074074075 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-35" data-row="35"><td>S = 1, p = 1</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">6</span>.<span class="differs">518</span>5<span class="differs">185185</span></td><td>−<u>0</u>.<u>197</u>5<u>308641</u><small>9753085</small></td><td>6.321</td><td>2.65037037037 × 10<sup>−10</sup></td><td>outside</td></tr>
-  <tr id="table-14-row-36" data-row="36"><td>S = 1, p = 1</td><td>5</td><td>−0.133744856<small>875</small></td><td>−0.133744855<small>9670782</small></td><td>9.0792 × 10<sup>−10</sup></td><td>1.56476748971375 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-37" data-row="37"><td>S = 1, p = 1</td><td>6</td><td>0.1679012343<small>75</small></td><td>0.1679012345<small>6790124</small></td><td>1.929 × 10<sup>−10</sup></td><td>9.3983580246875 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-38" data-row="38"><td>S = 1, p = 1</td><td>7</td><td>0.064723365<small>15625</small></td><td>0.064723365<small>34064929</small></td><td>1.844 × 10<sup>−10</sup></td><td>4.064629446730312 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-39" data-row="39"><td>S = 1, p = 1</td><td>8</td><td>−0.164707035<small>15625</small></td><td>−0.164707035<small>07740544</small></td><td>7.8845 × 10<sup>−11</sup></td><td>3.1273294140703125 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-49" data-row="49"><td>S = 1, p = 0</td><td>2</td><td>−0.8888888889</td><td>−0.88888888888<small>88888</small></td><td>1.1111 × 10<sup>−11</sup></td><td>2.87777777778 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-50" data-row="50"><td>S = 1, p = 0</td><td>3</td><td>0.37037037037<small>5</small></td><td>0.37037037037<small>037035</small></td><td>−4.6296 × 10<sup>−12</sup></td><td>1.524074074075 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-51" data-row="51"><td>S = 1, p = 0</td><td>4</td><td>0.19753086425</td><td>0.19753086419<small>753085</small></td><td>−5.2469 × 10<sup>−11</sup></td><td>6.489506172850001 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-52" data-row="52"><td>S = 1, p = 0</td><td>5</td><td>−0.1337448562<small>5</small></td><td>−0.1337448559<small>670782</small></td><td>2.8292 × 10<sup>−10</sup></td><td>3.147674897125 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-53" data-row="53"><td>S = 1, p = 0</td><td>6</td><td>−0.1679012346<small>875</small></td><td>−0.1679012345<small>6790124</small></td><td>1.196 × 10<sup>−10</sup></td><td>1.58585802469375 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-54" data-row="54"><td>S = 1, p = 0</td><td>7</td><td>0.06472336531<small>25</small></td><td>0.06472336534<small>064929</small></td><td>2.8149 × 10<sup>−11</sup></td><td>8.025444673062501 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-55" data-row="55"><td>S = 1, p = 0</td><td>8</td><td>0.1647070351<small>5625</small></td><td>0.1647070350<small>7740544</small></td><td>−7.8845 × 10<sup>−11</sup></td><td>3.9295441407031247 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-71" data-row="71"><td>S = ½, p = 0</td><td>2</td><td>−0.125</td><td>−0.125</td><td>0</td><td>2.25 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-72" data-row="72"><td>S = ½, p = 0</td><td>3</td><td>0.0</td><td><small>8.470329472543003 × 10<sup>−22</sup></small></td><td>8.4703 × 10<sup>−22</sup></td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-73" data-row="73"><td>S = ½, p = 0</td><td>4</td><td>0.010416666671<small>875</small></td><td>0.010416666666<small>666666</small></td><td>−5.2083 × 10<sup>−12</sup></td><td>9.83333333334375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-74" data-row="74"><td>S = ½, p = 0</td><td>5</td><td>0.003255208332<small>03125</small></td><td>0.003255208333<small>3333335</small></td><td>1.3021 × 10<sup>−12</sup></td><td>3.959635416664063 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-75" data-row="75"><td>S = ½, p = 0</td><td>6</td><td>−0.0013671875</td><td>−0.0013671875</td><td>0</td><td>2.002734375 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-76" data-row="76"><td>S = ½, p = 0</td><td>7</td><td>−0.001082356770<small>7519532</small></td><td>−0.001082356770<small>8333334</small></td><td>−8.138 × 10<sup>−14</sup></td><td>2.1242350260415038 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-77" data-row="77"><td>S = ½, p = 0</td><td>8</td><td>6.2003968<small>26171875</small> × 10<sup>−5</sup></td><td>6.2003968<small>25396825</small> × 10<sup>−5</sup></td><td>−7.7505 × 10<sup>−15</sup></td><td>2.0306415860615232 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-78" data-row="78"><td>S = ½, p = 0</td><td>9</td><td>0.000276620047<small>454834</small></td><td>0.000276620047<small>43303573</small></td><td>−2.1798 × 10<sup>−14</sup></td><td>2.0768471854074095 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-79" data-row="79"><td>S = ½, p = 0</td><td>10</td><td>5.0284033<small>96606445</small> × 10<sup>−5</sup></td><td>5.0284034<small>15040786</small> × 10<sup>−5</sup></td><td>1.8434 × 10<sup>−13</sup></td><td>2.1908354313491825 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-80" data-row="80"><td>S = ½, p = 0</td><td>11</td><td>−5.7134846<small>97341919</small> × 10<sup>−5</sup></td><td>−5.7134846<small>951385455</small> × 10<sup>−5</sup></td><td>2.2034 × 10<sup>−14</sup></td><td>2.047797985514259 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-81" data-row="81"><td>S = ½, p = 0</td><td>12</td><td>−2.6205795<small>907974242</small> × 10<sup>−5</sup></td><td>−2.6205795<small>89726318</small> × 10<sup>−5</sup></td><td>1.0711 × 10<sup>−14</sup></td><td>2.011973340546894 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-89" data-row="89"><td>S = ½, p = ½</td><td>2</td><td>0.0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-90" data-row="90"><td>S = ½, p = ½</td><td>3</td><td>−0.03125</td><td>−0.03125</td><td>0</td><td>2.0625 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-91" data-row="91"><td>S = ½, p = ½</td><td>4</td><td><small>7.8125</small> × 10<sup>−12</sup></td><td><small>−0.0000000004235164736271502</small> × 10<sup>−12</sup></td><td>−7.8125 × 10<sup>−12</sup></td><td>1.3718750000015624 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-92" data-row="92"><td>S = ½, p = ½</td><td>5</td><td>0.007161458332<small>03125</small></td><td>0.007161458333<small>333333</small></td><td>1.3021 × 10<sup>−12</sup></td><td>3.967447916664063 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-93" data-row="93"><td>S = ½, p = ½</td><td>6</td><td><small>−1.220703125</small> × 10<sup>−13</sup></td><td><small>0</small> × 10<sup>−13</sup></td><td>1.2207 × 10<sup>−13</sup></td><td>2.305175781250244 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-101" data-row="101"><td>S = 1, p = ½</td><td>2</td><td>0.0</td><td>0.0</td><td>0</td><td>3.95 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-102" data-row="102"><td>S = 1, p = ½</td><td>3</td><td>−0.22222222221<small>875</small></td><td>−0.22222222222<small>22222</small></td><td>−3.4722 × 10<sup>−12</sup></td><td>2.43194444444375 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-103" data-row="103"><td>S = 1, p = ½</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.<span class="differs">79</span>0<span class="differs">1234567</span><small>65625</small></td><td>0.<u>00</u>0<u>0000000</u></td><td>0.79012</td><td>1.2076774691353123 × 10<sup>−10</sup></td><td>outside</td></tr>
-  <tr id="table-14-row-104" data-row="104"><td>S = 1, p = ½</td><td>5</td><td>0.2283950612<small>890625</small></td><td>0.2283950617<small>2839505</small></td><td>4.3933 × 10<sup>−10</sup></td><td>6.079255401225781 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-14-row-105" data-row="105"><td>S = 1, p = ½</td><td>6</td><td>−1<small>.85546875</small> × 10<sup>−10</sup></td><td>0<small>.00000000006988021814847978</small> × 10<sup>−10</sup></td><td>1.8555 × 10<sup>−10</sup></td><td>3.096171875003711 × 10<sup>−10</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-14-row-14" data-row="14"><td>S = ½, p = 1</td><td>2</td><td>0.125</td><td>0.125</td><td>0</td><td>2.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-15" data-row="15"><td>S = ½, p = 1</td><td>3</td><td>0.0</td><td><span class="fine">8.470329472543003 × 10<sup>−22</sup></span></td><td>8.4703 × 10<sup>−22</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-16" data-row="16"><td>S = ½, p = 1</td><td>4</td><td>−0.01041666665<span class="fine">625</span></td><td>−0.01041666666<span class="fine">6666666</span></td><td>−1.0417 × 10<sup>−11</sup></td><td>1.8 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-17" data-row="17"><td>S = ½, p = 1</td><td>5</td><td>0.003255208332<span class="fine">03125</span></td><td>0.003255208333<span class="fine">3333335</span></td><td>1.3021 × 10<sup>−12</sup></td><td>4 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-18" data-row="18"><td>S = ½, p = 1</td><td>6</td><td>0.0013671875</td><td>0.0013671875</td><td>0</td><td>3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-19" data-row="19"><td>S = ½, p = 1</td><td>7</td><td>−0.001082356770<span class="fine">5078125</span></td><td>−0.001082356770<span class="fine">8333334</span></td><td>−3.2552 × 10<sup>−13</sup></td><td>2.6 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-20" data-row="20"><td>S = ½, p = 1</td><td>8</td><td>−6.2003968<span class="fine">20068359</span> × 10<sup>−5</sup></td><td>−6.2003968<span class="fine">25396825</span> × 10<sup>−5</sup></td><td>−5.3285 × 10<sup>−14</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-21" data-row="21"><td>S = ½, p = 1</td><td>9</td><td>0.000276620047<span class="fine">454834</span></td><td>0.000276620047<span class="fine">43303573</span></td><td>−2.1798 × 10<sup>−14</sup></td><td>2.5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-22" data-row="22"><td>S = ½, p = 1</td><td>10</td><td>−5.0284034<span class="fine">72900391</span> × 10<sup>−5</sup></td><td>−5.0284034<span class="fine">15040785</span> × 10<sup>−5</sup></td><td>5.786 × 10<sup>−13</sup></td><td>3.5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-23" data-row="23"><td>S = ½, p = 1</td><td>11</td><td>−5.7134846<span class="fine">87805176</span> × 10<sup>−5</sup></td><td>−5.7134846<span class="fine">95138545</span> × 10<sup>−5</sup></td><td>−7.3334 × 10<sup>−14</sup></td><td>2.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-33" data-row="33"><td>S = 1, p = 1</td><td>2</td><td>0.8888888889</td><td>0.8888888888<span class="fine">888888</span></td><td>−1.1111 × 10<sup>−11</sup></td><td>5.4 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-34" data-row="34"><td>S = 1, p = 1</td><td>3</td><td>0.37037037037<span class="fine">5</span></td><td>0.37037037037<span class="fine">037035</span></td><td>−4.6296 × 10<sup>−12</sup></td><td>4 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-35" data-row="35"><td>S = 1, p = 1</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">6</span>.<span class="differs">518</span>5<span class="differs">185185</span></td><td>−<u>0</u>.<u>197</u>5<u>308641</u><span class="fine">9753085</span></td><td>6.321</td><td>2.7 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-14-row-36" data-row="36"><td>S = 1, p = 1</td><td>5</td><td>−0.133744856<span class="fine">875</span></td><td>−0.133744855<span class="fine">9670782</span></td><td>9.0792 × 10<sup>−10</sup></td><td>1.6 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-37" data-row="37"><td>S = 1, p = 1</td><td>6</td><td>0.1679012343<span class="fine">75</span></td><td>0.1679012345<span class="fine">6790124</span></td><td>1.929 × 10<sup>−10</sup></td><td>9.4 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-38" data-row="38"><td>S = 1, p = 1</td><td>7</td><td>0.064723365<span class="fine">15625</span></td><td>0.064723365<span class="fine">34064929</span></td><td>1.844 × 10<sup>−10</sup></td><td>4.1 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-39" data-row="39"><td>S = 1, p = 1</td><td>8</td><td>−0.164707035<span class="fine">15625</span></td><td>−0.164707035<span class="fine">07740544</span></td><td>7.8845 × 10<sup>−11</sup></td><td>3.1 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-49" data-row="49"><td>S = 1, p = 0</td><td>2</td><td>−0.8888888889</td><td>−0.88888888888<span class="fine">88888</span></td><td>1.1111 × 10<sup>−11</sup></td><td>2.9 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-50" data-row="50"><td>S = 1, p = 0</td><td>3</td><td>0.37037037037<span class="fine">5</span></td><td>0.37037037037<span class="fine">037035</span></td><td>−4.6296 × 10<sup>−12</sup></td><td>1.5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-51" data-row="51"><td>S = 1, p = 0</td><td>4</td><td>0.19753086425</td><td>0.19753086419<span class="fine">753085</span></td><td>−5.2469 × 10<sup>−11</sup></td><td>6.5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-52" data-row="52"><td>S = 1, p = 0</td><td>5</td><td>−0.1337448562<span class="fine">5</span></td><td>−0.1337448559<span class="fine">670782</span></td><td>2.8292 × 10<sup>−10</sup></td><td>3.1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-53" data-row="53"><td>S = 1, p = 0</td><td>6</td><td>−0.1679012346<span class="fine">875</span></td><td>−0.1679012345<span class="fine">6790124</span></td><td>1.196 × 10<sup>−10</sup></td><td>1.6 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-54" data-row="54"><td>S = 1, p = 0</td><td>7</td><td>0.06472336531<span class="fine">25</span></td><td>0.06472336534<span class="fine">064929</span></td><td>2.8149 × 10<sup>−11</sup></td><td>8 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-55" data-row="55"><td>S = 1, p = 0</td><td>8</td><td>0.1647070351<span class="fine">5625</span></td><td>0.1647070350<span class="fine">7740544</span></td><td>−7.8845 × 10<sup>−11</sup></td><td>3.9 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-71" data-row="71"><td>S = ½, p = 0</td><td>2</td><td>−0.125</td><td>−0.125</td><td>0</td><td>2.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-72" data-row="72"><td>S = ½, p = 0</td><td>3</td><td>0.0</td><td><span class="fine">8.470329472543003 × 10<sup>−22</sup></span></td><td>8.4703 × 10<sup>−22</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-73" data-row="73"><td>S = ½, p = 0</td><td>4</td><td>0.010416666671<span class="fine">875</span></td><td>0.010416666666<span class="fine">666666</span></td><td>−5.2083 × 10<sup>−12</sup></td><td>9.8 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-74" data-row="74"><td>S = ½, p = 0</td><td>5</td><td>0.003255208332<span class="fine">03125</span></td><td>0.003255208333<span class="fine">3333335</span></td><td>1.3021 × 10<sup>−12</sup></td><td>4 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-75" data-row="75"><td>S = ½, p = 0</td><td>6</td><td>−0.0013671875</td><td>−0.0013671875</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-76" data-row="76"><td>S = ½, p = 0</td><td>7</td><td>−0.001082356770<span class="fine">7519532</span></td><td>−0.001082356770<span class="fine">8333334</span></td><td>−8.138 × 10<sup>−14</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-77" data-row="77"><td>S = ½, p = 0</td><td>8</td><td>6.2003968<span class="fine">26171875</span> × 10<sup>−5</sup></td><td>6.2003968<span class="fine">25396825</span> × 10<sup>−5</sup></td><td>−7.7505 × 10<sup>−15</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-78" data-row="78"><td>S = ½, p = 0</td><td>9</td><td>0.000276620047<span class="fine">454834</span></td><td>0.000276620047<span class="fine">43303573</span></td><td>−2.1798 × 10<sup>−14</sup></td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-79" data-row="79"><td>S = ½, p = 0</td><td>10</td><td>5.0284033<span class="fine">96606445</span> × 10<sup>−5</sup></td><td>5.0284034<span class="fine">15040786</span> × 10<sup>−5</sup></td><td>1.8434 × 10<sup>−13</sup></td><td>2.2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-80" data-row="80"><td>S = ½, p = 0</td><td>11</td><td>−5.7134846<span class="fine">97341919</span> × 10<sup>−5</sup></td><td>−5.7134846<span class="fine">951385455</span> × 10<sup>−5</sup></td><td>2.2034 × 10<sup>−14</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-81" data-row="81"><td>S = ½, p = 0</td><td>12</td><td>−2.6205795<span class="fine">907974242</span> × 10<sup>−5</sup></td><td>−2.6205795<span class="fine">89726318</span> × 10<sup>−5</sup></td><td>1.0711 × 10<sup>−14</sup></td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-89" data-row="89"><td>S = ½, p = ½</td><td>2</td><td>0.0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-90" data-row="90"><td>S = ½, p = ½</td><td>3</td><td>−0.03125</td><td>−0.03125</td><td>0</td><td>2.1 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-91" data-row="91"><td>S = ½, p = ½</td><td>4</td><td><span class="fine">7.8125</span> × 10<sup>−12</sup></td><td><span class="fine">−0.0000000004235164736271502</span> × 10<sup>−12</sup></td><td>−7.8125 × 10<sup>−12</sup></td><td>1.4 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-92" data-row="92"><td>S = ½, p = ½</td><td>5</td><td>0.007161458332<span class="fine">03125</span></td><td>0.007161458333<span class="fine">333333</span></td><td>1.3021 × 10<sup>−12</sup></td><td>4 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-93" data-row="93"><td>S = ½, p = ½</td><td>6</td><td><span class="fine">−1.220703125</span> × 10<sup>−13</sup></td><td><span class="fine">0</span> × 10<sup>−13</sup></td><td>1.2207 × 10<sup>−13</sup></td><td>2.3 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-101" data-row="101"><td>S = 1, p = ½</td><td>2</td><td>0.0</td><td>0.0</td><td>0</td><td>4 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-102" data-row="102"><td>S = 1, p = ½</td><td>3</td><td>−0.22222222221<span class="fine">875</span></td><td>−0.22222222222<span class="fine">22222</span></td><td>−3.4722 × 10<sup>−12</sup></td><td>2.4 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-103" data-row="103"><td>S = 1, p = ½</td><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.<span class="differs">79</span>0<span class="differs">1234567</span><span class="fine">65625</span></td><td>0.<u>00</u>0<u>0000000</u></td><td>0.79012</td><td>1.2 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-14-row-104" data-row="104"><td>S = 1, p = ½</td><td>5</td><td>0.2283950612<span class="fine">890625</span></td><td>0.2283950617<span class="fine">2839505</span></td><td>4.3933 × 10<sup>−10</sup></td><td>6.1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-14-row-105" data-row="105"><td>S = 1, p = ½</td><td>6</td><td>−1<span class="fine">.85546875</span> × 10<sup>−10</sup></td><td>0<span class="fine">.00000000006988021814847978</span> × 10<sup>−10</sup></td><td>1.8555 × 10<sup>−10</sup></td><td>3.1 × 10<sup>−10</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="controls">
     <h2>Controls</h2>
     <p>These checks do not establish a linked-cluster result.</p>
-<figure class="paper-table" id="table-13">
+<figure class="paper-table graded" id="table-13">
   <figcaption>Susceptibility.</figcaption>
   <div class="table-wrap"><table aria-label="Susceptibility">
-  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-13-row-13" data-row="13"><td>S = ½, p = 1</td><td>1</td><td>0.25</td><td>0.25</td><td>0</td><td>2.5 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-13-row-32" data-row="32"><td>S = 1, p = 1</td><td>1</td><td>0.6666666667</td><td>0.6666666666<small>666666</small></td><td>−3.3333 × 10<sup>−11</sup></td><td>5.33333333334 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-13-row-48" data-row="48"><td>S = 1, p = 0</td><td>1</td><td>0.6666666667</td><td>0.6666666666<small>666666</small></td><td>−3.3333 × 10<sup>−11</sup></td><td>5.33333333334 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-13-row-70" data-row="70"><td>S = ½, p = 0</td><td>1</td><td>0.25</td><td>0.25</td><td>0</td><td>2.5 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-13-row-88" data-row="88"><td>S = ½, p = ½</td><td>1</td><td>0.25</td><td>0.25</td><td>0</td><td>2.5 × 10<sup>−12</sup></td><td>inside</td></tr>
-  <tr id="table-13-row-100" data-row="100"><td>S = 1, p = ½</td><td>1</td><td>0.6666666667</td><td>0.6666666666<small>666666</small></td><td>−3.3333 × 10<sup>−11</sup></td><td>5.33333333334 × 10<sup>−11</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Control</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-13-row-13" data-row="13"><td>S = ½, p = 1</td><td>1</td><td>0.25</td><td>0.25</td><td>0</td><td>2.5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-13-row-32" data-row="32"><td>S = 1, p = 1</td><td>1</td><td>0.6666666667</td><td>0.6666666666<span class="fine">666666</span></td><td>−3.3333 × 10<sup>−11</sup></td><td>5.3 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-13-row-48" data-row="48"><td>S = 1, p = 0</td><td>1</td><td>0.6666666667</td><td>0.6666666666<span class="fine">666666</span></td><td>−3.3333 × 10<sup>−11</sup></td><td>5.3 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-13-row-70" data-row="70"><td>S = ½, p = 0</td><td>1</td><td>0.25</td><td>0.25</td><td>0</td><td>2.5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-13-row-88" data-row="88"><td>S = ½, p = ½</td><td>1</td><td>0.25</td><td>0.25</td><td>0</td><td>2.5 × 10<sup>−12</sup></td><td>✓</td></tr>
+  <tr id="table-13-row-100" data-row="100"><td>S = 1, p = ½</td><td>1</td><td>0.6666666667</td><td>0.6666666666<span class="fine">666666</span></td><td>−3.3333 × 10<sup>−11</sup></td><td>5.3 × 10<sup>−11</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Chain energy and susceptibility for spins ½ and 1 at ferromagnetic bond probability p.</summary>
+      <summary><span class="role">Paired · </span>Chain energy and susceptibility for spins ½ and 1 at ferromagnetic bond probability p.</summary>
       <p class="pub">Tables I–IV</p>
     </details>
   </section>

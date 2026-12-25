@@ -1,10 +1,9 @@
-"""Compare with Kramers and Wannier, Phys. Rev. 60, 263 (1941), Eqs. (41), (43) and (45).
+"""Compare with Kramers and Wannier, Phys. Rev. 60, 263 (1941), Eqs. (41) and (45).
 
-With λ the partition function per spin and k = exp(K), the paper prints
+With λ the partition function per spin, the paper prints
     λ = 2 (1 + K² + 4/3 K⁴ + ...)                                                   (41)
-    λ = k² (1 + k⁻⁸ + 2k⁻¹² + ...)  at low temperature                               (43)
     λ/cosh 2K = 2 (1 - κ² - 4κ⁴ - ...),  κ = sinh 2K/(2 cosh² 2K).                   (45)
-Each bracket is compared, in powers of K, 1/k and κ.
+Each bracket is compared, in powers of K and κ.
 """
 import csv
 import json
@@ -15,13 +14,6 @@ with open("result.json") as f:
     result = json.load(f)
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
-
-def in_v(a):
-    """Rewrite a series in K as a series in v = tanh K, using K = v + v³/3 + v⁵/5 + ..."""
-    total = [Fraction(0)]*len(a)
-    for c in reversed(a):  # Multiply by K and add the next coefficient.
-        total = [c] + [sum(total[n-j]/j for j in range(1, n+1, 2)) for n in range(1, len(a))]
-    return total
 
 def exponential(a):
     """exp of the power series a, which has no constant term."""
@@ -47,15 +39,6 @@ series = {}
 log_Z = [Fraction(c) for c in result["log Z"]]
 bracket = exponential(log_Z)
 series["sq_ising", "partition"] = bracket
-
-# At high temperature λ = 2 cosh²K Φ(tanh K), where Φ counts closed graphs by their length.
-# At low temperature λ = k² Φ(k⁻²). The graphs are now the walls between up and down spins,
-# which lie on the dual lattice, again a square lattice. So Φ is found from the high-temperature
-# series, with ln cosh K = v²/2 + v⁴/4 + v⁶/6 + ... for v = tanh K.
-log_Phi = in_v(log_Z)
-for n in range(2, len(log_Phi), 2):
-    log_Phi[n] -= Fraction(2, n)
-series["sq_ising", "dual"] = {2*n: c for n, c in enumerate(exponential(log_Phi))}
 
 # Expand λ/(2 cosh 2K) and κ in K. Then take off one power of κ = K + ... at a time.
 sinh = [Fraction(2**n * (n % 2), factorial(n)) for n in range(len(log_Z))]

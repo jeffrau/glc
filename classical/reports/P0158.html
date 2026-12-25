@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>P0158 · The specific heat of planar spin models · GLC</title>
-  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/site.css">
-  <script src="../../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../../assets/site.css?v=88e1dea2">
+  <script src="../../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,7 +50,7 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Reduced log partition function · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></td><td>Paired</td><td>12</td><td>4</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Reduced log partition function · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span></a></td><td>Paired</td><td><a href="#table-2">12</a></td><td>4</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -65,29 +65,29 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Reduced log partition function · <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>K</mi><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">K^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Reduced log partition function · $K^n$">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>3.0</td><td>3</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>3</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>4</td><td>8.58</td><td>8.58</td><td>0</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>5</td><td>18.24</td><td>18.24</td><td>0</td><td>0.005</td><td>inside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>6</td><td>38.1812244898</td><td>38.1812244897<small>9592</small></td><td>−4.0816 × 10<sup>−12</sup></td><td>5 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-7" data-row="7"><td>7</td><td>78.2889795918</td><td>78.2889795918<small>3673</small></td><td>3.6735 × 10<sup>−11</sup></td><td>5 × 10<sup>−11</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-8" data-row="8"><td>8</td><td>153.212840816</td><td>153.212840816<small>3265</small></td><td>3.2653 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-9" data-row="9"><td>9</td><td>270.679945578</td><td>270.679945578<small>2313</small></td><td>2.3129 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-10" data-row="10"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">373.0451263<span class="differs">11</span></td><td>373.0451263<u>22</u><small>4345</small></td><td>1.1435 × 10<sup>−8</sup></td><td>5 × 10<sup>−10</sup></td><td>outside</td></tr>
-  <tr id="table-2-row-11" data-row="11"><td>11</td><td class="outside-reference" title="Red digits differ from the underlined ones">107.021865<span class="differs">218</span></td><td>107.021865<u>499</u><small>8434</small></td><td>2.8184 × 10<sup>−7</sup></td><td>5 × 10<sup>−10</sup></td><td>outside</td></tr>
-  <tr id="table-2-row-12" data-row="12"><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1972.3307<span class="differs">6986</span></td><td>−1972.3307<u>8067</u><small>1210</small></td><td>−1.0811 × 10<sup>−5</sup></td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
-  <tr id="table-2-row-13" data-row="13"><td>13</td><td class="outside-reference" title="Red digits differ from the underlined ones">−10967.8<span class="differs">39831</span>0</td><td>−10967.8<u>41115</u>9<small>5414</small></td><td>−0.001285</td><td>5 × 10<sup>−8</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>3.0</td><td>3</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>3</td><td>4.0</td><td>4</td><td>0</td><td>0.05</td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>4</td><td>8.58</td><td>8.58</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>5</td><td>18.24</td><td>18.24</td><td>0</td><td>0.005</td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>6</td><td>38.1812244898</td><td>38.1812244897<span class="fine">9592</span></td><td>−4.0816 × 10<sup>−12</sup></td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>7</td><td>78.2889795918</td><td>78.2889795918<span class="fine">3673</span></td><td>3.6735 × 10<sup>−11</sup></td><td>5 × 10<sup>−11</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>8</td><td>153.212840816</td><td>153.212840816<span class="fine">3265</span></td><td>3.2653 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>9</td><td>270.679945578</td><td>270.679945578<span class="fine">2313</span></td><td>2.3129 × 10<sup>−10</sup></td><td>5 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">373.0451263<span class="differs">11</span></td><td>373.0451263<u>22</u><span class="fine">4345</span></td><td>1.1435 × 10<sup>−8</sup></td><td>5 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>11</td><td class="outside-reference" title="Red digits differ from the underlined ones">107.021865<span class="differs">218</span></td><td>107.021865<u>499</u><span class="fine">8434</span></td><td>2.8184 × 10<sup>−7</sup></td><td>5 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1972.3307<span class="differs">6986</span></td><td>−1972.3307<u>8067</u><span class="fine">1210</span></td><td>−1.0811 × 10<sup>−5</sup></td><td>5 × 10<sup>−9</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>13</td><td class="outside-reference" title="Red digits differ from the underlined ones">−10967.8<span class="differs">39831</span>0</td><td>−10967.8<u>41115</u>9<span class="fine">5414</span></td><td>−0.001285</td><td>5 × 10<sup>−8</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Triangular free energy of spins on a sphere with planar exchange. The series inside the bracket starts at power two after applying the prefactor. The first coefficient fixes the squared spin radius to three for the uniform sphere, since the second-order pressure is three bonds times one half times two component variances squared. The remaining coefficients test that convention. The authors’ Ref. 5, Table I on p. 315, states the same spin normalization. With unit variance in each active component the triangle has weight two. Two triangles per spin then give four at third order, confirming the coupling scale independently.</summary>
+      <summary><span class="role">Paired · </span>Triangular free energy of spins on a sphere with planar exchange. The series inside the bracket starts at power two after applying the prefactor. The first coefficient fixes the squared spin radius to three for the uniform sphere, since the second-order pressure is three bonds times one half times two component variances squared. The remaining coefficients test that convention. The authors’ Ref. 5, Table I on p. 315, states the same spin normalization. With unit variance in each active component the triangle has weight two. Two triangles per spin then give four at third order, confirming the coupling scale independently.</summary>
       <p class="pub">Eqs. (2) and (3), p. 2438</p>
     </details>
   </section>

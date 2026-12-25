@@ -1,88 +1,54 @@
-"""Figs. .4–.7. Thermal Gibbs states on the open intervals in the site expansion."""
-import glc
+"""Sherman, Devakul, Hastings and Singh, Phys. Rev. E 93, 022128 (2016), Figs. 4-8.
+
+Logarithmic negativity ln ||ρ^Γ|| of the thermal state ρ = exp(-βH)/Z across a cut, Eq. (1).
+Γ transposes the spins on one side and ||·|| is the sum of |eigenvalues|. Spin 1/2.
+  Figs. 4 and 6    Heisenberg chain, H = Σ_i S_i·S_{i+1}
+  Figs. 5 and 7    Ising chain in a critical field, H = -2 Σ_i Sᶻ_i Sᶻ_{i+1} - Σ_i Sˣ_i
+  Fig. 8, T = 0    square lattice, H = -J Σ_<ij> Sᶻ_i Sᶻ_j - Σ_i Sˣ_i
+Numerical linked cluster expansion in connected sets of sites. The value through order L is
+the negativity per cut from clusters of up to L sites.
+"""
 import json
-import numpy as np
+import glc
 
-# In the Ising model a uniform spin rotation exchanges the field and bond axes.
-P = np.real(glc.spin_tensor(spin=.5, rank=1, q=1))
-X = (P + P.T)/2
-Z = (P @ P.T - P.T @ P)/2
-
-def sectors(charge):
-    return [np.flatnonzero(charge == q) for q in np.unique(charge)]
-
-def cuts(rho, n, ising):
-    # Transpose the k right spins. Reflection supplies the cut at n-k.
-    i = np.arange(2**n)
-    count = np.bitwise_count(i).astype(int)
-    result = []
-    for k in range(1, n//2+1):
-        b = 2**k
-        # After transposition, Heisenberg conserves the difference in down spins.
-        charge = count % 2 if ising else count[i//b] - count[i%b]
-        norm = 0.
-        for g in sectors(charge):
-            # A global spin flip pairs the opposite magnetization differences.
-            if not ising and 2*charge[g[0]] > n-2*k:
-                continue
-            copies = 1 if ising or 2*charge[g[0]] == n-2*k else 2
-            row = g[:,None]//b*b + g[None,:]%b
-            norm += copies * abs(np.linalg.eigvalsh(rho[row, row.T])).sum()
-        result.append(float(np.log(norm)))
-    return result + result[:(n-1)//2][::-1]
-
+# Largest L, exchange matrix, transverse field, and the β read from the figures.
+chains = {
+    "Heisenberg": (12, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 0,
+                   {3*j/10 for j in range(3, 34)} | {3, 4, 5, 6, 8, 10, 12, 14, 20}),
+    "Ising": (10, [[0, 0, 0], [0, 0, 0], [0, 0, -2]], 1,
+              {6*j/10 for j in range(2, 34)} | {2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 60}),
+}
 data = {}
-for name, order in [("Heisenberg",12), ("Ising",10)]:
-    ising = name == "Ising"
-    step = 6 if ising else 3
-    grid = [step*j/10 for j in range(2 if ising else 3,34)]
-    fixed = [2,3,4,5,6,8,10,15,20,30,40,60] if ising else [3,4,5,6,8,10,12,14,20]
-    betas = sorted(set(grid + fixed))
-    cell = glc.unit_cell([1])
-    s = cell.add_site([0])
-    m = glc.model(cell, spin=.5, field=[0,0,int(ising)])
-    m.add_exchange(s, s, [1], [[-2,0,0],[0,0,0],[0,0,0]] if ising else 1)
-    r = glc.nlce(m, order=order, betas=betas, expansion=glc.sites(),
-                 solver="ed", arithmetic="double").run(threads=1)
-    # In one dimension the nth NLCE sum for log Z is log Z_n - log Z_(n-1).
-    logZ = np.cumsum(r.log_partition().values, axis=0)
-    energy = np.cumsum(r.energy.values, axis=0)
-    field = -Z if ising else 0*Z
-    bond = -2*np.kron(X,X) if ising else np.kron(Z,Z) + (np.kron(P,P.T)+np.kron(P.T,P))/2
-    H = field
-    intervals = []
-    for n in range(2, order+1):
-        H = np.kron(H, np.eye(2)) + np.kron(np.eye(2**(n-2)), bond + np.kron(np.eye(2),field))
-        down = np.bitwise_count(np.arange(2**n))
-        blocks = [(g,*np.linalg.eigh(H[np.ix_(g,g)])) for g in sectors(down%2 if ising else down)]
-        readings = []
-        for beta,z,E in zip(betas, logZ[n-1], energy[n-1]):
-            rho = np.zeros_like(H)
-            mean = 0.
-            for g,e,U in blocks:
-                p = np.exp(-beta*e-z)
-                rho[np.ix_(g,g)] = (U*p) @ U.T
-                mean += e @ p
-            assert abs(rho.trace()-1) < 1e-9 and abs(mean-E) < 1e-8
-            readings.append(dict(logZ=z, energy=E, trace=rho.trace(), mean=mean, cuts=cuts(rho,n,ising)))
-        intervals.append(readings)
-    data[name] = dict(betas=betas, intervals=intervals)
+for name, (order, J, h, betas) in chains.items():
+    betas = sorted(betas)
+    chain = glc.model(field=[h, 0, 0])
+    spin = chain.add_spin(0.5)
+    chain.add_exchange(spin, spin, [1], J)
+    calc = glc.nlce(chain, expansion=glc.sites(), order=order, betas=betas,
+                    solver="ed", arithmetic="double")
+    # The plane x = 1/2 cuts the bond between two neighbouring sites.
+    result = glc.log_negativity(calc, planes=[([1], 0.5)], threads=8)
+    data[name] = {"betas": betas,
+                  "negativity": {n: list(result.at_order(n)) for n in range(2, order+1)}}
 
-
-
-ground = []
-for j in range(10,251,3):
-    J = j/100
-    m = glc.model(glc.unit_cell([1,0],[0,1]))
-    # With D = 1/2 - Sz the pair -J D_i D_j and onsite -2 J Sz leave
-    # a field J/2 along z for each missing neighbour on an open cluster.
-    s = m.add_local([[-J,-.5],[-.5,J]], {"D":[[0,0],[0,1]]}, position=[0,0], physical_spins=1)
-    for step in ([1,0],[0,1]):
-        m.add_product(s, "D", s, "D", step, -J)
-    calc = glc.nlce(m, order=8, expansion=glc.sites(), symmetry=True,
-                    solver="ed", ground_state=True, arithmetic="double")
-    result = glc.renyi_entropy(calc, planes=[([1,0],.5)], indices=[.5], threads=3)
-    ground.append([J, result.orders, result.entropy(.5).values])
+# The paper surrounds each cluster on the square lattice with fixed up spins, which selects
+# the ordered state. With n = 1/2 - Sᶻ, up to a constant,
+#     H = -J Σ_<ij> n_i n_j - Σ_i (Sˣ_i + 2J Sᶻ_i),
+# and a cluster of this model has the fixed spins built in, because n = 0 on an up spin.
+data["Square Ising"] = {}
+for i in range(10, 251, 3):  # J from 0.10 to 2.50, the points read from the figure
+    J = i/100
+    cell = glc.unit_cell([1, 0], [0, 1])
+    model = glc.model(cell)
+    up_down = [[-J, -1/2], [-1/2, J]]  # -Sˣ - 2J Sᶻ
+    model.add_local(up_down, {"n": [[0, 0], [0, 1]]})
+    model.add_product(glc.neighbours(cell), "n", "n", coefficient=-J)
+    calc = glc.nlce(model, expansion=glc.sites(), order=8, ground_state=True, solver="ed")
+    # In a pure state the negativity is the Rényi entropy of index 1/2.
+    # The plane x = 1/2 cuts the bonds between two columns of sites.
+    result = glc.renyi_entropy(calc, planes=[([1, 0], 0.5)], indices=[0.5], threads=8)
+    entropy = result.entropy(0.5)
+    data["Square Ising"][J] = {n: entropy.at_order(n)[0] for n in (7, 8)}
 
 with open("result.json", "w") as f:
-    json.dump(dict(chains=data, ground=ground), f, allow_nan=False)
+    json.dump(data, f)

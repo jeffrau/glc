@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>EN03 · Anomalies in the entanglement properties of the square-lattice Heisenberg model · GLC</title>
-  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/site.css">
-  <script src="../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,8 +50,8 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Table II · Line contribution</td><td>Paired</td><td>4</td><td>0</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Table II · Corner contribution</td><td>Paired</td><td>4</td><td>3</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Table II · Line contribution</a></td><td>Paired</td><td><a href="#table-2">4</a></td><td>0</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-6">Table II · Corner contribution</a></td><td>Paired</td><td><a href="#table-6">4</a></td><td>3</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -66,31 +66,31 @@
   </nav>
   <section class="pilot-block" id="tables">
     <h2>Table comparisons</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Table II · Line contribution.</figcaption>
   <div class="table-wrap"><table aria-label="Table II · Line contribution">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>0.05555556</td><td>0.05555555<small>555555555</small></td><td>−4.4444 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>4</td><td>0.00314815</td><td>0.00314814<small>8148148148</small></td><td>−1.8519 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>6</td><td>0.00558342</td><td>0.00558342<small>2333268012</small></td><td>2.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>8</td><td>0.00353554</td><td>0.00353554<small>14383228512</small></td><td>1.4383 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>inside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>2</td><td>0.05555556</td><td>0.05555555<span class="fine">555555555</span></td><td>−4.4444 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>4</td><td>0.00314815</td><td>0.00314814<span class="fine">8148148148</span></td><td>−1.8519 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>6</td><td>0.00558342</td><td>0.00558342<span class="fine">2333268012</span></td><td>2.3333 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>8</td><td>0.00353554</td><td>0.00353554<span class="fine">14383228512</span></td><td>1.4383 × 10<sup>−9</sup></td><td>5 × 10<sup>−9</sup></td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-6">
+<figure class="paper-table graded" id="table-6">
   <figcaption>Table II · Corner contribution. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Table II · Corner contribution">
-  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-6-row-6" data-row="6"><td>2</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>inside</td></tr>
-  <tr id="table-6-row-7" data-row="7"><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.00<span class="differs">91358</span>0</td><td>0.00<u>45679</u>0<small>1234567902</small></td><td>−0.0045679</td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
-  <tr id="table-6-row-8" data-row="8"><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.00<span class="differs">542753</span></td><td>−0.00<u>271376</u><small>71117829845</small></td><td>0.0027138</td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
-  <tr id="table-6-row-9" data-row="9"><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.00<span class="differs">126847</span></td><td>−0.00<u>063423</u><small>58551288391</small></td><td>6.3423 × 10<sup>−4</sup></td><td>5 × 10<sup>−9</sup></td><td>outside</td></tr>
+  <thead><tr><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-6-row-6" data-row="6"><td>2</td><td>0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−13</sup></td><td>✓</td></tr>
+  <tr id="table-6-row-7" data-row="7"><td>4</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.00<span class="differs">91358</span>0</td><td>0.00<u>45679</u>0<span class="fine">1234567902</span></td><td>−0.0045679</td><td>5 × 10<sup>−9</sup></td><td>✗</td></tr>
+  <tr id="table-6-row-8" data-row="8"><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.00<span class="differs">542753</span></td><td>−0.00<u>271376</u><span class="fine">71117829845</span></td><td>0.0027138</td><td>5 × 10<sup>−9</sup></td><td>✗</td></tr>
+  <tr id="table-6-row-9" data-row="9"><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.00<span class="differs">126847</span></td><td>−0.00<u>063423</u><span class="fine">58551288391</span></td><td>6.3423 × 10<sup>−4</sup></td><td>5 × 10<sup>−9</sup></td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>Square XXZ model, second Rényi line and corner series</summary>
+      <summary><span class="role">Paired · </span>Square XXZ model, second Rényi line and corner series</summary>
       <p class="pub">Table II, preprint p. 8 and journal p. 7</p>
     </details>
   </section>

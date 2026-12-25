@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>P0021 · Optimization of finite-size errors in finite-temperature calculations of unordered phases · GLC</title>
-  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/site.css">
-  <script src="../../assets/site.js" defer></script>
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../../assets/site.css?v=88e1dea2">
+  <script src="../../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 .pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
 .pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
 .pilot-block summary{cursor:pointer;font-weight:500}
-.pilot-block summary span{color:var(--muted);font-size:.88em}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
 .pilot-block p,.pilot-note{font-size:.94rem}
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
@@ -50,8 +50,8 @@
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td>Fig. 2(a) · T = 0.2</td><td>Paired</td><td>5</td><td>5</td></tr>
-  <tr id="coverage-row-2" data-row="2"><td>Fig. 2(b) · T = 1</td><td>Paired</td><td>2</td><td>2</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#figure-2">Fig. 2(a) · T = 0.2</a></td><td>Paired</td><td><a href="#table-2">5</a></td><td>5</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#figure-7">Fig. 2(b) · T = 1</a></td><td>Paired</td><td><a href="#table-7">2</a></td><td>2</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
@@ -241,30 +241,30 @@
   </section>
   <section class="pilot-block" id="samples">
     <h2>Figure data</h2>
-<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table" id="table-2">
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
   <figcaption>Fig. 2(a) · T = 0.2. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 2(a) · T = 0.2">
-  <thead><tr><th scope="col">Largest site count shown</th><th scope="col">Cluster size in sites</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-2-row-2" data-row="2"><td>14</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1.<span class="differs">24</span><small>71402239656177</small></td><td>−1.<u>03</u><small>2297188551024</small></td><td>0.21484</td><td>0.040177321811282925</td><td>outside</td></tr>
-  <tr id="table-2-row-3" data-row="3"><td>14</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1.<span class="differs">67</span><small>5722950668997</small></td><td>−1.<u>45</u><small>4828985324022</small></td><td>0.22089</td><td>0.040177321811282925</td><td>outside</td></tr>
-  <tr id="table-2-row-4" data-row="4"><td>14</td><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">2</span>.<span class="differs">12</span><small>93099701535922</small></td><td>−<u>1</u>.<u>89</u><small>97846963821745</small></td><td>0.22953</td><td>0.040177321811282925</td><td>outside</td></tr>
-  <tr id="table-2-row-5" data-row="5"><td>14</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2.<span class="differs">59</span><small>54311982951426</small></td><td>−2.<u>36</u><small>04965494738264</small></td><td>0.23493</td><td>0.040177321811282925</td><td>outside</td></tr>
-  <tr id="table-2-row-6" data-row="6"><td>14</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">3</span>.<span class="differs">07</span><small>0871858521331</small></td><td>−<u>2</u>.<u>83</u><small>25439469962883</small></td><td>0.23833</td><td>0.040177321811282925</td><td>outside</td></tr>
+  <thead><tr><th scope="col">Largest site count shown</th><th scope="col">Cluster size in sites</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>14</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1.<span class="differs">24</span><span class="fine">71402239656177</span></td><td>−1.<u>03</u><span class="fine">2297188551024</span></td><td>0.21484</td><td>0.04</td><td>✗</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>14</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−1.<span class="differs">67</span><span class="fine">5722950668997</span></td><td>−1.<u>45</u><span class="fine">4828985324022</span></td><td>0.22089</td><td>0.04</td><td>✗</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>14</td><td>10</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">2</span>.<span class="differs">12</span><span class="fine">93099701535922</span></td><td>−<u>1</u>.<u>89</u><span class="fine">97846963821745</span></td><td>0.22953</td><td>0.04</td><td>✗</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>14</td><td>12</td><td class="outside-reference" title="Red digits differ from the underlined ones">−2.<span class="differs">59</span><span class="fine">54311982951426</span></td><td>−2.<u>36</u><span class="fine">04965494738264</span></td><td>0.23493</td><td>0.04</td><td>✗</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>14</td><td>14</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">3</span>.<span class="differs">07</span><span class="fine">0871858521331</span></td><td>−<u>2</u>.<u>83</u><span class="fine">25439469962883</span></td><td>0.23833</td><td>0.04</td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
-<figure class="paper-table" id="table-7">
+<figure class="paper-table graded" id="table-7">
   <figcaption>Fig. 2(b) · T = 1. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 2(b) · T = 1">
-  <thead><tr><th scope="col">Largest site count shown</th><th scope="col">Cluster size in sites</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Decision</th></tr></thead>
-  <tbody>  <tr id="table-7-row-7" data-row="7"><td>8</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">5</span>.6<span class="differs">9</span><small>5593557326651</small></td><td>−<u>4</u>.6<u>8</u><small>8946205012788</small></td><td>1.0066</td><td>0.05119425005702536</td><td>outside</td></tr>
-  <tr id="table-7-row-8" data-row="8"><td>8</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">7</span>.7<span class="differs">2</span><small>8455140622819</small></td><td>−<u>6</u>.7<u>0</u><small>8049900883913</small></td><td>1.0204</td><td>0.05119425005702536</td><td>outside</td></tr>
+  <thead><tr><th scope="col">Largest site count shown</th><th scope="col">Cluster size in sites</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-7-row-7" data-row="7"><td>8</td><td>6</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">5</span>.6<span class="differs">9</span><span class="fine">5593557326651</span></td><td>−<u>4</u>.6<u>8</u><span class="fine">8946205012788</span></td><td>1.0066</td><td>0.051</td><td>✗</td></tr>
+  <tr id="table-7-row-8" data-row="8"><td>8</td><td>8</td><td class="outside-reference" title="Red digits differ from the underlined ones">−<span class="differs">7</span>.7<span class="differs">2</span><span class="fine">8455140622819</span></td><td>−<u>6</u>.7<u>0</u><span class="fine">8049900883913</span></td><td>1.0204</td><td>0.051</td><td>✗</td></tr>
 </tbody></table></div>
 </figure>
   </section>
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span>Paired · </span>On each open interval Jordan–Wigner maps nearest-neighbour hopping to −2 times the XX and YY terms with no boundary twist. All occupations are retained, hence energies and every subtracted weight agree. The reference integrates the free band −2 cos k. Each point uses its own site order.</summary>
+      <summary><span class="role">Paired · </span>On each open interval Jordan–Wigner maps nearest-neighbour hopping to −2 times the XX and YY terms with no boundary twist. All occupations are retained, hence energies and every subtracted weight agree. The reference integrates the free band −2 cos k. Each point uses its own site order.</summary>
       <p class="pub">Sec. V, Eqs. (41)–(43), Fig. 2(a,b)</p>
     </details>
   </section>
