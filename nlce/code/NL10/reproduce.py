@@ -3,8 +3,8 @@
 Spin 1/2 on the pyrochlore lattice, H = Σ_<ij> S_i·J_ij·S_j, with exchange in the global cubic axes, Eq. (1).
 
 Figs. 2 and 3(a): numerical linked cluster expansion in tetrahedra for the equal-time spin correlations
-in zero field. P_n is the sum through n tetrahedra. Fig. 2 uses the Euler sums of the supplement,
-    E_3 = P_2 + (P_3 - P_2)/2,    E_4 = E_3 + [(P_3 - P_2) + (P_4 - P_3)]/4.
+in zero field. P_n is the sum through n tetrahedra. For Fig. 2, ΔC follows from the correlators at
+each P_n, and the Euler transformation of the supplement then starts with the step from P_2 to P_3.
 Fig. 3(a) shows P_4. The paper does not say so, but P_4 fits it and E_4 does not.
 
 Coefficient file attached to the supplement: high-temperature series in β = 1/T for the correlators
@@ -67,11 +67,6 @@ def correlations(J1):
                        sites.index(q["position"]), axes.index(q["name"]), r,
                        np.array([complex(*v) for v in term["values"]]))
 
-def euler(S):
-    """E_3 and E_4 from the increments S_n = P_n - P_(n-1)."""
-    E3 = S[0] + S[1] + S[2] + S[3]/2
-    return {"E3": E3, "E4": E3 + (S[3] + S[4])/4}
-
 # Order parameters of one tetrahedron, Eqs. (2)-(4) of the supplement, as vectors over (site, axis).
 # One component of each is enough by symmetry.
 U1 = np.array([[-2, 1, 1], [-2, -1, -1], [2, 1, -1], [2, -1, 1]])/(2*np.sqrt(6))
@@ -99,12 +94,13 @@ for J1 in J1_values:
 
     # Fig. 2: ΔC = C_U(1) - C_SFM per primitive cell. C_SFM is the larger eigenvalue of the
     # 2 x 2 matrix of the ferromagnetic and the splayed component.
-    data["dC"][str(J1)] = {}
-    for name, C in euler(uniform).items():
-        pair = lambda u, v: np.einsum("ia,iajbt,jb->t", u, C, v)
-        c11, c12, c22 = pair(SFM1, SFM1), pair(SFM1, SFM2), pair(SFM2, SFM2)
-        C_SFM = (c11 + c22)/2 + np.sqrt((c11 - c22)**2/4 + c12**2)
-        data["dC"][str(J1)][name] = (pair(U1, U1) - C_SFM).tolist()
+    C = np.cumsum(uniform, axis=0)  # P_0 to P_4
+    pair = lambda u, v: np.einsum("ia,niajbt,jb->nt", u, C, v)
+    c11, c12, c22 = pair(SFM1, SFM1), pair(SFM1, SFM2), pair(SFM2, SFM2)
+    C_SFM = (c11 + c22)/2 + np.sqrt((c11 - c22)**2/4 + c12**2)
+    steps = np.diff(pair(U1, U1) - C_SFM, axis=0, prepend=0).T.tolist()  # for each T
+    data["dC"][str(J1)] = {"E3": [glc.euler(increments=s[:4], start=3) for s in steps],
+                           "E4": [glc.euler(increments=s, start=3) for s in steps]}
 
     if J1 == -0.06:
         # Neutrons polarized along [1, -1, 0], normal to the (h, h, l) plane. Their spin flips on the
