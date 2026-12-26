@@ -21,6 +21,7 @@ you need. The Python package runs the native solver in the same process.
 | [Numerical linked-cluster expansions](python/nlce.md) | Calculate finite-cluster thermal and ground-state properties with dense ED or optional XDiag ground-state iteration. |
 | [Equilibrium time correlations](python/nlce.md#equilibrium-time-correlations) | Read ordered complex NLCE traces at zero momentum for a single temperature, including infinite temperature. |
 | [Quenches and entanglement](python/nlce-states.md) | Evolve product states, dephase by energy and calculate numerical ground-state entropies with NLCE. |
+| [Strong coupling at fixed temperature](python/strong-coupling.md) | Expand thermodynamics and a static field response in powers of weak interactions between finite quantum blocks. |
 | [Thermal Rényi mutual information](python/renyi.md#thermal-mutual-information) | Expand mutual information in powers of inverse temperature for a plane or an intersection of planes in `glc.experimental`. |
 | [Perturbative Rényi entropy](python/renyi.md) | Expand ground-state entanglement per interface, edge or corner in `glc.experimental`. |
 | [Ground-state frequency moments](python/ground-moments.md) | Choose frequency powers independently of the Hamiltonian expansion order in `glc.experimental`. |

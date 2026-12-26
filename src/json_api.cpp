@@ -1975,6 +1975,13 @@ json run_json(const json &input, int override_order, Progress progress) {
          input.at("model").contains("classical_schema") ||
          input.contains("renyi_mutual_information") || input.contains("experimental")))
         throw std::invalid_argument("cumulants require ordinary quantum high-temperature spins");
+    if (input.at("expansion").at("kind") == "strong_coupling") {
+#ifndef GLC_QUAD
+        return strong_coupling_json(input, override_order, std::move(progress), GLC_VERSION);
+#else
+        throw std::invalid_argument("strong_coupling requires floating arithmetic");
+#endif
+    }
     if (input.at("expansion").at("kind") == "nlce") {
 #ifndef GLC_QUAD
         return nlce_json(input, override_order, std::move(progress), GLC_VERSION);

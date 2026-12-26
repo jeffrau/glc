@@ -14,6 +14,7 @@ from types import MappingProxyType
 
 from . import (ComplexSeries, Result, Series, TwoParticle, _complex_coefficient, _dumps, _native, _order, _quad,
                measurements, native_input)
+from ._strong import StrongCouplingResult, strong_coupling
 from .calculations import _calculation, _digest, _named
 from ._nlce import _nlce
 from ._nlce_states import (_cut_planes, renyi_entropy as _nlce_entropy, NLCEEntanglement,

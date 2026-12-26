@@ -805,6 +805,8 @@ class Result(_measure._moment_series, Mapping):
     def __init__(self, data):
         self._data = dict(data)
         if "experimental" in data:
+            if data["experimental"] == "strong_coupling_v1":
+                raise ValueError("use glc.experimental.StrongCouplingResult.load for strong coupling")
             if data["experimental"] == "thermal_renyi_v1":
                 raise ValueError("use glc.experimental.ThermalRenyiResult.load for mutual information")
             if data["experimental"] == "renyi_v1":
@@ -1756,6 +1758,8 @@ class ExactResult(_measure._exact_spatial, Result):
 
 
 def _result(data):
+    if data.get("backend") == "strong_coupling":
+        return experimental.StrongCouplingResult(data)
     if data.get("experimental") == "thermal_renyi_v1":
         from .experimental import ThermalRenyiResult
         return ThermalRenyiResult(data)

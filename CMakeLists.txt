@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.31.36 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.31.38 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -62,7 +62,7 @@ if(GLC_WITH_SPGLIB)
 endif()
 add_library(glc_core ${glc_solver_sources})
 target_sources(glc_core PRIVATE
-  src/abstract_thermal.cpp src/thermal_products.cpp
+  src/abstract_thermal.cpp src/thermal_products.cpp src/strong_coupling.cpp src/strong_paths.cpp
   src/nlce.cpp src/nlce_basis.cpp src/nlce_ed.cpp src/nlce_sectors.cpp src/nlce_xdiag.cpp
   src/nlce_entropy.cpp src/nlce_negativity.cpp src/nlce_evolve.cpp src/nlce_krylov.cpp
 )
@@ -141,6 +141,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(glc_interval_tests tests/test_strong_intervals.cpp)
+  target_link_libraries(glc_interval_tests PRIVATE glc_core)
+  target_include_directories(glc_interval_tests PRIVATE src)
+  add_test(NAME imaginary_time_intervals COMMAND glc_interval_tests)
   add_executable(glc_local_tests tests/test_local_system.cpp)
   target_link_libraries(glc_local_tests PRIVATE glc_core)
   add_test(NAME local_algebra COMMAND glc_local_tests)
@@ -215,6 +219,7 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_exact_python.py ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_local_python.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_local_endpoints.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_inverse_response.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_strong_coupling.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_internal_symmetry.py ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_representations.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_calculations.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_cylinder.py

@@ -516,10 +516,12 @@ Matrix CompiledModel::rotate(int site, const Matrix &q) const {
     }
     return local_detail::rotate_local(model.sites.at(site), frames[site], q);
 }
-CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selection, bool thermal,
+enum class ReferenceMode { ground, infinite_temperature, thermal_product };
+static CompiledModel compile_reference(OperatorModel input, const ExcitationSpace &selection, ReferenceMode mode,
                             bool selection_rules, const InternalSymmetry &internal, int sectors,
                             std::size_t verification_bytes) {
     CompiledModel c;
+    const bool thermal = mode == ReferenceMode::infinite_temperature;
     c.thermal = thermal;
     c.model = std::move(input);
     auto &m = c.model;
@@ -566,11 +568,14 @@ CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selectio
             if (selection_rules && s.spins.size() == 2)
                 identify_coupled_spins(s, frame);
             if (frame.total_spin.empty()) {
-                if (selection_rules)
+                if (selection_rules && mode == ReferenceMode::ground)
                     local_detail::adapt_local_frame(s, frame);
                 else
                     local_detail::diagonalize(s.h0, frame);
             }
+            // A Gibbs reference sums every level, even a degenerate lowest multiplet.
+            if (mode == ReferenceMode::thermal_product)
+                continue;
             auto same = [&](int i, int j) {
                 return std::abs(frame.energies[i] - frame.energies[j]) <=
                        1e-13L * (frame.energies[d - 1] - frame.energies[0]).real();
@@ -671,4 +676,17 @@ CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selectio
             local_detail::restrict_hamiltonian(c, term);
     return c;
 }
+
+CompiledModel compile_local(OperatorModel input, const ExcitationSpace &selection, bool thermal,
+                            bool selection_rules, const InternalSymmetry &internal, int sectors,
+                            std::size_t verification_bytes) {
+    return compile_reference(std::move(input), selection,
+                             thermal ? ReferenceMode::infinite_temperature : ReferenceMode::ground,
+                             selection_rules, internal, sectors, verification_bytes);
+}
+#ifndef GLC_QUAD
+CompiledModel compile_thermal_product(OperatorModel input, std::size_t budget) {
+    return compile_reference(std::move(input), {}, ReferenceMode::thermal_product, true, {}, 0, budget);
+}
+#endif
 } // namespace glc

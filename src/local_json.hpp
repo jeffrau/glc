@@ -2,6 +2,7 @@
 #include "glc/json_api.hpp"
 #include "glc/frequency_moments.hpp"
 namespace glc {
+Json strong_coupling_json(const Json &, int, Progress, const char *);
 Json encode_pairs(const PairResult &);
 bool is_local_model(const Json &);
 FrequencyResult local_frequency_moments(const Json &, int, std::size_t, Progress);

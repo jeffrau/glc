@@ -48,6 +48,11 @@ or convert a quantum model with `glc.as_classical` before calling
 `glc.high_temperature`. The [experimental vertex-renormalized solver](classical.md#experimental-vertex-renormalized-series)
 uses `glc.experimental.renormalized_high_temperature(model, order=...)`.
 
+For [strong coupling at fixed temperature](strong-coupling.md), use
+`glc.experimental.strong_coupling(model, order=..., blocks=..., temperatures=...)`.
+Supply `betas` instead of `temperatures` to include infinite temperature.
+Use `add_observable(name, op)` for a mean and static Kubo susceptibility.
+
 For [experimental zero-temperature frequency moments](ground-moments.md), use
 `glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)`.
 It returns a `glc.experimental.GroundMomentsResult` with `frequency_moment`,

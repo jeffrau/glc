@@ -1,6 +1,7 @@
 #include "local_json.hpp"
 #ifndef GLC_QUAD
 #include "inverse_response.hpp"
+#include "strong_coupling.hpp"
 #include "nlce_json.hpp"
 #endif
 #include "glc/local_clusters.hpp"
@@ -435,6 +436,145 @@ FrequencyResult local_frequency_moments(const json &input, int n, std::size_t by
 }
 
 #ifndef GLC_QUAD
+Json strong_coupling_json(const Json &input, int override_order, Progress progress,
+                          const char *version) {
+    keys(input, {"model", "expansion", "limits", "observable"});
+    const auto &e = input.at("expansion");
+    keys(e, {"kind", "order", "arithmetic", "algorithm", "betas", "temperatures"});
+    strong::Request r;
+    r.order = override_order < 0 ? option(e, "order", -1) : override_order;
+    need(r.order >= 0 && r.order <= 10, "strong_coupling requires order 0..10");
+    need(e.value("arithmetic", "floating") == "floating",
+         "strong_coupling requires floating arithmetic");
+    auto method = e.value("algorithm", "paths");
+    need(method == "paths" || method == "dense", "strong_coupling requires paths or dense");
+    r.dense = method == "dense";
+    auto l = input.value("limits", json::object());
+    keys(l, {"max_states", "max_clusters", "max_local_dimension", "max_local_workspace_bytes",
+             "max_support_workspace_bytes", "threads", "local_graphs", "selection_rules",
+             "thermal_scalar_sources", "thermal_bridge_responses"});
+    auto &limits = r.limits;
+    int d = option(l, "max_local_dimension", 4096),
+        count = option(l, "max_clusters", int(limits.max_clusters));
+    need(d > 0 && count > 0, "expected positive local dimension and cluster limits");
+    limits.max_clusters = count;
+    if (l.contains("max_states")) {
+        int m = integer(l.at("max_states"));
+        need(m > 0, "expected positive max_states");
+        limits.max_states = m;
+    }
+    auto budget = [&](const char *key, std::size_t &limit) {
+        if (!l.contains(key))
+            return;
+        const auto &v = l.at(key);
+        need(v.is_number_integer() && v > 0 && v <= std::numeric_limits<std::size_t>::max(),
+             std::string(key) + " must be a positive integer");
+        limit = v.get<std::size_t>();
+    };
+    budget("max_local_workspace_bytes", limits.max_dense_workspace_bytes);
+    budget("max_support_workspace_bytes", limits.max_support_workspace_bytes);
+    limits.threads = option(l, "threads", 1);
+    need(limits.threads > 0 && limits.threads <= 256, "threads must be in [1,256]");
+    limits.high_field_graphs = l.value("local_graphs", true);
+    limits.selection_rules = l.value("selection_rules", true);
+    limits.thermal_scalar_sources = l.value("thermal_scalar_sources", true);
+    limits.thermal_bridge_responses = l.value("thermal_bridge_responses", true);
+    const bool by_t = e.contains("temperatures");
+    need(by_t != e.contains("betas"), "specify temperatures or betas");
+    const auto &points = e.at(by_t ? "temperatures" : "betas");
+    need(points.is_array() && !points.empty(), "expected nonempty temperature grid");
+    std::map<Real, int> ids;
+    std::vector<int> indices;
+    json betas = json::array(), temps = json::array();
+    for (auto &x : points) {
+        need(x.is_number() && x >= 0 && (!by_t || x > 0), "expected finite T > 0 or beta >= 0");
+        Real b = x.get<Real>();
+        if (by_t)
+            b = 1 / b;
+        need(std::isfinite(b) && std::isfinite(double(b)) && (!b || std::isfinite(double(1 / b))),
+             "temperature outside representable range");
+        auto [it, fresh] = ids.try_emplace(b, int(r.betas.size()));
+        if (fresh)
+            r.betas.push_back(b);
+        indices.push_back(it->second);
+        betas.push_back(b);
+        temps.push_back(b ? json(1 / b) : json(nullptr));
+    }
+    need(indices.size() <= limits.max_support_workspace_bytes / ((r.order + 1) * 8 * sizeof(json)),
+         "output grid exceeds max_support_workspace_bytes");
+    auto &model = input.at("model");
+    auto m = parse_local_model(model, d);
+    if (input.contains("observable")) {
+        r.source = probe(input.at("observable"), m, model.value("mu_b", Real(1)));
+        need(!r.source->components.empty(), "expected nonempty source");
+    }
+    auto result = strong::solve(std::move(m), r, std::move(progress));
+    json rows = json::object(), stats = json::array();
+    for (auto &s : result.stats)
+        stats.push_back({{"placements", s.placements},
+                         {"graphs", s.graphs},
+                         {"skipped", s.skipped},
+                         {"bridge_splits", s.splits},
+                         {"words", s.words},
+                         {"closed_paths", s.paths},
+                         {"fragment_cache_hits", s.hits},
+                         {"max_live_entries", s.high_water},
+                         {"serial_retries", s.retries},
+                         {"interval_tables", s.tables},
+                         {"workspace_bytes", s.memory},
+                         {"max_dimension", s.dimension},
+                         {"forbidden_residual", s.forbidden}});
+    for (int n = 0; n <= r.order; ++n) {
+        json row = json::object();
+        for (int j : indices) {
+            auto x = result.pressure[n][j];
+            Real b = r.betas[j];
+            auto put = [&](const char *name, Real v) {
+                if (!std::isfinite(double(v)))
+                    throw std::overflow_error("nonfinite strong coupling coefficient");
+                row[name].push_back(v);
+            };
+            put("log_partition", x.v);
+            if (b)
+                put("free_energy", -x.v / b);
+            else
+                row["free_energy"].push_back(nullptr);
+            put("energy", -x.b);
+            put("entropy", x.v - b * x.b);
+            put("heat_capacity", b * b * x.bb);
+            if (r.source) {
+                put("expectation", b ? x.s / b : (n ? 0 : result.infinite_mean));
+                put("susceptibility", b ? x.ss / b : 0);
+            }
+        }
+        for (auto &[name, v] : row.items())
+            rows[name].push_back(std::move(v));
+    }
+    return json{{"backend", "strong_coupling"},
+                {"experimental", "strong_coupling_v1"},
+                {"version", version},
+                {"arithmetic", "floating"},
+                {"algorithm", method},
+                {"input", input},
+                {"order", r.order},
+                {"variable", "lambda"},
+                {"normalization", "cell"},
+                {"convention", "H0 + lambda V - s Q"},
+                {"temperatures", temps},
+                {"betas", betas},
+                {"unique_betas", r.betas.size()},
+                {"spins_per_cell", result.spins ? json(*result.spins) : json(nullptr)},
+                {"conserved_source", result.conserved},
+                {"odd_bridges", result.bridges},
+                {"worker_threads", result.workers},
+                {"supports", stats},
+                {"coefficients", rows},
+                {"elapsed_seconds",
+                 {{"preparation", result.preparation},
+                  {"traces", result.traces},
+                  {"subtraction", result.subtraction}}}};
+}
+
 OperatorModel nlce_model(const json &j, int max_dim) {
     return parse_local_model(j, max_dim, true);
 }
