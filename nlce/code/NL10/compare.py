@@ -53,7 +53,9 @@ print(sum(row["status"] == "match" for row in reference), "of", len(reference), 
 for key in ("fig3a-sf", "fig3a-nsf"):
     with open(f"map-{key}.json") as f:
         paper = json.load(f)
-    difference = np.abs(np.subtract(result["maps"][key]["values"], paper["values"]))
-    print(f"{key}: average difference {difference.mean():.4f} of the largest SF intensity, "
-          f"largest {difference.max():.4f}, "
-          f"beyond the colour resolution at {(difference > paper['half_width']).sum()} of {difference.size}")
+    # Cells whose colour does not fix a value are None in the file and nan here.
+    values, half_width = (np.array(paper[k], dtype=float) for k in ("values", "half_width"))
+    difference = np.abs(result["maps"][key]["values"] - values)
+    print(f"{key}: average difference {np.nanmean(difference):.4f} of the largest SF intensity, "
+          f"largest {np.nanmax(difference):.4f}, beyond the colour resolution at "
+          f"{(difference > half_width).sum()} of {np.isfinite(difference).sum()}")
