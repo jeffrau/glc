@@ -15,8 +15,6 @@ with open("result.json") as f:
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
-fields = {"h02": 0.2, "h05": 0.5, "h1": 1, "h3": 3, "h5": 5}  # tesla
-
 for row in reference:
     run = result[row["model"]]
     at = run["T"].index(float(row["x"]))
@@ -29,7 +27,7 @@ for row in reference:
     else:
         calculated = P[-1]
     if quantity == "M":
-        calculated /= fields[row["model"].split("_")[1]]
+        calculated /= float(row["field"])  # tesla
 
     residual = calculated - float(row["source"])
     row.update(actual=calculated, residual=residual,

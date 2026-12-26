@@ -19,7 +19,7 @@ for row in reference:
     multiplicity, position, scale = states[row["model"]]
     delta = float(row["x"])
     i = round(40*(1 - delta)/(1 + delta))  # λ = i/40
-    calculated = 0.0  # without coupling between dimers, at δ = 1
+    calculated = 0.0  # no coupling between dimers at δ = 1, so these four points are controls
     if i > 0:
         point = result[row["power"]][i-1]
         energies = sorted(energy for m, energy in point["bound"] if m == multiplicity)

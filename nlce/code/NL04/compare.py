@@ -16,12 +16,11 @@ with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
 for row in reference:
-    name, order = row["model"].rsplit("_", 1)  # for example Ross_05 (λ = 0.5) and order 4
-    run = result[name]
+    run = result[row["couplings"]][row["lambda"]]
     at = run["T"].index(float(row["x"]))
     P = [values[at] for values in run[row["series"]]]  # sums through orders 0, 1, 2, ...
 
-    P = P[:int(order)+1]
+    P = P[:int(row["power"])+1]
     if row["method"] == "bare":
         calculated = P[-1]
     else:

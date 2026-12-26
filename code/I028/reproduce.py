@@ -25,18 +25,17 @@ for cell in lattices.values():
 # and across the ordered moments. For the XY model "transverse" is along y and "normal" along z.
 # The paper's series go one to four orders further, except the energy and moment for fcc.
 orders = {
-    "sc_half": (10, 8, dict(parallel=10, transverse=9)),
-    "sc_one": (10, 8, dict(parallel=8, transverse=9)),
-    "bcc_half": (8, 8, dict(parallel=8, transverse=8)),
-    "bcc_one": (8, 8, dict(parallel=8, transverse=8)),
-    "sc_xy": (10, 9, dict(parallel=8, transverse=9, normal=9)),
-    "bcc_xy": (8, 8, dict(parallel=8, transverse=8, normal=8)),
-    "fcc_xy": (9, 7, dict(parallel=7, transverse=7, normal=7)),
+    ("sc", "half"): (10, 8, dict(parallel=10, transverse=9)),
+    ("sc", "one"): (10, 8, dict(parallel=8, transverse=9)),
+    ("bcc", "half"): (8, 8, dict(parallel=8, transverse=8)),
+    ("bcc", "one"): (8, 8, dict(parallel=8, transverse=8)),
+    ("sc", "xy"): (10, 9, dict(parallel=8, transverse=9, normal=9)),
+    ("bcc", "xy"): (8, 8, dict(parallel=8, transverse=8, normal=8)),
+    ("fcc", "xy"): (9, 7, dict(parallel=7, transverse=7, normal=7)),
 }
 
 data = {}
-for name, (order, gap_order, field_orders) in orders.items():
-    lattice, kind = name.split("_")
+for (lattice, kind), (order, gap_order, field_orders) in orders.items():
     cell = lattices[lattice]
     model = glc.model(cell, spin=1 if kind == "one" else 1/2)
     if kind == "xy":
@@ -71,7 +70,7 @@ for name, (order, gap_order, field_orders) in orders.items():
     calc.add_excitations()
     series["gap"] = calc.run(threads=8).band_series([0, 0, 0])  # at k = 0
 
-    data[name] = {quantity: s.coefficients for quantity, s in series.items()}
+    data[f"{lattice}_{kind}"] = {quantity: s.coefficients for quantity, s in series.items()}
 
 with open("result.json", "w") as f:
     json.dump(data, f)

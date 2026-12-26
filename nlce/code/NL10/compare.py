@@ -8,18 +8,33 @@ Fig. 3(a) shows the spin-flip and non-spin-flip neutron intensity at J1 = -0.06 
 in units of the largest spin-flip intensity.
 The coefficient file attached to the supplement gives the correlators of the order parameters as a series
 in β = 1/T (1/K). Its coefficients hold six to eight digits, so one part in a million is allowed.
+The inset of Fig. 2, "inset" in reference.csv, shows ΔC from nine Padé approximants [m/n] to these series
+with m + n = 8 or 7. The supplement lists them but not how they are averaged. This is the plain mean, from
+3 K up, where all nine agree within the line width. The allowance is one pixel plus half their spread.
 """
 import csv
 import json
 import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
+def inset(series, T):
+    """Mean of ΔC = C_U(1) - C_SFM over the nine approximants"""
+    dC = []
+    for m, n in [(4, 4), (5, 3), (3, 5), (6, 2), (2, 6), (4, 3), (3, 4), (5, 2), (2, 5)]:
+        u, a, b, c = (glc.pade(series[name][:m+n+1], m, n).evaluate(1/T)
+                      for name in ("U1 U1", "SFM1 SFM1", "SFM2 SFM2", "SFM1 SFM2"))
+        dC.append(u - (a + b)/2 - np.sqrt((a - b)**2/4 + c**2))
+    return np.mean(dC)
+
 for row in reference:
-    if row["x"]:
+    if row["observable"] == "inset":
+        calculated = inset(result["series"][row["model"].split()[2]], float(row["x"]))
+    elif row["x"]:
         curve = result["dC"][row["observable"]]["E" + row["power"]]
         calculated = curve[result["T"].index(float(row["x"]))]
     else:

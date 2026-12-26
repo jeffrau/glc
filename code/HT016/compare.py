@@ -12,8 +12,10 @@ Where they disagree:
   Table III at β², β⁵ and β⁶ and Table VII at β¹ are off by up to three units in the last digit.
   Table VI at β³ has 243.939243681 for x and 243.939243680 for y. The calculated value is
   243.9392436805 for both, so either row can fail by the last bits of the calculation.
-  The difference in Table VI at β⁴ is off by 6·10⁻⁹. Two rounded numbers allow 10⁻⁸, twice the
-  tolerance used here.
+  The differences in Table VI at β⁴ and β⁸ are off by 6·10⁻⁹ and 8·10⁻⁸. The paper subtracts two
+  rounded numbers, which allows 10⁻⁸ and 10⁻⁷, twice the tolerance used here.
+  Tables I and II at β¹², their last power, are off by 8·10⁻¹⁰ and 3·10⁻⁹. With the exchange
+  scaled by 3, which changes all the rounding, GLC gives the same values.
 """
 import csv
 import json

@@ -41,21 +41,21 @@ tetrahedra = [[(0, [0, 0, 0]), (1, [0, 0, 0]), (2, [0, 0, 0]), (3, [0, 0, 0])],
               [(0, [0, 0, 0]), (1, [-1, 0, 0]), (2, [0, -1, 0]), (3, [0, 0, -1])]]
 units = [[spins[i].at(shift) for i, shift in t] for t in tetrahedra]
 
-# Evaluate at the temperatures (K) read from the figures.
+# The curves give the directions and strengths (T) of the field, the largest number of tetrahedra
+# and the temperatures (K).
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
-directions = {"d100": [1, 0, 0], "d110": [1, 1, 0], "d111": [1, 1, 1]}
-fields = {"h02": 0.2, "h05": 0.5, "h1": 1, "h3": 3, "h5": 5}  # tesla
+runs = dict.fromkeys((row["model"], row["direction"], float(row["field"]), int(row["tetrahedra"]))
+                     for row in reference)
 
 data = {}
-for name in dict.fromkeys(row["model"] for row in reference):  # for example d100_h02_n3_base
-    direction, h, order, _ = name.split("_")
-    order = int(order[1:])
-    n = np.array(directions[direction]) / np.linalg.norm(directions[direction])
+for name, direction, h, order in runs:
+    n = np.array(direction.split(), dtype=float)
+    n /= np.linalg.norm(n)
     temperatures = sorted({float(row["x"]) for row in reference if row["model"] == name})
 
-    model = glc.model(cell, spin=0.5, field=(fields[h]*n).tolist(), mu_b=mu_B/k_B)
+    model = glc.model(cell, spin=0.5, field=(h*n).tolist(), mu_b=mu_B/k_B)
     for i, spin in enumerate(spins):
         # The columns are the moments of Sˣ, Sʸ and Sᶻ along the cubic axes.
         model.set_g(spin, np.column_stack([gxy*x[i], gxy*y[i], gzz*z[i]]).tolist())

@@ -33,21 +33,21 @@ def pyrochlore(Jzz, Jzpm):
             [-2*Jzpm*c, -2*Jzpm*s, Jzz]])
     return model
 
-# Some of these expansions need more than the default limit of 100,000 clusters.
-limits = {"max_clusters": 500_000}
+# The highest orders need more than the default limit of 100,000 clusters and take most of the time.
+limits = {"max_clusters": 100_000_000}
 
-# Tables I and II, log Z with two and with all four couplings. The paper reaches β¹².
+# Tables I and II, log Z with two and with all four couplings.
 data = {}
 model = pyrochlore(Jzz, Jzpm)
 for name, m in [("log Z, two couplings", pyrochlore(0, 0)), ("log Z", model)]:
     # Lattice symmetries that rotate the local axes too leave fewer clusters.
-    calc = glc.high_temperature(m, order=11, limits=limits,
+    calc = glc.high_temperature(m, order=12, limits=limits,
                                 symmetry={"enabled": True, "action": "spin_space"})
     data[name] = calc.run(threads=8).log_partition().coefficients
 
-# Table III, response to a field along the local x or y axis of every spin. The paper reaches
-# β⁸. The order counts two powers of β that belong to the field.
-calc = glc.high_temperature(model, order=9, symmetry=True, limits=limits)
+# Table III, response to a field along the local x or y axis of every spin, through
+# β⁸ after division by β. The order counts two powers of β that belong to the field.
+calc = glc.high_temperature(model, order=10, symmetry=True, limits=limits)
 for axis in "xy":
     calc.add_expectation(axis, glc.spin(axis))
     calc.add_susceptibility(axis)
@@ -56,8 +56,7 @@ for axis in "xy":
     data["chi " + axis] = result.susceptibility(axis).coefficients
 
 # Tables IV-VI, cumulants per spin of M = Σ_i Sˣ_i or Σ_i Sʸ_i, Eqs. (11)-(14).
-# The paper reaches β⁸.
-calc = glc.high_temperature(model, order=7, limits=limits)
+calc = glc.high_temperature(model, order=8, limits=limits)
 calc.add_cumulants({"x": glc.spin("x"), "y": glc.spin("y")}, orders=[2, 4, 6])
 result = calc.run(threads=8)
 for axis in "xy":

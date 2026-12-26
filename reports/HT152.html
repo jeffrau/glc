@@ -312,7 +312,7 @@
 <span class="sd">                   + 25 J∥² J⊥² (1962 X² - 192 X + 5)] cos k</span>
 <span class="sd">        + 700 J⊥² X [3 J⊥⁴ (4X - 1) + 2 J∥² J⊥² (37 X + 2) + 6 J∥⁴ (14 X - 1)] cos² k</span>
 <span class="sd">        - 28000 J∥³ J⊥³ X² cos³ k}.</span>
-<span class="sd">reference.csv holds these evaluated at J⊥ = 1 and J∥ = Δ.</span>
+<span class="sd">reference.csv holds these evaluated at J⊥ = 1 and J∥ = Δ, with k in units of π/4.</span>
 
 <span class="sd">The zz values disagree wherever k ≠ 0. With -1011 X in place of -1011 X² they all agree, and</span>
 <span class="sd">Eq. (3) reduces to the paper's own Eq. (5) for the spin-1/2 XY chain and Eq. (8) for J∥ = J⊥.</span>
@@ -321,23 +321,31 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">fractions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fraction</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">cos</span><span class="p">,</span> <span class="n">pi</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">reference</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
 
+<span class="n">corrected</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
     <span class="n">calculated</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]]</span>
-    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">Fraction</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span>
+    <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="n">source</span>
     <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
                <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"mismatch"</span><span class="p">:</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"spin"</span><span class="p">])</span><span class="o">*</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"spin"</span><span class="p">])</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span><span class="o">/</span><span class="mi">3</span>
+        <span class="n">source</span> <span class="o">+=</span> <span class="mi">128</span><span class="o">/</span><span class="mi">175</span><span class="o">*</span><span class="n">X</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">cos</span><span class="p">(</span><span class="n">pi</span><span class="o">/</span><span class="mi">4</span><span class="o">*</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"k"</span><span class="p">])))</span> <span class="o">*</span> <span class="mi">4</span><span class="o">*</span><span class="mi">1011</span><span class="o">*</span><span class="p">(</span><span class="n">X</span><span class="o">*</span><span class="n">X</span> <span class="o">-</span> <span class="n">X</span><span class="p">)</span>  <span class="c1"># -1011 X in Eq. (3)</span>
+        <span class="n">corrected</span> <span class="o">+=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">calculated</span> <span class="o">-</span> <span class="n">source</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
     <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">corrected</span><span class="p">,</span> <span class="s2">"of the values that disagree would agree with -1011 X in Eq. (3)"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>
@@ -345,7 +353,7 @@
   <section class="pilot-block" id="data">
     <h2>Download data</h2>
     <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
-    <div class="pilot-nav"><a href="../data/HT152.csv" download>Readings (CSV)</a><a href="../data/HT152.json" download>Scope and findings (JSON)</a><a href="../data/HT152-hypothesis.csv" download>Linear X hypothesis (CSV)</a></div>
+    <div class="pilot-nav"><a href="../data/HT152.csv" download>Readings (CSV)</a><a href="../data/HT152.json" download>Scope and findings (JSON)</a></div>
     <p><a href="../inventory.html">All reports</a></p>
   </section>
 </article>

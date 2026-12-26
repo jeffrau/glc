@@ -8,7 +8,8 @@ each P_n, and the Euler transformation of the supplement then starts with the st
 Fig. 3(a) shows P_4. The paper does not say so, but P_4 fits it and E_4 does not.
 
 Coefficient file attached to the supplement: high-temperature series in β = 1/T for the correlators
-of the order parameters, for eight values of J1.
+of the order parameters, for eight values of J1. The inset of Fig. 2 shows Padé approximants to three of
+them, which compare.py forms.
 """
 import json
 from itertools import combinations
@@ -121,19 +122,22 @@ for J1 in J1_values:
                 "values": (values/SF.max()).tolist(),
                 "method": "Fourier sum of the moment correlations from GLC, without a form factor."}
 
-# The coefficient file. Its units follow from 11.605 K/meV.
+# The coefficient file, through β⁸. Its units follow from 11.605 K/meV. The last order takes about 90 minutes
+# on 16 cores for each J1.
 S = glc.spin_components()
 def operator(vectors):
     return glc.onsite([float(x)*S[0] + float(y)*S[1] + float(z)*S[2] for x, y, z in vectors])
 
 data["series"] = {}
 for J1 in [-0.15, -0.12, -0.09, -0.07, -0.065, -0.06, -0.03, 0]:  # meV
-    calc = glc.high_temperature(hamiltonian(J1, 11.605), order=7, symmetry=True, limits={"max_clusters": 10**8})
+    calc = glc.high_temperature(hamiltonian(J1, 11.605), order=8, symmetry=True,
+                                limits={"max_clusters": 10**8})
     # The file has the opposite sign of SFM2 from Eq. (4). Only the mixed correlator depends on it.
     calc.add_static_structure_factor({"U1": operator(U1), "SFM1": operator(SFM1), "SFM2": operator(SFM2),
                                       "sum": operator(SFM1 - SFM2)})
-    result = calc.run(threads=8)
-    C = {name: np.array(result.variance(name, per="cell").coefficients) for name in ("U1", "SFM1", "SFM2", "sum")}
+    result = calc.run(threads=16)
+    C = {name: np.array(result.variance(name, per="cell").coefficients)
+         for name in ("U1", "SFM1", "SFM2", "sum")}
     mixed = (C["sum"] - C["SFM1"] - C["SFM2"])/2
     data["series"][str(J1)] = {"U1 U1": C["U1"].tolist(), "SFM1 SFM1": C["SFM1"].tolist(),
                                "SFM2 SFM2": C["SFM2"].tolist(), "SFM1 SFM2": mixed.tolist()}

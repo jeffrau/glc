@@ -24,8 +24,8 @@ with open("reference.csv") as f:
 
 # GLC gives the energies in units of h, and the weight per site, which is Eq. (E9) as written.
 # With this definition the weight starts at S/3, and the paper prints 2S. The factor 6 is
-# inferred from this constant. It would follow if the authors' operator is √6 Sᶻ, since they
-# also take 1/6 out of the exchange in Eq. (E3).
+# inferred from this constant, so the constants of the weight are controls. It would follow if the
+# authors' operator is √6 Sᶻ, since they also take 1/6 out of the exchange in Eq. (E3).
 factor = {"energy": 1, "gamma_gap": 1/sqrt(3), "weight": 6}
 
 rescaled = 0

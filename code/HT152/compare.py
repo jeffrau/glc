@@ -10,7 +10,7 @@ With X = S(S+1)/3, the paper prints
                    + 25 J∥² J⊥² (1962 X² - 192 X + 5)] cos k
         + 700 J⊥² X [3 J⊥⁴ (4X - 1) + 2 J∥² J⊥² (37 X + 2) + 6 J∥⁴ (14 X - 1)] cos² k
         - 28000 J∥³ J⊥³ X² cos³ k}.
-reference.csv holds these evaluated at J⊥ = 1 and J∥ = Δ.
+reference.csv holds these evaluated at J⊥ = 1 and J∥ = Δ, with k in units of π/4.
 
 The zz values disagree wherever k ≠ 0. With -1011 X in place of -1011 X² they all agree, and
 Eq. (3) reduces to the paper's own Eq. (5) for the spin-1/2 XY chain and Eq. (8) for J∥ = J⊥.
@@ -19,20 +19,28 @@ As printed it does not.
 import csv
 import json
 from fractions import Fraction
+from math import cos, pi
 
 with open("result.json") as f:
     result = json.load(f)
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
+corrected = 0
 for row in reference:
     calculated = result[row["model"]]
-    residual = calculated - float(Fraction(row["source"]))
+    source = float(Fraction(row["source"]))
+    residual = calculated - source
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+    if row["status"] == "mismatch":
+        X = float(row["spin"])*(float(row["spin"]) + 1)/3
+        source += 128/175*X*(1 - cos(pi/4*int(row["k"]))) * 4*1011*(X*X - X)  # -1011 X in Eq. (3)
+        corrected += abs(calculated - source) <= float(row["tolerance"])
 
 with open("comparison.csv", "w", newline="") as f:
     writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
     writer.writerows(reference)
 print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print(corrected, "of the values that disagree would agree with -1011 X in Eq. (3)")
