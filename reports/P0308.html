@@ -1,0 +1,976 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>P0308 · Field-dependent thermodynamic properties of spin-ladder and bilayer systems · GLC</title>
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
+  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <script src="../assets/site.js?v=26abea50" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../index.html" aria-label="GLC home"><img src="../assets/glc-dark.svg" width="84" height="28" alt="GLC"></a>
+    <nav aria-label="Main">
+      <a href="../index.html" >Home</a>
+      <a href="../tutorials.html" >Tutorials</a>
+      <a href="../verification.html" aria-current="page">Verification</a>
+      <a href="../literature.html" >Literature</a>
+    </nav>
+    <div class="utility">
+      <a href="../tutorials/api.html">Python API</a>
+      <a class="github" href="https://github.com/jeffrau/glc"><img src="../assets/vendor/octicons/mark-github-16.svg" alt="" width="19" height="19">GitHub</a>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap inventory">
+<article class="report">
+  <div class="crumb"><a href="../verification.html">Verification</a> / <a href="../inventory.html?q=P0308">Quantum LCE</a> / P0308</div>
+  <h1>Field-dependent thermodynamic properties of spin-ladder and bilayer systems</h1>
+  <p>Qiang Gu, Deng-Ke Yu, Jue-Lian Shen</p>
+  <p class="pub">Phys. Rev. B 60, 3009 (1999)</p>
+  <div class="sources">
+    <a href="https://doi.org/10.1103/physrevb.60.3009">DOI</a>
+  </div>
+<style>
+.finding{border-left:3px solid var(--red);padding:3px 18px;margin:1.3em 0;font-size:.94rem}.finding h2{font-size:1.13rem;margin:0}.finding p{margin:8px 0}.report .pilot-nav{display:flex;gap:.5em 1.3em;flex-wrap:wrap;margin:1.1em 0;font-size:.94rem}
+.report .pilot-block{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:1.3rem}
+.pilot-block h2{margin:0 0 .8em;font-size:1.36rem}
+.pilot-block details{border-top:1px solid var(--line);padding:.85em 0}
+.pilot-block summary{cursor:pointer;font-weight:500}
+.pilot-block summary>.role{color:var(--muted);font-size:.88em}
+.pilot-block p,.pilot-note{font-size:.94rem}
+.report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
+.report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
+</style>
+  <p class="related-collection">Verification · 72 coefficients · 164 figure samples · 11 outside tolerance</p>
+<figure class="paper-table" id="coverage">
+  <figcaption>Numerical coverage.</figcaption>
+  <div class="table-wrap"><table aria-label="Numerical coverage">
+  <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#table-2">Eq. (6) · Free energy per spin</a></td><td>Paired</td><td><a href="#table-2">72</a></td><td>6</td></tr>
+  <tr id="coverage-row-2" data-row="2"><td><a href="#table-74">Eq. (6) with the missing term · Free energy per spin</a></td><td>Dependent check</td><td><a href="#table-74">9</a></td><td>0</td></tr>
+  <tr id="coverage-row-3" data-row="3"><td><a href="#figure-83">Fig. 1 · Susceptibility of the ladder in emu/(mol Cu) against H in T</a></td><td>Paired</td><td><a href="#table-83">27</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#figure-110">Fig. 2 · Susceptibility of the ladder per spin</a></td><td>Paired</td><td><a href="#table-110">50</a></td><td>0</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td><a href="#figure-160">Fig. 3 · Specific heat of the ladder in J/(K mol Cu) against T in K</a></td><td>Paired</td><td><a href="#table-160">46</a></td><td>0</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td><a href="#figure-206">Fig. 4 · Specific heat of the bilayer per spin</a></td><td>Paired</td><td><a href="#table-206">41</a></td><td>5</td></tr>
+</tbody></table></div>
+</figure>
+  <section class="finding">
+    <h2>Eq. (6), Figs. 1–4</h2>
+    <p>For the ladder every coefficient agrees. For the bilayer the terms through J² agree, and without a field so does the J³ term. In a field the printed J³ term lacks <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>β</mi><mn>2</mn></msup><msup><mi>m</mi><mn>4</mn></msup><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\beta^2m^4/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0528em;">β</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span></span></span></span></span><span class="mord">/4</span></span></span></span>, where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> is the magnetization of a dimer at J = 0. This is part of the contribution of a dimer with three of its four neighbours, so it does not occur in the ladder. With it all values agree. In the figures 159 of 164 points agree. The other five are on the solid curve in Fig. 4, for h = 0.70 J₀. It has a kink near T = 0.4 J₀. Above the kink it runs up to 0.003 below the third-order sum and lies on the first-order sum.</p>
+<p>The figures are images in the PDF, and the allowance is 1.5 pixels. The term that is missing in Eq. (6) changes the curves in Fig. 4 by less than a pixel, so they do not show whether it was included. The insets show isolated dimers and the symbols are measured data. Neither is compared.</p>    <a href="../data/P0308-findings.json" download>Finding (JSON)</a>
+  </section>
+  <nav class="pilot-nav" aria-label="Report sections">
+    <a href="#code">Code</a>
+    <a href="#scope">Calculation scope (1)</a>
+<a href="#figures">Figures (4)</a><a href="#tables">Table comparisons</a><a href="#derived">Dependent checks</a>    <a href="#data">Download data</a>
+  </nav>
+  <section class="pilot-block" id="figures">
+    <h2>Figure comparisons</h2>
+<figure class="paper-figure" id="figure-83">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against H (T)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M121.561 35v5 M121.561 211v-5" stroke="currentColor"/>
+  <text x="121.561" y="229">2</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">4</text>
+  <path d="M256.439 35v5 M256.439 211v-5" stroke="currentColor"/>
+  <text x="256.439" y="229">6</text>
+  <path d="M58 203.984h5 M320 203.984h-5" stroke="currentColor"/>
+  <text x="51" y="208.784" class="ordinate">0</text>
+  <path d="M58 171.309h5 M320 171.309h-5" stroke="currentColor"/>
+  <text x="51" y="176.109" class="ordinate">0.01</text>
+  <path d="M58 138.633h5 M320 138.633h-5" stroke="currentColor"/>
+  <text x="51" y="143.433" class="ordinate">0.02</text>
+  <path d="M58 105.957h5 M320 105.957h-5" stroke="currentColor"/>
+  <text x="51" y="110.757" class="ordinate">0.03</text>
+  <path d="M58 73.281h5 M320 73.281h-5" stroke="currentColor"/>
+  <text x="51" y="78.081" class="ordinate">0.04</text>
+  <path d="M58 40.605h5 M320 40.605h-5" stroke="currentColor"/>
+  <text x="51" y="45.405" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">H (T)</text>
+  <g data-lines="83 84 85 86 87 88 89 90 91 92 93 94 95" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.187 87.842,201.697 104.701,200.946 121.561,199.9 138.421,197.972 172.14,190.947 189.0,184.967 205.86,176.635 222.719,164.708 239.579,148.697 273.299,102.558 290.158,73.477 307.018,43.774 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="96 97 98 99 100 101 102 103 104 105 106 107 108 109" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,138.763 87.842,138.241 121.561,136.182 138.421,134.548 155.281,132.49 172.14,130.79 189.0,128.307 205.86,126.02 222.719,123.569 239.579,121.086 256.439,118.537 273.299,116.184 290.158,113.864 307.018,111.708 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against H (T)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M121.561 35v5 M121.561 211v-5" stroke="currentColor"/>
+  <text x="121.561" y="229">2</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">4</text>
+  <path d="M256.439 35v5 M256.439 211v-5" stroke="currentColor"/>
+  <text x="256.439" y="229">6</text>
+  <path d="M58 203.984h5 M320 203.984h-5" stroke="currentColor"/>
+  <text x="51" y="208.784" class="ordinate">0</text>
+  <path d="M58 171.309h5 M320 171.309h-5" stroke="currentColor"/>
+  <text x="51" y="176.109" class="ordinate">0.01</text>
+  <path d="M58 138.633h5 M320 138.633h-5" stroke="currentColor"/>
+  <text x="51" y="143.433" class="ordinate">0.02</text>
+  <path d="M58 105.957h5 M320 105.957h-5" stroke="currentColor"/>
+  <text x="51" y="110.757" class="ordinate">0.03</text>
+  <path d="M58 73.281h5 M320 73.281h-5" stroke="currentColor"/>
+  <text x="51" y="78.081" class="ordinate">0.04</text>
+  <path d="M58 40.605h5 M320 40.605h-5" stroke="currentColor"/>
+  <text x="51" y="45.405" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">H (T)</text>
+  <g data-lines="83 84 85 86 87 88 89 90 91 92 93 94 95" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 87.842,201.872 104.701,201.122 121.561,199.912 138.421,198.055 172.14,191.172 189.0,185.208 205.86,176.683 222.719,164.775 239.579,148.667 273.299,102.447 290.158,73.73 307.018,43.721 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="96 97 98 99 100 101 102 103 104 105 106 107 108 109" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,138.771 87.842,138.243 121.561,136.182 138.421,134.689 155.281,132.924 172.14,130.924 189.0,128.728 205.86,126.382 222.719,123.936 239.579,121.44 256.439,118.948 273.299,116.516 290.158,114.196 307.018,112.04 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against H (T)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,83.36 87.842,83.36 104.701,83.36 121.561,83.36 138.421,83.36 172.14,83.36 189.0,81.274 205.86,75.015 222.719,70.843 239.579,62.497 273.299,45.807 290.158,49.98 307.018,43.721 307.018,202.279 290.158,196.02 273.299,200.193 239.579,183.503 222.719,175.157 205.86,170.985 189.0,164.726 172.14,162.64 138.421,162.64 121.561,162.64 104.701,162.64 87.842,162.64 70.982,162.64 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,83.36 87.842,83.36 104.701,83.36 121.561,83.36 138.421,83.36 172.14,83.36 189.0,81.274 205.86,75.015 222.719,70.843 239.579,62.497 273.299,45.807 290.158,49.98 307.018,43.721 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,162.64 87.842,162.64 104.701,162.64 121.561,162.64 138.421,162.64 172.14,162.64 189.0,164.726 205.86,170.985 222.719,175.157 239.579,183.503 273.299,200.193 290.158,196.02 307.018,202.279 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,83.36 87.842,83.36 121.561,83.36 138.421,83.36 155.281,83.36 172.14,83.36 189.0,83.36 205.86,83.36 222.719,83.36 239.579,83.36 256.439,83.36 273.299,83.36 290.158,83.36 307.018,83.36 307.018,162.64 290.158,162.64 273.299,162.64 256.439,162.64 239.579,162.64 222.719,162.64 205.86,162.64 189.0,162.64 172.14,162.64 155.281,162.64 138.421,162.64 121.561,162.64 87.842,162.64 70.982,162.64 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,83.36 87.842,83.36 121.561,83.36 138.421,83.36 155.281,83.36 172.14,83.36 189.0,83.36 205.86,83.36 222.719,83.36 239.579,83.36 256.439,83.36 273.299,83.36 290.158,83.36 307.018,83.36 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,162.64 87.842,162.64 121.561,162.64 138.421,162.64 155.281,162.64 172.14,162.64 189.0,162.64 205.86,162.64 222.719,162.64 239.579,162.64 256.439,162.64 273.299,162.64 290.158,162.64 307.018,162.64 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M121.561 35v5 M121.561 211v-5" stroke="currentColor"/>
+  <text x="121.561" y="229">2</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">4</text>
+  <path d="M256.439 35v5 M256.439 211v-5" stroke="currentColor"/>
+  <text x="256.439" y="229">6</text>
+  <path d="M58 206.452h5 M320 206.452h-5" stroke="currentColor"/>
+  <text x="51" y="211.252" class="ordinate">−4</text>
+  <path d="M58 164.726h5 M320 164.726h-5" stroke="currentColor"/>
+  <text x="51" y="169.526" class="ordinate">−2</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 81.274h5 M320 81.274h-5" stroke="currentColor"/>
+  <text x="51" y="86.074" class="ordinate">2</text>
+  <path d="M58 39.548h5 M320 39.548h-5" stroke="currentColor"/>
+  <text x="51" y="44.348" class="ordinate">4</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-4</tspan></text>  <text x="189" y="254" class="abscissa">H (T)</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="83 84 85 86 87 88 89 90 91 92 93 94 95" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="128.871" r="1.45" fill="#163d65" stroke="none"/><circle cx="87.842" cy="134.179" r="1.45" fill="#163d65" stroke="none"/><circle cx="104.701" cy="134.29" r="1.45" fill="#163d65" stroke="none"/><circle cx="121.561" cy="123.775" r="1.45" fill="#163d65" stroke="none"/><circle cx="138.421" cy="128.284" r="1.45" fill="#163d65" stroke="none"/><circle cx="172.14" cy="137.355" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="138.384" r="1.45" fill="#163d65" stroke="none"/><circle cx="205.86" cy="126.102" r="1.45" fill="#163d65" stroke="none"/><circle cx="222.719" cy="127.256" r="1.45" fill="#163d65" stroke="none"/><circle cx="239.579" cy="121.072" r="1.45" fill="#163d65" stroke="none"/><circle cx="273.299" cy="115.905" r="1.45" fill="#163d65" stroke="none"/><circle cx="290.158" cy="139.162" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="119.567" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="96 97 98 99 100 101 102 103 104 105 106 107 108 109" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="123.491" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="87.842" cy="123.162" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="121.561" cy="122.993" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="138.421" cy="131.966" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="155.281" cy="150.746" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="172.14" cy="131.514" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="149.883" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="205.86" cy="146.152" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="222.719" cy="146.401" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="239.579" cy="145.598" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="256.439" cy="149.257" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="273.299" cy="144.154" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="290.158" cy="144.154" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="144.23" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>T = 1.7 K · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>T = 6 K · Order 3</span>
+</div>
+  <figcaption>Fig. 1 · Susceptibility of the ladder in emu/(mol Cu) against H in T. Comparison allowance on the difference plot (±0.00019 to ±0.00038).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-110">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against T/J₀">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M64.603 35v5 M64.603 211v-5" stroke="currentColor"/>
+  <text x="64.603" y="229">0</text>
+  <path d="M128.396 35v5 M128.396 211v-5" stroke="currentColor"/>
+  <text x="128.396" y="229">0.5</text>
+  <path d="M192.19 35v5 M192.19 211v-5" stroke="currentColor"/>
+  <text x="192.19" y="229">1</text>
+  <path d="M255.983 35v5 M255.983 211v-5" stroke="currentColor"/>
+  <text x="255.983" y="229">1.5</text>
+  <path d="M319.777 35v5 M319.777 211v-5" stroke="currentColor"/>
+  <text x="319.777" y="229">2</text>
+  <path d="M58 205.152h5 M320 205.152h-5" stroke="currentColor"/>
+  <text x="51" y="209.952" class="ordinate">0</text>
+  <path d="M58 145.911h5 M320 145.911h-5" stroke="currentColor"/>
+  <text x="51" y="150.711" class="ordinate">0.2</text>
+  <path d="M58 86.67h5 M320 86.67h-5" stroke="currentColor"/>
+  <text x="51" y="91.47" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">T/J₀</text>
+  <g data-lines="110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="83.741,202.279 90.12,195.022 96.499,184.862 102.879,174.614 109.258,166.113 115.637,159.744 122.017,155.301 128.396,152.517 134.776,150.977 141.155,150.236 153.914,150.562 166.672,151.895 179.431,154.472 192.19,157.019 255.983,167.534 268.742,169.252 294.259,172.303 307.018,173.547 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="128 129 130 131 132 133 134 135 136 137 138 139" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="74.81,198.725 77.361,191.053 83.741,170.26 90.12,156.782 96.499,149.466 102.879,145.882 109.258,144.43 115.637,144.193 122.017,144.193 128.396,144.667 134.776,145.497 141.155,146.533 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="140 141 142 143 144 145 146 147 148" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="70.982,179.679 74.81,136.137 77.361,123.015 90.12,114.988 96.499,119.431 102.879,124.585 109.258,129.205 115.637,133.086 122.017,136.285 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+  <g data-lines="149 150 151 152 153 154 155 156 157 158 159" stroke="#6f4582" stroke-width="1.55" fill="none">
+    <polyline points="74.81,43.721 77.361,56.487 83.741,78.614 90.12,93.691 96.499,105.568 102.879,114.899 109.258,122.363 115.637,128.406 122.017,133.145 128.396,137.173 134.776,140.254 " stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against T/J₀">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M64.603 35v5 M64.603 211v-5" stroke="currentColor"/>
+  <text x="64.603" y="229">0</text>
+  <path d="M128.396 35v5 M128.396 211v-5" stroke="currentColor"/>
+  <text x="128.396" y="229">0.5</text>
+  <path d="M192.19 35v5 M192.19 211v-5" stroke="currentColor"/>
+  <text x="192.19" y="229">1</text>
+  <path d="M255.983 35v5 M255.983 211v-5" stroke="currentColor"/>
+  <text x="255.983" y="229">1.5</text>
+  <path d="M319.777 35v5 M319.777 211v-5" stroke="currentColor"/>
+  <text x="319.777" y="229">2</text>
+  <path d="M58 205.152h5 M320 205.152h-5" stroke="currentColor"/>
+  <text x="51" y="209.952" class="ordinate">0</text>
+  <path d="M58 145.911h5 M320 145.911h-5" stroke="currentColor"/>
+  <text x="51" y="150.711" class="ordinate">0.2</text>
+  <path d="M58 86.67h5 M320 86.67h-5" stroke="currentColor"/>
+  <text x="51" y="91.47" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">T/J₀</text>
+  <g data-lines="110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="83.741,202.202 90.12,194.834 96.499,184.655 102.879,174.48 109.258,165.975 115.637,159.615 122.017,155.239 128.396,152.469 134.776,150.916 141.155,150.248 153.914,150.611 166.672,152.219 179.431,154.366 192.19,156.695 255.983,167.197 268.742,168.898 294.259,171.93 307.018,173.281 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="128 129 130 131 132 133 134 135 136 137 138 139" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="74.81,198.353 77.361,190.445 83.741,169.905 90.12,156.48 96.499,149.378 102.879,145.919 109.258,144.393 115.637,143.929 122.017,144.099 128.396,144.681 134.776,145.544 141.155,146.6 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="140 141 142 143 144 145 146 147 148" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="70.982,178.759 74.81,135.82 77.361,122.518 90.12,115.01 96.499,119.599 102.879,124.658 109.258,129.293 115.637,133.275 122.017,136.645 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+  <g data-lines="149 150 151 152 153 154 155 156 157 158 159" stroke="#6f4582" stroke-width="1.55" fill="none">
+    <polyline points="74.81,44.432 77.361,57.19 83.741,78.964 90.12,94.018 96.499,105.705 102.879,115.089 109.258,122.602 115.637,128.59 122.017,133.386 128.396,137.287 134.776,140.531 " stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against T/J₀">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="83.741,116.806 90.12,114.577 96.499,113.833 102.879,114.329 109.258,115.568 115.637,116.559 122.017,117.302 128.396,118.045 134.776,118.045 141.155,118.293 153.914,118.293 166.672,118.045 179.431,118.045 192.19,118.045 255.983,118.293 268.742,118.293 294.259,118.045 307.018,118.293 307.018,127.707 294.259,127.955 268.742,127.707 255.983,127.707 192.19,127.955 179.431,127.955 166.672,127.955 153.914,127.707 141.155,127.707 134.776,127.955 128.396,127.955 122.017,128.698 115.637,129.441 109.258,130.432 102.879,131.671 96.499,132.167 90.12,131.423 83.741,129.194 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M83.741,116.806 90.12,114.577 96.499,113.833 102.879,114.329 109.258,115.568 115.637,116.559 122.017,117.302 128.396,118.045 134.776,118.045 141.155,118.293 153.914,118.293 166.672,118.045 179.431,118.045 192.19,118.045 255.983,118.293 268.742,118.293 294.259,118.045 307.018,118.293 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M83.741,129.194 90.12,131.423 96.499,132.167 102.879,131.671 109.258,130.432 115.637,129.441 122.017,128.698 128.396,127.955 134.776,127.955 141.155,127.707 153.914,127.707 166.672,127.955 179.431,127.955 192.19,127.955 255.983,127.707 268.742,127.707 294.259,127.955 307.018,127.707 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="74.81,109.869 77.361,105.41 83.741,108.383 90.12,114.824 96.499,116.806 102.879,118.045 109.258,118.293 115.637,118.293 122.017,118.293 128.396,118.293 134.776,118.293 141.155,118.045 141.155,127.955 134.776,127.707 128.396,127.707 122.017,127.707 115.637,127.707 109.258,127.707 102.879,127.955 96.499,129.194 90.12,131.176 83.741,137.617 77.361,140.59 74.81,136.131 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M74.81,109.869 77.361,105.41 83.741,108.383 90.12,114.824 96.499,116.806 102.879,118.045 109.258,118.293 115.637,118.293 122.017,118.293 128.396,118.293 134.776,118.293 141.155,118.045 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M74.81,136.131 77.361,140.59 83.741,137.617 90.12,131.176 96.499,129.194 102.879,127.955 109.258,127.707 115.637,127.707 122.017,127.707 128.396,127.707 134.776,127.707 141.155,127.955 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 74.81,90.793 77.361,106.649 90.12,117.55 96.499,117.054 102.879,117.302 109.258,117.302 115.637,117.55 122.017,117.55 122.017,128.45 115.637,128.45 109.258,128.698 102.879,128.698 96.499,128.946 90.12,128.45 77.361,139.351 74.81,155.207 70.982,202.279 "
+    fill="#176853" fill-opacity="0.12"/>
+<path d="M70.982,43.721 74.81,90.793 77.361,106.649 90.12,117.55 96.499,117.054 102.879,117.302 109.258,117.302 115.637,117.55 122.017,117.55 " fill="none"
+    stroke="#176853" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 74.81,155.207 77.361,139.351 90.12,128.45 96.499,128.946 102.879,128.698 109.258,128.698 115.637,128.45 122.017,128.45 " fill="none"
+    stroke="#176853" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="74.81,95.748 77.361,101.694 83.741,109.126 90.12,111.108 96.499,114.329 102.879,115.072 109.258,115.815 115.637,116.806 122.017,117.054 128.396,117.55 134.776,117.797 134.776,128.203 128.396,128.45 122.017,128.946 115.637,129.194 109.258,130.185 102.879,130.928 96.499,131.671 90.12,134.892 83.741,136.874 77.361,144.306 74.81,150.252 "
+    fill="#6f4582" fill-opacity="0.12"/>
+<path d="M74.81,95.748 77.361,101.694 83.741,109.126 90.12,111.108 96.499,114.329 102.879,115.072 109.258,115.815 115.637,116.806 122.017,117.054 128.396,117.55 134.776,117.797 " fill="none"
+    stroke="#6f4582" stroke-width="0.85" stroke-opacity=".85"/><path d="M74.81,150.252 77.361,144.306 83.741,136.874 90.12,134.892 96.499,131.671 102.879,130.928 109.258,130.185 115.637,129.194 122.017,128.946 128.396,128.45 134.776,128.203 " fill="none"
+    stroke="#6f4582" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M64.603 35v5 M64.603 211v-5" stroke="currentColor"/>
+  <text x="64.603" y="229">0</text>
+  <path d="M128.396 35v5 M128.396 211v-5" stroke="currentColor"/>
+  <text x="128.396" y="229">0.5</text>
+  <path d="M192.19 35v5 M192.19 211v-5" stroke="currentColor"/>
+  <text x="192.19" y="229">1</text>
+  <path d="M255.983 35v5 M255.983 211v-5" stroke="currentColor"/>
+  <text x="255.983" y="229">1.5</text>
+  <path d="M319.777 35v5 M319.777 211v-5" stroke="currentColor"/>
+  <text x="319.777" y="229">2</text>
+  <path d="M58 172.55h5 M320 172.55h-5" stroke="currentColor"/>
+  <text x="51" y="177.35" class="ordinate">−0.02</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 73.45h5 M320 73.45h-5" stroke="currentColor"/>
+  <text x="51" y="78.25" class="ordinate">0.02</text>
+  <text x="189" y="254" class="abscissa">T/J₀</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="83.741" cy="122.355" r="1.45" fill="#163d65" stroke="none"/><circle cx="90.12" cy="121.427" r="1.45" fill="#163d65" stroke="none"/><circle cx="96.499" cy="121.264" r="1.45" fill="#163d65" stroke="none"/><circle cx="102.879" cy="121.882" r="1.45" fill="#163d65" stroke="none"/><circle cx="109.258" cy="121.846" r="1.45" fill="#163d65" stroke="none"/><circle cx="115.637" cy="121.915" r="1.45" fill="#163d65" stroke="none"/><circle cx="122.017" cy="122.479" r="1.45" fill="#163d65" stroke="none"/><circle cx="128.396" cy="122.604" r="1.45" fill="#163d65" stroke="none"/><circle cx="134.776" cy="122.49" r="1.45" fill="#163d65" stroke="none"/><circle cx="141.155" cy="123.096" r="1.45" fill="#163d65" stroke="none"/><circle cx="153.914" cy="123.413" r="1.45" fill="#163d65" stroke="none"/><circle cx="166.672" cy="125.708" r="1.45" fill="#163d65" stroke="none"/><circle cx="179.431" cy="122.117" r="1.45" fill="#163d65" stroke="none"/><circle cx="192.19" cy="120.288" r="1.45" fill="#163d65" stroke="none"/><circle cx="255.983" cy="120.181" r="1.45" fill="#163d65" stroke="none"/><circle cx="268.742" cy="120.038" r="1.45" fill="#163d65" stroke="none"/><circle cx="294.259" cy="119.879" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="120.771" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="128 129 130 131 132 133 134 135 136 137 138 139" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="74.81" cy="119.888" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="77.361" cy="117.911" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="83.741" cy="120.034" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="90.12" cy="120.475" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="96.499" cy="122.268" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="102.879" cy="123.308" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="109.258" cy="122.687" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="115.637" cy="120.789" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="122.017" cy="122.214" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="128.396" cy="123.117" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="134.776" cy="123.394" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="141.155" cy="123.554" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <g data-lines="140 141 142 143 144 145 146 147 148" stroke="#176853" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="115.305" r="1.45" fill="#176853" stroke="none"/><circle cx="74.81" cy="120.351" r="1.45" fill="#176853" stroke="none"/><circle cx="77.361" cy="118.847" r="1.45" fill="#176853" stroke="none"/><circle cx="90.12" cy="123.187" r="1.45" fill="#176853" stroke="none"/><circle cx="96.499" cy="124.406" r="1.45" fill="#176853" stroke="none"/><circle cx="102.879" cy="123.614" r="1.45" fill="#176853" stroke="none"/><circle cx="109.258" cy="123.728" r="1.45" fill="#176853" stroke="none"/><circle cx="115.637" cy="124.582" r="1.45" fill="#176853" stroke="none"/><circle cx="122.017" cy="126.015" r="1.45" fill="#176853" stroke="none"/>  </g>
+  <g data-lines="149 150 151 152 153 154 155 156 157 158 159" stroke="#6f4582" stroke-width="1.55" fill="none">
+<circle cx="74.81" cy="128.947" r="1.45" fill="#6f4582" stroke="none"/><circle cx="77.361" cy="128.878" r="1.45" fill="#6f4582" stroke="none"/><circle cx="83.741" cy="125.928" r="1.45" fill="#6f4582" stroke="none"/><circle cx="90.12" cy="125.74" r="1.45" fill="#6f4582" stroke="none"/><circle cx="96.499" cy="124.142" r="1.45" fill="#6f4582" stroke="none"/><circle cx="102.879" cy="124.591" r="1.45" fill="#6f4582" stroke="none"/><circle cx="109.258" cy="125.001" r="1.45" fill="#6f4582" stroke="none"/><circle cx="115.637" cy="124.539" r="1.45" fill="#6f4582" stroke="none"/><circle cx="122.017" cy="125.016" r="1.45" fill="#6f4582" stroke="none"/><circle cx="128.396" cy="123.954" r="1.45" fill="#6f4582" stroke="none"/><circle cx="134.776" cy="125.313" r="1.45" fill="#6f4582" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>h = 0 J₀ · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>h = 0.5 J₀ · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#176853" stroke-width="1.55" stroke-dasharray="2 2.6"/></svg>h = 0.7 J₀ · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#6f4582" stroke-width="1.55" stroke-dasharray="8 3 2 3"/></svg>h = 0.8 J₀ · Order 3</span>
+</div>
+  <figcaption>Fig. 2 · Susceptibility of the ladder per spin. Comparison allowance on the difference plot (±0.0019 to ±0.032).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-160">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against T (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M121.561 35v5 M121.561 211v-5" stroke="currentColor"/>
+  <text x="121.561" y="229">2</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">4</text>
+  <path d="M256.439 35v5 M256.439 211v-5" stroke="currentColor"/>
+  <text x="256.439" y="229">6</text>
+  <path d="M58 171.193h5 M320 171.193h-5" stroke="currentColor"/>
+  <text x="51" y="175.993" class="ordinate">1</text>
+  <path d="M58 130.718h5 M320 130.718h-5" stroke="currentColor"/>
+  <text x="51" y="135.518" class="ordinate">2</text>
+  <path d="M58 90.242h5 M320 90.242h-5" stroke="currentColor"/>
+  <text x="51" y="95.042" class="ordinate">3</text>
+  <path d="M58 49.767h5 M320 49.767h-5" stroke="currentColor"/>
+  <text x="51" y="54.567" class="ordinate">4</text>
+  <text x="189" y="254" class="abscissa">T (K)</text>
+  <g data-lines="160 161 162 163 164 165 166 167 168 169 170" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="138.421,144.358 155.281,104.854 172.14,73.08 189.0,52.843 205.86,43.898 222.719,43.776 239.579,49.443 256.439,58.59 273.299,69.478 290.158,80.811 307.018,91.902 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="171 172 173 174 175 176 177 178 179 180 181 182 183" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="87.842,196.207 121.561,146.705 138.421,126.265 155.281,109.792 172.14,97.649 189.0,90.202 205.86,87.287 222.719,87.935 239.579,91.133 256.439,96.111 273.299,102.02 290.158,108.497 307.018,115.013 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="184 185 186 187 188 189 190 191" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.116 155.281,129.301 189.0,116.956 205.86,114.042 222.719,113.354 239.579,114.285 256.439,116.47 273.299,119.627 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+  <g data-lines="192 193 194 195 196 197 198 199 200 201 202 203 204 205" stroke="#6f4582" stroke-width="1.55" fill="none">
+    <polyline points="70.982,171.881 104.701,167.793 121.561,158.12 138.421,150.227 155.281,143.103 172.14,136.91 189.0,132.013 205.86,128.694 222.719,126.953 239.579,126.549 256.439,127.318 273.299,128.815 290.158,131.122 307.018,133.713 " stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against T (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M121.561 35v5 M121.561 211v-5" stroke="currentColor"/>
+  <text x="121.561" y="229">2</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">4</text>
+  <path d="M256.439 35v5 M256.439 211v-5" stroke="currentColor"/>
+  <text x="256.439" y="229">6</text>
+  <path d="M58 171.193h5 M320 171.193h-5" stroke="currentColor"/>
+  <text x="51" y="175.993" class="ordinate">1</text>
+  <path d="M58 130.718h5 M320 130.718h-5" stroke="currentColor"/>
+  <text x="51" y="135.518" class="ordinate">2</text>
+  <path d="M58 90.242h5 M320 90.242h-5" stroke="currentColor"/>
+  <text x="51" y="95.042" class="ordinate">3</text>
+  <path d="M58 49.767h5 M320 49.767h-5" stroke="currentColor"/>
+  <text x="51" y="54.567" class="ordinate">4</text>
+  <text x="189" y="254" class="abscissa">T (K)</text>
+  <g data-lines="160 161 162 163 164 165 166 167 168 169 170" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="138.421,144.318 155.281,104.846 172.14,73.006 189.0,52.823 205.86,43.891 222.719,43.721 239.579,49.444 256.439,58.626 273.299,69.487 290.158,80.853 307.018,92.007 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="171 172 173 174 175 176 177 178 179 180 181 182 183" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="87.842,196.307 121.561,146.739 138.421,126.322 155.281,109.688 172.14,97.554 189.0,90.203 205.86,87.258 222.719,87.893 239.579,91.141 256.439,96.107 273.299,102.07 290.158,108.5 307.018,115.031 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="184 185 186 187 188 189 190 191" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 155.281,129.249 189.0,116.907 205.86,114.102 222.719,113.365 239.579,114.322 256.439,116.552 273.299,119.668 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+  <g data-lines="192 193 194 195 196 197 198 199 200 201 202 203 204 205" stroke="#6f4582" stroke-width="1.55" fill="none">
+    <polyline points="70.982,171.94 104.701,167.79 121.561,158.15 138.421,150.253 155.281,143.1 172.14,136.897 189.0,132.041 205.86,128.74 222.719,126.978 239.579,126.583 256.439,127.311 273.299,128.904 290.158,131.123 307.018,133.77 " stroke-linejoin="round" stroke-dasharray="8 3 2 3"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against T (K)">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="138.421,51.649 155.281,57.595 172.14,75.432 189.0,91.288 205.86,101.198 222.719,101.198 239.579,97.234 256.439,95.252 273.299,95.252 290.158,93.27 307.018,95.252 307.018,150.748 290.158,152.73 273.299,150.748 256.439,150.748 239.579,148.766 222.719,144.802 205.86,144.802 189.0,154.712 172.14,170.568 155.281,188.405 138.421,194.351 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M138.421,51.649 155.281,57.595 172.14,75.432 189.0,91.288 205.86,101.198 222.719,101.198 239.579,97.234 256.439,95.252 273.299,95.252 290.158,93.27 307.018,95.252 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M138.421,194.351 155.281,188.405 172.14,170.568 189.0,154.712 205.86,144.802 222.719,144.802 239.579,148.766 256.439,150.748 273.299,150.748 290.158,152.73 307.018,150.748 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="87.842,79.396 121.561,87.324 138.421,87.324 155.281,93.27 172.14,97.234 189.0,99.216 205.86,101.198 222.719,101.198 239.579,101.198 256.439,101.198 273.299,99.216 290.158,99.216 307.018,99.216 307.018,146.784 290.158,146.784 273.299,146.784 256.439,144.802 239.579,144.802 222.719,144.802 205.86,144.802 189.0,146.784 172.14,148.766 155.281,152.73 138.421,158.676 121.561,158.676 87.842,166.604 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M87.842,79.396 121.561,87.324 138.421,87.324 155.281,93.27 172.14,97.234 189.0,99.216 205.86,101.198 222.719,101.198 239.579,101.198 256.439,101.198 273.299,99.216 290.158,99.216 307.018,99.216 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M87.842,166.604 121.561,158.676 138.421,158.676 155.281,152.73 172.14,148.766 189.0,146.784 205.86,144.802 222.719,144.802 239.579,144.802 256.439,144.802 273.299,146.784 290.158,146.784 307.018,146.784 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 155.281,97.234 189.0,101.198 205.86,101.198 222.719,101.198 239.579,101.198 256.439,101.198 273.299,101.198 273.299,144.802 256.439,144.802 239.579,144.802 222.719,144.802 205.86,144.802 189.0,144.802 155.281,148.766 70.982,202.279 "
+    fill="#176853" fill-opacity="0.12"/>
+<path d="M70.982,43.721 155.281,97.234 189.0,101.198 205.86,101.198 222.719,101.198 239.579,101.198 256.439,101.198 273.299,101.198 " fill="none"
+    stroke="#176853" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 155.281,148.766 189.0,144.802 205.86,144.802 222.719,144.802 239.579,144.802 256.439,144.802 273.299,144.802 " fill="none"
+    stroke="#176853" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,55.613 104.701,93.27 121.561,97.234 138.421,99.216 155.281,99.216 172.14,99.216 189.0,101.198 205.86,101.198 222.719,101.198 239.579,101.198 256.439,101.198 273.299,101.198 290.158,101.198 307.018,101.198 307.018,144.802 290.158,144.802 273.299,144.802 256.439,144.802 239.579,144.802 222.719,144.802 205.86,144.802 189.0,144.802 172.14,146.784 155.281,146.784 138.421,146.784 121.561,148.766 104.701,152.73 70.982,190.387 "
+    fill="#6f4582" fill-opacity="0.12"/>
+<path d="M70.982,55.613 104.701,93.27 121.561,97.234 138.421,99.216 155.281,99.216 172.14,99.216 189.0,101.198 205.86,101.198 222.719,101.198 239.579,101.198 256.439,101.198 273.299,101.198 290.158,101.198 307.018,101.198 " fill="none"
+    stroke="#6f4582" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,190.387 104.701,152.73 121.561,148.766 138.421,146.784 155.281,146.784 172.14,146.784 189.0,144.802 205.86,144.802 222.719,144.802 239.579,144.802 256.439,144.802 273.299,144.802 290.158,144.802 307.018,144.802 " fill="none"
+    stroke="#6f4582" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M121.561 35v5 M121.561 211v-5" stroke="currentColor"/>
+  <text x="121.561" y="229">2</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">4</text>
+  <path d="M256.439 35v5 M256.439 211v-5" stroke="currentColor"/>
+  <text x="256.439" y="229">6</text>
+  <path d="M58 202.279h5 M320 202.279h-5" stroke="currentColor"/>
+  <text x="51" y="207.079" class="ordinate">−0.04</text>
+  <path d="M58 162.64h5 M320 162.64h-5" stroke="currentColor"/>
+  <text x="51" y="167.44" class="ordinate">−0.02</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 83.36h5 M320 83.36h-5" stroke="currentColor"/>
+  <text x="51" y="88.16" class="ordinate">0.02</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">0.04</text>
+  <text x="189" y="254" class="abscissa">T (K)</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="160 161 162 163 164 165 166 167 168 169 170" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="138.421" cy="121.029" r="1.45" fill="#163d65" stroke="none"/><circle cx="155.281" cy="122.632" r="1.45" fill="#163d65" stroke="none"/><circle cx="172.14" cy="119.332" r="1.45" fill="#163d65" stroke="none"/><circle cx="189.0" cy="122.046" r="1.45" fill="#163d65" stroke="none"/><circle cx="205.86" cy="122.66" r="1.45" fill="#163d65" stroke="none"/><circle cx="222.719" cy="120.283" r="1.45" fill="#163d65" stroke="none"/><circle cx="239.579" cy="123.079" r="1.45" fill="#163d65" stroke="none"/><circle cx="256.439" cy="124.742" r="1.45" fill="#163d65" stroke="none"/><circle cx="273.299" cy="123.431" r="1.45" fill="#163d65" stroke="none"/><circle cx="290.158" cy="125.02" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="128.167" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="171 172 173 174 175 176 177 178 179 180 181 182 183" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="87.842" cy="127.877" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="121.561" cy="124.641" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="138.421" cy="125.771" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="155.281" cy="117.912" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="172.14" cy="118.36" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="189.0" cy="123.07" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="205.86" cy="121.551" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="222.719" cy="120.949" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="239.579" cy="123.394" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="256.439" cy="122.777" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="273.299" cy="125.427" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="290.158" cy="123.174" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="307.018" cy="123.883" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <g data-lines="184 185 186 187 188 189 190 191" stroke="#176853" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="130.971" r="1.45" fill="#176853" stroke="none"/><circle cx="155.281" cy="120.451" r="1.45" fill="#176853" stroke="none"/><circle cx="189.0" cy="120.596" r="1.45" fill="#176853" stroke="none"/><circle cx="205.86" cy="125.928" r="1.45" fill="#176853" stroke="none"/><circle cx="222.719" cy="123.572" r="1.45" fill="#176853" stroke="none"/><circle cx="239.579" cy="124.84" r="1.45" fill="#176853" stroke="none"/><circle cx="256.439" cy="127.016" r="1.45" fill="#176853" stroke="none"/><circle cx="273.299" cy="125.001" r="1.45" fill="#176853" stroke="none"/>  </g>
+  <g data-lines="192 193 194 195 196 197 198 199 200 201 202 203 204 205" stroke="#6f4582" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="125.877" r="1.45" fill="#6f4582" stroke="none"/><circle cx="104.701" cy="122.818" r="1.45" fill="#6f4582" stroke="none"/><circle cx="121.561" cy="124.481" r="1.45" fill="#6f4582" stroke="none"/><circle cx="138.421" cy="124.267" r="1.45" fill="#6f4582" stroke="none"/><circle cx="155.281" cy="122.865" r="1.45" fill="#6f4582" stroke="none"/><circle cx="172.14" cy="122.361" r="1.45" fill="#6f4582" stroke="none"/><circle cx="189.0" cy="124.373" r="1.45" fill="#6f4582" stroke="none"/><circle cx="205.86" cy="125.255" r="1.45" fill="#6f4582" stroke="none"/><circle cx="222.719" cy="124.2" r="1.45" fill="#6f4582" stroke="none"/><circle cx="239.579" cy="124.702" r="1.45" fill="#6f4582" stroke="none"/><circle cx="256.439" cy="122.695" r="1.45" fill="#6f4582" stroke="none"/><circle cx="273.299" cy="127.332" r="1.45" fill="#6f4582" stroke="none"/><circle cx="290.158" cy="123.05" r="1.45" fill="#6f4582" stroke="none"/><circle cx="307.018" cy="125.809" r="1.45" fill="#6f4582" stroke="none"/>  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>H = 0 T · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>H = 5 T · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#176853" stroke-width="1.55" stroke-dasharray="2 2.6"/></svg>H = 6.6 T · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#6f4582" stroke-width="1.55" stroke-dasharray="8 3 2 3"/></svg>H = 7.5 T · Order 3</span>
+</div>
+  <figcaption>Fig. 3 · Specific heat of the ladder in J/(K mol Cu) against T in K. Comparison allowance on the difference plot (±0.011 to ±0.04).</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-206">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against T/J₀">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M60.413 35v5 M60.413 211v-5" stroke="currentColor"/>
+  <text x="60.413" y="229">0</text>
+  <path d="M130.872 35v5 M130.872 211v-5" stroke="currentColor"/>
+  <text x="130.872" y="229">0.2</text>
+  <path d="M201.33 35v5 M201.33 211v-5" stroke="currentColor"/>
+  <text x="201.33" y="229">0.4</text>
+  <path d="M271.789 35v5 M271.789 211v-5" stroke="currentColor"/>
+  <text x="271.789" y="229">0.6</text>
+  <path d="M58 205.99h5 M320 205.99h-5" stroke="currentColor"/>
+  <text x="51" y="210.79" class="ordinate">0</text>
+  <path d="M58 147.085h5 M320 147.085h-5" stroke="currentColor"/>
+  <text x="51" y="151.885" class="ordinate">0.1</text>
+  <path d="M58 88.18h5 M320 88.18h-5" stroke="currentColor"/>
+  <text x="51" y="92.98" class="ordinate">0.2</text>
+  <text x="189" y="254" class="abscissa">T/J₀</text>
+  <g data-lines="206 207 208 209 210 211 212 213 214 215 216 217 218 219 220" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.279 78.028,171.413 88.597,123.877 95.642,105.439 113.257,84.881 130.872,71.863 148.486,58.904 166.101,48.979 183.716,43.907 201.33,44.178 218.945,48.407 236.559,55.122 254.174,63.192 271.789,71.793 307.018,88.952 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="221 222 223 224 225 226 227 228 229 230 231 232 233" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,168.644 78.028,132.889 88.597,116.337 113.257,110.275 130.872,103.578 148.486,92.068 166.101,80.77 183.716,72.6 201.33,68.612 218.945,68.082 236.559,70.167 254.174,74.284 271.789,79.821 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="234 235 236 237 238 239 240 241 242 243 244 245 246" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="70.982,145.023 88.597,121.933 95.642,118.864 113.257,120.295 130.872,113.71 148.486,101.61 166.101,89.535 183.716,80.452 201.33,75.309 218.945,73.619 236.559,74.708 254.174,77.942 271.789,82.354 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against T/J₀">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Value</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M60.413 35v5 M60.413 211v-5" stroke="currentColor"/>
+  <text x="60.413" y="229">0</text>
+  <path d="M130.872 35v5 M130.872 211v-5" stroke="currentColor"/>
+  <text x="130.872" y="229">0.2</text>
+  <path d="M201.33 35v5 M201.33 211v-5" stroke="currentColor"/>
+  <text x="201.33" y="229">0.4</text>
+  <path d="M271.789 35v5 M271.789 211v-5" stroke="currentColor"/>
+  <text x="271.789" y="229">0.6</text>
+  <path d="M58 205.99h5 M320 205.99h-5" stroke="currentColor"/>
+  <text x="51" y="210.79" class="ordinate">0</text>
+  <path d="M58 147.085h5 M320 147.085h-5" stroke="currentColor"/>
+  <text x="51" y="151.885" class="ordinate">0.1</text>
+  <path d="M58 88.18h5 M320 88.18h-5" stroke="currentColor"/>
+  <text x="51" y="92.98" class="ordinate">0.2</text>
+  <text x="189" y="254" class="abscissa">T/J₀</text>
+  <g data-lines="206 207 208 209 210 211 212 213 214 215 216 217 218 219 220" stroke="#163d65" stroke-width="1.55" fill="none">
+    <polyline points="70.982,202.065 78.028,171.217 88.597,123.157 95.642,105.135 113.257,84.89 130.872,71.724 148.486,58.785 166.101,48.863 183.716,43.85 201.33,43.721 218.945,47.44 236.559,53.756 254.174,61.585 271.789,70.121 307.018,87.332 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="221 222 223 224 225 226 227 228 229 230 231 232 233" stroke="#a73f1b" stroke-width="1.55" fill="none">
+    <polyline points="70.982,168.014 78.028,132.478 88.597,116.312 113.257,110.206 130.872,103.421 148.486,91.805 166.101,80.604 183.716,72.624 201.33,68.581 218.945,68.081 236.559,70.319 254.174,74.465 271.789,79.816 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+  <g data-lines="234 235 236 237 238 239 240 241 242 243 244 245 246" stroke="#176853" stroke-width="1.55" fill="none">
+    <polyline points="70.982,144.369 88.597,121.882 95.642,118.88 113.257,120.034 130.872,113.426 148.486,101.362 166.101,89.424 183.716,80.474 201.33,75.312 218.945,73.653 236.559,74.781 254.174,77.923 271.789,82.399 " stroke-linejoin="round" stroke-dasharray="2 2.6"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against T/J₀">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Value)</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,101.293 78.028,77.698 88.597,95.63 95.642,104.124 113.257,112.618 130.872,113.562 148.486,113.562 166.101,114.6 183.716,115.261 201.33,115.355 218.945,114.883 236.559,114.789 254.174,114.317 271.789,114.317 307.018,114.506 307.018,131.494 271.789,131.683 254.174,131.683 236.559,131.211 218.945,131.117 201.33,130.645 183.716,130.739 166.101,131.4 148.486,132.438 130.872,132.438 113.257,133.382 95.642,141.876 88.597,150.37 78.028,168.302 70.982,144.707 "
+    fill="#163d65" fill-opacity="0.12"/>
+<path d="M70.982,101.293 78.028,77.698 88.597,95.63 95.642,104.124 113.257,112.618 130.872,113.562 148.486,113.562 166.101,114.6 183.716,115.261 201.33,115.355 218.945,114.883 236.559,114.789 254.174,114.317 271.789,114.317 307.018,114.506 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,144.707 78.028,168.302 88.597,150.37 95.642,141.876 113.257,133.382 130.872,132.438 148.486,132.438 166.101,131.4 183.716,130.739 201.33,130.645 218.945,131.117 236.559,131.211 254.174,131.683 271.789,131.683 307.018,131.494 " fill="none"
+    stroke="#163d65" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,43.721 78.028,105.068 88.597,112.618 113.257,115.355 130.872,113.751 148.486,112.618 166.101,114.034 183.716,114.6 201.33,115.261 218.945,115.45 236.559,115.166 254.174,115.072 271.789,114.978 271.789,131.022 254.174,130.928 236.559,130.834 218.945,130.55 201.33,130.739 183.716,131.4 166.101,131.966 148.486,133.382 130.872,132.249 113.257,130.645 88.597,133.382 78.028,140.932 70.982,202.279 "
+    fill="#a73f1b" fill-opacity="0.12"/>
+<path d="M70.982,43.721 78.028,105.068 88.597,112.618 113.257,115.355 130.872,113.751 148.486,112.618 166.101,114.034 183.716,114.6 201.33,115.261 218.945,115.45 236.559,115.166 254.174,115.072 271.789,114.978 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 78.028,140.932 88.597,133.382 113.257,130.645 130.872,132.249 148.486,133.382 166.101,131.966 183.716,131.4 201.33,130.739 218.945,130.55 236.559,130.834 254.174,130.928 271.789,131.022 " fill="none"
+    stroke="#a73f1b" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,66.372 88.597,111.674 95.642,115.355 113.257,115.45 130.872,113.845 148.486,112.618 166.101,113.562 183.716,114.789 201.33,115.261 218.945,115.45 236.559,115.355 254.174,115.166 271.789,114.978 271.789,131.022 254.174,130.834 236.559,130.645 218.945,130.55 201.33,130.739 183.716,131.211 166.101,132.438 148.486,133.382 130.872,132.155 113.257,130.55 95.642,130.645 88.597,134.326 70.982,179.628 "
+    fill="#176853" fill-opacity="0.12"/>
+<path d="M70.982,66.372 88.597,111.674 95.642,115.355 113.257,115.45 130.872,113.845 148.486,112.618 166.101,113.562 183.716,114.789 201.33,115.261 218.945,115.45 236.559,115.355 254.174,115.166 271.789,114.978 " fill="none"
+    stroke="#176853" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,179.628 88.597,134.326 95.642,130.645 113.257,130.55 130.872,132.155 148.486,133.382 166.101,132.438 183.716,131.211 201.33,130.739 218.945,130.55 236.559,130.645 254.174,130.834 271.789,131.022 " fill="none"
+    stroke="#176853" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M60.413 35v5 M60.413 211v-5" stroke="currentColor"/>
+  <text x="60.413" y="229">0</text>
+  <path d="M130.872 35v5 M130.872 211v-5" stroke="currentColor"/>
+  <text x="130.872" y="229">0.2</text>
+  <path d="M201.33 35v5 M201.33 211v-5" stroke="currentColor"/>
+  <text x="201.33" y="229">0.4</text>
+  <path d="M271.789 35v5 M271.789 211v-5" stroke="currentColor"/>
+  <text x="271.789" y="229">0.6</text>
+  <path d="M58 170.19h5 M320 170.19h-5" stroke="currentColor"/>
+  <text x="51" y="174.99" class="ordinate">−5</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 75.81h5 M320 75.81h-5" stroke="currentColor"/>
+  <text x="51" y="80.61" class="ordinate">5</text>
+<text x="32" y="28">×10<tspan dy="-5" font-size="11">-3</tspan></text>  <text x="189" y="254" class="abscissa">T/J₀</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="206 207 208 209 210 211 212 213 214 215 216 217 218 219 220" stroke="#163d65" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="119.574" r="1.45" fill="#163d65" stroke="none"/><circle cx="78.028" cy="119.864" r="1.45" fill="#163d65" stroke="none"/><circle cx="88.597" cy="111.476" r="1.45" fill="#163d65" stroke="none"/><circle cx="95.642" cy="118.129" r="1.45" fill="#163d65" stroke="none"/><circle cx="113.257" cy="123.141" r="1.45" fill="#163d65" stroke="none"/><circle cx="130.872" cy="120.773" r="1.45" fill="#163d65" stroke="none"/><circle cx="148.486" cy="121.098" r="1.45" fill="#163d65" stroke="none"/><circle cx="166.101" cy="121.147" r="1.45" fill="#163d65" stroke="none"/><circle cx="183.716" cy="122.085" r="1.45" fill="#163d65" stroke="none"/><circle cx="201.33" cy="115.675" r="1.45" fill="#163d65" stroke="none"/><circle cx="218.945" cy="107.506" r="1.45" fill="#163d65" stroke="none"/><circle cx="236.559" cy="101.109" r="1.45" fill="#163d65" stroke="none"/><circle cx="254.174" cy="97.245" r="1.45" fill="#163d65" stroke="none"/><circle cx="271.789" cy="96.218" r="1.45" fill="#163d65" stroke="none"/><circle cx="307.018" cy="97.045" r="1.45" fill="#163d65" stroke="none"/>  </g>
+  <g data-lines="221 222 223 224 225 226 227 228 229 230 231 232 233" stroke="#a73f1b" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="112.891" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="78.028" cy="116.409" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="88.597" cy="122.612" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="113.257" cy="121.89" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="130.872" cy="120.488" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="148.486" cy="118.782" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="166.101" cy="120.341" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="183.716" cy="123.396" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="201.33" cy="122.515" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="218.945" cy="122.984" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="236.559" cy="125.434" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="254.174" cy="125.887" r="1.45" fill="#a73f1b" stroke="none"/><circle cx="271.789" cy="122.909" r="1.45" fill="#a73f1b" stroke="none"/>  </g>
+  <g data-lines="234 235 236 237 238 239 240 241 242 243 244 245 246" stroke="#176853" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="112.513" r="1.45" fill="#176853" stroke="none"/><circle cx="88.597" cy="122.192" r="1.45" fill="#176853" stroke="none"/><circle cx="95.642" cy="123.261" r="1.45" fill="#176853" stroke="none"/><circle cx="113.257" cy="118.822" r="1.45" fill="#176853" stroke="none"/><circle cx="130.872" cy="118.45" r="1.45" fill="#176853" stroke="none"/><circle cx="148.486" cy="119.021" r="1.45" fill="#176853" stroke="none"/><circle cx="166.101" cy="121.23" r="1.45" fill="#176853" stroke="none"/><circle cx="183.716" cy="123.357" r="1.45" fill="#176853" stroke="none"/><circle cx="201.33" cy="123.048" r="1.45" fill="#176853" stroke="none"/><circle cx="218.945" cy="123.542" r="1.45" fill="#176853" stroke="none"/><circle cx="236.559" cy="124.169" r="1.45" fill="#176853" stroke="none"/><circle cx="254.174" cy="122.686" r="1.45" fill="#176853" stroke="none"/><circle cx="271.789" cy="123.723" r="1.45" fill="#176853" stroke="none"/>  </g>
+  <path aria-label="5 outside allowance" d="M218.945,107.506m-2,-2l4,4m-4,0l4,-4M236.559,101.109m-2,-2l4,4m-4,0l4,-4M254.174,97.245m-2,-2l4,4m-4,0l4,-4M271.789,96.218m-2,-2l4,4m-4,0l4,-4M307.018,97.045m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#163d65" stroke-width="1.55" /></svg>h = 0.7 J₀ · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#a73f1b" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>h = 0.8 J₀ · Order 3</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#176853" stroke-width="1.55" stroke-dasharray="2 2.6"/></svg>h = 0.83 J₀ · Order 3</span>
+</div>
+  <figcaption>Fig. 4 · Specific heat of the bilayer per spin. Comparison allowance on the difference plot (±0.0008 to ±0.0084). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+  </section>
+  <section class="pilot-block" id="tables">
+    <h2>Table comparisons</h2>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
+  <figcaption>Eq. (6) · Free energy per spin. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Eq. (6) · Free energy per spin">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2-row-2" data-row="2"><td>ladder, h = 0, T = 0.1</td><td>0</td><td>−0.3750068095<span class="fine">257</span></td><td>−0.3750068095<span class="fine">257469</span></td><td>−4.6907 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-3" data-row="3"><td>ladder, h = 0, T = 0.1</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-4" data-row="4"><td>ladder, h = 0, T = 0.1</td><td>2</td><td>−0.1876191539<span class="fine">499</span></td><td>−0.1876191539<span class="fine">4991954</span></td><td>−1.954 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-5" data-row="5"><td>ladder, h = 0, T = 0.1</td><td>3</td><td>−0.0937244765<span class="fine">7777</span></td><td>−0.0937244765<span class="fine">7776711</span></td><td>2.8866 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-6" data-row="6"><td>ladder, h = 0, T = 0.5</td><td>0</td><td>−0.4601882384<span class="fine">783</span></td><td>−0.4601882384<span class="fine">782828</span></td><td>1.7208 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-7" data-row="7"><td>ladder, h = 0, T = 0.5</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-8" data-row="8"><td>ladder, h = 0, T = 0.5</td><td>2</td><td>−0.1583531125<span class="fine">76</span></td><td>−0.1583531125<span class="fine">7602444</span></td><td>−2.4453 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-9" data-row="9"><td>ladder, h = 0, T = 0.5</td><td>3</td><td>−0.0453971433<span class="fine">3232</span></td><td>−0.0453971433<span class="fine">32319846</span></td><td>1.5266 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-10" data-row="10"><td>ladder, h = 0, T = 1</td><td>0</td><td>−0.7468341903<span class="fine">143</span></td><td>−0.7468341903<span class="fine">143396</span></td><td>−3.9635 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-11" data-row="11"><td>ladder, h = 0, T = 1</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-12" data-row="12"><td>ladder, h = 0, T = 1</td><td>2</td><td>−0.0907467095<span class="fine">8792</span></td><td>−0.0907467095<span class="fine">8792279</span></td><td>−2.7894 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-13" data-row="13"><td>ladder, h = 0, T = 1</td><td>3</td><td>−0.0144951734<span class="fine">1642</span></td><td>−0.0144951734<span class="fine">16420312</span></td><td>−3.1225 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-14" data-row="14"><td>ladder, h = 0.5, T = 0.1</td><td>0</td><td>−0.3753380373<span class="fine">694</span></td><td>−0.3753380373<span class="fine">6941673</span></td><td>−1.6709 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-15" data-row="15"><td>ladder, h = 0.5, T = 0.1</td><td>1</td><td>1.11965<span class="fine">2990236</span> × 10<sup>−5</sup></td><td>1.11965<span class="fine">29902355847</span> × 10<sup>−5</sup></td><td>−4.1538 × 10<sup>−18</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-16" data-row="16"><td>ladder, h = 0.5, T = 0.1</td><td>2</td><td>−0.1933762137<span class="fine">298</span></td><td>−0.1933762137<span class="fine">2978323</span></td><td>1.6764 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-17" data-row="17"><td>ladder, h = 0.5, T = 0.1</td><td>3</td><td>−0.0922942309<span class="fine">123</span></td><td>−0.0922942309<span class="fine">1229524</span></td><td>4.7601 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-18" data-row="18"><td>ladder, h = 0.5, T = 0.5</td><td>0</td><td>−0.4850474246<span class="fine">403</span></td><td>−0.4850474246<span class="fine">402988</span></td><td>1.1657 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-19" data-row="19"><td>ladder, h = 0.5, T = 0.5</td><td>1</td><td>0.0104882397<span class="fine">4312</span></td><td>0.0104882397<span class="fine">43115349</span></td><td>−4.6508 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-20" data-row="20"><td>ladder, h = 0.5, T = 0.5</td><td>2</td><td>−0.1544987012<span class="fine">514</span></td><td>−0.1544987012<span class="fine">5136045</span></td><td>3.9552 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-21" data-row="21"><td>ladder, h = 0.5, T = 0.5</td><td>3</td><td>−0.0437999495<span class="fine">5702</span></td><td>−0.0437999495<span class="fine">5701816</span></td><td>1.8388 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-22" data-row="22"><td>ladder, h = 0.5, T = 1</td><td>0</td><td>−0.7686693358<span class="fine">492</span></td><td>−0.7686693358<span class="fine">491647</span></td><td>3.5305 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-23" data-row="23"><td>ladder, h = 0.5, T = 1</td><td>1</td><td>0.0076097725<span class="fine">54333</span></td><td>0.0076097725<span class="fine">54332666</span></td><td>−3.348 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-24" data-row="24"><td>ladder, h = 0.5, T = 1</td><td>2</td><td>−0.0896470678<span class="fine">7125</span></td><td>−0.0896470678<span class="fine">7124907</span></td><td>9.2981 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-25" data-row="25"><td>ladder, h = 0.5, T = 1</td><td>3</td><td>−0.0149092654<span class="fine">5297</span></td><td>−0.0149092654<span class="fine">52973516</span></td><td>−3.5163 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-26" data-row="26"><td>ladder, h = 0.83, T = 0.1</td><td>0</td><td>−0.3833912212<span class="fine">703</span></td><td>−0.3833912212<span class="fine">7032876</span></td><td>−2.8755 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-27" data-row="27"><td>ladder, h = 0.83, T = 0.1</td><td>1</td><td>0.0059644207<span class="fine">54915</span></td><td>0.0059644207<span class="fine">54914963</span></td><td>−3.7297 × 10<sup>−17</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-28" data-row="28"><td>ladder, h = 0.83, T = 0.1</td><td>2</td><td>−0.3157816615<span class="fine">945</span></td><td>−0.3157816615<span class="fine">9452326</span></td><td>−2.3259 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-29" data-row="29"><td>ladder, h = 0.83, T = 0.1</td><td>3</td><td>−0.0031555255<span class="fine">18737</span></td><td>−0.0031555255<span class="fine">187374434</span></td><td>−4.4322 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-30" data-row="30"><td>ladder, h = 0.83, T = 0.5</td><td>0</td><td>−0.5318637477<span class="fine">141</span></td><td>−0.5318637477<span class="fine">140692</span></td><td>3.0864 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-31" data-row="31"><td>ladder, h = 0.83, T = 0.5</td><td>1</td><td>0.0335456052<span class="fine">5543</span></td><td>0.0335456052<span class="fine">5542764</span></td><td>−2.3662 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-32" data-row="32"><td>ladder, h = 0.83, T = 0.5</td><td>2</td><td>−0.1502559757<span class="fine">407</span></td><td>−0.1502559757<span class="fine">4066696</span></td><td>3.3029 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-33" data-row="33"><td>ladder, h = 0.83, T = 0.5</td><td>3</td><td>−0.0442098651<span class="fine">1493</span></td><td>−0.0442098651<span class="fine">1493001</span></td><td>−1.3878 × 10<sup>−17</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-34" data-row="34"><td>ladder, h = 0.83, T = 1</td><td>0</td><td>−0.8068578504<span class="fine">261</span></td><td>−0.8068578504<span class="fine">260997</span></td><td>3.3307 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-35" data-row="35"><td>ladder, h = 0.83, T = 1</td><td>1</td><td>0.0207437347<span class="fine">9178</span></td><td>0.0207437347<span class="fine">91781425</span></td><td>1.4259 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-36" data-row="36"><td>ladder, h = 0.83, T = 1</td><td>2</td><td>−0.0878171750<span class="fine">5699</span></td><td>−0.0878171750<span class="fine">5698504</span></td><td>4.9544 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-37" data-row="37"><td>ladder, h = 0.83, T = 1</td><td>3</td><td>−0.0155754330<span class="fine">5936</span></td><td>−0.0155754330<span class="fine">59364869</span></td><td>−4.8694 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-38" data-row="38"><td>bilayer, h = 0, T = 0.1</td><td>0</td><td>−0.3750068095<span class="fine">257</span></td><td>−0.3750068095<span class="fine">257469</span></td><td>−4.6907 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-39" data-row="39"><td>bilayer, h = 0, T = 0.1</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-40" data-row="40"><td>bilayer, h = 0, T = 0.1</td><td>2</td><td>−0.3752383078<span class="fine">998</span></td><td>−0.3752383078<span class="fine">998391</span></td><td>−3.908 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-41" data-row="41"><td>bilayer, h = 0, T = 0.1</td><td>3</td><td>−0.1874489531<span class="fine">555</span></td><td>−0.1874489531<span class="fine">5553423</span></td><td>−3.4223 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-42" data-row="42"><td>bilayer, h = 0, T = 0.5</td><td>0</td><td>−0.4601882384<span class="fine">783</span></td><td>−0.4601882384<span class="fine">782828</span></td><td>1.7208 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-43" data-row="43"><td>bilayer, h = 0, T = 0.5</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-44" data-row="44"><td>bilayer, h = 0, T = 0.5</td><td>2</td><td>−0.3167062251<span class="fine">52</span></td><td>−0.3167062251<span class="fine">520489</span></td><td>−4.8905 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-45" data-row="45"><td>bilayer, h = 0, T = 0.5</td><td>3</td><td>−0.0907942866<span class="fine">6464</span></td><td>−0.0907942866<span class="fine">6463969</span></td><td>3.0531 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-46" data-row="46"><td>bilayer, h = 0, T = 1</td><td>0</td><td>−0.7468341903<span class="fine">143</span></td><td>−0.7468341903<span class="fine">143396</span></td><td>−3.9635 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-47" data-row="47"><td>bilayer, h = 0, T = 1</td><td>1</td><td>0</td><td>0.0</td><td>0</td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-48" data-row="48"><td>bilayer, h = 0, T = 1</td><td>2</td><td>−0.1814934191<span class="fine">758</span></td><td>−0.1814934191<span class="fine">7584558</span></td><td>−4.5575 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-49" data-row="49"><td>bilayer, h = 0, T = 1</td><td>3</td><td>−0.0289903468<span class="fine">3284</span></td><td>−0.0289903468<span class="fine">32840623</span></td><td>−6.245 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-50" data-row="50"><td>bilayer, h = 0.5, T = 0.1</td><td>0</td><td>−0.3753380373<span class="fine">694</span></td><td>−0.3753380373<span class="fine">6941673</span></td><td>−1.6709 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-51" data-row="51"><td>bilayer, h = 0.5, T = 0.1</td><td>1</td><td>2.23930<span class="fine">5980471</span> × 10<sup>−5</sup></td><td>2.23930<span class="fine">59804711693</span> × 10<sup>−5</sup></td><td>1.6941 × 10<sup>−18</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-52" data-row="52"><td>bilayer, h = 0.5, T = 0.1</td><td>2</td><td>−0.3867539161<span class="fine">647</span></td><td>−0.3867539161<span class="fine">64694</span></td><td>5.9952 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-53" data-row="53"><td>bilayer, h = 0.5, T = 0.1</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.18381<span class="differs">503</span>4<span class="differs">7</span><span class="fine">083</span></td><td>−0.18381<u>498</u>4<u>5</u><span class="fine">6337916</span></td><td>5.0145 × 10<sup>−8</sup></td><td>1 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-54" data-row="54"><td>bilayer, h = 0.5, T = 0.5</td><td>0</td><td>−0.4850474246<span class="fine">403</span></td><td>−0.4850474246<span class="fine">402988</span></td><td>1.1657 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-55" data-row="55"><td>bilayer, h = 0.5, T = 0.5</td><td>1</td><td>0.0209764794<span class="fine">8623</span></td><td>0.0209764794<span class="fine">86230697</span></td><td>6.9736 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-56" data-row="56"><td>bilayer, h = 0.5, T = 0.5</td><td>2</td><td>−0.3185202401<span class="fine">529</span></td><td>−0.3185202401<span class="fine">5290675</span></td><td>−6.7724 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-57" data-row="57"><td>bilayer, h = 0.5, T = 0.5</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.0<span class="differs">9020</span>02<span class="differs">767</span><span class="fine">6416</span></td><td>−0.0<u>8844</u>02<u>259</u><span class="fine">9761255</span></td><td>0.0017601</td><td>1 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-58" data-row="58"><td>bilayer, h = 0.5, T = 1</td><td>0</td><td>−0.7686693358<span class="fine">492</span></td><td>−0.7686693358<span class="fine">491647</span></td><td>3.5305 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-59" data-row="59"><td>bilayer, h = 0.5, T = 1</td><td>1</td><td>0.0152195451<span class="fine">0867</span></td><td>0.0152195451<span class="fine">08665331</span></td><td>−4.6681 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-60" data-row="60"><td>bilayer, h = 0.5, T = 1</td><td>2</td><td>−0.1845768638<span class="fine">75</span></td><td>−0.1845768638<span class="fine">749978</span></td><td>2.1927 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-61" data-row="61"><td>bilayer, h = 0.5, T = 1</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.029<span class="differs">7118761</span><span class="fine">9767</span></td><td>−0.029<u>4802416</u><span class="fine">44360087</span></td><td>2.3163 × 10<sup>−4</sup></td><td>1 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-62" data-row="62"><td>bilayer, h = 0.83, T = 0.1</td><td>0</td><td>−0.3833912212<span class="fine">703</span></td><td>−0.3833912212<span class="fine">7032876</span></td><td>−2.8755 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-63" data-row="63"><td>bilayer, h = 0.83, T = 0.1</td><td>1</td><td>0.0119288415<span class="fine">0983</span></td><td>0.0119288415<span class="fine">09829926</span></td><td>−7.4593 × 10<sup>−17</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-64" data-row="64"><td>bilayer, h = 0.83, T = 0.1</td><td>2</td><td>−0.6471425883<span class="fine">229</span></td><td>−0.6471425883<span class="fine">229313</span></td><td>−3.1308 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-65" data-row="65"><td>bilayer, h = 0.83, T = 0.1</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.3<span class="differs">2321</span>7<span class="differs">576</span>9<span class="fine">331</span></td><td>0.3<u>3744</u>7<u>302</u>9<span class="fine">097467</span></td><td>0.01423</td><td>1 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-66" data-row="66"><td>bilayer, h = 0.83, T = 0.5</td><td>0</td><td>−0.5318637477<span class="fine">141</span></td><td>−0.5318637477<span class="fine">140692</span></td><td>3.0864 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-67" data-row="67"><td>bilayer, h = 0.83, T = 0.5</td><td>1</td><td>0.0670912105<span class="fine">1086</span></td><td>0.0670912105<span class="fine">1085527</span></td><td>−4.7323 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-68" data-row="68"><td>bilayer, h = 0.83, T = 0.5</td><td>2</td><td>−0.3353465753<span class="fine">975</span></td><td>−0.3353465753<span class="fine">974952</span></td><td>4.8295 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-69" data-row="69"><td>bilayer, h = 0.83, T = 0.5</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.0<span class="differs">98</span>2<span class="differs">122903</span><span class="fine">6201</span></td><td>−0.0<u>80</u>2<u>073682</u><span class="fine">5075818</span></td><td>0.018005</td><td>1 × 10<sup>−10</sup></td><td>✗</td></tr>
+  <tr id="table-2-row-70" data-row="70"><td>bilayer, h = 0.83, T = 1</td><td>0</td><td>−0.8068578504<span class="fine">261</span></td><td>−0.8068578504<span class="fine">260997</span></td><td>3.3307 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-71" data-row="71"><td>bilayer, h = 0.83, T = 1</td><td>1</td><td>0.0414874695<span class="fine">8356</span></td><td>0.0414874695<span class="fine">8356285</span></td><td>2.8519 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-72" data-row="72"><td>bilayer, h = 0.83, T = 1</td><td>2</td><td>−0.1897540766<span class="fine">05</span></td><td>−0.1897540766<span class="fine">0503343</span></td><td>−3.3445 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-2-row-73" data-row="73"><td>bilayer, h = 0.83, T = 1</td><td>3</td><td class="outside-reference" title="Red digits differ from the underlined ones">−0.03<span class="differs">198570</span>5<span class="differs">6</span><span class="fine">5073</span></td><td>−0.03<u>026449</u>5<u>5</u><span class="fine">18278367</span></td><td>0.0017212</td><td>1 × 10<sup>−10</sup></td><td>✗</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="derived">
+    <h2>Dependent checks</h2>
+    <p>These reuse the series above and add no independent comparisons.</p>
+<figure class="paper-table graded" id="table-74">
+  <figcaption>Eq. (6) with the missing term · Free energy per spin.</figcaption>
+  <div class="table-wrap"><table aria-label="Eq. (6) with the missing term · Free energy per spin">
+  <thead><tr><th scope="col">Model</th><th scope="col">Power</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-74-row-74" data-row="74"><td>bilayer, h = 0, T = 0.1</td><td>3</td><td>−0.1874489531<span class="fine">555</span></td><td>−0.1874489531<span class="fine">5553423</span></td><td>−3.4223 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-75" data-row="75"><td>bilayer, h = 0, T = 0.5</td><td>3</td><td>−0.0907942866<span class="fine">6464</span></td><td>−0.0907942866<span class="fine">6463969</span></td><td>3.0531 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-76" data-row="76"><td>bilayer, h = 0, T = 1</td><td>3</td><td>−0.0289903468<span class="fine">3284</span></td><td>−0.0289903468<span class="fine">32840623</span></td><td>−6.245 × 10<sup>−16</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-77" data-row="77"><td>bilayer, h = 0.5, T = 0.1</td><td>3</td><td>−0.1838149845<span class="fine">634</span></td><td>−0.1838149845<span class="fine">6337916</span></td><td>2.0844 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-78" data-row="78"><td>bilayer, h = 0.5, T = 0.5</td><td>3</td><td>−0.0884402259<span class="fine">9761</span></td><td>−0.0884402259<span class="fine">9761255</span></td><td>−2.5396 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-79" data-row="79"><td>bilayer, h = 0.5, T = 1</td><td>3</td><td>−0.0294802416<span class="fine">4436</span></td><td>−0.0294802416<span class="fine">44360087</span></td><td>−8.6736 × 10<sup>−17</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-80" data-row="80"><td>bilayer, h = 0.83, T = 0.1</td><td>3</td><td>0.3374473029<span class="fine">097</span></td><td>0.3374473029<span class="fine">097467</span></td><td>4.674 × 10<sup>−14</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-81" data-row="81"><td>bilayer, h = 0.83, T = 0.5</td><td>3</td><td>−0.0802073682<span class="fine">5076</span></td><td>−0.0802073682<span class="fine">5075818</span></td><td>1.818 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+  <tr id="table-74-row-82" data-row="82"><td>bilayer, h = 0.83, T = 1</td><td>3</td><td>−0.0302644955<span class="fine">1828</span></td><td>−0.0302644955<span class="fine">18278367</span></td><td>1.6341 × 10<sup>−15</sup></td><td>1 × 10<sup>−10</sup></td><td>✓</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="samples">
+    <h2>Figure data</h2>
+<p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-83">
+  <figcaption>Fig. 1 · Susceptibility of the ladder in emu/(mol Cu) against H in T.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1 · Susceptibility of the ladder in emu/(mol Cu) against H in T">
+  <thead><tr><th scope="col">Term</th><th scope="col">Order</th><th scope="col">H (T)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-83-row-83" data-row="83"><td>T = 1.7 K</td><td>3</td><td>0.5</td><td>0.0005<span class="fine">5</span></td><td>0.0005<span class="fine">218584043306758</span></td><td>−2.8142 × 10<sup>−5</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-84" data-row="84"><td>T = 1.7 K</td><td>3</td><td>1</td><td>0.0007<span class="fine">0</span></td><td>0.0006<span class="fine">464154313123638</span></td><td>−5.3585 × 10<sup>−5</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-85" data-row="85"><td>T = 1.7 K</td><td>3</td><td>1.5</td><td>0.0009<span class="fine">3</span></td><td>0.0008<span class="fine">758831250882223</span></td><td>−5.4117 × 10<sup>−5</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-86" data-row="86"><td>T = 1.7 K</td><td>3</td><td>2</td><td>0.0012<span class="fine">5</span></td><td>0.0012<span class="fine">462871335164214</span></td><td>−3.7129 × 10<sup>−6</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-87" data-row="87"><td>T = 1.7 K</td><td>3</td><td>2.5</td><td>0.0018<span class="fine">4</span></td><td>0.0018<span class="fine">146713104425782</span></td><td>−2.5329 × 10<sup>−5</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-88" data-row="88"><td>T = 1.7 K</td><td>3</td><td>3.5</td><td>0.0039<span class="fine">9</span></td><td>0.0039<span class="fine">21195316197978</span></td><td>−6.8805 × 10<sup>−5</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-89" data-row="89"><td>T = 1.7 K</td><td>3</td><td>4</td><td>0.0058<span class="fine">2</span></td><td>0.0057<span class="fine">462639687337926</span></td><td>−7.3736 × 10<sup>−5</sup></td><td>2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-90" data-row="90"><td>T = 1.7 K</td><td>3</td><td>4.5</td><td>0.0083<span class="fine">7</span></td><td>0.0083<span class="fine">55133262426165</span></td><td>−1.4867 × 10<sup>−5</sup></td><td>2.3 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-91" data-row="91"><td>T = 1.7 K</td><td>3</td><td>5</td><td>0.0120<span class="fine">2</span></td><td>0.0119<span class="fine">99599263411225</span></td><td>−2.0401 × 10<sup>−5</sup></td><td>2.5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-92" data-row="92"><td>T = 1.7 K</td><td>3</td><td>5.5</td><td>0.0169<span class="fine">2</span></td><td>0.0169<span class="fine">29240430770504</span></td><td>9.2404 × 10<sup>−6</sup></td><td>2.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-93" data-row="93"><td>T = 1.7 K</td><td>3</td><td>6.5</td><td>0.0310<span class="fine">4</span></td><td>0.0310<span class="fine">74008087300986</span></td><td>3.4008 × 10<sup>−5</sup></td><td>3.7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-94" data-row="94"><td>T = 1.7 K</td><td>3</td><td>7</td><td>0.0399<span class="fine">4</span></td><td>0.0398<span class="fine">6253303899027</span></td><td>−7.7467 × 10<sup>−5</sup></td><td>3.5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-95" data-row="95"><td>T = 1.7 K</td><td>3</td><td>7.5</td><td>0.0490<span class="fine">3</span></td><td>0.0490<span class="fine">4645663981817</span></td><td>1.6457 × 10<sup>−5</sup></td><td>3.8 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-96" data-row="96"><td>T = 6 K</td><td>3</td><td>0.5</td><td>0.0199<span class="fine">6</span></td><td>0.0199<span class="fine">57648924844067</span></td><td>−2.3511 × 10<sup>−6</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-97" data-row="97"><td>T = 6 K</td><td>3</td><td>1</td><td>0.0201<span class="fine">2</span></td><td>0.0201<span class="fine">1922112602136</span></td><td>−7.7887 × 10<sup>−7</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-98" data-row="98"><td>T = 6 K</td><td>3</td><td>2</td><td>0.0207<span class="fine">5</span></td><td>0.0207<span class="fine">50035747319352</span></td><td>3.5747 × 10<sup>−8</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-99" data-row="99"><td>T = 6 K</td><td>3</td><td>2.5</td><td>0.0212<span class="fine">5</span></td><td>0.0212<span class="fine">07024492005476</span></td><td>−4.2976 × 10<sup>−5</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-100" data-row="100"><td>T = 6 K</td><td>3</td><td>3</td><td>0.0218<span class="fine">8</span></td><td>0.0217<span class="fine">47009880625983</span></td><td>−1.3299 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-101" data-row="101"><td>T = 6 K</td><td>3</td><td>3.5</td><td>0.0224<span class="fine">0</span></td><td>0.0223<span class="fine">59191190812755</span></td><td>−4.0809 × 10<sup>−5</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-102" data-row="102"><td>T = 6 K</td><td>3</td><td>4</td><td>0.0231<span class="fine">6</span></td><td>0.0230<span class="fine">31144816268716</span></td><td>−1.2886 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-103" data-row="103"><td>T = 6 K</td><td>3</td><td>4.5</td><td>0.0238<span class="fine">6</span></td><td>0.0237<span class="fine">4902926191236</span></td><td>−1.1097 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-104" data-row="104"><td>T = 6 K</td><td>3</td><td>5</td><td>0.0246<span class="fine">1</span></td><td>0.0244<span class="fine">97836162271667</span></td><td>−1.1216 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-105" data-row="105"><td>T = 6 K</td><td>3</td><td>5.5</td><td>0.0253<span class="fine">7</span></td><td>0.0252<span class="fine">616838385951</span></td><td>−1.0832 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-106" data-row="106"><td>T = 6 K</td><td>3</td><td>6</td><td>0.0261<span class="fine">5</span></td><td>0.0260<span class="fine">2414576396296</span></td><td>−1.2585 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-107" data-row="107"><td>T = 6 K</td><td>3</td><td>6.5</td><td>0.0268<span class="fine">7</span></td><td>0.0267<span class="fine">68602868676713</span></td><td>−1.014 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-108" data-row="108"><td>T = 6 K</td><td>3</td><td>7</td><td>0.0275<span class="fine">8</span></td><td>0.0274<span class="fine">78606616320397</span></td><td>−1.0139 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-83-row-109" data-row="109"><td>T = 6 K</td><td>3</td><td>7.5</td><td>0.0282<span class="fine">4</span></td><td>0.0281<span class="fine">38239589270662</span></td><td>−1.0176 × 10<sup>−4</sup></td><td>1.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table graded" id="table-110">
+  <figcaption>Fig. 2 · Susceptibility of the ladder per spin.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 2 · Susceptibility of the ladder per spin">
+  <thead><tr><th scope="col">Term</th><th scope="col">Order</th><th scope="col">T/J₀</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-110-row-110" data-row="110"><td>h = 0 J₀</td><td>3</td><td>0.15</td><td>0.009<span class="fine">7</span></td><td>0.009<span class="fine">960257400644122</span></td><td>2.6026 × 10<sup>−4</sup></td><td>0.0025</td><td>✓</td></tr>
+  <tr id="table-110-row-111" data-row="111"><td>h = 0 J₀</td><td>3</td><td>0.2</td><td>0.034<span class="fine">2</span></td><td>0.034<span class="fine">83480241311648</span></td><td>6.348 × 10<sup>−4</sup></td><td>0.0034</td><td>✓</td></tr>
+  <tr id="table-110-row-112" data-row="112"><td>h = 0 J₀</td><td>3</td><td>0.25</td><td>0.068<span class="fine">5</span></td><td>0.069<span class="fine">20079344682063</span></td><td>7.0079 × 10<sup>−4</sup></td><td>0.0037</td><td>✓</td></tr>
+  <tr id="table-110-row-113" data-row="113"><td>h = 0 J₀</td><td>3</td><td>0.3</td><td>0.103<span class="fine">1</span></td><td>0.103<span class="fine">55130287289453</span></td><td>4.513 × 10<sup>−4</sup></td><td>0.0035</td><td>✓</td></tr>
+  <tr id="table-110-row-114" data-row="114"><td>h = 0 J₀</td><td>3</td><td>0.35</td><td>0.131<span class="fine">8</span></td><td>0.132<span class="fine">26574284371476</span></td><td>4.6574 × 10<sup>−4</sup></td><td>0.003</td><td>✓</td></tr>
+  <tr id="table-110-row-115" data-row="115"><td>h = 0 J₀</td><td>3</td><td>0.4</td><td>0.153<span class="fine">3</span></td><td>0.153<span class="fine">7379420121634</span></td><td>4.3794 × 10<sup>−4</sup></td><td>0.0026</td><td>✓</td></tr>
+  <tr id="table-110-row-116" data-row="116"><td>h = 0 J₀</td><td>3</td><td>0.45</td><td>0.168<span class="fine">3</span></td><td>0.168<span class="fine">5104073480392</span></td><td>2.1041 × 10<sup>−4</sup></td><td>0.0023</td><td>✓</td></tr>
+  <tr id="table-110-row-117" data-row="117"><td>h = 0 J₀</td><td>3</td><td>0.5</td><td>0.177<span class="fine">7</span></td><td>0.177<span class="fine">85996947228946</span></td><td>1.5997 × 10<sup>−4</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-118" data-row="118"><td>h = 0 J₀</td><td>3</td><td>0.55</td><td>0.182<span class="fine">9</span></td><td>0.183<span class="fine">10566745233994</span></td><td>2.0567 × 10<sup>−4</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-119" data-row="119"><td>h = 0 J₀</td><td>3</td><td>0.6</td><td>0.185<span class="fine">4</span></td><td>0.185<span class="fine">36106322133322</span></td><td>−3.8937 × 10<sup>−5</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-120" data-row="120"><td>h = 0 J₀</td><td>3</td><td>0.7</td><td>0.184<span class="fine">3</span></td><td>0.184<span class="fine">1332928235579</span></td><td>−1.6671 × 10<sup>−4</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-121" data-row="121"><td>h = 0 J₀</td><td>3</td><td>0.8</td><td>0.179<span class="fine">8</span></td><td>0.178<span class="fine">70685715747783</span></td><td>−0.0010931</td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-122" data-row="122"><td>h = 0 J₀</td><td>3</td><td>0.9</td><td>0.171<span class="fine">1</span></td><td>0.171<span class="fine">45652823014168</span></td><td>3.5653 × 10<sup>−4</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-123" data-row="123"><td>h = 0 J₀</td><td>3</td><td>1</td><td>0.162<span class="fine">5</span></td><td>0.163<span class="fine">59461923384344</span></td><td>0.0010946</td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-124" data-row="124"><td>h = 0 J₀</td><td>3</td><td>1.5</td><td>0.127<span class="fine">0</span></td><td>0.128<span class="fine">13791145331135</span></td><td>0.0011379</td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-125" data-row="125"><td>h = 0 J₀</td><td>3</td><td>1.6</td><td>0.121<span class="fine">2</span></td><td>0.122<span class="fine">3956439233852</span></td><td>0.0011956</td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-126" data-row="126"><td>h = 0 J₀</td><td>3</td><td>1.8</td><td>0.110<span class="fine">9</span></td><td>0.112<span class="fine">15977337381969</span></td><td>0.0012598</td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-127" data-row="127"><td>h = 0 J₀</td><td>3</td><td>1.9</td><td>0.106<span class="fine">7</span></td><td>0.107<span class="fine">59970353339934</span></td><td>8.997 × 10<sup>−4</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-128" data-row="128"><td>h = 0.5 J₀</td><td>3</td><td>0.08</td><td>0.021<span class="fine">7</span></td><td>0.022<span class="fine">956286039943794</span></td><td>0.0012563</td><td>0.0053</td><td>✓</td></tr>
+  <tr id="table-110-row-129" data-row="129"><td>h = 0.5 J₀</td><td>3</td><td>0.1</td><td>0.047<span class="fine">6</span></td><td>0.049<span class="fine">65411209889418</span></td><td>0.0020541</td><td>0.0071</td><td>✓</td></tr>
+  <tr id="table-110-row-130" data-row="130"><td>h = 0.5 J₀</td><td>3</td><td>0.15</td><td>0.117<span class="fine">8</span></td><td>0.118<span class="fine">99727816480543</span></td><td>0.0011973</td><td>0.0059</td><td>✓</td></tr>
+  <tr id="table-110-row-131" data-row="131"><td>h = 0.5 J₀</td><td>3</td><td>0.2</td><td>0.163<span class="fine">3</span></td><td>0.164<span class="fine">3193594572911</span></td><td>0.0010194</td><td>0.0033</td><td>✓</td></tr>
+  <tr id="table-110-row-132" data-row="132"><td>h = 0.5 J₀</td><td>3</td><td>0.25</td><td>0.188<span class="fine">0</span></td><td>0.188<span class="fine">2954230958446</span></td><td>2.9542 × 10<sup>−4</sup></td><td>0.0025</td><td>✓</td></tr>
+  <tr id="table-110-row-133" data-row="133"><td>h = 0.5 J₀</td><td>3</td><td>0.3</td><td>0.200<span class="fine">1</span></td><td>0.199<span class="fine">97556202041022</span></td><td>−1.2444 × 10<sup>−4</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-134" data-row="134"><td>h = 0.5 J₀</td><td>3</td><td>0.35</td><td>0.205<span class="fine">0</span></td><td>0.205<span class="fine">12617584060602</span></td><td>1.2618 × 10<sup>−4</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-135" data-row="135"><td>h = 0.5 J₀</td><td>3</td><td>0.4</td><td>0.205<span class="fine">8</span></td><td>0.206<span class="fine">6923310014213</span></td><td>8.9233 × 10<sup>−4</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-136" data-row="136"><td>h = 0.5 J₀</td><td>3</td><td>0.45</td><td>0.205<span class="fine">8</span></td><td>0.206<span class="fine">1172975031126</span></td><td>3.173 × 10<sup>−4</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-137" data-row="137"><td>h = 0.5 J₀</td><td>3</td><td>0.5</td><td>0.204<span class="fine">2</span></td><td>0.204<span class="fine">15281806026836</span></td><td>−4.7182 × 10<sup>−5</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-138" data-row="138"><td>h = 0.5 J₀</td><td>3</td><td>0.55</td><td>0.201<span class="fine">4</span></td><td>0.201<span class="fine">2411540130461</span></td><td>−1.5885 × 10<sup>−4</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-110-row-139" data-row="139"><td>h = 0.5 J₀</td><td>3</td><td>0.6</td><td>0.197<span class="fine">9</span></td><td>0.197<span class="fine">6763369728296</span></td><td>−2.2366 × 10<sup>−4</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-110-row-140" data-row="140"><td>h = 0.7 J₀</td><td>3</td><td>0.05</td><td>0.08<span class="fine">6</span></td><td>0.08<span class="fine">910612174115747</span></td><td>0.0031061</td><td>0.032</td><td>✓</td></tr>
+  <tr id="table-110-row-141" data-row="141"><td>h = 0.7 J₀</td><td>3</td><td>0.08</td><td>0.23<span class="fine">3</span></td><td>0.23<span class="fine">406917529238874</span></td><td>0.0010692</td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-110-row-142" data-row="142"><td>h = 0.7 J₀</td><td>3</td><td>0.1</td><td>0.277<span class="fine">3</span></td><td>0.278<span class="fine">97644230839175</span></td><td>0.0016764</td><td>0.0066</td><td>✓</td></tr>
+  <tr id="table-110-row-143" data-row="143"><td>h = 0.7 J₀</td><td>3</td><td>0.2</td><td>0.304<span class="fine">4</span></td><td>0.304<span class="fine">3245628110967</span></td><td>−7.5437 × 10<sup>−5</sup></td><td>0.0022</td><td>✓</td></tr>
+  <tr id="table-110-row-144" data-row="144"><td>h = 0.7 J₀</td><td>3</td><td>0.25</td><td>0.289<span class="fine">4</span></td><td>0.288<span class="fine">83250336407956</span></td><td>−5.675 × 10<sup>−4</sup></td><td>0.0024</td><td>✓</td></tr>
+  <tr id="table-110-row-145" data-row="145"><td>h = 0.7 J₀</td><td>3</td><td>0.3</td><td>0.272<span class="fine">0</span></td><td>0.271<span class="fine">75207604204143</span></td><td>−2.4792 × 10<sup>−4</sup></td><td>0.0023</td><td>✓</td></tr>
+  <tr id="table-110-row-146" data-row="146"><td>h = 0.7 J₀</td><td>3</td><td>0.35</td><td>0.256<span class="fine">4</span></td><td>0.256<span class="fine">1059592742682</span></td><td>−2.9404 × 10<sup>−4</sup></td><td>0.0023</td><td>✓</td></tr>
+  <tr id="table-110-row-147" data-row="147"><td>h = 0.7 J₀</td><td>3</td><td>0.4</td><td>0.243<span class="fine">3</span></td><td>0.242<span class="fine">6612500649154</span></td><td>−6.3875 × 10<sup>−4</sup></td><td>0.0022</td><td>✓</td></tr>
+  <tr id="table-110-row-148" data-row="148"><td>h = 0.7 J₀</td><td>3</td><td>0.45</td><td>0.232<span class="fine">5</span></td><td>0.231<span class="fine">28298158851207</span></td><td>−0.001217</td><td>0.0022</td><td>✓</td></tr>
+  <tr id="table-110-row-149" data-row="149"><td>h = 0.8 J₀</td><td>3</td><td>0.08</td><td>0.54<span class="fine">5</span></td><td>0.54<span class="fine">25997117236373</span></td><td>−0.0024003</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-110-row-150" data-row="150"><td>h = 0.8 J₀</td><td>3</td><td>0.1</td><td>0.501<span class="fine">9</span></td><td>0.499<span class="fine">52744960794687</span></td><td>−0.0023726</td><td>0.0086</td><td>✓</td></tr>
+  <tr id="table-110-row-151" data-row="151"><td>h = 0.8 J₀</td><td>3</td><td>0.15</td><td>0.427<span class="fine">2</span></td><td>0.426<span class="fine">01801686111657</span></td><td>−0.001182</td><td>0.0056</td><td>✓</td></tr>
+  <tr id="table-110-row-152" data-row="152"><td>h = 0.8 J₀</td><td>3</td><td>0.2</td><td>0.376<span class="fine">3</span></td><td>0.375<span class="fine">19387081024813</span></td><td>−0.0011061</td><td>0.0048</td><td>✓</td></tr>
+  <tr id="table-110-row-153" data-row="153"><td>h = 0.8 J₀</td><td>3</td><td>0.25</td><td>0.336<span class="fine">2</span></td><td>0.335<span class="fine">7392194616171</span></td><td>−4.6078 × 10<sup>−4</sup></td><td>0.0035</td><td>✓</td></tr>
+  <tr id="table-110-row-154" data-row="154"><td>h = 0.8 J₀</td><td>3</td><td>0.3</td><td>0.304<span class="fine">7</span></td><td>0.304<span class="fine">05767618731844</span></td><td>−6.4232 × 10<sup>−4</sup></td><td>0.0032</td><td>✓</td></tr>
+  <tr id="table-110-row-155" data-row="155"><td>h = 0.8 J₀</td><td>3</td><td>0.35</td><td>0.279<span class="fine">5</span></td><td>0.278<span class="fine">6922829431948</span></td><td>−8.0772 × 10<sup>−4</sup></td><td>0.0029</td><td>✓</td></tr>
+  <tr id="table-110-row-156" data-row="156"><td>h = 0.8 J₀</td><td>3</td><td>0.4</td><td>0.259<span class="fine">1</span></td><td>0.258<span class="fine">47891217762947</span></td><td>−6.2109 × 10<sup>−4</sup></td><td>0.0025</td><td>✓</td></tr>
+  <tr id="table-110-row-157" data-row="157"><td>h = 0.8 J₀</td><td>3</td><td>0.45</td><td>0.243<span class="fine">1</span></td><td>0.242<span class="fine">2861998292882</span></td><td>−8.138 × 10<sup>−4</sup></td><td>0.0024</td><td>✓</td></tr>
+  <tr id="table-110-row-158" data-row="158"><td>h = 0.8 J₀</td><td>3</td><td>0.5</td><td>0.229<span class="fine">5</span></td><td>0.229<span class="fine">11492032720027</span></td><td>−3.8508 × 10<sup>−4</sup></td><td>0.0022</td><td>✓</td></tr>
+  <tr id="table-110-row-159" data-row="159"><td>h = 0.8 J₀</td><td>3</td><td>0.55</td><td>0.219<span class="fine">1</span></td><td>0.218<span class="fine">16618986885614</span></td><td>−9.3381 × 10<sup>−4</sup></td><td>0.0021</td><td>✓</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table graded" id="table-160">
+  <figcaption>Fig. 3 · Specific heat of the ladder in J/(K mol Cu) against T in K.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 3 · Specific heat of the ladder in J/(K mol Cu) against T in K">
+  <thead><tr><th scope="col">Term</th><th scope="col">Order</th><th scope="col">T (K)</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-160-row-160" data-row="160"><td>H = 0 T</td><td>3</td><td>2.5</td><td>1.66<span class="fine">3</span></td><td>1.66<span class="fine">39944807072313</span></td><td>9.9448 × 10<sup>−4</sup></td><td>0.036</td><td>✓</td></tr>
+  <tr id="table-160-row-161" data-row="161"><td>H = 0 T</td><td>3</td><td>3</td><td>2.63<span class="fine">9</span></td><td>2.63<span class="fine">9185818279084</span></td><td>1.8582 × 10<sup>−4</sup></td><td>0.033</td><td>✓</td></tr>
+  <tr id="table-160-row-162" data-row="162"><td>H = 0 T</td><td>3</td><td>3.5</td><td>3.42<span class="fine">4</span></td><td>3.42<span class="fine">58508289726164</span></td><td>0.0018508</td><td>0.024</td><td>✓</td></tr>
+  <tr id="table-160-row-163" data-row="163"><td>H = 0 T</td><td>3</td><td>4</td><td>3.92<span class="fine">4</span></td><td>3.92<span class="fine">44812524870816</span></td><td>4.8125 × 10<sup>−4</sup></td><td>0.016</td><td>✓</td></tr>
+  <tr id="table-160-row-164" data-row="164"><td>H = 0 T</td><td>3</td><td>4.5</td><td>4.14<span class="fine">5</span></td><td>4.14<span class="fine">5171367199341</span></td><td>1.7137 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-165" data-row="165"><td>H = 0 T</td><td>3</td><td>5</td><td>4.14<span class="fine">8</span></td><td>4.14<span class="fine">9370708641065</span></td><td>0.0013707</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-166" data-row="166"><td>H = 0 T</td><td>3</td><td>5.5</td><td>4.00<span class="fine">8</span></td><td>4.00<span class="fine">79601286600415</span></td><td>−3.9871 × 10<sup>−5</sup></td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-160-row-167" data-row="167"><td>H = 0 T</td><td>3</td><td>6</td><td>3.78<span class="fine">2</span></td><td>3.78<span class="fine">11211241208773</span></td><td>−8.7888 × 10<sup>−4</sup></td><td>0.014</td><td>✓</td></tr>
+  <tr id="table-160-row-168" data-row="168"><td>H = 0 T</td><td>3</td><td>6.5</td><td>3.51<span class="fine">3</span></td><td>3.51<span class="fine">2782348133559</span></td><td>−2.1765 × 10<sup>−4</sup></td><td>0.014</td><td>✓</td></tr>
+  <tr id="table-160-row-169" data-row="169"><td>H = 0 T</td><td>3</td><td>7</td><td>3.23<span class="fine">3</span></td><td>3.23<span class="fine">1980664286528</span></td><td>−0.0010193</td><td>0.015</td><td>✓</td></tr>
+  <tr id="table-160-row-170" data-row="170"><td>H = 0 T</td><td>3</td><td>7.5</td><td>2.95<span class="fine">9</span></td><td>2.95<span class="fine">6393170554861</span></td><td>−0.0026068</td><td>0.014</td><td>✓</td></tr>
+  <tr id="table-160-row-171" data-row="171"><td>H = 5 T</td><td>3</td><td>1</td><td>0.38<span class="fine">2</span></td><td>0.37<span class="fine">953937321028414</span></td><td>−0.0024606</td><td>0.022</td><td>✓</td></tr>
+  <tr id="table-160-row-172" data-row="172"><td>H = 5 T</td><td>3</td><td>2</td><td>1.60<span class="fine">5</span></td><td>1.60<span class="fine">4172188303008</span></td><td>−8.2781 × 10<sup>−4</sup></td><td>0.018</td><td>✓</td></tr>
+  <tr id="table-160-row-173" data-row="173"><td>H = 5 T</td><td>3</td><td>2.5</td><td>2.11<span class="fine">0</span></td><td>2.10<span class="fine">8602076015581</span></td><td>−0.0013979</td><td>0.018</td><td>✓</td></tr>
+  <tr id="table-160-row-174" data-row="174"><td>H = 5 T</td><td>3</td><td>3</td><td>2.51<span class="fine">7</span></td><td>2.51<span class="fine">9567219288056</span></td><td>0.0025672</td><td>0.015</td><td>✓</td></tr>
+  <tr id="table-160-row-175" data-row="175"><td>H = 5 T</td><td>3</td><td>3.5</td><td>2.81<span class="fine">7</span></td><td>2.81<span class="fine">93409416782327</span></td><td>0.0023409</td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-160-row-176" data-row="176"><td>H = 5 T</td><td>3</td><td>4</td><td>3.00<span class="fine">1</span></td><td>3.00<span class="fine">0964565869358</span></td><td>−3.5434 × 10<sup>−5</sup></td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-160-row-177" data-row="177"><td>H = 5 T</td><td>3</td><td>4.5</td><td>3.07<span class="fine">3</span></td><td>3.07<span class="fine">37309387726337</span></td><td>7.3094 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-178" data-row="178"><td>H = 5 T</td><td>3</td><td>5</td><td>3.05<span class="fine">7</span></td><td>3.05<span class="fine">8034956020627</span></td><td>0.001035</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-179" data-row="179"><td>H = 5 T</td><td>3</td><td>5.5</td><td>2.97<span class="fine">8</span></td><td>2.97<span class="fine">78010221613265</span></td><td>−1.9898 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-180" data-row="180"><td>H = 5 T</td><td>3</td><td>6</td><td>2.85<span class="fine">5</span></td><td>2.85<span class="fine">51127254196462</span></td><td>1.1273 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-181" data-row="181"><td>H = 5 T</td><td>3</td><td>6.5</td><td>2.70<span class="fine">9</span></td><td>2.70<span class="fine">7775688198562</span></td><td>−0.0012243</td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-160-row-182" data-row="182"><td>H = 5 T</td><td>3</td><td>7</td><td>2.54<span class="fine">9</span></td><td>2.54<span class="fine">89124276146127</span></td><td>−8.7572 × 10<sup>−5</sup></td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-160-row-183" data-row="183"><td>H = 5 T</td><td>3</td><td>7.5</td><td>2.38<span class="fine">8</span></td><td>2.38<span class="fine">75546829606495</span></td><td>−4.4532 × 10<sup>−4</sup></td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-160-row-184" data-row="184"><td>H = 6.6 T</td><td>3</td><td>0.5</td><td>0.23<span class="fine">6</span></td><td>0.23<span class="fine">197826580737801</span></td><td>−0.0040217</td><td>0.04</td><td>✓</td></tr>
+  <tr id="table-160-row-185" data-row="185"><td>H = 6.6 T</td><td>3</td><td>3</td><td>2.03<span class="fine">5</span></td><td>2.03<span class="fine">6286201421013</span></td><td>0.0012862</td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-160-row-186" data-row="186"><td>H = 6.6 T</td><td>3</td><td>4</td><td>2.34<span class="fine">0</span></td><td>2.34<span class="fine">12129687290193</span></td><td>0.001213</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-187" data-row="187"><td>H = 6.6 T</td><td>3</td><td>4.5</td><td>2.41<span class="fine">2</span></td><td>2.41<span class="fine">0522558861791</span></td><td>−0.0014774</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-188" data-row="188"><td>H = 6.6 T</td><td>3</td><td>5</td><td>2.42<span class="fine">9</span></td><td>2.42<span class="fine">87112636343866</span></td><td>−2.8874 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-189" data-row="189"><td>H = 6.6 T</td><td>3</td><td>5.5</td><td>2.40<span class="fine">6</span></td><td>2.40<span class="fine">50715430567524</span></td><td>−9.2846 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-190" data-row="190"><td>H = 6.6 T</td><td>3</td><td>6</td><td>2.35<span class="fine">2</span></td><td>2.34<span class="fine">997370231719</span></td><td>−0.0020263</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-191" data-row="191"><td>H = 6.6 T</td><td>3</td><td>6.5</td><td>2.27<span class="fine">4</span></td><td>2.27<span class="fine">29901693623824</span></td><td>−0.0010098</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-192" data-row="192"><td>H = 7.5 T</td><td>3</td><td>0.5</td><td>0.98<span class="fine">3</span></td><td>0.98<span class="fine">15484570158927</span></td><td>−0.0014515</td><td>0.034</td><td>✓</td></tr>
+  <tr id="table-160-row-193" data-row="193"><td>H = 7.5 T</td><td>3</td><td>1.5</td><td>1.08<span class="fine">4</span></td><td>1.08<span class="fine">40919279636676</span></td><td>9.1928 × 10<sup>−5</sup></td><td>0.015</td><td>✓</td></tr>
+  <tr id="table-160-row-194" data-row="194"><td>H = 7.5 T</td><td>3</td><td>2</td><td>1.32<span class="fine">3</span></td><td>1.32<span class="fine">225277626241</span></td><td>−7.4722 × 10<sup>−4</sup></td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-160-row-195" data-row="195"><td>H = 7.5 T</td><td>3</td><td>2.5</td><td>1.51<span class="fine">8</span></td><td>1.51<span class="fine">73608910707181</span></td><td>−6.3911 × 10<sup>−4</sup></td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-160-row-196" data-row="196"><td>H = 7.5 T</td><td>3</td><td>3</td><td>1.69<span class="fine">4</span></td><td>1.69<span class="fine">40679759336164</span></td><td>6.7976 × 10<sup>−5</sup></td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-160-row-197" data-row="197"><td>H = 7.5 T</td><td>3</td><td>3.5</td><td>1.84<span class="fine">7</span></td><td>1.84<span class="fine">73221705738634</span></td><td>3.2217 × 10<sup>−4</sup></td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-160-row-198" data-row="198"><td>H = 7.5 T</td><td>3</td><td>4</td><td>1.96<span class="fine">8</span></td><td>1.96<span class="fine">73072393647335</span></td><td>−6.9276 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-199" data-row="199"><td>H = 7.5 T</td><td>3</td><td>4.5</td><td>2.05<span class="fine">0</span></td><td>2.04<span class="fine">88621786094177</span></td><td>−0.0011378</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-200" data-row="200"><td>H = 7.5 T</td><td>3</td><td>5</td><td>2.09<span class="fine">3</span></td><td>2.09<span class="fine">23944666207084</span></td><td>−6.0553 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-201" data-row="201"><td>H = 7.5 T</td><td>3</td><td>5.5</td><td>2.10<span class="fine">3</span></td><td>2.10<span class="fine">21410554180595</span></td><td>−8.5894 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-202" data-row="202"><td>H = 7.5 T</td><td>3</td><td>6</td><td>2.08<span class="fine">4</span></td><td>2.08<span class="fine">41539266677427</span></td><td>1.5393 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-203" data-row="203"><td>H = 7.5 T</td><td>3</td><td>6.5</td><td>2.04<span class="fine">7</span></td><td>2.04<span class="fine">4814143292822</span></td><td>−0.0021859</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-204" data-row="204"><td>H = 7.5 T</td><td>3</td><td>7</td><td>1.99<span class="fine">0</span></td><td>1.98<span class="fine">99746086602188</span></td><td>−2.5391 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-160-row-205" data-row="205"><td>H = 7.5 T</td><td>3</td><td>7.5</td><td>1.92<span class="fine">6</span></td><td>1.92<span class="fine">4582554860345</span></td><td>−0.0014174</td><td>0.011</td><td>✓</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table graded" id="table-206">
+  <figcaption>Fig. 4 · Specific heat of the bilayer per spin. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4 · Specific heat of the bilayer per spin">
+  <thead><tr><th scope="col">Term</th><th scope="col">Order</th><th scope="col">T/J₀</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-206-row-206" data-row="206"><td>h = 0.7 J₀</td><td>3</td><td>0.03</td><td>0.006<span class="fine">3</span></td><td>0.006<span class="fine">663007190079874</span></td><td>3.6301 × 10<sup>−4</sup></td><td>0.0023</td><td>✓</td></tr>
+  <tr id="table-206-row-207" data-row="207"><td>h = 0.7 J₀</td><td>3</td><td>0.05</td><td>0.058<span class="fine">7</span></td><td>0.059<span class="fine">032315025186965</span></td><td>3.3232 × 10<sup>−4</sup></td><td>0.0048</td><td>✓</td></tr>
+  <tr id="table-206-row-208" data-row="208"><td>h = 0.7 J₀</td><td>3</td><td>0.08</td><td>0.139<span class="fine">4</span></td><td>0.140<span class="fine">62106735204802</span></td><td>0.0012211</td><td>0.0029</td><td>✓</td></tr>
+  <tr id="table-206-row-209" data-row="209"><td>h = 0.7 J₀</td><td>3</td><td>0.1</td><td>0.170<span class="fine">7</span></td><td>0.171<span class="fine">2160735184368</span></td><td>5.1607 × 10<sup>−4</sup></td><td>0.002</td><td>✓</td></tr>
+  <tr id="table-206-row-210" data-row="210"><td>h = 0.7 J₀</td><td>3</td><td>0.15</td><td>0.205<span class="fine">6</span></td><td>0.205<span class="fine">5850583417523</span></td><td>−1.4942 × 10<sup>−5</sup></td><td>0.0011</td><td>✓</td></tr>
+  <tr id="table-206-row-211" data-row="211"><td>h = 0.7 J₀</td><td>3</td><td>0.2</td><td>0.227<span class="fine">7</span></td><td>0.227<span class="fine">9359347639655</span></td><td>2.3593 × 10<sup>−4</sup></td><td>0.001</td><td>✓</td></tr>
+  <tr id="table-206-row-212" data-row="212"><td>h = 0.7 J₀</td><td>3</td><td>0.25</td><td>0.249<span class="fine">7</span></td><td>0.249<span class="fine">90152516011233</span></td><td>2.0153 × 10<sup>−4</sup></td><td>0.001</td><td>✓</td></tr>
+  <tr id="table-206-row-213" data-row="213"><td>h = 0.7 J₀</td><td>3</td><td>0.3</td><td>0.2665<span class="fine">5</span></td><td>0.2667<span class="fine">462975657492</span></td><td>1.963 × 10<sup>−4</sup></td><td>8.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-214" data-row="214"><td>h = 0.7 J₀</td><td>3</td><td>0.35</td><td>0.2751<span class="fine">6</span></td><td>0.2752<span class="fine">5695343067913</span></td><td>9.6953 × 10<sup>−5</sup></td><td>8.2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-215" data-row="215"><td>h = 0.7 J₀</td><td>3</td><td>0.4</td><td>0.2747<span class="fine">0</span></td><td>0.2754<span class="fine">761642705863</span></td><td>7.7616 × 10<sup>−4</sup></td><td>8.1 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-216" data-row="216"><td>h = 0.7 J₀</td><td>3</td><td>0.45</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.26<span class="differs">75</span><span class="fine">2</span></td><td>0.26<u>91</u><span class="fine">616405088801</span></td><td>0.0016416</td><td>8.6 × 10<sup>−4</sup></td><td>✗</td></tr>
+  <tr id="table-206-row-217" data-row="217"><td>h = 0.7 J₀</td><td>3</td><td>0.5</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.25<span class="differs">61</span><span class="fine">2</span></td><td>0.25<u>84</u><span class="fine">394575695024</span></td><td>0.0023195</td><td>8.7 × 10<sup>−4</sup></td><td>✗</td></tr>
+  <tr id="table-206-row-218" data-row="218"><td>h = 0.7 J₀</td><td>3</td><td>0.55</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.24<span class="differs">24</span><span class="fine">2</span></td><td>0.24<u>51</u><span class="fine">489104892382</span></td><td>0.0027289</td><td>9.2 × 10<sup>−4</sup></td><td>✗</td></tr>
+  <tr id="table-206-row-219" data-row="219"><td>h = 0.7 J₀</td><td>3</td><td>0.6</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.2<span class="differs">278</span><span class="fine">2</span></td><td>0.2<u>306</u><span class="fine">576730761288</span></td><td>0.0028377</td><td>9.2 × 10<sup>−4</sup></td><td>✗</td></tr>
+  <tr id="table-206-row-220" data-row="220"><td>h = 0.7 J₀</td><td>3</td><td>0.7</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.<span class="differs">1986</span><span class="fine">9</span></td><td>0.<u>2014</u><span class="fine">4002687518262</span></td><td>0.00275</td><td>9 × 10<sup>−4</sup></td><td>✗</td></tr>
+  <tr id="table-206-row-221" data-row="221"><td>h = 0.8 J₀</td><td>3</td><td>0.03</td><td>0.063<span class="fine">4</span></td><td>0.064<span class="fine">47109329451088</span></td><td>0.0010711</td><td>0.0084</td><td>✓</td></tr>
+  <tr id="table-206-row-222" data-row="222"><td>h = 0.8 J₀</td><td>3</td><td>0.05</td><td>0.124<span class="fine">1</span></td><td>0.124<span class="fine">79834909571455</span></td><td>6.9835 × 10<sup>−4</sup></td><td>0.0019</td><td>✓</td></tr>
+  <tr id="table-206-row-223" data-row="223"><td>h = 0.8 J₀</td><td>3</td><td>0.08</td><td>0.152<span class="fine">2</span></td><td>0.152<span class="fine">2410841960629</span></td><td>4.1084 × 10<sup>−5</sup></td><td>0.0011</td><td>✓</td></tr>
+  <tr id="table-206-row-224" data-row="224"><td>h = 0.8 J₀</td><td>3</td><td>0.15</td><td>0.1624<span class="fine">9</span></td><td>0.1626<span class="fine">075895058052</span></td><td>1.1759 × 10<sup>−4</sup></td><td>8.1 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-225" data-row="225"><td>h = 0.8 J₀</td><td>3</td><td>0.2</td><td>0.1738<span class="fine">6</span></td><td>0.1741<span class="fine">261748123411</span></td><td>2.6617 × 10<sup>−4</sup></td><td>9.8 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-226" data-row="226"><td>h = 0.8 J₀</td><td>3</td><td>0.25</td><td>0.193<span class="fine">4</span></td><td>0.193<span class="fine">84690700468835</span></td><td>4.4691 × 10<sup>−4</sup></td><td>0.0011</td><td>✓</td></tr>
+  <tr id="table-206-row-227" data-row="227"><td>h = 0.8 J₀</td><td>3</td><td>0.3</td><td>0.2125<span class="fine">8</span></td><td>0.2128<span class="fine">6175440380414</span></td><td>2.8175 × 10<sup>−4</sup></td><td>9.5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-228" data-row="228"><td>h = 0.8 J₀</td><td>3</td><td>0.35</td><td>0.2264<span class="fine">5</span></td><td>0.2264<span class="fine">0805818811102</span></td><td>−4.1942 × 10<sup>−5</sup></td><td>8.9 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-229" data-row="229"><td>h = 0.8 J₀</td><td>3</td><td>0.4</td><td>0.2332<span class="fine">2</span></td><td>0.2332<span class="fine">713839808313</span></td><td>5.1384 × 10<sup>−5</sup></td><td>8.2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-230" data-row="230"><td>h = 0.8 J₀</td><td>3</td><td>0.45</td><td>0.2341<span class="fine">2</span></td><td>0.2341<span class="fine">2173152501276</span></td><td>1.7315 × 10<sup>−6</sup></td><td>8 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-231" data-row="231"><td>h = 0.8 J₀</td><td>3</td><td>0.5</td><td>0.2305<span class="fine">8</span></td><td>0.2303<span class="fine">2213354922346</span></td><td>−2.5787 × 10<sup>−4</sup></td><td>8.3 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-232" data-row="232"><td>h = 0.8 J₀</td><td>3</td><td>0.55</td><td>0.2235<span class="fine">9</span></td><td>0.2232<span class="fine">8408144640513</span></td><td>−3.0592 × 10<sup>−4</sup></td><td>8.4 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-233" data-row="233"><td>h = 0.8 J₀</td><td>3</td><td>0.6</td><td>0.2141<span class="fine">9</span></td><td>0.2141<span class="fine">9967255763517</span></td><td>9.6726 × 10<sup>−6</sup></td><td>8.5 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-234" data-row="234"><td>h = 0.83 J₀</td><td>3</td><td>0.03</td><td>0.103<span class="fine">5</span></td><td>0.104<span class="fine">61119176679587</span></td><td>0.0011112</td><td>0.006</td><td>✓</td></tr>
+  <tr id="table-206-row-235" data-row="235"><td>h = 0.83 J₀</td><td>3</td><td>0.08</td><td>0.142<span class="fine">7</span></td><td>0.142<span class="fine">78564381215456</span></td><td>8.5644 × 10<sup>−5</sup></td><td>0.0012</td><td>✓</td></tr>
+  <tr id="table-206-row-236" data-row="236"><td>h = 0.83 J₀</td><td>3</td><td>0.1</td><td>0.1479<span class="fine">1</span></td><td>0.1478<span class="fine">8229305479555</span></td><td>−2.7707 × 10<sup>−5</sup></td><td>8.1 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-237" data-row="237"><td>h = 0.83 J₀</td><td>3</td><td>0.15</td><td>0.1454<span class="fine">8</span></td><td>0.1459<span class="fine">2271567313048</span></td><td>4.4272 × 10<sup>−4</sup></td><td>8 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-238" data-row="238"><td>h = 0.83 J₀</td><td>3</td><td>0.2</td><td>0.1566<span class="fine">6</span></td><td>0.1571<span class="fine">4207630564517</span></td><td>4.8208 × 10<sup>−4</sup></td><td>9.7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-239" data-row="239"><td>h = 0.83 J₀</td><td>3</td><td>0.25</td><td>0.177<span class="fine">2</span></td><td>0.177<span class="fine">62163584403243</span></td><td>4.2164 × 10<sup>−4</sup></td><td>0.0011</td><td>✓</td></tr>
+  <tr id="table-206-row-240" data-row="240"><td>h = 0.83 J₀</td><td>3</td><td>0.3</td><td>0.197<span class="fine">7</span></td><td>0.197<span class="fine">88749154188162</span></td><td>1.8749 × 10<sup>−4</sup></td><td>0.001</td><td>✓</td></tr>
+  <tr id="table-206-row-241" data-row="241"><td>h = 0.83 J₀</td><td>3</td><td>0.35</td><td>0.2131<span class="fine">2</span></td><td>0.2130<span class="fine">8214475628862</span></td><td>−3.7855 × 10<sup>−5</sup></td><td>8.7 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-242" data-row="242"><td>h = 0.83 J₀</td><td>3</td><td>0.4</td><td>0.2218<span class="fine">5</span></td><td>0.2218<span class="fine">4495895255035</span></td><td>−5.041 × 10<sup>−6</sup></td><td>8.2 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-243" data-row="243"><td>h = 0.83 J₀</td><td>3</td><td>0.45</td><td>0.2247<span class="fine">2</span></td><td>0.2246<span class="fine">6253589136018</span></td><td>−5.7464 × 10<sup>−5</sup></td><td>8 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-244" data-row="244"><td>h = 0.83 J₀</td><td>3</td><td>0.5</td><td>0.2228<span class="fine">7</span></td><td>0.2227<span class="fine">461796388544</span></td><td>−1.2382 × 10<sup>−4</sup></td><td>8.1 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-245" data-row="245"><td>h = 0.83 J₀</td><td>3</td><td>0.55</td><td>0.2173<span class="fine">8</span></td><td>0.2174<span class="fine">1321931859475</span></td><td>3.3219 × 10<sup>−5</sup></td><td>8.3 × 10<sup>−4</sup></td><td>✓</td></tr>
+  <tr id="table-206-row-246" data-row="246"><td>h = 0.83 J₀</td><td>3</td><td>0.6</td><td>0.2098<span class="fine">9</span></td><td>0.2098<span class="fine">1337792226215</span></td><td>−7.6622 × 10<sup>−5</sup></td><td>8.5 × 10<sup>−4</sup></td><td>✓</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
+  <section class="pilot-block" id="scope">
+    <h2>Calculation scope</h2>
+    <details id="result-1">
+      <summary><span class="role">Paired · </span>Spin-½ dimers in a field h, coupled by J into a chain (two-leg ladder) or a square lattice (bilayer). The dimers are treated exactly at each temperature and the series runs in powers of J through J³. The free energy, Eq. (6), is compared power by power for three fields at T/J₀ = 0.1, 0.5 and 1. The curves in Figs. 1–4 are compared at 164 points.</summary>
+      <p class="pub">Eq. (6), Figs. 1–4</p>
+    </details>
+  </section>
+  <section class="report-code" id="code">
+    <h2>Code</h2>
+    <p><a href="../code/P0308/calculation.zip" download="P0308.zip">Download both scripts and reference data</a></p>
+    <div class="calculation">
+    <details class="script" open>
+      <summary><code>reproduce.py</code></summary>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Gu, Yu and Shen, Phys. Rev. B 60, 3009 (1999). Spin-1/2 dimers in a field on a chain (the two-leg</span>
+<span class="sd">ladder) and on the square lattice (the bilayer), Eq. (1),</span>
+
+<span class="sd">    H = J0 Σ_i S_{1,i}·S_{2,i} + J Σ_&lt;ij&gt; (S_{1,i}·S_{1,j} + S_{2,i}·S_{2,j}) - h Σ_i (S^z_{1,i} + S^z_{2,i}).</span>
+<span class="sd">The dimers and the field h = g μ_B H are treated exactly at each temperature and the series is in</span>
+<span class="sd">powers of J, through J³. J0 and the Boltzmann constant are 1.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dimers</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">):</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ladder"</span><span class="p">:</span> <span class="p">[[</span><span class="mi">1</span><span class="p">]],</span> <span class="s2">"bilayer"</span><span class="p">:</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]]}[</span><span class="n">lattice</span><span class="p">]</span>
+    <span class="n">cell</span><span class="p">,</span> <span class="n">origin</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">(</span><span class="o">*</span><span class="n">steps</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="nb">len</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
+    <span class="n">layer1</span><span class="p">,</span> <span class="n">layer2</span> <span class="o">=</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">origin</span><span class="p">),</span> <span class="n">cell</span><span class="o">.</span><span class="n">add_site</span><span class="p">(</span><span class="n">origin</span><span class="p">)</span>
+    <span class="n">spin</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin_site</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">g</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">field</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">field</span><span class="p">])</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">sites</span><span class="o">=</span><span class="p">{</span><span class="n">layer1</span><span class="p">:</span> <span class="n">spin</span><span class="p">,</span> <span class="n">layer2</span><span class="p">:</span> <span class="n">spin</span><span class="p">})</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">layer1</span><span class="p">,</span> <span class="n">layer2</span><span class="p">,</span> <span class="n">origin</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">step</span> <span class="ow">in</span> <span class="n">steps</span><span class="p">:</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">layer1</span><span class="p">,</span> <span class="n">layer1</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">layer2</span><span class="p">,</span> <span class="n">layer2</span><span class="p">,</span> <span class="n">step</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="c1"># The dimers are the unperturbed blocks. Order n is the coefficient of J^n.</span>
+    <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">experimental</span><span class="o">.</span><span class="n">strong_coupling</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">layer1</span><span class="p">,</span> <span class="n">layer2</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">temperatures</span><span class="p">)</span>
+    <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"Sz"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="c1"># Eq. (6), the free energy per spin</span>
+<span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"formula temperatures"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mi">1</span><span class="p">]}</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"free energy"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">lattice</span><span class="p">:</span> <span class="p">{</span><span class="n">h</span><span class="p">:</span> <span class="n">dimers</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"formula temperatures"</span><span class="p">])</span><span class="o">.</span><span class="n">free_energy</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
+                                 <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.83</span><span class="p">)}</span> <span class="k">for</span> <span class="n">lattice</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"ladder"</span><span class="p">,</span> <span class="s2">"bilayer"</span><span class="p">)}</span>
+
+<span class="c1"># Figs. 1 and 3 have J0 = 13.26 K and g = 2.04. μ_B/k_B is 0.6717138 K/T.</span>
+<span class="n">J0</span><span class="p">,</span> <span class="n">g_muB</span> <span class="o">=</span> <span class="mf">13.26</span><span class="p">,</span> <span class="mf">2.04</span><span class="o">*</span><span class="mf">0.6717138</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">susceptibility</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">dimers</span><span class="p">(</span><span class="s2">"ladder"</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">)</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"Sz"</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">heat_capacity</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">dimers</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">temperatures</span><span class="p">)</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="s2">"site"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
+
+<span class="n">data</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span><span class="o">/</span><span class="mi">2</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">16</span><span class="p">)]</span>                       <span class="c1"># T</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"Fig. 1"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">T</span><span class="p">:</span> <span class="p">[</span><span class="n">susceptibility</span><span class="p">(</span><span class="n">g_muB</span><span class="o">*</span><span class="n">H</span><span class="o">/</span><span class="n">J0</span><span class="p">,</span> <span class="p">[</span><span class="n">T</span><span class="o">/</span><span class="n">J0</span><span class="p">])</span> <span class="k">for</span> <span class="n">H</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]]</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">1.7</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"reduced temperatures"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">n</span><span class="o">/</span><span class="mi">20</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">13</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span><span class="n">n</span><span class="o">/</span><span class="mi">10</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"Fig. 2"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">h</span><span class="p">:</span> <span class="n">susceptibility</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"reduced temperatures"</span><span class="p">])</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">)}</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"temperatures"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span><span class="o">/</span><span class="mi">2</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">16</span><span class="p">)]</span>                 <span class="c1"># K</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"Fig. 3"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">H</span><span class="p">:</span> <span class="n">heat_capacity</span><span class="p">(</span><span class="s2">"ladder"</span><span class="p">,</span> <span class="n">g_muB</span><span class="o">*</span><span class="n">H</span><span class="o">/</span><span class="n">J0</span><span class="p">,</span> <span class="p">[</span><span class="n">T</span><span class="o">/</span><span class="n">J0</span> <span class="k">for</span> <span class="n">T</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="s2">"temperatures"</span><span class="p">]])</span>
+                  <span class="k">for</span> <span class="n">H</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mf">6.6</span><span class="p">,</span> <span class="mf">7.5</span><span class="p">)}</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"Fig. 4"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">h</span><span class="p">:</span> <span class="n">heat_capacity</span><span class="p">(</span><span class="s2">"bilayer"</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">"reduced temperatures"</span><span class="p">])</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.83</span><span class="p">)}</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+</code></pre>
+    </details>
+    <details class="script">
+      <summary><code>compare.py</code></summary>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Gu, Yu and Shen, Phys. Rev. B 60, 3009 (1999).</span>
+
+<span class="sd">1. Eq. (6), the free energy per spin, with the numbers C1, ..., C6 of the ladder and the bilayer.</span>
+<span class="sd">   In a field the J³ term of the bilayer disagrees. The printed value lacks β² m⁴/4, where m is the</span>
+<span class="sd">   magnetization of a dimer at J = 0. This belongs to a dimer with three of its four neighbours. A</span>
+<span class="sd">   rung of the ladder has only two neighbours, so there the term does not exist. The last comparison</span>
+<span class="sd">   adds it.</span>
+<span class="sd">2. The curves of Figs. 1-4, which are the sums through J³ for J/J0 = 0.18 (ladder) and 0.08 (bilayer).</span>
+<span class="sd">   The points in reference.csv were read from the images in the PDF. The allowance is 1.5 pixels.</span>
+<span class="sd">"""</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">math</span><span class="w"> </span><span class="kn">import</span> <span class="n">cosh</span><span class="p">,</span> <span class="n">exp</span><span class="p">,</span> <span class="n">log</span><span class="p">,</span> <span class="n">sinh</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"reference.csv"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">csv</span><span class="o">.</span><span class="n">DictReader</span><span class="p">(</span><span class="n">f</span><span class="p">))</span>
+
+<span class="c1"># 1. x is β = J0/T. c1, c2, c3 and c4 are e^{nβh} + e^{-nβh}.</span>
+<span class="n">C</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"ladder"</span><span class="p">:</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="o">/</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="o">/</span><span class="mi">3</span><span class="p">],</span> <span class="s2">"bilayer"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">18</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">116</span><span class="o">/</span><span class="mi">3</span><span class="p">]}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">free_energy</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">h</span><span class="p">):</span>
+    <span class="n">C1</span><span class="p">,</span> <span class="n">C2</span><span class="p">,</span> <span class="n">C3</span><span class="p">,</span> <span class="n">C4</span><span class="p">,</span> <span class="n">C5</span><span class="p">,</span> <span class="n">C6</span> <span class="o">=</span> <span class="n">C</span><span class="p">[</span><span class="n">lattice</span><span class="p">]</span>
+    <span class="n">q</span> <span class="o">=</span> <span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">x</span><span class="p">)</span>
+    <span class="n">c1</span><span class="p">,</span> <span class="n">c2</span><span class="p">,</span> <span class="n">c3</span><span class="p">,</span> <span class="n">c4</span> <span class="o">=</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">cosh</span><span class="p">(</span><span class="n">n</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">h</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+    <span class="n">D</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">c1</span><span class="p">)</span><span class="o">*</span><span class="n">q</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">c2</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">c1</span> <span class="o">+</span> <span class="mi">6</span>
+    <span class="k">return</span> <span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="o">/</span><span class="mi">8</span> <span class="o">-</span> <span class="n">log</span><span class="p">(</span><span class="n">D</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">x</span><span class="p">),</span>
+            <span class="n">q</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">4</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">C1</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">2</span><span class="p">,</span>
+            <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">-</span> <span class="n">x</span><span class="o">/</span><span class="mi">8</span><span class="o">*</span><span class="n">q</span><span class="o">*</span><span class="p">(</span><span class="n">c1</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="n">x</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="n">C1</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">2</span>
+            <span class="o">-</span> <span class="n">x</span><span class="o">/</span><span class="mi">8</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">c3</span> <span class="o">-</span> <span class="n">c1</span><span class="p">)</span><span class="o">*</span><span class="n">C2</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">3</span> <span class="o">+</span> <span class="n">x</span><span class="o">/</span><span class="mi">8</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">4</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="n">C3</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">4</span><span class="p">,</span>
+            <span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="o">/</span><span class="mi">32</span><span class="o">*</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">q</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="mi">3</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">96</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">8</span><span class="p">))</span><span class="o">*</span><span class="n">C1</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">2</span>
+            <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="p">(</span><span class="n">q</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">q</span><span class="o">**</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">c1</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span><span class="o">*</span><span class="n">C2</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">3</span>
+            <span class="o">-</span> <span class="p">(</span><span class="mi">3</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="n">x</span><span class="o">*</span><span class="p">(</span><span class="n">q</span><span class="o">**</span><span class="mi">2</span> <span class="o">-</span> <span class="n">q</span><span class="o">**</span><span class="mi">4</span><span class="p">)</span> <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">8</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">3</span><span class="o">*</span><span class="p">(</span><span class="n">c1</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">4</span><span class="o">*</span><span class="n">s</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">C3</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">4</span>
+            <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">4</span><span class="o">*</span><span class="p">(</span><span class="n">c4</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="n">C4</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">4</span> <span class="o">-</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">5</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="o">*</span><span class="p">(</span><span class="n">c3</span> <span class="o">-</span> <span class="n">c1</span><span class="p">)</span><span class="o">*</span><span class="n">C5</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">5</span>
+            <span class="o">+</span> <span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">16</span><span class="o">*</span><span class="n">q</span><span class="o">**</span><span class="mi">6</span><span class="o">*</span><span class="p">(</span><span class="n">c2</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mi">3</span><span class="o">*</span><span class="n">C6</span><span class="o">/</span><span class="n">D</span><span class="o">**</span><span class="mi">6</span><span class="p">]</span>
+
+<span class="n">comparison</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="p">,</span> <span class="n">printed</span><span class="p">,</span> <span class="n">calculated</span><span class="p">):</span>
+    <span class="n">comparison</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="n">model</span><span class="p">,</span> <span class="n">observable</span><span class="o">=</span><span class="n">observable</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="n">power</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">printed</span><span class="si">:</span><span class="s2">.13g</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                           <span class="n">tolerance</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mf">1e-10</span><span class="o">*</span><span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nb">abs</span><span class="p">(</span><span class="n">printed</span><span class="p">))</span><span class="si">:</span><span class="s2">.1e</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">))</span>
+
+<span class="k">for</span> <span class="n">lattice</span><span class="p">,</span> <span class="n">fields</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s2">"free energy"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">T</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"formula temperatures"</span><span class="p">]):</span>
+            <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">printed</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">free_energy</span><span class="p">(</span><span class="n">lattice</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="n">T</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">h</span><span class="p">))):</span>
+                <span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lattice</span><span class="si">}</span><span class="s2">, h = </span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">, T = </span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"F"</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">printed</span><span class="p">,</span> <span class="n">table</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">table</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="s2">"free energy"</span><span class="p">][</span><span class="s2">"bilayer"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">T</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"formula temperatures"</span><span class="p">]):</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">sinh</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">h</span><span class="p">)</span><span class="o">/</span><span class="n">T</span><span class="p">)</span><span class="o">/</span><span class="p">(</span><span class="n">exp</span><span class="p">(</span><span class="mi">1</span><span class="o">/</span><span class="n">T</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span><span class="o">*</span><span class="n">cosh</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">h</span><span class="p">)</span><span class="o">/</span><span class="n">T</span><span class="p">))</span>
+        <span class="n">add</span><span class="p">(</span><span class="sa">f</span><span class="s2">"bilayer, h = </span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">, T = </span><span class="si">{</span><span class="n">T</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"F + β²m⁴/4"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span>
+            <span class="n">free_energy</span><span class="p">(</span><span class="s2">"bilayer"</span><span class="p">,</span> <span class="mi">1</span><span class="o">/</span><span class="n">T</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">h</span><span class="p">))[</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="n">m</span><span class="o">**</span><span class="mi">4</span><span class="o">/</span><span class="n">T</span><span class="o">**</span><span class="mi">2</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">table</span><span class="p">[</span><span class="mi">3</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
+
+<span class="c1"># 2. The sums through J³. Fig. 1 is in emu/mol, with N_A μ_B²/k_B = 0.375048 emu K/mol, and Fig. 3</span>
+<span class="c1">#    in J/(K mol), with the gas constant 8.314463 J/(K mol).</span>
+<span class="n">axis</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Fig. 2"</span><span class="p">:</span> <span class="s2">"reduced temperatures"</span><span class="p">,</span> <span class="s2">"Fig. 3"</span><span class="p">:</span> <span class="s2">"temperatures"</span><span class="p">,</span> <span class="s2">"Fig. 4"</span><span class="p">:</span> <span class="s2">"reduced temperatures"</span><span class="p">}</span>
+<span class="n">unit</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Fig. 1"</span><span class="p">:</span> <span class="mf">2.04</span><span class="o">**</span><span class="mi">2</span><span class="o">*</span><span class="mf">0.375048</span><span class="o">/</span><span class="mf">13.26</span><span class="p">,</span> <span class="s2">"Fig. 2"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"Fig. 3"</span><span class="p">:</span> <span class="mf">8.314463</span><span class="p">,</span> <span class="s2">"Fig. 4"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+    <span class="n">figure</span><span class="p">,</span> <span class="n">curve</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"figure"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"curve"</span><span class="p">],</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">figure</span> <span class="o">==</span> <span class="s2">"Fig. 1"</span><span class="p">:</span>
+        <span class="n">coefficients</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="n">figure</span><span class="p">][</span><span class="n">curve</span><span class="p">][</span><span class="n">result</span><span class="p">[</span><span class="s2">"fields"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">x</span><span class="p">)]]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">coefficients</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span><span class="p">[</span><span class="n">result</span><span class="p">[</span><span class="n">axis</span><span class="p">[</span><span class="n">figure</span><span class="p">]]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">x</span><span class="p">)]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">result</span><span class="p">[</span><span class="n">figure</span><span class="p">][</span><span class="n">curve</span><span class="p">]]</span>
+    <span class="n">J</span> <span class="o">=</span> <span class="mf">0.08</span> <span class="k">if</span> <span class="n">figure</span> <span class="o">==</span> <span class="s2">"Fig. 4"</span> <span class="k">else</span> <span class="mf">0.18</span>
+    <span class="n">comparison</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"bilayer"</span> <span class="k">if</span> <span class="n">figure</span> <span class="o">==</span> <span class="s2">"Fig. 4"</span> <span class="k">else</span> <span class="s2">"ladder"</span><span class="p">,</span> <span class="n">observable</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">figure</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">curve</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+                           <span class="n">x</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">],</span> <span class="n">source</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">],</span> <span class="n">tolerance</span><span class="o">=</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">],</span>
+                           <span class="n">actual</span><span class="o">=</span><span class="n">unit</span><span class="p">[</span><span class="n">figure</span><span class="p">]</span><span class="o">*</span><span class="nb">sum</span><span class="p">(</span><span class="n">c</span><span class="o">*</span><span class="n">J</span><span class="o">**</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">coefficients</span><span class="p">))))</span>
+
+<span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">comparison</span><span class="p">:</span>
+    <span class="n">row</span><span class="p">[</span><span class="s2">"residual"</span><span class="p">]</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"actual"</span><span class="p">]</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
+    <span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"residual"</span><span class="p">])</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">comparison</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
+    <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">comparison</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">comparison</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">comparison</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+</code></pre>
+    </details>
+    </div>
+  </section>
+  <section class="pilot-block" id="data">
+    <h2>Download data</h2>
+    <p>The files retain the numerical values used in these comparisons. Separate controls are excluded from the coefficient totals.</p>
+    <div class="pilot-nav"><a href="../data/P0308.csv" download>Readings (CSV)</a><a href="../data/P0308.json" download>Scope and findings (JSON)</a></div>
+    <p><a href="../inventory.html">All reports</a></p>
+  </section>
+</article>
+</main>
+<footer>
+  <div class="wrap">
+    <span>General Linked Cluster</span>
+    <a href="../index.html#about">About the project</a>
+    <a href="../tutorials/examples.html">Python examples</a>
+    <a href="../licence.html">Licence and data</a>
+    <a href="../tutorials/api.html">API reference</a>
+  </div>
+</footer>
+</body>
+</html>
