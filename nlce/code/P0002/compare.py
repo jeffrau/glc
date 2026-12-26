@@ -15,19 +15,12 @@ The second number printed below counts the readings that agree this way.
 import csv
 import json
 import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
-
-def wynn(sums, cycles):
-    """ε_k(n) = ε_{k-2}(n+1) + 1/[ε_{k-1}(n+1) - ε_{k-1}(n)], starting from the sums ε_0(n).
-    A cycle is two steps. Returns the estimate that uses the largest clusters."""
-    before, epsilon = np.zeros_like(sums), sums
-    for _ in range(2*cycles):
-        before, epsilon = epsilon, before[1:len(epsilon)] + 1/np.diff(epsilon, axis=0)
-    return epsilon[-1]
 
 # One row for each number of sites, one column for each temperature.
 T = np.array(result["T"])
@@ -38,17 +31,19 @@ agree_otherwise = 0
 for row in reference:
     quantity, cycles = row["channel"], int(row["parameter"])
     at = result["T"].index(float(row["temperature"]))  # T/J
-    calculated = wynn(sums[quantity], cycles)[at]
+    S = sums[quantity][:, at].tolist()
+    calculated = glc.wynn(partial_sums=S, cycles=cycles)
     residual = calculated - float(row["source"])
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
     if quantity == "S":
-        otherwise = (wynn(log_Z, cycles) + wynn(E, cycles)/T)[at]
+        otherwise = (glc.wynn(partial_sums=log_Z[:, at].tolist(), cycles=cycles)
+                     + glc.wynn(partial_sums=E[:, at].tolist(), cycles=cycles)/T[at])
     elif row["observable"] == "f7_n100_w3":
-        otherwise = wynn(sums[quantity][:-1], cycles)[at]
+        otherwise = glc.wynn(partial_sums=S[:-1], cycles=cycles)
     elif row["observable"] == "f12_n100_w4":
-        otherwise = wynn(sums[quantity], 3)[at]
+        otherwise = glc.wynn(partial_sums=S, cycles=3)
     else:
         otherwise = calculated
     agree_otherwise += abs(otherwise - float(row["source"])) <= float(row["tolerance"])

@@ -9,6 +9,8 @@ Counting the single spin as the first term would not fit the curves at low tempe
 """
 import csv
 import json
+import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -17,13 +19,12 @@ with open("reference.csv") as f:
 
 for row in reference:
     at = result["T"].index(float(row["x"]))
-    S3, S4, S5 = [values[at] for values in result[row["observable"]]]
+    S = [values[at] for values in result[row["observable"]]]  # S_3, S_4 and S_5
     if row["model"] == "bare":
-        calculated = S5
-    elif row["power"] == "4":
-        calculated = (S3 + S4)/2
+        calculated = S[-1]
     else:
-        calculated = (S3 + 2*S4 + S5)/4
+        S = S[:int(row["power"])-2]
+        calculated = glc.euler(increments=np.diff(S, prepend=0).tolist(), start=1)
     residual = calculated - float(row["source"])
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")

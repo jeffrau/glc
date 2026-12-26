@@ -26,7 +26,7 @@ import re
 from fractions import Fraction
 from math import comb
 import numpy as np
-from numpy.polynomial import Polynomial
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -80,26 +80,17 @@ for j in range(5):
     series["chain", f"cos{j}"] = [sum(chebyshev[r][j]*series["chain", f"hop{r}"][n] for r in range(5))
                                   for n in range(5)]
 
-def pade(c, p, q):
-    """Numerator of degree p and denominator of degree q for the power series c."""
-    equations = [[c[i-j] if i >= j else 0 for j in range(1, q+1)] for i in range(p+1, p+q+1)]
-    denominator = np.r_[1, np.linalg.solve(equations, -np.array(c[p+1:p+q+1]))]
-    return Polynomial(np.convolve(denominator, c)[:p+1]), Polynomial(denominator)
-
-# Table 4.7: the series of d ln χ/dx. In the ordered phase χ starts at x = λ², which would add
-# a pole at x = 0. That factor is divided out first. The book does not mention it. The choice is
-# inferred, and with it all twelve values agree.
-log_derivative = {}
-for phase, chi in [("ordered", result["chi"]["infinite"][2::2]), ("chain", result["chi disordered"])]:
-    d = log_derivative[phase] = []
-    for n in range(len(chi) - 1):
-        d.append(((n+1)*chi[n+1] - sum(chi[n-i]*d[i] for i in range(n))) / chi[0])
+# Table 4.7: χ as a series in x. In the ordered phase χ starts at x = λ², which would add a pole
+# of d ln χ/dx at x = 0. That factor is divided out first. The book does not mention it. The
+# choice is inferred, and with it all twelve values agree.
+chi_in_x = {"ordered": glc.Series(result["chi"]["infinite"][2::2]),
+            "chain": glc.Series(result["chi disordered"])}
 
 def pole(phase, p, q):
     """Position and residue of the real positive pole nearest to 1."""
-    numerator, denominator = pade(log_derivative[phase], p, q)
-    x = min((z.real for z in denominator.roots() if z.imag == 0 and z.real > 0), key=lambda x: abs(x - 1))
-    return {"position": x, "residue": numerator(x)/denominator.deriv()(x)}
+    fit = chi_in_x[phase].dlog_pade(p, q)
+    x = min((z for z in fit.poles if z.imag == 0 and z.real > 0), key=lambda z: abs(z - 1))
+    return {"position": x.real, "residue": glc.pade_residue(fit, x).real}
 
 # Figs. 4.6 and 4.7: corners of the paths, in units of π.
 paths = {"sc": [[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1], [0, 0, 0]],
@@ -120,9 +111,9 @@ def sc_lo(x):
     estimates = []
     for c, root in [(energy, 1), (np.convolve(energy, energy)[:9], 2)]:
         for q in (3, 4, 5, 6):
-            numerator, denominator = pade(c, 8-q, q)
-            if not any(z.imag == 0 and 0 < z.real <= 1/mu**2 for z in denominator.roots()):
-                value = numerator(1/mu**2)/denominator(1/mu**2)
+            fit = glc.pade(c.tolist(), 8-q, q)
+            if not any(z.imag == 0 and 0 < z.real <= 1/mu**2 for z in fit.poles):
+                value = fit.evaluate(1/mu**2)
                 if value > 0:
                     estimates.append(value**(1/root))
     return mu*np.median(estimates)  # from units of J to units of Γ

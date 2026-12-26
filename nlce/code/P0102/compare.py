@@ -11,34 +11,32 @@ Other columns: "alternate" starts the average at S_2, and "bare" is S_n itself.
 """
 import csv
 import json
-from math import comb
-import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
-def euler(S, n, start=1):
+def euler(terms, n, start=1):
     """Binomial average of S_start ... S_n."""
-    steps = n - start
-    return sum(comb(steps, k)*S[start + k] for k in range(steps + 1)) / 2**steps
+    return glc.euler(increments=terms[:n+1], start=start+1)
 
 largest = {}
 for row in reference:
     n = int(row["power"])
     run = result[row["model"]]
-    # Sums through 0, 1, 2, ... triangles at this temperature.
-    S = np.cumsum(np.array(run["C"])[:, run["T"].index(float(row["x"]))])
-    calculated = euler(S, n)
+    # Contributions of 0, 1, 2, ... triangles at this temperature. S_n is their sum.
+    terms = [C[run["T"].index(float(row["x"]))] for C in run["C"]]
+    calculated = euler(terms, n)
     source = float(row["source"])
-    row.update(actual=calculated, residual=calculated - source, alternate=euler(S, n, start=2),
-               bare=S[n], status="ungraded")
+    row.update(actual=calculated, residual=calculated - source, alternate=euler(terms, n, start=2),
+               bare=sum(terms[:n+1]), status="ungraded")
 
     tests = [n, n - 6] if row["model"] == "f12b" else [n]
     for m in tests:
         key = row["model"], n, m
-        largest[key] = max(largest.get(key, 0), abs(euler(S, m) - source))
+        largest[key] = max(largest.get(key, 0), abs(euler(terms, m) - source))
 
 with open("comparison.csv", "w", newline="") as f:
     writer = csv.DictWriter(f, reference[0])

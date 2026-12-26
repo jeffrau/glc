@@ -8,7 +8,8 @@ horizontal axis x is L. In Figs. 6 and 7 it is β, in Fig. 8 it is J, and "power
 """
 import csv
 import json
-from math import comb
+import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -28,8 +29,8 @@ for row in reference:
         S = {int(n): values[at] for n, values in run["negativity"].items()}
         calculated = S[L]
         if "Euler" in row["observable"] and L > 3:
-            k = L - 3
-            calculated = sum(comb(k, i)*S[3+i] for i in range(k+1)) / 2**k
+            steps = np.diff([S[n] for n in range(3, L+1)], prepend=0).tolist()
+            calculated = glc.euler(increments=steps, start=1)
 
     residual = calculated - float(row["source"])
     row.update(actual=calculated, residual=residual,

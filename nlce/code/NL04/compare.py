@@ -7,6 +7,8 @@ where S_n is the contribution of order n.
 """
 import csv
 import json
+import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -19,12 +21,11 @@ for row in reference:
     at = run["T"].index(float(row["x"]))
     P = [values[at] for values in run[row["series"]]]  # sums through orders 0, 1, 2, ...
 
+    P = P[:int(order)+1]
     if row["method"] == "bare":
-        calculated = P[int(order)]
-    elif order == "3":
-        calculated = (P[2] + P[3])/2
+        calculated = P[-1]
     else:
-        calculated = (P[2] + 2*P[3] + P[4])/4
+        calculated = glc.euler(increments=np.diff(P, prepend=0).tolist(), start=3)
 
     residual = calculated - float(row["source"])
     row.update(actual=calculated, residual=residual,

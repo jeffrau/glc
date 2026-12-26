@@ -15,6 +15,7 @@ import csv
 import json
 from math import cos, pi, sin
 import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -43,6 +44,11 @@ def average(kind, values, occupied):
     return {n: sum(c*total[cluster] for cluster, c in terms.items())
             for n, terms in sums.items() if set(terms) <= set(total)}
 
+def euler(S, n):
+    """Euler average of S_2 ... S_n at every temperature"""
+    return np.array([glc.euler(increments=np.diff(s, prepend=0).tolist(), start=1)
+                     for s in zip(*(S[m] for m in range(2, n+1)))])
+
 curves = {}
 R = 8.31446261815324  # J/(K mol)
 for name in ("A", "B", "Ap", "Bp"):
@@ -50,8 +56,8 @@ for name in ("A", "B", "Ap", "Bp"):
         S = {n: np.array(result[name][str(n)]) for n in (2, 3, 4)}
     else:
         S = average("heat", result[name], 0.95)
-    curves[name, "3"] = R*(S[2] + S[3])/2
-    curves[name, "4"] = R*(S[2] + 2*S[3] + S[4])/4
+    curves[name, "3"] = R*euler(S, 3)
+    curves[name, "4"] = R*euler(S, 4)
 
 # N_A g_z² μ_B²/3 in emu meV/(mol Oe). The 1/3 is the squared projection of a local z axis
 # on a cubic axis, and 1 J/(T² mol) is 0.1 emu/(mol Oe).

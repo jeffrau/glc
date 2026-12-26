@@ -9,6 +9,8 @@ until one number is left. The paper does not give the first sum. The curves fit 
 """
 import csv
 import json
+import numpy as np
+import glc
 
 R = 8.31446261815324  # J/(K mol)
 
@@ -17,11 +19,6 @@ with open("result.json") as f:
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
-def euler(sums):
-    while len(sums) > 1:
-        sums = [(s + t)/2 for s, t in zip(sums, sums[1:])]
-    return sums[0]
-
 from_start = []
 for row in reference:
     n, at = int(row["power"]), result["T"].index(float(row["temperature"]))
@@ -29,13 +26,16 @@ for row in reference:
         S = [0] + [R*values[at] for values in result["heat"]]  # S[n] is the sum through n sites
     else:
         S = [0] + [values[at] for values in result["energy"]]
-    calculated = S[n] if row["observable"] == "energy" else euler(S[4:n+1])
+    # The average of S_4 ... S_n transforms the steps from number 5 on.
+    steps = np.diff(S[:n+1], prepend=0).tolist()
+    calculated = S[n] if row["observable"] == "energy" else glc.euler(increments=steps, start=5)
 
     residual = calculated - float(row["source"])
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
     if row["observable"] != "energy":
-        from_start.append(abs(euler(S[:n+1]) - float(row["source"])) <= float(row["tolerance"]))
+        other = glc.euler(increments=steps, start=1)
+        from_start.append(abs(other - float(row["source"])) <= float(row["tolerance"]))
 
 with open("comparison.csv", "w", newline="") as f:
     writer = csv.DictWriter(f, reference[0])

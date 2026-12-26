@@ -12,7 +12,8 @@ this rule is inferred, the tetra readings are not graded.
 """
 import csv
 import json
-from math import comb
+import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -24,7 +25,7 @@ for row in reference:
     if row["observable"] == "tetra":
         t = run["tetra"]["T"].index(float(row["x"]))
         S = [energy[t] for energy in run["tetra"]["E"]]
-        calculated = sum(comb(5, m-1)*S[m] for m in range(1, 7)) / 2**5
+        calculated = glc.euler(increments=np.diff(S[1:7], prepend=0).tolist(), start=1)
     elif row["observable"] == "hexagon":
         t = run["hexagon"]["T"].index(float(row["x"]))
         one, two = run["hexagon"]["one"][t], run["hexagon"]["two"][t]

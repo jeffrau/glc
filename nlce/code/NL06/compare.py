@@ -7,6 +7,8 @@ where S_n is the contribution of order n.
 """
 import csv
 import json
+import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -21,12 +23,11 @@ for row in reference:
     quantity = "M" if row["series"] == "M_over_h" else row["series"]
     P = [values[at] for values in run[quantity]]  # sums through orders 0, 1, 2, ...
 
-    if row["method"] == "Euler3":
-        calculated = (P[2] + P[3])/2
-    elif row["method"] == "Euler4":
-        calculated = (P[2] + 2*P[3] + P[4])/4
+    P = P[:int(row["power"])+1]
+    if row["method"] in ("Euler3", "Euler4"):
+        calculated = glc.euler(increments=np.diff(P, prepend=0).tolist(), start=3)
     else:
-        calculated = P[int(row["power"])]
+        calculated = P[-1]
     if quantity == "M":
         calculated /= fields[row["model"].split("_")[1]]
 

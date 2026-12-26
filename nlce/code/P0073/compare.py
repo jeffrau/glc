@@ -11,7 +11,8 @@ the transform starts at S_0, S_1, ... S_4.
 """
 import csv
 import json
-from math import comb
+import numpy as np
+import glc
 
 N_A_mu_B = 6.02214076e23 * 9.2740100783e-21  # emu/mol
 oersted = 1e4                                # per tesla
@@ -28,7 +29,8 @@ for row in reference:
     S = [N_A_mu_B*M[at]/(run["h"]*oersted) for M in run["M"]]
 
     # Euler transform that starts at S_k. For k = 4 it is the plain fourth-order sum.
-    euler = [sum(comb(4 - k, j)*S[k + j] for j in range(5 - k))/2**(4 - k) for k in range(5)]
+    steps = np.diff(S, prepend=0).tolist()
+    euler = [glc.euler(increments=steps, start=k+1) for k in range(4)] + [S[4]]
     for k in range(5):
         inside[k] += abs(euler[k] - float(row["source"])) <= float(row["resolution"])
     row.update(actual=euler[0], residual=euler[0] - float(row["source"]),

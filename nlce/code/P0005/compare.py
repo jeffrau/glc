@@ -9,6 +9,8 @@ S_n the sum through n squares, a curve shows one of these ("method" in the table
 """
 import csv
 import json
+import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -16,10 +18,10 @@ with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
 def euler(S, n):
-    return (S[3] + 2*S[4] + S[5])/4 if n == 5 else (S[3] + 3*S[4] + 3*S[5] + S[6])/8
+    return glc.euler(increments=np.diff(S[:n+1], prepend=0).tolist(), start=4)
 
 def wynn(S, n):
-    return S[n-1] + 1/(1/(S[n] - S[n-1]) - 1/(S[n-1] - S[n-2]))
+    return glc.wynn(partial_sums=S[:n+1], cycles=1)
 
 without_wynn5 = []
 for row in reference:

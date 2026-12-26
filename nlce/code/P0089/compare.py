@@ -11,8 +11,8 @@ The structure factor of Fig. 5(a-c) is also compared, on the authors' grid of mo
 import csv
 import json
 from itertools import accumulate
-from math import comb
 import numpy as np
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
@@ -20,7 +20,9 @@ with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
 
 def euler(S, n):
-    return sum(comb(n-1, m-1)*S[m] for m in range(1, n+1)) / 2**(n-1)
+    if n == 1:
+        return S[1]
+    return glc.euler(increments=np.diff(S[1:n+1], prepend=0).tolist(), start=1)
 
 hexagons = [0, *result["hexagons"]]  # S_0 is not used
 triangles = list(accumulate(result["triangles"]))

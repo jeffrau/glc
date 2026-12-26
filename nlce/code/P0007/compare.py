@@ -13,19 +13,12 @@ three spins of the kagome lattice, so the average per spin is P = (3 P_kagome + 
 import csv
 import json
 from math import log
+import glc
 
 with open("result.json") as f:
     result = json.load(f)
 with open("reference.csv") as f:
     reference = list(csv.DictReader(f))
-
-def wynn(sums, cycles):
-    """ε_k(n) = ε_{k-2}(n+1) + 1/[ε_{k-1}(n+1) - ε_{k-1}(n)], starting from the sums ε_0(n).
-    A cycle is two steps, and shortens the sequence by two."""
-    before, epsilon = [0]*len(sums), sums
-    for _ in range(2*cycles):
-        before, epsilon = epsilon, [e + 1/(t - s) for e, s, t in zip(before[1:], epsilon, epsilon[1:])]
-    return epsilon[-1]
 
 for row in reference:
     run, n, T = result[row["model"]], int(row["power"]), float(row["x"])
@@ -34,7 +27,7 @@ for row in reference:
     if row["method"] == "bare":
         calculated = sums[n]
     else:
-        calculated = wynn(sums, cycles=int(row["method"][-1]))  # wynn1 or wynn2
+        calculated = glc.wynn(partial_sums=sums, cycles=int(row["method"][-1]))  # wynn1 or wynn2
 
     if "kagome" in row["observable"]:
         free = {"chi": 1/(4*T), "S": log(2), "Cv": 0}
