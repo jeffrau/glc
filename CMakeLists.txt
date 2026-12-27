@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.31.38 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.31.43 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -63,6 +63,7 @@ endif()
 add_library(glc_core ${glc_solver_sources})
 target_sources(glc_core PRIVATE
   src/abstract_thermal.cpp src/thermal_products.cpp src/strong_coupling.cpp src/strong_paths.cpp
+  src/strong_zeeman.cpp
   src/nlce.cpp src/nlce_basis.cpp src/nlce_ed.cpp src/nlce_sectors.cpp src/nlce_xdiag.cpp
   src/nlce_entropy.cpp src/nlce_negativity.cpp src/nlce_evolve.cpp src/nlce_krylov.cpp
 )

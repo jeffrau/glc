@@ -57,7 +57,9 @@ def thermal_chain_request(**options):
 
 @pytest.mark.parametrize("options", [
     {}, {"conventions": {"note": "free text"}},
-    {"limits": {"threads": 1, "max_clusters": 1000}}, {"symmetry": {"enabled": True}},
+    {"limits": {"threads": 1, "max_clusters": 1000}},
+    pytest.param({"symmetry": {"enabled": True}},
+                 marks=pytest.mark.skipif(not glc.has_spglib, reason="requires spglib search")),
 ])
 def test_spin_request_settings(options):
     cfg = thermal_chain_request(**options)

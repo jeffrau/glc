@@ -69,7 +69,8 @@ Atom spin(const json &s) {
         a.onsite = matrix(s.at("onsite"), a.twice_spin + 1);
     return a;
 }
-OperatorModel parse_local_model(const json &j, int max_d, bool compact=false) {
+OperatorModel parse_local_model(const json &j, int max_d, bool compact=false,
+                                bool keep_site_fields=false) {
     keys(j, {"name", "dimension", "lattice", "field", "mu_b", "sites", "products", "bonds"});
     OperatorModel m;
     m.dimension = option(j, "dimension", 1);
@@ -106,8 +107,12 @@ OperatorModel parse_local_model(const json &j, int max_d, bool compact=false) {
             Block b;
             auto add = [&](const json &x) {
                 Atom a = spin(x);
-                if (x.contains("field"))
-                    override_site_field(a, vec(x.at("field")), field, mu);
+                if (x.contains("field")) {
+                    if (keep_site_fields)
+                        a.field = vec(x.at("field"));
+                    else
+                        override_site_field(a, vec(x.at("field")), field, mu);
+                }
                 b.spins.push_back(a);
             };
             if (kind == "spin") {
@@ -446,13 +451,15 @@ Json strong_coupling_json(const Json &input, int override_order, Progress progre
     need(r.order >= 0 && r.order <= 10, "strong_coupling requires order 0..10");
     need(e.value("arithmetic", "floating") == "floating",
          "strong_coupling requires floating arithmetic");
-    auto method = e.value("algorithm", "paths");
-    need(method == "paths" || method == "dense", "strong_coupling requires paths or dense");
+    auto method = e.value("algorithm", "auto");
+    need(method == "auto" || method == "paths" || method == "dense" || method == "zeeman",
+         "strong_coupling requires auto, paths, dense or zeeman");
     r.dense = method == "dense";
     auto l = input.value("limits", json::object());
     keys(l, {"max_states", "max_clusters", "max_local_dimension", "max_local_workspace_bytes",
              "max_support_workspace_bytes", "threads", "local_graphs", "selection_rules",
-             "thermal_scalar_sources", "thermal_bridge_responses"});
+             "thermal_scalar_sources", "thermal_bridge_responses", "thermal_two_cuts",
+             "thermal_dense_supports", "thermal_time_reversal", "thermal_compact_corrections"});
     auto &limits = r.limits;
     int d = option(l, "max_local_dimension", 4096),
         count = option(l, "max_clusters", int(limits.max_clusters));
@@ -479,6 +486,21 @@ Json strong_coupling_json(const Json &input, int override_order, Progress progre
     limits.selection_rules = l.value("selection_rules", true);
     limits.thermal_scalar_sources = l.value("thermal_scalar_sources", true);
     limits.thermal_bridge_responses = l.value("thermal_bridge_responses", true);
+    auto mode = [&](const char *key) {
+        if (!l.contains(key) || l.at(key) == "auto" || l.at(key) == true)
+            return strong::Mode::Auto;
+        if (l.at(key) == false || l.at(key) == "off")
+            return strong::Mode::Off;
+        need(l.at(key) == "force", std::string(key) + " expects auto, off or force");
+        need(!r.dense, std::string(key) + " requires a path or Zeeman trace");
+        return strong::Mode::Force;
+    };
+    r.time_reversal = l.value("thermal_time_reversal", true);
+    r.compact_corrections = l.value("thermal_compact_corrections", true);
+    r.two_cuts = mode("thermal_two_cuts");
+    r.dense_supports = mode("thermal_dense_supports");
+    need(r.two_cuts != strong::Mode::Force || r.dense_supports != strong::Mode::Force,
+         "cannot force both thermal trace optimizations on the same support");
     const bool by_t = e.contains("temperatures");
     need(by_t != e.contains("betas"), "specify temperatures or betas");
     const auto &points = e.at(by_t ? "temperatures" : "betas");
@@ -503,11 +525,35 @@ Json strong_coupling_json(const Json &input, int override_order, Progress progre
     need(indices.size() <= limits.max_support_workspace_bytes / ((r.order + 1) * 8 * sizeof(json)),
          "output grid exceeds max_support_workspace_bytes");
     auto &model = input.at("model");
-    auto m = parse_local_model(model, d);
+    // Keep site field overrides separate from arbitrary onsite matrices for
+    // the structural test. Only the spin builder can certify the ladder.
+    auto kind = input.contains("observable") ? input.at("observable").value("kind", "components")
+                                              : "spin";
+    const bool candidate = (method == "auto" || method == "zeeman") &&
+                           (kind == "spin" || kind == "moment") &&
+                           (!model.contains("products") || model.at("products").empty());
+    auto m = parse_local_model(model, d, false, candidate);
+    const bool eligible = candidate && strong::zeeman_sites(m);
+    if (method == "auto")
+        method = eligible ? "zeeman" : "paths";
+    need(method != "zeeman" || eligible,
+         "zeeman requires one physical spin per block, pure spin fields, bilinear exchange "
+         "bonds and an optional spin or moment source");
+    // Only explicit site fields use a different representation in the
+    // general solver. Avoid rebuilding arbitrary large blocks on fallback.
+    if (candidate && !eligible && std::any_of(m.sites.begin(), m.sites.end(), [](const auto &s) {
+            return std::any_of(s.spins.begin(), s.spins.end(),
+                               [](const auto &a) { return a.field.has_value(); });
+        }))
+        m = parse_local_model(model, d);
     if (input.contains("observable")) {
         r.source = probe(input.at("observable"), m, model.value("mu_b", Real(1)));
         need(!r.source->components.empty(), "expected nonempty source");
     }
+    // Preserve the original source for the precision guard. Small entries
+    // created by rotation alone do not imply a weak input component.
+    if (eligible)
+        r.zeeman_gaps = strong::zeeman_reference(m);
     auto result = strong::solve(std::move(m), r, std::move(progress));
     json rows = json::object(), stats = json::array();
     for (auto &s : result.stats)
@@ -515,8 +561,30 @@ Json strong_coupling_json(const Json &input, int override_order, Progress progre
                          {"graphs", s.graphs},
                          {"skipped", s.skipped},
                          {"bridge_splits", s.splits},
+                         {"bridge_monomials", s.factored},
+                         {"bridge_retries", s.bridge_retries},
+                         {"double_cuts", s.double_cuts},
+                         {"loop_cuts", s.loop_cuts},
+                         {"cut_hits", s.cut_hits},
+                         {"arc_pairs", s.arc_pairs},
+                         {"cut_skips", s.cut_skips},
+                         {"coefficient_bytes", s.coefficient_bytes},
+                         {"cut_work_skips", s.cut_work_skips},
+                         {"cut_channel_skips", s.cut_channel_skips},
+                         {"cut_memory_skips", s.cut_memory_skips},
+                         {"max_cut_channels", s.max_cut_channels},
+                         {"max_input_factors", s.max_input_factors},
+                         {"compact_links", s.compact_links},
+                         {"certified_links", s.certified_links},
+                         {"matrix_unit_links", s.matrix_unit_links},
+                         {"factor_mismatches", s.factor_mismatches},
+                         {"corrected_links", s.corrected_links},
+                         {"max_corrected_channels", s.max_corrected_channels},
+                         {"dense_supports", s.dense_supports},
                          {"words", s.words},
                          {"closed_paths", s.paths},
+                         {"ladder_paths", s.ladder_paths},
+                         {"spin_traces", s.spin_traces},
                          {"fragment_cache_hits", s.hits},
                          {"max_live_entries", s.high_water},
                          {"serial_retries", s.retries},
@@ -566,6 +634,7 @@ Json strong_coupling_json(const Json &input, int override_order, Progress progre
                 {"spins_per_cell", result.spins ? json(*result.spins) : json(nullptr)},
                 {"conserved_source", result.conserved},
                 {"odd_bridges", result.bridges},
+                {"antiunitary_bridges", result.antiunitary},
                 {"worker_threads", result.workers},
                 {"supports", stats},
                 {"coefficients", rows},

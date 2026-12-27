@@ -153,7 +153,10 @@ bool compatible(const LocalSystem &s, const Labels &p, int a) {
     if (!s.reference)
         return true;
     const auto &r = *s.reference;
-    if (x.onsite != y.onsite || x.spin_field(r.field, r.mu_b) != y.spin_field(r.field, r.mu_b))
+    // Absent onsite terms are empty. Eigen 3.4 requires equal shapes
+    // even for an exact comparison of two dynamic matrices.
+    if (x.onsite.rows() != y.onsite.rows() || x.onsite.cols() != y.onsite.cols() ||
+        x.onsite != y.onsite || x.spin_field(r.field, r.mu_b) != y.spin_field(r.field, r.mu_b))
         return false;
     for (int b = 0; b < a; ++b)
         if (link(r.bonds, a, b) != link(r.bonds, p[a], p[b]) ||

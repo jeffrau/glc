@@ -623,6 +623,8 @@ def test_conserved_onsite_defect_and_static_response():
 
 @pytest.mark.parametrize("symmetry", [False, True])
 def test_conserved_onsite_interacting_probes(symmetry):
+    if symmetry and not glc.has_spglib:
+        pytest.skip("requires spglib search")
     # X propagates within the vacuum charge, Y creates a localized defect.
     # Separate probe markers also exercise the spatial support map.
     m = glc.Model()

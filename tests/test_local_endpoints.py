@@ -43,7 +43,9 @@ def square(order, permutation, symmetry):
     return calc.request()
 
 
-@pytest.mark.parametrize("permutation,symmetry", [([0, 1, 2, 3], False), ([2, 0, 3, 1], True)])
+@pytest.mark.parametrize("permutation,symmetry", [
+    ([0, 1, 2, 3], False), ([2, 0, 3, 1], glc.has_spglib),
+])
 def test_distinct_double_swaps_and_loops(permutation, symmetry):
     # Each straight run has a reflection that moves two pairs at once.
     # A corner breaks it. A closed square must survive growth from a path.
@@ -57,7 +59,7 @@ def test_distinct_double_swaps_and_loops(permutation, symmetry):
 
 def test_hopping_survives_local_selection():
     # The first dispersive harmonic needs both directions on the support.
-    r = glc.run(square(5, [0, 1, 2, 3], True))
+    r = glc.run(square(5, [0, 1, 2, 3], glc.has_spglib))
     assert r["cluster_count"] == 17
     for i in range(3):
         for x, y in ((1, 0), (0, 1), (-1, 0), (0, -1)):

@@ -91,7 +91,7 @@ class Intervals {
             }
         }
     }
-    Jet weight(Real t) const {
+    Jet weight(Real t, bool open = false) const {
         Jet f;
         Real scale = 0;
         if (stable && t > 0) {
@@ -112,6 +112,10 @@ class Intervals {
         if (!stable || t == 0 || !(f.v > 0 && scale < 256 * f.v)) {
             f = confluent(t);
         }
+        // One endpoint fixes the time origin of a bridge fragment.
+        // Omit -beta analytically, including its two derivatives.
+        if (open)
+            return nodes.size() % 2 ? f : f * (-1);
         Jet w{t * f.v, f.v + t * f.b, 2 * f.b + t * f.bb};
         return nodes.size() % 2 ? w * (-1) : w;
     }

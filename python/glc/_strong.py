@@ -13,18 +13,26 @@ from ._nlce import _grid
 
 def strong_coupling(m, *, order, temperatures=None, betas=None, blocks=None,
                     strong=None, block_origins=None, reference_exchanges=None,
-                    algorithm="paths", limits=None):
+                    algorithm="auto", limits=None):
     """Expand H0 + lambda V at fixed temperature using all local levels.
 
     Supply the same block partition as for local_product. Choose either
     temperatures or betas. Attach one block-local field with add_observable
     to request its mean and static susceptibility. The dense algorithm is
-    a reference method for small clusters.
+    a reference method for small clusters. Automatic selection uses
+    "zeeman" for individual spins in local fields with bilinear exchange
+    and an optional spin or moment source, and "paths" otherwise.
+    The fields may have different sizes and axes.
+
+    Both trace algorithms select two-crossing factorizations and dense
+    polynomial supports automatically. The limits thermal_two_cuts and
+    thermal_dense_supports accept "auto", "off" or "force". Use at most
+    one "force" and inspect the per-support counters in the result.
     """
     if (temperatures is None) == (betas is None):
         raise ValueError("specify temperatures or betas")
-    if algorithm not in ("paths", "dense"):
-        raise ValueError("expected paths or dense")
+    if algorithm not in ("auto", "paths", "dense", "zeeman"):
+        raise ValueError("expected auto, paths, dense or zeeman")
     if _order(order) > 10:
         raise ValueError("strong_coupling supports orders 0 through 10")
     base = local_product(m, order=order, blocks=blocks, strong=strong,

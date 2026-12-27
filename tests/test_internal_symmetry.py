@@ -363,7 +363,32 @@ def test_automatic_does_not_waive_resonance():
     assert not glc.symmetry(cfg, internal=True)["generators"]
 
 
-@pytest.mark.parametrize("kind", ["strong", "weak", "onsite"])
+@pytest.mark.parametrize("marked", range(4))
+def test_mixed_onsite_pair_search(marked):
+    # Only the reflection fixing the marked spin survives. Search tries
+    # both orders of the empty and populated onsite matrices.
+    from test_local_python import compare_local_coefficients
+    cell = glc.unit_cell([1, 0, 0], [0, 1, 0], [0, 0, 1], dimension=1)
+    sites = [cell.add_site([0, y, z]) for y, z in [(0, 0), (1, 0), (1, 1), (0, 1)]]
+    term = [[.05, 0], [0, -.05]]
+    model = glc.model(cell, sites={a: glc.spin_site(.5, onsite=term) if i == marked
+                                   else glc.spin_site(.5) for i, a in enumerate(sites)})
+    for i, a in enumerate(sites):
+        model.add_exchange(a, sites[(i+1) % 4], [0], 1)
+        model.add_exchange(a, a, [1], .2)
+    calc = glc.local_product(model, blocks=[sites], order=2)
+    calc.add_two_particle()
+    result = calc.run(threads=1)
+    actions = result["internal_symmetry"]["generators"]
+    maps = [g["local"][0]["constituent_map"] for g in actions
+            if "constituent_map" in g["local"][0]]
+    assert maps == [[(2*marked-i) % 4 for i in range(4)]]
+    cfg = calc.request()
+    cfg["expansion"]["internal_symmetry"] = "off"
+    compare_local_coefficients(result, glc.run(cfg, threads=1))
+
+
+@pytest.mark.parametrize("kind", ["strong", "weak", "onsite", "onsite_same_size"])
 def test_local_proof_uses_both_sides_of_split(kind):
     cfg = grouped(internal_symmetry=explicit(cycle())).request()
     block = cfg["model"]["sites"][0]
@@ -372,6 +397,9 @@ def test_local_proof_uses_both_sides_of_split(kind):
     elif kind == "weak":
         block["weak_bonds"].append(dict(a=2, b=0, J=2**-48))
     else:
+        if kind == "onsite_same_size":
+            for spin in block["spins"]:
+                spin["onsite"] = [[0, 0], [0, 0]]
         block["spins"][1]["onsite"] = [[0, 0], [0, 2**-75]]
     with pytest.raises(ValueError, match="cycle.*block"):
         glc.run(cfg)
