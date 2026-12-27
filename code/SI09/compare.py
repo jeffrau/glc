@@ -12,6 +12,8 @@ not, although χ must stay finite. It is kept here as printed. It contributes on
 the fcc lattice, the only one with triangles.
 """
 import csv
+from fractions import Fraction
+from math import isclose
 import json
 import numpy as np
 from numpy.polynomial import Chebyshev, Polynomial
@@ -98,7 +100,11 @@ for row in reference:
             np.mean(a_n(n, circle, lattice, R, isolated)/(1 + np.exp(-circle)/2)/circle**(p-n)).real
             / 8**n for isolated in (1, 0)]  # (βJ)ⁿ is (8βJ)ⁿ/8ⁿ.
 
-    residual = calculated - published
+    # Check the tabulation against the formula before using the tabulated value.
+    source = float(Fraction(row["source"]))
+    if not isclose(published, source, rel_tol=1e-14, abs_tol=2e-13):
+        raise ValueError(f"Formula disagrees with source for {row['model']} {row['observable']} at {row['power']}")
+    residual = calculated - source
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
     if row["status"] == "mismatch":

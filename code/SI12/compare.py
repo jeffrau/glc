@@ -13,6 +13,8 @@ of A, with τ = T/A and β = 1/τ. In reference.csv, `power` is n. By observable
   sumx, sumz          ε@α    χ₁ and χ₃ summed through 1/α² at τ = x (Fig. 5)
 """
 import csv
+from fractions import Fraction
+from math import isclose
 import json
 from math import exp
 import numpy as np
@@ -129,7 +131,11 @@ for row in reference:
                 term = susceptibility(m, quantity, float(eps), tau)
             published += term / alpha**m
 
-    residual = calculated - published
+    # Check the tabulation against the formula before using the tabulated value.
+    source = float(Fraction(row["source"]))
+    if not isclose(published, source, rel_tol=1e-14, abs_tol=2e-13):
+        raise ValueError(f"Formula disagrees with source for {row['model']} {row['observable']} at {row['power']}")
+    residual = calculated - source
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 

@@ -45,10 +45,12 @@ for row in reference:
     else:
         point, k = observable[:-1], int(observable[-1])
         calculated = sorted(data[point])[k-1][n]
-    # A Fraction minus a Fraction is exact.
-    residual = float(calculated - Fraction(row["source"]))
-    row.update(actual=float(calculated), residual=residual,
-               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+    tolerance = Fraction(row["tolerance"])
+    if not tolerance and not isinstance(calculated, Fraction):
+        raise ValueError("A zero tolerance requires an exact coefficient")
+    residual = calculated - Fraction(row["source"])
+    row.update(actual=calculated, residual=residual,
+               status="match" if abs(residual) <= tolerance else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
     writer = csv.DictWriter(f, reference[0])
