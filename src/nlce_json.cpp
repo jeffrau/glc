@@ -1,7 +1,7 @@
 #include "nlce_json.hpp"
 #include "glc/symmetry.hpp"
 #include "local_json.hpp"
-#include "nlce_detail.hpp"
+#include "nlce_cuda.hpp"
 #include "thermal_json.hpp"
 namespace glc {
 using experimental::nlce_detail::check;
@@ -206,6 +206,10 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
                   {"largest_sites", row.largest_sites},
                   {"largest_dimension", row.dimension},
                   {"workspace_bound_bytes", row.workspace}};
+        if (!row.cuda_fallbacks.empty())
+            j["cuda_fallbacks"] = row.cuda_fallbacks;
+        if (row.cuda_workspace)
+            j["cuda_workspace_bytes"] = row.cuda_workspace;
         if (row.basis_solves) {
             j["measurement_basis_solves"] = row.basis_solves;
             j["measurement_inputs"] = row.basis_inputs;
@@ -247,6 +251,11 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
                 j["mkl_blocks"].push_back({{"dimension", d}, {"count", count}});
             if (!row.mkl_routines.empty())
                 j["mkl_routines"] = row.mkl_routines;
+            j["cuda_blocks"] = json::array();
+            for (auto [d, count] : row.cuda_blocks)
+                j["cuda_blocks"].push_back({{"dimension", d}, {"count", count}});
+            if (!row.cuda_routines.empty())
+                j["cuda_routines"] = row.cuda_routines;
             j["projected_solves"] = row.projected;
             j["label_solves"] = row.label_solves;
             if (r.ground_state) {
@@ -303,8 +312,13 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
     NLCERequest r;
     r.double_precision = arithmetic == "double";
     const auto dense = e.value("dense_solver", "auto");
-    check(dense == "auto" || dense == "eigen" || dense == "mkl",
-          "expected dense_solver auto, eigen or mkl");
+    check(dense == "auto" || dense == "cpu" || dense == "eigen" || dense == "mkl" ||
+              dense == "cuda",
+          "expected dense_solver auto, cpu, eigen, mkl or cuda");
+    if (dense == "cuda")
+        r.dense_solver = NLCEDenseSolver::cuda;
+    if (dense == "cpu")
+        r.dense_solver = NLCEDenseSolver::cpu;
     if (dense == "eigen")
         r.dense_solver = NLCEDenseSolver::eigen;
     if (dense == "mkl")
@@ -327,6 +341,8 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                 "max_states",
                 "max_local_dimension",
                 "max_local_workspace_bytes",
+                "max_device_workspace_bytes",
+                "nlce_cuda_min_dimension",
                 "max_support_workspace_bytes",
                 "kernel_cache_bytes",
                 "parallel_enumeration",
@@ -366,6 +382,9 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
         limits.max_states = bound("max_states", 0);
     limits.max_dense_workspace_bytes =
         bound("max_local_workspace_bytes", limits.max_dense_workspace_bytes);
+    r.max_device_workspace_bytes =
+        bound("max_device_workspace_bytes", r.max_device_workspace_bytes);
+    r.cuda_min_dimension = bound("nlce_cuda_min_dimension", r.cuda_min_dimension);
     limits.max_support_workspace_bytes =
         bound("max_support_workspace_bytes", limits.max_support_workspace_bytes);
     limits.threads = integer(l.value("threads", json(1)));
@@ -558,6 +577,10 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                   {"ed", result.solve_seconds},
                   {"subtraction", result.subtraction_seconds}}}};
     out["plan"]["dense_solver_request"] = dense;
+    out["plan"]["cuda_built"] = has_nlce_cuda();
+    out["plan"]["cuda_min_dimension"] = nlce_detail::cuda_threshold(r, false);
+    out["plan"]["cuda_vector_min_dimension"] = nlce_detail::cuda_threshold(r, true);
+    out["plan"]["max_device_workspace_bytes"] = r.max_device_workspace_bytes;
     out["plan"]["mkl_available"] = has_nlce_mkl();
     out["plan"]["mkl_auto_dimension"] = nlce_detail::mkl_auto_dimension;
     if (r.double_precision)

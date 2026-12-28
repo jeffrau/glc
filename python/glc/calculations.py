@@ -415,8 +415,11 @@ class _calculation:
         if "auxiliary_field" in exp and not coupled:
             if exp.setdefault("algorithm", "sites") != "sites":
                 raise ValueError("auxiliary_field with clusters requires glc.experimental.coupled")
-            if (self.obs or self.sectors) and self.options.get("limits", {}).get("site_level_bound"):
-                raise ValueError("auxiliary_field with site_level_bound requires energy alone")
+            limits = self.options.get("limits", {})
+            if limits.get("site_level_bound") and (
+                    self.sectors or (self.obs and not limits.get("require_site_certificate"))):
+                raise ValueError("auxiliary_field with site_level_bound needs energy alone "
+                                 "or a certified diagonal observable")
             if (self.sectors - {"one"} or "excitation_levels" in exp or
                     {"static_structure", "static_response", "dynamics"} & self.options.keys()):
                 raise ValueError("auxiliary_field supports energy, one observable "
@@ -504,7 +507,10 @@ class _calculation:
         return "\n".join(lines)
 
     def run(self, *, threads=None, progress=None):
-        """Compute the expansion and return a Result or ExactResult.
+        """Compute the expansion and return the corresponding result object.
+
+        Ordinary series give Result or ExactResult. Equilibrium NLCE gives
+        NLCEResult. Quenches and diagonal ensembles have separate result types.
 
         threads sets the requested worker count. progress(size, count)
         receives enumeration updates. Grouped calculations retain their
@@ -638,9 +644,12 @@ def ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=No
     calculations without auxiliary fields. See docs/python/abstract-graphs.md.
     Numerical energy-only calculations default to induced sites, including
     mixed longitudinal/transverse exchanges. Use algorithm="clusters" for
-    interaction clusters. For a site calculation, limits={"site_level_bound":
-    False} keeps all physical spin levels and limits={"compact_states": False}
-    also disables the reachable-state reduction.
+    interaction clusters. With algorithm="sites", energy and one diagonal
+    expectation can share the finite-order level bound. Check the result's
+    site_level_bound entry or require it with site_level_bound=True and
+    require_site_certificate=True in limits. Use limits={"site_level_bound":
+    False} to keep all physical levels. Setting compact_states=False also
+    disables the reachable-state reduction.
 
     auxiliary_field is a real energy, a sequence in basis order, or a site
     mapping. With A = sum_i t_i axes[i].S_i, H0 = Hdiag - A and V = Hoffdiag + A.
@@ -697,7 +706,7 @@ def local_product(m, *, order, blocks=None, strong=None, block_origins=None,
     to require spin symmetry and skip charge discovery. Explicit
     generators replace discovery. Add method="intertwiner" or
     method="characters" to their mapping for joint unitary actions.
-    See docs/internal-symmetry.md.
+    See docs/python/sectors.md.
     Call add_excitations() to retain local levels and run() to solve.
     Use algorithm="abstract_graphs" to group induced block supports in
     floating calculations. See docs/python/abstract-graphs.md.

@@ -4,18 +4,6 @@
 
 Use Python dictionaries and native JSON to inspect, edit and save a calculation.
 
-## State measurements in 0.30.0
-
-Use `glc.spin_product` or `glc.product_state` to prepare the initial state for
-`glc.quench_nlce` and `glc.diagonal_ensemble_nlce`. Use `glc.renyi_entropy`
-with a ground-state `glc.nlce` calculation. The
-[examples](nlce-states.md) use only `import glc`.
-
-Earlier `glc.experimental` calls for these measurements still work.
-`glc.Result.load` reads their saved results and plans without conversion.
-New state files carry `nlce_state_schema=1`. The
-[perturbative Rényi series](renyi.md) stays in `glc.experimental`.
-
 ## Reusing requests
 
 | What you have | How to use it |
@@ -29,14 +17,15 @@ New state files carry `nlce_state_schema=1`. The
 The examples below use small orders. Run the blocks in order in a
 fresh directory.
 
-## Numerical cluster sums in 0.29
+## Numerical cluster sums and state measurements
 
-Use `glc.nlce` for [numerical linked-cluster expansions](nlce.md).
-Replace `glc.experimental.nlce` with `glc.nlce` and use the same
-arguments. Scheme constructors such as `glc.bonds()` and `glc.sites()`
-and the readers `glc.NLCEPlan` and `glc.NLCEResult` are available
-directly under `glc`. The previous imports remain aliases. Saved
-requests, plans and results require no conversion.
+Use `glc.nlce` and a cluster scheme such as `glc.sites()` or `glc.bonds()`
+for [equilibrium calculations](nlce.md). For [quenches and dephased
+averages](nlce-states.md), pass a `glc.spin_product` or `glc.product_state`
+to `glc.quench_nlce` or `glc.diagonal_ensemble_nlce`. For a spatial cut,
+use `glc.renyi_entropy` on a ground-state calculation or `glc.log_negativity`
+on a thermal calculation. The [perturbative Rényi series](renyi.md)
+use `glc.experimental`.
 
 ## Edit and export an input
 
@@ -46,7 +35,6 @@ disable spatial reduction so the example also works without spglib.
 
 ```python
 import json
-from pathlib import Path
 import glc
 
 print("heisenberg_square" in glc.example_names())
@@ -56,11 +44,11 @@ cfg["observable"]["name"] = "z"
 cfg["symmetry"] = {"enabled": False}
 raw = glc.native_input(cfg)
 print(cfg["model"]["sites"][0]["spin"], raw["model"]["sites"][0]["twice_spin"])
-path = Path("square-input.json")
-path.write_text(json.dumps(raw, indent=2))
+with open("square-input.json", "w") as output:
+    json.dump(raw, output, indent=2)
 
 from_mapping = glc.run(cfg, threads=1)
-from_path = glc.run(path, threads=1)
+from_path = glc.run("square-input.json", threads=1)
 print(from_path.susceptibility("z").coefficients)
 print(from_mapping.heat_capacity().coefficients == from_path.heat_capacity().coefficients)
 ```
@@ -243,7 +231,7 @@ m.add_exchange(b, a, [1], outside["J"])
 calc = glc.high_temperature(m, order=6)
 calc.add_observable({
     **glc.cartesian_moments(),
-    "Lz": glc.spin([0, 0, 1], weights={a: 1, b: -1}),
+    "Lz": glc.spin("z", weights={a: 1, b: -1}),
 })
 r = calc.run(threads=1)
 print(r.observable_names)
@@ -252,13 +240,13 @@ print(r.susceptibility("Lz").coefficients)
 print(r.susceptibility("Mx", "Lz", per="cell").coefficients)
 chi = r.susceptibility_tensor(["Mx", "My", "Mz"])
 print([[s.evaluate(0.05) for s in row] for row in chi])
-print(glc.pade(chi[0][1], 2, 2).evaluate(0.05))
+print(chi[0][1].pade(2, 2).evaluate(0.05))
 ```
 
 The example keeps the packaged chain's field and distinct local $g$ matrices.
 Order six gives $\log Z$, entropy and heat capacity through $\beta^6$,
 and energy, expectations and susceptibilities through $\beta^5$.
-Use `glc.cartesian_moments(weights={a: 1, b: 0}, prefix="A")` to select the
+Use `glc.cartesian_moments(site=a, prefix="A")` to select the
 first spin. All names in a request must be unique.
 For a direct request, `glc.magnetic_moments()` returns a list of
 dictionaries for the `observables` key.
@@ -270,7 +258,7 @@ Each entry is an ordinary `glc.Series` and supports Padé analysis and evaluatio
 physical spin unless `per="cell"` is requested. Use the latter for a raw
 local basis without a physical spin count.
 
-See the operator definitions and trace algorithm,
+See the [guide to means and responses](response.md#selecting-means-and-responses),
 the [spin and bond example](../../examples/python/thermal_response.py) and the
 [composite ladder example](../../examples/python/local_thermal_response.py).
 

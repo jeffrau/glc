@@ -55,12 +55,15 @@ class _StrongCalculation:
         self._base.add_observable(name, op)
 
     def request(self):
+        """Return the native request, including the temperature grid and source."""
         return self._base.request()
 
     def site_map(self):
+        """Map the original physical sites to the reference blocks."""
         return self._base.site_map()
 
     def run(self, *, threads=None, progress=None):
+        """Compute the lambda series at each grid point and return a StrongCouplingResult."""
         from . import run
         return run(self.request(), threads=threads, progress=progress)
 
@@ -98,7 +101,13 @@ class _Grid:
 
 
 class StrongCouplingResult(Mapping):
-    """Lambda coefficients indexed by power, then by input temperature."""
+    """Lambda coefficients indexed by power, then by input temperature.
+
+    Quantities default to one primitive cell. Use per="site" to divide
+    by the number of physical spins. For example, r.energy(per="site")
+    returns a grid. Its series(index=i) selects the i-th input temperature
+    and evaluate(1.) gives the physical partial sum at every temperature.
+    """
 
     def __init__(self, data):
         if data.get("backend") != "strong_coupling" or data.get("experimental") != "strong_coupling_v1":
@@ -140,25 +149,32 @@ class StrongCouplingResult(Mapping):
         return len(self._data)
 
     def save(self, path):
+        """Save the temperature grid, coefficients and native input together as JSON."""
         Path(path).write_text(json.dumps(self._data, indent=2, allow_nan=False) + "\n")
 
     @classmethod
     def load(cls, path):
+        """Read a saved strong-coupling result and validate the coefficient grid."""
         return cls(json.loads(Path(path).read_text()))
 
     def log_partition(self, *, per="cell"):
+        """Return the series for the natural logarithm of the partition function."""
         return _Grid(self, "log_partition", per)
 
     def free_energy(self, *, per="cell"):
+        """Return the free energy grid. At beta zero evaluate() gives None and series() raises ValueError."""
         return _Grid(self, "free_energy", per)
 
     def energy(self, *, per="cell"):
+        """Return the internal energy grid per cell or site."""
         return _Grid(self, "energy", per)
 
     def entropy(self, *, per="cell"):
+        """Return the entropy grid in units of k_B per cell or site."""
         return _Grid(self, "entropy", per)
 
     def heat_capacity(self, *, per="cell"):
+        """Return the heat capacity grid in units of k_B per cell or site."""
         return _Grid(self, "heat_capacity", per)
 
     def _measured(self, quantity, name, per):
@@ -167,7 +183,9 @@ class StrongCouplingResult(Mapping):
         return _Grid(self, quantity, per)
 
     def expectation(self, name, *, per="cell"):
+        """Return the mean of the named source operator per cell or site."""
         return self._measured("expectation", name, per)
 
     def susceptibility(self, name, *, per="cell"):
+        """Return the static susceptibility of the named source per cell or site."""
         return self._measured("susceptibility", name, per)

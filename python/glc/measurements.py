@@ -846,16 +846,26 @@ class _exact_spatial:
                                      coefficients=list(map(_fraction_text, result))))
 
     def covariance(self, first, second, *, momentum=(0,), per="site"):
+        """Ordered equal-time covariance at a reciprocal-cell momentum.
+
+        Real phase factors of +1 or -1 preserve the exact coefficients.
+        Other phases give a numerical Fourier sum."""
         return self._project_exact("static_structure", first, second, momentum, per)
 
     def variance(self, name, *, momentum=(0,), per="site"):
+        """Real diagonal covariance. Sign-only Fourier phases preserve exact arithmetic."""
         return self._project_exact("static_structure", name, name, momentum, per, real=True)
 
     def correlation(self, a, b, delta=(0,), *, connected=False):
+        """Fraction coefficients for a and b with b translated by delta cells.
+
+        The supported zero-field models have vanishing spin means, so
+        connected and full spin pairs agree."""
         d = _check_delta(self, delta, connected)
         return self._project_exact("static_structure", a, b, (0,), "cell", delta=d).coefficients
 
     def connected_correlations(self, a, b):
+        """Map each nonzero cell-displacement row to its tuple of Fraction coefficients."""
         from fractions import Fraction
         result = {}
         for _, _, d, row, w in self._exact_pairs("static_structure", a, b):
@@ -865,6 +875,10 @@ class _exact_spatial:
         return {d: tuple(v) for d, v in sorted(result.items()) if any(v)}
 
     def susceptibility(self, first, second=None, *, momentum=None, per="site"):
+        """Static Kubo response of two probes. Omit second for the diagonal.
+
+        Nonzero momentum requires spatial response rows for this pair.
+        Real sign phases preserve fractions. Other phases give a numerical sum."""
         if momentum is not None:
             q = tuple(momentum)
             _vec(q)
@@ -881,11 +895,15 @@ class _exact_spatial:
                                    first if second is None else second, (0,), "cell", delta=d)
 
     def frequency_moment(self, first, power, second=None, *, momentum=(0,), per="site"):
+        """Fourier transform a saved thermal moment of the requested power.
+
+        Use frequency_moment_at for exact fractions at a fixed displacement."""
         return self._project_exact("thermal_frequency_moments", first,
                                    first if second is None else second, momentum, per,
                                    power=self._moment_power(power), real=second is None)
 
     def frequency_moment_at(self, first, power, second=None, *, delta=(0,), connected=True):
+        """Exact thermal frequency moment with the second probe translated by delta cells."""
         d = _check_delta(self, delta, connected)
         return self._project_exact("thermal_frequency_moments", first,
                                    first if second is None else second, (0,), "cell",

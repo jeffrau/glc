@@ -120,12 +120,14 @@ class _prepared(_nlce):
         self.exp["state"] = dict(state, initial=initial.compile(self.layout.sites, cap))
 
     def request(self):
+        """Build the initial-state request with the selected expectation values."""
         if set(self.obs) != self._means or self._pairs or self._spatial_pairs or self.sectors or (
                 set(self.options) - {"limits", "symmetry"}):
             raise ValueError("use add_expectation only for initial-state NLCE")
         return super().request()
 
     def describe(self):
+        """Summarize the state, cluster scheme, order and named expectations."""
         return (f"{self.exp['state']['kind']}   {self.exp['scheme']['kind']}   "
                 f"order {self.exp['order']}\nexpectations: {', '.join(self.obs)}")
 
@@ -215,6 +217,7 @@ class _transformed_values:
     diagnostics: tuple
 
     def at_order(self, n):
+        """Return the transformed values through physical order n."""
         return self.values[self.orders.index(n)]
 
 
@@ -362,6 +365,7 @@ class _state_result(_record):
 
     @property
     def plan(self):
+        """Return the cluster plan recorded with this result."""
         data = {k: v for k, v in self.items() if k not in ("increments", "computed_order")}
         return NLCEPlan(dict(data, backend="nlce_plan"))
 
@@ -388,10 +392,12 @@ class _state_result(_record):
 
     @property
     def energy(self):
+        """Energy per site in input time order or a single dephased column."""
         return self._grid("energy", "site")
 
     @property
     def energy_per_cell(self):
+        """Energy per cell in input time order or a single dephased column."""
         return self._grid("energy", "cell")
 
 

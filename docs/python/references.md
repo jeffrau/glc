@@ -66,7 +66,7 @@ strong-link fluctuations already at order zero.
 
 At $\lambda=1$ the three Hamiltonians coincide. Their cubic polynomials
 need not agree there. Check stability with order and, when possible,
-compare with an independent reference or extrapolation.
+compare with an independent reference or [extrapolation](extrapolation.md).
 
 ## Which constructor fits the model?
 
@@ -424,12 +424,13 @@ for shared and per-worker allowances.
 |---|---|
 | `algorithm="clusters"` | Interaction clusters. The standard floating route for thermal, local-product and physical high-field calculations. Use it explicitly to cross-check an induced-site run. |
 | `algorithm="sites"` | Induced sites. Automatic for plain floating Ising energy and energy alone with independent reference fields. Ising also supports selected measurements here. Adding measurements can change the default. Inspect `result["algorithm"]` on zero-temperature runs. |
+| `algorithm="abstract_graphs"` | [Reuse equivalent graphs](abstract-graphs.md) for quantum thermal or ground-state calculations. The thermal solver supports floating and selected rational inputs. |
 | `algorithm="rectangles"` | Restricted spin-half Ising ground-state route with one site per cell, one or two dimensions, Cartesian nearest-neighbour diagonal bonds and onsite perturbations. No excitation sectors or combined symmetry reduction. |
-| `internal_symmetry="auto"` | Check for conserved quantities that [protect a degenerate excitation](sectors.md#when-a-symmetry-protects-a-pair). Local products try commuting charges and then total spin. Force `"su2"`, disable with `"off"` or supply generators. |
+| `internal_symmetry="auto"` | Check for conserved quantities that [protect a degenerate excitation](sectors.md#when-a-symmetry-protects-a-pair). Local products try commuting charges and then total spin. [Force `"su2"`](sectors.md#distinguishing-two-singlets-from-a-triplet), disable with `"off"` or supply generators. |
 | `wave_storage="auto"` | Default for local-product calculations. Chooses dense or sparse wave storage. Force `"dense"` or `"sparse"` for comparisons. |
-| `symmetry=True` | Request automatic lattice symmetry reduction with spglib. A symmetry mapping specifies more general actions. Local sector selection on blocks is a separate optimization. |
-| `arithmetic="quad"` | Optional [binary128 solver](accuracy.md#quadruple-precision). Use with any floating expansion. |
-| `arithmetic="rational"` | Optional GMP build. [Classical thermal series](classical.md#read-thermodynamics-and-responses) accept rational embeddings and couplings. Quantum routes cover spin-half thermal series with the algorithm omitted and Ising with `"sites"`, both with diagonal exchange tensors. Use at most one source. |
+| `symmetry=True` | Request automatic lattice symmetry reduction with spglib. A [symmetry mapping](performance.md#check-the-symmetry-action) specifies more general actions. Local sector selection on blocks is a separate optimization. |
+| `arithmetic="quad"` | Optional [binary128 solver](accuracy.md#quadruple-precision). Use with the standard series algorithms. Abstract graphs and NLCE have separate arithmetic choices. |
+| `arithmetic="rational"` | Optional GMP build. [Classical thermal series](classical.md#read-thermodynamics-and-responses) accept rational embeddings and couplings. The default spin-half thermal solver and Ising `"sites"` accept at most one source. [Thermal abstract graphs](abstract-graphs.md#thermal-measurements) also allow multiple spin and moment sources and spatial responses. |
 
 Check a different enumeration on the same reference without changing
 its physical couplings.
@@ -458,7 +459,6 @@ if glc.has_exact:
     print(coefficient)                     # 3/64
 ```
 
-For the full rational input rules and
-local-system constraints, consult the
-corresponding guides. Continue to [choosing and measuring observables](observables.md)
+See [when to request rational arithmetic](accuracy.md#when-to-request-rational-arithmetic)
+and [how to budget memory for local states](performance.md#local-state-spaces-and-wave-storage). Continue to [choosing and measuring observables](observables.md)
 or return to the [Python guide](../python-interface.md).

@@ -49,9 +49,9 @@ cd glc
 ```
 
 Choose **one** build below. The installer creates or reuses `.venv` in the
-checkout, builds the Python package and checks the result. If your checkout
-has no `install` file, [download the installer](../../install) into the
-`glc` directory and use `sh install` in place of `./install`.
+checkout, builds the Python package and checks the result.
+You can also [download the installer](../../install) and run it with
+`sh install` from the `glc` directory.
 
 ### Standard build
 
@@ -75,13 +75,6 @@ or `./install --gmp`. Quad requires a C++23 compiler and standard library
 with `std::float128_t` support. If the compiler fails that check, you can
 still use GMP alone.
 
-If you saved the [installer](../../install) in `~/Downloads`, run this
-from your `glc` directory instead.
-
-```sh
-sh ~/Downloads/install --full
-```
-
 If CMake reports `Could NOT find Boost`, install the development headers
 with `boost` on Arch or macOS, or `libboost-dev` on Ubuntu and Debian.
 The Arch package `boost-libs` contains only the runtime libraries.
@@ -99,6 +92,8 @@ python
 Run the Python blocks in order in the same session. The package is called
 `general-linked-cluster` and you import it as `glc`.
 
+If you update the source, run the installer again and restart Python.
+The flags below show which optional features your build includes.
 
 ```python
 import glc
@@ -139,7 +134,7 @@ print(len(links))                         # 2
 magnet = glc.model(square, spin=0.5)
 magnet.add_exchange(links, 1)
 
-sz = glc.spin([0, 0, 1])
+sz = glc.spin("z")
 calc = glc.high_temperature(magnet, order=4)
 calc.add_observable("mz", sz)
 result = calc.run(threads=1)
@@ -149,6 +144,11 @@ result = calc.run(threads=1)
 moment including the local $g$ tensor and $\mu_B$. The string `"mz"` is
 the name you give this measurement. GLC computes its response at zero
 source without taking differences between runs at small fields.
+
+For the staggered susceptibility on the same **one-site cell**, request
+[spatial response](response.md#static-susceptibility-at-any-momentum)
+before running. You can then read both the uniform and staggered response
+from one calculation.
 
 ### Read the coefficients
 
@@ -237,7 +237,7 @@ The two probes couple to $S_a^z+S_b^z$ and $S_a^z-S_b^z$ in every cell.
 hot = glc.high_temperature(m, order=4)
 hot.add_observable({
     "uniform": sz,
-    "staggered": glc.spin([0, 0, 1], weights={a: 1, b: -1}),
+    "staggered": glc.spin("z", weights={a: 1, b: -1}),
 })
 thermal = hot.run(threads=1)
 uniform = thermal.susceptibility("uniform")
@@ -295,11 +295,13 @@ Momentum is in reciprocal lattice units of the two-spin cell.
 The zone boundary $q=1/2$ corresponds to wavevector $\pi$ along the chain.
 
 ```python
-edge = [[0.5]]
-branch, = ground.band_branches(edge)[0]["branches"]
-print(branch["multiplicity"], branch["energy"])
-print(ground.spectrum(edge, at=0)[0]["energies"])
-print(ground.spectrum(edge, at=1)[0]["energies"])
+edge = [0.5]
+branch, = ground.branches(edge)
+print(branch.multiplicity, branch.energy.coefficients)
+for coupling in (0, 1):
+    point, = ground.spectrum([edge], at=coupling)
+    triplet, = point.levels
+    print(coupling, triplet.energy, triplet.multiplicity)
 ```
 
 The triplet is threefold degenerate. The one branch has the fourth-order
@@ -310,8 +312,8 @@ $$
 =1+0.15\lambda+0.01125\lambda^2-0.000084375\lambda^4+O(\lambda^5).
 $$
 
-`band_branches` computes the formal eigenvalue series from the hopping
-coefficients. `spectrum` evaluates the truncated hopping matrix at the
+`branches(q)` computes the formal eigenvalue series from the hopping
+coefficients at one momentum. `spectrum([q], at=x)` evaluates the truncated hopping matrix at the
 specified $\lambda$ and diagonalizes it. At zero coupling the three
 energies are all 1. At physical coupling they are all 1.161165625.
 In a multiband system, diagonalizing a truncated matrix can generate
@@ -331,7 +333,8 @@ print(loaded.physical_correlation("sz", 0, 1)[0])
 path = [[0], [0.25], [0.5]]
 points = loaded.spectrum(path, at=1)
 for point in points:
-    print(point["q"], point["energies"][0])
+    triplet, = point.levels
+    print(point["q"], triplet.energy)
 ```
 
 The saved result uses the original zero-based site indices 0 and 1 in

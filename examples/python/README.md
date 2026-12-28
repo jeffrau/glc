@@ -14,9 +14,12 @@ The [pair examples](../../docs/python/pairs.md) use `glc.pairs` to read
 bound-state energies and select weights by probe name.
 
 After [installing GLC](../../docs/python/getting-started.md#install-and-check-the-package),
-run the scripts from the repository root. Each example has fixed inputs.
-Change the order, fields or other parameters directly in the script.
-The second command writes `dynamics.json` in the working directory.
+run a downloaded script with `python heisenberg_square.py` in the
+directory where you saved it. Each script has fixed inputs. To change
+the order, fields or other parameters, edit the script.
+
+From the repository root you can run the same example and try saving
+and reloading a spectrum.
 
 ```sh
 python examples/python/heisenberg_square.py
@@ -24,10 +27,12 @@ python examples/python/tfim_chain_dynamics.py
 python examples/python/saved_spectrum.py
 ```
 
-The third command reads the previous result and evaluates a new path.
+The second command writes `dynamics.json` in the working directory.
+The third reads it and evaluates a new momentum path.
 For a different input, keep the [site map](../../docs/python/results.md#save-the-physical-site-map)
 with a grouped result.
-Some build a Hamiltonian and some use `glc.load_example` to read an
+
+Most scripts build a Hamiltonian directly. Others use `glc.load_example` to read an
 editable request from the installed package. The [input guide](../../docs/python/migration.md#edit-and-export-an-input)
 shows how to modify that request and export it for the CLI.
 
@@ -36,9 +41,9 @@ capacity and susceptibility of the square antiferromagnet through four
 sites. See the [NLCE guide](../../docs/python/nlce.md) for kagome
 triangles, other cluster families, planning and ground states.
 
-The [experimental coupled example](coupled.py) needs a build with
-[glc.experimental](../../docs/python/experimental.md). It evaluates a
-joint one- and two-particle Hamiltonian through order eight.
+The [coupled example](coupled.py) uses
+[`glc.experimental.coupled`](../../docs/python/experimental.md) to evaluate
+a joint one- and two-particle Hamiltonian through order eight.
 The [Kitaev field scan](coupled_kitaev_111.py) uses the same experimental
 solver for the [honeycomb comparison](../../docs/python/coupled-kitaev.md).
 
@@ -63,7 +68,7 @@ To save a calculation, add `result.save("result.json")` after the call
 that produces `result`. The last column flags spatial discovery
 enabled by the script or its input. A dash means the example runs
 without spglib. For input parameters see the script or the corresponding
-[packaged model](../../examples/).
+[packaged model](../native/).
 
 | Script | Calculation | Order | Requires spglib |
 |---|---|---:|---|

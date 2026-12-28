@@ -1,5 +1,6 @@
 #include "exact_dyadic.hpp"
 #include "nlce_sectors.hpp"
+#include "nlce_cuda.hpp"
 #include "nlce_negativity.hpp"
 #include <Eigen/Eigenvalues>
 #include <bit>
@@ -35,6 +36,7 @@ constexpr Size mkl_small_scratch = 8192 * sizeof(double);
 template <class Dense> struct DenseSolver {
     Eigen::SelfAdjointEigenSolver<Dense> eigen;
     Dense inplace;
+    CudaBlock gpu;
     const Dense &eigenvectors() const {
         return inplace.size() ? inplace : eigen.eigenvectors();
     }
@@ -98,11 +100,25 @@ bool mkl_levels(Dense &h, Eigen::VectorXd &levels, bool vectors, bool forced, Jo
 template <class Dense>
 Energies dense_levels(Dense &h, DenseSolver<Dense> &ed, bool vectors, Job &job,
                       const NLCERequest &r) {
+    if constexpr (std::is_same_v<typename Dense::RealScalar, double>) {
+        if (!r.ground_state && (!job.state || job.state->thermal_cut()) &&
+            cuda_selected(r, Size(h.rows()), vectors)) {
+            constexpr bool complex = Eigen::NumTraits<typename Dense::Scalar>::IsComplex;
+            Eigen::VectorXd levels(h.rows());
+            if (vectors)
+                ed.inplace.resize(h.rows(), h.cols());
+            if (ed.gpu.solve(r, job, int(h.rows()), complex, h.data(), levels.data(),
+                             vectors ? ed.inplace.data() : nullptr, job.sector_density))
+                return levels.cast<Real>();
+            ed.inplace.resize(0, 0);
+        }
+    }
     const bool forced = r.dense_solver == NLCEDenseSolver::mkl;
 #ifdef GLC_HAVE_MKL
     if constexpr (std::is_same_v<typename Dense::RealScalar, double>) {
         if (!r.ground_state && (!job.state || job.state->thermal_cut()) &&
-            (forced || (r.dense_solver == NLCEDenseSolver::automatic &&
+            (forced || ((r.dense_solver == NLCEDenseSolver::automatic ||
+                         r.dense_solver == NLCEDenseSolver::cpu) &&
                         Size(h.rows()) >= mkl_auto_dimension))) {
             Eigen::VectorXd levels(h.rows());
             if (mkl_levels(h, levels, vectors, forced, job)) {
@@ -518,7 +534,7 @@ struct Measured {
     // U^dagger O U_I for Kubo and time correlations. A streamed equal-time
     // batch uses only reachable rows.
     void apply(const Space &s, const Spectrum &ed, const FiniteProbe &p, int first, int count,
-               const ImageRows *rows) {
+               const ImageRows *rows, CudaBlock *gpu) {
         diagonal.assign(count, Complex{});
         if (p.label) {
             for (auto *v : p.terms)
@@ -553,7 +569,7 @@ struct Measured {
                     s.column(*v, first + c, [&](int y, Complex z) { op(y, c) += z; });
             }
         }
-        if (p.transform && ed.basis.size())
+        if (p.transform && ed.basis.size() && !(gpu && gpu->transform(op)))
             op = (ed.basis.adjoint() * op).eval();
         for (int c = 0; c < count; ++c)
             diagonal[c] = !p.transform && ed.basis.size() ? ed.basis.col(first + c).dot(op.col(c))
@@ -692,7 +708,7 @@ struct ThermalTrace {
         }
     }
     void add(const Space &s, const Spectrum &ed, const std::vector<Ensemble> &thermal,
-             const Job &job, const ImageRows *rows = nullptr) {
+             const Job &job, const ImageRows *rows = nullptr, CudaBlock *gpu = nullptr) {
         if (q.empty())
             return;
         int size = rows ? int(ed.basis.cols()) : s.d;
@@ -700,7 +716,7 @@ struct ThermalTrace {
         for (int first = 0; first < size;) {
             int count = std::min(int(job.batch_columns), size - first);
             for (Size a = 0; a < q.size(); ++a) {
-                q[a].apply(s, ed, plan[a], first, count, rows);
+                q[a].apply(s, ed, plan[a], first, count, rows, gpu);
                 for (Size k = 0; k < thermal.size(); ++k)
                     for (int c = 0; c < count; ++c)
                         q[a].mean.add(k, thermal[k].weights[first + c] * q[a].diagonal[c]);
@@ -989,8 +1005,8 @@ Spectrum sector_ed(const Space &s, Job &job, const NLCERequest &r, bool vectors,
             for (Size k = 0; k < r.betas.size(); ++k) {
                 const Real beta = r.betas[k];
                 const Energies w = (-beta * (levels.array() - stream.minimum)).exp();
-                Dense rho;
-                {
+                Dense rho(m, m);
+                if (!ed.gpu.density(w.data(), rho.data())) {
                     const Dense weighted = ed.eigenvectors() *
                         w.template cast<typename Dense::RealScalar>().asDiagonal();
                     rho.noalias() = weighted * ed.eigenvectors().adjoint();
@@ -1472,6 +1488,10 @@ void solve(Job &job, const NLCERequest &r) {
     } else {
         thermal = thermodynamics(ed, r, therm);
     }
+    // Kubo and time-dependent probes can connect different sectors.
+    // Only transform after all columns of the common basis are present.
+    CudaBlock transitions;
+    bool prepared = false;
     std::map<Signature, Values> cache;
     for (auto &placement : job.measurements) {
         placement.raw.insert(therm.begin(), therm.end());
@@ -1484,7 +1504,13 @@ void solve(Job &job, const NLCERequest &r) {
                     it->second = stream.traces.at(it->first).finish(thermal, true);
                 else {
                     ThermalTrace trace(job, r, placement);
-                    trace.add(space, ed, thermal, job);
+                    if (!prepared && ed.basis.size() &&
+                        std::any_of(trace.plan.begin(), trace.plan.end(),
+                                    [](const auto &p) { return p.transform; })) {
+                        transitions.prepare(r, job, ed.basis);
+                        prepared = true;
+                    }
+                    trace.add(space, ed, thermal, job, nullptr, &transitions);
                     it->second = trace.finish(thermal, false);
                 }
             }

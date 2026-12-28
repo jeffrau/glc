@@ -22,7 +22,7 @@ bonds = glc.neighbours(cell)
 m = glc.model(cell, spin=glc.classical_ising())
 m.add_exchange(bonds, -1)
 calc = glc.high_temperature(m, order=8)
-calc.add_observable("m", glc.spin([0, 0, 1]))
+calc.add_observable("m", glc.spin("z"))
 print(calc.describe())
 r = calc.run(threads=1)
 print(r.log_partition().coefficients)
@@ -37,6 +37,10 @@ it ends at $\beta^7$, giving $\chi/\beta$ through $\beta^6$.
 
 ## Experimental vertex-renormalized series
 
+```text
+ex.renormalized_high_temperature(m, *, order, field_order=2, arithmetic=None, symmetry=None, limits=None)
+```
+
 Try `glc.experimental.renormalized_high_temperature` when the number of
 embedded clusters limits the order. It accepts the same classical models
 as the ordinary thermal calculation. Signs, planar spins, Heisenberg spins
@@ -48,6 +52,7 @@ matrix includes an antisymmetric exchange in the $xy$ plane.
 
 ```python
 import glc
+import glc.experimental as ex
 
 square = glc.unit_cell([1, 0], [0, 1])
 site = square.add_site([0, 0])
@@ -55,8 +60,8 @@ vector_model = glc.model(square, spin=glc.classical_heisenberg())
 vector_model.add_exchange(site, site, [1, 0], [[-1, 1, 0], [-1, -1, 0], [0, 0, -1]])
 vector_model.add_exchange(site, site, [0, 1], [[-1, 0, 0], [0, -1, 1], [0, -1, -1]])
 
-vector_calc = glc.experimental.renormalized_high_temperature(vector_model, order=6)
-vector_calc.add_observable("m", glc.spin([1, 0, 0]))
+vector_calc = ex.renormalized_high_temperature(vector_model, order=6)
+vector_calc.add_observable("m", glc.spin("x"))
 vector_result = vector_calc.run(threads=1)
 print(vector_result.susceptibility("m").coefficients)
 print(vector_result["classical"]["kernel"])
@@ -179,7 +184,7 @@ J = [[1, 1, 0], [-1, 1, 0], [1, 0, 1]]
 uv = chain.add_exchange(u, v, [0], J)
 chain.add_exchange(v, u, [1], J)
 response = glc.high_temperature(chain, order=4)
-response.add_observable({"M": glc.moment([1, 0, 0]), "B": glc.bond_energy(uv)})
+response.add_observable({"M": glc.moment("x"), "B": glc.bond_energy(uv)})
 mixed = response.run()
 print(mixed.expectation("B").coefficients)
 print(mixed.susceptibility("M", "B", per="cell").coefficients)
@@ -271,13 +276,13 @@ Here the fourth derivative starts at $-2\beta^4$ per spin.
 
 ```python
 nonlinear = glc.high_temperature(m, order=6, field_order=4)
-nonlinear.add_observable("m", glc.spin([0, 0, 1]))
+nonlinear.add_observable("m", glc.spin("z"))
 fourth = nonlinear.run().field_derivative("m", 4)
 assert fourth.coefficients[4] == -2
 
 if glc.has_exact:
     exact = glc.high_temperature(m, order=8, arithmetic="rational")
-    exact.add_observable("m", glc.spin([0, 0, 1]))
+    exact.add_observable("m", glc.spin("z"))
     print(exact.run().log_partition().coefficients)
 ```
 
@@ -299,7 +304,7 @@ line = glc.model()
 site = line.add_spin(glc.classical_ising())
 link = line.add_exchange(site, site, [1], -1)
 equal = glc.high_temperature(line, order=5)
-equal.add_observable({"sign": glc.spin([0, 0, 1]), "bond": glc.bond_energy(link)})
+equal.add_observable({"sign": glc.spin("z"), "bond": glc.bond_energy(link)})
 equal.add_covariances(momenta=[[0], [0.25]])
 spatial = equal.run()
 print(spatial.connected_correlation("sign", "sign", [5]))
@@ -321,7 +326,7 @@ probes. Choose one of the two routes per calculation.
 
 ```python
 only = glc.high_temperature(line, order=5)
-only.add_static_structure_factor({"sign": glc.spin([0, 0, 1])})
+only.add_static_structure_factor({"sign": glc.spin("z")})
 direct = only.run()
 print(direct.variance("sign", momentum=[0.25]).coefficients)
 ```
@@ -364,7 +369,7 @@ if glc.has_spglib:
     lattice = glc.model(cell, spin=glc.classical_ising())
     lattice.add_exchange(glc.neighbours(cell), -1)
     calc = glc.high_temperature(lattice, order=6, symmetry=True)
-    calc.add_observable("z", glc.spin([0, 0, 1]))
+    calc.add_observable("z", glc.spin("z"))
     print(glc.symmetry(calc.request())["verified_operations"])
     uniform = calc.run()
     print(uniform["symmetry"]["clusters_reused"])

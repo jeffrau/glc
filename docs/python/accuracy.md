@@ -62,8 +62,9 @@ When large cluster contributions nearly cancel, roundoff can dominate a
 small linked weight. Set `arithmetic="quad"` to use IEEE binary128 for
 the entire expansion. This includes the finite solves, connected weight
 subtractions, lattice sums and native spectral calculations. It works
-with the floating quantum and classical algorithms, including local
-products and arbitrary exchange tensors. All the usual symmetry,
+with the standard quantum and classical series, including local
+products and arbitrary exchange tensors. [Abstract graphs](abstract-graphs.md)
+and [NLCE](nlce.md#dense-diagonalization-precision) have separate precision options. All the usual symmetry,
 resonance and cancellation checks remain active.
 
 The optional build needs C++23 `std::float128_t`, the corresponding
@@ -211,16 +212,15 @@ fractions directly before converting.
 | `arithmetic="rational"` | Requires a build with `glc.has_exact` for new solves. A saved exact result can also be read by the minimal build. |
 | Input couplings | Use integers, `Fraction`, finite `Decimal` or rational strings. Numerical positions and `spin=0.5` are allowed. A floating exchange such as `0.1` is rejected. |
 | [Classical thermal](classical.md#read-thermodynamics-and-responses) | Unit spins of any dimension with rational couplings, onsite polynomials and embeddings. Use at most one uniform source. Spatial covariances require floating point. |
-| [Quantum thermal abstract graphs](abstract-graphs.md#exact-spatial-rows-and-frequency-moments) | Uniform spin ½ or 1, zero field, diagonal XYZ exchange. Exact spin and moment correlations, Kubo responses and thermal frequency moments by displacement. |
+| [Quantum thermal abstract graphs](abstract-graphs.md#exact-spatial-rows-and-frequency-moments) | Uniform spin from ½ to 50 in half-integer steps, zero field, diagonal XYZ exchange. Exact spin and moment correlations, Kubo responses and thermal frequency moments by displacement. |
 | Quantum thermal default | Spin halves with diagonal XYZ exchanges, restricted real onsite terms and at most one source. The energy and source derivatives are known through $\beta^{n-1}$ at requested order $n$. |
 | Ising | Spin halves with `algorithm="sites"`, axes along $\pm z$, diagonal XYZ exchange and longitudinal fields. Supports selected expectations and one-flip energies. |
 | Other requests | Use floating arithmetic for general fields and tensors, arbitrary local spaces, general equal-time tensors, dynamical weights and interacting pairs. |
 
 For example, write `Fraction(1, 10)` for a tenth of the exchange
 energy. Converting a binary float to a fraction after the calculation
-cannot verify that the intended input was used. Consult
-rational mode
-for restrictions on probes and memory. A calculation that is exact
+cannot verify that the intended input was used. Check the [workspace and storage limits](performance.md#diagnose-a-stopped-calculation)
+before increasing the order. A calculation that is exact
 through order $n$ has the same truncation problem as its floating
 counterpart.
 
@@ -446,7 +446,6 @@ the quantity you intend to use. An endpoint check alone cannot
 certify the entire curve. A pole, a negative heat capacity or a loss
 of entropy concavity warrants inspecting the fit and the assumed
 inputs. This construction excludes activated thermodynamics and a
-nonzero residual entropy. See the entropy reference
-for the physical checks and interval conventions.
+nonzero residual entropy.
 
 Next, [examine Padé poles and differential approximants](extrapolation.md).

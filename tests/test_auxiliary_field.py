@@ -114,7 +114,11 @@ def test_bounded_physical_spin_and_nonzero_transverse_field():
     assert fast.energy.coefficients[1] == pytest.approx(3*.625)
     c.add_observable("mz", glc.spin(z))
     measured = c.run()
-    assert "site_level_bound" not in measured
+    assert measured["site_level_bound"] == fast["site_level_bound"]
+    strict = glc.run(dict(c.request(), limits=dict(site_level_bound=True, require_site_certificate=True)))
+    direct = glc.run(dict(c.request(), limits=dict(site_level_bound=False)))
+    assert strict.expectation("mz").coefficients == measured.expectation("mz").coefficients
+    assert direct.expectation("mz").coefficients == pytest.approx(measured.expectation("mz").coefficients)
     assert measured.energy.coefficients == pytest.approx(fast.energy.coefficients)
     assert measured.expectation("mz").coefficients[0] == pytest.approx(3)
 

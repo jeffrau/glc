@@ -19,6 +19,7 @@
 #include "particle_grading.hpp"
 #include "site_measurements.hpp"
 #include "site_order.hpp"
+#include "site_probe.hpp"
 #include "static_json.hpp"
 #include "symmetry_internal.hpp"
 #include "symmetry_json.hpp"
@@ -59,13 +60,23 @@ static bool ordinary_spin_sectors(const json &input) {
            !input.contains("static_structure");
 }
 
-// Compact level indexing and the energy-only defaults exclude insertions.
+// Keep the algorithm defaults independent of the compact source optimization.
 static bool plain_spin_sites(const json &input) {
     return ordinary_spin_sectors(input) && !input.contains("observable");
 }
 
 static bool energy_sites(const json &input) {
     return plain_spin_sites(input) && !input.at("expansion").value("excitations", false);
+}
+
+// Only one static insertion, with the site algorithm explicitly selected
+// (or implied by an auxiliary field). Do not redirect interaction clusters.
+static bool measured_sites(const json &input, bool auxiliary) {
+    const auto &e = input.at("expansion");
+    return e.at("kind") == "ising" && input.contains("observable") &&
+           ordinary_spin_sectors(input) && !e.value("excitations", false) &&
+           !input.contains("ground_frequency_moments") && !input.contains("renyi_entropy") &&
+           e.value("algorithm", auxiliary ? "sites" : "clusters") == "sites";
 }
 
 static bool compact_spin_input(const json &input) {
@@ -152,17 +163,38 @@ static Model parse_model(const json &j, bool compact = false) {
     return m;
 }
 
+static void check_probe_fields(const json &q, const std::string &kind, bool thermal) {
+    const auto where = kind + (thermal ? " thermal observable" : " observable");
+    if (kind == "bond")
+        check_spin_keys(q, where, {"name", "kind", "bond_indices", "tensor", "tensors", "matrices"});
+    else if (kind == "onsite")
+        check_spin_keys(q, where, {"name", "kind", "matrices"});
+}
+
+static std::vector<int> bond_probe_ids(const json &q, const Model &m) {
+    const auto ids = q.at("bond_indices").get<std::vector<int>>();
+    const bool matrices = q.contains("matrices");
+    if (matrices || q.contains("tensors")) {
+        const auto &data = q.at(matrices ? "matrices" : "tensors");
+        if (q.contains("tensor") || (matrices && q.contains("tensors")) || !data.is_array() ||
+            data.size() != ids.size() || ids.empty() ||
+            std::set<int>(ids.begin(), ids.end()).size() != ids.size())
+            throw std::invalid_argument(matrices ? "expected one matrix per distinct oriented bond"
+                                                 : "expected one tensor per distinct oriented bond");
+    }
+    for (int id : ids)
+        if (id < 0 || std::size_t(id) >= m.bonds.size())
+            throw std::invalid_argument("invalid bond index");
+    return ids;
+}
+
 static Observable parse_probe(const json &q, const Model &m, bool thermal = false) {
     std::string kind = q.value("kind", std::string("spin"));
     if (kind == "spin" || kind == "moment") {
         auto spin = parse_spin_probe(q, m.atoms.size());
         return spin_observable(m, spin.direction, spin.weights, kind == "moment");
     }
-    const auto where = kind + (thermal ? " thermal observable" : " observable");
-    if (kind == "bond")
-        check_spin_keys(q, where, {"name", "kind", "bond_indices", "tensor", "tensors", "matrices"});
-    else if (kind == "onsite")
-        check_spin_keys(q, where, {"name", "kind", "matrices"});
+    check_probe_fields(q, kind, thermal);
     if (thermal && kind == "bond") {
         const auto &ids = q.at("bond_indices");
         std::set<int> seen;
@@ -173,41 +205,23 @@ static Observable parse_probe(const json &q, const Model &m, bool thermal = fals
                 !seen.insert(id.get<int>()).second)
                 throw std::invalid_argument("invalid or duplicate thermal bond index");
     }
-    if (kind == "bond" && q.contains("matrices")) {
-        const auto ids = q.at("bond_indices").get<std::vector<int>>();
-        const auto &matrices = q.at("matrices");
-        if (q.contains("tensor") || q.contains("tensors") || !matrices.is_array() ||
-            matrices.size() != ids.size() || ids.empty() ||
-            std::set<int>(ids.begin(), ids.end()).size() != ids.size())
-            throw std::invalid_argument("expected one matrix per distinct oriented bond");
+    if (kind == "bond") {
+        const auto ids = bond_probe_ids(q, m);
+        if (!q.contains("tensors") && !q.contains("matrices"))
+            return bond_observable(m, ids, tensor(q.at("tensor")));
         auto out = spin_observable(m, Vec3::Zero());
         out.name = "bond_operator";
         for (std::size_t i = 0; i < ids.size(); ++i) {
             int k = ids[i];
-            if (k < 0 || k >= int(m.bonds.size()))
-                throw std::invalid_argument("invalid bond index");
-            out.bonds[k] = matrix(matrices[i], int(out.bonds[k].rows()));
+            if (q.contains("matrices"))
+                out.bonds[k] = matrix(q.at("matrices")[i], int(out.bonds[k].rows()));
+            else {
+                auto value = bond_observable(m, {k}, tensor(q.at("tensors")[i]));
+                out.bonds[k] = std::move(value.bonds[k]);
+            }
         }
         return out;
     }
-    if (kind == "bond" && q.contains("tensors")) {
-        const auto ids = q.at("bond_indices").get<std::vector<int>>();
-        const auto &tensors = q.at("tensors");
-        if (q.contains("tensor") || !tensors.is_array() || tensors.size() != ids.size() ||
-            ids.empty() || std::set<int>(ids.begin(), ids.end()).size() != ids.size())
-            throw std::invalid_argument("expected one tensor per distinct oriented bond");
-        auto out = spin_observable(m, Vec3::Zero());
-        out.name = "bond_operator";
-        for (std::size_t i = 0; i < ids.size(); ++i) {
-            const int k = ids[i];
-            auto value = bond_observable(m, {k}, tensor(tensors[i]));
-            out.bonds[k] = std::move(value.bonds[k]);
-        }
-        return out;
-    }
-    if (kind == "bond")
-        return bond_observable(m, q.at("bond_indices").get<std::vector<int>>(),
-                               tensor(q.at("tensor")));
     if (kind == "onsite") {
         auto observable = spin_observable(m, Vec3::Zero());
         const auto &matrices = q.at("matrices");
@@ -222,6 +236,85 @@ static Observable parse_probe(const json &q, const Model &m, bool thermal = fals
 }
 static Observable parse_observable(const json &j, const Model &m) {
     return j.contains("observable") ? parse_probe(j.at("observable"), m) : Observable{};
+}
+
+static void read_site_limits(Limits &limits, const json &l) {
+    if (l.contains("max_local_workspace_bytes")) {
+        const auto &v = l.at("max_local_workspace_bytes");
+        if (!v.is_number_integer() || v <= 0)
+            throw std::invalid_argument("max_local_workspace_bytes must be a positive integer");
+        limits.max_dense_workspace_bytes = v.get<std::size_t>();
+    }
+    limits.site_graphs = l.value("site_graphs", true);
+    limits.compact_states = l.value("compact_states", true);
+    limits.reference_certificate = l.value("reference_certificate", true);
+    limits.require_site_certificate = l.value("require_site_certificate", false);
+    limits.site_level_bound = l.value("site_level_bound", false);
+    limits.automatic_site_levels = !l.contains("site_level_bound");
+}
+
+// Shared by execution and symmetry inspection. Validate before deciding
+// whether the full Observable (including every zero bond) is needed.
+static std::optional<SiteProbe> plan_site_probe(const json &input, const Model &m,
+                                                const Reference &ref, std::size_t order,
+                                                const Limits &limits) {
+    if (!use_site_probe(m, ref, order, limits))
+        return {};
+    const auto &q = input.at("observable");
+    const auto kind = q.value("kind", std::string("spin"));
+    check_probe_fields(q, kind, false);
+    SiteProbe probe(m);
+    bool ok = true;
+    auto inspect = [&](const json &data, bool link, int index, std::size_t d) {
+        if (d > std::size_t(std::numeric_limits<int>::max()) ||
+            d > limits.max_dense_workspace_bytes / sizeof(Complex) / d)
+            throw std::length_error("observable matrix exceeds max_local_workspace_bytes");
+        const auto op = matrix(data, int(d));
+        if (!op.allFinite())
+            throw std::invalid_argument("observable must be finite and Hermitian");
+        ok &= probe.matrix(m, ref, order, link, index, op);
+    };
+    if (kind == "spin" || kind == "moment") {
+        const auto spin = parse_spin_probe(q, m.atoms.size());
+        ok = probe.spin(m, ref, order, spin.direction, spin.weights, kind == "moment");
+    } else if (kind == "bond") {
+        const auto ids = bond_probe_ids(q, m);
+        if (q.contains("matrices")) {
+            for (std::size_t i = 0; i < ids.size(); ++i) {
+                auto &b = m.bonds[ids[i]];
+                const std::size_t da = m.atoms[b.a].twice_spin + 1, db = m.atoms[b.b].twice_spin + 1;
+                if (da > std::size_t(std::numeric_limits<int>::max()) / db)
+                    throw std::length_error("observable matrix exceeds index range");
+                inspect(q.at("matrices")[i], true, ids[i], da * db);
+            }
+        } else if (q.contains("tensors")) {
+            for (std::size_t i = 0; i < ids.size(); ++i)
+                ok &= probe.bond(m, ref, order, ids[i], tensor(q.at("tensors")[i]));
+        } else {
+            const auto t = tensor(q.at("tensor"));
+            for (int id : ids)
+                ok &= probe.bond(m, ref, order, id, t);
+        }
+    } else if (kind == "onsite") {
+        const auto &ops = q.at("matrices");
+        if (ops.size() != m.atoms.size())
+            throw std::invalid_argument("onsite observable needs one matrix per sublattice");
+        for (std::size_t i = 0; i < ops.size(); ++i)
+            inspect(ops.at(i), false, i, m.atoms[i].twice_spin + 1);
+    } else
+        throw std::invalid_argument("unknown observable kind");
+    if (!ok) {
+        if (limits.site_level_bound)
+            throw std::invalid_argument("site_level_bound needs a certified diagonal observable");
+        return {};
+    }
+    check_site_preparation(m, order, true, limits.max_dense_workspace_bytes);
+    return probe;
+}
+
+static Observable full_site_probe(const json &input, const Model &m, const Limits &limits) {
+    check_site_preparation(m, 0, false, limits.max_dense_workspace_bytes);
+    return parse_observable(input, m);
 }
 static Observable thermal_observable(const json &q, const Model &m) {
     auto op = parse_probe(q, m, true);
@@ -402,11 +495,11 @@ static std::vector<Real> parse_auxiliary_field(const json &input, bool coupled) 
     if (e.value("arithmetic", "floating") != "floating" ||
         e.value("algorithm", "sites") != "sites" || !ordinary_spin_sectors(input) ||
         input.contains("observables") ||
-        ((e.value("excitations", false) || input.contains("observable")) &&
+        (e.value("excitations", false) &&
          input.value("limits", json::object()).value("site_level_bound", false)))
         throw std::invalid_argument("auxiliary_field requires floating Ising sites with energy, "
                                     "an observable or ordinary one-particle excitations. "
-                                    "site_level_bound requires energy alone");
+                                    "site_level_bound excludes excitations with auxiliary_field");
     return fields;
 }
 
@@ -979,12 +1072,18 @@ static json calculate(const json &input, int override_order, Progress progress,
     if (mode != "floating")
         throw std::invalid_argument("unknown expansion.arithmetic: " + mode);
     const bool level_bound = input.value("limits", json::object()).value("site_level_bound", false);
-    if (level_bound && (input.contains("observable") || input.contains("dynamics")))
-        throw std::invalid_argument("site_level_bound excludes inserted observables and probes");
-    Model m = parse_model(input.at("model"), compact_spin_input(input));
-    Observable q = parse_observable(input, m);
+    const bool measured = measured_sites(input, !auxiliary.empty());
+    if (level_bound && ((input.contains("observable") && !measured) || input.contains("dynamics")))
+        throw std::invalid_argument("site_level_bound supports only single diagonal Ising site insertions");
+    Model m = parse_model(input.at("model"), measured || compact_spin_input(input));
     const auto &expansion = input.at("expansion");
     std::string kind = expansion.at("kind");
+    Limits limits;
+    const auto &l = input.value("limits", json::object());
+    read_site_limits(limits, l);
+    Observable q;
+    if (!measured && input.contains("observable"))
+        q = kind == "ising" ? full_site_probe(input, m, limits) : parse_observable(input, m);
     std::vector<Observable> probes;
     if (input.contains("dynamics")) {
         if (kind == "high_temperature")
@@ -1002,8 +1101,6 @@ static json calculate(const json &input, int override_order, Progress progress,
     if (requested < 0)
         throw std::invalid_argument("order must be nonnegative");
     std::size_t order = requested;
-    Limits limits;
-    const auto &l = input.value("limits", json::object());
     if (l.contains("max_states")) {
         const auto &v = l.at("max_states");
         if (!v.is_number_integer() || v <= 0 || v > std::numeric_limits<int>::max())
@@ -1015,12 +1112,6 @@ static json calculate(const json &input, int override_order, Progress progress,
         if (!v.is_number_integer() || v <= 0)
             throw std::invalid_argument("max_support_workspace_bytes must be a positive integer");
         limits.max_support_workspace_bytes = v.get<std::size_t>();
-    }
-    if (l.contains("max_local_workspace_bytes")) {
-        const auto &v = l.at("max_local_workspace_bytes");
-        if (!v.is_number_integer() || v <= 0)
-            throw std::invalid_argument("max_local_workspace_bytes must be a positive integer");
-        limits.max_dense_workspace_bytes = v.get<std::size_t>();
     }
     limits.max_clusters = l.value("max_clusters", limits.max_clusters);
     limits.kernel_cache_bytes = l.value("kernel_cache_bytes", std::size_t{64 * 1024 * 1024});
@@ -1063,15 +1154,9 @@ static json calculate(const json &input, int override_order, Progress progress,
     limits.parity_bloch = l.value("parity_bloch", true);
     limits.projective_bloch = l.value("projective_bloch", true);
     limits.reuse_response = l.value("reuse_response", true);
-    limits.site_graphs = l.value("site_graphs", true);
-    limits.compact_states = l.value("compact_states", true);
     limits.ising_boundary_reuse = l.value("ising_boundary_reuse", true);
     limits.rectangle_real_arithmetic = l.value("rectangle_real_arithmetic", true);
     limits.rectangle_order_cone = l.value("rectangle_order_cone", true);
-    limits.reference_certificate = l.value("reference_certificate", true);
-    limits.require_site_certificate = l.value("require_site_certificate", false);
-    limits.site_level_bound = level_bound;
-    limits.automatic_site_levels = !l.contains("site_level_bound");
     limits.automatic_ising_sites = false;
     limits.automatic_reference_field_sites = false;
     limits.reference_observable_identity = l.value("reference_observable_identity", true);
@@ -1331,6 +1416,15 @@ static json calculate(const json &input, int override_order, Progress progress,
                                   : (multi || field_order > 2) ? "disabled" : "exact finite Hamiltonian and source matrices";
     } else if (kind == "high_field" || kind == "ising") {
         const auto ref = parse_reference(expansion, m, auxiliary);
+        std::optional<SiteProbe> diagonal;
+        if (measured) {
+            diagonal = plan_site_probe(input, m, ref, order, limits);
+            // The original physical inputs decide eligibility. A later full
+            // matrix (possibly cleaned or rounded) must never be recertified.
+            limits.automatic_site_levels = false;
+            if (!diagonal)
+                q = full_site_probe(input, m, limits);
+        }
         if (expansion.contains("reference_branch"))
             out["reference_branch"] = "formal";
         if (renyi) {
@@ -1496,8 +1590,20 @@ static json calculate(const json &input, int override_order, Progress progress,
         } else if (algorithm == "rectangles") {
             r = ising_rectangles(m, q, ref, order, limits, progress);
         } else {
-            r = zero_temperature(m, q, ref, order, limits, excitations, progress, probes,
-                                 excitation_space);
+            if (diagonal) {
+                try {
+                    r = bounded_site_expectation(m, *diagonal, ref, order, limits, progress);
+                } catch (const SiteCertificateFailure &) {
+                    if (limits.require_site_certificate)
+                        throw;
+                    // Discard all partial sums and restore the complete physical source.
+                    diagonal.reset();
+                    q = full_site_probe(input, m, limits);
+                }
+            }
+            if (!diagonal)
+                r = zero_temperature(m, q, ref, order, limits, excitations, progress, probes,
+                                     excitation_space);
         }
         out["algorithm"] = algorithm;
         if (!r.indexed_levels.empty()) {
@@ -1598,7 +1704,7 @@ static json calculate(const json &input, int override_order, Progress progress,
             out["symmetry"]["scope"] = "ground/static calculation only, pairs use translations";
         out["compact_states"] = !pairs && !r.rooted_excitations && limits.compact_states &&
                                 (probes.empty() || r.response_clusters);
-        if (!pairs && r.used_sites && q.enabled && probes.empty())
+        if (!pairs && r.used_sites && (q.enabled || diagonal) && probes.empty())
             out["compact_states"] = r.compact_site_ground;
         if (pairs && !direct &&
             (ref.kind == Reference::Kind::Ising || out["two_particle"]["schema_version"] == 2)) {
@@ -1634,7 +1740,7 @@ static json calculate(const json &input, int override_order, Progress progress,
                     ? "H0 = -sum_i reference_fields[i].S_i (energy units). V = Hphysical - H0"
                     : "H0 is the sum of complete onsite Hamiltonians; V is the exchange Hamiltonian";
         add("energy", r.energy, "lambda");
-        if (q.enabled)
+        if (q.enabled || diagonal)
             add("observable", r.expectation, "lambda");
         if (excitations && !direct) {
             out["excitation_convention"] = "one occupied site in a selected local reference level; "
@@ -2089,7 +2195,8 @@ json symmetry_json(const json &input) {
         throw std::invalid_argument("use run for exact symmetry verification");
     if (input.at("expansion").at("kind") == "local_product" || is_local_model(input.at("model")))
         return run_local_json(input, -1, {}, GLC_VERSION, true);
-    Model m = parse_model(input.at("model"), compact_spin_input(input));
+    const bool measured = measured_sites(input, !auxiliary.empty());
+    Model m = parse_model(input.at("model"), measured || compact_spin_input(input));
     const auto &expansion = input.at("expansion");
     std::string kind = expansion.at("kind");
     const auto options = input.value("limits", json::object());
@@ -2097,7 +2204,23 @@ json symmetry_json(const json &input) {
         "algorithm", energy_sites(input) || !auxiliary.empty() ? "sites" : "clusters") == "sites";
     const auto ref = parse_reference(expansion, m, auxiliary);
     const int n = expansion.value("order", 4);
-    const bool bounded = options.value("site_level_bound", false) ||
+    std::optional<SiteProbe> diagonal;
+    Observable q;
+    Limits l;
+    read_site_limits(l, options);
+    if (l.site_level_bound && input.contains("observable") && !measured)
+        throw std::invalid_argument("site_level_bound requires a single diagonal Ising site observable");
+    if (measured) {
+        if (n < 0)
+            throw std::invalid_argument("order must be nonnegative");
+        diagonal = plan_site_probe(input, m, ref, n, l);
+        if (!diagonal)
+            q = full_site_probe(input, m, l);
+    } else if (kind == "ising" && input.contains("observable"))
+        q = full_site_probe(input, m, l);
+    else
+        q = parse_observable(input, m);
+    const bool bounded = diagonal || options.value("site_level_bound", false) ||
         (sites && energy_sites(input) && !options.contains("site_level_bound") &&
          options.value("site_graphs", true) && options.value("compact_states", true) &&
          options.value("reference_certificate", true) && n >= 0 &&
@@ -2105,10 +2228,9 @@ json symmetry_json(const json &input) {
              return site_level_cap(a.twice_spin, n, false) < a.twice_spin;
          }) && bounded_vacuum_supported(m, ref));
     if (bounded && (!sites || (kind != "ising" && !energy_sites(input)) ||
-                    input.contains("observable") || input.contains("dynamics")))
-        throw std::invalid_argument("site_level_bound needs Ising or reference_fields sites without probes");
+                    (input.contains("observable") && !diagonal) || input.contains("dynamics")))
+        throw std::invalid_argument("site_level_bound needs supported Ising or reference_fields sites");
     Model indexing;
-    auto q = parse_observable(input, m);
     std::vector<ParticleFrame> grading;
     if (kind == "high_field" && (expansion.value("two_particle", false) || expansion.contains("isolated_pair")))
         grading = resolve_particle_grading(m, parse_numbers(expansion, m), ref);
@@ -2126,6 +2248,8 @@ json symmetry_json(const json &input) {
             const bool excited = expansion.value("excitations", false) ||
                                  expansion.contains("excitation_levels");
             p = bounded_spin_sites(m, ref, order, excited, indexing);
+            if (diagonal)
+                diagonal->apply(p);
         } else
             p = prepare(q);
     } else

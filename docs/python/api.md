@@ -2,9 +2,10 @@
 
 [Python guide](../python-interface.md) · [Saved results](results.md) · [Native input](migration.md) · [Example catalogue](../../examples/python/README.md)
 
-Use `import glc`. The index covers the development package. Each entry leads to
-the corresponding reference or worked calculation. For measurement
-restrictions, see [which expansions support each observable](observables.md#which-expansions-support-it).
+Import the package with `import glc`. Start with a physical model, choose
+a calculation and add measurements before calling `calc.run()`. Check
+[which expansions support each observable](observables.md#which-expansions-support-it)
+when combining requests.
 
 | Looking for | Go to |
 |---|---|
@@ -13,55 +14,10 @@ restrictions, see [which expansions support each observable](observables.md#whic
 | A geometry or model method | [Cells and links](#cells-and-links) · [Hamiltonians](#hamiltonians) |
 | A measurement to request | [Calculations](#calculations) |
 | A method on a completed calculation | [Results](#results) · [Pair results](#pair-results) · [Real-space pair data](results.md#pair-interaction-and-source-records) |
+| A numerical cluster sum | [NLCE calculations and results](#numerical-cluster-sums) |
+| An experimental solver | [Experimental calculations](#experimental-calculations) |
 | A mathematical operation | [Coefficient types](#coefficient-types) · [Fit objects](#fit-objects) |
 | A direct builder or a CLI command | [Direct builders](migration.md#translating-individual-calls) · [CLI equivalents](migration.md#cli-coverage-in-python) |
-
-For [quantum numerical linked-cluster expansions](nlce.md),
-use `glc.nlce(model, order=..., temperatures=..., expansion=...)`.
-Use `ground_state=True` in place of a thermal grid for zero temperature.
-Use `symmetry={"action": "spin_space"}` to
-[infer spin rotations](nlce.md#inferred-spin-space-rotations) for each spatial map.
-Use `calc.plan()` to inspect the finite spaces before a run. On a live or saved
-result, `r.plan.orders` gives the recorded cluster counts. Use
-`r.connected_correlation(a, b, delta)` for real-space pairs,
-`r.variance(a, momentum=q)` for a real diagonal fluctuation and
-`r.covariance(a, b, momentum=q)` for the ordered complex product.
-
-For [equilibrium time correlations](nlce.md#equilibrium-time-correlations),
-use `calc.add_time_correlations(probes, times=..., pairs=...)` on a thermal
-NLCE calculation. Use `r.time_correlation(first, second)` to read the ordered
-complex correlation at zero momentum.
-
-For [product-state evolution](nlce-states.md), use `glc.quench_nlce` for
-time samples and `glc.diagonal_ensemble_nlce` for dephased averages.
-For [numerical ground-state entanglement](nlce-states.md#ground-state-cuts),
-use `glc.renyi_entropy` with a ground-state NLCE calculation.
-For [thermal logarithmic negativity](nlce-states.md#thermal-logarithmic-negativity),
-use `glc.log_negativity` with an unmeasured thermal NLCE calculation.
-
-For a [perturbative Rényi series](renyi.md), use
-`glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))`.
-It returns a `glc.experimental.RenyiResult` with `series`, `save` and `load`.
-
-For [classical spins](classical.md) use `glc.classical_spin`
-or convert a quantum model with `glc.as_classical` before calling
-`glc.high_temperature`. The [experimental vertex-renormalized solver](classical.md#experimental-vertex-renormalized-series)
-uses `glc.experimental.renormalized_high_temperature(model, order=...)`.
-
-For [strong coupling at fixed temperature](strong-coupling.md), use
-`glc.experimental.strong_coupling(model, order=..., blocks=..., temperatures=...)`.
-Supply `betas` instead of `temperatures` to include infinite temperature.
-Use `add_observable(name, op)` for a mean and static Kubo susceptibility.
-
-For [experimental zero-temperature frequency moments](ground-moments.md), use
-`glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)`.
-It returns a `glc.experimental.GroundMomentsResult` with `frequency_moment`,
-`frequency_moment_at`, `save` and `load`.
-
-The [experimental coupled calculation](experimental.md) has a separate
-entry point, `glc.experimental.coupled(calc, *, threads=None, progress=None)`.
-It returns a `glc.experimental.CoupledResult` with the joint Hamiltonian,
-conversion amplitudes and a `spectrum` method. Its API and saved format may change.
 
 In signatures, arguments after a bare `*` must be passed by name.
 The names `cell`, `m`, `calc`, `r` and `s` below are ordinary Python
@@ -120,6 +76,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.example_names`](migration.md#edit-and-export-an-input) | List the installed input configurations. |
 | [`glc.frequency_moments`](frequency-moments.md) | Compute ordered moments of the spectrum at infinite temperature. |
 | [`glc.has_exact`](getting-started.md#install-and-check-the-package) | Check whether GMP rational calculations are available. |
+| [`glc.has_nlce_cuda`](nlce.md#optional-cuda-eigensolvers-and-measurements) | Check for compiled CUDA support in thermal NLCE. |
 | [`glc.has_nlce_mkl`](nlce.md#optional-onemkl-eigensolvers) | Check for double-precision real and complex oneMKL eigensolvers in thermal NLCE. |
 | [`glc.has_openmp`](performance.md#read-the-timings) | Check whether the extension supports worker teams. |
 | [`glc.has_quad`](accuracy.md#quadruple-precision) | Check whether binary128 calculations are available. |
@@ -141,11 +98,12 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 | [`glc.neighbour_classes`](hamiltonians.md#choose-bonds-by-displacement-or-distance) | Split a shell into spatial orbits with spglib. |
 | [`glc.neighbours`](hamiltonians.md#choose-bonds-by-displacement-or-distance) | List each link in a distance shell once per cell. |
 | [`glc.nlce`](nlce.md#a-first-calculation) | Calculate thermal or ground-state observables on open quantum clusters. |
+| [`glc.nlce_cuda_available`](nlce.md#optional-cuda-eigensolvers-and-measurements) | Check for the CUDA libraries and a visible GPU at runtime. |
 | [`glc.NLCEEntanglement`](nlce-states.md#ground-state-cuts) | Read entropy increments and partial sums by index and cluster order. |
 | [`glc.NLCELogNegativity`](nlce-states.md#thermal-logarithmic-negativity) | Read negativity increments and partial sums by temperature and cluster order. |
 | [`glc.NLCEPlan`](nlce.md#inspect-the-calculation) | Read cluster counts and workspace estimates by order. |
 | [`glc.NLCEResult`](nlce.md#inspect-the-calculation) | Read numerical increments, partial sums and the recorded plan. |
-| [`glc.onsite`](observables.md#spin-and-magnetic-moment) | Supply onsite probe matrices in the physical basis. |
+| [`glc.onsite`](observables.md#spin-and-magnetic-moment) | Supply onsite probe matrices or spin polynomials. |
 | [`glc.operator`](observables.md#operators-on-general-local-spaces) | Select a named single-site operator. |
 | [`glc.pade`](extrapolation.md#fit-one-rational-function) | Construct a rational approximant of given degrees. |
 | [`glc.Pade`](#fit-objects) | Read a fitted rational function and diagnose its poles. |
@@ -281,9 +239,44 @@ before `calc.run()`. Energy is automatic. Some requests imply additional
 | [`calc.site_map`](results.md#save-the-physical-site-map) | Inspect physical sites, images and compiled assignments. |
 | [`calc.run`](performance.md#establish-a-control-calculation) | Compute and return a `Result` or `ExactResult`. |
 
+## Numerical cluster sums
+
+Use `glc.nlce(m, temperatures=grid, order=n)` for an equilibrium
+calculation. Set `ground_state=True` in place of the grid for the ground
+state. By default order counts sites. Use `expansion=` to choose
+[what grows](nlce.md#choose-what-grows) and `symmetry=` to specify
+[lattice and spin rotations](nlce.md#inferred-spin-space-rotations).
+
+| Task | Request or read |
+|---|---|
+| [Estimate the cost](nlce.md#inspect-the-calculation) | `calc.plan()` enumerates clusters. After the solve, `r.plan.orders` reads the recorded counts. |
+| [Read a partial sum](nlce.md#a-first-calculation) | `r.energy.at_order(n)` gives one value per temperature. `r.energy.increments` gives the contributions of individual orders. Use `r.energy_per_cell` for a cell. |
+| Thermal quantities | `r.heat_capacity()`, `r.entropy()` and `r.log_partition()` return grids with the same order and temperature axes. |
+| [Measure a mean or response](nlce.md#measurements) | `calc.add_observable(name, op)` requests both. Read `r.expectation(name)` and `r.susceptibility(name)`. Use `calc.add_expectation(name, op)` for a mean alone. |
+| Connected correlations | Request `calc.add_static_structure_factor(probes)`. Read `r.connected_correlation(a, b, delta)`, `r.variance(a, momentum=q)` or `r.covariance(a, b, momentum=q)`. |
+| [Equilibrium dynamics](nlce.md#equilibrium-time-correlations) | At one temperature use `calc.add_time_correlations(probes, times=times, pairs=pairs)`. The columns of `r.time_correlation(a, b)` follow the time grid at zero momentum. |
+| [Transform a sequence](nlce.md#transform-a-saved-sequence) | Use `r.energy.wynn(cycles=1)`, `r.energy.euler(start=4)` or `r.energy.pade(2, 2)`. Read `.at_order(n)` on the transformed grid. |
+| [Time evolution and dephasing](nlce-states.md) | Start with `glc.quench_nlce` or `glc.diagonal_ensemble_nlce` and a product state. Add expectations before running. |
+| [Spatial cuts](nlce-states.md#ground-state-cuts) | Pass a calculation without measurements to `glc.renyi_entropy` for a ground state or `glc.log_negativity` for a thermal grid. |
+
+## Experimental calculations
+
+These functions live in `glc.experimental`. Their interfaces and file
+formats may change. The [result guide](results.md#loading-a-result)
+lists the corresponding readers.
+
+| Function | Input and result |
+|---|---|
+| [`strong_coupling`](strong-coupling.md) | Choose `temperatures` or `betas` and a block partition. Add one source for a mean and static susceptibility. On `StrongCouplingResult`, `r.energy().series(index=i)` selects one temperature and `r.energy().evaluate(1)` sums the series at every temperature. The default is per cell. |
+| [`renormalized_high_temperature`](classical.md#experimental-vertex-renormalized-series) | Build a classical thermal calculation with vertex renormalization. Use ordinary thermal result methods. |
+| [`frequency_moments`](ground-moments.md) | Pass a ground-state calculation, probes and `powers`. Read `frequency_moment` or `frequency_moment_at` on `GroundMomentsResult`. |
+| [`renyi_entropy`](renyi.md) | Pass a ground-state series calculation and cut planes. Read `RenyiResult.series(index)` for an integer index of at least two. |
+| [`renyi_mutual_information`](renyi.md#thermal-mutual-information) | Pass a high-temperature calculation and cut planes. Read `ThermalRenyiResult.series(index)`. |
+| [`coupled`](experimental.md) | Combine one- and two-particle sectors. `CoupledResult.spectrum` diagonalizes the joint Hamiltonian at a chosen coupling and cutoff. |
+
 ## Results
 
-`r` is a [mapping over the saved data](results.md#the-result-mapping).
+For a standard series, `r` is a [mapping over the saved data](results.md#the-result-mapping).
 The following names include properties as well as methods. Check
 `r.describe()` before requesting an optional quantity.
 
@@ -302,6 +295,7 @@ r.log_partition(*, per='site')
 | `observable_names`, `expectation`, `susceptibility`, `susceptibility_tensor` | [Source derivatives](observables.md#source-names-and-combinations) |
 | `static_response(per="site")` | [Ground-state energy derivatives, susceptibility and stiffness](response.md#ground-state-derivatives), [selected gap](response.md#susceptibility-and-a-selected-gap-from-inverse-response) |
 | `qfi`, `qfi_at`, `quantum_variance` | [Fisher information and the separate quantum variance](frequency-moments.md#quantum-fisher-information) |
+| `frequency_moment`, `frequency_moment_at` | [One spectral moment as a thermal series](frequency-moments.md#thermal-series) |
 | `frequency_moments`, `frequency_correlation` | [Momentum and real-space frequency moments](frequency-moments.md#what-is-returned) |
 | `cumulant` | [Equal-time cumulants](response.md#equal-time-cumulants) |
 | `susceptibility_at` | [Connected static response at a specified displacement](response.md#static-susceptibility-at-any-momentum) |
@@ -424,7 +418,7 @@ have their own references.
 | Keywords | Meaning |
 |---|---|
 | `temperatures`, `betas`, `ground_state` | Choose [positive temperatures or inverse temperatures](nlce.md#a-first-calculation), or the [unique ground state](nlce.md#zero-temperature) of every cluster. |
-| `dense_solver` | [Thermal NLCE eigensolvers](nlce.md#optional-onemkl-eigensolvers) with `"auto"`, `"eigen"` or `"mkl"`. |
+| `dense_solver` | [Thermal NLCE eigensolvers](nlce.md#optional-onemkl-eigensolvers) with `"auto"`, `"cpu"`, `"eigen"`, `"mkl"` or [`"cuda"`](nlce.md#optional-cuda-eigensolvers-and-measurements). |
 | `solver` | [Ground-state selection](nlce.md#optional-xdiag-solver) with `"auto"`, `"ed"` or `"xdiag"`. [Quenches](nlce-states.md#matrix-free-propagation) support `"ed"` and `"krylov"`. |
 | `expansion`, `ordering` | Specify [which clusters enter each order](nlce.md#choose-what-grows). The default is `glc.sites()`. |
 | `bonds`, `links`, `remaining` | Select the [network or template](nlce.md#triangles-tetrahedra-and-custom-groups) and how to treat uncovered bonds. |
@@ -433,7 +427,7 @@ have their own references.
 
 | Keywords | Meaning |
 |---|---|
-| `algorithm`, `backend`, `arithmetic` | [Expansion and arithmetic choices](references.md#algorithm-and-arithmetic-choices). The thermal backend selects spin or general local calculations. |
+| `algorithm`, `backend`, `arithmetic` | [Expansion and arithmetic choices](references.md#algorithm-and-arithmetic-choices). Use `"abstract_graphs"` for [graph reuse](abstract-graphs.md). The thermal backend selects spin or general local calculations. |
 | `axis`, `normal`, `embedding` | [Local classical spin spaces](classical.md#choose-a-spin-space) in the physical coordinates of the model. |
 | `axis`, `wrap`, `tol` | [Cylinder translations and transverse momentum tolerance](hamiltonians.md#infinite-cylinders). |
 | `orders` | [Cumulant orders to compute](response.md#equal-time-cumulants). |
@@ -442,7 +436,7 @@ have their own references.
 | `axes`, `auxiliary_field` | [Ising axes and optional signed longitudinal shift](references.md#ising-axes-and-a-longitudinal-shift). |
 | `field_order` | [Highest field derivative](response.md#higher-field-derivatives) in a thermal calculation. The default is two. |
 | `reference_fields` | [Independent vector fields](references.md#physical-and-independent-fields) in energy units in the high-field reference. |
-| `internal_symmetry`, `internal` | Verify charges, total spin or joint generators in a local-product calculation or inspect the available actions. |
+| `internal_symmetry`, `internal` | [Verify charges, total spin or joint generators](sectors.md#when-a-symmetry-protects-a-pair) in a local-product calculation or inspect the available actions. |
 | `reference_exchanges` | [Split the exchange on one bond](references.md#split-the-exchange-on-one-bond) between the block reference and its perturbation. |
 | `blocks`, `strong`, `block_origins` | [Periodic partition](references.md#dimers-across-a-cell-boundary), internal exchanges in the reference and origins in cell coordinates. |
 | `order` | Highest requested power, or a smaller [analysis order](excitations.md#formal-series-or-evaluated-energies). Check individual known orders after derivatives. |
@@ -480,7 +474,7 @@ have their own references.
 | `partial_sums`, `increments`, `cycles`, `start`, `parity` | [Euler and Wynn](extrapolation.md#euler-and-wynn-transformations) input sequence, depth, first tail order and optional even or odd orders. |
 | `dlog`, `max_degree`, `min_order` | [Target function, degree cap and lowest input order](extrapolation.md#compare-degrees-and-orders). |
 | `positive`, `interval`, `residue_sign`, `exclude_defective` | [Physical filters and candidate exclusions](extrapolation.md#when-two-positive-poles-survive). The appropriate residue sign depends on the observable. |
-| `x_scale`, `f_scale`, `real_tolerance`, `cancellation_tolerance`, `residue_tolerance` | Pole diagnostics for real-axis tests, close zeros and small residues. |
+| `x_scale`, `f_scale`, `real_tolerance`, `cancellation_tolerance`, `residue_tolerance` | [Pole diagnostics](extrapolation.md#near-cancellation) for real-axis tests, close zeros and small residues. |
 | `min_fits`, `min_orders`, `match_tolerance` | [Pole agreement](extrapolation.md#compare-degrees-and-orders) across approximants and input orders. |
 | `relative_tolerance`, `absolute_tolerance` | [Numerical integration accuracy](extrapolation.md#integrated-differential-approximants) for a differential fit. |
 | `ground_energy`, `alpha`, `regularization` | [Independent low-temperature information and regularization](accuracy.md#entropy-continuation) for entropy continuation. |

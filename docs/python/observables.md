@@ -27,11 +27,16 @@ For NLCE, use `.at_order(n)` on the selected quantity to read a partial sum.
 |---|---|---|
 | Energy per spin or per cell | Automatic | `r.energy` or `r.energy_per_cell` |
 | Thermal $\ln Z$, entropy, heat capacity | `glc.high_temperature` | `r.log_partition()`, `r.entropy()`, `r.heat_capacity()` |
+| Thermal mean only | `calc.add_expectation(name, op)` | `r.expectation(name)` |
 | Magnetization, bond order, local expectation | `calc.add_observable(name, op)` | `r.expectation(name)` |
+| [Thermal frequency moments](frequency-moments.md#thermal-series) | `calc.add_frequency_moments(probes, powers=[k])` | `r.frequency_moment(name, k, momentum=q)` |
+| [Quantum Fisher information](thermal-qfi.md) | `calc.add_quantum_fisher_information(probes)` | `r.qfi(name, momentum=q)` |
 | [Infinite-temperature frequency moments](frequency-moments.md) | `glc.frequency_moments(m, order=n)` and `calc.add_observable(mapping)` | `r.frequency_correlation(a, b, delta)`, `r.frequency_moments(a, b, momentum=q)` |
 | [Thermal NLCE time trace](nlce.md#equilibrium-time-correlations) | `calc.add_time_correlations(probes, times=times, pairs=[("a", "b")])` | `r.time_correlation("a", "b").at_order(n)` |
 | [Quench or diagonal ensemble](nlce-states.md) | `calc.add_expectation(name, op)` on `glc.quench_nlce` or `glc.diagonal_ensemble_nlce` | `r.expectation(name).at_order(n)` |
 | [Numerical ground-state entanglement](nlce-states.md#ground-state-cuts) | `r = glc.renyi_entropy(ground, planes=cuts, indices=[1, 2])` | `r.entropy(index=1).at_order(n)` |
+| [Thermal logarithmic negativity](nlce-states.md#thermal-logarithmic-negativity) | `r = glc.log_negativity(thermal, planes=cuts)` | `r.at_order(n)` |
+| [Thermal mutual information](renyi.md#thermal-mutual-information) | `r = glc.experimental.renyi_mutual_information(calc, planes=cuts)` | `r.series(2)` |
 | [Experimental Rényi series](renyi.md) | `r = glc.experimental.renyi_entropy(calc, planes=cuts, indices=[2, 6])` | `r.series(2)` |
 | [Experimental ground-state frequency moments](ground-moments.md) | `r = glc.experimental.frequency_moments(calc, mapping, powers=[4])` | `r.frequency_moment(a, 4, momentum=q)`, `r.frequency_moment_at(a, 4, delta=d)` |
 | [Thermal susceptibility](response.md#one-spin-in-a-field) | `calc.add_observable(mapping)` | `r.susceptibility(a, b)` or `r.susceptibility_tensor()` |
@@ -43,7 +48,7 @@ For NLCE, use `.at_order(n)` on the selected quantity to read a partial sum.
 | [Connected structure factor](correlations.md#basis-phases) of explicit probes | `calc.add_static_structure_factor(probes)` | `r.variance(a, momentum=q)` or `r.covariance(a, b, momentum=q)` |
 | [Real-space correlations](correlations.md#real-space-pairs) | Either equal-time request above | `r.correlation(a, b, delta)`, `r.connected_correlation(a, b, delta)`, `r.connected_correlations(a, b)` or `r.physical_correlation(name, i, j, delta)` |
 | [Second-moment length](correlations.md#second-moment-length) | Either equal-time request | `r.correlation_length_squared(a, momentum=q)` or `r.correlation_length(a, momentum=q, at=x)` |
-| [One-particle dispersion](excitations.md#formal-series-or-evaluated-energies) | `calc.add_excitations()` | `r.hopping`, `r.band_series(q)`, `r.band_branches([q])` or `r.spectrum([q])` |
+| [One-particle dispersion](excitations.md#formal-series-or-evaluated-energies) | `calc.add_excitations()` | `r.hopping`, `r.band_series(q)`, `r.branches(q)` or `r.spectrum([q])` |
 | [Dynamical structure factor](excitations.md#dynamical-structure-factor) | `calc.add_dynamical_structure_factor(probes)` with the desired sector | `r.spectrum([q])` for one particle, `r.pair_weight_series([q])` or `r.pair_spectrum([q], cutoff=...)` for two |
 | [Interacting pairs](pairs.md) | `calc.add_two_particle()` | `r.two_particle`, `r.pair_bound_series([q])` or `r.pair_spectrum([q], cutoff=...)` |
 | [Isolated pair family](pairs.md#select-one-family-directly) | `calc.add_isolated_pair(bare_energy=e, momenta=[q])` | `r.isolated_pair_series()` for poles and family weights |
@@ -68,7 +73,9 @@ For [numerical cluster sums](nlce.md#measurements), `glc.nlce` supports
 energy, means, connected correlations and static susceptibility for
 quantum models. Thermal runs also give entropy and heat capacity.
 At zero temperature, request `solver="ed"` for static susceptibility.
-The series tables below describe perturbative calculations.
+For [strong coupling at fixed temperature](strong-coupling.md), use
+`r.energy()` or `r.susceptibility(name)` and select a temperature with
+`.series(index=i)`. These grids default to **per cell**.
 
 For [classical spins](classical.md#read-thermodynamics-and-responses), use
 `glc.high_temperature` with spin, moment, onsite polynomial or bond probes.
@@ -106,11 +113,12 @@ depend on the reference, the operators and the algorithm.
   calculations. [Auxiliary fields](references.md#ising-axes-and-a-longitudinal-shift)
   allow energy, [one expectation](#transverse-observables-with-an-auxiliary-field)
   and ordinary one-particle excitations.
-- Rational arithmetic supports a restricted spin-half
-  thermal or Ising calculation, one source, and Ising one-particle energies.
-  A rational bond probe requires one shared diagonal tensor.
-  The floating equal-time, ground-state derivative, dynamical intensity
-  and pair requests are unavailable in rational mode.
+- [Rational arithmetic](accuracy.md#when-to-request-rational-arithmetic)
+  supports spin-half thermal and Ising series with one source, including
+  Ising one-particle energies. Use [thermal abstract graphs](abstract-graphs.md#exact-spatial-rows-and-frequency-moments)
+  for exact spatial correlations, static responses and frequency moments
+  of compatible quantum spin models. Ground-state derivatives, dynamical
+  intensities and interacting pairs require floating arithmetic.
 - Sector separation matters. A ground-state calculation can succeed even
   when the requested excitations mix with states outside the retained
   space. An isolated pair needs its own separation check. It does not
@@ -192,7 +200,7 @@ glc.onsite(matrices)
 In three dimensions `"x"`, `"y"` and `"z"` denote the Cartesian unit
 vectors. Use `site=` to select a physical spin in each translation cell.
 With the two sites above, `glc.spin("z", site=a)` gives the same request as
-`glc.spin([0, 0, 1], weights=[1, 0])`. For a placed block use a constituent
+`glc.spin("z", weights=[1, 0])`. For a placed block use a constituent
 such as `site=rung[left]`. Choose either `site` or `weights`. The per-spin
 normalization still counts all physical spins in the cell.
 
@@ -417,6 +425,44 @@ basis on each retained cluster. Check `xy_result["compact_states"]` to
 see which basis the ground-state measurement used. Leave
 `require_site_certificate` off for off-diagonal insertions. A nonzero
 shift still supports just one expectation per calculation.
+
+## Diagonal expectations at large spin
+
+Choose `algorithm="sites"` to compute a longitudinal expectation directly.
+For bilinear Ising expansions, a diagonal measurement preserves the
+finite-order level bound.
+For example, this chain needs only four levels per site through order six.
+
+```python
+import glc
+
+m = glc.model(field=[0, 0, .5])
+large_spin = m.add_spin(100)
+m.add_exchange(large_spin, large_spin, [1], [[.3, 0, .1], [0, .2, 0], [.1, 0, -1]])
+calc = glc.ising(m, axes=[[0, 0, 1]], order=6, algorithm="sites")
+calc.add_observable("ordered", glc.spin("z"))
+result = calc.run(threads=1)
+assert result["site_level_bound"]["max_indexed_level"] == 3
+ordered_coefficients = result.expectation("ordered").coefficients
+```
+
+The spin still has $S=100$ in the matrix elements and the stability check.
+GLC tests each measured direction in its own local frame, including the
+weights and magnetic tensors. A bond tensor must be longitudinal on both
+ends. Explicit diagonal matrices require signed $z$ axes on the sites
+they act on. A general onsite term in the Hamiltonian can jump several
+levels and disables this reduction.
+
+When the proof succeeds and saves space, the result includes
+`site_level_bound`. To require it, pass
+`limits=dict(site_level_bound=True, require_site_certificate=True)`.
+To compare with the full index at small spin, pass
+`limits=dict(site_level_bound=False)`. Automatic mode can fall back to
+that index subject to the workspace limit and the full-matrix spin cap
+of 50. A forced request fails if the proof is unavailable.
+At large spin, check for cancellation by comparing successive orders
+and repeat with `arithmetic="quad"` where available. Reducing the level
+index does not increase numerical precision.
 
 ## Operators on general local spaces
 

@@ -135,6 +135,9 @@ struct Job {
     Size generators = 0, reused_components = 0, reused_states = 0;
     std::map<Size, Size> dense_blocks, iterative_blocks, mkl_blocks;
     std::map<std::string, Size> mkl_routines;
+    std::map<Size, Size> cuda_blocks;
+    std::map<std::string, Size> cuda_routines, cuda_fallbacks;
+    Size cuda_workspace = 0;
     Size iterative_min = 0, retry_limit = 0, max_iterations = 0, dense_retries = 0, restarts = 0;
     Real max_relative_residual = 0, uncertainty = 0;
     Real dense_epsilon = std::numeric_limits<Real>::epsilon();

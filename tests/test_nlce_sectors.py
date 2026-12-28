@@ -646,7 +646,11 @@ def test_mkl_complex_auto_vectors():
                  limits={"sector_blocks": False}, betas=[0., .5])
     c.add_static_structure_factor({"x": glc.spin("x", site=a[0])})
     r = c.run()
-    assert r["plan"]["orders"][0]["mkl_routines"] == {"zheevd_V": 1}
+    row = r["plan"]["orders"][0]
+    if glc.nlce_cuda_available():
+        assert row["cuda_routines"] == {"zheevd_V": 1}
+    else:
+        assert row["mkl_routines"] == {"zheevd_V": 1}
     assert r.variance("x", per="cell").values[0][0] == pytest.approx(.25, abs=1e-13)
 
 

@@ -95,17 +95,24 @@ def test_anisotropic_finite_patch(seed, backend, ground, columns):
         close(read(r, n, ops, qops), target)
 
 
+@pytest.mark.parametrize("solver", ["auto", "cuda"])
 @pytest.mark.parametrize("columns", [None, 3])
-def test_independent_thermal_chain_prefix(columns):
+def test_independent_thermal_chain_prefix(columns, solver):
     """Open chain through five sites. Test every order and generic Fourier phases."""
+    if solver == "cuda" and not glc.nlce_cuda_available():
+        pytest.skip("CUDA device required")
     m = glc.model(field=[.18, -.25, .42])
     a = m.add_spin(.5)
     m.add_exchange(a, a, [1], [[.9, .23, .1], [-.12, .8, .17], [.3, -.07, .4]])
-    c = glc.nlce(m, order=5, betas=grid,
-                limits={} if columns is None else {"nlce_batch_columns": columns})
+    c = glc.nlce(m, order=5, betas=grid, dense_solver=solver,
+                 arithmetic="double" if solver == "cuda" else None,
+                 limits={} if columns is None else {"nlce_batch_columns": columns})
     c.add_observable({"y": glc.spin("y"), "z": glc.spin("z")})
     c.add_covariances()
     r = c.run()
+    if solver == "cuda":
+        assert all(row["cuda_blocks"] and row["cuda_routines"]["zgemm_transitions"]
+                   for row in r.plan.orders)
     prev = 0
     series = {}
     for n in range(1, 6):
@@ -126,8 +133,10 @@ def test_independent_thermal_chain_prefix(columns):
         close((series[5][key]-series[4][key])[:expected.order+1], expected.coefficients)
 
 
-@pytest.mark.parametrize("ground", [False, True])
-def test_matrix_sites_adjoint_products(ground):
+@pytest.mark.parametrize("ground,solver", [(False, "auto"), (True, "auto"), (False, "cuda")])
+def test_matrix_sites_adjoint_products(ground, solver):
+    if solver == "cuda" and not glc.nlce_cuda_available():
+        pytest.skip("CUDA device required")
     m = glc.model()
     h0 = np.diag([.2, .8])
     v = np.array([[.2, .1], [.1, -.2]])
@@ -144,9 +153,12 @@ def test_matrix_sites_adjoint_products(ground):
     target = ground_reference(h, ops, {}) if ground else [reference(h, ops, {}, beta) for beta in grid]
     for scheme, n in [(glc.bonds(), 1), (glc.sites(), 2), (glc.cells(), 1)]:
         c = glc.nlce(m, order=n, expansion=scheme, betas=None if ground else grid,
-                    ground_state=ground)
+                     ground_state=ground, dense_solver=solver,
+                     arithmetic="double" if solver == "cuda" else None)
         c.add_observable("A", glc.onsite([(u+u.T).tolist(), (w+w.T).tolist()]))
         r = c.run()
+        if solver == "cuda":
+            assert r.plan.orders[-1]["cuda_routines"]["zgemm_transitions"]
         close(read(r, n, ops, {}), target)
         with pytest.raises(ValueError, match="spin count"):
             _ = r.energy
@@ -577,7 +589,10 @@ def test_thermal_dense_spectra_against_independent_ed(backend, stream, field):
     finite = ed.system(from_glc(m).finite_cluster([1], periodic=False))
     ops = {"z": finite.probe([0, 0, 1])}
     target = [reference(finite.h, ops, {}, b) for b in grid]
-    for solver in (["eigen", "mkl"] if glc.has_nlce_mkl else ["eigen"]):
+    solvers = ["eigen", "mkl"] if glc.has_nlce_mkl else ["eigen"]
+    if glc.nlce_cuda_available():
+        solvers.append("cuda")
+    for solver in solvers:
         c = glc.nlce(m, order=1, expansion=glc.cells(), backend=backend,
                      dense_solver=solver, arithmetic="double", betas=grid,
                      limits={"nlce_sector_streaming": stream, "nlce_plan_sectors": stream})
@@ -586,14 +601,17 @@ def test_thermal_dense_spectra_against_independent_ed(backend, stream, field):
         row = r["plan"]["orders"][-1]
         assert row["dense_blocks"] and row["label_solves"]
         assert row["mkl_blocks"] == (row["dense_blocks"] if solver == "mkl" else [])
+        assert row["cuda_blocks"] == (row["dense_blocks"] if solver == "cuda" else [])
         close(read(r, 1, ops, {}), target)
 
 
 @pytest.mark.skipif(not glc.has_spglib, reason="axial NLCE requires spglib")
-@pytest.mark.parametrize("solver", ["eigen", "mkl"])
+@pytest.mark.parametrize("solver", ["eigen", "mkl", "cuda"])
 @pytest.mark.parametrize("stream", [True, False])
 @pytest.mark.parametrize("field", [0., .47])
 def test_axial_open_square_against_physical_trace(solver, stream, field):
+    if solver == "cuda" and not glc.nlce_cuda_available():
+        pytest.skip("CUDA device required")
     if solver == "mkl" and not glc.has_nlce_mkl:
         pytest.skip("optional oneMKL")
     m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, 0, field])

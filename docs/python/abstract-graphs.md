@@ -113,8 +113,10 @@ nominal order limit.
 
 ### General matrix graphs
 
-For example, a ferrimagnetic chain with antisymmetric exchange in a field
-can be treated as follows.
+This ferrimagnetic chain has antisymmetric exchange and a uniform field.
+Set `thermal_graph_kernel="general"` to demonstrate the matrix calculation.
+With automatic selection, the spin-3/2 sites on this infinite chain favour
+[local spin products](#connected-local-spin-products) at this order.
 
 ```python
 import glc
@@ -125,7 +127,8 @@ b = chain.add_spin(0.5, [0.35])
 exchange = [[1, 0.2, 0], [-0.2, 1, 0], [0, 0, 0.8]]
 chain.add_exchange(a, b, [0], exchange)
 chain.add_exchange(b, a, [1], exchange)
-calc = glc.high_temperature(chain, order=3, algorithm="abstract_graphs")
+calc = glc.high_temperature(chain, order=3, algorithm="abstract_graphs",
+                            limits={"thermal_graph_kernel": "general"})
 calc.add_expectation("x", glc.spin("x"))
 calc.add_susceptibility("x", spatial=True)
 result = calc.run()
@@ -176,11 +179,10 @@ a uniform field and directed exchange.
 import glc
 
 m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[.25, -.1, .3])
-a = m.add_spin(2)
-b = m.add_spin(.5, [.5, .5])
+m.add_spin(2)
+m.add_spin(.5, [.5, .5])
 J = [[.8, .213, .07], [-.22, .7, .18], [.17, .09, .65]]
-for delta in ([0, 0], [0, -1], [-1, 0], [-1, -1]):
-    m.add_exchange(a, b, delta, J)
+m.add_exchange(glc.neighbours(m.cell), J)
 c = glc.high_temperature(m, order=6, algorithm="abstract_graphs",
                          limits={"thermal_graph_kernel": "products"})
 c.add_observable("M", glc.spin([.5, -.3, .63]))
@@ -318,8 +320,7 @@ cell = glc.unit_cell([1, 0], [0, 1])
 a = cell.add_site([0, 0])
 model = glc.model(cell, spin=0.5)
 xy = [[1, 0, 0], [0, 1, 0], [0, 0, 0]]
-model.add_exchange(a, a, [1, 0], xy)
-model.add_exchange(a, a, [0, 1], xy)
+model.add_exchange(glc.neighbours(cell), xy)
 calc = glc.high_temperature(model, order=6, algorithm="abstract_graphs")
 calc.add_expectation({"x": glc.spin("x"), "z": glc.spin("z")})
 calc.add_susceptibility("x", spatial=True)
@@ -356,6 +357,7 @@ resource limit or become expensive earlier. Classical XY uses its own classical 
 
 ## Exact spatial rows and frequency moments
 
+This example requires [GMP](getting-started.md#quadruple-precision-and-gmp).
 For the square XY model above, the following calculation keeps the
 displacement coefficients as reduced fractions. The example uses the
 spin density along z, whose uniform sum commutes with this Hamiltonian.
@@ -647,10 +649,9 @@ sublattices. The reference retains the longitudinal exchange exactly.
 import glc
 
 m = glc.model(glc.unit_cell([1, 0], [0, 1]))
-a = m.add_spin(0.5, [0, 0])
-b = m.add_spin(0.5, [0.5, 0.5])
-for shift in ([0, 0], [-1, 0], [0, -1], [-1, -1]):
-    m.add_exchange(a, b, shift, 1)
+m.add_spin(0.5, [0, 0])
+m.add_spin(0.5, [0.5, 0.5])
+m.add_exchange(glc.neighbours(m.cell), 1)
 
 calc = glc.ising(m, axes=[[0, 0, 1], [0, 0, -1]],
                  order=5, algorithm="abstract_graphs")
@@ -702,11 +703,10 @@ supported. Use the hopping matrix to examine other momenta or branches.
 import glc
 
 m = glc.model(glc.unit_cell([1, 0], [0, 1]))
-a, b = m.add_spin(0.5, [0, 0]), m.add_spin(0.5, [0, 0])
-m.add_exchange(a, b, [0, 0], 1)
-for i in (a, b):
-    for step in ([1, 0], [0, 1]):
-        m.add_exchange(i, i, step, 1)
+a = m.add_spin(0.5, [0, 0, -.25])
+b = m.add_spin(0.5, [0, 0, .25])
+m.add_exchange(glc.neighbours(m.cell), 1)           # rungs
+m.add_exchange(glc.neighbours(m.cell, shell=2), 1)  # planes
 calc = glc.local_product(m, blocks=[[a, b]], order=6,
                          algorithm="abstract_graphs")
 calc.add_static_response(glc.spin("x", weights=[1, -1]),

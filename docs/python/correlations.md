@@ -90,7 +90,7 @@ spin halves in a field $H=-2\sum_i S_i^z$.
 free = glc.model(field=[0, 0, 2])
 free.add_spin(0.5)
 independent = glc.high_temperature(free, order=4)
-independent.add_static_structure_factor({"z": glc.spin([0, 0, 1])})
+independent.add_static_structure_factor({"z": glc.spin("z")})
 single = independent.run(threads=1)
 far = single.correlation("z", "z", [10])
 far_connected = single.connected_correlation("z", "z", [10])
@@ -299,10 +299,10 @@ calc.add_dynamical_structure_factor(probes)
 - A dynamical probe mapping alone requests one-particle amplitudes.
   A full `add_two_particle` calculation also includes the one-particle
   sector. Pair energies alone do not supply the matrix elements.
-- For a direct isolated family, give the bare
+- For a [direct isolated family](pairs.md#select-one-family-directly), give the bare
   pair energy and a nonempty momentum list. Its poles are stored at those
   momenta. Use a separate calculation for the full pair sector.
-  See particle grading for higher-spin references.
+  See [particle grading](sectors.md#how-spin-grading-works) for higher-spin references.
 
 After the run, combine amplitudes with `probes=`. Circular channels need
 the relative phase between amplitudes. Adding separately computed
@@ -331,7 +331,7 @@ r.neutron_spectrum(momenta, *, components=None, form_factor=1.0, direction=None,
 returns resolved energies and intensities. For `sector="two"` the
 resolved calculation needs a relative-coordinate `cutoff`. A frequency
 grid and Lorentzian width `eta` give a broadened spectrum. See
-interacting pairs for the convergence checks.
+[interacting pairs](pairs.md#check-the-resolution) for the convergence checks.
 
 GLC recognizes a complete unweighted Cartesian moment basis. If only
 Cartesian spins are available, it applies the model's local $g$ matrices
@@ -377,7 +377,7 @@ print(measured["thermal_response"]["finite_traces"])
 print(measured["static_calculation"]["finite_solves"])
 ```
 
-GLC reports 13 finite traces in the thermal response and 38
+This calculation uses 13 finite traces in the thermal response and 38
 finite solves in the equal-time pass. The work per solve varies with
 the support and the operators. The ratio of these counts does not give
 the ratio of wall times.

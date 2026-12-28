@@ -35,8 +35,7 @@ makes the local-product default explicit.
 A spin pair calculation has a specific one-deviation sector. Let the
 solver select it. A local-product pair calculation accepts `levels`
 for the flavors on each block. Direct isolated families require a
-spin reference. See excitation spaces for
-the basis conventions.
+spin reference. See [how to interpret the flavor indices](excitations.md#reading-a-hopping-coefficient).
 
 ## Two deviations on one spin
 
@@ -87,8 +86,8 @@ local_levels = glc.high_field(chain, order=4)
 local_levels.add_excitations(levels="all")
 local_levels.add_dynamical_structure_factor({"Q": quad})
 both = local_levels.run(threads=1)
-single_branch, double_branch = both.band_branches([[0]])[0]["branches"]
-print(double_branch["energy"])
+single_branch, double_branch = both.branches([0])
+print(double_branch.energy.coefficients)
 ```
 
 The pole energy and the upper local branch both give
@@ -138,7 +137,7 @@ u = ion.add_spin(1, onsite=[[0, 0, 0], [0, 5, 0], [0, 0, 3]])
 def line_weights(grades=None):
     setup = glc.high_field(ion, order=2)
     setup.add_two_particle(particle_grading=grades)
-    setup.add_dynamical_structure_factor({"x": glc.spin([1, 0, 0])})
+    setup.add_dynamical_structure_factor({"x": glc.spin("x")})
     return setup.run(threads=1)
 
 natural = line_weights()
@@ -179,8 +178,7 @@ vacuum. The solver also checks sector separation on finite supports.
 Inspect `result.two_particle.grading_warning` and each site's `basis`,
 `gaps` and `spin_from_vacuum` before interpreting the full pair result.
 Compare matrix elements or follow projectors from a limit with known
-particle content. The grading reference
-explains the checks and their limitations.
+particle content.
 
 ## Two excited dimers
 
@@ -255,8 +253,8 @@ The splitting starts at first order, leaving three orders of the pole
 eigenvector. A spin on one singlet cannot create two bare triplets.
 The pair source begins at first order, so the amplitude is known
 through fourth order. Its squared magnitude is known through fifth
-order. See order bookkeeping
-for the general rule.
+order. Read `pole.weight(name).order` before combining weights
+from different channels.
 
 ### Resolved neutron intensity
 
@@ -341,8 +339,8 @@ change to just one straight exchange also breaks the protection.
 When a conserved label is shared, the solver checks connectivity on
 the full product. A reachable degeneracy still stops the calculation.
 
-The internal symmetry reference covers
-matrix sites, charge conventions, diagnostics and limits of discovery.
+Inspect [the symmetry action](performance.md#check-the-symmetry-action)
+to see which operations preserve the reference and the perturbation.
 
 ## Distinguishing two singlets from a triplet
 

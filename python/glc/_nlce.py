@@ -333,6 +333,7 @@ class _nlce(_calculation):
         raise ValueError("frequency moments are unavailable in NLCE")
 
     def describe(self):
+        """Summarize the cluster scheme, requested order, solver and probes."""
         task = (f"ground state ({self.exp.get('solver', 'auto')})"
                 if self.exp.get("ground_state") else "full ED")
         if "time_correlations" in self.options:
@@ -360,9 +361,9 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     energies, means and equal-time correlations. Use "ed" to force dense
     solves or "xdiag" to require the optional backend for eligible sectors.
     Set arithmetic="double" for binary64 dense ED and projected Gibbs products.
-    For double thermal ED, dense_solver="auto" uses sequential oneMKL on
-    large real or complex blocks when available, including eigenvectors.
-    Use "eigen" for portable ED or "mkl" to require oneMKL on all dense blocks.
+    For double thermal ED, dense_solver="auto" tries optional CUDA on large
+    blocks, then the CPU policy (sequential oneMKL when suitable, else Eigen).
+    Select "cpu" to bypass CUDA or require "eigen", "mkl" or "cuda" explicitly.
     For spin models, symmetry={"action": "axial"} rotates probes with the
     lattice. Use symmetry={"action": "spin_space"} to infer a common spin
     rotation for each spatial map. Both accept "antiunitary": True to also
@@ -372,6 +373,9 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     and linked subtraction retain that precision with either setting.
     At a single temperature or beta, use add_time_correlations for ordered
     connected equilibrium traces at zero momentum.
+    Call plan() for cluster counts and memory estimates before diagonalization.
+    Call run() to compute an NLCEResult. For example, result.energy.at_order(n)
+    gives the partial sums through n in the input temperature order.
     The default expansion counts connected model sites. Use bonds(), cells(),
     rectangles(), units(), tiles() or simplices() to choose another scheme.
     """
@@ -381,8 +385,8 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
         raise ValueError("XDiag requires ground_state=True")
     calc = _nlce(model, order, temperatures, betas, expansion, symmetry, limits, backend,
                  ground_state, arithmetic=arithmetic)
-    if dense_solver not in ("auto", "eigen", "mkl"):
-        raise ValueError("dense_solver must be 'auto', 'eigen' or 'mkl'")
+    if dense_solver not in ("auto", "cpu", "eigen", "mkl", "cuda"):
+        raise ValueError("dense_solver must be 'auto', 'cpu', 'eigen', 'mkl' or 'cuda'")
     if dense_solver != "auto":
         calc.exp["dense_solver"] = dense_solver
     if solver != "auto":
@@ -392,6 +396,7 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
 class _order_values:
     @property
     def values(self):
+        """Partial sums in physical order, with one column per grid point."""
         return tuple(zip(*(_prefix(col) for col in zip(*self.increments))))
 
     def at_order(self, n):
@@ -511,6 +516,7 @@ class _record(Mapping):
         return iter(self._data)
 
     def to_dict(self):
+        """Return an independent copy of the entire native record."""
         return deepcopy(self._data)
 
     def save(self, path):
@@ -519,6 +525,7 @@ class _record(Mapping):
 
     @classmethod
     def load(cls, path):
+        """Read a JSON file saved by this plan or result class."""
         data = json.loads(Path(path).read_text())
         if data.get("backend") != cls._backend:
             raise ValueError("unexpected NLCE result type")
@@ -536,6 +543,7 @@ class NLCEPlan(_record):
 
     @property
     def units(self):
+        """Resolved interaction groups with basis indices and cell offsets."""
         return self["plan"]["units"]
 
     @property
@@ -646,25 +654,32 @@ class NLCEResult(_record):
 
     @property
     def energy(self):
+        """Energy per physical site. Use energy.at_order(n) for the sum through order n."""
         return self._grid("energy", "site")
 
     @property
     def energy_per_cell(self):
+        """Energy per primitive cell, including all sites in the cell."""
         return self._grid("energy", "cell")
 
     def heat_capacity(self, *, per="site"):
+        """Return the thermal heat capacity in units of k_B per site or cell."""
         return self._grid("heat_capacity", per)
 
     def entropy(self, *, per="site"):
+        """Return the thermal entropy in units of k_B per site or cell."""
         return self._grid("entropy", per)
 
     def log_partition(self, *, per="site"):
+        """Return the natural logarithm of the partition function per site or cell."""
         return self._grid("log_partition", per)
 
     def expectation(self, name, *, per="site"):
+        """Return the mean of the named observable per site or cell."""
         return self._grid("mean", per, self.observable_names.index(name))
 
     def susceptibility(self, first, second=None, *, per="site"):
+        """Return the requested static response. Omit second for the diagonal response."""
         second = first if second is None else second
         i, j = sorted(self.observable_names.index(x) for x in (first, second))
         pairs = self["input"].get("susceptibilities")

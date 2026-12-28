@@ -46,6 +46,8 @@ PYBIND11_MODULE(_native, m) {
     m.attr("has_exact") = has_exact();
     m.attr("has_quad") = has_quad();
     m.attr("has_xdiag") = glc::has_xdiag();
+    m.attr("has_nlce_cuda") = glc::has_nlce_cuda();
+    m.def("nlce_cuda_available", &glc::nlce_cuda_available);
     m.attr("has_nlce_mkl") = glc::has_nlce_mkl();
     m.def("spatial_operations", [](int dimension, const std::array<std::array<Real, 3>, 3> &rows,
                                     const std::vector<std::array<Real, 3>> &positions,
@@ -255,16 +257,26 @@ PYBIND11_MODULE(_native, m) {
         "Read numerator and denominator in ascending powers. Inspect poles, zeros "
         "and pole_diagnostics() before evaluating beyond the expansion point.");
     pade_class
-        .def_readonly("numerator", &Pade::numerator)
-        .def_readonly("denominator", &Pade::denominator)
-        .def_property_readonly("numerator_hex", [](const Pade &p) { return hex_coefficients(p.numerator); })
-        .def_property_readonly("denominator_hex", [](const Pade &p) { return hex_coefficients(p.denominator); })
-        .def_readonly("poles", &Pade::poles)
-        .def_readonly("zeros", &Pade::zeros)
-        .def_readonly("reciprocal_condition", &Pade::reciprocal_condition)
-        .def_readonly("origin_power", &Pade::origin_power)
-        .def_readonly("is_dlog", &Pade::is_dlog)
-        .def_readonly("near_cancellations", &Pade::near_cancellations)
+        .def_readonly("numerator", &Pade::numerator,
+                      "Numerator coefficients in ascending powers of x.")
+        .def_readonly("denominator", &Pade::denominator,
+                      "Denominator coefficients in ascending powers of x, starting at one.")
+        .def_property_readonly("numerator_hex", [](const Pade &p) { return hex_coefficients(p.numerator); },
+                               "Numerator coefficients as hexadecimal floating-point strings.")
+        .def_property_readonly("denominator_hex", [](const Pade &p) { return hex_coefficients(p.denominator); },
+                               "Denominator coefficients as hexadecimal floating-point strings.")
+        .def_readonly("poles", &Pade::poles,
+                      "Roots of the fitted denominator, including near cancellations.")
+        .def_readonly("zeros", &Pade::zeros,
+                      "Roots of the fitted numerator, including near cancellations.")
+        .def_readonly("reciprocal_condition", &Pade::reciprocal_condition,
+                      "Estimated reciprocal condition number of the scaled fit. Small values warn of sensitivity.")
+        .def_readonly("origin_power", &Pade::origin_power,
+                      "For Dlog fits, evaluate(x) adds origin_power/x to the rational part.")
+        .def_readonly("is_dlog", &Pade::is_dlog,
+                      "True for a fit to the logarithmic derivative.")
+        .def_readonly("near_cancellations", &Pade::near_cancellations,
+                      "Number of poles close to a zero. Inspect pole_diagnostics() for individual flags.")
         .def("evaluate", &Pade::evaluate, py::arg("x"),
              "Evaluate the fitted function at real x. For Dlog fits this gives f'/f.");
     bind_pade_analysis(m, pade_class);
@@ -275,12 +287,18 @@ PYBIND11_MODULE(_native, m) {
         "A fit to P f' + Q f = R. Construct with glc.differential_approximant.\n\n"
         "The coefficients p, q and r are in ascending powers. Check singularities "
         "before integrating from the initial value at the origin.")
-        .def_readonly("p", &DifferentialApproximant::p)
-        .def_readonly("q", &DifferentialApproximant::q)
-        .def_readonly("r", &DifferentialApproximant::r)
-        .def_readonly("singularities", &DifferentialApproximant::singularities)
-        .def_readonly("initial", &DifferentialApproximant::initial)
-        .def_readonly("reciprocal_condition", &DifferentialApproximant::reciprocal_condition)
+        .def_readonly("p", &DifferentialApproximant::p,
+                      "Coefficients of P multiplying the derivative, in ascending powers.")
+        .def_readonly("q", &DifferentialApproximant::q,
+                      "Coefficients of Q multiplying the function, in ascending powers.")
+        .def_readonly("r", &DifferentialApproximant::r,
+                      "Coefficients of the right-hand side R, in ascending powers.")
+        .def_readonly("singularities", &DifferentialApproximant::singularities,
+                      "Roots of P. A root can be removable for a particular solution.")
+        .def_readonly("initial", &DifferentialApproximant::initial,
+                      "Value of the function at x = 0.")
+        .def_readonly("reciprocal_condition", &DifferentialApproximant::reciprocal_condition,
+                      "Estimated reciprocal condition number of the scaled fit. Small values warn of sensitivity.")
         .def("evaluate", &DifferentialApproximant::evaluate_double, py::arg("x"),
              py::arg("relative_tolerance") = 1e-10L, py::arg("absolute_tolerance") = 1e-12L,
              "Integrate to x with the specified relative and absolute tolerances.",
@@ -295,28 +313,40 @@ PYBIND11_MODULE(_native, m) {
         .value("OriginalPower", EntropyRegularization::OriginalPower)
         .value("FractionalPower", EntropyRegularization::FractionalPower);
     py::class_<EntropyPoint>(m, "EntropyPoint")
-        .def_readonly("energy", &EntropyPoint::energy)
-        .def_readonly("entropy", &EntropyPoint::entropy)
-        .def_readonly("temperature", &EntropyPoint::temperature)
-        .def_readonly("heat_capacity", &EntropyPoint::heat_capacity)
-        .def_readonly("free_energy", &EntropyPoint::free_energy);
+        .def_readonly("energy", &EntropyPoint::energy,
+                      "Energy per spin.")
+        .def_readonly("entropy", &EntropyPoint::entropy,
+                      "Entropy per spin in units of k_B.")
+        .def_readonly("temperature", &EntropyPoint::temperature,
+                      "Temperature in energy units.")
+        .def_readonly("heat_capacity", &EntropyPoint::heat_capacity,
+                      "Heat capacity per spin in units of k_B.")
+        .def_readonly("free_energy", &EntropyPoint::free_energy,
+                      "Free energy per spin.");
     py::class_<EntropyContinuation>(m, "EntropyContinuation",
         "An energy-parametrized thermodynamic curve fitted by glc.entropy_pade.\n\n"
         "The ground energy and heat-capacity exponent alpha are supplied inputs. "
         "Use evaluate_energy to obtain the temperature, entropy and heat capacity.")
-        .def_readonly("regularizer", &EntropyContinuation::regularizer)
+        .def_readonly("regularizer", &EntropyContinuation::regularizer,
+                      "Padé fit of the normalized regularizer, with y = 0 at infinite temperature and y = -1 at the ground state.")
         .def_property_readonly("regularizer_coefficients", [](const EntropyContinuation &e) {
             return e.regularizer_series.c;
-        })
+        }, "Series of the normalized regularizer in ascending powers of the scaled energy y.")
         .def_property_readonly("regularizer_coefficients_hex", [](const EntropyContinuation &e) {
             return hex_coefficients(e.regularizer_series.c);
-        })
-        .def_readonly("ground_energy", &EntropyContinuation::ground_energy)
-        .def_readonly("infinite_temperature_energy", &EntropyContinuation::infinite_temperature_energy)
-        .def_readonly("infinite_temperature_entropy", &EntropyContinuation::infinite_temperature_entropy)
-        .def_readonly("alpha", &EntropyContinuation::alpha)
-        .def_readonly("entropy_power", &EntropyContinuation::entropy_power)
-        .def_readonly("energy_power", &EntropyContinuation::energy_power)
+        }, "Regularizer coefficients as hexadecimal floating-point strings.")
+        .def_readonly("ground_energy", &EntropyContinuation::ground_energy,
+                      "Supplied ground-state energy per spin.")
+        .def_readonly("infinite_temperature_energy", &EntropyContinuation::infinite_temperature_energy,
+                      "Energy per spin at infinite temperature.")
+        .def_readonly("infinite_temperature_entropy", &EntropyContinuation::infinite_temperature_entropy,
+                      "Entropy per spin at infinite temperature in units of k_B.")
+        .def_readonly("alpha", &EntropyContinuation::alpha,
+                      "Assumed exponent in C/(N k_B) ~ A T^alpha.")
+        .def_readonly("entropy_power", &EntropyContinuation::entropy_power,
+                      "Exponent of the normalized entropy in the numerator of the regularizer.")
+        .def_readonly("energy_power", &EntropyContinuation::energy_power,
+                      "Exponent of the normalized energy above the ground state in the denominator of the regularizer.")
         .def("evaluate_energy", &EntropyContinuation::evaluate_energy, py::arg("energy"),
              "Evaluate at a specified energy per spin and return a thermodynamic point.")
         .def("low_temperature_amplitude", &EntropyContinuation::low_temperature_amplitude,

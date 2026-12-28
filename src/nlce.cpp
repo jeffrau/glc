@@ -1,6 +1,6 @@
 #include "cluster_geometry.hpp"
 #include "local_subsets.hpp"
-#include "nlce_detail.hpp"
+#include "nlce_cuda.hpp"
 #include "renyi_cuts.hpp"
 #include "symmetry_internal.hpp"
 #include <chrono>
@@ -1040,6 +1040,12 @@ struct Planner {
             reserve(plan_measurements(job, r, solver, row,
                                       r.limits.max_support_workspace_bytes - retained));
             row.workspace = std::max(row.workspace, job.bytes);
+            if (r.inspect && !job.planned_blocks.empty()) {
+                cuda_plan(r, job);
+                row.cuda_workspace = std::max(row.cuda_workspace, job.cuda_workspace);
+                for (const auto &[name, count] : job.cuda_fallbacks)
+                    row.cuda_fallbacks[name] += count;
+            }
             if (job.sector_stream) {
                 ++row.sector_streams;
                 row.density_solves += job.sector_density;
@@ -1102,6 +1108,13 @@ struct Planner {
                     s.mkl_blocks[d] += count;
                 for (const auto &[name, count] : job.mkl_routines)
                     s.mkl_routines[name] += count;
+                s.cuda_workspace = std::max(s.cuda_workspace, job.cuda_workspace);
+                for (auto [d, count] : job.cuda_blocks)
+                    s.cuda_blocks[d] += count;
+                for (const auto &[name, count] : job.cuda_routines)
+                    s.cuda_routines[name] += count;
+                for (const auto &[name, count] : job.cuda_fallbacks)
+                    s.cuda_fallbacks[name] += count;
                 for (auto [d, count] : job.iterative_blocks)
                     s.iterative_blocks[d] += count;
                 s.iterative_solves += !job.iterative_blocks.empty();
@@ -1196,6 +1209,12 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
         check(r.ground_state, "XDiag requires ground_state=true");
         check(!response_count(r), "XDiag does not support static susceptibility, use solver=ed");
         check(has_xdiag(), "solver=xdiag requires a build with GLC_WITH_XDIAG=ON");
+    }
+    if (r.dense_solver == NLCEDenseSolver::cuda) {
+        check(has_nlce_cuda(), "dense_solver=cuda requires GLC_WITH_CUDA=ON");
+        check(r.double_precision && thermal,
+              "dense_solver=cuda requires double thermal equilibrium ED");
+        check(nlce_cuda_available(), "dense_solver=cuda requires CUDA libraries and a usable GPU");
     }
     if (r.dense_solver == NLCEDenseSolver::mkl) {
         check(has_nlce_mkl(), "dense_solver=mkl requires GLC_WITH_MKL=ON");

@@ -155,7 +155,7 @@ taking the logarithm after subtraction would change the observable.
 In a trace across replicas each site returns to its initial state over
 all copies. For two-level sites in a high-field interaction calculation
 the usual flip parity check therefore applies. The
-onsite visit bound applies to
+[onsite visit bound](performance.md#onsite-perturbations-in-a-site-expansion) applies to
 induced sites. Set `limits={"selection_rules": False}` for a control.
 
 ## Local product states
@@ -283,6 +283,10 @@ $n/[2025(n-1)]$ at order four in $x$. These checks do not establish
 the critical behaviour inferred from longer series.
 
 ## Thermal mutual information
+
+```text
+ex.renyi_mutual_information(calculation, *, planes, indices=(2,), method='auto', threads=None, progress=None, plan_only=False)
+```
 
 `glc.experimental.renyi_mutual_information` expands the mutual information
 of the thermal state in ordinary powers of $\beta$. For integer $n\geq 2$ it computes

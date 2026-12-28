@@ -79,7 +79,7 @@ Reversal swaps the endpoints and negates the shift.
   `representative` bond, a `length` and a tuple of `members`. A spatial
   operation can relate two links even if their exchange tensors, applied
   fields or chosen reference break it. GLC checks the actual calculation
-  separately when reducing clusters by symmetry.
+  separately when [reducing clusters by symmetry](performance.md#check-the-symmetry-action).
 
 ## Spins, fields and anisotropy
 
@@ -107,7 +107,7 @@ m.set_onsite(b, [[-0.25, 0, 0], [0, 0, 0], [0, 0, -0.25]])
 common spin or a mapping covering every site. Use positive integers,
 half-integers such as `0.5` and `1.5`, or `Fraction(3, 2)`. GLC checks the
 value exactly. A value close to a half-integer is invalid. This choice
-specifies the representation of the spin. Rational calculations
+specifies the representation of the spin. [Rational calculations](accuracy.md#when-to-request-rational-arithmetic)
 have additional restrictions on couplings and spin size.
 
 Each setter replaces the corresponding property on the model.
@@ -221,7 +221,7 @@ At spin $1/2$ this gives $S_y/12$. Grouping the factors differently in
 Python leaves the result unchanged. Real coefficients give a Hermitian
 matrix in descending $m_z$ order. If the order of the factors matters,
 supply the desired Hermitian matrix directly. The existing dense onsite
-limit is $S\le 50$. For rational calculations,
+limit is $S\le 50$. For [rational calculations](accuracy.md#when-to-request-rational-arithmetic),
 use integer, `Fraction` or `Decimal` coefficients. The existing spin and
 matrix restrictions still apply. With exact coefficients, real matrix entries
 that are exactly integral are written as integers in the request. Floating
@@ -377,10 +377,9 @@ tube = glc.cylinder(plane, axis=[1, 0], wrap=[0, 4])
 q = tube.momentum([1/8, 1/2])       # [0.125, 2]
 calc_tube = glc.high_field(tube.model, order=2)
 calc_tube.add_excitations(momenta=[])
-calc_tube.add_dynamical_structure_factor({"x": glc.spin([1, 0, 0])})
+calc_tube.add_dynamical_structure_factor({"x": glc.spin("x")})
 point, = calc_tube.run().spectrum([q], order=1)
-bright = [e for e, w in zip(point["energies"], point["probes"][0]["band_weights"])
-          if w > 1e-10]
+bright = [level.energy for level in point.levels if level.weight("x") > 1e-10]
 print(bright)                        # [8.5857864376...] = 10 - sqrt(2)
 ```
 

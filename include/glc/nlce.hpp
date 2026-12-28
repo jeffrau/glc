@@ -16,7 +16,9 @@ struct Scheme {
 };
 bool has_xdiag() noexcept;
 bool has_nlce_mkl() noexcept;
-enum class NLCEDenseSolver { automatic, eigen, mkl };
+bool has_nlce_cuda() noexcept;
+bool nlce_cuda_available() noexcept;
+enum class NLCEDenseSolver { automatic, eigen, mkl, cpu, cuda };
 enum class NLCESolver { automatic, ed, xdiag };
 struct NLCERequest {
     int order = 1;
@@ -51,6 +53,9 @@ struct NLCERequest {
     // Keep trace accumulation, embedding and linked subtraction in Real.
     bool double_precision = false;
     NLCEDenseSolver dense_solver = NLCEDenseSolver::automatic;
+    // Serialized device workspace, separate from the host ED allowance.
+    std::size_t max_device_workspace_bytes = std::size_t(8) << 30;
+    std::size_t cuda_min_dimension = 0; // zero uses separate spectra and vector thresholds
     // Automatic sharing, or explicitly use the original per-image contractions.
     std::optional<bool> measurement_basis;
     std::size_t uniform_count() const {
@@ -102,6 +107,9 @@ struct NLCEOrder {
     // Subset of dense_blocks actually solved by oneMKL, with counts by routine.
     std::map<std::size_t, std::size_t> mkl_blocks;
     std::map<std::string, std::size_t> mkl_routines;
+    std::map<std::size_t, std::size_t> cuda_blocks;
+    std::map<std::string, std::size_t> cuda_routines, cuda_fallbacks;
+    std::size_t cuda_workspace = 0;
 };
 struct NLCEResult {
     std::optional<int> physical_spins;
@@ -122,6 +130,8 @@ NLCEResult nlce(const OperatorModel &, const NLCERequest &, Progress = {});
 namespace glc {
 using experimental::has_xdiag;
 using experimental::has_nlce_mkl;
+using experimental::has_nlce_cuda;
+using experimental::nlce_cuda_available;
 using experimental::NLCEDenseSolver;
 using experimental::nlce;
 using experimental::NLCEOrder;

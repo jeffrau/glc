@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.31.43 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.31.45 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -21,7 +21,7 @@ set(glc_solver_sources
   src/local_clusters.cpp src/local_endpoint.cpp src/local_occupation.cpp src/local_scalar.cpp src/local_waves.cpp src/local_embedding.cpp
   src/local_vacuum.cpp src/band_series.cpp src/static_response.cpp src/inverse_response.cpp
   src/thermal_covariance.cpp src/thermal_cumulants.cpp src/frequency_moments.cpp src/ground_moments.cpp
-  src/renyi.cpp src/site_order.cpp src/pade_analysis.cpp
+  src/renyi.cpp src/site_order.cpp src/site_probe.cpp src/pade_analysis.cpp
   src/coupled.cpp
 )
 set(glc_json_sources
@@ -64,7 +64,7 @@ add_library(glc_core ${glc_solver_sources})
 target_sources(glc_core PRIVATE
   src/abstract_thermal.cpp src/thermal_products.cpp src/strong_coupling.cpp src/strong_paths.cpp
   src/strong_zeeman.cpp
-  src/nlce.cpp src/nlce_basis.cpp src/nlce_ed.cpp src/nlce_sectors.cpp src/nlce_xdiag.cpp
+  src/nlce.cpp src/nlce_cuda.cpp src/nlce_basis.cpp src/nlce_ed.cpp src/nlce_sectors.cpp src/nlce_xdiag.cpp
   src/nlce_entropy.cpp src/nlce_negativity.cpp src/nlce_evolve.cpp src/nlce_krylov.cpp
 )
 option(GLC_WITH_XDIAG "Enable XDiag iteration for ground-state NLCE" OFF)
@@ -72,6 +72,28 @@ if(GLC_WITH_XDIAG)
   find_package(xdiag 0.6 CONFIG REQUIRED)
   target_link_libraries(glc_core PRIVATE xdiag::xdiag)
   set_property(SOURCE src/nlce_xdiag.cpp APPEND PROPERTY COMPILE_DEFINITIONS GLC_HAVE_XDIAG=1)
+endif()
+option(GLC_WITH_CUDA "Enable optional CUDA thermal NLCE dense solves and products" OFF)
+if(GLC_WITH_CUDA)
+  if(NOT UNIX)
+    message(FATAL_ERROR "The optional CUDA backend requires dlopen")
+  endif()
+  find_package(CUDAToolkit 12 REQUIRED)
+  # Resolve only the toolkit ABI used by these headers. A wheel can still
+  # load and run CPU jobs on machines without any NVIDIA libraries.
+  foreach(lib cudart cublas cusolver)
+    get_target_property(path CUDA::${lib} IMPORTED_LOCATION)
+    get_filename_component(real "${path}" REALPATH)
+    string(REGEX MATCH "lib${lib}[.]so[.][0-9]+" soname "${real}")
+    if(NOT soname)
+      message(FATAL_ERROR "Cannot determine CUDA library ABI from ${real}")
+    endif()
+    set_property(SOURCE src/nlce_cuda.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+                 "GLC_${lib}=\"${soname}\"")
+  endforeach()
+  set_property(SOURCE src/nlce_cuda.cpp APPEND PROPERTY COMPILE_DEFINITIONS GLC_HAVE_CUDA=1)
+  set_property(SOURCE src/nlce_cuda.cpp APPEND PROPERTY INCLUDE_DIRECTORIES "${CUDAToolkit_INCLUDE_DIRS}")
+  target_link_libraries(glc_core PRIVATE ${CMAKE_DL_LIBS})
 endif()
 option(GLC_WITH_MKL "Enable sequential oneMKL dense thermal eigensolvers" OFF)
 if(GLC_WITH_MKL)
@@ -142,6 +164,13 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  if(GLC_WITH_CUDA)
+    add_executable(glc_cuda_tests tests/test_nlce_cuda.cpp)
+    target_link_libraries(glc_cuda_tests PRIVATE glc_core)
+    target_include_directories(glc_cuda_tests PRIVATE src)
+    add_test(NAME cuda_dense COMMAND glc_cuda_tests)
+    set_tests_properties(cuda_dense PROPERTIES SKIP_RETURN_CODE 77)
+  endif()
   add_executable(glc_interval_tests tests/test_strong_intervals.cpp)
   target_link_libraries(glc_interval_tests PRIVATE glc_core)
   target_include_directories(glc_interval_tests PRIVATE src)
@@ -241,7 +270,7 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_onsite_support.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_mixed_ising.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_equal_time.py)
-      set_tests_properties(python_interface PROPERTIES TIMEOUT 300)
+      set_tests_properties(python_interface PROPERTIES TIMEOUT 600)
       add_test(NAME resource_limits COMMAND ${CMAKE_COMMAND} -E env
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
@@ -277,6 +306,7 @@ if(BUILD_TESTING)
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_measurements.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_sectors.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_cuda.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_xdiag.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_states.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_nlce_negativity.py

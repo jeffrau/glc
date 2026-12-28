@@ -39,7 +39,7 @@ print(control["cluster_count"], control["largest_cluster_states"])
 print(control.band_series([0, 0]).coefficients[:3])
 ```
 
-At order five GLC reports 268 clusters, a largest state count
+At order five this example gives 268 clusters, a largest state count
 of 64 and a zone-center series beginning $(3,-1,-1/12)$. The
 progress callback receives pairs of integers. Here the first is the
 number of interaction terms in a support and the second counts
@@ -70,7 +70,7 @@ Record the settings under `r["input"]` and the actual `r["algorithm"]`,
 ## Check the symmetry action
 
 For a local-product request, `glc.symmetry(cfg, internal=True)` checks
-internal actions on the reference and the
+[internal actions](sectors.md#when-a-symmetry-protects-a-pair) on the reference and the
 perturbation. This works without spglib. The default call below
 inspects the spatial reduction. For singlet blocks or supplied joint
 generators, check `compact_representation_solves` after running. Compare
@@ -131,10 +131,9 @@ map, so the counts need not sum to the number of distinct maps.
 
 For calculations with separate passes, inspect `passes` when present.
 A symmetry can mix probe components. GLC can compute additional
-components internally and transform the requested tensor. See
-automatic completion
-for the cost and restrictions. General local matrices can use
-explicit generators.
+components internally and transform the requested tensor. For a
+timing comparison, use the same probes with and without symmetry.
+For general local matrices, supply explicit generators.
 
 ### High-field bond clusters
 
@@ -155,8 +154,7 @@ before assembling the one-particle spectrum. To measure the cost of
 storing all translated placements while still reusing symmetry-related
 solves, set `limits={"high_field_orbits": False}`. For a control without
 spatial reduction use `symmetry=False`. Topological graph reuse is
-independent of both settings. The subtraction and memory notes
-describe the applicability checks.
+independent of both settings.
 
 ### Compare all hopping coefficients
 
@@ -206,7 +204,7 @@ $\operatorname{diag}(1,-2,1)/\sqrt6$.
 `components[k][q+k]` is $\mathrm{Tr}(T_{kq}^\dagger H)$.
 The quadrupole coefficient is $\sqrt{2/3}$. The presence of an
 anisotropy can restrict the spin transformations even if the dipole
-component vanishes. The spin-space search
+component vanishes. The [spin-space search](nlce.md#inferred-spin-space-rotations)
 uses the full onsite operator for verification.
 
 ## Estimate one more order
@@ -289,9 +287,8 @@ worked estimate for this request, not defaults or scaling guarantees.
   `limits={"thermal_profile": True}` to inspect additional
   worker timings.
 - A separate equal-time pass or pair solve can have its own team
-  and counters. See [measurement costs](correlations.md#cost-of-reading-a-result)
-  and pair workers. Include
-  deferred work in a timing if the intended calculation needs it.
+  and counters. Include [measurements evaluated on demand](correlations.md#cost-of-reading-a-result)
+  in the timing if you need them.
 
 ### Onsite perturbations in a site expansion
 
@@ -335,7 +332,8 @@ def run_dimer(storage):
 modes = {s: run_dimer(s) for s in ("auto", "dense", "sparse")}
 for mode, run in modes.items():
     print(mode, run["dense_wave_solves"], run["sparse_wave_solves"])
-    print(run.band_branches([[0.5]])[0]["branches"][0]["energy"])
+    triplet, = run.branches([0.5])
+    print(triplet.energy.coefficients)
 ```
 
 The fourth-order triplet energy at $q=1/2$ starts at
@@ -345,8 +343,6 @@ one sparse solve. The policy selects storage per finite problem.
 Use `"dense"` or `"sparse"` for a controlled comparison. A sparse
 representation has its own indexing and intermediate storage costs.
 The input `wave_storage` does not change the requested particle sector.
-See automatic wave storage
-for the policy and counters.
 
 ## Diagnose a stopped calculation
 
@@ -439,9 +435,9 @@ The dense spin estimate depends on the solver.
 - The isolated-pair solver checks the projected block and lower-sector
   wave history after restricting intermediate states.
 
-Local waves share
+[Local waves](#local-state-spaces-and-wave-storage) share
 a workspace pool. Pair workers
-have a separate batch target. Rational arithmetic
+have a separate batch target. [Rational arithmetic](accuracy.md#when-to-request-rational-arithmetic)
 uses its own work and retained-data budgets. These estimates do not
 include all simultaneous allocations in a process.
 

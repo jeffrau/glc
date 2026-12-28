@@ -18,8 +18,9 @@ if __name__ == "__main__":
     calc = glc.local_product(m, order=3)
     calc.add_excitations()
     r = calc.run()
-    for q in r.band_branches([[.25], [-.25]]):
-        print(q["q"], q["branches"][0]["energy"])
+    for q in ([.25], [-.25]):
+        branch, = r.branches(q)
+        print(q, list(branch.energy.coefficients))
     thermal = glc.high_temperature(m, order=4).run()
     print("log Z per cell", thermal.log_partition(per="cell").coefficients)
     print("Heat capacity per cell", thermal.heat_capacity(per="cell").coefficients)

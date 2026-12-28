@@ -82,7 +82,7 @@ r.spectrum(momenta, *, at=1.0, order=None, probes=None)
 - A dynamical request on its own includes the one-particle calculation.
   Add `add_excitations` to specify levels or the initial evaluation.
   Omit dynamical probes for energies alone. Thermal calculations do not
-  provide these spectra. The rational Ising route
+  provide these spectra. The [rational Ising route](accuracy.md#when-to-request-rational-arithmetic)
   supports a restricted energy calculation.
 
 ### Reading a hopping coefficient

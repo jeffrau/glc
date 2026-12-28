@@ -213,7 +213,7 @@ import glc
 model = glc.model()
 model.add_spin(0.5)
 calc = glc.high_temperature(model, order=8, field_order=4)
-calc.add_observable("mz", glc.spin([0, 0, 1]))
+calc.add_observable("mz", glc.spin("z"))
 result = calc.run()
 d4 = result.field_derivative("mz", 4)
 print(d4.coefficients[4])                     # -0.125
@@ -436,8 +436,6 @@ coefficients that cannot occur on a selected graph. Both are automatic.
 To isolate roundoff, repeat a small calculation with
 `limits={"thermal_compensated_sums": False}` or
 `limits={"thermal_order_bound_zeros": False}`, changing one setting at a time.
-The thermal expansion guide
-explains how the checks account for mixed sources and equal-time operators.
 
 For a single spin source at zero field, GLC can combine smaller
 susceptibilities across exchange bridges.
@@ -564,7 +562,7 @@ m = glc.model(cell, spin=0.5)
 m.add_exchange(a, b, [0], 1)
 m.add_exchange(b, a, [1], 0.2)
 dimers = glc.local_product(m, blocks=[[a, b]], order=3)
-dimers.add_static_response(glc.spin([0, 0, 1], weights=[1, -1]), wavevector=[0.5])
+dimers.add_static_response(glc.spin("z", weights=[1, -1]), wavevector=[0.5])
 response = dimers.run(threads=1)
 chi_dimer = response.static_response().susceptibility
 print(chi_dimer.coefficients)               # (1, -0.2, 0.015, -0.0005)

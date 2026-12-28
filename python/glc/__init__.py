@@ -52,11 +52,13 @@ has_quad = _native.has_quad
 has_openmp = _native.has_openmp
 has_xdiag = _native.has_xdiag
 has_nlce_mkl = _native.has_nlce_mkl
+has_nlce_cuda = _native.has_nlce_cuda
+nlce_cuda_available = _native.nlce_cuda_available
 spin_multipoles = _native.spin_multipoles
 Pade = _native.Pade
 DifferentialApproximant = _native.DifferentialApproximant
 EntropyContinuation = _native.EntropyContinuation
-__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_quad", "has_openmp", "has_xdiag", "has_nlce_mkl", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
+__all__ = ["magnetic_moments", "spin_components", "spin_tensor", "spin_multipoles", "Block", "Model", "TwoParticle", "ExactResult", "ExactSeries", "has_exact", "has_quad", "has_openmp", "has_xdiag", "has_nlce_mkl", "has_nlce_cuda", "nlce_cuda_available", "run", "symmetry", "Result", "Series", "Pade", "DifferentialApproximant",
            "euler", "euler_table", "wynn", "wynn_table",
            "pade", "dlog_pade", "pade_table", "pade_analysis", "pade_residue", "differential_approximant", "ida_table",
            "load_example", "native_input", "example_names", "has_spglib", "__version__",
@@ -184,7 +186,11 @@ def native_input(configuration):
 
 def run(configuration, *, order=None, threads=None, symmetry=None, progress=None, arithmetic=None,
         wave_storage=None):
-    """Compute a linked-cluster expansion and return a :class:`Result`.
+    """Compute a linked-cluster expansion from a request or JSON file.
+
+    Ordinary series return Result or ExactResult. An NLCE request returns
+    the corresponding plan or numerical result. Use Result.load(path)
+    to reopen a saved calculation.
 
     In Python dictionaries specify a site's physical spin with spin=1 or
     spin=Fraction(3, 2). JSON files and saved results use the native format.
@@ -204,7 +210,7 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
     High-field spin pairs infer a conserved local axis only for a unique
     polarized vacuum. For an explicit choice set expansion.particle_grading
     to one "auto" or {"number": N} per site. N uses the physical descending
-    m_z basis and has eigenvalues 0 through 2S. See docs/particle-grading.md.
+    m_z basis and has eigenvalues 0 through 2S. See docs/python/sectors.md.
     For a finite family selected by its unperturbed energy set
     expansion.isolated_pair = {"bare_energy": E} and supply expansion.momenta.
     Use result.isolated_pair_series() to read its grouped poles and weights.
@@ -1280,9 +1286,15 @@ class Result(_measure._moment_series, Mapping):
     def load(cls, path):
         """Read a saved calculation without launching a solver.
 
-        Detect ExactResult from its encoding. For grouped spins keep the
-        companion <path>.sites.json alongside the result to enable original
-        site lookups by index. Use describe() to see available measurements.
+        Result.load detects floating and exact series, NLCE plans and
+        results, thermal Rényi mutual information and strong coupling.
+        For experimental coupled spectra, ground-state moments and
+        ground-state Rényi entropy, call load on glc.experimental.CoupledResult,
+        GroundMomentsResult or RenyiResult respectively.
+
+        For grouped spins keep <path>.sites.json alongside the result to
+        enable original site lookups by index. On ordinary series results,
+        use describe() to see available measurements.
         """
         data = _quad.load_result(Path(path).read_text())
         result = _result(data) if cls is Result else cls(data)
@@ -1540,8 +1552,9 @@ class Result(_measure._moment_series, Mapping):
     def band_series(self, momentum):
         """Return the dispersion series for a single excitation flavor.
 
-        For multiple flavors use spectrum(); eigenvalues are not generally
-        the eigenvalues of the individual Taylor coefficient matrices.
+        For multiple flavors use branches(momentum) for formal series
+        or spectrum([momentum], at=x) for energies at coupling x. In
+        general the coefficient matrices do not share an eigenbasis.
         """
         point = self.spectrum([momentum], at=0)[0]
         if "series" not in point:

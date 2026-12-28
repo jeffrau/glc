@@ -21,6 +21,12 @@ independent three-particle scattering channels.
 For a two-dimensional test with a field sweep and a comparison to
 24-site ED, see [the Kitaev spectra in a magnetic field](coupled-kitaev.md).
 
+With `import glc.experimental as ex` the call is
+
+```text
+ex.coupled(calculation, *, threads=None, progress=None)
+```
+
 ## A spin example
 
 Take $S=1/2$, $n_i=1/2-S_i^z$, $X_i=2S_i^x$ and periodic translations along
@@ -50,6 +56,7 @@ calc.add_dynamical_structure_factor({
     "pair": glc.bond_operator(bond, [[2, 0, 0], [0, -2, 0], [0, 0, 0]]),
 })
 result = glc.experimental.coupled(calc)
+result.save("coupled-chain.json")
 adjacent = (0, 0, (1, 0, 0))
 print(result.conversion[adjacent, 0, (0, 0, 0)])
 
@@ -66,8 +73,8 @@ $1.4$ and the pair continuum extends from $1.2$ to $2.8$ at $\lambda=1$.
 The [longer example](../../examples/python/coupled.py) uses equivalent
 two-level matrices on the local-product route. It keeps the cancellation
 inside each bond. Both pair probes create the same adjacent pair on the
-exact polarized vacuum. From the repository root with the experimental
-build on your Python path, run
+exact polarized vacuum. After [installing GLC](getting-started.md), run the example
+from the repository root.
 
 ```sh
 python examples/python/coupled.py
@@ -75,8 +82,7 @@ python examples/python/coupled.py
 
 To reproduce the figure, set `cutoff = 384` and `eta = 0.006` in the
 script and uncomment the `plot(...)` call. This writes `spectrum.png`
-using Matplotlib. To keep the calculation, add `result.save("chain.json")`
-after the solve. With this grid and broadening the $X$ peak is near $1.3955$ at orders 4, 6 and 8.
+using Matplotlib. With this grid and broadening the $X$ peak is near $1.3955$ at orders 4, 6 and 8.
 The uncoupled control has a pole at $1.4$. The comparison uses the same
 Lorentzian half width for both curves.
 
@@ -154,15 +160,20 @@ would miss the effect of the wrap on the series itself.
 
 ## Working with a saved result
 
+The [spin example](#a-spin-example) writes `coupled-chain.json` through
+fourth order. Recombine its two probes coherently and compare successive
+truncations at a fixed energy. To check orders 4, 6 and 8, first increase
+the order of the chain calculation to 8.
+
 ```python
 import glc
 
-r = glc.experimental.CoupledResult.load("chain.json")
-for n in (4, 6, 8):
+r = glc.experimental.CoupledResult.load("coupled-chain.json")
+for n in (2, 3, 4):
     point, = r.spectrum([[0]], cutoff=384, order=n, at=1,
                         frequencies=[1.3955], eta=0.006,
                         probes={"sum": {"x": 1, "pair": 1}})
-    print(n, point["response"]["structure_factor"][0][0][0])
+    print(n, point["response"]["structure_factor"][0][0][0][0])
 ```
 
 - `coupled(calc, threads=None, progress=None)` copies the request and

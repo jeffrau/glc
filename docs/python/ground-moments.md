@@ -26,7 +26,7 @@ m.add_exchange(a, b, [0], 1)
 m.add_exchange(b, a, [1], 1)
 
 calc = glc.ising(m, axes=[[0, 0, 1], [0, 0, -1]], order=12)
-r = ex.frequency_moments(calc, {"x": glc.spin([1, 0, 0])}, powers=[4], threads=1)
+r = ex.frequency_moments(calc, {"x": glc.spin("x")}, powers=[4], threads=1)
 m4 = r.frequency_moment("x", 4, momentum=[0.33])
 print(m4.coefficients)
 values = m4([0, 0.25, 0.5, 0.75, 1])

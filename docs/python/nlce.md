@@ -62,9 +62,10 @@ Hamiltonian, diagonalization and projected Gibbs matrix products.
 This works with real and complex Hamiltonians, local models and spins.
 The default (`None` or `"floating"`) uses C++ `long double`, which has
 extra precision on some platforms. Both modes use `long double` for the
-symmetry projections, thermal sums, observable contractions and linked
-subtraction. Diagonal product energies that bypass dense ED retain this
-precision too. XDiag iterations have their own fixed precision.
+symmetry projections, thermal sums, linked subtraction and diagonal
+product energies that bypass dense ED. The optional CUDA path uses
+binary64 for dense probe basis changes. XDiag iterations have their own
+fixed precision.
 
 Double precision is useful when a few large symmetry blocks dominate the
 cost. For example, to compare both modes on the same inputs, run
@@ -99,7 +100,9 @@ print(result.plan.orders[-1]["mkl_blocks"])
 
 | `dense_solver` | Choice for a thermal dense block |
 |---|---|
-| `"auto"` | Use oneMKL when available for double thermal blocks of dimension 1,024 or larger that fit the workspace reservation. Use Eigen otherwise. |
+| `"auto"` | In CUDA builds try eligible blocks from dimension 1,536 for spectra alone or 1,024 with eigenvectors. Otherwise use the CPU policy. |
+| `"cuda"` | Require CUDA for double thermal ED. |
+| `"cpu"` | Use oneMKL when available for double thermal blocks of dimension 1,024 or larger that fit the workspace reservation. Use Eigen otherwise. |
 | `"eigen"` | Use Eigen at all block sizes. |
 | `"mkl"` | Require oneMKL even for small dense blocks. Reject unsupported requests at planning time. |
 
@@ -121,7 +124,7 @@ traces or subspace projectors.
 
 Ground states, initial-state calculations and extended precision keep
 their existing algorithms in automatic mode. The `solver` argument still
-controls ground-state iteration. A failed eigensolve raises an error.
+controls ground-state iteration. A failed oneMKL eigensolve raises an error.
 The solver queries the work arrays before allocation and checks their
 combined size, including the integer workspace, against the dense
 reservation. Forcing oneMKL adds 64 KiB to the reservation for small-block
@@ -141,6 +144,75 @@ the build CPU's vector instructions in Eigen. This option affects the
 whole build so that Eigen's memory alignment agrees across translation
 units. Keep it off for portable wheels or binaries intended for other
 processors. No additional numerical library is required.
+
+### Optional CUDA eigensolvers and measurements
+
+For a Linux build with the CUDA toolkit (12 or later), configure CMake
+with `-DGLC_WITH_CUDA=ON`. Set `-DCUDAToolkit_ROOT=/opt/cuda` if needed.
+A regular C++ compiler suffices. The portable build defaults to OFF.
+The enabled build loads the matching CUDA runtime, cuSOLVER and cuBLAS
+shared libraries on demand through the system library search path.
+It can still run CPU calculations without those libraries or a GPU.
+
+```python
+print(glc.has_nlce_cuda)          # compiled support
+print(glc.nlce_cuda_available())  # libraries and a visible device
+
+c = glc.nlce(m, order=4, betas=[0, .5], arithmetic="double",
+             dense_solver="auto",
+             limits={"max_device_workspace_bytes": 4 << 30,
+                     "nlce_plan_sectors": True})
+c.add_static_structure_factor({"x": glc.spin("x"), "y": glc.spin("y")})
+device_result = c.run(threads=1)
+for row in device_result.plan.orders:
+    print(row["cuda_blocks"], row.get("cuda_routines", {}),
+          row.get("cuda_fallbacks", {}))
+```
+
+In automatic mode, a missing device, a memory refusal or a failed device
+operation sends that solve or product to the CPU. Use `dense_solver="cpu"`
+to run the CPU policy directly. Use `"cuda"` to require the GPU for every
+eligible dense solve and product, even on tiny blocks. This explicit
+selection raises an error on unsupported calculations or failed device
+operations. Diagonal Hamiltonians and conserved labels can bypass these
+operations entirely. Use the counters to verify what ran.
+
+A positive `limits["nlce_cuda_min_dimension"]` overrides both automatic
+thresholds. The plan reports `cuda_min_dimension` for spectra alone and
+`cuda_vector_min_dimension` for eigenvectors and transitions. Each
+threshold applies to the dimension of the actual matrix. A cluster can
+have many small projected blocks even when the full space is large. Set the threshold higher if
+transfers or contention dominate. On systems with several devices, set
+`CUDA_VISIBLE_DEVICES` before starting Python to select one. GLC serializes
+device work within the process. CPU workers can continue on other graphs.
+
+* `cuda_blocks` gives the subset of `dense_blocks` solved by cuSOLVER.
+  Counts in `cuda_routines` distinguish real and complex spectra
+  (`dsyevd_N`, `zheevd_N`) and solves returning eigenvectors
+  (`dsyevd_V`, `zheevd_V`).
+* For projected Gibbs measurements, the eigenvectors stay on the
+  device across temperatures. `dgemm_density` and `zgemm_density` form
+  one Gibbs matrix per block and temperature. GLC measures the probes
+  in product coordinates on the CPU. The separate streamed vector
+  algorithm still uses CPU contractions.
+* `zgemm_transitions` counts binary64 changes of basis for Kubo and
+  equilibrium time correlations. Each batch includes the full set of
+  destination states, including transitions between sectors. The
+  Boltzmann factors, response kernels, sums and linked subtraction
+  stay on the CPU. Compare the final observables across backends
+  when cancellations are strong.
+
+`max_device_workspace_bytes` (8 GiB by default) bounds explicit device
+arrays separately from `max_local_workspace_bytes`. The host reservation
+still has to fit a CPU calculation. For projected blocks inspected by
+`plan()`, GLC can query cuSOLVER's workspace without allocating the
+matrices. Geometry alone cannot give exact block sizes. For other paths
+GLC checks the size when the matrix dimensions become known.
+`cuda_workspace_bytes` gives the largest queried requirement, including
+any rejected attempt. It excludes driver and library overhead. GLC also
+checks current free memory before allocation and leaves at least 256 MiB
+or one sixteenth of total device memory free, whichever is larger.
+A plan cannot reserve the GPU against another process.
 
 ## Zero temperature
 
@@ -629,7 +701,7 @@ if glc.has_spglib:
 
 Set `symmetry={"action": "spin_space"}` when the spin rotation can differ
 from the spatial rotation. For each spatial operation the shared
-spin-space search looks for one orthogonal spin
+[spin-space search](performance.md#check-the-symmetry-action) looks for one orthogonal spin
 map $R$ in a common Cartesian frame. It uses the fields, exchange tensors
 and onsite anisotropies. GLC verifies the complete Hamiltonian and retains
 a closed set of operations compatible with the covering. The search can

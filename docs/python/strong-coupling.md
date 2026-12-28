@@ -6,6 +6,8 @@ of each block and expands in the remaining interactions at each requested
 temperature. The unperturbed ground state may be degenerate. The interface
 is experimental.
 
+[Python guide](../python-interface.md) · [Block definitions](references.md#local-product-expansion) · [API index](api.md#experimental-calculations)
+
 ## Alternating Heisenberg chain
 
 For a spin-half chain with alternating exchanges 1 and 0.2, take the bonds
@@ -34,8 +36,11 @@ of order $n$ already includes the factor $0.2^n$. Use `c.evaluate(.5)` to
 halve the weak exchange. Compare consecutive orders before interpreting a
 truncated sum. A small last term alone gives no error bound.
 
-For a square bilayer use the same construction with one dimer on every
-square lattice site. Both planes contribute to each coupling between dimers.
+## Square bilayer
+
+The two spins on a rung are half a lattice spacing apart. The first
+distance shell contains the rungs and the second contains the nearest
+neighbours within both planes. Keep each rung together in one block.
 
 ```python
 import glc
@@ -43,10 +48,8 @@ import glc
 cell = glc.unit_cell([1, 0], [0, 1])
 a, b = cell.add_site([0, 0, -.25]), cell.add_site([0, 0, .25])
 m = glc.model(cell, spin=.5)
-m.add_exchange(a, b, [0, 0], 1.)
-for d in ([1, 0], [0, 1]):
-    m.add_exchange(a, a, d, .2)
-    m.add_exchange(b, b, d, .2)
+m.add_exchange(glc.neighbours(cell), 1.)
+m.add_exchange(glc.neighbours(cell, shell=2), .2)
 calc = glc.experimental.strong_coupling(
     m, blocks=[[a, b]], order=4, betas=[0., .5, 1., 2.])
 calc.add_observable("z", glc.spin("z"))
@@ -101,6 +104,12 @@ of ordered exchanges and relative paths still grows rapidly with order.
 A nonconserved susceptibility adds up to two more insertions.
 
 ## Inputs and results
+
+With `import glc.experimental as ex` the constructor has the signature
+
+```text
+ex.strong_coupling(m, *, order, temperatures=None, betas=None, blocks=None, strong=None, block_origins=None, reference_exchanges=None, algorithm='auto', limits=None)
+```
 
 - The [block partition](references.md) uses the same `blocks`, `strong`,
   `block_origins` and `reference_exchanges` as `glc.local_product`.

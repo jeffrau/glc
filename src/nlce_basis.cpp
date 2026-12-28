@@ -276,6 +276,8 @@ Size prepare(Job &job, const NLCERequest &r, const FiniteSolver &solver, NLCEOrd
     u.plan_sectors = r.plan_sectors;
     u.double_precision = r.double_precision;
     u.dense_solver = r.dense_solver;
+    u.cuda_min_dimension = r.cuda_min_dimension;
+    u.max_device_workspace_bytes = r.max_device_workspace_bytes;
     u.means.resize(mean.independent.size());
     u.time_probes.resize(time.independent.size());
     const Size nc = corr.independent.size();

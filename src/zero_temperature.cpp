@@ -13,6 +13,7 @@
 #include "particle_grading.hpp"
 #include "site_measurements.hpp"
 #include "site_order.hpp"
+#include "site_probe.hpp"
 #include "spin_graph.hpp"
 #include "symmetry_internal.hpp"
 #include "workspace.hpp"
@@ -745,6 +746,25 @@ Prepared site_inventory(const Prepared &p) {
     return inventory;
 }
 
+// The same induced-site kernels handle ordinary and bounded measurements.
+// Only the construction of H and Q differs. In particular Q is never a
+// perturbation vertex and is not changed by center_site_perturbation.
+GroundResult bounded_site_expectation(const Model &m, const SiteProbe &probe, const Reference &ref,
+                                      std::size_t order, Limits limits, Progress progress) {
+    if (!limits.site_clusters || !limits.site_graphs || !limits.compact_states ||
+        !limits.reference_certificate || limits.abstract_graphs || ref.kind != Reference::Kind::Ising)
+        throw std::invalid_argument("site_level_bound needs certified compact Ising site graphs");
+    limits.site_level_bound = limits.require_site_certificate = true;
+    Model indexing;
+    auto p = bounded_spin_sites(m, ref, order, false, indexing);
+    probe.apply(p);
+    const Real first = center_site_perturbation(p);
+    auto result = induced_site_graphs(p, site_inventory(p), order, limits, false, false, progress);
+    if (order)
+        result.energy.c[1] += first;
+    return result;
+}
+
 GroundResult zero_temperature(const Model &m, const Observable &q, const Reference &reference,
                               std::size_t order, Limits limits, bool excitations, Progress progress,
                               const std::vector<Observable> &probes, const ExcitationSpace &space) {
@@ -779,6 +799,34 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
         (!vacuum || reference.fields.empty()))
         throw std::invalid_argument("high-field sites require reference_fields and energy only");
     const bool strict = limits.require_site_certificate;
+    // Native callers may already have a complete physical matrix. Test the
+    // full matrix, including levels omitted from the finite-order index.
+    if (ising && limits.site_clusters && !limits.abstract_graphs && q.enabled &&
+        !excitations && !multiple_levels && probes.empty() &&
+        (limits.site_level_bound || limits.automatic_site_levels)) {
+        m.validate_site_input();
+        if (use_site_probe(m, reference, order, limits)) {
+            m.validate();
+            q.validate(m);
+            SiteProbe probe(m);
+            bool ok = true;
+            for (std::size_t i = 0; i < q.onsite.size(); ++i)
+                ok &= probe.matrix(m, reference, order, false, i, q.onsite[i]);
+            for (std::size_t i = 0; i < q.bonds.size(); ++i)
+                ok &= probe.matrix(m, reference, order, true, i, q.bonds[i]);
+            if (ok) {
+                check_site_preparation(m, order, true, limits.max_dense_workspace_bytes);
+                try {
+                    return bounded_site_expectation(m, probe, reference, order, limits, progress);
+                } catch (const SiteCertificateFailure &) {
+                    if (strict)
+                        throw;
+                }
+            } else if (limits.site_level_bound)
+                throw std::invalid_argument("site_level_bound needs a certified diagonal observable");
+        }
+        check_site_preparation(m, order, false, limits.max_dense_workspace_bytes);
+    }
     if (vacuum && limits.automatic_site_levels && limits.site_clusters && limits.site_graphs &&
         !limits.site_level_bound && limits.compact_states && limits.reference_certificate &&
         std::any_of(m.atoms.begin(), m.atoms.end(), [order](const Atom &a) {
@@ -791,7 +839,7 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
     if (limits.site_level_bound && (!limits.require_site_certificate || q.enabled ||
                                     !q.onsite.empty() || !q.bonds.empty()))
         throw std::invalid_argument(
-            "site_level_bound needs require_site_certificate and no inserted observable");
+            "site_level_bound needs require_site_certificate and a supported calculation");
     if (limits.require_site_certificate &&
         (!limits.site_clusters || !limits.site_graphs || !limits.compact_states ||
          !limits.reference_certificate || !probes.empty() || multiple_levels))

@@ -1391,6 +1391,29 @@ static void site_reference_certificate() {
     }
     near(rejected, 1, 0, "required proof fails on inconclusive bounds");
 
+    // The C++ API accepts preassembled physical matrices. Check both
+    // the signed diagonal and a transverse entry outside the level index.
+    auto large = chain;
+    large.atoms[0].twice_spin = 5;
+    auto q = spin_observable(large, Vec3::UnitZ());
+    auto force = strict;
+    force.site_level_bound = true;
+    auto measured = zero_temperature(large, q, z, 4, force, false);
+    near(measured.indexed_levels == std::vector<int>{2}, 1, 0, "bounded diagonal insertion");
+    auto full = sites;
+    full.automatic_site_levels = false;
+    auto control = zero_temperature(large, q, z, 4, full, false);
+    for (int n = 0; n <= 4; ++n)
+        near(measured.expectation.c[n], control.expectation.c[n], 1e-14L, "full spin insertion");
+    q.onsite[0](4, 5) = q.onsite[0](5, 4) = 1e-25L;
+    rejected = false;
+    try {
+        zero_temperature(large, q, z, 4, force, false);
+    } catch (const std::invalid_argument &e) {
+        rejected = std::string(e.what()).find("diagonal observable") != std::string::npos;
+    }
+    near(rejected, 1, 0, "omitted transverse transition must disqualify the bound");
+
     // Ignoring the omitted (2S,2S) state would falsely certify this chain.
     chain.atoms[0].twice_spin = 100;
     strict.site_level_bound = true;

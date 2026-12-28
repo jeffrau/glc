@@ -20,7 +20,7 @@ import glc
 single = glc.model()
 single.add_spin(0.5, field=[0, 0, 2])
 thermal = glc.high_temperature(single, order=4)
-thermal.add_frequency_moments({"x": glc.spin([1, 0, 0])}, powers=[0, 1, 4])
+thermal.add_frequency_moments({"x": glc.spin("x")}, powers=[0, 1, 4])
 result = thermal.run()
 fourth = result.frequency_moment("x", 4, momentum=[0])
 assert fourth.coefficients == (4, 0, 0, 0, 0)
@@ -60,7 +60,8 @@ The optional [abstract graph solver](abstract-graphs.md#exact-spatial-rows-and-f
 shares the trace across powers. It supports spin and moment probes with
 floating or rational arithmetic on its zero-field exchange models.
 Rational real-space results keep exact coefficients. The limit on $N+k$
-is 16 for spin ½ and 12 for spin 1.
+for the integer kernel is 16 for spin ½ and 12 for spin 1 and above.
+The local spin product kernel supports $N+k$ through 12.
 
 With the default solver each requested power runs a marked cluster calculation. A coefficient at
 $\beta^n$ uses $n+k$ Hamiltonian factors, plus the two probes. The combined

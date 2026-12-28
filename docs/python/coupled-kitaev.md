@@ -113,8 +113,9 @@ At sixth order all four blocks and all six source tables agree with a
 direct shifted-reference calculation to within $2.3\times10^{-16}$.
 Both approaches use `glc.experimental.coupled` and its spectrum solver.
 
-From the root of a checkout with the experimental build on the Python
-path, run
+After [installing GLC](getting-started.md), run the short example from
+the repository root. The second command generates the full field scan and
+requires NumPy and Matplotlib.
 
 ```sh
 python examples/python/coupled_kitaev_111.py
@@ -127,4 +128,4 @@ script also evaluates the spectra, saves unbroadened levels and weights,
 and produces both figures, `field.csv` and, with `--checks`,
 `controls.csv`. These checks include deliberately unstable unshifted
 runs. Use `--unit build/field-study/unit.json` to reuse the expansion,
-or `--plot-only` for saved spectra. The script needs NumPy and Matplotlib.
+or `--plot-only` for saved spectra.

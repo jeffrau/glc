@@ -2,20 +2,28 @@
 
 [Python guide](../python-interface.md) · [API index](api.md) · [Requests and native input](migration.md)
 
-Use `glc.Result.load(path)` to read a completed calculation. For [equilibrium
-cluster sums](nlce.md#inspect-the-calculation) this returns a `glc.NLCEResult`.
-Read `r.orders` and `r.energy.values` for the bare sequence or
-`r.energy.increments` for individual orders.
+## Loading a result
 
-For [state measurements](nlce-states.md), the same loader returns a
-`glc.QuenchResult` or `glc.DiagonalEnsembleResult` with `r.expectation(name)`,
-or a `glc.NLCEEntanglement` with `r.entropy(index)`. Use `.at_order(n)` on
-the chosen quantity to read the partial sum. A saved plan loads as a
-`glc.NLCEPlan` without running the solver.
+Call `glc.Result.load("result.json")` to read a standard series, an NLCE
+calculation or a plan. The file determines the result type. Loading a
+result never starts a solver.
 
-For a perturbative calculation, start with `r.describe()` and `r.series_names`.
-The first reports the measurements and sectors available. The second
-gives every key accepted by `r.series(name)`. Both read metadata only.
+| Calculation | What to read after loading |
+|---|---|
+| Standard series | `r.describe()` summarizes the measurements and sectors. `r.series_names` lists the keys accepted by `r.series(name)`. |
+| [Equilibrium NLCE](nlce.md#inspect-the-calculation) | `r.orders` labels the rows of `r.energy.values` (partial sums) and `r.energy.increments` (individual orders). `r.plan` gives the recorded plan. |
+| [Quench or diagonal ensemble](nlce-states.md) | `r.expectation(name).at_order(n)` returns the time series or a single dephased value in a one-element tuple. |
+| [Spatial cuts](nlce-states.md#ground-state-cuts) | Use `r.entropy(index=2).at_order(n)` for ground-state entropy or `r.negativity.at_order(n)` for thermal logarithmic negativity. |
+| [Strong coupling](strong-coupling.md) | `r.energy().series(index=i)` gives the series in the weak coupling at temperature index `i`. |
+| [Thermal mutual information](renyi.md#thermal-mutual-information) | `r.series(2)` gives the second Rényi mutual information. |
+
+Three experimental calculations require their own readers. With
+`import glc.experimental as ex`, use `ex.CoupledResult.load(path)` for
+[coupled spectra](experimental.md#working-with-a-saved-result),
+`ex.GroundMomentsResult.load(path)` for [ground-state moments](ground-moments.md)
+and `ex.RenyiResult.load(path)` for [ground-state Rényi series](renyi.md).
+
+## What can I change after a run?
 
 | Goal | Data to keep | Work after loading |
 |---|---|---|
@@ -50,7 +58,7 @@ m = glc.model(cell, spin=0.5)
 m.add_exchange(a, b, [0], 1)
 m.add_exchange(b, a, [1], 0.2)
 calc = glc.local_product(m, order=3, blocks=[[a, b]])
-sz = {"z": glc.spin([0, 0, 1])}
+sz = {"z": glc.spin("z")}
 calc.add_static_structure_factor(sz, momenta=[[0]])
 calc.add_dynamical_structure_factor(sz)
 result = calc.run(threads=1)
@@ -155,9 +163,9 @@ hops = r.hopping
 onsite = hops[0, 0, (0, 0, 0)]
 print(onsite[0])
 point, = r.spectrum([[1]], at=0)
-group, = point["degenerate_groups"]
-print(point["q"], point["energies"], group["bands"])
-weight = complex(*group["summed_tensor"][0][0])
+triplet, = point.levels
+print(point["q"], triplet.energy, triplet.bands)
+weight = triplet.weight("z")
 print(weight)
 ```
 
@@ -172,7 +180,9 @@ The query uses $q=1$ in reciprocal cell units and $\lambda=0$.
 The two spins are half a cell apart, so the source projects onto their
 difference. The three equal energies have total weight $1/2$ per spin.
 At $q=0$ the same singlet gives zero weight. Reciprocal translations can
-change the source even when the band energies agree.
+change the source even when the band energies agree. `triplet.weight("z")`
+sums the three bands once. For complex cross terms use the tensor records
+below, where `group` is an entry of `point["degenerate_groups"]`.
 
 | Record | Axes and interpretation |
 |---|---|

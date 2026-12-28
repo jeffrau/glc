@@ -8,33 +8,52 @@ you need. The Python package runs the native solver in the same process.
 [API index](python/api.md) · [Keyword index](python/api.md#keyword-index) ·
 [Example scripts](../examples/python/README.md)
 
-| Start here | What you can do |
+## Tutorials by topic
+
+| Getting started | What you can do |
 |---|---|
 | [1. First calculations](python/getting-started.md) | Install GLC, check the Curie term of a square antiferromagnet and calculate the triplet dispersion of a dimerized chain. |
 | [2. Building Hamiltonians](python/hamiltonians.md) | Set up a unit cell, assign exchange tensors, specify local fields, combine spin and matrix sites and [wrap a layer into a cylinder](python/hamiltonians.md#infinite-cylinders). |
 | [Choosing a reference](python/references.md) | Compare three expansions of one chain, translate a dimer across the cell boundary and select an algorithm. |
 | [3. Choosing and measuring observables](python/observables.md) | Look up a request and its result, check which expansions support it and choose a normalization. |
+
+| Thermodynamics and correlations | What you can do |
+|---|---|
 | [Classical spins](python/classical.md) | Compute thermodynamics, response and equal-time correlations of unit spins with mixed local dimensions. |
 | [Response functions](python/response.md) | Compare susceptibility with fluctuations, compute [higher field derivatives](python/response.md#higher-field-derivatives) and calculate ground-state energy derivatives. |
+| [Equal-time correlations](python/correlations.md) | Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions. |
 | [Frequency moments](python/frequency-moments.md) | Expand spectral moments in inverse temperature or compute their infinite-temperature values directly. |
 | [Quantum Fisher information](python/thermal-qfi.md) | Estimate the entanglement depth of the Heisenberg chain and compare with neutron data for KCuF₃. |
-| [Numerical linked-cluster expansions](python/nlce.md) | Calculate finite-cluster thermal and ground-state properties with dense ED or optional XDiag ground-state iteration. |
-| [Equilibrium time correlations](python/nlce.md#equilibrium-time-correlations) | Read ordered complex NLCE traces at zero momentum for a single temperature, including infinite temperature. |
-| [Quenches and entanglement](python/nlce-states.md) | Evolve product states, dephase by energy and calculate numerical ground-state entropies with NLCE. |
-| [Strong coupling at fixed temperature](python/strong-coupling.md) | Expand thermodynamics and a static field response in powers of weak interactions between finite quantum blocks. |
-| [Thermal Rényi mutual information](python/renyi.md#thermal-mutual-information) | Expand mutual information in powers of inverse temperature for a plane or an intersection of planes in `glc.experimental`. |
-| [Perturbative Rényi entropy](python/renyi.md) | Expand ground-state entanglement per interface, edge or corner in `glc.experimental`. |
-| [Ground-state frequency moments](python/ground-moments.md) | Choose frequency powers independently of the Hamiltonian expansion order in `glc.experimental`. |
-| [Equal-time correlations](python/correlations.md) | Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions. |
+| [Strong coupling at fixed temperature](python/strong-coupling.md) | Expand in weak interactions between finite blocks at a fixed temperature with the experimental solver. |
+
+| Numerical cluster sums | What you can do |
+|---|---|
+| [Numerical linked-cluster expansions](python/nlce.md) | Choose a cluster family and sum observables at several temperatures or in the ground state. |
+| [Equilibrium time correlations](python/nlce.md#equilibrium-time-correlations) | Calculate ordered complex correlations at zero momentum for one temperature, including infinite temperature. |
+| [Quenches and entanglement](python/nlce-states.md) | Evolve a product state, calculate its diagonal ensemble or measure ground-state entropy and thermal logarithmic negativity. |
+
+| Excitations and entanglement | What you can do |
+|---|---|
 | [4. Excitations and scattering](python/excitations.md) | Calculate band series, handle crossings and recombine dynamical probes along a new path. |
 | [Bound states and continua](python/pairs.md) | Compare two routes to the same pair pole and check a broadened spectrum against the infinite-chain solution. |
 | [Particle sectors](python/sectors.md) | Select local multiplets, check higher-spin grading and resolve two-triplet channels on a dimerized chain. |
+| [Coupled one- and two-particle spectra](python/experimental.md) | Follow a mode as it mixes with a continuum using the experimental coupled Hamiltonian. |
+| [Kitaev magnet in a field](python/coupled-kitaev.md) | Track the spectral weight of a honeycomb magnet as the field changes. |
+| [Ground-state frequency moments](python/ground-moments.md) | Choose the frequency powers independently of the Hamiltonian order in the experimental moments calculation. |
+| [Rényi series](python/renyi.md) | Expand ground-state entanglement or thermal mutual information across a cut with the experimental solvers. |
+
+| Accuracy and performance | What you can do |
+|---|---|
 | [5. Accuracy and computational cost](python/accuracy.md) | Check rational coefficients, propagate known orders and continue the entropy of an XX chain. |
 | [Extrapolation and singularities](python/extrapolation.md) | Compare Padé and integrated differential approximants, inspect Dlog residues and diagnose ambiguous poles. |
 | [Planning a run](python/performance.md) | Check symmetry against a control, measure growth through ninth order and diagnose workspace failures. |
+| [Abstract graphs](python/abstract-graphs.md) | Reuse the same cluster calculation across lattice embeddings and inspect the trace algorithm. |
+
+| Python reference | What you can do |
+|---|---|
 | [6. Python API reference](python/api.md) | Look up a public name, object method or keyword. |
 | [Reading and reusing results](python/results.md) | Decode saved series, site maps, spectral tensors, pole weights and exact coefficients. |
-| [Requests and native input](python/migration.md) | Edit an input, translate a block or probe definition and check the resulting coefficients. |
+| [Requests and native input](python/migration.md) | Edit a model, translate block and probe definitions and export a native JSON input. |
 
 ## Find a measurement or analyze a result
 
@@ -69,7 +88,7 @@ operator to every link. See [bond order](python/observables.md#bond-order-and-ex
 
 ### Reference systems and measurements
 
-Compare the [four expansions](python/references.md#which-constructor-fits-the-model)
+Compare the [four standard series expansions](python/references.md#which-constructor-fits-the-model)
 with the [measurement support table](python/observables.md#which-expansions-support-it).
 Each calculation takes a snapshot of its model. Inspect `calc.describe()`
 before running.
@@ -84,7 +103,8 @@ in basis order or a complete site mapping. The shift cancels at $\lambda=1$.
 For ordinary runs a nonzero shift supports floating Ising `sites` energy, one
 [onsite or bond expectation](python/observables.md#transverse-observables-with-an-auxiliary-field)
 and default one-particle excitations. With a shift, `site_level_bound`
-requires energy alone. Off-diagonal observables use the full product
+supports energy alone or one [diagonal expectation](python/observables.md#diagonal-expectations-at-large-spin).
+Off-diagonal observables use the full product
 basis on the retained clusters. Explicit level lists, static and dynamical
 responses, pairs, other algorithms and rational arithmetic are rejected.
 All-zero strengths preserve the ordinary defaults. Inspect
@@ -150,7 +170,8 @@ A smaller worker team can leave more memory for an individual solve.
 
 ## Spin and magnetic moment observables
 
-`glc.spin(d)` uses the supplied vector directly. `glc.moment(d)`
+Use `glc.spin("z")` for a Cartesian component or `glc.spin(d)` for a
+projection along a vector of any length. `glc.moment(d)`
 includes the local magnetic tensor and $\mu_B$. See the
 [field derivative check](python/observables.md#spin-and-magnetic-moment).
 
@@ -250,7 +271,8 @@ uses a local probe of this transition.
 ## Runnable examples and validation
 
 Use the [example catalogue](../examples/python/README.md) for short
-scripts and the [tests](../tests/) for expected coefficients and saved-result comparisons.
+scripts. The [tests](../tests/) check coefficients, API signatures and
+saved results.
 
 ### CLI coverage in Python
 

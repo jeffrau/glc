@@ -34,7 +34,7 @@ every bond and need not be symmetric. Sites can have different integer or
 half-integer spins, Hermitian onsite terms $A_i$, fields and $g$ tensors.
 Interactions must have finite range.
 
-A site can also represent a finite quantum system.
+A site can also represent a [finite quantum system](docs/python/hamiltonians.md#finite-matrix-spaces).
 You can group physical spins into dimers, trimers or plaquettes, or supply
 local matrices and couple them through products of named operators. This
 allows the same calculation to describe a lattice of coupled singlets or a
@@ -67,6 +67,10 @@ size according to the [chosen scheme](docs/python/nlce.md#choose-what-grows).
 | `glc.high_field` | Start from independent spins. Use the physical onsite terms or a set of reference fields for $H_0$ and treat exchange perturbatively. |
 | `glc.local_product` | Start from the product of the unique ground states of isolated dimers, plaquettes or other units. Expand in the couplings between them. |
 
+For [strong coupling at fixed temperature](docs/python/strong-coupling.md),
+`glc.experimental.strong_coupling` keeps the full thermal spectrum of each
+block and expands in the interactions between blocks.
+
 ### Observables
 
 The [Python measurement guide](docs/python/observables.md#find-a-measurement)
@@ -77,7 +81,7 @@ follows a magnon across a band crossing and separates a
 
 - **Thermodynamics.** Compute $\log Z$, energy, entropy, heat capacity,
   expectation values and the static susceptibility matrix. GLC evaluates
-  equal-time covariances
+  [equal-time covariances](docs/python/response.md#ordered-products)
   directly. For a probe $Q$ that does not commute with $H$, the static
   susceptibility generally differs from $\beta\,\mathrm{Var}(Q)$.
 - **[Frequency moments](docs/python/frequency-moments.md).** Compute real-space and
@@ -87,12 +91,15 @@ follows a magnon across a band crossing and separates a
   returns a series in the Hamiltonian parameter for each requested power
   of frequency, summed over the entire excited spectrum.
 - **Ground states.** Calculate the energy, uniform or staggered magnetization,
-  bond order, static response and equal-time correlations
+  bond order, static response and [equal-time correlations](docs/python/correlations.md)
   in real or momentum space.
 - **Excitations.** Compute real-space hopping amplitudes, dispersion relations
-  and one-particle contributions to the dynamical structure factor.
-  The two-particle expansion gives the irreducible
+  and [one-particle contributions to the dynamical structure factor](docs/python/excitations.md#dynamical-structure-factor).
+  The [two-particle expansion](docs/python/pairs.md) gives the irreducible
   interaction, bound-state energies and weights, and scattering continua.
+- **[Thermal entanglement](docs/python/nlce-states.md#thermal-logarithmic-negativity).**
+  Measure logarithmic negativity across a cut with `glc.log_negativity` or
+  expand [quantum Fisher information](docs/python/thermal-qfi.md) for a named spin probe.
 - **[Ground-state entanglement](docs/python/nlce-states.md#ground-state-cuts).**
   Use `glc.renyi_entropy` to compute interface, edge and corner contributions
   with NLCE. Positive indices include one for von Neumann entropy.
@@ -109,10 +116,10 @@ follows a magnon across a band crossing and separates a
   them. Use it to study how spectral weight moves between a mode and a
   continuum. Check the series order and relative-coordinate cutoff separately.
 - **Series analysis.** [Check truncation and extrapolation errors](docs/python/accuracy.md),
-  compare Padé and Dlog-Padé
-  poles and residues across orders, fit integrated
+  [compare Padé and Dlog-Padé
+  poles and residues across orders](docs/python/extrapolation.md), fit integrated
   differential approximants, or use
-  entropy continuation with known low-temperature information.
+  [entropy continuation](docs/python/accuracy.md#entropy-continuation) with known low-temperature information.
 
 ## Installation
 
@@ -137,7 +144,7 @@ To install directly into an existing Python environment, run
 `python -m pip install .` from the repository root.
 
 OpenMP enables parallel cluster calculations. With spglib, GLC can infer
-spatial and spin symmetries and check them against
+[spatial and spin symmetries](docs/python/performance.md#check-the-symmetry-action) and check them against
 the Hamiltonian and reference state. Both dependencies are optional.
 
 ## Python
@@ -161,7 +168,7 @@ model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
 
 calc = glc.high_temperature(model, order=4)
-calc.add_observable("mz", glc.spin([0, 0, 1]))
+calc.add_observable("mz", glc.spin("z"))
 result = calc.run()
 
 cv = result.heat_capacity()
@@ -190,7 +197,7 @@ cell.add_site([0, 0])
 model = glc.model(cell, spin=glc.classical_planar())
 model.add_exchange(glc.neighbours(cell), -1)
 calc = glc.high_temperature(model, order=6)
-calc.add_observable("x", glc.spin([1, 0, 0]))
+calc.add_observable("x", glc.spin("x"))
 result = calc.run()
 print(result.susceptibility("x").coefficients)  # starts with 0, 1/2, 1
 print(result.heat_capacity().coefficients)
@@ -218,11 +225,13 @@ model.add_exchange(b, a, [1], 0.3)
 
 calc = glc.local_product(model, blocks=[[a, b]], order=4)
 calc.add_excitations(levels="lowest_multiplet")
-calc.add_dynamical_structure_factor({"sz": glc.spin([0, 0, 1])})
+calc.add_dynamical_structure_factor({"sz": glc.spin("z")})
 result = calc.run()
 
 print(result.energy.coefficients)
-print(result.spectrum([[0.5]], at=1)[0]["energies"])
+edge, = result.spectrum([[0.5]], at=1)
+triplet, = edge.levels
+print(triplet.energy, triplet.multiplicity, triplet.weight("sz"))
 ```
 
 The constant term in the energy is $-3/8$ per spin. The momentum argument
@@ -317,14 +326,16 @@ magnets, frustrated lattices and multi-sublattice reference states.
   work on ordinary series and on saved cluster sums.
 - Zero-temperature perturbative calculations require a valid reference state. A resonance
   between retained and excluded states can make a particle expansion
-  singular. An isolated pair can sometimes be
+  singular. An [isolated pair](docs/python/pairs.md#select-one-family-directly) can sometimes be
   expanded even when the full two-particle sector mixes with higher sectors.
 - Perturbative spectra describe the selected one- and two-particle channels.
   A broadened continuum depends on the relative-coordinate cutoff, momentum
   mesh and broadening. Check convergence in each of these parameters.
-- Floating point is the default. Exact rational calculations cover a subset
-  of spin-half thermal and Ising series and classical thermodynamics with
-  rational inputs and at most one source. Classical spatial correlations
+- Floating point is the default. [Exact rational arithmetic](docs/python/accuracy.md#when-to-request-rational-arithmetic)
+  supports selected spin-½ Ising and thermal series. The quantum thermal
+  [graph solver](docs/python/abstract-graphs.md#integer-exchange-graphs)
+  also supports higher spins and spatial measurements. Exact classical
+  thermodynamics allows one source. Classical spatial correlations
   require floating point. Classical dynamics and zero-temperature classical
   expansions are outside the scope of this solver.
 - A series can have accurate coefficients and still converge poorly at the

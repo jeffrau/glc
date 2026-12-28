@@ -42,7 +42,7 @@ an Ising reference, can give a zero denominator. An isolated family
 at a different energy can still be admissible. It must pass its own
 separation checks. Increasing the relative-coordinate cutoff cannot
 repair a singular perturbative denominator. See
-limitations of the pair expansion.
+[how to diagnose a reference failure](performance.md#a-reference-failure-needs-a-physical-decision).
 
 ## A chain with an exact bound state
 
@@ -252,7 +252,8 @@ gives that pole's share through its own known order.
 This route can avoid solving a large pair sector. `direct.two_particle`
 is `None`. For a different path rerun the direct request with the new
 momenta. To obtain continuum intensities, use the full pair calculation.
-See isolated-pair series for the separation tests.
+Check [which sectors the reference separates](#which-calculation-do-i-need)
+before choosing the bare energy.
 
 ### Change the expansion and keep the physical Hamiltonian
 
@@ -394,8 +395,11 @@ instrumental or numerical broadening. It supplies no decay lifetime.
 Vary `mesh` independently for the continuum edges and compare successive
 expansion orders at the physical coupling. The dense relative matrix
 can grow rapidly with dimension and the number of flavors. Use
-`max_dimension` to bound its size. The pair reference
-gives the dimension formula and the isolation criteria.
+`max_dimension` to bound its size. For a spin-½ model with $b$ sites per cell,
+dimension $D$ and radius $R$, the box contains
+$b[b(2R+1)^D-1]/2$ rows. On the chain above each extra unit of
+radius adds one row. Doubling the radius in two dimensions roughly
+quadruples the number of rows.
 
 ## Optional independent checks
 

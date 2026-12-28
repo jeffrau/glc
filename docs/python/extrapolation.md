@@ -126,8 +126,7 @@ pole positions and interval bounds by $J$ for the same physical comparison.
 GLC tries multiple scales when the rate of coefficient growth changes.
 A small nonzero constant stays in the Padé or differential fit.
 The returned polynomials use the input units. The reported
-`reciprocal_condition` refers to the scaled system, so its value can differ
-from earlier releases even for unchanged inputs.
+`reciprocal_condition` refers to the scaled system.
 
 ## Integrated differential approximants
 
@@ -213,7 +212,7 @@ magnet = glc.model(field=[1, 0, 0])
 a = magnet.add_spin(0.5)
 magnet.add_exchange(a, a, [1], [[0, 0, 0], [0, 0, 0], [0, 0, -2]])
 ordered = glc.ising(magnet, axes={a: [0, 0, 1]}, order=10, algorithm="sites")
-ordered.add_observable("m", glc.spin([0, 0, 1]))
+ordered.add_observable("m", glc.spin("z"))
 moment = ordered.run(threads=1).expectation("m")
 print(moment.coefficients[:5])
 dlog = moment.dlog_pade(1, 2)
@@ -270,8 +269,9 @@ print(glc.pade_residue(dlog, closure.position))              # 0.125+0j
 Dlog divides by the first nonzero coefficient. GLC raises an error if
 that term is negligible at the scale set by later terms. The check compares
 its magnitude with double precision epsilon relative to the dominant term
-at the second hull edge.
-It requires at least two nonzero terms beyond the first edge, so a single
+at the second edge of the upper convex hull of $(k,\log |c_k|)$.
+Each edge joins two nonzero coefficients and sets a scale at which
+their terms have equal magnitude. The check requires at least two nonzero terms beyond the first edge, so a single
 tiny final coefficient cannot trigger it. A table uses the prefix for its
 largest requested degrees. Check the indicated order against the physics
 of the series. Set it to exactly zero only if it is roundoff. If the term
@@ -331,8 +331,8 @@ separation from the nearest zero about $4.67\times10^{-7}$. With
 the default threshold it is flagged `near_cancellation`. The pole
 at 0.625 remains available. Disabling the filter restores ambiguity.
 The raw `poles` and `zeros` are unchanged. A small residue alone
-is advisory. See pole diagnostics
-for the definitions of the scales and numerical resolution tests.
+is advisory. Compare the pole and the nearby zero across orders
+before assigning a physical singularity.
 
 ## Compare degrees and orders
 
