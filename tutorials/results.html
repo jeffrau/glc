@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Reading and reusing results · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
-  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <link rel="stylesheet" href="../assets/site.css?v=784c403b">
   <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
@@ -32,14 +32,49 @@
     <details open>
       <summary>On this page</summary>
       <nav aria-label="Chapter sections">
-<a href="#save-the-physical-site-map">Save the physical site map</a><a href="#the-result-mapping">The result mapping</a><a href="#hopping-and-dynamical-tensors">Hopping and dynamical tensors</a><a href="#pair-interaction-and-source-records">Pair interaction and source records</a><a href="#exact-records">Exact records</a>      </nav>
+<a href="#loading-a-result">Loading a result</a><a href="#what-can-i-change-after-a-run">What can I change after a run?</a><a href="#save-the-physical-site-map">Save the physical site map</a><a href="#the-result-mapping">The result mapping</a><a href="#hopping-and-dynamical-tensors">Hopping and dynamical tensors</a><a href="#pair-interaction-and-source-records">Pair interaction and source records</a><a href="#exact-records">Exact records</a>      </nav>
     </details>
   </aside>
   <article class="prose"><h1 id="reading-and-reusing-results">Reading and reusing results</h1>
 <p><a href="guide.html">Python guide</a> · <a href="api.html">API index</a> · <a href="migration.html">Requests and native input</a></p>
-<p>Use <code>glc.Result.load(path)</code> to read a completed calculation. For <a href="nlce.html#inspect-the-calculation">equilibrium cluster sums</a> this returns a <code>glc.NLCEResult</code>. Read <code>r.orders</code> and <code>r.energy.values</code> for the bare sequence or <code>r.energy.increments</code> for individual orders.</p>
-<p>For <a href="nlce-states.html">state measurements</a>, the same loader returns a <code>glc.QuenchResult</code> or <code>glc.DiagonalEnsembleResult</code> with <code>r.expectation(name)</code>, or a <code>glc.NLCEEntanglement</code> with <code>r.entropy(index)</code>. Use <code>.at_order(n)</code> on the chosen quantity to read the partial sum. A saved plan loads as a <code>glc.NLCEPlan</code> without running the solver.</p>
-<p>For a perturbative calculation, start with <code>r.describe()</code> and <code>r.series_names</code>. The first reports the measurements and sectors available. The second gives every key accepted by <code>r.series(name)</code>. Both read metadata only.</p>
+<h2 id="loading-a-result">Loading a result</h2>
+<p>Call <code>glc.Result.load("result.json")</code> to read a standard series, an NLCE calculation or a plan. The file determines the result type. Loading a result never starts a solver.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Calculation</th>
+<th>What to read after loading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard series</td>
+<td><code>r.describe()</code> summarizes the measurements and sectors. <code>r.series_names</code> lists the keys accepted by <code>r.series(name)</code>.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#inspect-the-calculation">Equilibrium NLCE</a></td>
+<td><code>r.orders</code> labels the rows of <code>r.energy.values</code> (partial sums) and <code>r.energy.increments</code> (individual orders). <code>r.plan</code> gives the recorded plan.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html">Quench or diagonal ensemble</a></td>
+<td><code>r.expectation(name).at_order(n)</code> returns the time series or a single dephased value in a one-element tuple.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#ground-state-cuts">Spatial cuts</a></td>
+<td>Use <code>r.entropy(index=2).at_order(n)</code> for ground-state entropy or <code>r.negativity.at_order(n)</code> for thermal logarithmic negativity.</td>
+</tr>
+<tr>
+<td><a href="strong-coupling.html">Strong coupling</a></td>
+<td><code>r.energy().series(index=i)</code> gives the series in the weak coupling at temperature index <code>i</code>.</td>
+</tr>
+<tr>
+<td><a href="renyi.html#thermal-mutual-information">Thermal mutual information</a></td>
+<td><code>r.series(2)</code> gives the second Rényi mutual information.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three experimental calculations require their own readers. With <code>import glc.experimental as ex</code>, use <code>ex.CoupledResult.load(path)</code> for <a href="experimental.html#working-with-a-saved-result">coupled spectra</a>, <code>ex.GroundMomentsResult.load(path)</code> for <a href="ground-moments.html">ground-state moments</a> and <code>ex.RenyiResult.load(path)</code> for <a href="renyi.html">ground-state Rényi series</a>.</p>
+<h2 id="what-can-i-change-after-a-run">What can I change after a run?</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -92,7 +127,7 @@
 <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">m</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mf">0.2</span><span class="p">)</span>
 <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]])</span>
-<span class="n">sz</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])}</span>
+<span class="n">sz</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"z"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)}</span>
 <span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">(</span><span class="n">sz</span><span class="p">,</span> <span class="n">momenta</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">]])</span>
 <span class="n">calc</span><span class="o">.</span><span class="n">add_dynamical_structure_factor</span><span class="p">(</span><span class="n">sz</span><span class="p">)</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
@@ -199,12 +234,12 @@
 <span class="n">onsite</span> <span class="o">=</span> <span class="n">hops</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)]</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">onsite</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 <span class="n">point</span><span class="p">,</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">spectrum</span><span class="p">([[</span><span class="mi">1</span><span class="p">]],</span> <span class="n">at</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
-<span class="n">group</span><span class="p">,</span> <span class="o">=</span> <span class="n">point</span><span class="p">[</span><span class="s2">"degenerate_groups"</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"q"</span><span class="p">],</span> <span class="n">point</span><span class="p">[</span><span class="s2">"energies"</span><span class="p">],</span> <span class="n">group</span><span class="p">[</span><span class="s2">"bands"</span><span class="p">])</span>
-<span class="n">weight</span> <span class="o">=</span> <span class="nb">complex</span><span class="p">(</span><span class="o">*</span><span class="n">group</span><span class="p">[</span><span class="s2">"summed_tensor"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">triplet</span><span class="p">,</span> <span class="o">=</span> <span class="n">point</span><span class="o">.</span><span class="n">levels</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">point</span><span class="p">[</span><span class="s2">"q"</span><span class="p">],</span> <span class="n">triplet</span><span class="o">.</span><span class="n">energy</span><span class="p">,</span> <span class="n">triplet</span><span class="o">.</span><span class="n">bands</span><span class="p">)</span>
+<span class="n">weight</span> <span class="o">=</span> <span class="n">triplet</span><span class="o">.</span><span class="n">weight</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">weight</span><span class="p">)</span></code></pre>
 <p>A hopping key <code>(a, b, delta)</code> means <strong>row flavor, column flavor, column cell minus row cell</strong>. The displacement is a triple of integers, including zeros on unused axes. The value is a tuple of coefficients starting at power zero. The JSON list uses fields <code>a</code>, <code>b</code>, <code>delta</code> and <code>coefficients</code>. Python decodes numerical entries as complex numbers. Absent entries of a computed sparse table are zero through the known order.</p>
-<p>The query uses <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in reciprocal cell units and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>. The two spins are half a cell apart, so the source projects onto their difference. The three equal energies have total weight <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> per spin. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> the same singlet gives zero weight. Reciprocal translations can change the source even when the band energies agree.</p>
+<p>The query uses <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in reciprocal cell units and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>. The two spins are half a cell apart, so the source projects onto their difference. The three equal energies have total weight <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> per spin. At <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> the same singlet gives zero weight. Reciprocal translations can change the source even when the band energies agree. <code>triplet.weight("z")</code> sums the three bands once. For complex cross terms use the tensor records below, where <code>group</code> is an entry of <code>point["degenerate_groups"]</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>

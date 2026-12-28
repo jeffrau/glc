@@ -3,7 +3,7 @@ import glc
 
 cfg = glc.load_example("xx_chain_high_temperature")
 result = glc.run(cfg, order=8)
-for name in result.series_names:
-    if name.endswith("_per_site"):
-        series = result.series(name)
-        print(name, "known order", series.order, "coefficients", series.coefficients)
+
+cv = result.heat_capacity()
+for series in (result.energy, result.entropy(), cv, result.log_partition()):
+    print(series.name, "known order", series.order, "coefficients", series.coefficients)

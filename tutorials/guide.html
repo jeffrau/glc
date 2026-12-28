@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>GLC Python guide · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
-  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <link rel="stylesheet" href="../assets/site.css?v=784c403b">
   <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
@@ -32,16 +32,17 @@
     <details open>
       <summary>On this page</summary>
       <nav aria-label="Chapter sections">
-<a href="#find-a-measurement-or-analyze-a-result">Find a measurement or analyze a result</a><a href="#build-a-hamiltonian-and-choose-an-expansion">Build a Hamiltonian and choose an expansion</a><a href="#physical-spin-in-python">Physical spin in Python</a><a href="#calculate-and-preserve-a-series">Calculate and preserve a series</a><a href="#spin-and-magnetic-moment-observables">Spin and magnetic moment observables</a><a href="#thermal-response-matrix">Thermal response matrix</a><a href="#thermal-variances-and-ordered-covariances">Thermal variances and ordered covariances</a><a href="#combining-saved-operators">Combining saved operators</a><a href="#real-space-correlations">Real-space correlations</a><a href="#second-moment-correlation-length">Second-moment correlation length</a><a href="#magnetic-neutron-weights">Magnetic neutron weights</a><a href="#local-systems">Local systems</a><a href="#build-a-general-model">Build a general model</a><a href="#extrapolate-and-inspect-failures">Extrapolate and inspect failures</a><a href="#reuse-hopping-and-response-amplitudes">Reuse hopping and response amplitudes</a><a href="#mixed-spin-pair-spectra">Mixed-spin pair spectra</a><a href="#runnable-examples-and-validation">Runnable examples and validation</a><a href="#entropy-continuation">Entropy continuation</a>      </nav>
+<a href="#tutorials-by-topic">Tutorials by topic</a><a href="#find-a-measurement-or-analyze-a-result">Find a measurement or analyze a result</a><a href="#build-a-hamiltonian-and-choose-an-expansion">Build a Hamiltonian and choose an expansion</a><a href="#physical-spin-in-python">Physical spin in Python</a><a href="#calculate-and-preserve-a-series">Calculate and preserve a series</a><a href="#spin-and-magnetic-moment-observables">Spin and magnetic moment observables</a><a href="#thermal-response-matrix">Thermal response matrix</a><a href="#thermal-variances-and-ordered-covariances">Thermal variances and ordered covariances</a><a href="#combining-saved-operators">Combining saved operators</a><a href="#real-space-correlations">Real-space correlations</a><a href="#second-moment-correlation-length">Second-moment correlation length</a><a href="#magnetic-neutron-weights">Magnetic neutron weights</a><a href="#local-systems">Local systems</a><a href="#build-a-general-model">Build a general model</a><a href="#extrapolate-and-inspect-failures">Extrapolate and inspect failures</a><a href="#reuse-hopping-and-response-amplitudes">Reuse hopping and response amplitudes</a><a href="#mixed-spin-pair-spectra">Mixed-spin pair spectra</a><a href="#runnable-examples-and-validation">Runnable examples and validation</a><a href="#entropy-continuation">Entropy continuation</a>      </nav>
     </details>
   </aside>
   <article class="prose"><h1 id="glc-python-guide">GLC Python guide</h1>
 <p>GLC calculates perturbative series and <a href="nlce.html">numerical cluster sums</a>. Define the Hamiltonian once, choose an expansion and request the measurements you need. The Python package runs the native solver in the same process.</p>
 <p><strong><a href="getting-started.html">Install and run the first example</a></strong> · <a href="api.html">API index</a> · <a href="api.html#keyword-index">Keyword index</a> · <a href="examples.html">Example scripts</a></p>
+<h2 id="tutorials-by-topic">Tutorials by topic</h2>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Start here</th>
+<th>Getting started</th>
 <th>What you can do</th>
 </tr>
 </thead>
@@ -62,6 +63,16 @@
 <td><a href="observables.html">Choosing and measuring observables</a></td>
 <td>Look up a request and its result, check which expansions support it and choose a normalization.</td>
 </tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Thermodynamics and correlations</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><a href="classical.html">Classical spins</a></td>
 <td>Compute thermodynamics, response and equal-time correlations of unit spins with mixed local dimensions.</td>
@@ -69,6 +80,10 @@
 <tr>
 <td><a href="response.html">Response functions</a></td>
 <td>Compare susceptibility with fluctuations, compute <a href="response.html#higher-field-derivatives">higher field derivatives</a> and calculate ground-state energy derivatives.</td>
+</tr>
+<tr>
+<td><a href="correlations.html">Equal-time correlations</a></td>
+<td>Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions.</td>
 </tr>
 <tr>
 <td><a href="frequency-moments.html">Frequency moments</a></td>
@@ -79,37 +94,41 @@
 <td>Estimate the entanglement depth of the Heisenberg chain and compare with neutron data for KCuF₃.</td>
 </tr>
 <tr>
+<td><a href="strong-coupling.html">Strong coupling at fixed temperature</a></td>
+<td>Expand in weak interactions between finite blocks at a fixed temperature with the experimental solver.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Numerical cluster sums</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td><a href="nlce.html">Numerical linked-cluster expansions</a></td>
-<td>Calculate finite-cluster thermal and ground-state properties with dense ED or optional XDiag ground-state iteration.</td>
+<td>Choose a cluster family and sum observables at several temperatures or in the ground state.</td>
 </tr>
 <tr>
 <td><a href="nlce.html#equilibrium-time-correlations">Equilibrium time correlations</a></td>
-<td>Read ordered complex NLCE traces at zero momentum for a single temperature, including infinite temperature.</td>
+<td>Calculate ordered complex correlations at zero momentum for one temperature, including infinite temperature.</td>
 </tr>
 <tr>
 <td><a href="nlce-states.html">Quenches and entanglement</a></td>
-<td>Evolve product states, dephase by energy and calculate numerical ground-state entropies with NLCE.</td>
+<td>Evolve a product state, calculate its diagonal ensemble or measure ground-state entropy and thermal logarithmic negativity.</td>
 </tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
 <tr>
-<td><a href="strong-coupling.html">Strong coupling at fixed temperature</a></td>
-<td>Expand thermodynamics and a static field response in powers of weak interactions between finite quantum blocks.</td>
+<th>Excitations and entanglement</th>
+<th>What you can do</th>
 </tr>
-<tr>
-<td><a href="renyi.html#thermal-mutual-information">Thermal Rényi mutual information</a></td>
-<td>Expand mutual information in powers of inverse temperature for a plane or an intersection of planes in <code>glc.experimental</code>.</td>
-</tr>
-<tr>
-<td><a href="renyi.html">Perturbative Rényi entropy</a></td>
-<td>Expand ground-state entanglement per interface, edge or corner in <code>glc.experimental</code>.</td>
-</tr>
-<tr>
-<td><a href="ground-moments.html">Ground-state frequency moments</a></td>
-<td>Choose frequency powers independently of the Hamiltonian expansion order in <code>glc.experimental</code>.</td>
-</tr>
-<tr>
-<td><a href="correlations.html">Equal-time correlations</a></td>
-<td>Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions.</td>
-</tr>
+</thead>
+<tbody>
 <tr>
 <td><a href="excitations.html">Excitations and scattering</a></td>
 <td>Calculate band series, handle crossings and recombine dynamical probes along a new path.</td>
@@ -123,6 +142,32 @@
 <td>Select local multiplets, check higher-spin grading and resolve two-triplet channels on a dimerized chain.</td>
 </tr>
 <tr>
+<td><a href="experimental.html">Coupled one- and two-particle spectra</a></td>
+<td>Follow a mode as it mixes with a continuum using the experimental coupled Hamiltonian.</td>
+</tr>
+<tr>
+<td><a href="coupled-kitaev.html">Kitaev magnet in a field</a></td>
+<td>Track the spectral weight of a honeycomb magnet as the field changes.</td>
+</tr>
+<tr>
+<td><a href="ground-moments.html">Ground-state frequency moments</a></td>
+<td>Choose the frequency powers independently of the Hamiltonian order in the experimental moments calculation.</td>
+</tr>
+<tr>
+<td><a href="renyi.html">Rényi series</a></td>
+<td>Expand ground-state entanglement or thermal mutual information across a cut with the experimental solvers.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Accuracy and performance</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td><a href="accuracy.html">Accuracy and computational cost</a></td>
 <td>Check rational coefficients, propagate known orders and continue the entropy of an XX chain.</td>
 </tr>
@@ -135,6 +180,20 @@
 <td>Check symmetry against a control, measure growth through ninth order and diagnose workspace failures.</td>
 </tr>
 <tr>
+<td><a href="abstract-graphs.html">Abstract graphs</a></td>
+<td>Reuse the same cluster calculation across lattice embeddings and inspect the trace algorithm.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Python reference</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td><a href="api.html">Python API reference</a></td>
 <td>Look up a public name, object method or keyword.</td>
 </tr>
@@ -144,7 +203,7 @@
 </tr>
 <tr>
 <td><a href="migration.html">Requests and native input</a></td>
-<td>Edit an input, translate a block or probe definition and check the resulting coefficients.</td>
+<td>Edit a model, translate block and probe definitions and export a native JSON input.</td>
 </tr>
 </tbody>
 </table></div>
@@ -190,10 +249,10 @@
 <h3 id="bond-observables">Bond observables</h3>
 <p>Use <code>bond_energy</code> to include the couplings or <code>bond_operator</code> for independent tensors. An ordered <code>tensors=</code> list can assign a different operator to every link. See <a href="observables.html#bond-order-and-exchange-energy">bond order</a>.</p>
 <h3 id="reference-systems-and-measurements">Reference systems and measurements</h3>
-<p>Compare the <a href="references.html#which-constructor-fits-the-model">four expansions</a> with the <a href="observables.html#which-expansions-support-it">measurement support table</a>. Each calculation takes a snapshot of its model. Inspect <code>calc.describe()</code> before running.</p>
+<p>Compare the <a href="references.html#which-constructor-fits-the-model">four standard series expansions</a> with the <a href="observables.html#which-expansions-support-it">measurement support table</a>. Each calculation takes a snapshot of its model. Inspect <code>calc.describe()</code> before running.</p>
 <h3 id="auxiliary-longitudinal-ising-field">Auxiliary longitudinal Ising field</h3>
 <p>A <a href="references.html#ising-axes-and-a-longitudinal-shift">longitudinal shift</a> keeps the diagonal exchange in the reference. A signed strength in energy units applies along each existing axis. Use a scalar, a sequence in basis order or a complete site mapping. The shift cancels at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>.</p>
-<p>For ordinary runs a nonzero shift supports floating Ising <code>sites</code> energy, one <a href="observables.html#transverse-observables-with-an-auxiliary-field">onsite or bond expectation</a> and default one-particle excitations. With a shift, <code>site_level_bound</code> requires energy alone. Off-diagonal observables use the full product basis on the retained clusters. Explicit level lists, static and dynamical responses, pairs, other algorithms and rational arithmetic are rejected. All-zero strengths preserve the ordinary defaults. Inspect <code>r["auxiliary_field"]</code>, <code>r["decomposition"]</code> and <code>r["physical_lambda"]</code> for an active shift.</p>
+<p>For ordinary runs a nonzero shift supports floating Ising <code>sites</code> energy, one <a href="observables.html#transverse-observables-with-an-auxiliary-field">onsite or bond expectation</a> and default one-particle excitations. With a shift, <code>site_level_bound</code> supports energy alone or one <a href="observables.html#diagonal-expectations-at-large-spin">diagonal expectation</a>. Off-diagonal observables use the full product basis on the retained clusters. Explicit level lists, static and dynamical responses, pairs, other algorithms and rational arithmetic are rejected. All-zero strengths preserve the ordinary defaults. Inspect <code>r["auxiliary_field"]</code>, <code>r["decomposition"]</code> and <code>r["physical_lambda"]</code> for an active shift.</p>
 <p><a href="experimental.html#ising-references-and-auxiliary-fields">Experimental coupled spectra</a> also accept an auxiliary field. This separate route uses interaction clusters to compute the joint one- and two-particle Hamiltonian and dynamical probe amplitudes.</p>
 <h3 id="independent-reference-fields">Independent reference fields</h3>
 <p><code>glc.high_field</code> can start from <a href="references.html#physical-and-independent-fields">independent vector fields</a>. Supply one nonzero vector per site in energy units. Physical fields and magnetic tensors still enter the physical Hamiltonian. The <a download="reference_fields.py" href="examples/reference_fields.py">honeycomb example</a> includes pair intensities.</p>
@@ -210,7 +269,7 @@
 <h3 id="state-and-workspace-limits">State and workspace limits</h3>
 <p>Omit <code>max_states</code> for no state-count cap. Memory, integer indexing and cluster limits still apply. See <a href="performance.html#diagnose-a-stopped-calculation">diagnosing a stopped calculation</a> and <a href="performance.html#how-workspace-estimates-work">how workspace estimates work</a>. A smaller worker team can leave more memory for an individual solve.</p>
 <h2 id="spin-and-magnetic-moment-observables">Spin and magnetic moment observables</h2>
-<p><code>glc.spin(d)</code> uses the supplied vector directly. <code>glc.moment(d)</code> includes the local magnetic tensor and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\mu_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. See the <a href="observables.html#spin-and-magnetic-moment">field derivative check</a>.</p>
+<p>Use <code>glc.spin("z")</code> for a Cartesian component or <code>glc.spin(d)</code> for a projection along a vector of any length. <code>glc.moment(d)</code> includes the local magnetic tensor and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\mu_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. See the <a href="observables.html#spin-and-magnetic-moment">field derivative check</a>.</p>
 <h2 id="thermal-response-matrix">Thermal response matrix</h2>
 <p>The <a href="migration.html#thermal-response-matrix">anisotropic chain</a> combines three physical moments and a staggered spin. Pass a list of names to <code>susceptibility_tensor</code> to select a submatrix.</p>
 <h2 id="thermal-variances-and-ordered-covariances">Thermal variances and ordered covariances</h2>
@@ -262,7 +321,7 @@
 <h2 id="mixed-spin-pair-spectra">Mixed-spin pair spectra</h2>
 <p>Inspect <a href="sectors.html#how-spin-grading-works">local grading</a> and the <a href="results.html#pair-interaction-and-source-records">pair basis</a>. A high-field spin of at least one can host a normalized local double. The <a download="higher_spin_pairs.py" href="examples/higher_spin_pairs.py">higher-spin example</a> uses a local probe of this transition.</p>
 <h2 id="runnable-examples-and-validation">Runnable examples and validation</h2>
-<p>Use the <a href="examples.html">example catalogue</a> for short scripts and the manual checks for expected coefficients, API signatures and saved-result comparisons.</p>
+<p>Use the <a href="examples.html">example catalogue</a> for short scripts. The <a href="https://github.com/jeffrau/glc/tree/main/tests">tests</a> check coefficients, API signatures and saved results.</p>
 <h3 id="cli-coverage-in-python">CLI coverage in Python</h3>
 <p>The <a href="migration.html#cli-coverage-in-python">command lookup</a> maps CLI commands to Python methods for running expansions, analyzing spectra and fitting series.</p>
 <h2 id="entropy-continuation">Entropy continuation</h2>

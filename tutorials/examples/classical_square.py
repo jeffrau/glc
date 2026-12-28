@@ -8,7 +8,7 @@ model = glc.model(cell, spin=glc.classical_spin(components))
 model.add_exchange(glc.neighbours(cell), -1)
 calc = glc.high_temperature(model, order=6)
 # The default sign lives along z. The xy plane and the sphere both contain x.
-direction = [0, 0, 1] if components == 1 else [1, 0, 0]
+direction = "z" if components == 1 else "x"
 calc.add_observable("s", glc.spin(direction))
 result = calc.run(threads=1)
 

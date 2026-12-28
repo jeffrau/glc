@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Tutorials · GLC</title>
   <link rel="stylesheet" href="assets/vendor/katex/katex.min.css?v=fe9097e5">
-  <link rel="stylesheet" href="assets/site.css?v=88e1dea2">
+  <link rel="stylesheet" href="assets/site.css?v=784c403b">
   <script src="assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
@@ -28,41 +28,57 @@
 <main id="main" class="wrap tutorials">
 <div class="intro">
   <h1>Tutorials</h1>
-  <p>Start with a spin-½ antiferromagnet or go directly to the calculation you need. The worked examples use the GLC Python package.</p>
+  <p>Start with the spin-½ square antiferromagnet or find a Python example by topic.</p>
   <div class="actions"><a class="primary" href="tutorials/getting-started.html#install-and-check-the-package">Install GLC</a>
-    <a href="tutorials/guide.html">Python guide</a><a href="tutorials/examples.html">Example scripts</a></div>
+    <a href="tutorials/guide.html">Guide</a><a href="tutorials/examples.html">Examples</a></div>
 </div>
-<div class="chapters">
-  <a href="tutorials/getting-started.html"><h2>First calculations</h2><span>Install GLC, check the Curie term of a square antiferromagnet and calculate the triplet dispersion of a dimerized chain.</span></a>
-  <a href="tutorials/hamiltonians.html"><h2>Building Hamiltonians</h2><span>Set up a unit cell, assign exchange tensors, specify local fields, combine spin and matrix sites and wrap a layer into a cylinder.</span></a>
-  <a href="tutorials/references.html"><h2>Choosing a reference</h2><span>Compare three expansions of one chain, translate a dimer across the cell boundary and select an algorithm.</span></a>
-  <a href="tutorials/observables.html"><h2>Choosing and measuring observables</h2><span>Look up a request and its result, check which expansions support it and choose a normalization.</span></a>
-  <a href="tutorials/classical.html"><h2>Classical spins</h2><span>Compute thermodynamics, response and equal-time correlations of unit spins with mixed local dimensions.</span></a>
-  <a href="tutorials/response.html"><h2>Response functions</h2><span>Compare susceptibility with fluctuations, compute higher field derivatives and calculate ground-state energy derivatives.</span></a>
-  <a href="tutorials/frequency-moments.html"><h2>Frequency moments</h2><span>Expand spectral moments in inverse temperature or compute their infinite-temperature values directly.</span></a>
-  <a href="tutorials/thermal-qfi.html"><h2>Quantum Fisher information</h2><span>Estimate the entanglement depth of the Heisenberg chain and compare with neutron data for KCuF₃.</span></a>
-  <a href="tutorials/nlce.html"><h2>Numerical linked-cluster expansions</h2><span>Calculate finite-cluster thermal and ground-state properties with dense ED or optional XDiag ground-state iteration.</span></a>
-  <a href="tutorials/nlce.html#equilibrium-time-correlations"><h2>Equilibrium time correlations</h2><span>Read ordered complex NLCE traces at zero momentum for a single temperature, including infinite temperature.</span></a>
-  <a href="tutorials/nlce-states.html"><h2>Quenches and entanglement</h2><span>Evolve product states, dephase by energy and calculate numerical ground-state entropies with NLCE.</span></a>
-  <a href="tutorials/strong-coupling.html"><h2>Strong coupling at fixed temperature</h2><span>Expand thermodynamics and a static field response in powers of weak interactions between finite quantum blocks.</span></a>
-  <a href="tutorials/renyi.html#thermal-mutual-information"><h2>Thermal Rényi mutual information</h2><span>Expand mutual information in powers of inverse temperature for a plane or an intersection of planes in glc.experimental.</span></a>
-  <a href="tutorials/renyi.html"><h2>Perturbative Rényi entropy</h2><span>Expand ground-state entanglement per interface, edge or corner in glc.experimental.</span></a>
-  <a href="tutorials/ground-moments.html"><h2>Ground-state frequency moments</h2><span>Choose frequency powers independently of the Hamiltonian expansion order in glc.experimental.</span></a>
-  <a href="tutorials/correlations.html"><h2>Equal-time correlations</h2><span>Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions.</span></a>
-  <a href="tutorials/excitations.html"><h2>Excitations and scattering</h2><span>Calculate band series, handle crossings and recombine dynamical probes along a new path.</span></a>
-  <a href="tutorials/pairs.html"><h2>Bound states and continua</h2><span>Compare two routes to the same pair pole and check a broadened spectrum against the infinite-chain solution.</span></a>
-  <a href="tutorials/sectors.html"><h2>Particle sectors</h2><span>Select local multiplets, check higher-spin grading and resolve two-triplet channels on a dimerized chain.</span></a>
-  <a href="tutorials/accuracy.html"><h2>Accuracy and computational cost</h2><span>Check rational coefficients, propagate known orders and continue the entropy of an XX chain.</span></a>
-  <a href="tutorials/extrapolation.html"><h2>Extrapolation and singularities</h2><span>Compare Padé and integrated differential approximants, inspect Dlog residues and diagnose ambiguous poles.</span></a>
-  <a href="tutorials/performance.html"><h2>Planning a run</h2><span>Check symmetry against a control, measure growth through ninth order and diagnose workspace failures.</span></a>
-  <a href="tutorials/api.html"><h2>Python API reference</h2><span>Look up a public name, object method or keyword.</span></a>
-  <a href="tutorials/results.html"><h2>Reading and reusing results</h2><span>Decode saved series, site maps, spectral tensors, pole weights and exact coefficients.</span></a>
-  <a href="tutorials/migration.html"><h2>Requests and native input</h2><span>Edit an input, translate a block or probe definition and check the resulting coefficients.</span></a>
-</div>
-<div class="block">
-  <h2>Experimental spectra</h2>
-  <p><a href="tutorials/experimental.html">Coupled one- and two-particle spectra</a> · <a href="tutorials/coupled-kitaev.html">The Kitaev model in a field</a></p>
-</div>
+<nav class="topics" aria-label="Tutorial topics">
+<a href="#getting-started">Getting started</a><a href="#thermodynamics-and-correlations">Thermodynamics and correlations</a><a href="#numerical-cluster-sums">Numerical cluster sums</a><a href="#excitations-and-entanglement">Excitations and entanglement</a><a href="#accuracy-and-performance">Accuracy and performance</a><a href="#python-reference">Python reference</a></nav>
+<section class="chapters" id="getting-started">
+  <h2>Getting started</h2>
+  <a href="tutorials/getting-started.html"><h3>First calculations</h3><span>Install GLC, check the Curie term of a square antiferromagnet and calculate the triplet dispersion of a dimerized chain.</span></a>
+  <a href="tutorials/hamiltonians.html"><h3>Building Hamiltonians</h3><span>Set up a unit cell, assign exchange tensors, specify local fields, combine spin and matrix sites and wrap a layer into a cylinder.</span></a>
+  <a href="tutorials/references.html"><h3>Choosing a reference</h3><span>Compare three expansions of one chain, translate a dimer across the cell boundary and select an algorithm.</span></a>
+  <a href="tutorials/observables.html"><h3>Choosing and measuring observables</h3><span>Look up a request and its result, check which expansions support it and choose a normalization.</span></a>
+</section>
+<section class="chapters" id="thermodynamics-and-correlations">
+  <h2>Thermodynamics and correlations</h2>
+  <a href="tutorials/classical.html"><h3>Classical spins</h3><span>Compute thermodynamics, response and equal-time correlations of unit spins with mixed local dimensions.</span></a>
+  <a href="tutorials/response.html"><h3>Response functions</h3><span>Compare susceptibility with fluctuations, compute higher field derivatives and calculate ground-state energy derivatives.</span></a>
+  <a href="tutorials/correlations.html"><h3>Equal-time correlations</h3><span>Extract real-space pairs and correlation lengths, then compare equal-time neutron weight with the one- and two-particle contributions.</span></a>
+  <a href="tutorials/frequency-moments.html"><h3>Frequency moments</h3><span>Expand spectral moments in inverse temperature or compute their infinite-temperature values directly.</span></a>
+  <a href="tutorials/thermal-qfi.html"><h3>Quantum Fisher information</h3><span>Estimate the entanglement depth of the Heisenberg chain and compare with neutron data for KCuF₃.</span></a>
+  <a href="tutorials/strong-coupling.html"><h3>Strong coupling at fixed temperature</h3><span>Expand in weak interactions between finite blocks at a fixed temperature with the experimental solver.</span></a>
+</section>
+<section class="chapters" id="numerical-cluster-sums">
+  <h2>Numerical cluster sums</h2>
+  <a href="tutorials/nlce.html"><h3>Numerical linked-cluster expansions</h3><span>Choose a cluster family and sum observables at several temperatures or in the ground state.</span></a>
+  <a href="tutorials/nlce.html#equilibrium-time-correlations"><h3>Equilibrium time correlations</h3><span>Calculate ordered complex correlations at zero momentum for one temperature, including infinite temperature.</span></a>
+  <a href="tutorials/nlce-states.html"><h3>Quenches and entanglement</h3><span>Evolve a product state, calculate its diagonal ensemble or measure ground-state entropy and thermal logarithmic negativity.</span></a>
+</section>
+<section class="chapters" id="excitations-and-entanglement">
+  <h2>Excitations and entanglement</h2>
+  <a href="tutorials/excitations.html"><h3>Excitations and scattering</h3><span>Calculate band series, handle crossings and recombine dynamical probes along a new path.</span></a>
+  <a href="tutorials/pairs.html"><h3>Bound states and continua</h3><span>Compare two routes to the same pair pole and check a broadened spectrum against the infinite-chain solution.</span></a>
+  <a href="tutorials/sectors.html"><h3>Particle sectors</h3><span>Select local multiplets, check higher-spin grading and resolve two-triplet channels on a dimerized chain.</span></a>
+  <a href="tutorials/experimental.html"><h3>Coupled one- and two-particle spectra</h3><span>Follow a mode as it mixes with a continuum using the experimental coupled Hamiltonian.</span></a>
+  <a href="tutorials/coupled-kitaev.html"><h3>Kitaev magnet in a field</h3><span>Track the spectral weight of a honeycomb magnet as the field changes.</span></a>
+  <a href="tutorials/ground-moments.html"><h3>Ground-state frequency moments</h3><span>Choose the frequency powers independently of the Hamiltonian order in the experimental moments calculation.</span></a>
+  <a href="tutorials/renyi.html"><h3>Rényi series</h3><span>Expand ground-state entanglement or thermal mutual information across a cut with the experimental solvers.</span></a>
+</section>
+<section class="chapters" id="accuracy-and-performance">
+  <h2>Accuracy and performance</h2>
+  <a href="tutorials/accuracy.html"><h3>Accuracy and computational cost</h3><span>Check rational coefficients, propagate known orders and continue the entropy of an XX chain.</span></a>
+  <a href="tutorials/extrapolation.html"><h3>Extrapolation and singularities</h3><span>Compare Padé and integrated differential approximants, inspect Dlog residues and diagnose ambiguous poles.</span></a>
+  <a href="tutorials/performance.html"><h3>Planning a run</h3><span>Check symmetry against a control, measure growth through ninth order and diagnose workspace failures.</span></a>
+  <a href="tutorials/abstract-graphs.html"><h3>Abstract graphs</h3><span>Reuse the same cluster calculation across lattice embeddings and inspect the trace algorithm.</span></a>
+</section>
+<section class="chapters" id="python-reference">
+  <h2>Python reference</h2>
+  <a href="tutorials/api.html"><h3>Python API reference</h3><span>Look up a public name, object method or keyword.</span></a>
+  <a href="tutorials/results.html"><h3>Reading and reusing results</h3><span>Decode saved series, site maps, spectral tensors, pole weights and exact coefficients.</span></a>
+  <a href="tutorials/migration.html"><h3>Requests and native input</h3><span>Edit a model, translate block and probe definitions and export a native JSON input.</span></a>
+</section>
 </main>
 <footer>
   <div class="wrap">

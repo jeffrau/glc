@@ -173,10 +173,12 @@ select,.filters select{appearance:none;padding-right:32px;text-overflow:ellipsis
 .report .block{margin-top:32px}
 
 /* Tutorials */
-.chapters{margin:10px 0 40px}
+.topics{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:.94rem}
+.chapters{margin:38px 0}
+.chapters h2{margin-bottom:18px;font-size:1.6rem}
 .chapters a{display:grid;grid-template-columns:30% 1fr;gap:42px;padding:19px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
-.chapters a:hover h2{color:var(--red);text-decoration:underline}
-.chapters h2{font-size:1.27rem}
+.chapters a:hover h3{color:var(--red);text-decoration:underline}
+.chapters h3{font-size:1.16rem;line-height:1.4}
 .manual{display:grid;grid-template-columns:235px minmax(0,790px);gap:5%;padding:45px 0 10px}
 .manual aside{font-size:.91rem;align-self:start;position:sticky;top:var(--offset);max-height:calc(100vh - var(--offset) - 14px);overflow:auto}
 .manual .back{margin-top:0}
@@ -195,6 +197,7 @@ select,.filters select{appearance:none;padding-right:32px;text-overflow:ellipsis
 .prose blockquote{margin:20px 0;padding:1px 18px;background:var(--wash);border-left:3px solid #aaa}
 .table-wrap{overflow-x:auto;margin:1.4em 0}
 .prose table{border-collapse:collapse;text-align:left;font-size:.9rem;line-height:1.55;overflow-wrap:normal}
+@media(min-width:801px){.prose td code{overflow-wrap:anywhere}}
 th,td{vertical-align:top;border-bottom:1px solid var(--line);padding:10px}
 th{background:var(--wash)}
 @media(max-width:1000px){

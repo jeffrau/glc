@@ -31,11 +31,11 @@ if __name__ == "__main__":
     print("Truncated series per spin at beta =", beta)
     print("log Z order", r.log_partition().order,
           "energy and response order", r.expectation("Mx").order)
-    print("Energy", r.energy.evaluate(beta))
+    print("Energy", r.energy(beta))
     for name in r.observable_names:
-        print(name, r.expectation(name).evaluate(beta))
+        print(name, r.expectation(name)(beta))
     print("Magnetic susceptibility (x, y, z)")
     for row in r.susceptibility_tensor(["Mx", "My", "Mz"]):
-        print(" ".join(f"{s.evaluate(beta): .8f}" for s in row))
-    print("d<B>/dH_z", r.susceptibility("B", "Mz").evaluate(beta))
+        print(" ".join(f"{s(beta): .8f}" for s in row))
+    print("d<B>/dH_z", r.susceptibility("B", "Mz")(beta))
     print("Staggered spin susceptibility coefficients", r.susceptibility("Lz").coefficients)

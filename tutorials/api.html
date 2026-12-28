@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Python API reference · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
-  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <link rel="stylesheet" href="../assets/site.css?v=784c403b">
   <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
@@ -32,12 +32,12 @@
     <details open>
       <summary>On this page</summary>
       <nav aria-label="Chapter sections">
-<a href="#module-index">Module index</a><a href="#cells-and-links">Cells and links</a><a href="#hamiltonians">Hamiltonians</a><a href="#calculations">Calculations</a><a href="#results">Results</a><a href="#coefficient-types">Coefficient types</a><a href="#fit-objects">Fit objects</a><a href="#keyword-index">Keyword index</a>      </nav>
+<a href="#module-index">Module index</a><a href="#cells-and-links">Cells and links</a><a href="#hamiltonians">Hamiltonians</a><a href="#calculations">Calculations</a><a href="#numerical-cluster-sums">Numerical cluster sums</a><a href="#experimental-calculations">Experimental calculations</a><a href="#results">Results</a><a href="#coefficient-types">Coefficient types</a><a href="#fit-objects">Fit objects</a><a href="#keyword-index">Keyword index</a>      </nav>
     </details>
   </aside>
   <article class="prose"><h1 id="6-python-api-reference">Python API reference</h1>
 <p><a href="guide.html">Python guide</a> · <a href="results.html">Saved results</a> · <a href="migration.html">Native input</a> · <a href="examples.html">Example catalogue</a></p>
-<p>Use <code>import glc</code>. The index covers the development package. Each entry leads to the corresponding reference or worked calculation. For measurement restrictions, see <a href="observables.html#which-expansions-support-it">which expansions support each observable</a>.</p>
+<p>Import the package with <code>import glc</code>. Start with a physical model, choose a calculation and add measurements before calling <code>calc.run()</code>. Check <a href="observables.html#which-expansions-support-it">which expansions support each observable</a> when combining requests.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -67,6 +67,14 @@
 <td><a href="#results">Results</a> · <a href="#pair-results">Pair results</a> · <a href="results.html#pair-interaction-and-source-records">Real-space pair data</a></td>
 </tr>
 <tr>
+<td>A numerical cluster sum</td>
+<td><a href="#numerical-cluster-sums">NLCE calculations and results</a></td>
+</tr>
+<tr>
+<td>An experimental solver</td>
+<td><a href="#experimental-calculations">Experimental calculations</a></td>
+</tr>
+<tr>
 <td>A mathematical operation</td>
 <td><a href="#coefficient-types">Coefficient types</a> · <a href="#fit-objects">Fit objects</a></td>
 </tr>
@@ -76,14 +84,6 @@
 </tr>
 </tbody>
 </table></div>
-<p>For <a href="nlce.html">quantum numerical linked-cluster expansions</a>, use <code>glc.nlce(model, order=..., temperatures=..., expansion=...)</code>. Use <code>ground_state=True</code> in place of a thermal grid for zero temperature. Use <code>symmetry={"action": "spin_space"}</code> to <a href="nlce.html#inferred-spin-space-rotations">infer spin rotations</a> for each spatial map. Use <code>calc.plan()</code> to inspect the finite spaces before a run. On a live or saved result, <code>r.plan.orders</code> gives the recorded cluster counts. Use <code>r.connected_correlation(a, b, delta)</code> for real-space pairs, <code>r.variance(a, momentum=q)</code> for a real diagonal fluctuation and <code>r.covariance(a, b, momentum=q)</code> for the ordered complex product.</p>
-<p>For <a href="nlce.html#equilibrium-time-correlations">equilibrium time correlations</a>, use <code>calc.add_time_correlations(probes, times=..., pairs=...)</code> on a thermal NLCE calculation. Use <code>r.time_correlation(first, second)</code> to read the ordered complex correlation at zero momentum.</p>
-<p>For <a href="nlce-states.html">product-state evolution</a>, use <code>glc.quench_nlce</code> for time samples and <code>glc.diagonal_ensemble_nlce</code> for dephased averages. For <a href="nlce-states.html#ground-state-cuts">numerical ground-state entanglement</a>, use <code>glc.renyi_entropy</code> with a ground-state NLCE calculation. For <a href="nlce-states.html#thermal-logarithmic-negativity">thermal logarithmic negativity</a>, use <code>glc.log_negativity</code> with an unmeasured thermal NLCE calculation.</p>
-<p>For a <a href="renyi.html">perturbative Rényi series</a>, use <code>glc.experimental.renyi_entropy(calc, planes=..., indices=(2,))</code>. It returns a <code>glc.experimental.RenyiResult</code> with <code>series</code>, <code>save</code> and <code>load</code>.</p>
-<p>For <a href="classical.html">classical spins</a> use <code>glc.classical_spin</code> or convert a quantum model with <code>glc.as_classical</code> before calling <code>glc.high_temperature</code>. The <a href="classical.html#experimental-vertex-renormalized-series">experimental vertex-renormalized solver</a> uses <code>glc.experimental.renormalized_high_temperature(model, order=...)</code>.</p>
-<p>For <a href="strong-coupling.html">strong coupling at fixed temperature</a>, use <code>glc.experimental.strong_coupling(model, order=..., blocks=..., temperatures=...)</code>. Supply <code>betas</code> instead of <code>temperatures</code> to include infinite temperature. Use <code>add_observable(name, op)</code> for a mean and static Kubo susceptibility.</p>
-<p>For <a href="ground-moments.html">experimental zero-temperature frequency moments</a>, use <code>glc.experimental.frequency_moments(calc, probes, *, powers, threads=None, progress=None)</code>. It returns a <code>glc.experimental.GroundMomentsResult</code> with <code>frequency_moment</code>, <code>frequency_moment_at</code>, <code>save</code> and <code>load</code>.</p>
-<p>The <a href="experimental.html">experimental coupled calculation</a> has a separate entry point, <code>glc.experimental.coupled(calc, *, threads=None, progress=None)</code>. It returns a <code>glc.experimental.CoupledResult</code> with the joint Hamiltonian, conversion amplitudes and a <code>spectrum</code> method. Its API and saved format may change.</p>
 <p>In signatures, arguments after a bare <code>*</code> must be passed by name. The names <code>cell</code>, <code>m</code>, <code>calc</code>, <code>r</code> and <code>s</code> below are ordinary Python variables. This example creates all five. A spin half in a unit field has an excitation energy of 1 at every momentum.</p>
 <pre class="python"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>
 
@@ -245,6 +245,10 @@
 <td>Check whether GMP rational calculations are available.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#optional-cuda-eigensolvers-and-measurements"><code>glc.has_nlce_cuda</code></a></td>
+<td>Check for compiled CUDA support in thermal NLCE.</td>
+</tr>
+<tr>
 <td><a href="nlce.html#optional-onemkl-eigensolvers"><code>glc.has_nlce_mkl</code></a></td>
 <td>Check for double-precision real and complex oneMKL eigensolvers in thermal NLCE.</td>
 </tr>
@@ -329,6 +333,10 @@
 <td>Calculate thermal or ground-state observables on open quantum clusters.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#optional-cuda-eigensolvers-and-measurements"><code>glc.nlce_cuda_available</code></a></td>
+<td>Check for the CUDA libraries and a visible GPU at runtime.</td>
+</tr>
+<tr>
 <td><a href="nlce-states.html#ground-state-cuts"><code>glc.NLCEEntanglement</code></a></td>
 <td>Read entropy increments and partial sums by index and cluster order.</td>
 </tr>
@@ -346,7 +354,7 @@
 </tr>
 <tr>
 <td><a href="observables.html#spin-and-magnetic-moment"><code>glc.onsite</code></a></td>
-<td>Supply onsite probe matrices in the physical basis.</td>
+<td>Supply onsite probe matrices or spin polynomials.</td>
 </tr>
 <tr>
 <td><a href="observables.html#operators-on-general-local-spaces"><code>glc.operator</code></a></td>
@@ -652,8 +660,92 @@
 </tr>
 </tbody>
 </table></div>
+<h2 id="numerical-cluster-sums">Numerical cluster sums</h2>
+<p>Use <code>glc.nlce(m, temperatures=grid, order=n)</code> for an equilibrium calculation. Set <code>ground_state=True</code> in place of the grid for the ground state. By default order counts sites. Use <code>expansion=</code> to choose <a href="nlce.html#choose-what-grows">what grows</a> and <code>symmetry=</code> to specify <a href="nlce.html#inferred-spin-space-rotations">lattice and spin rotations</a>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Request or read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="nlce.html#inspect-the-calculation">Estimate the cost</a></td>
+<td><code>calc.plan()</code> enumerates clusters. After the solve, <code>r.plan.orders</code> reads the recorded counts.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#a-first-calculation">Read a partial sum</a></td>
+<td><code>r.energy.at_order(n)</code> gives one value per temperature. <code>r.energy.increments</code> gives the contributions of individual orders. Use <code>r.energy_per_cell</code> for a cell.</td>
+</tr>
+<tr>
+<td>Thermal quantities</td>
+<td><code>r.heat_capacity()</code>, <code>r.entropy()</code> and <code>r.log_partition()</code> return grids with the same order and temperature axes.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#measurements">Measure a mean or response</a></td>
+<td><code>calc.add_observable(name, op)</code> requests both. Read <code>r.expectation(name)</code> and <code>r.susceptibility(name)</code>. Use <code>calc.add_expectation(name, op)</code> for a mean alone.</td>
+</tr>
+<tr>
+<td>Connected correlations</td>
+<td>Request <code>calc.add_static_structure_factor(probes)</code>. Read <code>r.connected_correlation(a, b, delta)</code>, <code>r.variance(a, momentum=q)</code> or <code>r.covariance(a, b, momentum=q)</code>.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#equilibrium-time-correlations">Equilibrium dynamics</a></td>
+<td>At one temperature use <code>calc.add_time_correlations(probes, times=times, pairs=pairs)</code>. The columns of <code>r.time_correlation(a, b)</code> follow the time grid at zero momentum.</td>
+</tr>
+<tr>
+<td><a href="nlce.html#transform-a-saved-sequence">Transform a sequence</a></td>
+<td>Use <code>r.energy.wynn(cycles=1)</code>, <code>r.energy.euler(start=4)</code> or <code>r.energy.pade(2, 2)</code>. Read <code>.at_order(n)</code> on the transformed grid.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html">Time evolution and dephasing</a></td>
+<td>Start with <code>glc.quench_nlce</code> or <code>glc.diagonal_ensemble_nlce</code> and a product state. Add expectations before running.</td>
+</tr>
+<tr>
+<td><a href="nlce-states.html#ground-state-cuts">Spatial cuts</a></td>
+<td>Pass a calculation without measurements to <code>glc.renyi_entropy</code> for a ground state or <code>glc.log_negativity</code> for a thermal grid.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="experimental-calculations">Experimental calculations</h2>
+<p>These functions live in <code>glc.experimental</code>. Their interfaces and file formats may change. The <a href="results.html#loading-a-result">result guide</a> lists the corresponding readers.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Input and result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="strong-coupling.html"><code>strong_coupling</code></a></td>
+<td>Choose <code>temperatures</code> or <code>betas</code> and a block partition. Add one source for a mean and static susceptibility. On <code>StrongCouplingResult</code>, <code>r.energy().series(index=i)</code> selects one temperature and <code>r.energy().evaluate(1)</code> sums the series at every temperature. The default is per cell.</td>
+</tr>
+<tr>
+<td><a href="classical.html#experimental-vertex-renormalized-series"><code>renormalized_high_temperature</code></a></td>
+<td>Build a classical thermal calculation with vertex renormalization. Use ordinary thermal result methods.</td>
+</tr>
+<tr>
+<td><a href="ground-moments.html"><code>frequency_moments</code></a></td>
+<td>Pass a ground-state calculation, probes and <code>powers</code>. Read <code>frequency_moment</code> or <code>frequency_moment_at</code> on <code>GroundMomentsResult</code>.</td>
+</tr>
+<tr>
+<td><a href="renyi.html"><code>renyi_entropy</code></a></td>
+<td>Pass a ground-state series calculation and cut planes. Read <code>RenyiResult.series(index)</code> for an integer index of at least two.</td>
+</tr>
+<tr>
+<td><a href="renyi.html#thermal-mutual-information"><code>renyi_mutual_information</code></a></td>
+<td>Pass a high-temperature calculation and cut planes. Read <code>ThermalRenyiResult.series(index)</code>.</td>
+</tr>
+<tr>
+<td><a href="experimental.html"><code>coupled</code></a></td>
+<td>Combine one- and two-particle sectors. <code>CoupledResult.spectrum</code> diagonalizes the joint Hamiltonian at a chosen coupling and cutoff.</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="results">Results</h2>
-<p><code>r</code> is a <a href="results.html#the-result-mapping">mapping over the saved data</a>. The following names include properties as well as methods. Check <code>r.describe()</code> before requesting an optional quantity.</p>
+<p>For a standard series, <code>r</code> is a <a href="results.html#the-result-mapping">mapping over the saved data</a>. The following names include properties as well as methods. Check <code>r.describe()</code> before requesting an optional quantity.</p>
 <pre class="text"><code><span class="n">r</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span>
 <span class="n">r</span><span class="o">.</span><span class="n">entropy</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span>
 <span class="n">r</span><span class="o">.</span><span class="n">log_partition</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">per</span><span class="o">=</span><span class="s1">'site'</span><span class="p">)</span></code></pre>
@@ -692,6 +784,10 @@
 <tr>
 <td><code>qfi</code>, <code>qfi_at</code>, <code>quantum_variance</code></td>
 <td><a href="frequency-moments.html#quantum-fisher-information">Fisher information and the separate quantum variance</a></td>
+</tr>
+<tr>
+<td><code>frequency_moment</code>, <code>frequency_moment_at</code></td>
+<td><a href="frequency-moments.html#thermal-series">One spectral moment as a thermal series</a></td>
 </tr>
 <tr>
 <td><code>frequency_moments</code>, <code>frequency_correlation</code></td>
@@ -897,7 +993,7 @@
 </tr>
 <tr>
 <td><code>dense_solver</code></td>
-<td><a href="nlce.html#optional-onemkl-eigensolvers">Thermal NLCE eigensolvers</a> with <code>"auto"</code>, <code>"eigen"</code> or <code>"mkl"</code>.</td>
+<td><a href="nlce.html#optional-onemkl-eigensolvers">Thermal NLCE eigensolvers</a> with <code>"auto"</code>, <code>"cpu"</code>, <code>"eigen"</code>, <code>"mkl"</code> or <a href="nlce.html#optional-cuda-eigensolvers-and-measurements"><code>"cuda"</code></a>.</td>
 </tr>
 <tr>
 <td><code>solver</code></td>
@@ -924,7 +1020,7 @@
 <tbody>
 <tr>
 <td><code>algorithm</code>, <code>backend</code>, <code>arithmetic</code></td>
-<td><a href="references.html#algorithm-and-arithmetic-choices">Expansion and arithmetic choices</a>. The thermal backend selects spin or general local calculations.</td>
+<td><a href="references.html#algorithm-and-arithmetic-choices">Expansion and arithmetic choices</a>. Use <code>"abstract_graphs"</code> for <a href="abstract-graphs.html">graph reuse</a>. The thermal backend selects spin or general local calculations.</td>
 </tr>
 <tr>
 <td><code>axis</code>, <code>normal</code>, <code>embedding</code></td>
@@ -960,7 +1056,7 @@
 </tr>
 <tr>
 <td><code>internal_symmetry</code>, <code>internal</code></td>
-<td>Verify charges, total spin or joint generators in a local-product calculation or inspect the available actions.</td>
+<td><a href="sectors.html#when-a-symmetry-protects-a-pair">Verify charges, total spin or joint generators</a> in a local-product calculation or inspect the available actions.</td>
 </tr>
 <tr>
 <td><code>reference_exchanges</code></td>
@@ -1103,7 +1199,7 @@
 </tr>
 <tr>
 <td><code>x_scale</code>, <code>f_scale</code>, <code>real_tolerance</code>, <code>cancellation_tolerance</code>, <code>residue_tolerance</code></td>
-<td>Pole diagnostics for real-axis tests, close zeros and small residues.</td>
+<td><a href="extrapolation.html#near-cancellation">Pole diagnostics</a> for real-axis tests, close zeros and small residues.</td>
 </tr>
 <tr>
 <td><code>min_fits</code>, <code>min_orders</code>, <code>match_tolerance</code></td>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Python examples · GLC</title>
   <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css?v=fe9097e5">
-  <link rel="stylesheet" href="../assets/site.css?v=88e1dea2">
+  <link rel="stylesheet" href="../assets/site.css?v=784c403b">
   <script src="../assets/site.js?v=26abea50" defer></script>
 </head>
 <body>
@@ -39,13 +39,15 @@
 <p><a href="guide.html">Python guide</a> · <a href="api.html">API index</a> · <a href="migration.html">Native input</a></p>
 <p>Start with the <a download="heisenberg_square.py" href="examples/heisenberg_square.py">square magnet</a> for a neighbor shell, the <a download="neel_square_sites.py" href="examples/neel_square_sites.py">Néel reference</a> for an excitation spectrum or the <a download="custom_unit_cell.py" href="examples/custom_unit_cell.py">mixed-spin cell</a> for exchange tensors and local fields. The <a download="local_ladder.py" href="examples/local_ladder.py">ladder</a> and <a download="alternating_triplets.py" href="examples/alternating_triplets.py">alternating chain</a> group physical spins at expansion time. The <a download="local_matrices.py" href="examples/local_matrices.py">matrix example</a> uses complex hopping without specifying a spin.</p>
 <p>The <a href="pairs.html">pair examples</a> use <code>glc.pairs</code> to read bound-state energies and select weights by probe name.</p>
-<p>After <a href="getting-started.html#install-and-check-the-package">installing GLC</a>, run the scripts from the repository root. Each example has fixed inputs. Change the order, fields or other parameters directly in the script. The second command writes <code>dynamics.json</code> in the working directory.</p>
+<p>After <a href="getting-started.html#install-and-check-the-package">installing GLC</a>, run a downloaded script with <code>python heisenberg_square.py</code> in the directory where you saved it. Each script has fixed inputs. To change the order, fields or other parameters, edit the script.</p>
+<p>From the repository root you can run the same example and try saving and reloading a spectrum.</p>
 <pre class="sh"><code>python<span class="w"> </span>examples/python/heisenberg_square.py
 python<span class="w"> </span>examples/python/tfim_chain_dynamics.py
 python<span class="w"> </span>examples/python/saved_spectrum.py</code></pre>
-<p>The third command reads the previous result and evaluates a new path. For a different input, keep the <a href="results.html#save-the-physical-site-map">site map</a> with a grouped result. Some build a Hamiltonian and some use <code>glc.load_example</code> to read an editable request from the installed package. The <a href="migration.html#edit-and-export-an-input">input guide</a> shows how to modify that request and export it for the CLI.</p>
+<p>The second command writes <code>dynamics.json</code> in the working directory. The third reads it and evaluates a new momentum path. For a different input, keep the <a href="results.html#save-the-physical-site-map">site map</a> with a grouped result.</p>
+<p>Most scripts build a Hamiltonian directly. Others use <code>glc.load_example</code> to read an editable request from the installed package. The <a href="migration.html#edit-and-export-an-input">input guide</a> shows how to modify that request and export it for the CLI.</p>
 <p>The <a download="nlce.py" href="examples/nlce.py">numerical linked-cluster example</a> prints the energy, heat capacity and susceptibility of the square antiferromagnet through four sites. See the <a href="nlce.html">NLCE guide</a> for kagome triangles, other cluster families, planning and ground states.</p>
-<p>The <a download="coupled.py" href="examples/coupled.py">experimental coupled example</a> needs a build with <a href="experimental.html">glc.experimental</a>. It evaluates a joint one- and two-particle Hamiltonian through order eight. The <a download="coupled_kitaev_111.py" href="examples/coupled_kitaev_111.py">Kitaev field scan</a> uses the same experimental solver for the <a href="coupled-kitaev.html">honeycomb comparison</a>.</p>
+<p>The <a download="coupled.py" href="examples/coupled.py">coupled example</a> uses <a href="experimental.html"><code>glc.experimental.coupled</code></a> to evaluate a joint one- and two-particle Hamiltonian through order eight. The <a download="coupled_kitaev_111.py" href="examples/coupled_kitaev_111.py">Kitaev field scan</a> uses the same experimental solver for the <a href="coupled-kitaev.html">honeycomb comparison</a>.</p>
 <h2 id="choosing-a-calculation">Choosing a calculation</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -90,7 +92,7 @@ python<span class="w"> </span>examples/python/saved_spectrum.py</code></pre>
 </tbody>
 </table></div>
 <h2 id="model-scripts">Model scripts</h2>
-<p>The table gives the default requested order. Individual observables can have different <a href="observables.html#normalization-and-known-order">known orders</a>. To save a calculation, add <code>result.save("result.json")</code> after the call that produces <code>result</code>. The last column flags spatial discovery enabled by the script or its input. A dash means the example runs without spglib. For input parameters see the script or the corresponding packaged model.</p>
+<p>The table gives the default requested order. Individual observables can have different <a href="observables.html#normalization-and-known-order">known orders</a>. To save a calculation, add <code>result.save("result.json")</code> after the call that produces <code>result</code>. The last column flags spatial discovery enabled by the script or its input. A dash means the example runs without spglib. For input parameters see the script or the corresponding <a href="https://github.com/jeffrau/glc/tree/main/examples/native">packaged model</a>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -401,7 +403,7 @@ python<span class="w"> </span>examples/python/saved_spectrum.py</code></pre>
 <tr>
 <td><a download="thermal_qfi.py" href="examples/thermal_qfi.py">thermal_qfi.py</a></td>
 <td>Compare <a href="thermal-qfi.html">staggered QFI on the Heisenberg chain</a> at several orders and Padé degrees.</td>
-<td>Writes <code>thermal-qfi.json</code> for the figure script.</td>
+<td>Writes <code>thermal-qfi.json</code> for the <a href="https://github.com/jeffrau/glc/blob/main/docs/python/figures/plot_qfi.py">figure script</a>.</td>
 </tr>
 <tr>
 <td><a download="entropy_exact.py" href="examples/entropy_exact.py">entropy_exact.py</a></td>

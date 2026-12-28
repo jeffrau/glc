@@ -8,10 +8,9 @@ def bilayer(spin=1):
     cell = glc.unit_cell([1, 0], [0, 1])
     a, b = cell.add_site([0, 0, -.25]), cell.add_site([0, 0, .25])
     m = glc.model(cell, spin=spin)
-    m.add_exchange(a, b, [0, 0], 1)
-    for axis in ([1, 0], [0, 1]):
-        for i in (a, b):
-            m.add_exchange(i, i, axis, 1)
+    # Rungs have length 1/2. In-plane neighbours have length 1.
+    m.add_exchange(glc.neighbours(cell), 1)
+    m.add_exchange(glc.neighbours(cell, shell=2), 1)
     return m
 
 
