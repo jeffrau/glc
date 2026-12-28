@@ -190,6 +190,16 @@ device work within the process. CPU workers can continue on other graphs.
   Counts in `cuda_routines` distinguish real and complex spectra
   (`dsyevd_N`, `zheevd_N`) and solves returning eigenvectors
   (`dsyevd_V`, `zheevd_V`).
+* `verified_reorders` counts blocks where cuSOLVER returned nearly
+  degenerate eigenvalues out of order. GLC sorts the eigenvalues and
+  corresponding eigenvector columns together on the host and device.
+  The largest change at any sorted position must be at most 10⁻¹²
+  times the largest absolute eigenvalue. GLC then checks every column
+  of H V − V diag(E) relative to that scale and V† V − I in absolute
+  units. Both column norms must be at most 10⁻¹¹. An unordered spectrum
+  without vectors or a failed check triggers the usual CPU retry in
+  automatic mode and an error in forced CUDA mode. Already ordered
+  results skip these extra products.
 * For projected Gibbs measurements, the eigenvectors stay on the
   device across temperatures. `dgemm_density` and `zgemm_density` form
   one Gibbs matrix per block and temperature. GLC measures the probes

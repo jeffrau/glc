@@ -1,5 +1,6 @@
 #include "nlce_cuda.hpp"
 #ifdef GLC_HAVE_CUDA
+#include "nlce_eigenpairs.hpp"
 #include <cublas_v2.h>
 #include <cuda_runtime_api.h>
 #include <cusolverDn.h>
@@ -166,8 +167,10 @@ struct Layout {
     }
     Size bytes(bool density) const {
         Size extra = plus(scratch, plus(levels, sizeof(int)));
-        if (density)
-            extra = std::max(extra, plus(product(matrix, 2), product(levels, complex ? 2 : 1)));
+        // Validation of unordered eigenpairs reuses the two Gibbs buffers.
+        if (mode == CUSOLVER_EIG_MODE_VECTOR)
+            extra = std::max(
+                extra, plus(product(matrix, 2), density ? product(levels, complex ? 2 : 1) : 0));
         return plus(matrix, extra);
     }
 };
@@ -224,6 +227,36 @@ struct CudaBlock::Impl {
     Impl(const NLCERequest &r, Job &job, int n, bool complex)
         : r(r), job(job), n(n), complex(complex) {}
 
+    template <class T>
+    void reorder(const Layout &plan, const void *matrix, double *levels, T *vectors) {
+        auto multiply = [&](bool gram, const T *v, T *result) {
+            if (!gram) {
+                h.copy(basis.ptr, v, plan.matrix, cudaMemcpyHostToDevice);
+                h.copy(input.ptr, matrix, plan.matrix, cudaMemcpyHostToDevice);
+            }
+            const void *left = gram ? basis.ptr : input.ptr;
+            if constexpr (std::is_same_v<T, double>) {
+                double one = 1, zero = 0;
+                status(h.f.fn_cublasDgemm_v2(h.blas, gram ? CUBLAS_OP_T : CUBLAS_OP_N, CUBLAS_OP_N,
+                                             n, n, n, &one, static_cast<const double *>(left), n,
+                                             static_cast<const double *>(basis.ptr), n, &zero,
+                                             static_cast<double *>(output.ptr), n),
+                       "cuBLAS eigenpair check");
+            } else {
+                cuDoubleComplex one{1, 0}, zero{0, 0};
+                status(h.f.fn_cublasZgemm_v2(h.blas, gram ? CUBLAS_OP_C : CUBLAS_OP_N, CUBLAS_OP_N,
+                                             n, n, n, &one,
+                                             static_cast<const cuDoubleComplex *>(left), n,
+                                             static_cast<const cuDoubleComplex *>(basis.ptr), n,
+                                             &zero, static_cast<cuDoubleComplex *>(output.ptr), n),
+                       "cuBLAS eigenpair check");
+            }
+            h.copy(result, output.ptr, plan.matrix, cudaMemcpyDeviceToHost);
+        };
+        require(verify_reorder(n, levels, vectors, multiply), "unverified device eigenpairs");
+        ++job.cuda_routines["verified_reorders"];
+    }
+
     void diagonalize(const void *matrix, double *levels, void *vectors, bool keep) {
         Layout plan(h, n, complex, vectors);
         admit(r, job, plan.bytes(keep), true);
@@ -245,18 +278,26 @@ struct CudaBlock::Impl {
             status(code, "cuSOLVER convergence");
             h.copy(levels, energies.ptr, plan.levels, cudaMemcpyDeviceToHost);
             finite(levels, n);
-            require(std::is_sorted(levels, levels + n), "unordered device spectrum");
             if (vectors) {
                 // Also retain a host copy for a possible CPU retry of any beta.
                 h.copy(vectors, basis.ptr, plan.matrix, cudaMemcpyDeviceToHost);
                 finite(static_cast<double *>(vectors), plan.matrix / sizeof(double));
             }
         }
-        if (keep) {
+        const bool unordered = !std::is_sorted(levels, levels + n);
+        require(!unordered || vectors, "unordered device spectrum");
+        if (keep || unordered) {
             input.alloc(plan.matrix);
             output.alloc(plan.matrix);
-            weight.alloc(plan.levels * (complex ? 2 : 1));
         }
+        if (unordered) {
+            if (complex)
+                reorder(plan, matrix, levels, static_cast<Z *>(vectors));
+            else
+                reorder(plan, matrix, levels, static_cast<double *>(vectors));
+        }
+        if (keep)
+            weight.alloc(plan.levels * (complex ? 2 : 1));
         ++job.cuda_blocks[n];
         ++job.cuda_routines[complex ? (vectors ? "zheevd_V" : "zheevd_N")
                                     : (vectors ? "dsyevd_V" : "dsyevd_N")];
