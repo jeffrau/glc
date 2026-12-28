@@ -45,12 +45,12 @@
 .report .table-wrap{max-height:none;overflow:auto}.report .table-wrap:has(tbody tr:nth-child(45)){max-height:34em}
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
 </style>
-  <p class="related-collection">Verification · 195 figure samples · 45 outside tolerance</p>
+  <p class="related-collection">Verification · 239 figure samples · 47 outside tolerance</p>
 <figure class="paper-table" id="coverage">
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
-  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#figure-2">Fig. 1(b), left inset · U/t = 2 · Euler on 6 terms</a></td><td>Paired</td><td><a href="#table-2">44</a></td><td>8</td></tr>
+  <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#figure-2">Fig. 1(b), left inset · U/t = 2 · Euler on 6 terms</a></td><td>Paired</td><td><a href="#table-2">88</a></td><td>10</td></tr>
   <tr id="coverage-row-2" data-row="2"><td><a href="#figure-46">Fig. 1(b), left inset · U/t = 4 · Euler on 6 terms</a></td><td>Paired</td><td><a href="#table-46">45</a></td><td>11</td></tr>
   <tr id="coverage-row-3" data-row="3"><td><a href="#figure-91">Fig. 1(b), left inset · U/t = 6 · Euler on 6 terms</a></td><td>Paired</td><td><a href="#table-91">42</a></td><td>8</td></tr>
   <tr id="coverage-row-4" data-row="4"><td><a href="#figure-133">Fig. 1(b), left inset · U/t = 8 · Euler on 6 terms</a></td><td>Paired</td><td><a href="#table-133">64</a></td><td>18</td></tr>
@@ -58,12 +58,16 @@
   <tr id="coverage-row-6" data-row="6"><td><a href="#figure-241">Fig. 1(b), left inset · U/t = 4 · Euler on 5 terms</a></td><td>Estimate</td><td><a href="#table-241">45</a></td><td>—</td></tr>
   <tr id="coverage-row-7" data-row="7"><td><a href="#figure-286">Fig. 1(b), left inset · U/t = 6 · Euler on 5 terms</a></td><td>Estimate</td><td><a href="#table-286">42</a></td><td>—</td></tr>
   <tr id="coverage-row-8" data-row="8"><td><a href="#figure-328">Fig. 1(b), left inset · U/t = 8 · Euler on 5 terms</a></td><td>Estimate</td><td><a href="#table-328">64</a></td><td>—</td></tr>
+  <tr id="coverage-row-9" data-row="9"><td><a href="#figure-436">Fig. 1(b), left inset · U/t = 2 · Adaptive Euler sum</a></td><td>Estimate</td><td><a href="#table-436">88</a></td><td>—</td></tr>
+  <tr id="coverage-row-10" data-row="10"><td><a href="#figure-480">Fig. 1(b), left inset · U/t = 4 · Adaptive Euler sum</a></td><td>Estimate</td><td><a href="#table-480">45</a></td><td>—</td></tr>
+  <tr id="coverage-row-11" data-row="11"><td><a href="#figure-525">Fig. 1(b), left inset · U/t = 6 · Adaptive Euler sum</a></td><td>Estimate</td><td><a href="#table-525">42</a></td><td>—</td></tr>
+  <tr id="coverage-row-12" data-row="12"><td><a href="#figure-567">Fig. 1(b), left inset · U/t = 8 · Adaptive Euler sum</a></td><td>Estimate</td><td><a href="#table-567">64</a></td><td>—</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
     <h2>Fig. 1(b), left inset, p. 3</h2>
-    <p>The six-term sum with fixed binomial weights lies below the drawing band at 45 of 195 coordinates. If the order-eight curve is the penultimate entry of the order-nine transformation, the first transformed term stays at four. This five-term alternative leaves 27 discrepancies. Van Wijngaarden’s form of Euler’s method, the routine eulsum of Numerical Recipes, chooses the weights at each temperature from the size of the terms. Started at the fourth term it agrees at all 195 coordinates, so the authors most likely used it. The graded comparison keeps the fixed weights. The alternative curves carry no additional credit.</p>
-<p>The error allowance is the vector drawing width plus 2 × 10⁻⁹ and a relative 2 × 10⁻¹⁰. The thick order-nine traces and the three-cycle Wynn derivatives of Fig. 4 require the nine-site calculation. Even the half-filled double-occupancy request needs an estimated 28.4 GB against 9 GiB available. Figs. 2–3 and 5–8 also require peak searches, density inversion, double occupancy, spin response, magnetic fields and isentropes with incompletely specified resummation choices. The Fermi-Hubbard curves and statistics differences require fermionic exchange signs on loops. Commuting intersite hard-core operators cannot supply them.</p>    <a href="../data/P0009-findings.json" download>Finding (JSON)</a>
+    <p>Fixed Euler weights give 45 discrepancies among 195 readings at order eight. Keeping just five terms in the Euler tail leaves 27. At order nine, 42 of 44 readings agree. At T/t = 0.96150 and 1.04054 the calculated heat is 0.96825 and 0.93227. The drawing gives 1.02012 ± 0.02915 and 0.97752 ± 0.03517. The adaptive van Wijngaarden rule starts after the three-site sum and agrees at all 239 positions. It changes the averaging depth with the size of each new term. The caption does not settle whether the authors used this rule. Only the fixed six-term comparison counts.</p>
+<p>The allowance is the vector drawing width plus 2 × 10⁻⁹ and a relative 2 × 10⁻¹⁰. The order-nine calculation covers U/t = 2. The other three thick curves each require a separate nine-site spectrum and remain open. The density grid and Wynn derivatives in Fig. 4 require additional chemical potentials. Figs. 2–3 and 5–8 also require peak searches, density inversion, double occupancy, spin response, fields and isentropes. The fermionic curves require exchange signs on loops that the hard-core boson model does not supply.</p>    <a href="../data/P0009-findings.json" download>Finding (JSON)</a>
   </section>
   <nav class="pilot-nav" aria-label="Report sections">
     <a href="#code">Code</a>
@@ -85,21 +89,22 @@
   <text x="225.8" y="229">20</text>
   <path d="M307.119 35v5 M307.119 211v-5" stroke="currentColor"/>
   <text x="307.119" y="229">30</text>
-  <path d="M58 202.643h5 M320 202.643h-5" stroke="currentColor"/>
-  <text x="51" y="207.443" class="ordinate">0</text>
-  <path d="M58 169.809h5 M320 169.809h-5" stroke="currentColor"/>
-  <text x="51" y="174.609" class="ordinate">0.2</text>
-  <path d="M58 136.974h5 M320 136.974h-5" stroke="currentColor"/>
-  <text x="51" y="141.774" class="ordinate">0.4</text>
-  <path d="M58 104.139h5 M320 104.139h-5" stroke="currentColor"/>
-  <text x="51" y="108.939" class="ordinate">0.6</text>
-  <path d="M58 71.304h5 M320 71.304h-5" stroke="currentColor"/>
-  <text x="51" y="76.104" class="ordinate">0.8</text>
-  <path d="M58 38.47h5 M320 38.47h-5" stroke="currentColor"/>
-  <text x="51" y="43.27" class="ordinate">1</text>
+  <path d="M58 202.625h5 M320 202.625h-5" stroke="currentColor"/>
+  <text x="51" y="207.425" class="ordinate">0</text>
+  <path d="M58 163.682h5 M320 163.682h-5" stroke="currentColor"/>
+  <text x="51" y="168.482" class="ordinate">0.25</text>
+  <path d="M58 124.74h5 M320 124.74h-5" stroke="currentColor"/>
+  <text x="51" y="129.54" class="ordinate">0.5</text>
+  <path d="M58 85.797h5 M320 85.797h-5" stroke="currentColor"/>
+  <text x="51" y="90.597" class="ordinate">0.75</text>
+  <path d="M58 46.854h5 M320 46.854h-5" stroke="currentColor"/>
+  <text x="51" y="51.654" class="ordinate">1</text>
   <text x="189" y="254" class="abscissa">Temperature T/t</text>
-  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#161616" stroke-width="1.55" fill="none">
-    <polyline points="70.982,43.721 71.625,49.527 72.339,57.517 73.092,67.068 73.929,77.555 74.838,88.415 75.797,99.279 76.863,109.891 77.989,119.878 79.238,129.306 80.56,137.92 82.027,145.784 83.578,152.9 85.3,159.33 87.12,164.948 89.141,170.005 91.273,174.373 93.645,178.246 96.151,181.618 98.933,184.613 101.874,187.111 105.139,189.357 108.586,191.231 112.417,192.854 116.466,194.289 120.962,195.474 125.714,196.536 130.99,197.41 136.566,198.221 142.758,198.845 149.293,199.409 156.559,199.907 164.237,200.28 172.762,200.656 181.772,200.969 191.777,201.217 202.35,201.405 214.077,201.593 226.483,201.781 240.26,201.903 254.818,202.029 270.985,202.091 288.069,202.154 307.018,202.279 " stroke-linejoin="round" />
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,51.837 71.625,57.346 72.339,64.927 73.092,73.989 73.929,83.939 74.838,94.244 75.797,104.551 76.863,114.62 77.989,124.095 79.238,133.041 80.56,141.214 82.027,148.676 83.578,155.428 85.3,161.528 87.12,166.859 89.141,171.657 91.273,175.802 93.645,179.476 96.151,182.675 98.933,185.517 101.874,187.887 105.139,190.019 108.586,191.796 112.417,193.336 116.466,194.698 120.962,195.822 125.714,196.83 130.99,197.659 136.566,198.429 142.758,199.021 149.293,199.556 156.559,200.029 164.237,200.382 172.762,200.739 181.772,201.036 191.777,201.271 202.35,201.45 214.077,201.628 226.483,201.807 240.26,201.922 254.818,202.042 270.985,202.101 288.069,202.16 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426 427 428 429 430 431 432 433 434 435" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 71.625,50.356 72.339,59.064 73.092,69.25 73.929,80.268 74.838,91.461 75.797,102.479 76.863,113.08 77.989,123.031 79.238,132.271 80.56,140.679 82.027,148.379 83.578,155.193 85.3,161.35 87.12,166.8 89.141,171.598 91.273,175.802 93.645,179.476 96.151,182.675 98.933,185.458 101.874,187.887 105.139,190.019 108.586,191.796 112.417,193.336 116.466,194.698 120.962,195.822 125.714,196.83 130.99,197.659 136.566,198.429 142.758,199.021 149.293,199.556 156.559,200.029 164.237,200.382 172.762,200.739 181.772,201.036 191.777,201.271 202.35,201.45 214.077,201.628 226.483,201.807 240.26,201.922 254.818,202.042 270.985,202.101 288.069,202.16 307.018,202.279 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
   </g>
 </svg>
 <svg viewBox="-20 0 354 265" role="img" aria-label="GLC against Temperature T/t">
@@ -114,31 +119,36 @@
   <text x="225.8" y="229">20</text>
   <path d="M307.119 35v5 M307.119 211v-5" stroke="currentColor"/>
   <text x="307.119" y="229">30</text>
-  <path d="M58 202.643h5 M320 202.643h-5" stroke="currentColor"/>
-  <text x="51" y="207.443" class="ordinate">0</text>
-  <path d="M58 169.809h5 M320 169.809h-5" stroke="currentColor"/>
-  <text x="51" y="174.609" class="ordinate">0.2</text>
-  <path d="M58 136.974h5 M320 136.974h-5" stroke="currentColor"/>
-  <text x="51" y="141.774" class="ordinate">0.4</text>
-  <path d="M58 104.139h5 M320 104.139h-5" stroke="currentColor"/>
-  <text x="51" y="108.939" class="ordinate">0.6</text>
-  <path d="M58 71.304h5 M320 71.304h-5" stroke="currentColor"/>
-  <text x="51" y="76.104" class="ordinate">0.8</text>
-  <path d="M58 38.47h5 M320 38.47h-5" stroke="currentColor"/>
-  <text x="51" y="43.27" class="ordinate">1</text>
+  <path d="M58 202.625h5 M320 202.625h-5" stroke="currentColor"/>
+  <text x="51" y="207.425" class="ordinate">0</text>
+  <path d="M58 163.682h5 M320 163.682h-5" stroke="currentColor"/>
+  <text x="51" y="168.482" class="ordinate">0.25</text>
+  <path d="M58 124.74h5 M320 124.74h-5" stroke="currentColor"/>
+  <text x="51" y="129.54" class="ordinate">0.5</text>
+  <path d="M58 85.797h5 M320 85.797h-5" stroke="currentColor"/>
+  <text x="51" y="90.597" class="ordinate">0.75</text>
+  <path d="M58 46.854h5 M320 46.854h-5" stroke="currentColor"/>
+  <text x="51" y="51.654" class="ordinate">1</text>
   <text x="189" y="254" class="abscissa">Temperature T/t</text>
-  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#161616" stroke-width="1.55" fill="none">
-    <polyline points="70.982,52.967 71.625,58.29 72.339,65.638 73.092,74.124 73.929,83.694 74.838,93.692 75.797,103.511 76.863,113.369 77.989,122.587 79.238,131.48 80.56,139.549 82.027,147.141 83.578,153.871 85.3,160.086 87.12,165.507 89.141,170.443 91.273,174.692 93.645,178.525 96.151,181.798 98.933,184.724 101.874,187.204 105.139,189.408 108.586,191.265 112.417,192.91 116.466,194.292 120.962,195.51 125.714,196.531 130.99,197.428 136.566,198.179 142.758,198.838 149.293,199.387 156.559,199.869 164.237,200.272 172.762,200.624 181.772,200.917 191.777,201.174 202.35,201.388 214.077,201.575 226.483,201.73 240.26,201.866 254.818,201.98 270.985,202.079 288.069,202.161 307.018,202.233 " stroke-linejoin="round" />
+  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,60.61 71.625,65.66 72.339,72.632 73.092,80.684 73.929,89.764 74.838,99.251 75.797,108.567 76.863,117.92 77.989,126.666 79.238,135.104 80.56,142.76 82.027,149.963 83.578,156.349 85.3,162.246 87.12,167.389 89.141,172.073 91.273,176.104 93.645,179.741 96.151,182.846 98.933,185.622 101.874,187.976 105.139,190.067 108.586,191.829 112.417,193.389 116.466,194.7 120.962,195.856 125.714,196.825 130.99,197.677 136.566,198.389 142.758,199.014 149.293,199.535 156.559,199.993 164.237,200.374 172.762,200.708 181.772,200.987 191.777,201.231 202.35,201.433 214.077,201.611 226.483,201.758 240.26,201.888 254.818,201.995 270.985,202.089 288.069,202.167 307.018,202.235 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426 427 428 429 430 431 432 433 434 435" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,51.8 71.625,57.405 72.339,65.217 73.092,74.225 73.929,84.318 74.838,94.773 75.797,104.941 76.863,115.05 77.989,124.415 79.238,133.369 80.56,141.428 82.027,148.957 83.578,155.589 85.3,161.679 87.12,166.965 89.141,171.76 91.273,175.872 93.645,179.57 96.151,182.721 98.933,185.53 101.874,187.908 105.139,190.017 108.586,191.793 112.417,193.363 116.466,194.681 120.962,195.842 125.714,196.815 130.99,197.669 136.566,198.383 142.758,199.01 149.293,199.532 156.559,199.991 164.237,200.373 172.762,200.707 181.772,200.986 191.777,201.23 202.35,201.433 214.077,201.61 226.483,201.758 240.26,201.887 254.818,201.995 270.985,202.089 288.069,202.167 307.018,202.235 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
   </g>
 </svg>
 <svg viewBox="-20 0 354 265" role="img" aria-label="Difference against Temperature T/t">
   <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Heat per site Cᵥ)</text>
   <text x="189" y="18" class="panel-title">(c) Difference</text>
   <polygon points="70.982,106.675 71.625,102.768 72.339,99.292 73.092,97.977 73.929,97.263 74.838,96.733 75.797,96.733 76.863,97.737 77.989,98.459 79.238,99.987 80.56,101.157 82.027,103.007 83.578,104.101 85.3,105.759 87.12,107.045 89.141,108.392 91.273,109.493 93.645,110.663 96.151,111.463 98.933,112.345 101.874,113.181 105.139,113.782 108.586,114.403 112.417,114.977 116.466,115.269 120.962,115.819 125.714,116.003 130.99,116.414 136.566,116.495 142.758,116.895 149.293,116.98 156.559,117.135 164.237,117.357 172.762,117.369 181.772,117.475 191.777,117.616 202.35,117.721 214.077,117.721 226.483,117.721 240.26,117.844 254.818,117.844 270.985,117.967 288.069,117.85 307.018,117.85 307.018,128.15 288.069,128.15 270.985,128.033 254.818,128.156 240.26,128.156 226.483,128.279 214.077,128.279 202.35,128.279 191.777,128.384 181.772,128.525 172.762,128.631 164.237,128.643 156.559,128.865 149.293,129.02 142.758,129.105 136.566,129.505 130.99,129.586 125.714,129.997 120.962,130.181 116.466,130.731 112.417,131.023 108.586,131.597 105.139,132.218 101.874,132.819 98.933,133.655 96.151,134.537 93.645,135.337 91.273,136.507 89.141,137.608 87.12,138.955 85.3,140.241 83.578,141.899 82.027,142.993 80.56,144.843 79.238,146.013 77.989,147.541 76.863,148.263 75.797,149.267 74.838,149.267 73.929,148.737 73.092,148.023 72.339,146.708 71.625,143.232 70.982,139.325 "
-    fill="#d9e3eb" fill-opacity="0.83"/>
+    fill="#482878" fill-opacity="0.12"/>
 <path d="M70.982,106.675 71.625,102.768 72.339,99.292 73.092,97.977 73.929,97.263 74.838,96.733 75.797,96.733 76.863,97.737 77.989,98.459 79.238,99.987 80.56,101.157 82.027,103.007 83.578,104.101 85.3,105.759 87.12,107.045 89.141,108.392 91.273,109.493 93.645,110.663 96.151,111.463 98.933,112.345 101.874,113.181 105.139,113.782 108.586,114.403 112.417,114.977 116.466,115.269 120.962,115.819 125.714,116.003 130.99,116.414 136.566,116.495 142.758,116.895 149.293,116.98 156.559,117.135 164.237,117.357 172.762,117.369 181.772,117.475 191.777,117.616 202.35,117.721 214.077,117.721 226.483,117.721 240.26,117.844 254.818,117.844 270.985,117.967 288.069,117.85 307.018,117.85 " fill="none"
-    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,139.325 71.625,143.232 72.339,146.708 73.092,148.023 73.929,148.737 74.838,149.267 75.797,149.267 76.863,148.263 77.989,147.541 79.238,146.013 80.56,144.843 82.027,142.993 83.578,141.899 85.3,140.241 87.12,138.955 89.141,137.608 91.273,136.507 93.645,135.337 96.151,134.537 98.933,133.655 101.874,132.819 105.139,132.218 108.586,131.597 112.417,131.023 116.466,130.731 120.962,130.181 125.714,129.997 130.99,129.586 136.566,129.505 142.758,129.105 149.293,129.02 156.559,128.865 164.237,128.643 172.762,128.631 181.772,128.525 191.777,128.384 202.35,128.279 214.077,128.279 226.483,128.279 240.26,128.156 254.818,128.156 270.985,128.033 288.069,128.15 307.018,128.15 " fill="none"
-    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,139.325 71.625,143.232 72.339,146.708 73.092,148.023 73.929,148.737 74.838,149.267 75.797,149.267 76.863,148.263 77.989,147.541 79.238,146.013 80.56,144.843 82.027,142.993 83.578,141.899 85.3,140.241 87.12,138.955 89.141,137.608 91.273,136.507 93.645,135.337 96.151,134.537 98.933,133.655 101.874,132.819 105.139,132.218 108.586,131.597 112.417,131.023 116.466,130.731 120.962,130.181 125.714,129.997 130.99,129.586 136.566,129.505 142.758,129.105 149.293,129.02 156.559,128.865 164.237,128.643 172.762,128.631 181.772,128.525 191.777,128.384 202.35,128.279 214.077,128.279 226.483,128.279 240.26,128.156 254.818,128.156 270.985,128.033 288.069,128.15 307.018,128.15 " fill="none"
+    stroke="#482878" stroke-width="0.85" stroke-opacity=".85"/>  <polygon points="70.982,81.966 71.625,73.497 72.339,65.733 73.092,63.227 73.929,62.448 74.838,61.997 75.797,61.997 76.863,65.077 77.989,66.861 79.238,71.081 80.56,73.891 82.027,77.975 83.578,81.154 85.3,84.833 87.12,87.371 89.141,90.874 91.273,93.024 93.645,95.87 96.151,97.627 98.933,99.832 101.874,101.135 105.139,102.728 108.586,104.093 112.417,105.357 116.466,105.999 120.962,107.207 125.714,107.611 130.99,108.516 136.566,108.694 142.758,109.573 149.293,109.762 156.559,110.102 164.237,110.591 172.762,110.617 181.772,110.849 191.777,111.158 202.35,111.391 214.077,111.39 226.483,111.39 240.26,111.661 254.818,111.661 270.985,111.932 288.069,111.674 307.018,111.674 307.018,134.326 288.069,134.326 270.985,134.068 254.818,134.339 240.26,134.339 226.483,134.61 214.077,134.61 202.35,134.609 191.777,134.842 181.772,135.151 172.762,135.383 164.237,135.409 156.559,135.898 149.293,136.238 142.758,136.427 136.566,137.306 130.99,137.484 125.714,138.389 120.962,138.793 116.466,140.001 112.417,140.643 108.586,141.907 105.139,143.272 101.874,144.865 98.933,146.168 96.151,148.373 93.645,150.13 91.273,152.976 89.141,155.126 87.12,158.629 85.3,161.167 83.578,164.846 82.027,168.025 80.56,172.109 79.238,174.919 77.989,179.139 76.863,180.923 75.797,184.003 74.838,184.003 73.929,183.552 73.092,182.773 72.339,180.267 71.625,172.503 70.982,164.034 "
+    fill="#598613" fill-opacity="0.12"/>
+<path d="M70.982,81.966 71.625,73.497 72.339,65.733 73.092,63.227 73.929,62.448 74.838,61.997 75.797,61.997 76.863,65.077 77.989,66.861 79.238,71.081 80.56,73.891 82.027,77.975 83.578,81.154 85.3,84.833 87.12,87.371 89.141,90.874 91.273,93.024 93.645,95.87 96.151,97.627 98.933,99.832 101.874,101.135 105.139,102.728 108.586,104.093 112.417,105.357 116.466,105.999 120.962,107.207 125.714,107.611 130.99,108.516 136.566,108.694 142.758,109.573 149.293,109.762 156.559,110.102 164.237,110.591 172.762,110.617 181.772,110.849 191.777,111.158 202.35,111.391 214.077,111.39 226.483,111.39 240.26,111.661 254.818,111.661 270.985,111.932 288.069,111.674 307.018,111.674 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,164.034 71.625,172.503 72.339,180.267 73.092,182.773 73.929,183.552 74.838,184.003 75.797,184.003 76.863,180.923 77.989,179.139 79.238,174.919 80.56,172.109 82.027,168.025 83.578,164.846 85.3,161.167 87.12,158.629 89.141,155.126 91.273,152.976 93.645,150.13 96.151,148.373 98.933,146.168 101.874,144.865 105.139,143.272 108.586,141.907 112.417,140.643 116.466,140.001 120.962,138.793 125.714,138.389 130.99,137.484 136.566,137.306 142.758,136.427 149.293,136.238 156.559,135.898 164.237,135.409 172.762,135.383 181.772,135.151 191.777,134.842 202.35,134.609 214.077,134.61 226.483,134.61 240.26,134.339 254.818,134.339 270.985,134.068 288.069,134.326 307.018,134.326 " fill="none"
+    stroke="#598613" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
   <path d="M63.163 35v5 M63.163 211v-5" stroke="currentColor"/>
   <text x="63.163" y="229">0</text>
   <path d="M144.482 35v5 M144.482 211v-5" stroke="currentColor"/>
@@ -158,13 +168,17 @@
   <path d="M58 52.62h5 M320 52.62h-5" stroke="currentColor"/>
   <text x="51" y="57.42" class="ordinate">0.05</text>
   <text x="189" y="254" class="abscissa">Temperature T/t</text>
-<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#161616" stroke-width="1.55" fill="none">
-    <polyline points="70.982,202.279 71.625,198.13 72.339,192.625 73.092,183.501 73.929,175.631 74.838,168.244 75.797,159.289 76.863,152.814 77.989,146.231 79.238,141.641 80.56,136.969 82.027,134.632 83.578,131.324 85.3,129.483 87.12,127.79 89.141,126.755 91.273,125.731 93.645,125.393 96.151,124.548 98.933,123.946 101.874,123.801 105.139,123.437 108.586,123.293 112.417,123.477 116.466,123.022 120.962,123.311 125.714,122.957 130.99,123.16 136.566,122.636 142.758,122.939 149.293,122.813 156.559,122.677 164.237,122.927 172.762,122.722 181.772,122.552 191.777,122.63 202.35,122.852 214.077,122.843 226.483,122.565 240.26,122.685 254.818,122.58 270.985,122.892 288.069,123.061 307.018,122.603 " stroke-linejoin="round" />
-  </g>
-  <path aria-label="8 outside allowance" d="M70.982,202.279m-2,-2l4,4m-4,0l4,-4M71.625,198.13m-2,-2l4,4m-4,0l4,-4M72.339,192.625m-2,-2l4,4m-4,0l4,-4M73.092,183.501m-2,-2l4,4m-4,0l4,-4M73.929,175.631m-2,-2l4,4m-4,0l4,-4M74.838,168.244m-2,-2l4,4m-4,0l4,-4M75.797,159.289m-2,-2l4,4m-4,0l4,-4M76.863,152.814m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45" stroke="#482878" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="202.279" r="1.45" fill="#482878" stroke="none"/><circle cx="71.625" cy="198.13" r="1.45" fill="#482878" stroke="none"/><circle cx="72.339" cy="192.625" r="1.45" fill="#482878" stroke="none"/><circle cx="73.092" cy="183.501" r="1.45" fill="#482878" stroke="none"/><circle cx="73.929" cy="175.631" r="1.45" fill="#482878" stroke="none"/><circle cx="74.838" cy="168.244" r="1.45" fill="#482878" stroke="none"/><circle cx="75.797" cy="159.289" r="1.45" fill="#482878" stroke="none"/><circle cx="76.863" cy="152.814" r="1.45" fill="#482878" stroke="none"/><circle cx="77.989" cy="146.231" r="1.45" fill="#482878" stroke="none"/><circle cx="79.238" cy="141.641" r="1.45" fill="#482878" stroke="none"/><circle cx="80.56" cy="136.969" r="1.45" fill="#482878" stroke="none"/><circle cx="82.027" cy="134.632" r="1.45" fill="#482878" stroke="none"/><circle cx="83.578" cy="131.324" r="1.45" fill="#482878" stroke="none"/><circle cx="85.3" cy="129.483" r="1.45" fill="#482878" stroke="none"/><circle cx="87.12" cy="127.79" r="1.45" fill="#482878" stroke="none"/><circle cx="89.141" cy="126.755" r="1.45" fill="#482878" stroke="none"/><circle cx="91.273" cy="125.731" r="1.45" fill="#482878" stroke="none"/><circle cx="93.645" cy="125.393" r="1.45" fill="#482878" stroke="none"/><circle cx="96.151" cy="124.548" r="1.45" fill="#482878" stroke="none"/><circle cx="98.933" cy="123.946" r="1.45" fill="#482878" stroke="none"/><circle cx="101.874" cy="123.801" r="1.45" fill="#482878" stroke="none"/><circle cx="105.139" cy="123.437" r="1.45" fill="#482878" stroke="none"/><circle cx="108.586" cy="123.293" r="1.45" fill="#482878" stroke="none"/><circle cx="112.417" cy="123.477" r="1.45" fill="#482878" stroke="none"/><circle cx="116.466" cy="123.022" r="1.45" fill="#482878" stroke="none"/><circle cx="120.962" cy="123.311" r="1.45" fill="#482878" stroke="none"/><circle cx="125.714" cy="122.957" r="1.45" fill="#482878" stroke="none"/><circle cx="130.99" cy="123.16" r="1.45" fill="#482878" stroke="none"/><circle cx="136.566" cy="122.636" r="1.45" fill="#482878" stroke="none"/><circle cx="142.758" cy="122.939" r="1.45" fill="#482878" stroke="none"/><circle cx="149.293" cy="122.813" r="1.45" fill="#482878" stroke="none"/><circle cx="156.559" cy="122.677" r="1.45" fill="#482878" stroke="none"/><circle cx="164.237" cy="122.927" r="1.45" fill="#482878" stroke="none"/><circle cx="172.762" cy="122.722" r="1.45" fill="#482878" stroke="none"/><circle cx="181.772" cy="122.552" r="1.45" fill="#482878" stroke="none"/><circle cx="191.777" cy="122.63" r="1.45" fill="#482878" stroke="none"/><circle cx="202.35" cy="122.852" r="1.45" fill="#482878" stroke="none"/><circle cx="214.077" cy="122.843" r="1.45" fill="#482878" stroke="none"/><circle cx="226.483" cy="122.565" r="1.45" fill="#482878" stroke="none"/><circle cx="240.26" cy="122.685" r="1.45" fill="#482878" stroke="none"/><circle cx="254.818" cy="122.58" r="1.45" fill="#482878" stroke="none"/><circle cx="270.985" cy="122.892" r="1.45" fill="#482878" stroke="none"/><circle cx="288.069" cy="123.061" r="1.45" fill="#482878" stroke="none"/><circle cx="307.018" cy="122.603" r="1.45" fill="#482878" stroke="none"/>  </g>
+  <g data-lines="392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426 427 428 429 430 431 432 433 434 435" stroke="#598613" stroke-width="1.55" fill="none">
+<circle cx="70.982" cy="196.012" r="1.45" fill="#598613" stroke="none"/><circle cx="71.625" cy="186.696" r="1.45" fill="#598613" stroke="none"/><circle cx="72.339" cy="178.6" r="1.45" fill="#598613" stroke="none"/><circle cx="73.092" cy="167.956" r="1.45" fill="#598613" stroke="none"/><circle cx="73.929" cy="159.603" r="1.45" fill="#598613" stroke="none"/><circle cx="74.838" cy="152.927" r="1.45" fill="#598613" stroke="none"/><circle cx="75.797" cy="145.252" r="1.45" fill="#598613" stroke="none"/><circle cx="76.863" cy="140.801" r="1.45" fill="#598613" stroke="none"/><circle cx="77.989" cy="135.505" r="1.45" fill="#598613" stroke="none"/><circle cx="79.238" cy="132.925" r="1.45" fill="#598613" stroke="none"/><circle cx="80.56" cy="129.773" r="1.45" fill="#598613" stroke="none"/><circle cx="82.027" cy="128.226" r="1.45" fill="#598613" stroke="none"/><circle cx="83.578" cy="126.578" r="1.45" fill="#598613" stroke="none"/><circle cx="85.3" cy="125.97" r="1.45" fill="#598613" stroke="none"/><circle cx="87.12" cy="124.497" r="1.45" fill="#598613" stroke="none"/><circle cx="89.141" cy="124.462" r="1.45" fill="#598613" stroke="none"/><circle cx="91.273" cy="123.631" r="1.45" fill="#598613" stroke="none"/><circle cx="93.645" cy="123.851" r="1.45" fill="#598613" stroke="none"/><circle cx="96.151" cy="123.41" r="1.45" fill="#598613" stroke="none"/><circle cx="98.933" cy="123.65" r="1.45" fill="#598613" stroke="none"/><circle cx="101.874" cy="123.189" r="1.45" fill="#598613" stroke="none"/><circle cx="105.139" cy="122.991" r="1.45" fill="#598613" stroke="none"/><circle cx="108.586" cy="122.966" r="1.45" fill="#598613" stroke="none"/><circle cx="112.417" cy="123.239" r="1.45" fill="#598613" stroke="none"/><circle cx="116.466" cy="122.848" r="1.45" fill="#598613" stroke="none"/><circle cx="120.962" cy="123.185" r="1.45" fill="#598613" stroke="none"/><circle cx="125.714" cy="122.865" r="1.45" fill="#598613" stroke="none"/><circle cx="130.99" cy="123.092" r="1.45" fill="#598613" stroke="none"/><circle cx="136.566" cy="122.587" r="1.45" fill="#598613" stroke="none"/><circle cx="142.758" cy="122.903" r="1.45" fill="#598613" stroke="none"/><circle cx="149.293" cy="122.787" r="1.45" fill="#598613" stroke="none"/><circle cx="156.559" cy="122.658" r="1.45" fill="#598613" stroke="none"/><circle cx="164.237" cy="122.913" r="1.45" fill="#598613" stroke="none"/><circle cx="172.762" cy="122.712" r="1.45" fill="#598613" stroke="none"/><circle cx="181.772" cy="122.545" r="1.45" fill="#598613" stroke="none"/><circle cx="191.777" cy="122.625" r="1.45" fill="#598613" stroke="none"/><circle cx="202.35" cy="122.849" r="1.45" fill="#598613" stroke="none"/><circle cx="214.077" cy="122.84" r="1.45" fill="#598613" stroke="none"/><circle cx="226.483" cy="122.563" r="1.45" fill="#598613" stroke="none"/><circle cx="240.26" cy="122.683" r="1.45" fill="#598613" stroke="none"/><circle cx="254.818" cy="122.579" r="1.45" fill="#598613" stroke="none"/><circle cx="270.985" cy="122.891" r="1.45" fill="#598613" stroke="none"/><circle cx="288.069" cy="123.06" r="1.45" fill="#598613" stroke="none"/><circle cx="307.018" cy="122.603" r="1.45" fill="#598613" stroke="none"/>  </g>
+  <path aria-label="10 outside allowance" d="M70.982,202.279m-2,-2l4,4m-4,0l4,-4M71.625,198.13m-2,-2l4,4m-4,0l4,-4M72.339,192.625m-2,-2l4,4m-4,0l4,-4M73.092,183.501m-2,-2l4,4m-4,0l4,-4M73.929,175.631m-2,-2l4,4m-4,0l4,-4M74.838,168.244m-2,-2l4,4m-4,0l4,-4M75.797,159.289m-2,-2l4,4m-4,0l4,-4M76.863,152.814m-2,-2l4,4m-4,0l4,-4M70.982,196.012m-2,-2l4,4m-4,0l4,-4M71.625,186.696m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
 </svg>
 </div>
-  <figcaption>Fig. 1(b), left inset · U/t = 2 · Euler on 6 terms, Order 8. Comparison allowance on the difference plot (±0.003575 to ±0.01866). Red crosses mark points outside the allowance.</figcaption>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#482878" stroke-width="1.55" /></svg>Order 8</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#598613" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Order 9</span>
+</div>
+  <figcaption>Fig. 1(b), left inset · U/t = 2 · Euler on 6 terms. Comparison allowance on the difference plot (±0.003575 to ±0.04334). Red crosses mark points outside the allowance.</figcaption>
 </figure>
 <figure class="paper-figure" id="figure-46">
   <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Temperature T/t">
@@ -663,6 +677,243 @@
 </div>
   <figcaption>Fig. 1(b), left inset · U/t = 8 · Euler on 5 terms, Order 8.</figcaption>
 </figure>
+<figure class="paper-figure" id="figure-436">
+  <div class="paper-panels" style="--panels:2"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M63.163 35v5 M63.163 211v-5" stroke="currentColor"/>
+  <text x="63.163" y="229">0</text>
+  <path d="M144.482 35v5 M144.482 211v-5" stroke="currentColor"/>
+  <text x="144.482" y="229">10</text>
+  <path d="M225.8 35v5 M225.8 211v-5" stroke="currentColor"/>
+  <text x="225.8" y="229">20</text>
+  <path d="M307.119 35v5 M307.119 211v-5" stroke="currentColor"/>
+  <text x="307.119" y="229">30</text>
+  <path d="M58 202.625h5 M320 202.625h-5" stroke="currentColor"/>
+  <text x="51" y="207.425" class="ordinate">0</text>
+  <path d="M58 163.682h5 M320 163.682h-5" stroke="currentColor"/>
+  <text x="51" y="168.482" class="ordinate">0.25</text>
+  <path d="M58 124.74h5 M320 124.74h-5" stroke="currentColor"/>
+  <text x="51" y="129.54" class="ordinate">0.5</text>
+  <path d="M58 85.797h5 M320 85.797h-5" stroke="currentColor"/>
+  <text x="51" y="90.597" class="ordinate">0.75</text>
+  <path d="M58 46.854h5 M320 46.854h-5" stroke="currentColor"/>
+  <text x="51" y="51.654" class="ordinate">1</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="436 437 438 439 440 441 442 443 444 445 446 447 448 449 450 451 452 453 454 455 456 457 458 459 460 461 462 463 464 465 466 467 468 469 470 471 472 473 474 475 476 477 478 479" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,51.837 71.625,57.346 72.339,64.927 73.092,73.989 73.929,83.939 74.838,94.244 75.797,104.551 76.863,114.62 77.989,124.095 79.238,133.041 80.56,141.214 82.027,148.676 83.578,155.428 85.3,161.528 87.12,166.859 89.141,171.657 91.273,175.802 93.645,179.476 96.151,182.675 98.933,185.517 101.874,187.887 105.139,190.019 108.586,191.796 112.417,193.336 116.466,194.698 120.962,195.822 125.714,196.83 130.99,197.659 136.566,198.429 142.758,199.021 149.293,199.556 156.559,200.029 164.237,200.382 172.762,200.739 181.772,201.036 191.777,201.271 202.35,201.45 214.077,201.628 226.483,201.807 240.26,201.922 254.818,202.042 270.985,202.101 288.069,202.16 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="631 632 633 634 635 636 637 638 639 640 641 642 643 644 645 646 647 648 649 650 651 652 653 654 655 656 657 658 659 660 661 662 663 664 665 666 667 668 669 670 671 672 673 674" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 71.625,50.356 72.339,59.064 73.092,69.25 73.929,80.268 74.838,91.461 75.797,102.479 76.863,113.08 77.989,123.031 79.238,132.271 80.56,140.679 82.027,148.379 83.578,155.193 85.3,161.35 87.12,166.8 89.141,171.598 91.273,175.802 93.645,179.476 96.151,182.675 98.933,185.458 101.874,187.887 105.139,190.019 108.586,191.796 112.417,193.336 116.466,194.698 120.962,195.822 125.714,196.83 130.99,197.659 136.566,198.429 142.758,199.021 149.293,199.556 156.559,200.029 164.237,200.382 172.762,200.739 181.772,201.036 191.777,201.271 202.35,201.45 214.077,201.628 226.483,201.807 240.26,201.922 254.818,202.042 270.985,202.101 288.069,202.16 307.018,202.279 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Estimate against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(b) Estimate</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M63.163 35v5 M63.163 211v-5" stroke="currentColor"/>
+  <text x="63.163" y="229">0</text>
+  <path d="M144.482 35v5 M144.482 211v-5" stroke="currentColor"/>
+  <text x="144.482" y="229">10</text>
+  <path d="M225.8 35v5 M225.8 211v-5" stroke="currentColor"/>
+  <text x="225.8" y="229">20</text>
+  <path d="M307.119 35v5 M307.119 211v-5" stroke="currentColor"/>
+  <text x="307.119" y="229">30</text>
+  <path d="M58 202.625h5 M320 202.625h-5" stroke="currentColor"/>
+  <text x="51" y="207.425" class="ordinate">0</text>
+  <path d="M58 163.682h5 M320 163.682h-5" stroke="currentColor"/>
+  <text x="51" y="168.482" class="ordinate">0.25</text>
+  <path d="M58 124.74h5 M320 124.74h-5" stroke="currentColor"/>
+  <text x="51" y="129.54" class="ordinate">0.5</text>
+  <path d="M58 85.797h5 M320 85.797h-5" stroke="currentColor"/>
+  <text x="51" y="90.597" class="ordinate">0.75</text>
+  <path d="M58 46.854h5 M320 46.854h-5" stroke="currentColor"/>
+  <text x="51" y="51.654" class="ordinate">1</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="436 437 438 439 440 441 442 443 444 445 446 447 448 449 450 451 452 453 454 455 456 457 458 459 460 461 462 463 464 465 466 467 468 469 470 471 472 473 474 475 476 477 478 479" stroke="#482878" stroke-width="1.55" fill="none">
+    <polyline points="70.982,51.87 71.625,57.326 72.339,65.028 73.092,73.968 73.929,84.028 74.838,94.477 75.797,104.658 76.863,114.794 77.989,124.19 79.238,133.178 80.56,141.269 82.027,148.828 83.578,155.485 85.3,161.597 87.12,166.902 89.141,171.711 91.273,175.834 93.645,179.542 96.151,182.699 98.933,185.514 101.874,187.896 105.139,190.009 108.586,191.786 112.417,193.358 116.466,194.678 120.962,195.84 125.714,196.813 130.99,197.668 136.566,198.382 142.758,199.009 149.293,199.532 156.559,199.99 164.237,200.373 172.762,200.707 181.772,200.986 191.777,201.23 202.35,201.433 214.077,201.61 226.483,201.758 240.26,201.887 254.818,201.995 270.985,202.089 288.069,202.167 307.018,202.235 " stroke-linejoin="round" />
+  </g>
+  <g data-lines="631 632 633 634 635 636 637 638 639 640 641 642 643 644 645 646 647 648 649 650 651 652 653 654 655 656 657 658 659 660 661 662 663 664 665 666 667 668 669 670 671 672 673 674" stroke="#598613" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.807 71.625,50.321 72.339,59.189 73.092,69.242 73.929,80.341 74.838,91.682 75.797,102.578 76.863,113.29 77.989,123.116 79.238,132.431 80.56,140.753 82.027,148.479 83.578,155.25 85.3,161.442 87.12,166.799 89.141,171.644 91.273,175.791 93.645,179.514 96.151,182.681 98.933,185.503 101.874,187.889 105.139,190.004 108.586,191.783 112.417,193.356 116.466,194.676 120.962,195.839 125.714,196.812 130.99,197.668 136.566,198.382 142.758,199.009 149.293,199.532 156.559,199.99 164.237,200.372 172.762,200.707 181.772,200.986 191.777,201.23 202.35,201.433 214.077,201.61 226.483,201.758 240.26,201.887 254.818,201.995 270.985,202.089 288.069,202.167 307.018,202.235 " stroke-linejoin="round" stroke-dasharray="7 3.5"/>
+  </g>
+</svg>
+</div>
+  <div class="paper-legend">    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#482878" stroke-width="1.55" /></svg>Order 8</span>
+    <span><svg viewBox="0 0 32 10" aria-hidden="true"><path d="M0 5H32" stroke="#598613" stroke-width="1.55" stroke-dasharray="7 3.5"/></svg>Order 9</span>
+</div>
+  <figcaption>Fig. 1(b), left inset · U/t = 2 · Adaptive Euler sum.</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-480">
+  <div class="paper-panels" style="--panels:2"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M63.79 35v5 M63.79 211v-5" stroke="currentColor"/>
+  <text x="63.79" y="229">0</text>
+  <path d="M144.899 35v5 M144.899 211v-5" stroke="currentColor"/>
+  <text x="144.899" y="229">10</text>
+  <path d="M226.009 35v5 M226.009 211v-5" stroke="currentColor"/>
+  <text x="226.009" y="229">20</text>
+  <path d="M307.118 35v5 M307.118 211v-5" stroke="currentColor"/>
+  <text x="307.118" y="229">30</text>
+  <path d="M58 202.925h5 M320 202.925h-5" stroke="currentColor"/>
+  <text x="51" y="207.725" class="ordinate">0</text>
+  <path d="M58 164.073h5 M320 164.073h-5" stroke="currentColor"/>
+  <text x="51" y="168.873" class="ordinate">0.2</text>
+  <path d="M58 125.221h5 M320 125.221h-5" stroke="currentColor"/>
+  <text x="51" y="130.021" class="ordinate">0.4</text>
+  <path d="M58 86.369h5 M320 86.369h-5" stroke="currentColor"/>
+  <text x="51" y="91.169" class="ordinate">0.6</text>
+  <path d="M58 47.517h5 M320 47.517h-5" stroke="currentColor"/>
+  <text x="51" y="52.317" class="ordinate">0.8</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="480 481 482 483 484 485 486 487 488 489 490 491 492 493 494 495 496 497 498 499 500 501 502 503 504 505 506 507 508 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 524" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.76 71.589,51.072 72.23,54.987 72.942,63.848 73.693,72.639 74.528,81.282 75.434,89.627 76.392,97.754 77.454,105.659 78.578,113.341 79.824,120.801 81.142,128.038 82.606,134.982 84.152,141.704 85.87,147.981 87.685,153.965 89.701,159.431 91.828,164.528 94.193,169.107 96.693,173.319 99.468,177.012 102.401,180.408 105.658,183.363 109.096,186.022 112.917,188.313 116.956,190.307 121.44,192.08 126.18,193.63 131.443,194.886 137.004,196.069 143.18,197.029 149.698,197.915 156.945,198.653 164.604,199.243 173.107,199.762 182.094,200.277 192.073,200.648 202.619,201.015 214.316,201.238 226.69,201.534 240.431,201.757 254.952,201.905 271.078,202.049 288.118,202.198 307.018,202.272 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Estimate against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(b) Estimate</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M63.79 35v5 M63.79 211v-5" stroke="currentColor"/>
+  <text x="63.79" y="229">0</text>
+  <path d="M144.899 35v5 M144.899 211v-5" stroke="currentColor"/>
+  <text x="144.899" y="229">10</text>
+  <path d="M226.009 35v5 M226.009 211v-5" stroke="currentColor"/>
+  <text x="226.009" y="229">20</text>
+  <path d="M307.118 35v5 M307.118 211v-5" stroke="currentColor"/>
+  <text x="307.118" y="229">30</text>
+  <path d="M58 202.925h5 M320 202.925h-5" stroke="currentColor"/>
+  <text x="51" y="207.725" class="ordinate">0</text>
+  <path d="M58 164.073h5 M320 164.073h-5" stroke="currentColor"/>
+  <text x="51" y="168.873" class="ordinate">0.2</text>
+  <path d="M58 125.221h5 M320 125.221h-5" stroke="currentColor"/>
+  <text x="51" y="130.021" class="ordinate">0.4</text>
+  <path d="M58 86.369h5 M320 86.369h-5" stroke="currentColor"/>
+  <text x="51" y="91.169" class="ordinate">0.6</text>
+  <path d="M58 47.517h5 M320 47.517h-5" stroke="currentColor"/>
+  <text x="51" y="52.317" class="ordinate">0.8</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="480 481 482 483 484 485 486 487 488 489 490 491 492 493 494 495 496 497 498 499 500 501 502 503 504 505 506 507 508 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 524" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 71.589,51.157 72.23,54.993 72.942,63.944 73.693,72.615 74.528,81.321 75.434,89.779 76.392,97.792 77.454,105.782 78.578,113.368 79.824,120.921 81.142,128.066 82.606,135.12 84.152,141.695 85.87,148.077 87.685,153.987 89.701,159.527 91.828,164.502 94.193,169.166 96.693,173.287 99.468,177.082 102.401,180.388 105.658,183.394 109.096,185.979 112.917,188.309 116.956,190.297 121.44,192.073 126.18,193.578 131.443,194.914 137.004,196.041 143.18,197.037 149.698,197.873 156.945,198.611 164.604,199.229 173.107,199.772 182.094,200.226 192.073,200.624 202.619,200.957 214.316,201.248 226.69,201.492 240.431,201.704 254.952,201.882 271.078,202.037 288.118,202.166 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 1(b), left inset · U/t = 4 · Adaptive Euler sum, Order 8.</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-525">
+  <div class="paper-panels" style="--panels:2"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M61.754 35v5 M61.754 211v-5" stroke="currentColor"/>
+  <text x="61.754" y="229">0</text>
+  <path d="M143.542 35v5 M143.542 211v-5" stroke="currentColor"/>
+  <text x="143.542" y="229">10</text>
+  <path d="M225.331 35v5 M225.331 211v-5" stroke="currentColor"/>
+  <text x="225.331" y="229">20</text>
+  <path d="M307.119 35v5 M307.119 211v-5" stroke="currentColor"/>
+  <text x="307.119" y="229">30</text>
+  <path d="M58 203.724h5 M320 203.724h-5" stroke="currentColor"/>
+  <text x="51" y="208.524" class="ordinate">0</text>
+  <path d="M58 171.671h5 M320 171.671h-5" stroke="currentColor"/>
+  <text x="51" y="176.471" class="ordinate">0.1</text>
+  <path d="M58 139.619h5 M320 139.619h-5" stroke="currentColor"/>
+  <text x="51" y="144.419" class="ordinate">0.2</text>
+  <path d="M58 107.566h5 M320 107.566h-5" stroke="currentColor"/>
+  <text x="51" y="112.366" class="ordinate">0.3</text>
+  <path d="M58 75.514h5 M320 75.514h-5" stroke="currentColor"/>
+  <text x="51" y="80.314" class="ordinate">0.4</text>
+  <path d="M58 43.461h5 M320 43.461h-5" stroke="currentColor"/>
+  <text x="51" y="48.261" class="ordinate">0.5</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="525 526 527 528 529 530 531 532 533 534 535 536 537 538 539 540 541 542 543 544 545 546 547 548 549 550 551 552 553 554 555 556 557 558 559 560 561 562 563 564 565 566" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 71.74,48.596 72.582,52.866 73.495,56.885 74.461,60.905 75.533,65.297 76.665,70.166 77.922,75.776 79.251,81.991 80.727,89.057 82.286,96.373 84.018,104.051 85.849,112.095 87.881,120.017 90.026,127.94 92.411,135.495 94.932,142.805 97.73,149.632 100.688,155.848 103.972,161.696 107.439,166.816 111.292,171.57 115.365,175.711 119.887,179.492 124.666,182.783 129.973,185.585 135.581,188.142 141.809,190.338 148.381,192.167 155.689,193.874 163.411,195.213 171.986,196.431 181.048,197.526 191.111,198.382 201.745,199.233 213.54,199.845 226.018,200.456 239.874,200.94 254.516,201.307 270.777,201.673 287.96,202.041 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Estimate against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(b) Estimate</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M61.754 35v5 M61.754 211v-5" stroke="currentColor"/>
+  <text x="61.754" y="229">0</text>
+  <path d="M143.542 35v5 M143.542 211v-5" stroke="currentColor"/>
+  <text x="143.542" y="229">10</text>
+  <path d="M225.331 35v5 M225.331 211v-5" stroke="currentColor"/>
+  <text x="225.331" y="229">20</text>
+  <path d="M307.119 35v5 M307.119 211v-5" stroke="currentColor"/>
+  <text x="307.119" y="229">30</text>
+  <path d="M58 203.724h5 M320 203.724h-5" stroke="currentColor"/>
+  <text x="51" y="208.524" class="ordinate">0</text>
+  <path d="M58 171.671h5 M320 171.671h-5" stroke="currentColor"/>
+  <text x="51" y="176.471" class="ordinate">0.1</text>
+  <path d="M58 139.619h5 M320 139.619h-5" stroke="currentColor"/>
+  <text x="51" y="144.419" class="ordinate">0.2</text>
+  <path d="M58 107.566h5 M320 107.566h-5" stroke="currentColor"/>
+  <text x="51" y="112.366" class="ordinate">0.3</text>
+  <path d="M58 75.514h5 M320 75.514h-5" stroke="currentColor"/>
+  <text x="51" y="80.314" class="ordinate">0.4</text>
+  <path d="M58 43.461h5 M320 43.461h-5" stroke="currentColor"/>
+  <text x="51" y="48.261" class="ordinate">0.5</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="525 526 527 528 529 530 531 532 533 534 535 536 537 538 539 540 541 542 543 544 545 546 547 548 549 550 551 552 553 554 555 556 557 558 559 560 561 562 563 564 565 566" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.776 71.74,48.619 72.582,52.947 73.495,56.979 74.461,60.959 75.533,65.373 76.665,70.208 77.922,75.82 79.251,81.977 80.727,89.133 82.286,96.386 84.018,104.216 85.849,112.068 87.881,120.16 90.026,127.924 92.411,135.631 94.932,142.784 97.73,149.659 100.688,155.877 103.972,161.701 107.439,166.846 111.292,171.593 115.365,175.725 119.887,179.479 124.666,182.707 129.973,185.61 135.581,188.084 141.809,190.292 148.381,192.158 155.689,193.817 163.411,195.214 171.986,196.448 181.048,197.484 191.111,198.397 201.745,199.161 213.54,199.832 226.018,200.393 239.874,200.885 254.516,201.296 270.777,201.656 287.96,201.956 307.018,202.218 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 1(b), left inset · U/t = 6 · Adaptive Euler sum, Order 8.</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-567">
+  <div class="paper-panels" style="--panels:2"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M69.444 35v5 M69.444 211v-5" stroke="currentColor"/>
+  <text x="69.444" y="229">0</text>
+  <path d="M148.668 35v5 M148.668 211v-5" stroke="currentColor"/>
+  <text x="148.668" y="229">10</text>
+  <path d="M227.892 35v5 M227.892 211v-5" stroke="currentColor"/>
+  <text x="227.892" y="229">20</text>
+  <path d="M307.116 35v5 M307.116 211v-5" stroke="currentColor"/>
+  <text x="307.116" y="229">30</text>
+  <path d="M58 204.197h5 M320 204.197h-5" stroke="currentColor"/>
+  <text x="51" y="208.997" class="ordinate">0</text>
+  <path d="M58 144.24h5 M320 144.24h-5" stroke="currentColor"/>
+  <text x="51" y="149.04" class="ordinate">0.2</text>
+  <path d="M58 84.282h5 M320 84.282h-5" stroke="currentColor"/>
+  <text x="51" y="89.082" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="567 568 569 570 571 572 573 574 575 576 577 578 579 580 581 582 583 584 585 586 587 588 589 590 591 592 593 594 595 596 597 598 599 600 601 602 603 604 605 606 607 608 609 610 611 612 613 614 615 616 617 618 619 620 621 622 623 624 625 626 627 628 629 630" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,103.106 71.108,102.425 71.249,92.847 71.397,80.196 71.562,67.431 71.736,56.715 71.93,48.847 72.134,44.745 72.361,43.721 72.601,47.594 72.867,54.317 73.148,62.642 73.461,72.329 73.791,81.564 74.158,89.997 74.545,97.293 74.975,103.106 75.43,105.617 75.935,107.666 76.468,108.347 77.061,105.955 77.687,104.588 78.383,101.395 79.116,99.003 79.932,96.383 80.817,93.762 81.752,91.365 82.79,89.654 83.888,88.859 85.105,88.973 86.392,90.341 87.822,92.847 89.333,96.612 91.01,101.286 92.783,106.871 94.752,113.027 96.83,119.75 99.14,126.588 101.581,133.545 104.292,140.382 107.157,146.991 110.338,153.147 113.696,158.961 117.429,164.322 121.374,169.22 125.754,173.665 130.383,177.539 135.524,181.075 140.956,184.153 146.989,186.888 153.355,189.286 160.434,191.334 167.914,193.159 176.22,194.755 184.998,196.123 194.745,197.261 205.046,198.291 216.471,199.087 228.557,199.882 241.979,200.454 256.162,201.026 271.913,201.479 288.557,201.936 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Estimate against Temperature T/t">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Heat per site Cᵥ</text>
+  <text x="189" y="18" class="panel-title">(b) Estimate</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M69.444 35v5 M69.444 211v-5" stroke="currentColor"/>
+  <text x="69.444" y="229">0</text>
+  <path d="M148.668 35v5 M148.668 211v-5" stroke="currentColor"/>
+  <text x="148.668" y="229">10</text>
+  <path d="M227.892 35v5 M227.892 211v-5" stroke="currentColor"/>
+  <text x="227.892" y="229">20</text>
+  <path d="M307.116 35v5 M307.116 211v-5" stroke="currentColor"/>
+  <text x="307.116" y="229">30</text>
+  <path d="M58 204.197h5 M320 204.197h-5" stroke="currentColor"/>
+  <text x="51" y="208.997" class="ordinate">0</text>
+  <path d="M58 144.24h5 M320 144.24h-5" stroke="currentColor"/>
+  <text x="51" y="149.04" class="ordinate">0.2</text>
+  <path d="M58 84.282h5 M320 84.282h-5" stroke="currentColor"/>
+  <text x="51" y="89.082" class="ordinate">0.4</text>
+  <text x="189" y="254" class="abscissa">Temperature T/t</text>
+  <g data-lines="567 568 569 570 571 572 573 574 575 576 577 578 579 580 581 582 583 584 585 586 587 588 589 590 591 592 593 594 595 596 597 598 599 600 601 602 603 604 605 606 607 608 609 610 611 612 613 614 615 616 617 618 619 620 621 622 623 624 625 626 627 628 629 630" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,103.168 71.108,102.458 71.249,92.681 71.397,80.124 71.562,67.317 71.736,56.663 71.93,48.802 72.134,44.783 72.361,43.79 72.601,47.616 72.867,54.351 73.148,62.573 73.461,72.417 73.791,81.495 74.158,90.022 74.545,97.288 74.975,103.113 75.43,105.616 75.935,107.684 76.468,108.301 77.061,105.948 77.687,104.602 78.383,101.385 79.116,99.042 79.932,96.347 80.817,93.668 81.752,91.375 82.79,89.647 83.888,88.813 85.105,89.018 86.392,90.361 87.822,92.939 89.333,96.577 91.01,101.341 92.783,106.833 94.752,113.126 96.83,119.718 99.14,126.692 101.581,133.543 104.292,140.447 107.157,146.938 110.338,153.24 113.696,158.97 117.429,164.389 121.374,169.206 125.754,173.662 130.383,177.553 135.524,181.099 140.956,184.156 146.989,186.91 153.355,189.258 160.434,191.359 167.914,193.14 176.22,194.721 184.998,196.054 194.745,197.233 205.046,198.223 216.471,199.095 228.557,199.826 241.979,200.468 256.162,201.006 271.913,201.477 288.557,201.87 307.018,202.215 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 1(b), left inset · U/t = 8 · Adaptive Euler sum, Order 8.</figcaption>
+</figure>
 <figure class="paper-table" id="table-197">
   <figcaption>Fig. 1(b), left inset · U/t = 2 · Euler on 5 terms.</figcaption>
   <div class="table-wrap"><table aria-label="Fig. 1(b), left inset · U/t = 2 · Euler on 5 terms">
@@ -882,6 +1133,269 @@
   <tr id="table-328-row-391" data-row="391"><td>8</td><td>29.987616367826</td><td>0.0063974826783275</td><td>0.006612493975646634</td><td>2.1501 × 10<sup>−4</sup></td><td></td></tr>
 </tbody></table></div>
 </figure>
+<figure class="paper-table" id="table-436">
+  <figcaption>Fig. 1(b), left inset · U/t = 2 · Adaptive Euler sum.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(b), left inset · U/t = 2 · Adaptive Euler sum">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Temperature T/t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th></tr></thead>
+  <tbody>  <tr id="table-436-row-436" data-row="436"><td>8</td><td>0.96149700493448</td><td>0.96801538185768</td><td>0.9678008862735423</td><td>−2.145 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-437" data-row="437"><td>8</td><td>1.0405362733908</td><td>0.93264882262324</td><td>0.9327748044800777</td><td>1.2598 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-438" data-row="438"><td>8</td><td>1.1283132472041</td><td>0.88398042615572</td><td>0.8833303043458165</td><td>−6.5012 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-439" data-row="439"><td>8</td><td>1.2209494780893</td><td>0.82580707277942</td><td>0.8259365876971375</td><td>1.2951 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-440" data-row="440"><td>8</td><td>1.3239418339766</td><td>0.76192675204452</td><td>0.7613576634494614</td><td>−5.6909 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-441" data-row="441"><td>8</td><td>1.435626174699</td><td>0.6957747366254</td><td>0.6942800168902231</td><td>−0.0014947</td><td></td></tr>
+  <tr id="table-436-row-442" data-row="442"><td>8</td><td>1.5536409392199</td><td>0.62960497359155</td><td>0.628915301602171</td><td>−6.8967 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-443" data-row="443"><td>8</td><td>1.6846972551485</td><td>0.56496150542367</td><td>0.5638504893276408</td><td>−0.001111</td><td></td></tr>
+  <tr id="table-436-row-444" data-row="444"><td>8</td><td>1.8231920059283</td><td>0.50413488364664</td><td>0.5035305180334366</td><td>−6.0437 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-445" data-row="445"><td>8</td><td>1.976798202055</td><td>0.44670582086268</td><td>0.44582687887515837</td><td>−8.7894 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-446" data-row="446"><td>8</td><td>2.1393058416318</td><td>0.39423943484496</td><td>0.3938836001179552</td><td>−3.5583 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-447" data-row="447"><td>8</td><td>2.3197655187496</td><td>0.34633418581043</td><td>0.34535893713964505</td><td>−9.7525 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-448" data-row="448"><td>8</td><td>2.5104676442532</td><td>0.30299007375909</td><td>0.3026221697581819</td><td>−3.679 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-449" data-row="449"><td>8</td><td>2.7222364206854</td><td>0.26382552497444</td><td>0.26338333762644733</td><td>−4.4219 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-450" data-row="450"><td>8</td><td>2.9460161871869</td><td>0.2296047961154</td><td>0.22933204052074968</td><td>−2.7276 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-451" data-row="451"><td>8</td><td>3.1945345640367</td><td>0.19880048309007</td><td>0.19845825265132472</td><td>−3.4223 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-452" data-row="452"><td>8</td><td>3.4568107024919</td><td>0.17219459017208</td><td>0.17198816359649083</td><td>−2.0643 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-453" data-row="453"><td>8</td><td>3.7484075985922</td><td>0.14860579175659</td><td>0.14818403088548435</td><td>−4.2176 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-454" data-row="454"><td>8</td><td>4.0565665037164</td><td>0.12806958307303</td><td>0.12791704952639593</td><td>−1.5253 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-455" data-row="455"><td>8</td><td>4.3987427186011</td><td>0.10982281668844</td><td>0.109845728125665</td><td>2.2911 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-456" data-row="456"><td>8</td><td>4.7603523637142</td><td>0.094610892421058</td><td>0.09455450501545316</td><td>−5.6387 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-457" data-row="457"><td>8</td><td>5.1619086226677</td><td>0.08092748147149</td><td>0.08099167441800233</td><td>6.4193 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-458" data-row="458"><td>8</td><td>5.585725248249</td><td>0.069514655980236</td><td>0.06958168501120388</td><td>6.7029 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-459" data-row="459"><td>8</td><td>6.0569052708301</td><td>0.059627016129032</td><td>0.05948875384039213</td><td>−1.3826 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-460" data-row="460"><td>8</td><td>6.5548283151142</td><td>0.050886315879145</td><td>0.051017746818368515</td><td>1.3143 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-461" data-row="461"><td>8</td><td>7.1077358885584</td><td>0.043670801269309</td><td>0.04355674197046572</td><td>−1.1406 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-462" data-row="462"><td>8</td><td>7.6920450915837</td><td>0.037201795703657</td><td>0.03731053736457441</td><td>1.0874 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-463" data-row="463"><td>8</td><td>8.3409022800183</td><td>0.031877511287482</td><td>0.031821001537237215</td><td>−5.651 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-464" data-row="464"><td>8</td><td>9.0266130109761</td><td>0.02693369136188</td><td>0.027233998531366082</td><td>3.0031 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-465" data-row="465"><td>8</td><td>9.7880467609937</td><td>0.023135701811676</td><td>0.023209365296576703</td><td>7.3663 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-466" data-row="466"><td>8</td><td>10.591660262752</td><td>0.019700429137323</td><td>0.019855068590603</td><td>1.5464 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-467" data-row="467"><td>8</td><td>11.485145583061</td><td>0.016665587020104</td><td>0.01691136388749926</td><td>2.4578 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-468" data-row="468"><td>8</td><td>12.429310696606</td><td>0.01439389233587</td><td>0.014457743606923222</td><td>6.3851 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-469" data-row="469"><td>8</td><td>13.477699031577</td><td>0.012103340810995</td><td>0.012309432581658059</td><td>2.0609 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-470" data-row="470"><td>8</td><td>14.585708997922</td><td>0.010195472228532</td><td>0.01051985490298186</td><td>3.2438 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-471" data-row="471"><td>8</td><td>15.816076477446</td><td>0.0086869249772826</td><td>0.008953915223998828</td><td>2.6699 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-472" data-row="472"><td>8</td><td>17.116276595517</td><td>0.0075422038278051</td><td>0.007650317663022069</td><td>1.0811 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-473" data-row="473"><td>8</td><td>18.558344206137</td><td>0.0063974826783275</td><td>0.006511345409073623</td><td>1.1386 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-474" data-row="474"><td>8</td><td>20.083979300431</td><td>0.00525165230293</td><td>0.005562356228322819</td><td>3.107 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-475" data-row="475"><td>8</td><td>21.778149600565</td><td>0.0045073617105856</td><td>0.0047325931978153</td><td>2.2523 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-476" data-row="476"><td>8</td><td>23.568408960633</td><td>0.0037431050516806</td><td>0.004042337912526719</td><td>2.9923 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-477" data-row="477"><td>8</td><td>25.556505935104</td><td>0.0033615313351881</td><td>0.0034389277069037647</td><td>7.7396 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-478" data-row="478"><td>8</td><td>27.657442414622</td><td>0.0029799576186956</td><td>0.002937057436256564</td><td>−4.29 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-479" data-row="479"><td>8</td><td>29.987616367826</td><td>0.0022168101857105</td><td>0.0024989007623774677</td><td>2.8209 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-631" data-row="631"><td>9</td><td>0.96149700493448</td><td>1.0201179417736</td><td>1.0195642267917189</td><td>−5.5371 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-632" data-row="632"><td>9</td><td>1.0405362733908</td><td>0.97751922954055</td><td>0.9777469250565607</td><td>2.277 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-633" data-row="633"><td>9</td><td>1.1283132472041</td><td>0.92161757084848</td><td>0.9208148818639701</td><td>−8.0269 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-634" data-row="634"><td>9</td><td>1.2209494780893</td><td>0.85622870286234</td><td>0.8562808115183247</td><td>5.2109 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-635" data-row="635"><td>9</td><td>1.3239418339766</td><td>0.7854978028453</td><td>0.7850268898315063</td><td>−4.7091 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-636" data-row="636"><td>9</td><td>1.435626174699</td><td>0.71363882006758</td><td>0.7122198417800424</td><td>−0.001419</td><td></td></tr>
+  <tr id="table-436-row-637" data-row="637"><td>9</td><td>1.5536409392199</td><td>0.64290792005054</td><td>0.6422713093319803</td><td>−6.3661 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-638" data-row="638"><td>9</td><td>1.6846972551485</td><td>0.57484803604895</td><td>0.5735006603931988</td><td>−0.0013474</td><td></td></tr>
+  <tr id="table-436-row-639" data-row="639"><td>9</td><td>1.8231920059283</td><td>0.51096771531406</td><td>0.5104230164626137</td><td>−5.447 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-640" data-row="640"><td>9</td><td>1.976798202055</td><td>0.45164964078828</td><td>0.45062481182234915</td><td>−0.0010248</td><td></td></tr>
+  <tr id="table-436-row-641" data-row="641"><td>9</td><td>2.1393058416318</td><td>0.39767359829339</td><td>0.39720077502864687</td><td>−4.7282 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-642" data-row="642"><td>9</td><td>2.3197655187496</td><td>0.34824205439289</td><td>0.3476000061757391</td><td>−6.4205 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-643" data-row="643"><td>9</td><td>2.5104676442532</td><td>0.30449862101034</td><td>0.3041327339539555</td><td>−3.6589 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-644" data-row="644"><td>9</td><td>2.7222364206854</td><td>0.26497024612392</td><td>0.2643807206318076</td><td>−5.8953 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-645" data-row="645"><td>9</td><td>2.9460161871869</td><td>0.22998636983189</td><td>0.2299912202002171</td><td>4.8504 × 10<sup>−6</sup></td><td></td></tr>
+  <tr id="table-436-row-646" data-row="646"><td>9</td><td>3.1945345640367</td><td>0.19918205680656</td><td>0.19888584438339324</td><td>−2.9621 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-647" data-row="647"><td>9</td><td>3.4568107024919</td><td>0.17219459017208</td><td>0.17226666599114807</td><td>7.2076 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-648" data-row="648"><td>9</td><td>3.7484075985922</td><td>0.14860579175659</td><td>0.14836226186066187</td><td>−2.4353 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-649" data-row="649"><td>9</td><td>4.0565665037164</td><td>0.12806958307303</td><td>0.12803174522522623</td><td>−3.7838 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-650" data-row="650"><td>9</td><td>4.3987427186011</td><td>0.11020439040493</td><td>0.10991838112721111</td><td>−2.8601 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-651" data-row="651"><td>9</td><td>4.7603523637142</td><td>0.094610892421058</td><td>0.09460085563003022</td><td>−1.0037 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-652" data-row="652"><td>9</td><td>5.1619086226677</td><td>0.08092748147149</td><td>0.08102080913618717</td><td>9.3328 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-653" data-row="653"><td>9</td><td>5.585725248249</td><td>0.069514655980236</td><td>0.06960016210617687</td><td>8.5506 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-654" data-row="654"><td>9</td><td>6.0569052708301</td><td>0.059627016129032</td><td>0.059500301634757835</td><td>−1.2671 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-655" data-row="655"><td>9</td><td>6.5548283151142</td><td>0.050886315879145</td><td>0.05102503118082124</td><td>1.3872 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-656" data-row="656"><td>9</td><td>7.1077358885584</td><td>0.043670801269309</td><td>0.04356127532266184</td><td>−1.0953 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-657" data-row="657"><td>9</td><td>7.6920450915837</td><td>0.037201795703657</td><td>0.03731338685043472</td><td>1.1159 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-658" data-row="658"><td>9</td><td>8.3409022800183</td><td>0.031877511287482</td><td>0.031822769315965664</td><td>−5.4742 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-659" data-row="659"><td>9</td><td>9.0266130109761</td><td>0.02693369136188</td><td>0.027235106764487798</td><td>3.0142 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-660" data-row="660"><td>9</td><td>9.7880467609937</td><td>0.023135701811676</td><td>0.023210051250266487</td><td>7.4349 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-661" data-row="661"><td>9</td><td>10.591660262752</td><td>0.019700429137323</td><td>0.01985549805296915</td><td>1.5507 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-662" data-row="662"><td>9</td><td>11.485145583061</td><td>0.016665587020104</td><td>0.01691162925724461</td><td>2.4604 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-663" data-row="663"><td>9</td><td>12.429310696606</td><td>0.01439389233587</td><td>0.014457909420610385</td><td>6.4017 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-664" data-row="664"><td>9</td><td>13.477699031577</td><td>0.012103340810995</td><td>0.012309534919303908</td><td>2.0619 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-665" data-row="665"><td>9</td><td>14.585708997922</td><td>0.010195472228532</td><td>0.010519918781128118</td><td>3.2445 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-666" data-row="666"><td>9</td><td>15.816076477446</td><td>0.0086869249772826</td><td>0.008953954611930515</td><td>2.6703 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-667" data-row="667"><td>9</td><td>17.116276595517</td><td>0.0075422038278051</td><td>0.007650342230654056</td><td>1.0814 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-668" data-row="668"><td>9</td><td>18.558344206137</td><td>0.0063974826783275</td><td>0.006511360556444834</td><td>1.1388 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-669" data-row="669"><td>9</td><td>20.083979300431</td><td>0.00525165230293</td><td>0.005562365671130632</td><td>3.1071 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-670" data-row="670"><td>9</td><td>21.778149600565</td><td>0.0045073617105856</td><td>0.0047325990137751205</td><td>2.2524 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-671" data-row="671"><td>9</td><td>23.568408960633</td><td>0.0037431050516806</td><td>0.004042341536794135</td><td>2.9924 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-436-row-672" data-row="672"><td>9</td><td>25.556505935104</td><td>0.0033615313351881</td><td>0.0034389299383641913</td><td>7.7399 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-673" data-row="673"><td>9</td><td>27.657442414622</td><td>0.0029799576186956</td><td>0.0029370588263822692</td><td>−4.2899 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-436-row-674" data-row="674"><td>9</td><td>29.987616367826</td><td>0.0022168101857105</td><td>0.002498901618545558</td><td>2.8209 × 10<sup>−4</sup></td><td></td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-480">
+  <figcaption>Fig. 1(b), left inset · U/t = 4 · Adaptive Euler sum.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(b), left inset · U/t = 4 · Adaptive Euler sum">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Temperature T/t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th></tr></thead>
+  <tbody>  <tr id="table-480-row-480" data-row="480"><td>8</td><td>0.88670003185344</td><td>0.81933695798785</td><td>0.8195404858762116</td><td>2.0353 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-481" data-row="481"><td>8</td><td>0.96149700493448</td><td>0.78169981329509</td><td>0.781259346837792</td><td>−4.4047 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-482" data-row="482"><td>8</td><td>1.0405362733908</td><td>0.76154517832803</td><td>0.7615144257680081</td><td>−3.0753 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-483" data-row="483"><td>8</td><td>1.1283132472041</td><td>0.71592937159246</td><td>0.715434918870107</td><td>−4.9445 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-484" data-row="484"><td>8</td><td>1.2209494780893</td><td>0.67067739095865</td><td>0.6707981825291682</td><td>1.2079 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-485" data-row="485"><td>8</td><td>1.3239418339766</td><td>0.62618744853192</td><td>0.6259851716694996</td><td>−2.0228 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-486" data-row="486"><td>8</td><td>1.435626174699</td><td>0.58322601942299</td><td>0.5824444644135883</td><td>−7.8156 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-487" data-row="487"><td>8</td><td>1.5536409392199</td><td>0.5413904546229</td><td>0.5411946763231554</td><td>−1.9578 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-488" data-row="488"><td>8</td><td>1.6846972551485</td><td>0.50069961097228</td><td>0.5000681572797931</td><td>−6.3145 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-489" data-row="489"><td>8</td><td>1.8231920059283</td><td>0.46115459769707</td><td>0.4610149135672348</td><td>−1.3968 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-490" data-row="490"><td>8</td><td>1.976798202055</td><td>0.42275319634541</td><td>0.42213680894619504</td><td>−6.1639 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-491" data-row="491"><td>8</td><td>2.1393058416318</td><td>0.38549762536915</td><td>0.3853521169138341</td><td>−1.4551 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-492" data-row="492"><td>8</td><td>2.3197655187496</td><td>0.34975060164414</td><td>0.34904235225359526</td><td>−7.0825 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-493" data-row="493"><td>8</td><td>2.5104676442532</td><td>0.31514718984268</td><td>0.31519702735710287</td><td>4.9838 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-494" data-row="494"><td>8</td><td>2.7222364206854</td><td>0.28283543879203</td><td>0.2823411163777648</td><td>−4.9432 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-495" data-row="495"><td>8</td><td>2.9460161871869</td><td>0.2520311257667</td><td>0.25192019198575344</td><td>−1.1093 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-496" data-row="496"><td>8</td><td>3.1945345640367</td><td>0.22389782875681</td><td>0.22339956315380288</td><td>−4.9827 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-497" data-row="497"><td>8</td><td>3.4568107024919</td><td>0.19765576194059</td><td>0.19778906842307936</td><td>1.3331 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-498" data-row="498"><td>8</td><td>3.7484075985922</td><td>0.17408471113982</td><td>0.17378184365586535</td><td>−3.0287 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-499" data-row="499"><td>8</td><td>4.0565665037164</td><td>0.15240378130679</td><td>0.15257110634974078</td><td>1.6733 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-500" data-row="500"><td>8</td><td>4.3987427186011</td><td>0.13339386748921</td><td>0.13303059994284291</td><td>−3.6327 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-501" data-row="501"><td>8</td><td>4.7603523637142</td><td>0.11591135776352</td><td>0.11601464003963827</td><td>1.0328 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-502" data-row="502"><td>8</td><td>5.1619086226677</td><td>0.10069943349614</td><td>0.10053929488132601</td><td>−1.6014 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-503" data-row="503"><td>8</td><td>5.585725248249</td><td>0.087014913320649</td><td>0.08723321732051621</td><td>2.183 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-504" data-row="504"><td>8</td><td>6.0569052708301</td><td>0.075220514112903</td><td>0.0752386293818389</td><td>1.8115 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-505" data-row="505"><td>8</td><td>6.5548283151142</td><td>0.064952409771126</td><td>0.0650053381349986</td><td>5.2928 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-506" data-row="506"><td>8</td><td>7.1077358885584</td><td>0.055829026578827</td><td>0.05586412682915127</td><td>3.51 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-507" data-row="507"><td>8</td><td>7.6920450915837</td><td>0.047850364536006</td><td>0.04811757685839056</td><td>2.6721 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-508" data-row="508"><td>8</td><td>8.3409022800183</td><td>0.041381358970354</td><td>0.041237958311711995</td><td>−1.434 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-509" data-row="509"><td>8</td><td>9.0266130109761</td><td>0.035293927121194</td><td>0.03543752341911875</td><td>1.436 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-510" data-row="510"><td>8</td><td>9.7880467609937</td><td>0.030350107195592</td><td>0.03030892233902093</td><td>−4.1185 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-511" data-row="511"><td>8</td><td>10.591660262752</td><td>0.025788970212403</td><td>0.02600622539601936</td><td>2.1726 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-512" data-row="512"><td>8</td><td>11.485145583061</td><td>0.021989871436278</td><td>0.02220885321552299</td><td>2.1898 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-513" data-row="513"><td>8</td><td>12.429310696606</td><td>0.018955029319059</td><td>0.019028337312704792</td><td>7.3308 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-514" data-row="514"><td>8</td><td>13.477699031577</td><td>0.016284013303612</td><td>0.016232058273089208</td><td>−5.1955 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-515" data-row="515"><td>8</td><td>14.585708997922</td><td>0.013630744902885</td><td>0.013894463015607502</td><td>2.6372 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-516" data-row="516"><td>8</td><td>15.816076477446</td><td>0.011721767094502</td><td>0.01184281472474165</td><td>1.2105 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-517" data-row="517"><td>8</td><td>17.116276595517</td><td>0.0098316461267601</td><td>0.01013046891079717</td><td>2.9882 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-518" data-row="518"><td>8</td><td>18.558344206137</td><td>0.0086869249772826</td><td>0.008631077964560627</td><td>−5.5847 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-519" data-row="519"><td>8</td><td>20.083979300431</td><td>0.0071606301113125</td><td>0.0073794403400977565</td><td>2.1881 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-520" data-row="520"><td>8</td><td>21.778149600565</td><td>0.006014799735915</td><td>0.0062832992297727356</td><td>2.685 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-521" data-row="521"><td>8</td><td>23.568408960633</td><td>0.00525165230293</td><td>0.005370203716567442</td><td>1.1855 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-522" data-row="522"><td>8</td><td>25.556505935104</td><td>0.0045073617105856</td><td>0.004571060079038249</td><td>6.3698 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-480-row-523" data-row="523"><td>8</td><td>27.657442414622</td><td>0.0037431050516806</td><td>0.0039057320442112075</td><td>1.6263 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-480-row-524" data-row="524"><td>8</td><td>29.987616367826</td><td>0.0033615313351881</td><td>0.0033243770757214897</td><td>−3.7154 × 10<sup>−5</sup></td><td></td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-525">
+  <figcaption>Fig. 1(b), left inset · U/t = 6 · Adaptive Euler sum.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(b), left inset · U/t = 6 · Adaptive Euler sum">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Temperature T/t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th></tr></thead>
+  <tbody>  <tr id="table-525-row-525" data-row="525"><td>8</td><td>1.1283132472041</td><td>0.49919106372104</td><td>0.49901935931450114</td><td>−1.717 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-526" data-row="526"><td>8</td><td>1.2209494780893</td><td>0.48398024867958</td><td>0.4839074982367036</td><td>−7.275 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-527" data-row="527"><td>8</td><td>1.3239418339766</td><td>0.47065955460586</td><td>0.4704060761991137</td><td>−2.5348 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-528" data-row="528"><td>8</td><td>1.435626174699</td><td>0.45811864635393</td><td>0.4578258452216423</td><td>−2.928 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-529" data-row="529"><td>8</td><td>1.5536409392199</td><td>0.44557884732792</td><td>0.4454101368313116</td><td>−1.6871 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-530" data-row="530"><td>8</td><td>1.6846972551485</td><td>0.43187657953771</td><td>0.43163913746893257</td><td>−2.3744 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-531" data-row="531"><td>8</td><td>1.8231920059283</td><td>0.41668351211097</td><td>0.4165539427347773</td><td>−1.2957 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-532" data-row="532"><td>8</td><td>1.976798202055</td><td>0.39918214554464</td><td>0.39904445876393724</td><td>−1.3769 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-533" data-row="533"><td>8</td><td>2.1393058416318</td><td>0.37979176723648</td><td>0.3798350602782009</td><td>4.3293 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-534" data-row="534"><td>8</td><td>2.3197655187496</td><td>0.35774590207576</td><td>0.35750897029931433</td><td>−2.3693 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-535" data-row="535"><td>8</td><td>2.5104676442532</td><td>0.33492136031917</td><td>0.33488026780911306</td><td>−4.1093 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-536" data-row="536"><td>8</td><td>2.7222364206854</td><td>0.31096762657599</td><td>0.3104519888076277</td><td>−5.1564 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-537" data-row="537"><td>8</td><td>2.9460161871869</td><td>0.28587028090925</td><td>0.2859544387382843</td><td>8.4158 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-538" data-row="538"><td>8</td><td>3.1945345640367</td><td>0.261154508959</td><td>0.26071085592799487</td><td>−4.4365 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-539" data-row="539"><td>8</td><td>3.4568107024919</td><td>0.23643762778283</td><td>0.23648566934775922</td><td>4.8042 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-540" data-row="540"><td>8</td><td>3.7484075985922</td><td>0.21286768620797</td><td>0.21244135691143634</td><td>−4.2633 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-541" data-row="541"><td>8</td><td>4.0565665037164</td><td>0.19005867361427</td><td>0.19012444313895935</td><td>6.577 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-542" data-row="542"><td>8</td><td>4.3987427186011</td><td>0.16876042672365</td><td>0.16867507833715076</td><td>−8.5348 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-543" data-row="543"><td>8</td><td>4.7603523637142</td><td>0.14936893918957</td><td>0.14927772829768135</td><td>−9.1211 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-544" data-row="544"><td>8</td><td>5.1619086226677</td><td>0.13112217280497</td><td>0.1311072651054271</td><td>−1.4908 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-545" data-row="545"><td>8</td><td>5.585725248249</td><td>0.11514821033053</td><td>0.11505484139388389</td><td>−9.3369 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-546" data-row="546"><td>8</td><td>6.0569052708301</td><td>0.10031785977965</td><td>0.100244875391052</td><td>−7.2984 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-547" data-row="547"><td>8</td><td>6.5548283151142</td><td>0.087396487037142</td><td>0.0873550801508586</td><td>−4.1407 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-548" data-row="548"><td>8</td><td>7.1077358885584</td><td>0.075602087829395</td><td>0.0756427035450756</td><td>4.0616 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-549" data-row="549"><td>8</td><td>7.6920450915837</td><td>0.065333983487619</td><td>0.06557089046796401</td><td>2.3691 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-550" data-row="550"><td>8</td><td>8.3409022800183</td><td>0.056592174011812</td><td>0.056513631172187107</td><td>−7.8543 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-551" data-row="551"><td>8</td><td>9.0266130109761</td><td>0.048614621194911</td><td>0.04879483147692934</td><td>1.8021 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-552" data-row="552"><td>8</td><td>9.7880467609937</td><td>0.041762932686846</td><td>0.04190730727799189</td><td>1.4437 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-553" data-row="553"><td>8</td><td>10.591660262752</td><td>0.036057074554179</td><td>0.03608349840974008</td><td>2.6424 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-554" data-row="554"><td>8</td><td>11.485145583061</td><td>0.030731680912085</td><td>0.030909204673745975</td><td>1.7752 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-555" data-row="555"><td>8</td><td>12.429310696606</td><td>0.026552117645388</td><td>0.02655057234197812</td><td>−1.5453 × 10<sup>−6</sup></td><td></td></tr>
+  <tr id="table-525-row-556" data-row="556"><td>8</td><td>13.477699031577</td><td>0.022754128095184</td><td>0.02269977467826675</td><td>−5.4353 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-557" data-row="557"><td>8</td><td>14.585708997922</td><td>0.019336603035552</td><td>0.01946718499689748</td><td>1.3058 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-558" data-row="558"><td>8</td><td>15.816076477446</td><td>0.016665587020104</td><td>0.016619926446001326</td><td>−4.5661 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-559" data-row="559"><td>8</td><td>17.116276595517</td><td>0.014012318619377</td><td>0.014236321287503078</td><td>2.24 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-560" data-row="560"><td>8</td><td>18.558344206137</td><td>0.012103340810995</td><td>0.012143750841098961</td><td>4.041 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-561" data-row="561"><td>8</td><td>20.083979300431</td><td>0.010195472228532</td><td>0.01039308600032921</td><td>1.9761 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-562" data-row="562"><td>8</td><td>21.778149600565</td><td>0.0086869249772826</td><td>0.008857027026165944</td><td>1.701 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-563" data-row="563"><td>8</td><td>23.568408960633</td><td>0.0075422038278051</td><td>0.007575417580982314</td><td>3.3214 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-564" data-row="564"><td>8</td><td>25.556505935104</td><td>0.0063974826783275</td><td>0.006452214234070626</td><td>5.4732 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-525-row-565" data-row="565"><td>8</td><td>27.657442414622</td><td>0.00525165230293</td><td>0.005515996521484922</td><td>2.6434 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-525-row-566" data-row="566"><td>8</td><td>29.987616367826</td><td>0.0045073617105856</td><td>0.004697128337388809</td><td>1.8977 × 10<sup>−4</sup></td><td></td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table" id="table-567">
+  <figcaption>Fig. 1(b), left inset · U/t = 8 · Adaptive Euler sum.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 1(b), left inset · U/t = 8 · Adaptive Euler sum">
+  <thead><tr><th scope="col">Sites</th><th scope="col">Temperature T/t</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th></tr></thead>
+  <tbody>  <tr id="table-567-row-567" data-row="567"><td>8</td><td>0.19418491471716</td><td>0.33721080261813</td><td>0.33700227657705906</td><td>−2.0853 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-568" data-row="568"><td>8</td><td>0.21014776590206</td><td>0.33948249730236</td><td>0.33937154918055157</td><td>−1.1095 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-569" data-row="569"><td>8</td><td>0.2278752929631</td><td>0.37143153147717</td><td>0.3719861729548448</td><td>5.5464 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-570" data-row="570"><td>8</td><td>0.24660764091908</td><td>0.41362981315311</td><td>0.4138709768272051</td><td>2.4116 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-571" data-row="571"><td>8</td><td>0.26741005934332</td><td>0.45621077777147</td><td>0.45659046749308274</td><td>3.7969 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-572" data-row="572"><td>8</td><td>0.28939317198365</td><td>0.49195780149648</td><td>0.4921305440155772</td><td>1.7274 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-573" data-row="573"><td>8</td><td>0.31380473453818</td><td>0.51820097753862</td><td>0.5183530918460101</td><td>1.5211 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-574" data-row="574"><td>8</td><td>0.33956955786329</td><td>0.53188549771411</td><td>0.5317573447542882</td><td>−1.2815 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-575" data-row="575"><td>8</td><td>0.36821371503734</td><td>0.53530191354782</td><td>0.5350713187943326</td><td>−2.3059 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-576" data-row="576"><td>8</td><td>0.39848364427357</td><td>0.52238165003124</td><td>0.5223097690819852</td><td>−7.1881 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-577" data-row="577"><td>8</td><td>0.432097458803</td><td>0.49995421115402</td><td>0.4998432438052729</td><td>−1.1097 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-578" data-row="578"><td>8</td><td>0.46761776398372</td><td>0.47218584947183</td><td>0.4724154773306648</td><td>2.2963 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-579" data-row="579"><td>8</td><td>0.50706480035671</td><td>0.43987298919525</td><td>0.4395796926000082</td><td>−2.933 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-580" data-row="580"><td>8</td><td>0.54874774962691</td><td>0.40906867616992</td><td>0.4092983189779882</td><td>2.2964 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-581" data-row="581"><td>8</td><td>0.59503698971111</td><td>0.38093648838596</td><td>0.3808547063574895</td><td>−8.1782 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-582" data-row="582"><td>8</td><td>0.64389413953984</td><td>0.35660118092628</td><td>0.3566159903581983</td><td>1.4809 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-583" data-row="583"><td>8</td><td>0.69820737691739</td><td>0.33721080261813</td><td>0.33718749167220863</td><td>−2.3311 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-584" data-row="584"><td>8</td><td>0.75560526034321</td><td>0.32883281924409</td><td>0.3288375129241511</td><td>4.6937 × 10<sup>−6</sup></td><td></td></tr>
+  <tr id="table-567-row-585" data-row="585"><td>8</td><td>0.81934382387935</td><td>0.32199887835075</td><td>0.32193952378667207</td><td>−5.9355 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-586" data-row="586"><td>8</td><td>0.88670003185344</td><td>0.31972718366651</td><td>0.31987962510415574</td><td>1.5244 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-587" data-row="587"><td>8</td><td>0.96149700493448</td><td>0.32770584570934</td><td>0.3277311838886096</td><td>2.5338 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-588" data-row="588"><td>8</td><td>1.0405362733908</td><td>0.33226698269253</td><td>0.33221891255073066</td><td>−4.807 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-589" data-row="589"><td>8</td><td>1.1283132472041</td><td>0.34291776997671</td><td>0.3429500624382952</td><td>3.2292 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-590" data-row="590"><td>8</td><td>1.2209494780893</td><td>0.35089532279362</td><td>0.35076786290764966</td><td>−1.2746 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-591" data-row="591"><td>8</td><td>1.3239418339766</td><td>0.3596360230435</td><td>0.35975584488658713</td><td>1.1982 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-592" data-row="592"><td>8</td><td>1.435626174699</td><td>0.36837783251931</td><td>0.3686920171741977</td><td>3.1418 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-593" data-row="593"><td>8</td><td>1.5536409392199</td><td>0.37637424217685</td><td>0.3763406977130422</td><td>−3.3544 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-594" data-row="594"><td>8</td><td>1.6846972551485</td><td>0.38208120953544</td><td>0.38210382824708056</td><td>2.2619 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-595" data-row="595"><td>8</td><td>1.8231920059283</td><td>0.38473447793617</td><td>0.3848865783159151</td><td>1.521 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-596" data-row="596"><td>8</td><td>1.976798202055</td><td>0.38435290421967</td><td>0.38420275155234884</td><td>−1.5015 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-597" data-row="597"><td>8</td><td>2.1393058416318</td><td>0.37979176723648</td><td>0.3797239206744478</td><td>−6.7847 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-598" data-row="598"><td>8</td><td>2.3197655187496</td><td>0.37143153147717</td><td>0.3711254851844277</td><td>−3.0605 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-599" data-row="599"><td>8</td><td>2.5104676442532</td><td>0.35887287561052</td><td>0.35898844499854243</td><td>1.1557 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-600" data-row="600"><td>8</td><td>2.7222364206854</td><td>0.34328048685257</td><td>0.3430974021848479</td><td>−1.8308 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-601" data-row="601"><td>8</td><td>2.9460161871869</td><td>0.32465214675148</td><td>0.3247791629075089</td><td>1.2702 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-602" data-row="602"><td>8</td><td>3.1945345640367</td><td>0.30411704729384</td><td>0.3037877963037914</td><td>−3.2925 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-603" data-row="603"><td>8</td><td>3.4568107024919</td><td>0.28169071764255</td><td>0.2817989964527106</td><td>1.0828 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-604" data-row="604"><td>8</td><td>3.7484075985922</td><td>0.25888281427476</td><td>0.258535859515617</td><td>−3.4695 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-605" data-row="605"><td>8</td><td>4.0565665037164</td><td>0.23567448034984</td><td>0.23568290764969857</td><td>8.4273 × 10<sup>−6</sup></td><td></td></tr>
+  <tr id="table-567-row-606" data-row="606"><td>8</td><td>4.3987427186011</td><td>0.21286768620797</td><td>0.2126510826459689</td><td>−2.166 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-607" data-row="607"><td>8</td><td>4.7603523637142</td><td>0.19082293027317</td><td>0.19099862360822598</td><td>1.7569 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-608" data-row="608"><td>8</td><td>5.1619086226677</td><td>0.17028672158962</td><td>0.16997743943598712</td><td>−3.0928 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-609" data-row="609"><td>8</td><td>5.585725248249</td><td>0.15089523405554</td><td>0.15086332828999588</td><td>−3.1906 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-610" data-row="610"><td>8</td><td>6.0569052708301</td><td>0.13301229377272</td><td>0.13278932844536656</td><td>−2.2297 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-611" data-row="611"><td>8</td><td>6.5548283151142</td><td>0.1166745051965</td><td>0.116719336307375</td><td>4.4831 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-612" data-row="612"><td>8</td><td>7.1077358885584</td><td>0.10184526387154</td><td>0.10185651839207925</td><td>1.1255 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-613" data-row="613"><td>8</td><td>7.6920450915837</td><td>0.088922781903112</td><td>0.08887592392635327</td><td>−4.6858 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-614" data-row="614"><td>8</td><td>8.3409022800183</td><td>0.077129491921285</td><td>0.0770472412601234</td><td>−8.2251 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-615" data-row="615"><td>8</td><td>9.0266130109761</td><td>0.066861387579509</td><td>0.06685143786871332</td><td>−9.9497 × 10<sup>−6</sup></td><td></td></tr>
+  <tr id="table-567-row-616" data-row="616"><td>8</td><td>9.7880467609937</td><td>0.05773800438721</td><td>0.05766498904681653</td><td>−7.3015 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-617" data-row="617"><td>8</td><td>10.591660262752</td><td>0.049740485503748</td><td>0.049832505508872</td><td>9.202 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-618" data-row="618"><td>8</td><td>11.485145583061</td><td>0.042907653836324</td><td>0.04282404158915128</td><td>−8.3612 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-619" data-row="619"><td>8</td><td>12.429310696606</td><td>0.036820221987164</td><td>0.036884393580988176</td><td>6.4172 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-620" data-row="620"><td>8</td><td>13.477699031577</td><td>0.03149482834507</td><td>0.03160952676746573</td><td>1.147 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-621" data-row="621"><td>8</td><td>14.585708997922</td><td>0.02693369136188</td><td>0.02716180991496237</td><td>2.2812 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-622" data-row="622"><td>8</td><td>15.816076477446</td><td>0.023135701811676</td><td>0.02322943568085665</td><td>9.3734 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-623" data-row="623"><td>8</td><td>17.116276595517</td><td>0.019700429137323</td><td>0.01992675868781272</td><td>2.2633 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-624" data-row="624"><td>8</td><td>18.558344206137</td><td>0.017047160736597</td><td>0.017019342959645207</td><td>−2.7818 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-625" data-row="625"><td>8</td><td>20.083979300431</td><td>0.01439389233587</td><td>0.014581240586034388</td><td>1.8735 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-626" data-row="626"><td>8</td><td>21.778149600565</td><td>0.012484914527487</td><td>0.012437720539034318</td><td>−4.7194 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-627" data-row="627"><td>8</td><td>23.568408960633</td><td>0.010577045945024</td><td>0.01064620934314352</td><td>6.9163 × 10<sup>−5</sup></td><td></td></tr>
+  <tr id="table-567-row-628" data-row="628"><td>8</td><td>25.556505935104</td><td>0.0090684986937751</td><td>0.009073835992521543</td><td>5.3373 × 10<sup>−6</sup></td><td></td></tr>
+  <tr id="table-567-row-629" data-row="629"><td>8</td><td>27.657442414622</td><td>0.0075422038278051</td><td>0.007761589541778596</td><td>2.1939 × 10<sup>−4</sup></td><td></td></tr>
+  <tr id="table-567-row-630" data-row="630"><td>8</td><td>29.987616367826</td><td>0.0063974826783275</td><td>0.006612608261202521</td><td>2.1513 × 10<sup>−4</sup></td><td></td></tr>
+</tbody></table></div>
+</figure>
   </section>
   <section class="pilot-block" id="samples">
     <h2>Figure data</h2>
@@ -933,6 +1447,50 @@
   <tr id="table-2-row-43" data-row="43"><td>8</td><td>25.556505935104</td><td>0.003<span class="fine">3615313351881</span></td><td>0.003<span class="fine">4382699143984106</span></td><td>7.6739 × 10<sup>−5</sup></td><td>0.0036</td><td>✓</td></tr>
   <tr id="table-2-row-44" data-row="44"><td>8</td><td>27.657442414622</td><td>0.002<span class="fine">9799576186956</span></td><td>0.002<span class="fine">93657771095096</span></td><td>−4.338 × 10<sup>−5</sup></td><td>0.0037</td><td>✓</td></tr>
   <tr id="table-2-row-45" data-row="45"><td>8</td><td>29.987616367826</td><td>0.002<span class="fine">2168101857105</span></td><td>0.002<span class="fine">4985535460112216</span></td><td>2.8174 × 10<sup>−4</sup></td><td>0.0037</td><td>✓</td></tr>
+  <tr id="table-2-row-392" data-row="392"><td>9</td><td>0.96149700493448</td><td class="outside-reference" title="Red digits differ from the underlined ones"><span class="differs">1</span>.<span class="differs">02</span><span class="fine">01179417736</span></td><td><u>0</u>.<u>96</u><span class="fine">82480837830164</span></td><td>−0.05187</td><td>0.029</td><td>✗</td></tr>
+  <tr id="table-2-row-393" data-row="393"><td>9</td><td>1.0405362733908</td><td class="outside-reference" title="Red digits differ from the underlined ones">0.9<span class="differs">7</span><span class="fine">751922954055</span></td><td>0.9<u>3</u><span class="fine">22675997526219</span></td><td>−0.045252</td><td>0.035</td><td>✗</td></tr>
+  <tr id="table-2-row-394" data-row="394"><td>9</td><td>1.1283132472041</td><td>0.92<span class="fine">161757084848</span></td><td>0.88<span class="fine">21176642760782</span></td><td>−0.0395</td><td>0.041</td><td>✓</td></tr>
+  <tr id="table-2-row-395" data-row="395"><td>9</td><td>1.2209494780893</td><td>0.85<span class="fine">622870286234</span></td><td>0.82<span class="fine">42909146566054</span></td><td>−0.031938</td><td>0.042</td><td>✓</td></tr>
+  <tr id="table-2-row-396" data-row="396"><td>9</td><td>1.3239418339766</td><td>0.78<span class="fine">54978028453</span></td><td>0.75<span class="fine">94937715478747</span></td><td>−0.026004</td><td>0.043</td><td>✓</td></tr>
+  <tr id="table-2-row-397" data-row="397"><td>9</td><td>1.435626174699</td><td>0.71<span class="fine">363882006758</span></td><td>0.69<span class="fine">23780680517783</span></td><td>−0.021261</td><td>0.043</td><td>✓</td></tr>
+  <tr id="table-2-row-398" data-row="398"><td>9</td><td>1.5536409392199</td><td>0.64<span class="fine">290792005054</span></td><td>0.62<span class="fine">70993318668654</span></td><td>−0.015809</td><td>0.043</td><td>✓</td></tr>
+  <tr id="table-2-row-399" data-row="399"><td>9</td><td>1.6846972551485</td><td>0.57<span class="fine">484803604895</span></td><td>0.56<span class="fine">22014649429558</span></td><td>−0.012647</td><td>0.041</td><td>✓</td></tr>
+  <tr id="table-2-row-400" data-row="400"><td>9</td><td>1.8231920059283</td><td>0.51<span class="fine">096771531406</span></td><td>0.50<span class="fine">20837433345297</span></td><td>−0.008884</td><td>0.04</td><td>✓</td></tr>
+  <tr id="table-2-row-401" data-row="401"><td>9</td><td>1.976798202055</td><td>0.45<span class="fine">164964078828</span></td><td>0.44<span class="fine">45988125516366</span></td><td>−0.0070508</td><td>0.037</td><td>✓</td></tr>
+  <tr id="table-2-row-402" data-row="402"><td>9</td><td>2.1393058416318</td><td>0.39<span class="fine">767359829339</span></td><td>0.39<span class="fine">2861835597476</span></td><td>−0.0048118</td><td>0.035</td><td>✓</td></tr>
+  <tr id="table-2-row-403" data-row="403"><td>9</td><td>2.3197655187496</td><td>0.34<span class="fine">824205439289</span></td><td>0.34<span class="fine">45296771147526</span></td><td>−0.0037124</td><td>0.032</td><td>✓</td></tr>
+  <tr id="table-2-row-404" data-row="404"><td>9</td><td>2.5104676442532</td><td>0.30<span class="fine">449862101034</span></td><td>0.30<span class="fine">195679359528593</span></td><td>−0.0025418</td><td>0.03</td><td>✓</td></tr>
+  <tr id="table-2-row-405" data-row="405"><td>9</td><td>2.7222364206854</td><td>0.26<span class="fine">497024612392</span></td><td>0.26<span class="fine">285993585543255</span></td><td>−0.0021103</td><td>0.027</td><td>✓</td></tr>
+  <tr id="table-2-row-406" data-row="406"><td>9</td><td>2.9460161871869</td><td>0.22<span class="fine">998636983189</span></td><td>0.22<span class="fine">89227687440343</span></td><td>−0.0010636</td><td>0.025</td><td>✓</td></tr>
+  <tr id="table-2-row-407" data-row="407"><td>9</td><td>3.1945345640367</td><td>0.19<span class="fine">918205680656</span></td><td>0.19<span class="fine">81434720280487</span></td><td>−0.0010386</td><td>0.023</td><td>✓</td></tr>
+  <tr id="table-2-row-408" data-row="408"><td>9</td><td>3.4568107024919</td><td>0.17<span class="fine">219459017208</span></td><td>0.17<span class="fine">174650918503145</span></td><td>−4.4808 × 10<sup>−4</sup></td><td>0.021</td><td>✓</td></tr>
+  <tr id="table-2-row-409" data-row="409"><td>9</td><td>3.7484075985922</td><td>0.14<span class="fine">860579175659</span></td><td>0.14<span class="fine">800119116567895</span></td><td>−6.046 × 10<sup>−4</sup></td><td>0.019</td><td>✓</td></tr>
+  <tr id="table-2-row-410" data-row="410"><td>9</td><td>4.0565665037164</td><td>0.12<span class="fine">806958307303</span></td><td>0.12<span class="fine">777864298130845</span></td><td>−2.9094 × 10<sup>−4</sup></td><td>0.018</td><td>✓</td></tr>
+  <tr id="table-2-row-411" data-row="411"><td>9</td><td>4.3987427186011</td><td>0.11<span class="fine">020439040493</span></td><td>0.10<span class="fine">97422605712682</span></td><td>−4.6213 × 10<sup>−4</sup></td><td>0.016</td><td>✓</td></tr>
+  <tr id="table-2-row-412" data-row="412"><td>9</td><td>4.7603523637142</td><td>0.09<span class="fine">4610892421058</span></td><td>0.09<span class="fine">447696628080558</span></td><td>−1.3393 × 10<sup>−4</sup></td><td>0.016</td><td>✓</td></tr>
+  <tr id="table-2-row-413" data-row="413"><td>9</td><td>5.1619086226677</td><td>0.08<span class="fine">092748147149</span></td><td>0.08<span class="fine">093422098085279</span></td><td>6.7395 × 10<sup>−6</sup></td><td>0.014</td><td>✓</td></tr>
+  <tr id="table-2-row-414" data-row="414"><td>9</td><td>5.585725248249</td><td>0.06<span class="fine">9514655980236</span></td><td>0.06<span class="fine">953893162360673</span></td><td>2.4276 × 10<sup>−5</sup></td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-2-row-415" data-row="415"><td>9</td><td>6.0569052708301</td><td>0.05<span class="fine">9627016129032</span></td><td>0.05<span class="fine">9457280338597845</span></td><td>−1.6974 × 10<sup>−4</sup></td><td>0.013</td><td>✓</td></tr>
+  <tr id="table-2-row-416" data-row="416"><td>9</td><td>6.5548283151142</td><td>0.05<span class="fine">0886315879145</span></td><td>0.05<span class="fine">099446129860268</span></td><td>1.0815 × 10<sup>−4</sup></td><td>0.012</td><td>✓</td></tr>
+  <tr id="table-2-row-417" data-row="417"><td>9</td><td>7.1077358885584</td><td>0.04<span class="fine">3670801269309</span></td><td>0.04<span class="fine">3539681367734416</span></td><td>−1.3112 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2-row-418" data-row="418"><td>9</td><td>7.6920450915837</td><td>0.03<span class="fine">7201795703657</span></td><td>0.03<span class="fine">7297965295896345</span></td><td>9.617 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2-row-419" data-row="419"><td>9</td><td>8.3409022800183</td><td>0.03<span class="fine">1877511287482</span></td><td>0.03<span class="fine">1811822547412605</span></td><td>−6.5689 × 10<sup>−5</sup></td><td>0.01</td><td>✓</td></tr>
+  <tr id="table-2-row-420" data-row="420"><td>9</td><td>9.0266130109761</td><td>0.02<span class="fine">693369136188</span></td><td>0.02<span class="fine">7227254205534016</span></td><td>2.9356 × 10<sup>−4</sup></td><td>0.01</td><td>✓</td></tr>
+  <tr id="table-2-row-421" data-row="421"><td>9</td><td>9.7880467609937</td><td>0.023<span class="fine">135701811676</span></td><td>0.023<span class="fine">20445373603526</span></td><td>6.8752 × 10<sup>−5</sup></td><td>0.0095</td><td>✓</td></tr>
+  <tr id="table-2-row-422" data-row="422"><td>9</td><td>10.591660262752</td><td>0.019<span class="fine">700429137323</span></td><td>0.019<span class="fine">85146601815995</span></td><td>1.5104 × 10<sup>−4</sup></td><td>0.0094</td><td>✓</td></tr>
+  <tr id="table-2-row-423" data-row="423"><td>9</td><td>11.485145583061</td><td>0.016<span class="fine">665587020104</span></td><td>0.016<span class="fine">908745213321825</span></td><td>2.4316 × 10<sup>−4</sup></td><td>0.0092</td><td>✓</td></tr>
+  <tr id="table-2-row-424" data-row="424"><td>9</td><td>12.429310696606</td><td>0.014<span class="fine">39389233587</span></td><td>0.014<span class="fine">455826549778953</span></td><td>6.1934 × 10<sup>−5</sup></td><td>0.0088</td><td>✓</td></tr>
+  <tr id="table-2-row-425" data-row="425"><td>9</td><td>13.477699031577</td><td>0.012<span class="fine">103340810995</span></td><td>0.012<span class="fine">308040931896297</span></td><td>2.047 × 10<sup>−4</sup></td><td>0.0088</td><td>✓</td></tr>
+  <tr id="table-2-row-426" data-row="426"><td>9</td><td>14.585708997922</td><td>0.010<span class="fine">195472228532</span></td><td>0.010<span class="fine">518837276093252</span></td><td>3.2337 × 10<sup>−4</sup></td><td>0.0086</td><td>✓</td></tr>
+  <tr id="table-2-row-427" data-row="427"><td>9</td><td>15.816076477446</td><td>0.008<span class="fine">6869249772826</span></td><td>0.008<span class="fine">953177243337709</span></td><td>2.6625 × 10<sup>−4</sup></td><td>0.0084</td><td>✓</td></tr>
+  <tr id="table-2-row-428" data-row="428"><td>9</td><td>17.116276595517</td><td>0.007<span class="fine">5422038278051</span></td><td>0.007<span class="fine">649778460487796</span></td><td>1.0757 × 10<sup>−4</sup></td><td>0.0082</td><td>✓</td></tr>
+  <tr id="table-2-row-429" data-row="429"><td>9</td><td>18.558344206137</td><td>0.006<span class="fine">3974826783275</span></td><td>0.006<span class="fine">510954513508119</span></td><td>1.1347 × 10<sup>−4</sup></td><td>0.0082</td><td>✓</td></tr>
+  <tr id="table-2-row-430" data-row="430"><td>9</td><td>20.083979300431</td><td>0.005<span class="fine">25165230293</span></td><td>0.005<span class="fine">562070792537811</span></td><td>3.1042 × 10<sup>−4</sup></td><td>0.0082</td><td>✓</td></tr>
+  <tr id="table-2-row-431" data-row="431"><td>9</td><td>21.778149600565</td><td>0.004<span class="fine">5073617105856</span></td><td>0.004<span class="fine">732386456930135</span></td><td>2.2502 × 10<sup>−4</sup></td><td>0.0081</td><td>✓</td></tr>
+  <tr id="table-2-row-432" data-row="432"><td>9</td><td>23.568408960633</td><td>0.003<span class="fine">7431050516806</span></td><td>0.004<span class="fine">042187012120639</span></td><td>2.9908 × 10<sup>−4</sup></td><td>0.0081</td><td>✓</td></tr>
+  <tr id="table-2-row-433" data-row="433"><td>9</td><td>25.556505935104</td><td>0.003<span class="fine">3615313351881</span></td><td>0.003<span class="fine">4388184513536894</span></td><td>7.7287 × 10<sup>−5</sup></td><td>0.0079</td><td>✓</td></tr>
+  <tr id="table-2-row-434" data-row="434"><td>9</td><td>27.657442414622</td><td>0.002<span class="fine">9799576186956</span></td><td>0.002<span class="fine">936977716590534</span></td><td>−4.298 × 10<sup>−5</sup></td><td>0.008</td><td>✓</td></tr>
+  <tr id="table-2-row-435" data-row="435"><td>9</td><td>29.987616367826</td><td>0.002<span class="fine">2168101857105</span></td><td>0.002<span class="fine">498843037428407</span></td><td>2.8203 × 10<sup>−4</sup></td><td>0.008</td><td>✓</td></tr>
 </tbody></table></div>
 </figure>
 <figure class="paper-table graded" id="table-46">
@@ -1108,7 +1666,7 @@
   <section class="pilot-block" id="scope">
     <h2>Calculation scope</h2>
     <details id="result-1">
-      <summary><span class="role">Paired · </span>The thin curves give the eight-site heat per site at filling one for two hard-core boson species on a square lattice. U/t = 2, 4, 6 and 8. Both species occupy one four-state expansion site. At μ = U/2 particle-hole symmetry makes the energy–number covariance in Eq. (7) vanish. The caption specifies Euler summation on six terms. At order eight this averages partial sums two through eight with binomial weights divided by 64.</summary>
+      <summary><span class="role">Paired · </span>The left inset of Fig. 1(b) gives the heat per site at filling one for two hard-core boson species on a square lattice. The thin curves use eight sites at U/t = 2, 4, 6 and 8. The thick curve at U/t = 2 uses nine. Particle-hole symmetry at μ = U/2 removes the energy–number covariance in Eq. (7). Euler summation of the last six increments averages cumulative sums two through eight for the thin curves and three through nine for the thick one, with binomial weights divided by 64.</summary>
       <p class="pub">Fig. 1(b), left inset, p. 3</p>
     </details>
   </section>
@@ -1125,7 +1683,7 @@
 <span class="sd">A hard-core boson is a spin 1/2 with b† = S⁺ and n = Sᶻ + 1/2. At one particle per site μ = U/2, and</span>
 <span class="sd">    H = -2t Σ_&lt;ij&gt;σ (Sˣ_iσ Sˣ_jσ + Sʸ_iσ Sʸ_jσ) + U Σ_i Sᶻ_i↑ Sᶻ_i↓</span>
 <span class="sd">up to a constant. Numerical linked cluster expansion for the heat capacity in all connected clusters</span>
-<span class="sd">of up to eight lattice sites, which are the thin curves. The thick curves have nine.</span>
+<span class="sd">of up to eight sites for all four thin curves, and nine for the thick curve at U/t = 2.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -1140,7 +1698,7 @@
 
 <span class="n">data</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="k">for</span> <span class="n">U</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
-    <span class="n">T</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">U</span><span class="p">)})</span>
+    <span class="n">T</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">==</span> <span class="nb">str</span><span class="p">(</span><span class="n">U</span><span class="p">)</span> <span class="ow">and</span> <span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"8"</span><span class="p">})</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">spin</span> <span class="ow">in</span> <span class="p">(</span><span class="n">up</span><span class="p">,</span> <span class="n">down</span><span class="p">):</span>
         <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]):</span>
@@ -1153,25 +1711,53 @@
     <span class="c1"># Contributions per lattice site of the clusters with 1, 2, ..., 8 sites.</span>
     <span class="n">data</span><span class="p">[</span><span class="n">U</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T"</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span> <span class="s2">"Cv"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">increments</span><span class="p">}</span>
 
+<span class="c1"># At U/t = 2 also use the four local states |0&gt;, |↑&gt;, |↓&gt;, |↑↓&gt; on one site.</span>
+<span class="c1"># This gives a separate check of the first eight orders in the spin representation.</span>
+<span class="n">U</span><span class="p">,</span> <span class="n">mu</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span>
+<span class="n">T</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"9"</span><span class="p">})</span>
+<span class="n">occupation</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span>
+<span class="n">local_energy</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">mu</span><span class="p">,</span> <span class="o">-</span><span class="n">mu</span><span class="p">,</span> <span class="n">U</span><span class="o">-</span><span class="mi">2</span><span class="o">*</span><span class="n">mu</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">diagonal</span><span class="p">(</span><span class="n">values</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[[</span><span class="n">v</span> <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span> <span class="k">else</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">values</span><span class="p">)]</span>
+
+<span class="n">operators</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"N"</span><span class="p">:</span> <span class="n">diagonal</span><span class="p">(</span><span class="n">occupation</span><span class="p">)}</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">bit</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"u"</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="s2">"d"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)):</span>
+    <span class="n">lower</span> <span class="o">=</span> <span class="p">[[</span><span class="nb">int</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">j</span> <span class="o">&amp;</span> <span class="n">bit</span><span class="p">)</span> <span class="ow">and</span> <span class="n">i</span> <span class="o">==</span> <span class="n">j</span><span class="o">-</span><span class="n">bit</span><span class="p">)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">)]</span>
+    <span class="n">operators</span><span class="p">[</span><span class="n">label</span><span class="p">]</span> <span class="o">=</span> <span class="n">lower</span>
+    <span class="n">operators</span><span class="p">[</span><span class="n">label</span><span class="o">+</span><span class="s2">"dag"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="nb">list</span><span class="p">(</span><span class="n">row</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="n">lower</span><span class="p">)]</span>
+
+<span class="n">cell</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">unit_cell</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">coordinates</span><span class="o">=</span><span class="s2">"fractional"</span><span class="p">)</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+<span class="n">a</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">add_local</span><span class="p">(</span><span class="n">diagonal</span><span class="p">(</span><span class="n">local_energy</span><span class="p">),</span> <span class="n">operators</span><span class="p">,</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+<span class="k">for</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]):</span>
+    <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"u"</span><span class="p">,</span> <span class="s2">"d"</span><span class="p">):</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_product</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">label</span><span class="o">+</span><span class="s2">"dag"</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">model</span><span class="o">.</span><span class="n">add_product</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">label</span><span class="o">+</span><span class="s2">"dag"</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="n">limits</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"nlce_plan_sectors"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span> <span class="s2">"nlce_sector_streaming"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+          <span class="s2">"max_local_workspace_bytes"</span><span class="p">:</span> <span class="mi">64</span> <span class="o">*</span> <span class="mi">2</span><span class="o">**</span><span class="mi">30</span><span class="p">}</span>
+<span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">nlce</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">expansion</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">sites</span><span class="p">(),</span> <span class="n">temperatures</span><span class="o">=</span><span class="n">T</span><span class="p">,</span>
+                <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"double"</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="n">limits</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"nine"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"T"</span><span class="p">:</span> <span class="n">T</span><span class="p">,</span> <span class="s2">"Cv"</span><span class="p">:</span> <span class="n">result</span><span class="o">.</span><span class="n">heat_capacity</span><span class="p">(</span><span class="n">per</span><span class="o">=</span><span class="s2">"cell"</span><span class="p">)</span><span class="o">.</span><span class="n">increments</span><span class="p">}</span>
+
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </code></pre>
     </details>
     <details class="script">
       <summary><code>compare.py</code></summary>
       <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Khatami and Rigol, Phys. Rev. A 86, 023633 (2012), Fig. 1(b), left inset.</span>
 
-<span class="sd">Heat capacity per site with k_B = 1, summed through clusters of eight sites, for the U in the column</span>
+<span class="sd">Heat capacity per site with k_B = 1, summed through clusters of eight or nine sites, for the U in the column</span>
 <span class="sd">"model". Eq. (7) corrects for the change of μ with T at constant density. At one particle per site</span>
 <span class="sd">the correction is zero, because H at μ = U/2 is symmetric between particles and holes.</span>
 
-<span class="sd">The caption says that the curves are Euler sums for the last six terms. Euler's method replaces the</span>
-<span class="sd">sums S_m, ..., S_8 by the averages of neighbours until one number is left.</span>
-<span class="sd">  tail6  starts from S_2, which transforms the last six terms</span>
-<span class="sd">  tail5  starts from S_3. The last six terms through nine sites begin at the same place.</span>
-<span class="sd">Neither gives the published curves at low temperature. Van Wijngaarden's form of the method, the</span>
-<span class="sd">routine eulsum of Numerical Recipes, does so at every point if it starts from S_3. The last line</span>
-<span class="sd">printed below counts these points.</span>
+<span class="sd">The fixed Euler average on the last six increments begins at S₂ for</span>
+<span class="sd">order eight and S₃ for order nine. We also compare the eight-site result</span>
+<span class="sd">with a five-term tail. The adaptive van Wijngaarden rule starts from S₃</span>
+<span class="sd">in both cases. The two alternatives carry no direct credit.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -1197,27 +1783,34 @@
             <span class="n">averages</span> <span class="o">=</span> <span class="n">new</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">total</span>
 
-<span class="n">adaptive</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">allowance</span> <span class="o">=</span> <span class="p">{(</span><span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"power"</span><span class="p">],</span> <span class="n">r</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]):</span> <span class="nb">float</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span>
+             <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">reference</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">]}</span>
+<span class="n">counts</span> <span class="o">=</span> <span class="p">{}</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
-    <span class="n">run</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]]</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
+    <span class="n">run</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"nine"</span> <span class="k">if</span> <span class="n">order</span> <span class="o">==</span> <span class="mi">9</span> <span class="k">else</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]]</span>
     <span class="n">at</span> <span class="o">=</span> <span class="n">run</span><span class="p">[</span><span class="s2">"T"</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]))</span>
-    <span class="n">terms</span> <span class="o">=</span> <span class="p">[</span><span class="n">values</span><span class="p">[</span><span class="n">at</span><span class="p">]</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">run</span><span class="p">[</span><span class="s2">"Cv"</span><span class="p">]]</span>  <span class="c1"># clusters with 1, 2, ..., 8 sites</span>
-    <span class="c1"># GLC counts the terms from zero. Term 2 belongs to three sites, the first step after S_2.</span>
-    <span class="n">calculated</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">euler</span><span class="p">(</span><span class="n">increments</span><span class="o">=</span><span class="n">terms</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">2</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"tail6"</span> <span class="k">else</span> <span class="mi">3</span><span class="p">)</span>
-
+    <span class="n">terms</span> <span class="o">=</span> <span class="p">[</span><span class="n">values</span><span class="p">[</span><span class="n">at</span><span class="p">]</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">run</span><span class="p">[</span><span class="s2">"Cv"</span><span class="p">]]</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"adaptive"</span><span class="p">:</span>
+        <span class="n">calculated</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">terms</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span> <span class="o">+</span> <span class="n">van_wijngaarden</span><span class="p">(</span><span class="n">terms</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="c1"># Index 0 is the single site. Preserve the prefix before the Euler tail.</span>
+        <span class="n">length</span> <span class="o">=</span> <span class="mi">6</span> <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"tail6"</span> <span class="k">else</span> <span class="mi">5</span>
+        <span class="n">calculated</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">euler</span><span class="p">(</span><span class="n">increments</span><span class="o">=</span><span class="n">terms</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">order</span><span class="o">-</span><span class="n">length</span><span class="p">)</span>
     <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
-    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"ungraded"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">]:</span>  <span class="c1"># only tail6 is graded</span>
-        <span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
-        <span class="n">other</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">terms</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span> <span class="o">+</span> <span class="n">van_wijngaarden</span><span class="p">(</span><span class="n">terms</span><span class="p">[</span><span class="mi">3</span><span class="p">:])</span>
-        <span class="n">adaptive</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">other</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]))</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">]))</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="n">allowance</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]]</span>
+    <span class="n">inside</span> <span class="o">=</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">width</span>
+    <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span> <span class="n">status</span><span class="o">=</span><span class="s2">"ungraded"</span><span class="p">,</span> <span class="n">allowance</span><span class="o">=</span><span class="n">width</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">]:</span>
+        <span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"match"</span> <span class="k">if</span> <span class="n">inside</span> <span class="k">else</span> <span class="s2">"mismatch"</span>
+    <span class="n">counts</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">order</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">inside</span><span class="p">)</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"comparison.csv"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
     <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">adaptive</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"With van Wijngaarden's form,"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">adaptive</span><span class="p">),</span> <span class="s2">"would agree"</span><span class="p">)</span>
+<span class="k">for</span> <span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="n">rule</span><span class="p">),</span> <span class="n">decisions</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">order</span><span class="p">,</span> <span class="s2">"sites,"</span><span class="p">,</span> <span class="n">rule</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">decisions</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">decisions</span><span class="p">),</span> <span class="s2">"inside"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>

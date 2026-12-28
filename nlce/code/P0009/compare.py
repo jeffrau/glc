@@ -1,16 +1,13 @@
 """Compare with Khatami and Rigol, Phys. Rev. A 86, 023633 (2012), Fig. 1(b), left inset.
 
-Heat capacity per site with k_B = 1, summed through clusters of eight sites, for the U in the column
+Heat capacity per site with k_B = 1, summed through clusters of eight or nine sites, for the U in the column
 "model". Eq. (7) corrects for the change of μ with T at constant density. At one particle per site
 the correction is zero, because H at μ = U/2 is symmetric between particles and holes.
 
-The caption says that the curves are Euler sums for the last six terms. Euler's method replaces the
-sums S_m, ..., S_8 by the averages of neighbours until one number is left.
-  tail6  starts from S_2, which transforms the last six terms
-  tail5  starts from S_3. The last six terms through nine sites begin at the same place.
-Neither gives the published curves at low temperature. Van Wijngaarden's form of the method, the
-routine eulsum of Numerical Recipes, does so at every point if it starts from S_3. The last line
-printed below counts these points.
+The fixed Euler average on the last six increments begins at S₂ for
+order eight and S₃ for order nine. We also compare the eight-site result
+with a five-term tail. The adaptive van Wijngaarden rule starts from S₃
+in both cases. The two alternatives carry no direct credit.
 """
 import csv
 import json
@@ -36,24 +33,31 @@ def van_wijngaarden(terms):
             averages = new[:-1]
     return total
 
-adaptive = []
+allowance = {(r["model"], r["power"], r["x"]): float(r["tolerance"])
+             for r in reference if r["tolerance"]}
+counts = {}
 for row in reference:
-    run = result[row["model"]]
+    order = int(row["power"])
+    run = result["nine" if order == 9 else row["model"]]
     at = run["T"].index(float(row["x"]))
-    terms = [values[at] for values in run["Cv"]]  # clusters with 1, 2, ..., 8 sites
-    # GLC counts the terms from zero. Term 2 belongs to three sites, the first step after S_2.
-    calculated = glc.euler(increments=terms, start=2 if row["observable"] == "tail6" else 3)
-
+    terms = [values[at] for values in run["Cv"]]
+    if row["observable"] == "adaptive":
+        calculated = sum(terms[:3]) + van_wijngaarden(terms[3:])
+    else:
+        # Index 0 is the single site. Preserve the prefix before the Euler tail.
+        length = 6 if row["observable"] == "tail6" else 5
+        calculated = glc.euler(increments=terms, start=order-length)
     residual = calculated - float(row["source"])
-    row.update(actual=calculated, residual=residual, status="ungraded")
-    if row["tolerance"]:  # only tail6 is graded
-        row["status"] = "match" if abs(residual) <= float(row["tolerance"]) else "mismatch"
-        other = sum(terms[:3]) + van_wijngaarden(terms[3:])
-        adaptive.append(abs(other - float(row["source"])) <= float(row["tolerance"]))
+    width = allowance[row["model"], row["power"], row["x"]]
+    inside = abs(residual) <= width
+    row.update(actual=calculated, residual=residual, status="ungraded", allowance=width)
+    if row["tolerance"]:
+        row["status"] = "match" if inside else "mismatch"
+    counts.setdefault((order, row["observable"]), []).append(inside)
 
 with open("comparison.csv", "w", newline="") as f:
     writer = csv.DictWriter(f, reference[0])
     writer.writeheader()
     writer.writerows(reference)
-print(sum(row["status"] == "match" for row in reference), "of", len(adaptive), "agree")
-print("With van Wijngaarden's form,", sum(adaptive), "would agree")
+for (order, rule), decisions in sorted(counts.items()):
+    print(order, "sites,", rule, sum(decisions), "of", len(decisions), "inside")
