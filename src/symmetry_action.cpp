@@ -1,6 +1,7 @@
 #include "symmetry_internal.hpp"
 #include <Eigen/Eigenvalues>
 #include <Eigen/Geometry>
+#include <limits>
 #include <numeric>
 namespace glc::symmetry_detail {
 // Magnetic digit reversal, with the additional (-1)^k and conjugation
@@ -176,6 +177,37 @@ Model geometry(const Input &in) {
     return g;
 }
 namespace {
+// A spin action carrying the source quantization axis to the target one
+// is a local z rotation after removing conjugation. Its entire physical
+// lift is diagonal, with successive levels differing by one phase. The
+// common phase cancels in operator conjugation and relative to the vacuum.
+Matrix level_rotation(int twice, int d, const Tensor &from, const Tensor &to, const Tensor &r,
+                      bool anti, Real tol) {
+    Tensor q = to.transpose() * r * from;
+    if (anti)
+        q.col(1) *= -1;
+    const Complex phase(q(0, 0), q(1, 0));
+    const Real length = std::abs(phase);
+    if (!(length > 0) || !std::isfinite(length))
+        return {};
+    const Complex z = phase / length;
+    Tensor ideal = Tensor::Identity();
+    ideal(0, 0) = ideal(1, 1) = z.real();
+    ideal(1, 0) = z.imag();
+    ideal(0, 1) = -z.imag();
+    // Only use the shortcut for roundoff-sized residuals. Allow for spin-S
+    // amplification of an angular error (generator norm S) across d columns.
+    // Otherwise retain the full physical lift and its leakage check.
+    const Real eps = 64 * std::numeric_limits<Real>::epsilon();
+    const Real err = (q - ideal).norm() + (r.transpose() * r - Tensor::Identity()).norm();
+    if (!(err <= eps && Real(4) * twice * std::sqrt(Real(d)) * (eps + err) <= tol))
+        return {};
+    Matrix w = Matrix::Identity(d, d);
+    for (int j = 1; j < d; ++j)
+        w(j, j) = w(j - 1, j - 1) * z;
+    return w;
+}
+
 // Many lattice operations have the same spin lift. Cache only for the
 // duration of one verification, at a single tolerance.
 Matrix lift(int t, const Tensor &r, bool anti, Real tol, RotationCache *cache) {
@@ -357,21 +389,26 @@ Candidate make_action(const Input &in, const Model &geo, const SymmetryGenerator
         } else {
             require(g.constituent_map.empty() && spec.spins.size() <= 1, "constituent_map", label);
             int t = geo.atoms[a].twice_spin;
-            auto v = spec.U.size()
-                         ? spec.U
-                         : lift(t, spec.spins.empty() ? r : spec.spins[0], u.anti, tol, cache);
-            require(v.rows() == t + 1 && v.cols() == t + 1, "matrix_dimension", label);
-            if (!p.bounded_frames.empty()) {
-                auto from = lift(t, p.bounded_frames[a], false, tol, cache);
-                auto to = lift(t, p.bounded_frames[b], false, tol, cache);
-                Matrix full = to.adjoint() * v * conjugate(from, u.anti);
-                int d = p.model->atoms[a].twice_spin + 1;
-                require(full.bottomLeftCorner(t + 1 - d, d).norm() <= tol, "bounded_level_leakage");
-                w = full.topLeftCorner(d, d);
-            } else if (!p.frames.empty())
-                w = p.frames[b].adjoint() * v * conjugate(p.frames[a], u.anti);
-            else
-                w = v;
+            const auto &rot = spec.spins.empty() ? r : spec.spins[0];
+            const int d = p.model->atoms[a].twice_spin + 1;
+            if (!p.bounded_frames.empty() && !spec.U.size())
+                w = level_rotation(t, d, p.bounded_frames[a], p.bounded_frames[b], rot, u.anti, tol);
+            if (!w.size()) {
+                auto v = spec.U.size() ? spec.U : lift(t, rot, u.anti, tol, cache);
+                require(v.rows() == t + 1 && v.cols() == t + 1, "matrix_dimension", label);
+                if (!p.bounded_frames.empty()) {
+                    auto from = lift(t, p.bounded_frames[a], false, tol, cache);
+                    auto to = lift(t, p.bounded_frames[b], false, tol, cache);
+                    // Keep all physical output rows to test leakage.
+                    Matrix image = v * conjugate(from.leftCols(d), u.anti);
+                    Matrix columns = to.adjoint() * image;
+                    require(columns.bottomRows(t + 1 - d).norm() <= tol, "bounded_level_leakage");
+                    w = columns.topRows(d);
+                } else if (!p.frames.empty())
+                    w = p.frames[b].adjoint() * v * conjugate(p.frames[a], u.anti);
+                else
+                    w = v;
+            }
         }
         require(w.allFinite() && (w.adjoint() * w - Matrix::Identity(w.cols(), w.cols())).norm() <=
                                      tol * std::sqrt(Real(w.cols())),

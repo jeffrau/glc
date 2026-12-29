@@ -453,6 +453,12 @@ ends. Explicit diagonal matrices require signed $z$ axes on the sites
 they act on. A general onsite term in the Hamiltonian can jump several
 levels and disables this reduction.
 
+Frustrating longitudinal bonds and opposing fields are allowed. GLC
+checks full spin reversals
+on the support using the physical spins and all incident bonds. A positive
+`result.get("ising_corner_clusters", 0)` counts finite
+kernels where this test avoided a full diagonal scan.
+
 When the proof succeeds and saves space, the result includes
 `site_level_bound`. To require it, pass
 `limits=dict(site_level_bound=True, require_site_certificate=True)`.

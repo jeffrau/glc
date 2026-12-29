@@ -5,6 +5,7 @@
 #include "glc/expansions.hpp"
 #include "glc/pade.hpp"
 #include "reference_diagonal.hpp"
+#include "site_corners.hpp"
 #include "thermal_leaf_bound.hpp"
 #include "thermal_product.hpp"
 #include "thermal_response.hpp"
@@ -15,6 +16,7 @@
 #include <iostream>
 #include <limits>
 #include <numbers>
+#include <random>
 #include <stdexcept>
 using namespace glc;
 static int checks = 0;
@@ -966,6 +968,85 @@ static void binary_reference_diagonal() {
         }
     }
 }
+static void ising_corner_certificate() {
+    // Every nonempty subset of two adjacent cells. Enumerate ALL physical
+    // levels, independently of the compact two-level index and mask traversal.
+    std::mt19937 rng(735281);
+    std::vector<Site> line{{{}, 0}, {{}, 1}, {{1, 0, 0}, 0}, {{1, 0, 0}, 1}};
+    int stable = 0, unstable = 0, tied = 0;
+    for (int sample = 0; sample < 160; ++sample) {
+        Model m;
+        m.atoms.resize(2);
+        for (auto &a : m.atoms)
+            a.twice_spin = 1 + rng() % 5;
+        auto draw = [&]() { return Real(int(rng() % 13) - 6) / 4; };
+        auto add = [&](int a, int b, int shift) {
+            Bond bond;
+            bond.a = a;
+            bond.b = b;
+            bond.displacement = {shift, 0, 0};
+            bond.exchange(2, 2) = draw();
+            bond.exchange(1, 2) = draw();
+            bond.exchange(0, 1) = draw();
+            m.bonds.push_back(bond);
+        };
+        add(0, 1, 0);
+        add(1, 0, 1);
+        add(0, 0, 1);
+        add(1, 1, -1);
+        Reference ref;
+        ref.kind = Reference::Kind::Ising;
+        ref.axes = {Vec3::UnitZ(), Vec3::UnitZ()};
+        ref.auxiliary_field = {draw(), draw()};
+        auto full = prepare_zero_temperature(m, {}, ref);
+        Model indexing;
+        auto bounded = bounded_spin_sites(m, ref, 3, false, indexing);
+        detail::IsingCorners capped(bounded, {}), ordinary(full, {});
+        for (unsigned mask = 1; mask < 16; ++mask) {
+            std::vector<Site> active;
+            for (int k = 0; k < 4; ++k)
+                if (mask & (1u << k))
+                    active.push_back(line[k]);
+            Basis basis(m, active, 1296);
+            auto diagonal = reference_energies(full, basis, nullptr, false);
+            Real gap = *std::min_element(diagonal.begin() + 1, diagonal.end());
+            near(capped.certifies(active), gap > 0, 0, "signed physical corner proof");
+            near(ordinary.certifies(active), gap > 0, 0, "signed full-level corner proof");
+            stable += gap > 0;
+            unstable += gap < 0;
+            tied += gap == 0;
+        }
+    }
+    near(stable > 0 && unstable > 0 && tied > 0, true, 0, "all corner decisions exercised");
+
+    // An approximately accepted image must not hide a small reversed
+    // gap. This also exercises the guard against a change of physical spin
+    // when both truncated levels would have the same dimension.
+    Model m;
+    m.atoms.resize(2);
+    for (auto &a : m.atoms)
+        a.twice_spin = 6;
+    Reference ref;
+    ref.kind = Reference::Kind::Ising;
+    ref.axes = {Vec3::UnitZ(), Vec3::UnitZ()};
+    ref.auxiliary_field = {1.e-13L, -1.e-13L};
+    Model idx;
+    auto p = bounded_spin_sites(m, ref, 3, false, idx);
+    SymmetryInfo sym;
+    sym.operations.emplace_back().basis_map = {1, 0};
+    near(detail::IsingCorners(p, {}).certifies({line[0]}), true, 0, "tiny isolated gap");
+    near(detail::IsingCorners(p, sym).certifies({line[0]}), false, 0, "unsafe image gap");
+    ref.auxiliary_field[1] = ref.auxiliary_field[0];
+    p = bounded_spin_sites(m, ref, 3, false, idx);
+    near(detail::IsingCorners(p, sym).certifies({line[0]}), true, 0, "exact image");
+    p.onsite[0](1, 1) = p.onsite[0](0, 0);
+    near(detail::IsingCorners(p, {}).certifies({line[0]}), false, 0, "assembled diagonal residual");
+    m.atoms[1].twice_spin = 7;
+    ref.auxiliary_field[1] *= 6.L / 7.L;
+    p = bounded_spin_sites(m, ref, 3, false, idx);
+    near(detail::IsingCorners(p, sym).certifies({line[0]}), false, 0, "unequal physical spins");
+}
+
 static void reference_diagonal_certificate() {
     // Compare retained-state costs with the independent full mixed-radix sum.
     auto compare = [](const Model &m, const Reference &ref, const std::vector<Site> &sites,
@@ -2746,6 +2827,7 @@ int main() {
               Test{"zero-temperature", ground},
               Test{"binary reference diagonal", binary_reference_diagonal},
               Test{"reference diagonal certificate", reference_diagonal_certificate},
+              Test{"signed Ising corners", ising_corner_certificate},
               Test{"reference-field site energy", reference_field_site_energy},
               Test{"site reference certificate", site_reference_certificate},
               Test{"reference observable identity", reference_observable_identity},

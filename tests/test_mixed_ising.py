@@ -105,14 +105,22 @@ def test_tilted_unequal_spin_ladder():
         glc.run(dict(large, limits=dict(site_level_bound=False)))
 
 
-def test_opposing_longitudinal_bond_uses_full_screen():
-    cfg = chain((1.5,2))
+@pytest.mark.parametrize("probe", [False, True])
+def test_opposing_longitudinal_bond_uses_physical_corners(probe):
+    cfg = measured() if probe else chain((1.5, 2))
     cfg["model"]["bonds"][0]["J"][2] = [.01,.02,.03]
-    a = glc.run(cfg)
-    assert "site_level_bound" not in a
-    assert energy(a) == pytest.approx(energy(glc.run(dict(cfg, limits=dict(compact_states=False)))))
-    with pytest.raises(ValueError, match="site_level_bound"):
-        glc.run(dict(cfg, limits=dict(site_level_bound=True, require_site_certificate=True)))
+    auto = glc.run(cfg)
+    assert auto["site_level_bound"]["max_indexed_level"] == [2, 2]
+    check_corners(auto)
+    strict = glc.run(dict(cfg, limits=STRICT))
+    assert auto["series"] == strict["series"]
+    for limits in (dict(compact_states=False), dict(site_level_bound=False,
+                       reference_certificate=False), dict(kernel_cache_bytes=0)):
+        other = glc.run(dict(cfg, limits=limits))
+        if probe:
+            close_measured(other, auto)
+        else:
+            assert energy(other) == pytest.approx(energy(auto), rel=2e-11, abs=1e-13)
 
 
 @pytest.mark.skipif(not glc.has_spglib, reason="symmetry disabled")
@@ -223,7 +231,7 @@ def test_bounded_ising_large(kind, arithmetic, tmp_path):
         close_measured(fast, glc.run(cfg, symmetry=True))
 
 
-@pytest.mark.parametrize("kind", ["spin","moment","bond","opposite","onsite","pair"])
+@pytest.mark.parametrize("kind", ["spin","moment","bond","onsite","pair"])
 def test_bounded_ising_no_silent_projection(kind):
     cfg = measured()
     if kind == "spin":
@@ -233,8 +241,6 @@ def test_bounded_ising_no_silent_projection(kind):
     elif kind == "bond":
         cfg["observable"] = dict(kind="bond", bond_indices=[0],
                                  tensor=[[0,0,0],[0,0,0],[.8,1e-25,.6]])
-    elif kind == "opposite":
-        cfg["model"]["bonds"][0]["J"][2] = [.01,.02,.03]
     else:
         # The transverse matrix entry involves only omitted levels.
         cfg["expansion"]["reference_axes"][1] = [0,0,1]
@@ -296,3 +302,115 @@ def test_longitudinal_insertion_in_tilted_field(order, arithmetic, spin):
     expected = [0. if n % 2 else spin*math.comb(n, n//2)*(-1/16)**(n//2)
                 for n in range(order+1)]
     assert r.expectation("z").coefficients == pytest.approx(expected, abs=1e-11, rel=1e-11)
+
+
+def check_corners(result):
+    screening = result["reference_screening"]
+    assert sum(screening.values()) == result["kernel_batching"]["evaluated_kernels"]
+    assert result["ising_corner_clusters"] == screening["certified_clusters"] > 0
+    assert screening["full_diagonal_clusters"] == 0
+
+
+def signed_chain(spin, order, scale=1., field=0.):
+    # Stable ferromagnetic Ising chain with a frustrating next-nearest
+    # neighbour. Each translated self-link contributes two boundary terms.
+    m = glc.model(field=[.11*scale, .03*scale, field*scale], mu_b=1)
+    a = m.add_spin(spin)
+    for r, j in [(1, -1.), (2, .17)]:
+        tensor = [[.42,.13,-.12], [-.04,.2,.09], [.02,.04,j]]
+        m.add_exchange(a, a, [r], [[scale*x for x in row] for row in tensor])
+    return glc.ising(m, axes=[[0, 0, 1]], algorithm="sites", order=order).request()
+
+
+@pytest.mark.parametrize("spin,order", [(1, 5), (1.5, 4), (2, 3), (3.5, 5)])
+@pytest.mark.parametrize("arithmetic", ["floating", "quad"])
+def test_signed_corners_against_full_chain(spin, order, arithmetic):
+    if arithmetic == "quad" and not glc.has_quad:
+        pytest.skip("quad disabled")
+    cfg = signed_chain(spin, order)
+    cfg["expansion"]["arithmetic"] = arithmetic
+    r = glc.run(dict(cfg, limits=STRICT))
+    check_corners(r)
+    assert r["site_level_bound"]["max_indexed_level"] == min(order//2, 2*spin)
+    for limits in (dict(site_level_bound=False, require_site_certificate=True),
+                   dict(compact_states=False), dict(site_graphs=False),
+                   dict(selection_rules=False, kernel_cache_bytes=0)):
+        alt = glc.run(dict(cfg, limits=limits), threads=2 if glc.has_openmp else 1)
+        assert energy(alt) == pytest.approx(energy(r), abs=3e-13, rel=3e-11)
+        if limits.get("require_site_certificate"):
+            check_corners(alt)
+            assert "site_level_bound" not in alt
+    if arithmetic == "floating":
+        graphs = dict(cfg, expansion=dict(cfg["expansion"], algorithm="abstract_graphs"))
+        other = glc.run(graphs)
+        assert energy(other) == pytest.approx(energy(r), abs=3e-13, rel=3e-11)
+
+
+@pytest.mark.parametrize("scale", [1.e-8, 1., 1.e8])
+def test_signed_large_spin_same_levels_and_units(scale):
+    cfg = signed_chain(300, 4, scale)
+    cfg["observable"] = dict(kind="spin", direction=[0, 0, 1])
+    cfg["limits"] = dict(STRICT, max_states=3**4)
+    result = glc.run(cfg)
+    check_corners(result)
+    assert result["site_level_bound"]["max_indexed_level"] == 2
+    base = glc.run(dict(signed_chain(300, 4), observable=cfg["observable"]))
+    assert [v/scale for v in energy(result)] == pytest.approx(energy(base), rel=2e-11, abs=1e-10)
+    assert result.series("observable_per_cell").coefficients == pytest.approx(
+        base.series("observable_per_cell").coefficients, rel=2e-11, abs=1e-12)
+    with pytest.raises(RuntimeError, match="max_states"):
+        glc.run(dict(cfg, limits=dict(STRICT, max_states=3**4-1)))
+
+
+@pytest.mark.parametrize("extra", [0., -1.e-4, 1.e-15])
+def test_signed_collective_corner_outside_index(extra):
+    # In this isolated dimer a full reversal of both spins is tied, lower,
+    # or numerically unresolved even though every single-site cost is positive.
+    m = glc.model(mu_b=1)
+    a = m.add_spin(2, field=[.1, 0, -.2])
+    b = m.add_spin(2, field=[0, .1, .2+extra])
+    m.add_exchange(a, b, [0], -1.)
+    cfg = glc.ising(m, axes=[[0, 0, 1]]*2, order=3, algorithm="sites").request()
+    if extra < 0:
+        with pytest.raises(ValueError, match="unstable Ising reference"):
+            glc.run(cfg)
+        cfg["expansion"]["reference_branch"] = "formal"
+    with pytest.raises(RuntimeError, match="certificate failed on 2 sites"):
+        glc.run(dict(cfg, limits=STRICT))
+    r = glc.run(cfg)
+    assert "site_level_bound" not in r
+    assert r["reference_screening"]["full_diagonal_clusters"] >= 1
+    assert energy(r) == pytest.approx(energy(glc.run(dict(cfg, limits=dict(compact_states=False)))))
+
+
+def test_signed_corners_keep_excitation_guard():
+    cfg = signed_chain(2, 4)
+    cfg["model"]["field"] = [0, 0, 0]
+    for bond in cfg["model"]["bonds"]:
+        bond["J"] = [[.2, 0, 0], [0, .2, 0], [0, 0, bond["J"][2][2]]]
+    cfg["expansion"]["excitations"] = True
+    with pytest.raises(ValueError, match="nonpositive longitudinal"):
+        glc.run(dict(cfg, limits=STRICT))
+
+
+@pytest.mark.skipif(not glc.has_spglib, reason="symmetry disabled")
+@pytest.mark.parametrize("spin", [1.5, 2, 16.5])
+def test_signed_spin_space_with_staggered_insertion(spin):
+    model = glc.model(glc.unit_cell([1]))
+    a, b = model.add_spin(spin), model.add_spin(spin, [.5])
+    model.add_exchange(a, b, [0], 1.)
+    model.add_exchange(b, a, [1], 1.)
+    for site in (a, b):
+        model.add_exchange(site, site, [1], .13)
+    calc = glc.ising(model, axes=[[1, 0, 0], [-1, 0, 0]], order=4, algorithm="sites")
+    calc.add_observable("m", glc.spin("x", weights=[1, -1]))
+    cfg = calc.request()
+    sym = dict(enabled=True, action="spin_space", antiunitary=True, require_reduction=True)
+    r = glc.run(dict(cfg, symmetry=sym))
+    check_corners(r)
+    assert r["cluster_orbits"] > 0
+    assert r["site_level_bound"]["max_indexed_level"] == [2, 2]
+    close_measured(r, glc.run(cfg))
+    if spin <= 2:
+        full = dict(reference_certificate=False, site_level_bound=False)
+        close_measured(r, glc.run(dict(cfg, limits=full)))

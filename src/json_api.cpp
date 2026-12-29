@@ -1642,6 +1642,8 @@ static json calculate(const json &input, int override_order, Progress progress,
             out["reference_observable_factor"] = r.reference_observable_factor;
         out["reference_screening"] = {{"certified_clusters", r.certified_reference_clusters},
                                       {"full_diagonal_clusters", r.full_reference_screens}};
+        if (r.corner_reference_clusters)
+            out["ising_corner_clusters"] = r.corner_reference_clusters;
         out["forbidden_weight_residual"] = r.forbidden_weight_residual;
         out["worker_threads"] = r.worker_threads;
         out["kernel_batching"] = {{"cluster_limit", r.cluster_batch_limit},

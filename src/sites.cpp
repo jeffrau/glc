@@ -3,6 +3,7 @@
 #include "glc/timing.hpp"
 #include "linked_graphs.hpp"
 #include "reference_diagonal.hpp"
+#include "site_corners.hpp"
 #include "site_measurements.hpp"
 #include "site_order.hpp"
 #include "site_pruning.hpp"
@@ -42,7 +43,7 @@ class GraphModel {
     }
 
   public:
-    explicit GraphModel(const Prepared &p) : p_(p) {
+    explicit GraphModel(const Prepared &p, const detail::IsingCorners *corners = nullptr) : p_(p) {
         // H0 and the centered perturbation are independent. In particular a
         // diagonal exchange belongs to V when H0 consists of local fields.
         std::vector<const Matrix *> onsite(p.onsite.size()), bonds(p.bond_h.size());
@@ -57,6 +58,10 @@ class GraphModel {
             const int d = p.model->atoms[a].twice_spin + 1;
             Basis one(*p.model, {{Cell{}, int(a)}}, d);
             KernelKey key{Real(d)};
+            if (corners) {
+                key.push_back(corners->twice[a]);
+                key.push_back(corners->flip[a]);
+            }
             auto energies = reference_energies(p, one);
             key.insert(key.end(), energies.begin(), energies.end());
             append_matrix(key, onsite[a] ? *onsite[a] : Matrix::Zero(d, d));
@@ -97,11 +102,16 @@ class GraphModel {
                             q(i, j) += original(0, 0);
                     }
             }
-            if (interaction.isZero(0) && v.isZero(0) && q.isZero(0)) {
+            if (interaction.isZero(0) && v.isZero(0) && q.isZero(0) &&
+                (!corners || corners->pair[b] == 0)) {
                 forward_.push_back(0);
                 reverse_.push_back(0);
             } else {
                 KernelKey key{Real(da), Real(db)}, reversed{Real(db), Real(da)};
+                if (corners) {
+                    key.push_back(corners->pair[b]);
+                    reversed.push_back(corners->pair[b]);
+                }
                 append_matrix(key, interaction);
                 append_matrix(key, v);
                 append_matrix(key, q);
@@ -140,11 +150,12 @@ struct RestrictedOperators {
     std::vector<int> states;
     std::vector<Real> diagonal;
     Sparse perturbation, observable;
-    bool certified = false;
+    bool certified = false, corner = false;
 };
 RestrictedOperators restricted_operators(const Prepared &p, const Cluster &active,
                                          const Basis &basis, std::size_t order, bool excitations,
-                                         const Limits &limits, bool covariance, bool off_diagonal) {
+                                         const Limits &limits, bool covariance, bool off_diagonal,
+                                         const detail::IsingCorners *corners) {
     struct Local {
         int a, b, da, db, sa, sb;
         std::vector<std::vector<std::pair<int, Complex>>> transitions;
@@ -173,9 +184,14 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
     // In a binary basis each occupancy mask already is a product state.
     // The existing binary recurrence is cheaper there unless proof is required.
     std::optional<ReferenceDiagonal> costs;
+    bool corner = false;
     if (limits.reference_certificate && (!basis.binary || limits.require_site_certificate)) {
+        corner = corners && corners->certifies(basis.sites);
         costs.emplace(p, basis);
-        if (!costs->certifies_sites(basis, excitations, p.full_ferromagnetic_twice_spin))
+        // Never apply the ferromagnetic omitted-level bound to signed costs.
+        // For an untruncated basis the original local bounds remain valid.
+        if (!corner && ((corners && !p.bounded_frames.empty()) ||
+                         !costs->certifies_sites(basis, excitations, p.full_ferromagnetic_twice_spin)))
             costs.reset();
     }
     if (!costs && limits.require_site_certificate)
@@ -183,7 +199,8 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
             "site reference certificate failed on " + std::to_string(basis.sites.size()) +
             " sites: cannot prove " +
             (excitations ? "vacuum stability and one-particle separation" : "vacuum stability") +
-            " from local energy bounds; full screening disabled by require_site_certificate");
+            (corners ? " from physical Ising corners" : " from local energy bounds") +
+            "; full screening disabled by require_site_certificate");
 
     // The index is a visited set during breadth-first traversal and becomes
     // the compact row map after sorting. No product-sized arrays on success.
@@ -238,6 +255,7 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
     std::sort(queue.begin(), queue.end());
     RestrictedOperators out;
     out.certified = costs.has_value();
+    out.corner = out.certified && corner;
     if (costs) {
         out.diagonal = costs->values(basis, queue);
     } else {
@@ -364,7 +382,7 @@ struct Job {
     std::size_t largest = 0;
     Real residual = 0;
     std::exception_ptr error;
-    bool certified = false;
+    bool certified = false, corner = false;
     std::size_t workspace = 0;
     int workers = 1;
     std::size_t id = 0, children = 0;
@@ -492,7 +510,15 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                                   excitations);
     result.site_onsite_bound = bound.onsite;
     result.site_support_limit = bound.limit;
-    GraphModel graph_model(p);
+    std::optional<detail::IsingCorners> corners;
+    if (p.ising && detail::IsingCorners::needed(p)) {
+        if (restrict_states && !excitations && !measurement && !observable_extra &&
+            limits.reference_certificate)
+            corners.emplace(p, symmetry);
+        if (!p.bounded_frames.empty() && (!corners || !limits.require_site_certificate))
+            throw std::invalid_argument("signed site_level_bound requires a certified Ising vacuum");
+    }
+    GraphModel graph_model(p, corners ? &*corners : nullptr);
     std::optional<topology::Catalogue> catalogue;
     std::vector<std::shared_ptr<const Weight>> reduced;
     if (limits.abstract_graphs) {
@@ -592,8 +618,10 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         Sparse v, q;
         if (restrict_states) {
             auto operators = restricted_operators(p, active, basis, order, excitations, limits,
-                                                  covariance, off_diagonal);
+                                                  covariance, off_diagonal,
+                                                  corners ? &*corners : nullptr);
             job.certified = operators.certified;
+            job.corner = operators.corner;
             restricted_states = std::move(operators.states);
             diagonal = std::move(operators.diagonal);
             v = std::move(operators.perturbation);
@@ -823,6 +851,11 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             auto &w = *job.weight;
             ++result.clusters;
             ++result.batched_kernels;
+            if (job.certified)
+                ++result.certified_reference_clusters;
+            else
+                ++result.full_reference_screens;
+            result.corner_reference_clusters += job.corner;
             result.abstract_subtractions += job.children;
             result.worker_threads = std::max(result.worker_threads, job.workers);
             result.largest_cluster_states = std::max(result.largest_cluster_states, job.largest);
@@ -942,6 +975,7 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                 ++result.certified_reference_clusters;
             else
                 ++result.full_reference_screens;
+            result.corner_reference_clusters += job.corner;
             if (measurement)
                 measurement->largest_workspace=std::max(measurement->largest_workspace,job.workspace);
             result.largest_cluster_states = std::max(result.largest_cluster_states, job.largest);

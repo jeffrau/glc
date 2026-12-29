@@ -48,8 +48,66 @@ void check_bond_orbits() {
     turn.term_shift[1] = {-1, 0, 0};
     check(!plan(), "incomplete permutation group");
 }
+void check_level_rotations() {
+    using namespace symmetry_detail;
+    Limits l;
+    Model m;
+    m.dimension = 1;
+    m.atoms.resize(2);
+    m.atoms[1].position[0] = .5L;
+    m.atoms[0].twice_spin = m.atoms[1].twice_spin = 2;
+    Prepared p;
+    p.model = &m;
+    for (auto axis : {Vec3(1, 2, -1), Vec3(3, -4, 5)})
+        p.bounded_frames.push_back(
+            Eigen::AngleAxis<Real>(.74L, axis.normalized()).toRotationMatrix());
+    Input in(p);
+    for (int t : {3, 4, 9, 12}) {
+        p.physical_twice_spin = {t, t};
+        const auto geo = geometry(in);
+        for (bool anti : {false, true}) {
+            SymmetryGenerator g;
+            g.rotation = {Cell{1, 0, 0}, Cell{0, 1, 0}, Cell{0, 0, 1}};
+            g.translation[0] = .5L;
+            g.antiunitary = anti;
+            g.local.resize(2);
+            auto explicit_u = g;
+            for (int a = 0; a < 2; ++a) {
+                Tensor q = Eigen::AngleAxis<Real>(.93L - 1.1L * a, Vec3::UnitZ()).toRotationMatrix();
+                if (anti)
+                    q.col(1) *= -1;
+                Tensor r = p.bounded_frames[1 - a] * q * p.bounded_frames[a].transpose();
+                g.local[a].spins = {r};
+                explicit_u.local[a].U = spin_rotation(t, r, anti, l.symmetry_tensor_tolerance);
+            }
+            const auto fast = make_action(in, geo, g, l);
+            const auto full = make_action(in, geo, explicit_u, l);
+            for (int a = 0; a < 2; ++a) {
+                const auto &w = full.action.frame[a];
+                check((fast.action.frame[a] * w(0, 0) - w).norm() < 1e-13L,
+                      "bounded rotation agrees with full lift up to vacuum phase");
+            }
+            auto rejects = [&](const SymmetryGenerator &bad) {
+                try {
+                    make_action(in, geo, bad, l);
+                } catch (const Rejection &e) {
+                    return e.reason == "bounded_level_leakage";
+                }
+                return false;
+            };
+            g.local[0].spins[0] = Tensor::Identity();
+            if (anti)
+                g.local[0].spins[0].col(1) *= -1;
+            check(rejects(g), "tilted rotation may leak outside the retained space");
+            explicit_u.local[0].U.setIdentity();
+            check(rejects(explicit_u), "explicit unitary must retain physical leakage test");
+        }
+    }
+}
+
 int main() {
     check_bond_orbits();
+    check_level_rotations();
     using namespace symmetry_detail;
     for (int t : {1, 2, 3, 4}) {
         Matrix time = spin_rotation(t, -Tensor::Identity(), true, 1e-13L);

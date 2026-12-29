@@ -544,12 +544,10 @@ Real reference_observable_coefficient(Real factor, std::size_t order, Real energ
         throw std::runtime_error("reference-observable coefficient overflow");
     return value;
 }
-// The certificate covers the complete multiplets. For different spins and
-// -w Sz_i Sz_j each isolated cost is w S_j n_i. With both ends occupied
-// the minimum is zero and the maximum is bounded by max(2S) times the first
-// isolated cost. An aligned longitudinal field adds a nonnegative linear cost.
+// Eligibility for the path bound, independent of how the full physical
+// reference will be screened on the induced supports.
 bool bounded_vacuum_supported(const Model &m, const Reference &ref) {
-    const bool auxiliary = ref.has_auxiliary_field();
+    ref.has_auxiliary_field();
     if (ref.kind == Reference::Kind::HighField) {
         // Only the reference fields enter H0. No sign condition on the
         // physical exchanges or Zeeman terms is needed for this product gap.
@@ -569,13 +567,11 @@ bool bounded_vacuum_supported(const Model &m, const Reference &ref) {
     for (std::size_t a = 0; a < m.atoms.size(); ++a) {
         const auto &n = ref.axes[a];
         const auto &site = m.atoms[a];
-        if (site.onsite.size() || !n.allFinite() || std::abs(n.norm() - 1) > 1e-10L ||
-            site.spin_field(m.field, m.mu_b).dot(n) + (auxiliary ? ref.auxiliary_field[a] : 0) < 0)
+        if (site.onsite.size() || !n.allFinite() || std::abs(n.norm() - 1) > 1e-10L)
             return false;
     }
-    for (const auto &b : m.bonds)
-        if (ref.axes[b.a].dot(b.exchange * ref.axes[b.b]) > 0)
-            return false;
+    // This establishes the path bound only. Signed costs must pass the
+    // full-multiplet vacuum screen separately on every evaluated support.
     return true;
 }
 
@@ -592,8 +588,8 @@ Prepared bounded_spin_sites(const Model &m, const Reference &reference, std::siz
         if (!ising)
             throw std::invalid_argument("site_level_bound with reference_fields needs an energy-only "
                                         "Zeeman and bilinear spin model with nonzero reference fields");
-        throw std::invalid_argument("site_level_bound requires bilinear Ising exchange with "
-                                    "nonpositive longitudinal bonds and nonopposing fields");
+        throw std::invalid_argument("site_level_bound requires bilinear Ising exchange "
+                                    "without onsite matrices");
     }
     if (excitations) {
         // Keep the existing, stricter one-particle proof.
@@ -604,10 +600,14 @@ Prepared bounded_spin_sites(const Model &m, const Reference &reference, std::siz
             reference.has_auxiliary_field())
             throw std::invalid_argument("one-particle site_level_bound needs one site, a positive "
                                         "Cartesian axis and zero field");
-        for (const auto &b : m.bonds)
+        for (const auto &b : m.bonds) {
+            if (b.exchange(axis, axis) > 0)
+                throw std::invalid_argument("one-particle site_level_bound needs nonpositive "
+                                            "longitudinal bonds");
             for (int k = 0; k < 3; ++k)
                 if (k != axis && (b.exchange(axis, k) != 0 || b.exchange(k, axis) != 0))
                     throw std::invalid_argument("one-particle site_level_bound forbids mixed exchange");
+        }
     }
     indexing = m;
     Prepared p;
@@ -640,6 +640,8 @@ Prepared bounded_spin_sites(const Model &m, const Reference &reference, std::siz
         Matrix h = -field[0]*spin[0] - field[1]*spin[1] - field[2]*spin[2];
         Matrix v;
         if (ising) {
+            const Real counter = reference.auxiliary_field.empty() ? 0 : reference.auxiliary_field[a];
+            p.longitudinal_fields.push_back(field[2] + counter);
             v = reference.split_ising_onsite(h, a, twice);
         } else {
             // H0 is the independent field. Keep all of the physical Zeeman
@@ -660,6 +662,8 @@ Prepared bounded_spin_sites(const Model &m, const Reference &reference, std::siz
         p.bond_h.push_back(h);
         p.q_bonds.push_back(Matrix::Zero(h.rows(), h.cols()));
         p.diagonal_links.push_back(ising && j(2, 2) != 0);
+        if (ising)
+            p.longitudinal_exchange.push_back(j(2, 2));
         if (ising) {
             p.background_energy += checked_real(h(0, 0), "reference energy");
             h.diagonal().setZero();

@@ -79,6 +79,7 @@ struct GroundResult {
     std::size_t largest_cluster_states = 0, largest_wavefunction_entries = 0;
     bool rectangle_order_cone = false;
     std::size_t certified_reference_clusters = 0, full_reference_screens = 0;
+    std::size_t corner_reference_clusters = 0;
     Real forbidden_weight_residual = 0;
     int worker_threads = 1;
     std::size_t worker_batches = 0, largest_worker_batch = 0, batched_kernels = 0,

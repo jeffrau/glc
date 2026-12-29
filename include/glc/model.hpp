@@ -103,6 +103,9 @@ struct Prepared {
     // Physical frames and spin labels before reducing the product indices.
     std::vector<Tensor> bounded_frames;
     std::vector<int> physical_twice_spin;
+    // Physical H0 projections for the omitted levels of a bilinear Ising vacuum.
+    // Never extrapolate the first few entries of a truncated diagonal.
+    std::vector<Real> longitudinal_fields, longitudinal_exchange;
     Real background_energy = 0, background_observable = 0;
     bool ising = false, has_observable = false;
     // Upper bound on 2S over the physical multiplets in a bounded reference.
