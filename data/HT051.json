@@ -12,11 +12,24 @@
   {
     "calculation": "pairs",
     "role": "paired",
-    "rows": 7,
-    "outside": 0,
+    "rows": 9,
+    "outside": 1,
     "location": "Eqs. (7) and (12)",
-    "scope": "Adjacent vortex pairs",
-    "finding": "The pair density agrees through power six.",
-    "evidence": "The pair density combines four correlation channels from Eq. (7). The last two powers are untested."
+    "scope": "Nearest-neighbour vortex–antivortex density, all powers through eight",
+    "finding": "The pair density agrees through seventh order (−1.4772925967 against −1.47729). The eighth coefficient is 0.6135114397 against 0.584214 in Eq. (12), a difference of +0.0292974397. The printed half-place is 0.0000005. The discrepancy is too large for final rounding.",
+    "evidence": "With the site labels of Fig. 2, define $j_{ij}=\\sigma_i^x\\sigma_j^y-\\sigma_i^y\\sigma_j^x$. In-plane spin rotation and reflection of the rhombus give $\\langle j_{32}j_{41}\\rangle=\\langle xxxx\\rangle-3\\langle xyxy\\rangle$ in site order 1, 2, 3, 4. The two parallel bonds must point in the same direction. At eighth order the nearest-neighbour and long-diagonal spin correlations used in Eq. (7) are 32269/40320 and 27551/10080, respectively, and the current product contributes 3.6144097222 before its factor of 3/32. Both two-spin series agree with a separate real-space calculation. The nearest-neighbour term also fixes the vortex density in Eq. (11), which agrees. Direct evaluation of all four correlations gives the same pair density through seventh order. These checks support the calculated value. The most useful next check would be the two individual four-spin coefficients at order eight. The paper omits both, so the cause remains unknown.",
+    "discrepancies": [
+      {
+        "model": "triangle",
+        "observable": "pairs",
+        "power": "8",
+        "x": "",
+        "role": "paired",
+        "source": "0.584214",
+        "actual": "0.6135114397321428",
+        "residual": "0.029297439732142827",
+        "tolerance": "5e-7"
+      }
+    ]
   }
 ]

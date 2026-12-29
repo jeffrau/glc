@@ -39,9 +39,15 @@ for lattice, order, weights in [("square", 12, [1, -1]), ("cubic", 10, [-1, -1, 
     # <D²> - <D>² per site. This is a separate calculation because D does not commute with H.
     # The cubic lattice again needs more than the default number of clusters.
     D = glc.bond_operator(bonds, tensors=[(w*J).tolist() for w, J in zip(weights, exchange)])
-    calc = glc.high_temperature(model, order=6, limits={"max_clusters": 1_500_000})
+    if lattice == "square":
+        # A quarter turn interchanges the two bond energies and reverses D.
+        calc = glc.high_temperature(model, order=8, symmetry={"enabled": True, "action": "spin_space"},
+                                    limits={"max_clusters": 10_000_000,
+                                            "max_local_workspace_bytes": 16*2**30})
+    else:
+        calc = glc.high_temperature(model, order=6, limits={"max_clusters": 1_500_000})
     calc.add_static_structure_factor({"D": D}, momenta=[[0]*d])
-    data[lattice]["Q"] = calc.run(threads=8).variance("D").coefficients
+    data[lattice]["Q"] = calc.run(threads=12 if lattice == "square" else 8).variance("D").coefficients
 
 with open("result.json", "w") as f:
     json.dump(data, f)

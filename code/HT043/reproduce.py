@@ -12,15 +12,13 @@ import glc
 # Primitive vectors, the last power of K in ln Z, and the last power in Y.
 lattices = {
     "chain": ([[1]], 12, 12),
-    "square": ([[1, 0], [0, 1]], 12, 11),
-    "triangle": ([[1, 0], [1/2, sqrt(3)/2]], 13, 8),
-    "diamond": ([[0, 1, 1], [1, 0, 1], [1, 1, 0]], 12, 8),
-    "sc": ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 10, 7),
-    "bcc": ([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], 10, 6),
-    "fcc": ([[0, 1, 1], [1, 0, 1], [1, 1, 0]], 10, 5),
+    "square": ([[1, 0], [0, 1]], 12, 12),
+    "triangle": ([[1, 0], [1/2, sqrt(3)/2]], 13, 12),
+    "diamond": ([[0, 1, 1], [1, 0, 1], [1, 1, 0]], 12, 12),
+    "sc": ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 12, 12),
+    "bcc": ([[-1, 1, 1], [1, -1, 1], [1, 1, -1]], 12, 11),
+    "fcc": ([[0, 1, 1], [1, 0, 1], [1, 1, 0]], 12, 9),
 }
-# The larger lattices have more than the default limit of 100,000 clusters.
-limits = {"max_clusters": 40_000_000}
 
 data = {}
 for name, (vectors, order_Z, order_Y) in lattices.items():
@@ -31,15 +29,18 @@ for name, (vectors, order_Z, order_Y) in lattices.items():
     model = glc.model(cell, spin=0.5)
     model.add_exchange(glc.neighbours(cell), [[-2, 0, 0], [0, -2, 0], [0, 0, 0]])
 
-    calc = glc.high_temperature(model, order=order_Z, arithmetic="rational", symmetry=True, limits=limits)
-    log_Z = calc.run(threads=6).log_partition()
-
-    # The mean of σˣ is zero, so Y is the variance.
-    calc = glc.high_temperature(model, order=order_Y, symmetry=True, limits=limits)
-    calc.add_static_structure_factor({"σx": glc.spin([2, 0, 0])})
-    Y = calc.run(threads=6).variance("σx")
-
-    data[name] = {"ln Z": log_Z.coefficients_text, "Y": Y.coefficients}
+    # Exact marked graphs give both series through the fluctuation cutoff.
+    calc = glc.high_temperature(model, order=order_Y, arithmetic="rational",
+                                algorithm="abstract_graphs")
+    calc.add_static_structure_factor({"x": glc.spin([2, 0, 0])})
+    result = calc.run(threads=6)
+    log_Z = result.log_partition()
+    if order_Z > order_Y:
+        # A pressure-only expansion avoids enumerating the two probe positions.
+        thermal = glc.high_temperature(model, order=order_Z, arithmetic="rational",
+                                       algorithm="abstract_graphs")
+        log_Z = thermal.run(threads=6).log_partition()
+    data[name] = {"ln Z": log_Z.coefficients_text, "Y": result.variance("x").coefficients_text}
 
 with open("result.json", "w") as f:
     json.dump(data, f)

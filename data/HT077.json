@@ -5,15 +5,15 @@
     "rows": 13,
     "outside": 1,
     "location": "Secs. I–III, Eqs. (1)–(12), Tables I and III",
-    "scope": "Square compass model log partition function and directional response",
-    "finding": "The square-lattice directional response at order eight is −13.4589065256. Table I prints −132.382287013, duplicating its twelfth-order entry. Equation (11) agrees with the calculation and follows from Eq. (10), so the table entry is a copying error.",
-    "evidence": "The square and cubic log partition functions reach orders twelve and ten. The reduced response reaches ten and eight. Both equal-time variances reach six. The direction-dependent and equal-time measurements are distinct. Table III has no response at 18. The entry there is in the equal-time column. The two tables have 61 positive-power entries, of which 26 are tested. A comparison of the isotropic columns alone cannot establish the full anisotropic expansion.",
+    "scope": "Square compass model, log partition function and directional response",
+    "finding": "The square-lattice directional response at order eight is −13.4589065256. Table I prints −132.382287013, duplicating its twelfth-order entry. Equation (11) agrees with the calculation and follows from Eq. (10), so the most likely explanation is a copied table entry.",
+    "evidence": "The log partition function reaches powers 12 and 10 on the square and simple cubic lattices. Two field derivatives lower the response cutoffs to 10 and 8. The printed series extend to 24 and 20 for log Z and to 22 and 16 for the response. Higher orders require larger connected clusters. The isotropic tests do not determine all anisotropic terms. Tables I and III give 61 positive-power entries in total, of which 27 are checked. The order-18 entry in Table III belongs to the variance column.",
     "discrepancies": [
       {
+        "model": "square",
         "observable": "response",
         "power": "8",
         "x": "",
-        "model": "square",
         "role": "paired",
         "source": "-0.132382287013e+03",
         "actual": "-13.458906525573184",
@@ -25,11 +25,34 @@
   {
     "calculation": "additional",
     "role": "paired",
-    "rows": 18,
-    "outside": 0,
+    "rows": 5,
+    "outside": 1,
     "location": "Secs. I–III, Eqs. (1)–(12), Tables I and III",
-    "scope": "Simple cubic compass model and equal-time variances",
-    "finding": "The cubic series agree through ten for log Z and eight for the directional response. Both equal-time variances agree through six.",
-    "evidence": "The equal-time variance and the field derivative are distinct because the directional observable does not commute with the Hamiltonian. The last entry at power 18 in Table III is in the variance column."
+    "scope": "Square compass model, equal-time variance",
+    "finding": "The square-lattice variance agrees through sixth order. At eighth order GLC gives −84.96507936507935 and Table I gives −84.9650793664. The difference of +1.321 × 10⁻⁹ exceeds the half-place allowance of 5 × 10⁻¹¹.",
+    "evidence": "Pauli products have integer real and imaginary normalized traces. The derivatives of the normalized averages at zero use integer binomial coefficients. Thus 8! times this real coefficient must be an integer. GLC gives −3,425,792 to numerical precision. The printed number gives −3,425,792.000053248 with a half-place width of 0.000002016. Ordinary final rounding cannot explain the difference. The cause is unknown. This is separate from the response error. The directional operator does not commute with the Hamiltonian. The equal-time calculation needs two marked bonds, with over 600,000 finite solves for the square lattice at eighth order. The remaining variance terms through 22 on the square lattice are untested.",
+    "discrepancies": [
+      {
+        "model": "square",
+        "observable": "Q",
+        "power": "8",
+        "x": "",
+        "role": "paired",
+        "source": "-0.849650793664e+02",
+        "actual": "-84.96507936507935",
+        "residual": "1.3206573612478678e-09",
+        "tolerance": "5e-11"
+      }
+    ]
+  },
+  {
+    "calculation": "cubic",
+    "role": "paired",
+    "location": "Secs. I–III, Eqs. (1)–(12), Tables I and III",
+    "scope": "Simple cubic compass model",
+    "finding": "The simple cubic logarithm, directional response and equal-time variance agree through orders 10, 8 and 6, respectively.",
+    "evidence": "Table III extends the variance to order 18. As on the square lattice, its higher orders require a separate calculation with two marked bonds.",
+    "rows": 14,
+    "outside": 0
   }
 ]

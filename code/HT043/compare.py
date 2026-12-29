@@ -2,7 +2,7 @@
 
 Tables 3a and 3b list ā_n in  ln Z/N = ln 2 + Σ ā_n Kⁿ/n!,  Eq. [6.2],  named Z in reference.csv.
 Tables 4a and 4b list c̄_n in  Y = Σ c̄_n Kⁿ/n!,  Eq. [7.9].
-ln Z is calculated in rational arithmetic and has to agree exactly.
+Both series are calculated with exact fractions. Underlining in the article flags uncertain digits.
 """
 import csv
 import json
@@ -17,14 +17,14 @@ with open("reference.csv") as f:
 series = {}
 for lattice, run in result.items():
     series[lattice, "Z"] = [Fraction(c) for c in run["ln Z"]]
-    series[lattice, "Y"] = run["Y"]
+    series[lattice, "Y"] = [Fraction(c) for c in run["Y"]]
 
 for row in reference:
     n = int(row["power"])
     calculated = factorial(n) * series[row["model"], row["observable"]][n]
     residual = calculated - Fraction(row["source"])
     row.update(actual=calculated, residual=residual,
-               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+               status="match" if abs(residual) <= Fraction(row["tolerance"]) else "mismatch")
 
 with open("comparison.csv", "w", newline="") as f:
     writer = csv.DictWriter(f, reference[0])
