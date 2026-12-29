@@ -67,16 +67,18 @@ the sum of the spin projections along the field.
 import glc
 
 chain = glc.model()
-a = chain.add_spin(.5)
-chain.add_exchange(a, a, [1], 1.)
+site = chain.add_spin(.5)
+chain.add_exchange(site, site, [1], 1.)
 calc = glc.nlce(chain, order=5, temperatures=[.5, 1.])
 calc.add_observable("Z", glc.spin("z"))
 calc.set_charge_sweep("Z", [-.25, 0., .25])
-plan = calc.plan(threads=1)
-r = calc.run(threads=1)
-for x, T, m, chi in zip(r.charge_shifts, r.temperatures,
-                        r.expectation("Z").at_order(5), r.susceptibility("Z").at_order(5)):
-    print(x, T, m, chi)
+sweep_plan = calc.plan(threads=1)
+sweep = calc.run(threads=1)
+for x, T, moment, chi in zip(
+    sweep.charge_shifts, sweep.temperatures,
+    sweep.expectation("Z").at_order(5), sweep.susceptibility("Z").at_order(5)
+):
+    print(x, T, moment, chi)
 ```
 
 The grid contains every input temperature for the first shift, then every
