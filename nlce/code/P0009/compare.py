@@ -38,7 +38,8 @@ allowance = {(r["model"], r["power"], r["x"]): float(r["tolerance"])
 counts = {}
 for row in reference:
     order = int(row["power"])
-    run = result["nine" if order == 9 else row["model"]]
+    model = row["model"]
+    run = result[f"nine_{model}" if order == 9 else model]
     at = run["T"].index(float(row["x"]))
     terms = [values[at] for values in run["Cv"]]
     if row["observable"] == "adaptive":
