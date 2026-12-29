@@ -1,6 +1,5 @@
 #pragma once
-#include "glc/static_response.hpp"
-#include "json_values.hpp"
+#include "static_json.hpp"
 #include "thermal_json.hpp"
 #include <set>
 
@@ -60,6 +59,7 @@ void spatial_response(json &out, const json &input, std::size_t n, std::optional
             {"graph_hits", result.graph_hits},
             {"max_states", result.max_states},
             {"largest_dense_workspace_estimate", result.max_workspace}};
+    encode_probe_reuse(data, result);
     if (result.method == "local_product_graph")
         data["kernel"] = result.method;
     for (const auto &v : result.components)
@@ -141,6 +141,7 @@ inline void encode_fisher(json &out, const StaticResult &r) {
             {"worker_threads", r.workers},
             {"max_states", r.max_states},
             {"largest_dense_workspace_estimate", r.max_workspace}};
+    encode_probe_reuse(data, r);
     for (auto &v : r.components)
         data["components"].push_back({{"channel", v.channel},
                                       {"id", v.id},
@@ -209,6 +210,7 @@ void encode_thermal_moments(json &out, const std::set<int> &powers, Solve solve)
                                     {"largest_dense_workspace_estimate", result.max_workspace},
                                     {"worker_threads", result.workers},
                                     {"enumeration", encode_enumeration(result.enumeration)}};
+        encode_probe_reuse(data["calculations"][id], result);
         if (result.method == "local_product_graph")
             data["calculations"][id]["kernel"] = result.method;
         auto &rows = data["moments"][id];

@@ -4,6 +4,13 @@
 #include <chrono>
 
 namespace glc {
+inline void encode_probe_reuse(json &data, const StaticResult &result) {
+    if (result.placements) {
+        data["placements"] = result.placements;
+        data["batch_hits"] = result.batch_hits;
+        data["symmetry_hits"] = result.symmetry_hits;
+    }
+}
 inline bool has_static_request(const json &j) {
     return j.contains("static_response") || j.contains("static_structure");
 }
@@ -132,6 +139,7 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
             {"largest_dense_workspace_estimate", result.max_workspace},
             {"seconds",
              std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()}};
+    encode_probe_reuse(data, result);
     if (limits.abstract_graphs) {
         data["enumeration_reduction"] = out.contains("inverse_response")
                                             ? "spanning bond subsets of induced graphs"

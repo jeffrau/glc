@@ -2,6 +2,7 @@
 #include "glc/static_response.hpp"
 #include "local_space.hpp"
 #include "local_subsets.hpp"
+#include "symmetry_internal.hpp"
 #include "thermal_blocks.hpp"
 #include "thermal_fisher.hpp"
 #include "thermal_graph.hpp"
@@ -606,7 +607,167 @@ struct ThermalInsertions {
         return std::move(out);
     }
 
-    StaticResult run(Progress progress) {
+    Weight linked(const Cluster &c, std::size_t count, const ThermalReversal &rules,
+                  const std::vector<ThermalPrefixTerm> &metadata, const std::vector<Real> &energy,
+                  const std::map<Cluster, Weight> &previous) const {
+        auto w = solve(c, count, rules);
+        if (!w.states)
+            return w;
+        const auto beta = [&](std::size_t factors) {
+            return factors > power ? factors - power : 0;
+        };
+        const auto terms = beta(c.size() - count);
+        const auto minimum = beta(thermal_reduced_minimum(p, c, metadata, count));
+        std::vector<Real> raw;
+        if (minimum > terms && terms <= order) {
+            Real unit = 0;
+            for (std::size_t i = 0; i < c.size() - count; ++i)
+                unit = std::max(unit, energy.at(c[i].term));
+            std::array<Real, 33> scale;
+            scale[0] = 1;
+            for (std::size_t i = 1; i <= std::min(total, minimum + power); ++i)
+                scale[i] = scale[i - 1] * unit;
+            w.endpoint_powers(terms, minimum, [&](std::size_t n, Real value) {
+                raw.push_back(scale[n + power] + value);
+            });
+        }
+        for (auto &sub : local_detail::local_children(p, c)) {
+            if (markers(sub) != count)
+                continue;
+            auto it = previous.find(canonicalize(p, std::move(sub)).terms);
+            if (it != previous.end())
+                w.subtract(it->second);
+        }
+        w.clear_prefix(terms, minimum, raw);
+        return w;
+    }
+
+    // A graph key preserves the identities of ordered marks. A spatial
+    // operation can instead permute marks and mix their channels. Verify the
+    // centered probes on their actual supports, independently of the group
+    // used for thermodynamics or for a sum of uniform sources.
+    int channel(int root, int slot) const {
+        return out.components.at(roots.at(root).components.at(slot)).channel;
+    }
+
+    int slot(const ChannelKey &key, int target) const {
+        if (key.second == target)
+            for (int j = 0; j < int(roots.at(target).components.size()); ++j)
+                if (channel(target, j) == key.first)
+                    return j;
+        throw std::logic_error("incorrect thermal probe image");
+    }
+
+    // The span test alone can accept almost parallel probes whose coordinates
+    // require large cancellations. Bound the amplification relative to each
+    // target norm, independently of the units of either probe.
+    bool conditioned(const PermutationSymmetry &op) const {
+        for (int i = 0; i < int(roots.size()); ++i) {
+            const int target = op.term_map.at(first + i) - first;
+            std::vector<Real> sizes(roots.at(target).components.size());
+            for (int j = 0; j < int(roots[i].components.size()); ++j)
+                for (auto &x : op.action->channels.at({channel(i, j), i}))
+                    sizes[slot(x.key, target)] += std::abs(x.factor) * roots[i].matrices[j].norm();
+            for (std::size_t k = 0; k < sizes.size(); ++k)
+                if (!(sizes[k] > 0 && std::isfinite(sizes[k]) &&
+                      sizes[k] <= 8 * roots[target].matrices[k].norm()))
+                    return false;
+        }
+        return true;
+    }
+
+    SymmetryInfo probe_group(const CompiledModel *local, const std::string &name) const {
+        // Avoid a second group search for small jobs. The ordinary graph
+        // cache already identifies most placements of a single fixed mark.
+        if (!limits.use_symmetry || !limits.thermal_orbits || out.placements < 256)
+            return {};
+        // Local verification indexes the compiled interaction list. A zero
+        // term omitted from the dense thermal inventory breaks that indexing.
+        if (local && std::size_t(first) != local->terms.size())
+            return {};
+        auto policy = limits.symmetry ? std::make_shared<SymmetryRequest>(*limits.symmetry)
+                                      : std::make_shared<SymmetryRequest>();
+        if (roots.size() == 1 && policy->mode == SymmetryRequest::Mode::Fixed)
+            return {};
+        // An incomplete probe span may reduce the extra pass to translations.
+        policy->require_reduction = false;
+        auto limited = limits;
+        limited.symmetry = policy;
+        symmetry_detail::Input input(p);
+        input.local = local;
+        input.thermal = true;
+        input.interactions = first;
+        auto remaining = std::min(policy->max_bytes, limits.max_support_workspace_bytes);
+        for (int i = 0; i < int(roots.size()); ++i) {
+            const auto &r = roots[i];
+            std::set<int> seen;
+            for (int j = 0; j < int(r.components.size()); ++j) {
+                const auto &q = out.components[r.components[j]];
+                const auto bytes = sizeof(symmetry_detail::Source) +
+                                   sizeof(Site) * p.terms[first + i].sites.size() +
+                                   sizeof(Complex) * r.matrices[j].size();
+                if (bytes > remaining || !seen.insert(q.channel).second)
+                    return {};
+                remaining -= bytes;
+                input.sources.push_back({{q.channel, i},
+                                         p.terms[first + i].sites,
+                                         q.position,
+                                         r.matrices[j],
+                                         first + i});
+            }
+        }
+        policy->max_bytes = remaining;
+        SymmetryInfo group;
+        try {
+            group = symmetry_detail::verify(input, limited, name);
+        } catch (const std::length_error &) {
+            // Optional probe verification has its own working set. The
+            // mandatory Hamiltonian verification retains the original limits.
+            return {};
+        }
+        for (const auto &op : group.operations)
+            if (!conditioned(op))
+                return {};
+        return group;
+    }
+
+    // Transport a fully subtracted weight. All interaction subsets transform
+    // with the same marks, so subtraction commutes with this linear map.
+    // The two conjugations are independent: antiunitarity acts on the source,
+    // while a swap during canonical sorting reverses the ordered product.
+    Weight transport(const Cluster &source, const Cluster &target, const Weight &w,
+                     const PermutationSymmetry &op) const {
+        const auto count = markers(source);
+        const Placement from(source, first, count), to(target, first, count);
+        const auto &action = *op.action;
+        auto last = transform_cluster(op, Cluster(source.end() - count, source.end()));
+        bool flip = count == 2 && last[1] < last[0];
+        auto size = [&](int i) { return roots.at(i).components.size(); };
+        Weight image(size(to.left), size(to.right), count == 1, order);
+        image.states = w.states;
+        image.bytes = w.bytes;
+        auto add = [&](Row &dst, const Row &src, Complex factor) {
+            for (std::size_t n = 0; n <= order; ++n)
+                dst[n] += symmetry_detail::conjugate(
+                    factor * symmetry_detail::conjugate(src[n], action.anti), flip);
+        };
+        for (int i = 0; i < int(size(from.left)); ++i)
+            for (auto &x : action.channels.at({channel(from.left, i), from.left})) {
+                int u = slot(x.key, flip ? to.right : to.left);
+                if (count == 1)
+                    add(image.means[u], w.means[i], x.factor);
+                for (int j = 0; j < int(size(from.right)); ++j)
+                    for (auto &y : action.channels.at({channel(from.right, j), from.right})) {
+                        int v = slot(y.key, flip ? to.left : to.right);
+                        auto dst = flip ? v * size(to.right) + u : u * size(to.right) + v;
+                        add(image.pairs[dst], w.pairs[i * size(from.right) + j],
+                            std::conj(x.factor) * y.factor);
+                    }
+            }
+        return image;
+    }
+
+    StaticResult run(Progress progress, const CompiledModel *local = nullptr) {
         if (limits.symmetry && limits.symmetry->inspect_only)
             return std::move(out);
         const ThermalReversal rules(p, limits.thermal_exact_zeros);
@@ -651,65 +812,96 @@ struct ThermalInsertions {
                 energy.push_back(p.terms[i].h.cwiseAbs().maxCoeff());
         std::map<Cluster, Weight> previous;
         const auto cap = limits.worker_batch_size ? limits.worker_batch_size : 8 * limits.threads;
+        out.placements = clusters.size();
+        const std::string pass = kubo    ? "spatial_kubo"
+                                 : qfi   ? "spatial_fisher"
+                                 : power ? "spatial_moment_" + std::to_string(power)
+                                         : "spatial_covariance";
+        auto group = graph ? probe_group(local, pass) : SymmetryInfo{};
+        std::vector<symmetry_detail::BatchReuse> images;
+        std::vector<const Weight *> saved;
+        std::size_t start = 0, stop = 0;
         for (std::size_t begin = 0; begin < clusters.size();) {
-            std::size_t end = begin + 1;
-            while (end < clusters.size() && end - begin < cap &&
-                   clusters[end].size() == clusters[begin].size())
-                ++end;
+            if (begin == stop) {
+                start = begin;
+                while (stop < clusters.size() && clusters[stop].size() == clusters[start].size())
+                    ++stop;
+                images.clear();
+                saved.clear();
+                // Bound the extra index and the shared grouping helper's
+                // temporary location map. No weight is kept solely for reuse.
+                const auto scratch = 256 + sizeof(Instance) * clusters[start].size();
+                const auto budget = limits.max_support_workspace_bytes - group.bytes;
+                if (group.operations.size() > 1 && stop - start <= budget / scratch) {
+                    images = symmetry_detail::group(p, group, clusters, start, stop - start);
+                    saved.resize(images.size());
+                }
+            }
+            const auto end = std::min(stop, begin + cap);
             struct Job {
                 KernelKey key;
                 Weight value;
                 const Weight *hit = nullptr;
+                int duplicate = -1;
+                const PermutationSymmetry *op = nullptr;
                 std::exception_ptr error;
+                const Weight &result() const {
+                    return hit ? *hit : value;
+                }
             };
             std::vector<Job> jobs(end - begin);
             const int workers = std::min<int>(limits.threads, jobs.size());
             out.workers = std::max(out.workers, workers);
+            if (graph) {
+#ifdef GLC_HAVE_OPENMP
+#pragma omp parallel for schedule(dynamic) num_threads(workers) if (workers > 1)
+#endif
+                for (int k = 0; k < int(jobs.size()); ++k) {
+                    auto &job = jobs[k];
+                    const auto &c = clusters[begin + k];
+                    try {
+                        job.key = (*graph)(c, cluster_sites(p, c), markers(c));
+                        job.hit = cache.peek(job.key);
+                    } catch (...) {
+                        job.error = std::current_exception();
+                    }
+                }
+                // Exact graph hits take precedence. Choose the earliest job
+                // for each new key before workers touch any finite traces.
+                std::unordered_map<std::reference_wrapper<const KernelKey>, int, KernelHash,
+                                   std::equal_to<KernelKey>>
+                    pending;
+                for (std::size_t k = 0; k < jobs.size(); ++k) {
+                    auto &job = jobs[k];
+                    if (job.error)
+                        std::rethrow_exception(job.error);
+                    if (job.hit)
+                        continue;
+                    if (jobs.size() <= limits.max_support_workspace_bytes / 128) {
+                        auto [it, fresh] = pending.try_emplace(std::cref(job.key), int(k));
+                        if (!fresh) {
+                            job.duplicate = it->second;
+                            continue;
+                        }
+                    }
+                    if (!images.empty()) {
+                        auto &image = images[begin + k - start];
+                        if (image.op && (start + image.parent >= begin || saved[image.parent]))
+                            job.op = &group.operations.at(image.op);
+                    }
+                }
+            }
 #ifdef GLC_HAVE_OPENMP
 #pragma omp parallel for schedule(dynamic) num_threads(workers) if (workers > 1)
 #endif
             for (int k = 0; k < int(jobs.size()); ++k) {
                 auto &job = jobs[k];
+                if (job.hit || job.duplicate >= 0 || job.op)
+                    continue;
                 const auto &c = clusters[begin + k];
                 try {
                     const auto count = markers(c);
-                    if (graph) {
-                        job.key = (*graph)(c, cluster_sites(p, c), count);
-                        job.hit = cache.peek(job.key);
-                        if (job.hit)
-                            continue;
-                    }
-                    auto &w = job.value;
-                    w = solve(c, count, rules);
-                    if (!w.states)
-                        continue;
-                    const auto beta = [&](std::size_t factors) {
-                        return factors > power ? factors - power : 0;
-                    };
-                    const auto terms = beta(c.size() - count);
-                    const auto minimum = beta(thermal_reduced_minimum(p, c, metadata, count));
-                    std::vector<Real> raw;
-                    if (minimum > terms && terms <= order) {
-                        Real unit = 0;
-                        for (std::size_t i = 0; i < c.size() - count; ++i)
-                            unit = std::max(unit, energy.at(c[i].term));
-                        std::array<Real, 33> scale;
-                        scale[0] = 1;
-                        for (std::size_t i = 1; i <= std::min(total, minimum + power); ++i)
-                            scale[i] = scale[i - 1] * unit;
-                        w.endpoint_powers(terms, minimum, [&](std::size_t n, Real value) {
-                            raw.push_back(scale[n + power] + value);
-                        });
-                    }
-                    for (auto &sub : local_detail::local_children(p, c)) {
-                        if (markers(sub) != count)
-                            continue;
-                        auto it =
-                            std::as_const(previous).find(canonicalize(p, std::move(sub)).terms);
-                        if (it != previous.end())
-                            w.subtract(it->second);
-                    }
-                    w.clear_prefix(terms, minimum, raw);
+                    job.value = linked(c, count, rules, metadata, energy, previous);
                 } catch (...) {
                     job.error = std::current_exception();
                 }
@@ -719,24 +911,55 @@ struct ThermalInsertions {
                 if (job.error)
                     std::rethrow_exception(job.error);
                 const auto &c = clusters[begin + k];
-                const auto &w = job.hit ? *job.hit : job.value;
+                // Dependencies always point backwards. Resolve the entire
+                // batch before moving any values into the child table.
+                const auto index = begin + k - start;
+                const Weight *stored = job.hit;
+                if (job.duplicate >= 0) {
+                    job.hit = &jobs[job.duplicate].result();
+                    if (!images.empty())
+                        stored = saved[begin - start + job.duplicate];
+                    ++out.batch_hits;
+                }
                 if (job.hit)
                     ++out.graph_hits;
                 else {
-                    out.clusters += w.states != 0;
-                    if (graph)
-                        cache.insert(std::move(job.key), w,
-                                     sizeof(w) + (w.means.size() + w.pairs.size()) *
-                                                     (sizeof(Row) + (order + 1) * sizeof(Complex)));
+                    if (job.op) {
+                        const auto parent = images[index].parent;
+                        const auto &w = start + parent >= begin
+                                            ? jobs[start + parent - begin].result()
+                                            : *saved[parent];
+                        job.value = transport(clusters[start + parent], c, w, *job.op);
+                        ++out.symmetry_hits;
+                    } else
+                        out.clusters += job.value.states != 0;
+                    if (graph) {
+                        const auto &w = job.value;
+                        stored = cache.insert(
+                            std::move(job.key), w,
+                            sizeof(w) + (w.means.size() + w.pairs.size()) *
+                                            (sizeof(Row) + (order + 1) * sizeof(Complex)));
+                    }
                 }
+                if (!images.empty())
+                    saved[index] = stored;
+                const auto &w = job.result();
                 out.max_states = std::max(out.max_states, w.states);
                 out.max_workspace = std::max(out.max_workspace, w.bytes);
                 accumulate(c, markers(c), w);
+            }
+            // Copy the later aliases before moving their earlier owner,
+            // including entries that did not fit in the cross-batch cache.
+            for (std::size_t k = jobs.size(); k-- > 0;) {
+                auto &job = jobs[k];
+                const auto &c = clusters[begin + k];
                 if (c.size() - markers(c) < total && c.size() < clusters.back().size())
                     previous.emplace(c, job.hit ? *job.hit : std::move(job.value));
             }
             begin = end;
         }
+        if (!group.operations.empty() && limits.symmetry && limits.symmetry->reuse)
+            limits.symmetry->reuse(pass, out.symmetry_hits);
         if (power || qfi)
             out.means.clear();
         return std::move(out);
@@ -801,7 +1024,7 @@ static StaticResult insertions(const CompiledModel &m, std::size_t n, std::size_
                           component.position);
         }
     }
-    return driver.run(std::move(progress));
+    return driver.run(std::move(progress), &m);
 }
 StaticResult thermal_qfi(const Model &m, std::size_t n, const StaticRequest<Observable> &req,
                          Progress progress) {

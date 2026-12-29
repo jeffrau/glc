@@ -34,6 +34,8 @@ struct StaticResult {
     std::size_t clusters = 0, graph_hits = 0, max_states = 0, compact_solves = 0, max_workspace = 0;
     std::size_t rejected_extensions = 0, removed_source_rows = 0;
     std::size_t pruned_bridges = 0;
+    // Thermal ordered insertions. Batch hits are included in graph_hits.
+    std::size_t placements = 0, batch_hits = 0, symmetry_hits = 0;
     int workers = 1;
     EnumerationStats enumeration;
     // Cell totals. Normalize the tensor by the requested number of physical spins.

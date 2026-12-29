@@ -92,16 +92,19 @@ template <class Value> class KernelCache {
         ++stats.hits;
         return &it->second;
     }
-    void insert(KernelKey key, const Value &value, std::size_t value_bytes) {
+    // Entries are never evicted. The returned address survives subsequent
+    // insertions and rehashes, or is null when the entry did not fit.
+    const Value *insert(KernelKey key, const Value &value, std::size_t value_bytes) {
         // Include conservative node/vector overhead in the memory accounting.
         std::size_t bytes = key.capacity() * sizeof(Real) + value_bytes + 256;
         if (bytes > budget_ || stats.bytes > budget_ - bytes)
-            return;
+            return nullptr;
         auto [it, added] = entries_.emplace(std::move(key), value);
         if (added) {
             stats.bytes += bytes;
             stats.entries = entries_.size();
         }
+        return &it->second;
     }
 };
 inline CacheStats operator+(CacheStats a, CacheStats b) {

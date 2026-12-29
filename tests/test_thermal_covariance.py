@@ -509,3 +509,134 @@ def test_local_thermal_dimer_ladder_units(arithmetic, compensate):
         assert r["local_schema"] == 1
         scaled = [z / unit**k for k, z in enumerate(r.log_partition().coefficients)]
         assert scaled == pytest.approx(expected, rel=3e-11, abs=2e-13)
+
+
+def _rotated_chain(seed, backend="spin", *, order=3, symmetry=True, mode="all",
+                   broken=False, limits=None, threads=1):
+    # Translation by half a cell with a pi rotation about (2,1,0). This
+    # mixes the unequal x and y probes and shifts the second bond's anchor.
+    np = pytest.importorskip("numpy")
+    rng = np.random.default_rng(seed)
+    m = glc.model(field=[.26, .13, 0])
+    a, b = m.add_spin(.5), m.add_spin(.5, [.5])
+    rotation = np.array([[.6, .8, 0], [.8, -.6, 0], [0, 0, -1]])
+    exchange = .35*rng.normal(size=(3, 3))
+    other = rotation @ exchange @ rotation.T
+    if broken:
+        other[1, 2] += .001
+    bonds = [m.add_exchange(a, b, [0], exchange).bond, m.add_exchange(b, a, [1], other).bond]
+    generator = dict(translation=[.5, 0, 0], rotation=np.eye(3, dtype=int), spin=rotation)
+    sym = dict(enabled=True, action="explicit", generators=[generator])
+    options = {"arithmetic": "quad"} if backend == "quad" else {"backend": backend}
+    calc = glc.high_temperature(m, order=order, symmetry=sym if symmetry else False,
+                                limits=limits or {}, **options)
+    probes = dict(x=glc.spin("x", weights=[1, -.4]))
+    if mode != "single":
+        probes.update(y=glc.spin("y"), z=glc.spin("z"))
+    if mode == "ill_conditioned":
+        probes["y"] = glc.spin([1, 1e-5, 0])
+    if mode == "all":
+        probes["b"] = glc.bond_operator(bonds, tensors=[exchange, other])
+    calc.add_static_structure_factor(probes)
+    return calc.run(threads=threads)
+
+
+@pytest.mark.parametrize("seed,backend", [(17, "spin"), (389, "spin"), (544, "local"),
+                                          (2417, "quad")])
+def test_thermal_probe_rotation_and_anchor(seed, backend):
+    if backend == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+    options = dict(mode="xyz", order=5) if backend == "local" else {}
+    reference = _rotated_chain(seed, backend, symmetry=False, **options)
+    result = _rotated_chain(seed, backend, threads=3 if glc.has_openmp else 1, **options)
+    stats = result["static_calculation"]
+    group = result["symmetry"]["passes"]["spatial_covariance"]
+    assert 0 < stats["symmetry_hits"] == group["clusters_reused"]
+    assert stats["finite_solves"] < reference["static_calculation"]["finite_solves"]
+    assert stats["placements"] == reference["static_calculation"]["placements"]
+    names = "xyz" if options else "xyzb"
+    for u, v in product(names, repeat=2):
+        for q in (0., .179, -.37):
+            actual = result.static_structure_factor(u, v, momentum=[q]).coefficients
+            expected = reference.static_structure_factor(u, v, momentum=[q]).coefficients
+            assert actual == pytest.approx(expected, abs=2e-14, rel=2e-13)
+
+
+def test_thermal_probe_guards():
+    # The Hamiltonian has the generator but x alone is not closed under it.
+    partial = _rotated_chain(7, mode="single", order=5)
+    assert partial["static_calculation"]["symmetry_hits"] == 0
+    assert partial["symmetry"]["passes"]["spatial_covariance"]["verified_operations"] == 1
+    # This basis closes but reconstructing a rotated vector would
+    # amplify rounding errors in the original traces.
+    unstable = _rotated_chain(7, mode="ill_conditioned", order=5)
+    assert unstable["symmetry"]["passes"]["spatial_covariance"]["verified_operations"] == 2
+    assert unstable["static_calculation"]["symmetry_hits"] == 0
+    with pytest.raises(ValueError, match="exchange_tensor"):
+        _rotated_chain(7, broken=True)
+    reference = _rotated_chain(7, symmetry=False)
+    for limits in (dict(thermal_orbits=False), dict(thermal_graphs=False),
+                   dict(worker_batch_size=1, kernel_cache_bytes=1)):
+        direct = _rotated_chain(7, limits=limits)
+        assert direct["static_calculation"]["symmetry_hits"] == 0
+        assert direct["static_structure"] == reference["static_structure"]
+    # A full batch can use an earlier result even with no room to retain
+    # the weight beyond its batch. A later batch must safely recompute it.
+    small = _rotated_chain(7, limits=dict(worker_batch_size=67, kernel_cache_bytes=1))
+    assert small["static_calculation"]["symmetry_hits"] > 0
+    for u, v in product("xyzb", repeat=2):
+        actual = small.static_structure_factor(u, v, momentum=[.23]).coefficients
+        expected = reference.static_structure_factor(u, v, momentum=[.23]).coefficients
+        assert actual == pytest.approx(expected, abs=2e-14, rel=2e-13)
+
+
+def test_thermal_batch_graph_hits():
+    # No space group. Equal graph keys in one worker batch should cost
+    # exactly as many finite traces as successive single-job cache lookups.
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]))
+    a = m.add_spin(.5)
+    for d in ([1, 0], [0, 1]):
+        m.add_exchange(a, a, d, 1)
+
+    def solve(size):
+        c = glc.high_temperature(m, order=5, limits=dict(worker_batch_size=size))
+        c.add_static_structure_factor(AXES)
+        return c.run(threads=4 if glc.has_openmp else 1)
+
+    sequential, batched = solve(1), solve(128)
+    one, many = [r["static_calculation"] for r in (sequential, batched)]
+    assert many["batch_hits"] > one["batch_hits"] == 0
+    for key in ("graph_hits", "finite_solves", "placements"):
+        assert one[key] == many[key]
+    assert sequential["static_structure"] == batched["static_structure"]
+
+
+@pytest.mark.skipif(not glc.has_spglib, reason="requires spglib discovery")
+@pytest.mark.parametrize("action", ["fixed", "axial", "spin_space"])
+def test_thermal_probe_discovery(action):
+    # Two basis sites, an off-axis field and a half translation. The field
+    # restricts the point group, but cannot break the half translation.
+    m = glc.model(field=[.13, .17, .19])
+    a, b = m.add_spin(.5), m.add_spin(.5, [.5])
+    m.add_exchange(a, b, [0], 1)
+    m.add_exchange(b, a, [1], 1)
+
+    def solve(symmetry, threads):
+        c = glc.high_temperature(m, order=5, symmetry=symmetry)
+        c.add_static_structure_factor(AXES)
+        return c.run(threads=threads)
+
+    sym = dict(enabled=True, action=action)
+    reference = solve(False, 1)
+    serial = solve(sym, 1)
+    parallel = solve(sym, 4 if glc.has_openmp else 1)
+    assert serial["static_structure"] == parallel["static_structure"]
+    for key in ("symmetry_hits", "batch_hits", "graph_hits", "finite_solves"):
+        assert serial["static_calculation"][key] > 0
+    for key in ("symmetry_hits", "graph_hits", "finite_solves"):
+        assert serial["static_calculation"][key] == parallel["static_calculation"][key]
+    for u, v in product(AXES, repeat=2):
+        for d in range(-3, 4):
+            expected = reference.connected_correlation((u, 0), (v, 1), [d])
+            actual = parallel.connected_correlation((u, 0), (v, 1), [d])
+            assert actual == pytest.approx(expected, abs=2e-14, rel=2e-13)

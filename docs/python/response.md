@@ -362,6 +362,29 @@ $1/2-\langle S^z\rangle$. The mixed static susceptibility
 $\chi_{xy}$ vanishes. The [source combinations](observables.md#source-names-and-combinations)
 take real coefficients only.
 
+### Thermal spatial reuse
+
+For ordinary thermal spin and local calculations, enable `symmetry=` when
+constructing `glc.high_temperature`. GLC checks how each operator
+transforms before sharing a finite trace. It still enumerates the
+translated placements needed for real-space rows. The same
+`max_clusters` limit applies to them.
+
+Inspect `r["static_calculation"]`, `r["spatial_susceptibilities"]`,
+`r["quantum_fisher_information"]` or, for example,
+`r["thermal_frequency_moments"]["calculations"]["2"]` for the second
+frequency moment. For a nonempty ordinary spatial calculation,
+`placements` counts the surviving marked clusters, `finite_solves` counts
+actual finite matrix solves, and `symmetry_hits` counts weights obtained
+by transforming an earlier result. `graph_hits` includes `batch_hits`
+for identical graphs in the same batch. Some placements use analytic
+weights, so the three main counts need not sum to `placements`.
+
+Use `limits={"thermal_orbits": False}` to keep graph matching while
+disabling spatial reuse by symmetry. This also disables thermodynamic
+orbits. Use `limits={"kernel_cache_bytes": 0}` to disable both forms of
+reuse for the spatial pass. See symmetry checks and fallback.
+
 ## When does a query start a calculation?
 
 - `add_observable` requests expectations and, for a thermal calculation,
