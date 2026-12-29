@@ -770,3 +770,77 @@ def test_gibbs_covariance_in_charge_sectors(twisted):
     if not twisted:
         assert row["reused_components"] > 0 and row["projected_solves"] == 1
     check_charge_prefix(r, m, n, betas)
+
+
+@pytest.mark.parametrize("seed", [12, 45, 87])
+@pytest.mark.parametrize("solver", ["eigen", "cpu", "mkl", "cuda"])
+def test_charge_sweep_random_dm_chain(seed, solver):
+    """Every linked order from full independent Hamiltonians at each field."""
+    if solver == "cuda" and not glc.nlce_cuda_available():
+        pytest.skip("CUDA device required")
+    if solver == "mkl" and not glc.has_nlce_mkl:
+        pytest.skip("oneMKL required")
+    rng = np.random.default_rng(seed)
+    j, d, z, field = rng.normal(size=4)
+    shifts = [0, *rng.uniform(-2, 2, size=3)]
+    m = glc.model(field=[0, 0, field])
+    a = m.add_spin(.5)
+    m.add_exchange(a, a, [1], [[j, d, 0], [-d, j, 0], [0, 0, z]])
+    c = glc.nlce(m, order=5, betas=grid, dense_solver=solver,
+                 arithmetic="double" if solver != "eigen" else "floating",
+                 limits=dict(nlce_sector_streaming=True, nlce_cuda_min_dimension=1))
+    c.add_observable("Z", glc.spin("z"))
+    c.set_charge_sweep("Z", shifts)
+    r = c.run(threads=1)
+    if solver in ("mkl", "cuda"):
+        assert r.plan.orders[-1][solver + "_blocks"]
+    prev = 0
+    for n in range(1, 6):
+        finite = ed.system(from_glc(m).finite_cluster([n], periodic=False))
+        op = finite.probe([0, 0, 1])
+        target = np.array([reference(finite.h - x*op, {"Z": op}, {}, beta)
+                           for x in shifts for beta in grid])
+        np.testing.assert_allclose(read(r, n, ["Z"], {}), target-prev, rtol=2e-12, atol=2e-12)
+        prev = target
+
+
+@pytest.mark.parametrize("seed", [37, 71, 204])
+@pytest.mark.parametrize("stream", [False, True])
+def test_charge_sweep_mixed_local_sectors(seed, stream):
+    """Mixed dimensions, complex edges and two affine charges."""
+    rng = np.random.default_rng(seed)
+    m = glc.model()
+    links = []
+    h = 0
+    q = 0
+    eye = [np.eye(d) for d in (2, 3, 2)]
+    def embed(i, op):
+        return ed.tensor_product(*(op if k == i else base for k, base in enumerate(eye)))
+    for i, one in enumerate(eye):
+        diag = np.diag(rng.normal(size=len(one)))
+        v = np.diag(rng.normal(size=len(one)-1), 1)
+        links.append((m.add_local(diag.tolist(), {"l": v.tolist(), "r": v.T.tolist()},
+                                  position=[i/3]), v))
+        q += embed(i, np.diag(np.arange(len(one))))
+        h += embed(i, diag)
+    for i, (a, left) in enumerate(links):
+        j = (i+1) % 3
+        b, right = links[j]
+        f = complex(*rng.normal(size=2))
+        m.add_product(a, "l", b, "r", [0], f)
+        m.add_product(a, "r", b, "l", [0], f.conjugate())
+        term = f * (embed(i, left) @ embed(j, right.T))
+        h += term + term.conj().T
+    # A nonzero affine offset affects log Z and the energy but no variance.
+    shifts = [1.3, 0., -.22]
+    ops = {"N": q, "A": -2*q + 3*np.eye(len(q))}
+    target = [reference(h - x*ops["A"], ops, {}, beta) for x in shifts for beta in grid]
+    for scheme, order in [(glc.sites(), 3), (glc.bonds(), 3), (glc.cells(), 1),
+                          (glc.rectangles(), 1)]:
+        c = glc.nlce(m, order=order, betas=grid, expansion=scheme,
+                     limits=dict(nlce_sector_streaming=stream))
+        c.add_observable("N", glc.onsite([np.diag(np.arange(len(t))).tolist() for t in eye]))
+        c.add_observable("A", glc.onsite([np.diag(1-2*np.arange(len(t))).tolist() for t in eye]))
+        c.set_charge_sweep("A", shifts)
+        r = c.run(threads=1)
+        np.testing.assert_allclose(read(r, order, ops, {}), target, atol=2e-12, rtol=2e-12)

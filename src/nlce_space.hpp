@@ -58,6 +58,10 @@ struct Space {
     }
 };
 
+Values charge_trace(const Space &, const Real *energy, const std::vector<int> &origin,
+                    const Measurement &, const NLCERequest &);
+Size charge_workspace(Size dimension, Size probes);
+
 struct GroundPair {
     std::array<Real, 2> levels{};
     Eigen::Matrix<Complex, Eigen::Dynamic, 1> ground;

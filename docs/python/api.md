@@ -251,6 +251,7 @@ state. By default order counts sites. Use `expansion=` to choose
 |---|---|
 | [Estimate the cost](nlce.md#inspect-the-calculation) | `calc.plan()` enumerates clusters. After the solve, `r.plan.orders` reads the recorded counts. |
 | [Read a partial sum](nlce.md#a-first-calculation) | `r.energy.at_order(n)` gives one value per temperature. `r.energy.increments` gives the contributions of individual orders. Use `r.energy_per_cell` for a cell. |
+| [Sweep a conserved source](nlce.md#sweep-a-conserved-charge) | After adding a named observable, use `calc.set_charge_sweep(name, shifts)` for $H-xQ$. Read `r.charge_shifts` alongside `r.temperatures`. |
 | Thermal quantities | `r.heat_capacity()`, `r.entropy()` and `r.log_partition()` return grids with the same order and temperature axes. |
 | [Measure a mean or response](nlce.md#measurements) | `calc.add_observable(name, op)` requests both. Read `r.expectation(name)` and `r.susceptibility(name)`. Use `calc.add_expectation(name, op)` for a mean alone. |
 | Connected correlations | Request `calc.add_static_structure_factor(probes)`. Read `r.connected_correlation(a, b, delta)`, `r.variance(a, momentum=q)` or `r.covariance(a, b, momentum=q)`. |

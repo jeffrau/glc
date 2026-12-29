@@ -322,7 +322,9 @@ Size plan_measurements(Job &job, const NLCERequest &r, const FiniteSolver &solve
     const bool candidate =
         job.h.size >= 8 &&
         (job.measurements.size() > 1 || r.correlations.size() >= 3 || r.uniform_count() >= 3);
-    if (!job.state && job.width && r.measurement_basis.value_or(candidate)) {
+    // A shifted Gibbs distribution is nonlinear in the charge. Retain
+    // its physical signature even when several embeddings share one ED.
+    if (!r.charge_sweep && !job.state && job.width && r.measurement_basis.value_or(candidate)) {
         try {
             return prepare(job, r, solver, row, available);
         } catch (const Direct &) {

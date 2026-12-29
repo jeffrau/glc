@@ -288,7 +288,7 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                     "susceptibilities", "static_structure", "time_correlations"});
     const auto &e = input.at("expansion");
     allowed(e, {"kind", "order", "temperatures", "betas", "arithmetic", "scheme", "plan_only",
-                "solver", "dense_solver", "ground_state", "state"});
+                "solver", "dense_solver", "ground_state", "state", "charge_sweep"});
     const auto arithmetic = e.value("arithmetic", "floating");
     check(arithmetic == "floating" || arithmetic == "double",
           "expected floating or double arithmetic");
@@ -487,6 +487,23 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
         for (auto &q : qs)
             r.means.push_back(parse(q));
     }
+    if (e.contains("charge_sweep")) {
+        const auto &sweep = e.at("charge_sweep");
+        allowed(sweep, {"source", "shifts"});
+        check(sweep.contains("source") && sweep.at("source").is_string() &&
+              sweep.contains("shifts") && sweep.at("shifts").is_array(),
+              "expected charge sweep source and array of shifts");
+        const auto name = sweep.at("source").get<std::string>();
+        std::size_t i = 0;
+        while (i < r.means.size() && r.means[i].name != name)
+            ++i;
+        check(i < r.means.size(), "unknown charge sweep source: " + name);
+        r.charge_sweep = ChargeSweep{i, {}};
+        for (const auto &x : sweep.at("shifts")) {
+            check(x.is_number() && std::isfinite(x.get<double>()), "invalid charge shift");
+            r.charge_sweep->shifts.push_back(x.get<Real>());
+        }
+    }
     r.susceptibilities = thermal_pairs(input);
     if (input.contains("time_correlations")) {
         const auto &q = input.at("time_correlations");
@@ -576,6 +593,11 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                  {{"planning", result.planning_seconds},
                   {"ed", result.solve_seconds},
                   {"subtraction", result.subtraction_seconds}}}};
+    if (r.charge_sweep)
+        out["plan"]["charge_sweep"] = {{"source", r.means[r.charge_sweep->source].name},
+                                         {"shifts", r.charge_sweep->shifts.size()},
+                                         {"betas_per_shift", r.betas.size()},
+                                         {"method", "conserved_labels"}};
     out["plan"]["dense_solver_request"] = dense;
     out["plan"]["cuda_built"] = has_nlce_cuda();
     out["plan"]["cuda_min_dimension"] = nlce_detail::cuda_threshold(r, false);

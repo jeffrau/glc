@@ -311,6 +311,31 @@ class _nlce(_calculation):
         else:
             self.exp["temperatures"] = _grid(temperatures, True)
 
+    def set_charge_sweep(self, source, shifts):
+        """Trace H - shift * Q for each shift and every input temperature.
+
+        First register Q by name with add_observable or add_expectation.
+        All measured operators must be conserved real diagonal sums on each
+        finite cluster. Planning and solving check this before any ED.
+        The output iterates shifts first, then temperatures within each shift.
+        """
+        if self.exp.get("ground_state") or not ("betas" in self.exp or "temperatures" in self.exp):
+            raise ValueError("charge sweep requires thermal equilibrium")
+        if not isinstance(source, str) or source not in self.obs:
+            raise ValueError("register the charge sweep source as an observable first")
+        if "charge_sweep" in self.exp:
+            raise ValueError("charge sweep already specified")
+        if isinstance(shifts, Real):
+            shifts = (shifts,)
+        grid = []
+        for x in shifts:
+            if isinstance(x, bool) or not isinstance(x, Real) or not math.isfinite(x):
+                raise ValueError("expected finite real charge shifts")
+            grid.append(float(x))
+        if not grid:
+            raise ValueError("empty charge sweep")
+        self.exp["charge_sweep"] = dict(source=source, shifts=grid)
+
     def add_time_correlations(self, probes, *, times, pairs=None):
         """Measure ordered connected <A†(t) B(0)> at zero momentum and one beta.
 
@@ -336,6 +361,9 @@ class _nlce(_calculation):
         """Summarize the cluster scheme, requested order, solver and probes."""
         task = (f"ground state ({self.exp.get('solver', 'auto')})"
                 if self.exp.get("ground_state") else "full ED")
+        if "charge_sweep" in self.exp:
+            sweep = self.exp["charge_sweep"]
+            task += f"   {len(sweep['shifts'])} shifts of {sweep['source']}"
         if "time_correlations" in self.options:
             q = self.options["time_correlations"]
             task += f"   {len(q['pairs'])} ordered pairs at {len(q['times'])} times (q=0)"
@@ -373,6 +401,8 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     and linked subtraction retain that precision with either setting.
     At a single temperature or beta, use add_time_correlations for ordered
     connected equilibrium traces at zero momentum.
+    Use set_charge_sweep(name, shifts) to reuse each spectrum for H - shift * Q
+    when the named charge and all other observables are conserved diagonal sums.
     Call plan() for cluster counts and memory estimates before diagonalization.
     Call run() to compute an NLCEResult. For example, result.energy.at_order(n)
     gives the partial sums through n in the input temperature order.
@@ -581,6 +611,21 @@ class NLCEResult(_record):
         # Missing grades must never shift the remaining Padé powers. Empty
         # orders with no new clusters still have an explicit increment row.
         exp = cfg["expansion"]
+        self.charge_name, self.charge_shifts = None, ()
+        if "charge_sweep" in exp or "charge_sweep" in data["plan"]:
+            sweep = exp.get("charge_sweep", {})
+            self.charge_name = sweep.get("source")
+            shifts = sweep.get("shifts", ())
+            if (self.ground_state or self.charge_name not in self.observable_names or
+                    not shifts or any(not isinstance(x, Real) or isinstance(x, bool)
+                                      or not math.isfinite(x) for x in shifts) or
+                    data["plan"].get("charge_sweep") != dict(
+                        source=self.charge_name, shifts=len(shifts),
+                        betas_per_shift=len(self.betas), method="conserved_labels")):
+                raise ValueError("inconsistent NLCE charge sweep")
+            self.charge_shifts = tuple(x for x in shifts for _ in self.betas)
+            self.betas *= len(shifts)
+            self.temperatures *= len(shifts)
         self.times, self.time_pairs, self._time_names = (), (), ()
         if "time_correlations" in cfg:
             spec = cfg["time_correlations"]

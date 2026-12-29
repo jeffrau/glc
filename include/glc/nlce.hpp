@@ -20,13 +20,18 @@ bool has_nlce_cuda() noexcept;
 bool nlce_cuda_available() noexcept;
 enum class NLCEDenseSolver { automatic, eigen, mkl, cpu, cuda };
 enum class NLCESolver { automatic, ed, xdiag };
+// One conserved source, indexed into means. The field enters as H - shift * Q.
+struct ChargeSweep {
+    std::size_t source;
+    std::vector<Real> shifts;
+};
 struct NLCERequest {
     int order = 1;
     Scheme scheme;
     std::vector<Real> betas;
     bool ground_state = false;
     std::size_t points() const {
-        return ground_state ? 1 : betas.size();
+        return ground_state ? 1 : betas.size() * (charge_sweep ? charge_sweep->shifts.size() : 1);
     }
     // Includes declared links whose couplings are exactly zero.
     std::vector<Link> declared;
@@ -58,6 +63,7 @@ struct NLCERequest {
     std::size_t cuda_min_dimension = 0; // zero uses separate spectra and vector thresholds
     // Automatic sharing, or explicitly use the original per-image contractions.
     std::optional<bool> measurement_basis;
+    std::optional<ChargeSweep> charge_sweep; // shift-major, beta varying fastest
     std::size_t uniform_count() const {
         return means.size() + time_probes.size();
     }

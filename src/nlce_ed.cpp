@@ -1219,9 +1219,15 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
             column = std::max(column, plus(plan.size(), product(images, d)));
         }
     }
+    if (r.charge_sweep)
+        check(job.labels, "charge sweep requires every observable to be a real diagonal "
+                          "charge conserved on every cluster");
     const bool full_basis = job.width && !job.labels && !ground_vector_only(r) && !diagonal;
     const Size budget = r.limits.max_dense_workspace_bytes;
-    Size bytes = product(d, plus(512, product(r.points(), sizeof(Real))));
+    // The sweep reduces each charge sector once per beta. It never stores
+    // a weight vector of dimension d for every grid point.
+    Size bytes = r.charge_sweep ? plus(product(d, 512), charge_workspace(d, job.width))
+                                : product(d, plus(512, product(r.points(), sizeof(Real))));
     if (!diagonal && r.dense_solver == NLCEDenseSolver::mkl)
         bytes = plus(bytes, mkl_small_scratch);
     if (r.ground_state)
@@ -1244,6 +1250,8 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
         return plus(fixed, product(job.batch_columns, per));
     };
     auto serial_measurement = [&]() {
+        if (r.charge_sweep)
+            return bytes;
         const Size pairs = pair_count(r, job.width - r.uniform_count());
         Size fixed = plus(bytes, plus(product(job.width, sizeof(Measured)),
                                       product(pairs, sizeof(ProductTrace))));
@@ -1485,7 +1493,7 @@ void solve(Job &job, const NLCERequest &r) {
         if (job.state)
             entanglement(job, ed.ground);
         therm[{Quantity::energy}] = {ed.energy[lowest]};
-    } else {
+    } else if (!r.charge_sweep) {
         thermal = thermodynamics(ed, r, therm);
     }
     // Kubo and time-dependent probes can connect different sectors.
@@ -1498,7 +1506,10 @@ void solve(Job &job, const NLCERequest &r) {
         if (r.uniform_count() || !r.correlations.empty()) {
             auto [it, fresh] = cache.try_emplace(signature(placement));
             if (fresh) {
-                if (r.ground_state)
+                if (r.charge_sweep) {
+                    it->second = charge_trace(space, ed.energy.data(), ed.origin, placement, r);
+                    job.label_responses += response_count(r);
+                } else if (r.ground_state)
                     it->second = measure_ground(space, ed, lowest, r, placement);
                 else if (consume)
                     it->second = stream.traces.at(it->first).finish(thermal, true);

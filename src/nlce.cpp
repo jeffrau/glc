@@ -830,7 +830,10 @@ struct Planner {
         }
         const Size points = state && state->evolving() ? state->points() : r.points();
         const Size channels = plus(4, r.means.size());
-        reserve(plus(128, product(product(points, sizeof(Complex)), channels)));
+        // Charge sweeps cache the shifted thermodynamics separately for each
+        // measurement signature, in addition to the raw and linked rows.
+        reserve(plus(128, product(product(points, sizeof(Complex)),
+                                  r.charge_sweep ? product(3, channels) : channels)));
         if (state && state->thermal_cut())
             reserve(plus(384, product(points, 3 * sizeof(Complex))));
         if (state && state->evolving())
@@ -1204,6 +1207,21 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
     const bool thermal = !r.ground_state && (!state || state->thermal_cut());
     check(thermal ? !r.betas.empty() : r.betas.empty(),
           "supply a nonempty thermal grid or request the ground state");
+    if (r.charge_sweep) {
+        const auto &sweep = *r.charge_sweep;
+        check(thermal && !state && r.correlations.empty() && r.time_probes.empty(),
+              "charge sweep requires thermal equilibrium with uniform observables only");
+        check(r.limits.sector_blocks, "charge sweep requires sector_blocks");
+        check(!r.measurement_basis.value_or(false) && !r.batch_columns,
+              "charge sweep excludes forced measurement basis and batch columns");
+        check(sweep.source < r.means.size() && !sweep.shifts.empty(),
+              "charge sweep requires a named observable and nonempty shifts");
+        for (Real x : sweep.shifts)
+            check(std::isfinite(x), "nonfinite charge shift");
+        // Validate the Cartesian product before computing or allocating its rows.
+        check(product(product(sweep.shifts.size(), r.betas.size()), sizeof(Complex)) <=
+                  r.limits.max_support_workspace_bytes, "charge sweep grid exceeds support budget");
+    }
     check(r.max_iterations > 0, "invalid nlce_max_iterations");
     if (r.solver == NLCESolver::xdiag) {
         check(r.ground_state, "XDiag requires ground_state=true");

@@ -55,6 +55,65 @@ with $\beta\geq 0$. A scalar gives one column. The point `betas=0` gives
 the infinite-temperature trace, including the entropy. Results expose both
 `r.betas` and `r.temperatures`.
 
+## Sweep a conserved charge
+
+Use `calc.set_charge_sweep(name, shifts)` for a family of Hamiltonians
+$H(x)=H-xQ$. Register $Q$ as an observable first. For a chemical
+potential, $Q$ is the total number and $x=\mu-\mu_0$ if the model
+already contains $-\mu_0 Q$. For a field in energy units, $Q$ can be
+the sum of the spin projections along the field.
+
+```python
+import glc
+
+chain = glc.model()
+a = chain.add_spin(.5)
+chain.add_exchange(a, a, [1], 1.)
+calc = glc.nlce(chain, order=5, temperatures=[.5, 1.])
+calc.add_observable("Z", glc.spin("z"))
+calc.set_charge_sweep("Z", [-.25, 0., .25])
+plan = calc.plan(threads=1)
+r = calc.run(threads=1)
+for x, T, m, chi in zip(r.charge_shifts, r.temperatures,
+                        r.expectation("Z").at_order(5), r.susceptibility("Z").at_order(5)):
+    print(x, T, m, chi)
+```
+
+The grid contains every input temperature for the first shift, then every
+temperature for the second, and so on. Order and duplicates are preserved.
+Here there are six columns. The result has `charge_name == "Z"` and one
+`charge_shifts` entry per column. The plan records the method
+`conserved_labels`, source, number of shifts and number of inverse temperatures
+per shift. In JSON, `expansion.charge_sweep` contains `source` and a nonempty
+array of finite real `shifts`. The stored `betas` array gives the common
+temperature axis. Python repeats that axis to align it with the columns.
+
+Each cluster is diagonalized at the base field only. The solver keeps all
+charge sectors, including the individual charges of symmetry-related copies.
+It groups levels with the same joint charges and computes the conditional
+partition sum, mean energy and variance once per temperature. Each group
+uses its own minimum energy so a group that would underflow at the base
+field can still dominate at another field. The solver shifts the group
+energies, normalizes over the entire cluster, and then performs linked
+subtraction independently in each column. The energy and heat capacity
+are those of $H(x)$ at fixed $x$. The susceptibility of $Q$ is
+$\beta(\langle Q^2\rangle-\langle Q\rangle^2)$, with the requested normalization.
+
+The sweep is optional. It supports thermal ED for spins and matrix sites
+in both arithmetic modes. All uniform observables must be real diagonal
+charges in the product basis. The solver checks exact conservation on
+every allowed local transition on each open cluster. This includes
+additive on-site sums and, for diagonal Hamiltonians, diagonal bond sums.
+A symmetry of the full lattice alone is insufficient. Planning and solving
+reject uncertified probes, disabled sector splitting, a forced measurement
+basis or batch width, spatial or time correlations, cuts and initial states.
+For more general operators, run each shifted Hamiltonian separately.
+
+The trace workspace grows with the spectrum and number of measured
+charges. The linked rows still grow with the product of the grid lengths.
+Inspect the plan before requesting a large grid. Nonlinear resummation
+and differentiating in $x$ need not commute.
+
 ## Dense diagonalization precision
 
 Set `arithmetic="double"` on `glc.nlce` to use binary64 for the dense
