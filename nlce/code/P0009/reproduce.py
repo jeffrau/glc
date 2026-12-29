@@ -1,4 +1,4 @@
-"""Khatami and Rigol, Phys. Rev. A 86, 023633 (2012), Figs. 1(b) and 7.
+"""Khatami and Rigol, Phys. Rev. A 86, 023633 (2012), Figs. 1(b), 4 and 7.
 
 Two species of hard-core bosons on the square lattice, σ = ↑ and ↓, Eq. (1) with t = 1,
     H = -t Σ_<ij>σ (b†_iσ b_jσ + h.c.) + U Σ_i n_i↑ n_i↓ - μ Σ_i (n_i↑ + n_i↓).
@@ -6,6 +6,7 @@ A hard-core boson is a spin 1/2 with b† = S⁺ and n = Sᶻ + 1/2. At one part
     H = -2t Σ_<ij>σ (Sˣ_iσ Sˣ_jσ + Sʸ_iσ Sʸ_jσ) + U Σ_i Sᶻ_i↑ Sᶻ_i↓
 up to a constant. Numerical linked cluster expansion for the heat capacity in all connected clusters
 of up to eight sites for the thin curves and nine sites for the thick curves.
+In Fig. 4 both observables use nine sites. The number sweep requires GLC 0.31.47 or later.
 """
 import csv
 import json
@@ -44,7 +45,7 @@ for label, bit in (("u", 1), ("d", 2)):
     operators[label] = lower
     operators[label+"dag"] = [list(row) for row in zip(*lower)]
 
-def occupation_model(U, mu, temperatures, measure_number):
+def occupation_model(U, mu, temperatures, measure_number, shifts=None):
     cell = glc.unit_cell([1, 0], [0, 1], coordinates="fractional")
     model = glc.model(cell)
     local_energy = [0, -mu, -mu, U-2*mu]
@@ -61,6 +62,8 @@ def occupation_model(U, mu, temperatures, measure_number):
                     arithmetic="double", limits=limits)
     if measure_number:
         calc.add_observable("N", glc.operator(a, "N"))
+    if shifts is not None:
+        calc.set_charge_sweep("N", shifts)
     result = calc.run(threads=4)
     values = {"T": temperatures, "Cv": result.heat_capacity(per="cell").increments}
     if measure_number:
@@ -84,6 +87,15 @@ for U in (8, 16):
         if U == 8 and h == 0:
             grid.update(data["nine_8"]["T"])  # same heat in the repulsive representation
         data[name] = occupation_model(-U, -U/2+h, sorted(grid), h != 0)
+
+# Fig. 4. N is conserved. Each sector at μ has the energy at μ₀ minus (μ−μ₀)N.
+# Evaluate both n and ∂n/∂μ = β Var(N) per site at every chemical potential.
+for U in (9, 14):
+    name = f"U={U}, T=0.47"
+    mu = sorted({float(row["x"]) for row in reference if row["model"] == name})
+    data[name] = occupation_model(U, U/2, [0.47], True, [x-U/2 for x in mu])
+    data[name]["mu"] = mu
+    data[name]["center"] = U/2
 
 with open("result.json", "w") as f:
     json.dump(data, f, indent=2, allow_nan=False)
