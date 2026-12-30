@@ -43,7 +43,7 @@ for name, (outline, inside, order) in clusters.items():
     for i, j in [(i, (i+1) % outline) for i in range(outline)] + inside:
         model.add_exchange(sites[i], sites[j], [0], -1)
 
-    # The three heptagons need more than the default 100,000 clusters.
+    # The three heptagons need more than 100,000 clusters.
     calc = glc.high_temperature(model, order=order, limits={"max_clusters": 2_000_000})
     calc.add_static_structure_factor(
         {str(i): glc.spin("z", weights=[int(i == j) for j in range(N)]) for i in range(N)})

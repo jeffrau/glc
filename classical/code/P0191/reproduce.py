@@ -14,9 +14,9 @@ cell.add_site([0, 0])
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)
 
-# The order counts the powers of K and C together, so this gives Kᵐ Cⁿ for m + n ≤ 23 and
-# n ≤ 12. compare.py needs K¹⁵ C⁸ for the free energy at fixed magnetization, and K⁶ C¹² for Ω₁₂.
-# There are more than the default limit of 100,000 graphs.
+# The order counts the powers of K and C together, so this gives Kᵐ Cⁿ for m + n ≤ 23 and n ≤ 12. compare.py
+# needs K¹⁵ C⁸ for the free energy at fixed magnetization, and K⁶ C¹² for Ω₁₂. There are over 100,000
+# graphs. max_clusters adds a count limit to the workspace budget.
 calc = ex.renormalized_high_temperature(model, order=23, field_order=12, arithmetic="rational",
                                         limits={"max_clusters": 9_000_000})
 calc.add_observable("s", glc.spin("z"))

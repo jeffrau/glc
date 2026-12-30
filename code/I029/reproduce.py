@@ -27,7 +27,7 @@ for spin, order in [(0.5, 10), (1, 6)]:  # The paper goes to 10 for both.
     model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
 
     def expansion():
-        # Order 10 needs more than the default limit of 100,000 clusters.
+        # Order 10 needs more than 100,000 clusters.
         return glc.ising(model, axes=[[0, 0, 1]], order=order, algorithm="sites", symmetry=True,
                          limits={"max_clusters": 5_000_000})
 

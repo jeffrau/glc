@@ -52,7 +52,7 @@ for pattern in ["++++", "-+++", "--++", "-++-", "---+", "----"]:
             distance = abs(dx) + abs(dy)
             if distance > 4:
                 continue
-            # The large cell has more clusters than the default limit of 100,000.
+            # The large cell has more than 100,000 clusters.
             calc = glc.ising(model, axes=[[0, 0, 1]]*len(sites), order=8 - distance, algorithm="sites",
                              symmetry=True, limits={"max_clusters": 4_000_000})
             r = (dx % width, dy % height)
@@ -83,8 +83,8 @@ for horizontal, vertical in bond_signs:
         model.add_exchange(site, sites[3*y + right], [shift_x, 0], J if horizontal[k] == "+" else minus_J)
         model.add_exchange(site, sites[3*up + x], [0, shift_y], J if vertical[k] == "+" else minus_J)
 
-    # The correlation of different sites starts at order one, so its square through J¹⁰
-    # needs order nine. The number of clusters is above the default limit of 100,000.
+    # The correlation of different sites starts at order one, so its square through J¹⁰ needs order nine.
+    # The calculation needs over 100,000 clusters.
     calc = glc.ising(model, axes=[[0, 0, 1]]*9, order=9, algorithm="sites",
                      symmetry=True, limits={"max_clusters": 500_000})
     calc.add_static_structure_factor({"x": glc.spin([2, 0, 0])})

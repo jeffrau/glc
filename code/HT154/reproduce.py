@@ -12,7 +12,7 @@ cell.add_site([0, 0, 0])
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), [[-2, 0, 0], [0, -2, 0], [0, 0, 0]])
 
-# The fcc lattice has more than the default limit of 100,000 clusters at this order.
+# The fcc lattice has more than 100,000 clusters at this order.
 calc = glc.high_temperature(model, order=6, arithmetic="quad", limits={"max_clusters": 12_000_000})
 calc.add_cumulants({"Mx": glc.spin([2, 0, 0])}, orders=[4])
 result = calc.run(threads=8)

@@ -19,8 +19,8 @@ for J2 in range(-7, 7):
     if J2:
         model.add_exchange(base, tip, [0], J2)
         model.add_exchange(tip, base, [1], J2)
-    # The order counts two powers of β that belong to the field, so 14 gives χ through β¹³.
-    # There are more than the default limit of 100,000 clusters.
+    # The order counts two powers of β that belong to the field, so 14 gives χ through β¹³. There are over
+    # 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=14, symmetry=True, arithmetic="rational",
                                 limits={"max_clusters": 1_500_000})
     calc.add_observable("Sz", glc.spin("z"))

@@ -19,8 +19,8 @@ model = glc.model(cell, spin=0.5)
 for direction in ([1, 0, 0], [0, 1, 0], [0, 0, 1]):
     model.add_exchange(a, a, direction, 1)
 
-# The paper goes to 14 sites. Here the 162,913 clusters of eight sites already exceed the default
-# limits of GLC.
+# The paper goes to 14 sites. Eight sites already give 162,913 clusters. We allow 12 GiB for the support
+# workspace.
 calc = glc.nlce(model, expansion=glc.sites(), order=8, temperatures=T, symmetry=True,
                 limits={"max_clusters": 2_000_000, "max_support_workspace_bytes": 12*2**30})
 calc.add_static_structure_factor({"z": glc.spin("z")})

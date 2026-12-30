@@ -64,7 +64,7 @@
 </tr>
 <tr>
 <td>A method on a completed calculation</td>
-<td><a href="#results">Results</a> · <a href="#pair-results">Pair results</a> · <a href="results.html#pair-interaction-and-source-records">Real-space pair data</a></td>
+<td><a href="#results">Results</a> · <a href="#pair-results">Pair results</a> · <a href="correlations.html#real-space-pairs">Real-space correlations</a> · <a href="results.html#pair-interaction-and-source-records">Two-particle records</a></td>
 </tr>
 <tr>
 <td>A numerical cluster sum</td>
@@ -80,7 +80,7 @@
 </tr>
 <tr>
 <td>A direct builder or a CLI command</td>
-<td><a href="migration.html#translating-individual-calls">Direct builders</a> · <a href="migration.html#cli-coverage-in-python">CLI equivalents</a></td>
+<td><a href="migration.html#translating-individual-calls">Direct builders</a> · <a href="migration.html#run-a-calculation-from-the-command-line">Run the CLI</a> · <a href="migration.html#cli-coverage-in-python">Python equivalents</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -702,6 +702,10 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 <td>At one temperature use <code>calc.add_time_correlations(probes, times=times, pairs=pairs)</code>. The columns of <code>r.time_correlation(a, b)</code> follow the time grid at zero momentum.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#limits-and-solver-options">Control resource use</a></td>
+<td>Pass <code>limits</code> to <code>glc.nlce</code>. Use <code>max_support_workspace_bytes</code> for the inventory and <code>max_local_workspace_bytes</code> for diagonalization and measurements.</td>
+</tr>
+<tr>
 <td><a href="nlce.html#transform-a-saved-sequence">Transform a sequence</a></td>
 <td>Use <code>r.energy.wynn(cycles=1)</code>, <code>r.energy.euler(start=4)</code> or <code>r.energy.pade(2, 2)</code>. Read <code>.at_order(n)</code> on the transformed grid.</td>
 </tr>
@@ -941,7 +945,7 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 </table></div>
 <p>In a <a href="extrapolation.html#screen-a-table-before-quoting-a-value">Padé table</a> read <code>status</code> first. A rejected row carries <code>reason</code>. A successful fit can have a finite <code>value</code> at the requested <code>at</code> and still have <code>eligible=False</code>. Check <code>pole_between_origin_and_evaluation</code>. A <a href="extrapolation.html#compare-degrees-and-orders">consensus across fits</a> is a separate diagnostic.</p>
 <h2 id="keyword-index">Keyword index</h2>
-<p>This index groups keyword-only arguments by the choice they control. It includes positional arguments where the same name is often used as a keyword. Follow the linked entries for defaults, restrictions and worked examples. Options passed inside <code>limits</code> and <code>symmetry</code> have their own references.</p>
+<p>This index groups keyword-only arguments by the choice they control. It includes positional arguments where the same name is often used as a keyword. Follow the linked entries for defaults, restrictions and worked examples. Pass <a href="performance.html#diagnose-a-stopped-calculation">memory and count limits</a> and <a href="nlce.html#limits-and-solver-options">NLCE options</a> inside <code>limits</code>, for example <code>limits={"max_clusters": 100_000}</code>.</p>
 <h3 id="model-and-geometry">Model and geometry</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1005,6 +1009,10 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 <tr>
 <td><code>solver</code></td>
 <td><a href="nlce.html#optional-xdiag-solver">Ground-state selection</a> with <code>"auto"</code>, <code>"ed"</code> or <code>"xdiag"</code>. <a href="nlce-states.html#matrix-free-propagation">Quenches</a> support <code>"ed"</code> and <code>"krylov"</code>.</td>
+</tr>
+<tr>
+<td><code>nlce_kubo_sum</code>, <code>nlce_time_sum</code></td>
+<td>Inside <code>limits</code>, select how to sum <a href="nlce.html#summing-static-responses-across-temperatures">static susceptibilities</a> or <a href="nlce.html#summing-a-time-grid">time traces</a>. Both default to <code>"auto"</code>.</td>
 </tr>
 <tr>
 <td><code>expansion</code>, <code>ordering</code></td>
@@ -1075,15 +1083,19 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 </tr>
 <tr>
 <td><code>order</code></td>
-<td>Highest requested power, or a smaller <a href="excitations.html#formal-series-or-evaluated-energies">analysis order</a>. Check individual known orders after derivatives.</td>
+<td>Highest requested power in a series or the <a href="nlce.html#choose-what-grows">cluster size measure</a> in NLCE. Check individual known orders after derivatives. You can select a smaller <a href="excitations.html#formal-series-or-evaluated-energies">analysis order</a>.</td>
 </tr>
 <tr>
 <td><code>symmetry</code></td>
 <td>Enable reduction or <a href="performance.html#check-the-symmetry-action">choose an action</a> on the constructor. The <code>glc.run</code> override takes a Boolean.</td>
 </tr>
 <tr>
-<td><code>limits</code>, <code>wave_storage</code></td>
-<td><a href="performance.html#diagnose-a-stopped-calculation">Workspace budgets</a> and <a href="performance.html#local-state-spaces-and-wave-storage">local wave storage</a>.</td>
+<td><code>limits</code></td>
+<td><a href="performance.html#diagnose-a-stopped-calculation">Workspace budgets and count caps</a>. Inside this mapping, <code>max_clusters</code> is an optional count cap. Omit it or use <code>None</code> for memory limits alone.</td>
+</tr>
+<tr>
+<td><code>wave_storage</code></td>
+<td><a href="performance.html#local-state-spaces-and-wave-storage">Local wave storage</a>.</td>
 </tr>
 <tr>
 <td><code>threads</code>, <code>progress</code></td>
@@ -1137,7 +1149,11 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 <td><a href="renyi.html#calling-conventions">Perturbative Rényi series</a> or <a href="nlce-states.html#ground-state-cuts">numerical ground-state entanglement</a> including the von Neumann entropy and optional planning.</td>
 </tr>
 <tr>
-<td><code>initial</code>, <code>times</code>, <code>krylov_dimension</code>, <code>max_steps</code>, <code>tolerance</code></td>
+<td><code>times</code></td>
+<td>Sample <a href="nlce.html#equilibrium-time-correlations">equilibrium correlations</a> at one temperature or follow <a href="nlce-states.html#quench-from-a-product-state">a quench</a>.</td>
+</tr>
+<tr>
+<td><code>initial</code>, <code>krylov_dimension</code>, <code>max_steps</code>, <code>tolerance</code></td>
 <td><a href="nlce-states.html#quench-from-a-product-state">Quench preparation and propagation</a>.</td>
 </tr>
 <tr>

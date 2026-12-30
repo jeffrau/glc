@@ -26,7 +26,7 @@ for name, cell, S, order in [("kagome_1", kagome, 0.5, 11),
                              ("pyrochlore_S1", pyrochlore, 1, 10)]:
     model = glc.model(cell, spin=S)
     model.add_exchange(glc.neighbours(cell), 1)
-    # The largest runs exceed the default limits of 100,000 clusters and, for S > 1/2, 8 GiB.
+    # The largest runs need over 100,000 clusters. For S > 1/2 they also need over 8 GiB of local workspace.
     limits = {"max_clusters": 4_000_000}
     if S > 0.5:
         limits["max_local_workspace_bytes"] = 16 * 2**30

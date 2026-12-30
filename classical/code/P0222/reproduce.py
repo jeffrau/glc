@@ -22,7 +22,7 @@ for R in [-1, -0.75, -0.5, 0, 0.25, 0.5, 0.75, 1]:
     for i, j, k in [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, -1, 0], [1, 0, -1], [0, 1, -1]]:
         # The z coordinate changes by i + j.
         model.add_exchange(site, site, [i, j, k], -R if i + j else -1)
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=6, symmetry=True, limits={"max_clusters": 1_000_000})
     calc.add_static_structure_factor({"Sz": glc.spin("z")})
     pairs = calc.run(threads=8).connected_correlations("Sz", "Sz")
@@ -35,7 +35,7 @@ cell = glc.unit_cell([1, 0], [0, 1])
 cell.add_site([0, 0])
 model = glc.model(cell, spin=glc.classical_heisenberg())
 model.add_exchange(glc.neighbours(cell), -1)
-# There are more than the default limit of 100,000 clusters.
+# There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
 calc = glc.high_temperature(model, order=8, symmetry=True, limits={"max_clusters": 700_000})
 calc.add_static_structure_factor({"Sz": glc.spin("z")})
 pairs = calc.run(threads=8).connected_correlations("Sz", "Sz")

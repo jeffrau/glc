@@ -29,8 +29,8 @@ for name, (vectors, sites, order) in lattices.items():
     model = glc.model(cell, spin=glc.classical_ising())
     model.add_exchange(glc.neighbours(cell), -1)
 
-    # ln Z is even in h. The square, triangular and simple cubic lattices need more
-    # graphs than the default limit of 100,000, up to 3.1 million.
+    # ln Z is even in h. The square, triangular and simple cubic lattices need more than 100,000 graphs, up
+    # to 3.1 million.
     calc = ex.renormalized_high_temperature(model, order=order, field_order=order//2*2,
                                             arithmetic="rational", limits={"max_clusters": 4_000_000})
     calc.add_observable("σ", glc.spin("z"))

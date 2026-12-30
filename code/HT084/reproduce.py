@@ -23,8 +23,8 @@ for J1, J2 in couplings:
         model.add_exchange(glc.neighbours(cell), J1)
     if J2:
         model.add_exchange(glc.neighbours(cell, shell=2), J2)
-    # The order counts two powers of β that belong to the field, so 11 gives T χ through β⁹.
-    # There are more than the default limit of 100,000 graphs.
+    # The order counts two powers of β that belong to the field, so 11 gives T χ through β⁹. There are over
+    # 100,000 graphs. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=11, arithmetic="rational", algorithm="abstract_graphs",
                                 limits={"max_clusters": 4_000_000})
     calc.add_observable("Sz", glc.spin("z"))

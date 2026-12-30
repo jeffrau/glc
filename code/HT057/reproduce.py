@@ -25,9 +25,9 @@ for name, (vectors, Kc, temperatures, sites, order) in lattices.items():
     model = glc.model(cell, spin=0.5)
     model.add_exchange(glc.neighbours(cell), [[-2, 0, 0], [0, -2, 0], [0, 0, 0]])
 
-    # Expansion in connected clusters of sites. A cluster of n sites is occupied with
-    # probability pⁿ, so the contribution of all n-site clusters is the coefficient of pⁿ.
-    # There are more than the default limit of 100,000 clusters.
+    # Expansion in connected clusters of sites. A cluster of n sites is occupied with probability pⁿ, so the
+    # contribution of all n-site clusters is the coefficient of pⁿ. There are over 100,000 clusters.
+    # max_clusters adds a count limit to the workspace budget.
     calc = glc.nlce(model, order=sites, betas=[Kc/t for t in temperatures], symmetry=True,
                     limits={"max_clusters": 2_000_000})
     calc.add_static_structure_factor({"2Sx": glc.spin([2, 0, 0])}, momenta=[[0, 0, 0]])

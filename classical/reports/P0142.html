@@ -170,8 +170,8 @@
 <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"Sx"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"x"</span><span class="p">))</span>
 <span class="n">thermal</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">threads</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 
-<span class="c1"># Correlations &lt;Sˣ_0 Sˣ_r&gt; for every r, through β^9. The paper goes to β^14.</span>
-<span class="c1"># There are more than the default limit of 100,000 clusters.</span>
+<span class="c1"># Correlations &lt;Sˣ_0 Sˣ_r&gt; for every r, through β^9. The paper goes to β^14. There are over 100,000</span>
+<span class="c1"># clusters. max_clusters adds a count limit to the workspace budget.</span>
 <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                             <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">4_000_000</span><span class="p">})</span>
 <span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="s2">"Sx"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)})</span>

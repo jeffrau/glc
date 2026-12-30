@@ -54,7 +54,7 @@ for lattice, f, order in [("tri7", 3, 7), ("penta5", 5, 14)]:
         for i, j in bonds:
             # S_i = 2Sᶻ_i for a spin 1/2, so -K S_i S_j is -4K Sᶻ_i Sᶻ_j.
             model.add_exchange(sites[i], sites[j], [0], [[0, 0, 0], [0, 0, 0], [0, 0, -4]])
-        # Order 14 needs more than the default number of graphs.
+        # For order 14 we allow up to 20 million graphs.
         calc = glc.high_temperature(model, order=order, algorithm="abstract_graphs",
                                     arithmetic="rational", limits={"max_clusters": 20_000_000})
         calc.add_static_structure_factor({"S": glc.spin([0, 0, 2])})

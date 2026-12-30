@@ -57,7 +57,7 @@ for covering, order, values in [("columnar", 5, [0.3, 0.4, 0.5, 0.6, 0.7, 0.8]),
 # Table II. The field multiplies S_i·S_j on horizontal dimers and -S_i·S_j on vertical ones.
 for J2 in [0, 0.4, 0.5, 0.6, 0.7, 1]:
     cell, model, blocks = dimerized("checkerboard", J2)
-    # With second neighbours, order 6 needs more than the default limit of 100,000 clusters.
+    # With second neighbours, order 6 needs more than 100,000 clusters.
     calc = glc.local_product(model, blocks=blocks, order=6, symmetry=True,
                              limits={"max_clusters": 3_000_000})
     field = glc.bond_operator([cell.bond(i, j, [0, 0]) for i, j in blocks], tensors=[1, 1, -1, -1])

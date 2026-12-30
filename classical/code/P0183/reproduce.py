@@ -14,8 +14,8 @@ model = glc.model(cell, spin=glc.classical_ising())
 for neighbour in ([1, 0], [0, 1], [1, 1], [1, -1]):
     model.add_exchange(site, site, neighbour, -1)
 
-# Order 19 gives χ through power 17. The number of graphs passes the default limit
-# of 100,000 at order 17 and grows about fourfold per order.
+# Order 19 gives χ through power 17. The number of graphs passes 100,000 at order 17 and grows about
+# fourfold per order.
 calc = ex.renormalized_high_temperature(
     model, order=19, arithmetic="rational",
     limits={"max_clusters": 6_500_000, "max_support_workspace_bytes": 10 * 1024**3})

@@ -30,8 +30,8 @@ for phase, cell, eta, last in [("af1", af1, [1, -1], 10), ("af2", af2, [1, 1, -1
         model = glc.model(cell, spin=0.5)
         model.add_exchange(glc.neighbours(cell), J1)
         model.add_exchange(glc.neighbours(cell, shell=2), J2)
-        # The order counts two powers of β that belong to the field.
-        # The default limit is 100,000 clusters. Order 12 needs the most.
+        # The order counts two powers of β that belong to the field. Order 12 needs the most clusters, so we
+        # allow up to 16 million.
         calc = glc.high_temperature(model, order=order + 2, symmetry=True,
                                     limits={"max_clusters": 16_000_000})
         calc.add_observable("staggered", glc.spin("z", weights=eta))

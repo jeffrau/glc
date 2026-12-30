@@ -13,8 +13,8 @@ cell.add_site([0, 0, 0])
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)
 
-# The order counts four powers of β that belong to the field, so 24 gives β²⁰. The paper goes to 21.
-# There are three million blocks, more than the default limit, and the run may use 8 GB of memory.
+# The order counts four powers of β that belong to the field, so 24 gives β²⁰. The paper goes to 21. There
+# are three million blocks and the run may use 8 GB of memory.
 calc = ex.renormalized_high_temperature(model, order=24, field_order=4, arithmetic="rational",
                                         limits={"max_clusters": 4_000_000,
                                                 "max_support_workspace_bytes": 8 << 30})

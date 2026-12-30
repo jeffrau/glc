@@ -24,7 +24,7 @@ for name, (order, vectors, sites) in lattices.items():
     model = glc.model(cell, spin=glc.classical_ising())
     model.add_exchange(glc.neighbours(cell), -1)
 
-    # The triangular lattice needs more graphs than the default limit of 100,000.
+    # The triangular lattice needs more than 100,000 graphs.
     calc = ex.renormalized_high_temperature(model, order=order, arithmetic="rational",
                                             limits={"max_clusters": 2_000_000})
     ln_Z = calc.run(threads=8).log_partition().coefficients

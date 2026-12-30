@@ -24,7 +24,7 @@ for name, anisotropy, order in [("D111", (Sx + Sy + Sz)**2/3, 10), ("D100", Sz**
     model.add_exchange(a, b, [0, 0], [[1, 0, 0], [0, 0, 0], [0, 0, 0]])   # x bonds
     model.add_exchange(a, b, [-1, 0], [[0, 0, 0], [0, 1, 0], [0, 0, 0]])  # y bonds
     model.add_exchange(a, b, [0, -1], [[0, 0, 0], [0, 0, 0], [0, 0, 1]])  # z bonds
-    # The D100 series at order 16 exceeds the default limit of 100,000 clusters.
+    # The D100 series at order 16 needs over 100,000 clusters.
     calc = glc.local_product(model, order=order, symmetry=True,
                              limits={"max_clusters": 5_000_000})
     data[name] = calc.run(threads=8).energy.coefficients  # per spin

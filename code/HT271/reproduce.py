@@ -19,8 +19,8 @@ def series(J1, J2, J3, order):
     model.add_exchange(a, c, [-1], J1)
     model.add_exchange(a, c, [0], J3)
     model.add_exchange(a, b, [-1], J3)
-    # In GLC, order also counts two powers of β that belong to the field.
-    # Twelfth order has about two million clusters, more than the default limit allows.
+    # In GLC, order also counts two powers of β that belong to the field. Twelfth order has about two
+    # million clusters.
     calc = glc.high_temperature(model, order=order+2, arithmetic="rational", symmetry=True,
                                 limits={"max_clusters": 2_100_000})
     calc.add_observable("Sz", glc.spin("z"))

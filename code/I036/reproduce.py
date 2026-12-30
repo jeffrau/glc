@@ -27,7 +27,7 @@ for lattice, (cell, position, order, magnon_order) in lattices.items():
     threads = 1 if lattice == "chain" else 8  # every thread needs much memory for the long chain
 
     def expansion(order, **limits):
-        # There can be more clusters than the default limit of 100,000.
+        # There can be more than 100,000 clusters.
         return glc.ising(model, axes=[[0, 0, 1], [0, 0, -1]], order=order, algorithm="sites",
                          symmetry=True, limits={"max_clusters": 12_000_000, **limits})
 

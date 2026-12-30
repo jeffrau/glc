@@ -37,7 +37,7 @@
   </aside>
   <article class="prose"><h1 id="glc-python-guide">GLC Python guide</h1>
 <p>GLC calculates perturbative series and <a href="nlce.html">numerical cluster sums</a>. Define the Hamiltonian once, choose an expansion and request the measurements you need. The Python package runs the native solver in the same process.</p>
-<p><strong><a href="getting-started.html">Install and run the first example</a></strong> · <a href="api.html">API index</a> · <a href="api.html#keyword-index">Keyword index</a> · <a href="examples.html">Example scripts</a></p>
+<p><strong><a href="getting-started.html">Install and run the first example</a></strong> · <a href="api.html">API index</a> · <a href="api.html#keyword-index">Keyword index</a> · <a href="examples.html">Example scripts</a> · <a href="migration.html#run-a-calculation-from-the-command-line">Command line</a></p>
 <h2 id="tutorials-by-topic">Tutorials by topic</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -109,7 +109,7 @@
 <tbody>
 <tr>
 <td><a href="nlce.html">Numerical linked-cluster expansions</a></td>
-<td>Choose a cluster family and sum observables at several temperatures or in the ground state.</td>
+<td>Choose a cluster family, estimate the cost and read partial sums at each temperature or in the ground state.</td>
 </tr>
 <tr>
 <td><a href="nlce.html#equilibrium-time-correlations">Equilibrium time correlations</a></td>
@@ -203,7 +203,11 @@
 </tr>
 <tr>
 <td><a href="migration.html">Requests and native input</a></td>
-<td>Edit a model, translate block and probe definitions and export a native JSON input.</td>
+<td>Edit an input, translate block and probe definitions and export native JSON.</td>
+</tr>
+<tr>
+<td><a href="migration.html#run-a-calculation-from-the-command-line">Command line</a></td>
+<td>Build the executable, run a square magnet and fit the saved heat capacity.</td>
 </tr>
 </tbody>
 </table></div>
@@ -216,6 +220,14 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Choose between thermal calculations</td>
+<td><a href="references.html#high-temperature-expansion">Taylor coefficients in inverse temperature</a> or <a href="nlce.html#a-first-calculation">numerical sums on a temperature grid</a></td>
+</tr>
+<tr>
+<td>Plan a numerical cluster sum</td>
+<td><a href="nlce.html#choose-what-grows">What order counts</a>, <a href="nlce.html#limits-and-solver-options">memory and solver settings</a>, <a href="nlce.html#summing-static-responses-across-temperatures">temperature sweeps</a>, <a href="nlce.html#summing-a-time-grid">time grids</a></td>
+</tr>
 <tr>
 <td>Measure thermodynamic quantities</td>
 <td><a href="observables.html#normalization-and-known-order">Normalization and known order</a>, <a href="observables.html#spin-and-magnetic-moment">spin and moment</a>, <a href="response.html#one-spin-in-a-field">thermal susceptibility</a>, <a href="observables.html#bond-order-and-exchange-energy">bond order</a></td>
@@ -256,18 +268,19 @@
 <p><a href="experimental.html#ising-references-and-auxiliary-fields">Experimental coupled spectra</a> also accept an auxiliary field. This separate route uses interaction clusters to compute the joint one- and two-particle Hamiltonian and dynamical probe amplitudes.</p>
 <h3 id="independent-reference-fields">Independent reference fields</h3>
 <p><code>glc.high_field</code> can start from <a href="references.html#physical-and-independent-fields">independent vector fields</a>. Supply one nonzero vector per site in energy units. Physical fields and magnetic tensors still enter the physical Hamiltonian. The <a download="reference_fields.py" href="examples/reference_fields.py">honeycomb example</a> includes pair intensities.</p>
-<p>Energy alone with independent fields uses the induced-site expansion by default. For a control use <code>algorithm="clusters"</code> or disable the local-level reduction with <code>limits={"site_level_bound": False}</code>. High field with physical onsite references, observables, responses or excitations requires interaction clusters.</p>
+<p>Energy alone with independent fields uses the <a href="references.html#physical-and-independent-fields">induced-site expansion</a> by default. For a control use <code>algorithm="clusters"</code> or disable the local-level reduction with <code>limits={"site_level_bound": False}</code>. High field with physical onsite references, observables, responses or excitations requires interaction clusters.</p>
 <h3 id="matrix-and-mixed-sites">Matrix and mixed sites</h3>
 <p>Use <a href="hamiltonians.html#finite-matrix-spaces">named operators</a> for finite local systems. A <a href="hamiltonians.html#mix-a-spin-with-a-three-level-site">mixed cell</a> can also contain physical spins. Use per-cell quantities if a local space has no physical spin count.</p>
 <h2 id="physical-spin-in-python">Physical spin in Python</h2>
 <p>Write <code>spin=0.5</code>, <code>spin=1</code> or <code>spin=Fraction(3, 2)</code>. Use the keyword <code>spin=</code> on <code>spin_tensor</code>. The <a href="migration.html#physical-spin-and-tensor-conventions">input guide</a> explains doubled spins in native files.</p>
-<p>Spins must be positive multiples of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>S</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2S+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> representable as a native index. Full spin matrices require <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≤</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">S\leq50</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">50</span></span></span></span>. Larger spins can use certified compact site calculations for qualifying Ising and independent-field energies and explicitly bounded Ising hopping. If certification fails above that range, the solver stops before allocating full matrices.</p>
+<p>Spins must be positive multiples of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/2</span></span></span></span> with <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>S</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2S+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> representable as a native index. Full spin matrices require <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>≤</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">S\leq50</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8193em;vertical-align:-0.136em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">50</span></span></span></span>. Larger spins can use <a href="observables.html#diagonal-expectations-at-large-spin">certified compact site calculations</a> for qualifying Ising and independent-field energies and explicitly bounded Ising hopping. If certification fails above that range, the solver stops before allocating full matrices.</p>
 <h3 id="saving-an-input-for-the-cli">Saving an input for the CLI</h3>
 <p>Use <code>glc.native_input(calc.request())</code> to <a href="migration.html#edit-and-export-an-input">export a JSON-ready input</a>. Use <code>r.save(path)</code> for a completed calculation.</p>
 <h2 id="calculate-and-preserve-a-series">Calculate and preserve a series</h2>
 <p><a href="results.html">Read a result</a> with <code>glc.Result.load(path)</code>. Keep the accompanying <code>.sites.json</code> for grouped physical sites. Read <code>s.order</code> on each series. Thermal source derivatives lose a power relative to the requested expansion order.</p>
 <h3 id="state-and-workspace-limits">State and workspace limits</h3>
-<p>Omit <code>max_states</code> for no state-count cap. Memory, integer indexing and cluster limits still apply. See <a href="performance.html#diagnose-a-stopped-calculation">diagnosing a stopped calculation</a> and <a href="performance.html#how-workspace-estimates-work">how workspace estimates work</a>. A smaller worker team can leave more memory for an individual solve.</p>
+<p>By default, GLC limits the memory used to store clusters. There is no fixed cluster count. Set <code>limits={"max_clusters": 100_000}</code> for an explicit cap or <code>limits={"max_support_workspace_bytes": 2 &lt;&lt; 30}</code> for a 2 GiB support budget. If you set both, both apply.</p>
+<p><code>max_states</code> separately limits the basis size of a finite problem. Even without a state cap, the basis must fit the available workspace and the solver's integer indices. See <a href="performance.html#diagnose-a-stopped-calculation">diagnosing a stopped calculation</a> and <a href="performance.html#how-workspace-estimates-work">how workspace estimates work</a>.</p>
 <h2 id="spin-and-magnetic-moment-observables">Spin and magnetic moment observables</h2>
 <p>Use <code>glc.spin("z")</code> for a Cartesian component or <code>glc.spin(d)</code> for a projection along a vector of any length. <code>glc.moment(d)</code> includes the local magnetic tensor and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">\mu_B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. See the <a href="observables.html#spin-and-magnetic-moment">field derivative check</a>.</p>
 <h2 id="thermal-response-matrix">Thermal response matrix</h2>
@@ -304,8 +317,8 @@
 <h2 id="magnetic-neutron-weights">Magnetic neutron weights</h2>
 <p>Compare the <a href="correlations.html#integrated-neutron-weight">integrated equal-time weight</a> with <a href="excitations.html#degenerate-lines-and-neutron-weights">one-particle lines</a> and a <a href="sectors.html#resolved-neutron-intensity">resolved pair spectrum</a>.</p>
 <h2 id="local-systems">Local systems</h2>
-<p>For local-product resonance checks GLC automatically tries commuting charges and, on eligible isotropic blocks, total spin. See the <a href="sectors.html#when-a-symmetry-protects-a-pair">four-spin tube</a> and <a href="sectors.html#distinguishing-two-singlets-from-a-triplet">singlet plaquette</a> examples.</p>
-<p>Group physical spins into <a href="references.html#dimers-across-a-cell-boundary">translated dimers</a> or <a href="references.html#a-reusable-block-template">reusable blocks</a>. Local selection rules act independently of lattice symmetry. Compare with <code>limits={"selection_rules": False}</code> to turn off the associated pruning.</p>
+<p>For <a href="sectors.html#when-a-symmetry-protects-a-pair">local-product resonance checks</a> GLC automatically tries commuting charges and, on eligible isotropic blocks, total spin. See the <a href="sectors.html#when-a-symmetry-protects-a-pair">four-spin tube</a> and <a href="sectors.html#distinguishing-two-singlets-from-a-triplet">singlet plaquette</a> examples.</p>
+<p>Group physical spins into <a href="references.html#dimers-across-a-cell-boundary">translated dimers</a> or <a href="references.html#a-reusable-block-template">reusable blocks</a>. <a href="performance.html#check-the-symmetry-action">Local selection rules</a> act independently of lattice symmetry. Compare with <code>limits={"selection_rules": False}</code> to turn off the associated pruning.</p>
 <h2 id="build-a-general-model">Build a general model</h2>
 <p>Start with <a href="api.html#hamiltonians"><code>glc.model</code></a> for a new system. For an existing <code>glc.Model</code> or <code>glc.Block</code> calculation, follow the <a href="migration.html#from-block-requests-to-physical-sites">side-by-side dimer comparison</a>.</p>
 <h2 id="extrapolate-and-inspect-failures">Extrapolate and inspect failures</h2>

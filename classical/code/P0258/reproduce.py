@@ -62,8 +62,8 @@ for r in combinations_with_replacement(range(7), 3):
             series[t] = [str(c) for c in calc.run().expectation("zz").coefficients]
         pairs.append({"r": r, "a": a, "zz": series})
 
-# Fourth derivative of the ordinary Ising model through β¹⁸, plus four powers for the field.
-# There are more than the default limit of 100,000 blocks, and the run may use 8 GB of memory.
+# Fourth derivative of the ordinary Ising model through β¹⁸, plus four powers for the field. There are more
+# than 100,000 blocks, and the run may use 8 GB of memory.
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)
 calc = ex.renormalized_high_temperature(model, order=23, field_order=4, arithmetic="rational",

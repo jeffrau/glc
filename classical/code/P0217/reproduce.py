@@ -23,7 +23,7 @@ for U in [0, 1, -1, 2, -2, 3]:
     model.add_exchange(AB_bonds, 2)
     if U:
         model.add_exchange(BB_bonds, 2*U)
-    # The default limit of 100,000 clusters is too small.
+    # This order needs more than 100,000 clusters.
     calc = glc.high_temperature(model, order=4, symmetry=True, limits={"max_clusters": 5_000_000})
     calc.add_static_structure_factor(spins)
     result = calc.run()

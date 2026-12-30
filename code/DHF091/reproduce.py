@@ -33,8 +33,8 @@ for name, q in momenta.items():
 # Response to a field exp(iq·R) along z, with opposite signs on the two layers.
 odd = glc.spin("z", weights=[1, -1])
 
-# The fastest algorithm takes q = 0 but not Q_AF, because it needs exp(iq·R) = ±1 in every cell.
-# At order 9 it has more clusters than the default limit of 100,000.
+# The fastest algorithm takes q = 0 but not Q_AF, because it needs exp(iq·R) = ±1 in every cell. At order 9
+# it has more than 100,000 clusters.
 calc = glc.local_product(model, blocks=[[a, b]], order=9, algorithm="inverse_response",
                          limits={"max_clusters": 5_000_000})
 calc.add_static_response(odd, wavevector=momenta["zero"])

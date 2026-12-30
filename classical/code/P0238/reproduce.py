@@ -48,8 +48,8 @@ for a in range(1, 6):
                 k: [str(c) for c in result.field_derivative("Sx", k).coefficients[k:]]
                 for k in range(2, derivatives + 1, 2)}})
 
-# XY model. The first ten field derivatives through total order 22, so 2j derivatives reach β^(22-2j).
-# The number of clusters is above the default limit of 100,000.
+# XY model. The first ten field derivatives through total order 22, so 2j derivatives reach β^(22-2j). The
+# calculation needs over 100,000 clusters.
 model = glc.model(cell, spin=glc.classical_planar())
 model.add_exchange(glc.neighbours(cell), -1)
 calc = ex.renormalized_high_temperature(model, order=22, field_order=10, arithmetic="rational",
@@ -59,7 +59,7 @@ result = calc.run(threads=8)
 data["xy"] = {"chi": {k: [str(c) for c in result.field_derivative("Sx", k).coefficients[k:]]
                       for k in range(2, 11, 2)}}
 
-# Correlations <Sˣ(0) Sˣ(x)> for every x, through β⁹. This also needs more than the default limit.
+# Correlations <Sˣ(0) Sˣ(x)> for every x, through β⁹. Here we allow up to seven million clusters.
 calc = glc.high_temperature(model, order=9, symmetry=True, limits={"max_clusters": 7_000_000})
 calc.add_static_structure_factor({"Sx": glc.spin("x")})
 pairs = calc.run(threads=8).connected_correlations("Sx", "Sx")

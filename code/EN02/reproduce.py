@@ -18,7 +18,7 @@ cell.add_site([0, 0])
 model = glc.model(cell, spin=0.5, field=[2, 0, 0])
 model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -4]])
 
-# The line term at twelfth order needs 494,468 clusters, more than GLC allows by default.
+# The line term at twelfth order needs 494,468 clusters.
 high_12 = glc.high_field(model, order=12, limits={"max_clusters": 1_000_000})
 high_10 = glc.high_field(model, order=10)
 low = glc.ising(model, axes=[[0, 0, 1]], order=16)

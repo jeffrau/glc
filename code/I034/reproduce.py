@@ -43,7 +43,7 @@ for lattice, (positions, bonds) in lattices.items():
         model.add_exchange(sites[i], sites[j], shift, J)
 
     def expansion(order):
-        # There are more clusters than the default limit of 100,000.
+        # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
         return glc.ising(model, axes=[[0, 0, 1]]*len(sites), order=order, algorithm="sites",
                          symmetry=True, limits={"max_clusters": 6_000_000})
 

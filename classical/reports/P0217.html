@@ -221,7 +221,7 @@
     <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">AB_bonds</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">U</span><span class="p">:</span>
         <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">BB_bonds</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">U</span><span class="p">)</span>
-    <span class="c1"># The default limit of 100,000 clusters is too small.</span>
+    <span class="c1"># This order needs more than 100,000 clusters.</span>
     <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">5_000_000</span><span class="p">})</span>
     <span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">(</span><span class="n">spins</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>

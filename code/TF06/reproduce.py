@@ -25,7 +25,7 @@ def ising_model(lattice, field, exchange):
     return model
 
 data = {}
-# The longest series need several million clusters. The default limit is 100,000.
+# The longest series need several million clusters.
 limits = {"max_clusters": 6_000_000}
 
 # Table 2. GLC expands in the exchange, so x is set to one. Highest powers of x for the

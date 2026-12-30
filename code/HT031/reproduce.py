@@ -14,8 +14,8 @@ for r in [[0, 0, 0], [1/2, 0, 0], [0, 1/2, 0], [0, 0, 1/2]]:
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), -1)
 
-# Order 12 gives the susceptibility through β¹¹. There are more than the default limit
-# of 100,000 clusters.
+# Order 12 gives the susceptibility through β¹¹. There are over 100,000 clusters. max_clusters adds a count
+# limit to the workspace budget.
 calc = glc.high_temperature(model, order=12, symmetry=True, limits={"max_clusters": 25_000_000})
 calc.add_observable("Sz", glc.spin("z"))
 result = calc.run(threads=8)

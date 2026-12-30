@@ -26,8 +26,8 @@ for (S, J1), values in couplings.items():
         model.add_exchange(glc.neighbours(cell), J1)
         if J2 != "0":
             model.add_exchange(glc.neighbours(cell, shell=2), Fraction(J2))
-        # The total Sᶻ is conserved, so Tχ is its variance and order 9 gives χ through β¹⁰.
-        # Two different couplings need more clusters than the default limit of 100,000.
+        # The total Sᶻ is conserved, so Tχ is its variance and order 9 gives χ through β¹⁰. Two different
+        # couplings need more than 100,000 clusters.
         calc = glc.high_temperature(model, order=9, algorithm="abstract_graphs",
                                     arithmetic="rational", limits={"max_clusters": 5_000_000})
         calc.add_static_structure_factor({"Sz": glc.spin("z")})

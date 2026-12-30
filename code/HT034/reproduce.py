@@ -18,7 +18,7 @@ def series(alpha, delta, order):
     if alpha:
         model.add_exchange(a, a, [1], alpha)
         model.add_exchange(b, b, [1], alpha)
-    # With α there are more than the default limit of 100,000 clusters.
+    # With α there are more than 100,000 clusters.
     calc = glc.high_temperature(model, order=order, symmetry=True,
                                 limits={"max_clusters": 5_000_000})
     calc.add_observable("Sz", glc.spin("z"))

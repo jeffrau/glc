@@ -22,7 +22,7 @@ for a, b in [(a1, b1), (a2, b2)]:
     model.add_exchange(a, b, [0, 1], [[0, 0, 0], [0, 0, 0], [0, 0, -1]])
 blocks = [[a1, a2], [b1, b2]]
 
-# Order 14 needs more than the default limit of 100,000 clusters of dimers.
+# Order 14 needs more than 100,000 clusters of dimers.
 calc = glc.local_product(model, blocks=blocks, order=14, limits={"max_clusters": 3_000_000})
 energy = calc.run(threads=8).energy_per_cell.coefficients
 

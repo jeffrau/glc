@@ -17,8 +17,8 @@ model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), J1)
 model.add_exchange(glc.neighbours(cell, shell=2), J2)
 
-# Order 10 gives the energy and the susceptibility through β⁹. There are more than the
-# default limit of 100,000 graphs.
+# Order 10 gives the energy and the susceptibility through β⁹. There are over 100,000 graphs. max_clusters
+# adds a count limit to the workspace budget.
 calc = glc.high_temperature(model, order=10, arithmetic="rational", algorithm="abstract_graphs",
                             limits={"max_clusters": 300_000})
 calc.add_observable("Sz", glc.spin("z"))

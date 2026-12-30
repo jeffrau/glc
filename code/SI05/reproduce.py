@@ -35,9 +35,9 @@ for name, vectors in [("sc", ([0, 1, 1], [1, 0, 1], [1, 1, 0])),
     cell.add_site([0.5, 0.5, 0.5])
     model = glc.model(cell, spin=1)
     model.add_exchange(glc.neighbours(cell), 1)
-    # The paper has χ/β through (βJ)⁶. compare.py also prints an estimate that uses (βJ)⁷. The
-    # order counts two more powers of β that belong to the field. There are more clusters than
-    # the default limit of 100,000.
+    # The paper has χ/β through (βJ)⁶. compare.py also prints an estimate that uses (βJ)⁷. The order counts
+    # two more powers of β that belong to the field. There are over 100,000 clusters. max_clusters adds a
+    # count limit to the workspace budget.
     calc = glc.high_temperature(model, order=9, symmetry=True, limits={"max_clusters": 2_000_000})
     calc.add_observable("M", glc.spin("z", weights=[1, -1]))
     data["D = 0"][name] = calc.run(threads=8).susceptibility("M").coefficients[1:]

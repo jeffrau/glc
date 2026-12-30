@@ -33,7 +33,8 @@ model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
 data["heisenberg_square"] = expand(model, 7, symmetry=True)
 
-# J1 = J1' = 1 and J2 = J2' = 1/2. There are more than the default limit of 100,000 clusters.
+# J1 = J1' = 1 and J2 = J2' = 1/2. There are over 100,000 clusters. max_clusters adds a count limit to the
+# workspace budget.
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
 model.add_exchange(glc.neighbours(cell, 2), 0.5)

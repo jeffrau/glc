@@ -21,7 +21,7 @@ sign = [(-1)**(x + y) for x, y in positions]
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
 for R in (2, 3, 4, 5):
-    # 748,830 clusters, above the default limit of 100,000.
+    # 748,830 clusters.
     calc = glc.ising(model, axes=[[0, 0, s] for s in sign], order=10, algorithm="sites",
                      symmetry=True, limits={"max_clusters": 1_000_000})
     # The staggered sum over the two sites of the row is twice the moment.

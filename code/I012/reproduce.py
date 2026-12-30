@@ -30,7 +30,7 @@ for spin in [0.5, 1]:
             model.add_exchange(site, site, [0, 1], J1b)
         model.add_exchange(site, site, [1, 1], rotated(J2))
         model.add_exchange(site, site, [1, -1], rotated(J2))
-        # More clusters than the default limit of 100,000.
+        # More than 100,000 clusters.
         calc = glc.ising(model, axes=[[0, 0, 1]], order=8, algorithm="sites",
                          symmetry=True, limits={"max_clusters": 2_000_000})
         calc.add_excitations()

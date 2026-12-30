@@ -25,7 +25,7 @@ triangular = glc.unit_cell([1, 0], [1/2, sqrt(3)/2])
 triangular.add_site([0, 0])
 model = glc.model(triangular, spin=0.5)
 model.add_exchange(glc.neighbours(triangular), XY)
-# There are more than the default limit of 100,000 clusters.
+# There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
 calc = glc.high_temperature(model, order=7, limits={"max_clusters": 1_000_000})
 calc.add_static_structure_factor({"2Sx": glc.spin([2, 0, 0])})
 result = calc.run(threads=8)

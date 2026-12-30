@@ -41,7 +41,7 @@ for r in ([0, 0], [-1, 0], [0, -1]):
 
 data = {}
 for name, model, order in (("sq_ising_c", square, 15), ("hc_ising_c", honeycomb, 17)):
-    # There are more clusters than the default limit of 100,000.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.nlce(model, expansion=glc.sites(), order=order, temperatures=T[name],
                     limits={"max_clusters": 40_000_000})
     result = calc.run(threads=8)

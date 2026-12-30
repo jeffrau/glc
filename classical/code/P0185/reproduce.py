@@ -49,9 +49,9 @@ for lattice, vectors in lattices.items():
             "pairs": [[r, [str(c) for c in series]] for r, series in pairs.items()],
             "four": [str(c) for c in field.field_derivative("Sz", 4).coefficients[4:]]}
 
-        # Two longer series for S = 1/2 on the sc lattice: the susceptibility from the same
-        # calculation, and ln Z, which gives the nearest-neighbour correlation through β^21.
-        # Order 22 has more graphs than the default limit of 100,000.
+        # Two longer series for S = 1/2 on the sc lattice: the susceptibility from the same calculation, and
+        # ln Z, which gives the nearest-neighbour correlation through β^21. Order 22 has more than 100,000
+        # graphs.
         if (lattice, S) == ("sc", 1/2):
             data["sc1"]["chi"] = [str(c) for c in field.field_derivative("Sz", 2).coefficients[2:]]
             calc = ex.renormalized_high_temperature(signs, order=22, arithmetic="rational",

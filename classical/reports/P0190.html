@@ -148,8 +148,7 @@
 <span class="c1"># so seven values of J2 separate the powers of K1 and K2.</span>
 <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"J2"</span><span class="p">:</span> <span class="p">{</span><span class="n">J2</span><span class="p">:</span> <span class="n">ln_Z</span><span class="p">(</span><span class="n">J2</span><span class="p">,</span> <span class="mi">12</span><span class="p">)</span> <span class="k">for</span> <span class="n">J2</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)}}</span>
 
-<span class="c1"># Eq. (59), with J1 = J2, goes to 30 bonds. Order 24 needs more than the default limit of</span>
-<span class="c1"># 100,000 graphs.</span>
+<span class="c1"># Eq. (59), with J1 = J2, goes to 30 bonds. Order 24 needs more than 100,000 graphs.</span>
 <span class="n">data</span><span class="p">[</span><span class="s2">"isotropic"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ln_Z</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">6_500_000</span><span class="p">})</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>

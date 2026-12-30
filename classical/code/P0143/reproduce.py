@@ -21,9 +21,8 @@ for name, (pair_order, *vectors) in lattices.items():
     model = glc.model(cell, spin=glc.classical_ising())
     model.add_exchange(glc.neighbours(cell), -1)
 
-    # The order counts two powers of β that belong to the field,
-    # so 23 gives the susceptibility through β^21. The paper goes to β^23.
-    # Both calculations have more than the default limit of 100,000 clusters.
+    # The order counts two powers of β that belong to the field, so 23 gives the susceptibility through
+    # β^21. The paper goes to β^23. Both calculations have more than 100,000 clusters.
     calc = ex.renormalized_high_temperature(model, order=23, arithmetic="rational",
                                             limits={"max_clusters": 2_000_000})
     calc.add_observable("spin", glc.spin("z"))

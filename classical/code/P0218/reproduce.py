@@ -28,8 +28,8 @@ for name, (eta_xy, eta_z, axis) in cases.items():
     calc.add_observable("S", glc.spin(axis))
     chi = calc.run(threads=8).susceptibility("S").coefficients[1:]
 
-    # Correlations for every r, through v⁷. The paper goes to v⁸.
-    # There are more than the default limit of 100,000 clusters.
+    # Correlations for every r, through v⁷. The paper goes to v⁸. There are over 100,000 clusters.
+    # max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=7, symmetry=True, limits={"max_clusters": 3_000_000})
     calc.add_static_structure_factor({"S": glc.spin(axis)})
     pairs = calc.run(threads=8).connected_correlations("S", "S")

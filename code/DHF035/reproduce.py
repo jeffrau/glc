@@ -21,8 +21,8 @@ momenta = [[0, 0], [2/3, 1/3], [1/2, 1/2]]
 # With σ = 2S, a field on σ is twice as large on S and an exchange four times. The constants 1 in H
 # do not change E(k) and are left out.
 
-# Disordered phase. The table goes to λ¹², this calculation to λ¹⁰. That takes 865,292 clusters that
-# no lattice symmetry relates, above the default limit of 100,000.
+# Disordered phase. The table goes to λ¹², this calculation to λ¹⁰. That takes 865,292 clusters that no
+# lattice symmetry relates.
 model = glc.model(cell, spin=0.5, field=[0, 0, 2])
 model.add_exchange(bonds, [[-4, 0, 0], [0, 0, 0], [0, 0, 0]])
 calc = glc.high_field(model, order=10, symmetry=True, limits={"max_clusters": 1_000_000})

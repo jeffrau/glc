@@ -13,8 +13,8 @@ cell.add_site([0, 0])
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)
 
-# The order counts two powers of β that belong to the field, so 24 gives K^22. It has more
-# graphs than the default limit of 100,000.
+# The order counts two powers of β that belong to the field, so 24 gives K^22. It has more than 100,000
+# graphs.
 calc = ex.renormalized_high_temperature(model, order=24, arithmetic="rational",
                                         limits={"max_clusters": 6_500_000})
 calc.add_observable("spin", glc.spin("z"))

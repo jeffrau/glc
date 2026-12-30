@@ -21,7 +21,8 @@ for two_eta in [-3, -2, -1, 0, 1, 2, 3]:
     calc = glc.high_temperature(model, order=6, arithmetic="rational", symmetry=True)
     log_Z = calc.run().log_partition()
 
-    # Variance of Σ_i 2Sˣ_i per spin. There are more than the default limit of 100,000 clusters.
+    # Variance of Σ_i 2Sˣ_i per spin. There are over 100,000 clusters. max_clusters adds a count limit to
+    # the workspace budget.
     calc = glc.high_temperature(model, order=5, symmetry=True, limits={"max_clusters": 1_500_000})
     calc.add_static_structure_factor({"2Sx": glc.spin([2, 0, 0])})
     Y = calc.run(threads=8).variance("2Sx")

@@ -21,10 +21,10 @@ for J1 in [-1, 1]:
             model.add_exchange(glc.neighbours(cell, shell=2), J2)
         data[f"bcc J1={J1} J2={J2}"] = series = {}
 
-        # Figures 1 and 2 have J2 up to 0.3. The order of the susceptibility counts two powers of β
-        # that belong to the field, so 12 gives it through β¹¹. It is computed for J2 = 0 only,
-        # because with J2 that order has ten million graphs. The lower orders with J2 also have
-        # more graphs than the default limit of 100,000, here and below.
+        # Figures 1 and 2 have J2 up to 0.3. The order of the susceptibility counts two powers of β that
+        # belong to the field, so 12 gives it through β¹¹. It is computed for J2 = 0 only, because with J2
+        # that order has ten million graphs. The lower orders with J2 also have more than 100,000 graphs,
+        # here and below.
         if J2 <= 0.3:
             calc = glc.high_temperature(model, order=11 if J2 else 12, algorithm="abstract_graphs",
                                         limits={"max_clusters": 2_000_000})

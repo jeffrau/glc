@@ -16,8 +16,8 @@ for r in ([0, 0], [1, 0], [2, 0], [1/2, s/2], [3/2, s/2], [1, s]):
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
 
-# χ enters log Z as βχh²/2, so χ stops one order before the heat capacity.
-# There are more than the default limit of 100,000 clusters.
+# χ enters log Z as βχh²/2, so χ stops one order before the heat capacity. There are over 100,000 clusters.
+# max_clusters adds a count limit to the workspace budget.
 calc = glc.high_temperature(model, order=11, symmetry=True, limits={"max_clusters": 5_000_000})
 calc.add_observable("Sz", glc.spin("z"))
 result = calc.run(threads=8)

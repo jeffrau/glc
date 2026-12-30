@@ -18,7 +18,7 @@ model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
 
 def expansion(order):
-    # The weight at order 9 needs more clusters than the default limit of 100,000.
+    # The weight at order 9 needs more than 100,000 clusters.
     return glc.ising(model, axes=[[0, 0, 1]], order=order, algorithm="sites",
                      symmetry=True, limits={"max_clusters": 1_500_000})
 

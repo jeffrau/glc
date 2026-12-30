@@ -20,7 +20,7 @@ bonds = glc.neighbours(cell)
 ising = glc.model(cell, spin=glc.classical_ising())
 ising.add_exchange(bonds, -1)
 
-# Order 24 needs more than the default limit of 100,000 graphs.
+# Order 24 needs more than 100,000 graphs.
 calc = ex.renormalized_high_temperature(ising, order=24, arithmetic="rational",
                                         limits={"max_clusters": 6_500_000})
 calc.add_observable("s", glc.spin("z"))

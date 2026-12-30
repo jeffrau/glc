@@ -40,7 +40,7 @@ def magnon(model, order):
 
 def pair(model, order):
     """Hopping amplitudes of a pair, which is horizontal (h) or vertical (v)."""
-    # The XXZ model needs more clusters than the default limit of 100,000.
+    # The XXZ model needs more than 100,000 clusters.
     calc = glc.ising(model, axes=up, order=order, limits={"max_clusters": 500_000})
     # Two neighbouring flips break six bonds. Separate ones break eight.
     calc.add_isolated_pair(bare_energy=6, momenta=[[0, 0]])

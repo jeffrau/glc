@@ -24,8 +24,8 @@ for J2 in [0, 1, -1, 0.5, -0.5, 0.875, -0.875, 0.25, -0.25, 2, -2]:  # J1 = 1
     model.add_exchange(a, a, [1, 0], 1)
     model.add_exchange(a, a, [0, 1], 1)
     model.add_exchange(a, a, [1, -1], J2)
-    # There are more than the default limit of 100,000 clusters. A larger cache (1 GiB)
-    # lets the run reuse the traces of repeated clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget. A larger
+    # cache (1 GiB) lets the run reuse the traces of repeated clusters.
     data["triangular"].append([J2, T_chi(model, 12, limits={"max_clusters": 90_000_000,
                                                             "kernel_cache_bytes": 2**30})])
 

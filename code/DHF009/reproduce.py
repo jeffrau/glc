@@ -14,7 +14,7 @@ import glc
 data = {}
 for d in [1, 2, 3]:
     steps = [[int(i == j) for j in range(d)] for i in range(d)]
-    # In three dimensions there are more than the default limit of 100,000 clusters.
+    # In three dimensions there are more than 100,000 clusters.
     limits = {"max_clusters": 4_000_000}
 
     # Coupled dimers. Both spins of a dimer sit at the same lattice point.

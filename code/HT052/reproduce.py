@@ -17,8 +17,7 @@ for h in [0, 1, -1, 2]:
     model = glc.model(cell, spin=0.5, field=[0, 0, h])
     model.add_exchange(glc.neighbours(cell), [[-2, 0, 0], [0, -2, 0], [0, 0, 0]])
 
-    # Order n in ln Z gives the energy through Kⁿ⁻¹.
-    # Both calculations have more than the default limit of 100,000 clusters.
+    # Order n in ln Z gives the energy through Kⁿ⁻¹. Both calculations have more than 100,000 clusters.
     calc = glc.high_temperature(model, order=9 if h == 0 else 8, symmetry=True,
                                 arithmetic="rational", limits={"max_clusters": 2_000_000})
     energy = calc.run(threads=8).energy

@@ -43,7 +43,7 @@ model = glc.model(cell, spin=0.5)
 for step, J in [([0, 1], 1), ([1, 0], 1), ([1, 1], y), ([1, -1], y)]:
     s = 1 if step[1] == 0 else -1
     model.add_exchange(site, site, step, [[s*J, 0, 0], [0, J, 0], [0, 0, s*J]])
-# With eight neighbours there are far more clusters than the default limit of 100,000.
+# With eight neighbours there are far more than 100,000 clusters.
 calc = glc.ising(model, axes=[[0, 0, 1]], order=9, algorithm="sites", symmetry=True,
                  limits={"max_clusters": 12_000_000})
 calc.add_observable("M", glc.spin("z"))

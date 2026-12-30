@@ -197,8 +197,8 @@
 <span class="c1"># Response to a field exp(iq·R) along z, with opposite signs on the two layers.</span>
 <span class="n">odd</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">])</span>
 
-<span class="c1"># The fastest algorithm takes q = 0 but not Q_AF, because it needs exp(iq·R) = ±1 in every cell.</span>
-<span class="c1"># At order 9 it has more clusters than the default limit of 100,000.</span>
+<span class="c1"># The fastest algorithm takes q = 0 but not Q_AF, because it needs exp(iq·R) = ±1 in every cell. At order 9</span>
+<span class="c1"># it has more than 100,000 clusters.</span>
 <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[[</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">]],</span> <span class="n">order</span><span class="o">=</span><span class="mi">9</span><span class="p">,</span> <span class="n">algorithm</span><span class="o">=</span><span class="s2">"inverse_response"</span><span class="p">,</span>
                          <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">5_000_000</span><span class="p">})</span>
 <span class="n">calc</span><span class="o">.</span><span class="n">add_static_response</span><span class="p">(</span><span class="n">odd</span><span class="p">,</span> <span class="n">wavevector</span><span class="o">=</span><span class="n">momenta</span><span class="p">[</span><span class="s2">"zero"</span><span class="p">])</span>

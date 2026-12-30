@@ -13,16 +13,16 @@ cell.add_site([0, 0])
 model = glc.model(cell, spin=glc.classical_spin(2))
 model.add_exchange(glc.neighbours(cell), -1)
 
-# Free energy and susceptibility. The order counts two powers of β that belong to the field,
-# so 22 gives the susceptibility through β²⁰, the last order in the tables.
-# There are more than the default limit of 100,000 clusters.
+# Free energy and susceptibility. The order counts two powers of β that belong to the field, so 22 gives the
+# susceptibility through β²⁰, the last order in the tables. There are over 100,000 clusters. max_clusters
+# adds a count limit to the workspace budget.
 calc = ex.renormalized_high_temperature(model, order=22, arithmetic="rational",
                                         limits={"max_clusters": 2_000_000})
 calc.add_observable("Sx", glc.spin("x"))
 thermal = calc.run(threads=8)
 
-# Correlations <Sˣ(0) Sˣ(x)> for every x, through β¹⁰. The tables go to β²⁰.
-# Order 10 has more clusters than the default limit of 100,000 and is allowed 9 GB of memory.
+# Correlations <Sˣ(0) Sˣ(x)> for every x, through β¹⁰. The tables go to β²⁰. Order 10 has more than 100,000
+# clusters and is allowed 9 GB of memory.
 calc = glc.high_temperature(model, order=10, symmetry=True,
                             limits={"max_clusters": 4_000_000, "max_support_workspace_bytes": 9 << 30})
 calc.add_static_structure_factor({"Sx": glc.spin("x")})

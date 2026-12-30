@@ -21,7 +21,7 @@ for alpha, neighbour in enumerate([[0, 0], [-1, 0], [0, -1]]):
     exchange[alpha, alpha] += K
     model.add_exchange(a, b, neighbour, exchange.tolist())
 
-# There are more than the default limit of 100,000 clusters.
+# There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
 calc = glc.high_temperature(model, order=13, symmetry=True, limits={"max_clusters": 3_000_000})
 calc.add_observable("Sx", glc.spin("x"))
 result = calc.run(threads=8)

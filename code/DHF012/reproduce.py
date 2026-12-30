@@ -80,8 +80,7 @@ for table, bonds, last, last_mixed in [("table_I", (inside, between), 14, 10),
             model.add_exchange(bonds[0], A)
         if B:
             model.add_exchange(bonds[1], B)
-        # The order counts two powers of β that belong to the field. Table II needs 813,000
-        # clusters. The default limit is 100,000.
+        # The order counts two powers of β that belong to the field. Table II needs 813,000 clusters.
         calc = glc.high_temperature(model, order=(last_mixed if A and B else last) + 2,
                                     symmetry=True, arithmetic="rational",
                                     limits={"max_clusters": 1_000_000})

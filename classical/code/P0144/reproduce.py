@@ -14,7 +14,7 @@ cell.add_site([0, 0, 0])
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)
 
-# There are more than the default limit of 100,000 graphs.
+# There are over 100,000 graphs. max_clusters adds a count limit to the workspace budget.
 calc = ex.renormalized_high_temperature(model, order=22, arithmetic="rational",
                                         limits={"max_clusters": 2_000_000})
 log_Z = calc.run(threads=8).log_partition().coefficients

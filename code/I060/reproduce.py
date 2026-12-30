@@ -23,7 +23,7 @@ for alpha in [0, 0.4, 0.6, 0.8, 1]:
     for bond in ([1, 0], [-1, 1], [0, -1]):
         model.add_exchange(site, site, bond, [[c, 0, -s], [0, alpha, 0], [s, 0, c]])
 
-    # Order 11 has 2.2 million clusters, above the default limit of 100,000.
+    # Order 11 has 2.2 million clusters.
     calc = glc.ising(model, axes=[[0, 0, 1]], order=11, algorithm="sites", symmetry=True,
                      limits={"max_clusters": 2_500_000})
     calc.add_observable("moment", glc.spin("z"))

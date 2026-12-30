@@ -24,9 +24,9 @@ for lattice, order in orders.items():
     model.add_exchange(glc.neighbours(cell), [[-4, 0, 0], [0, 0, 0], [0, 0, 0]])
 
     def expansion(quantity):
-        # The longest series need 18 million clusters, above the default limit of 100,000.
-        # Clusters with the same graph are solved once and kept, in up to 0.8 GB of memory
-        # where the default is 64 MB. Three of the runs take about half an hour each.
+        # The longest series need 18 million clusters. Clusters with the same graph are solved once and
+        # kept, in up to 0.8 GB of memory where the default is 64 MB. Three of the runs take about half an
+        # hour each.
         return glc.ising(model, axes=[[0, 0, 1]], order=order[quantity], algorithm="sites",
                          symmetry=True, limits={"max_clusters": 30_000_000,
                                                 "kernel_cache_bytes": 2 * 1024**3})

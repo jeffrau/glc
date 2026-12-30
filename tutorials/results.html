@@ -56,6 +56,10 @@
 <td><code>r.orders</code> labels the rows of <code>r.energy.values</code> (partial sums) and <code>r.energy.increments</code> (individual orders). <code>r.plan</code> gives the recorded plan.</td>
 </tr>
 <tr>
+<td><a href="nlce.html#equilibrium-time-correlations">Equilibrium time correlations</a></td>
+<td><code>r.time_correlation(a, b).at_order(n)</code> gives one complex value per time in <code>r.times</code> at a single temperature.</td>
+</tr>
+<tr>
 <td><a href="nlce-states.html">Quench or diagonal ensemble</a></td>
 <td><code>r.expectation(name).at_order(n)</code> returns the time series or a single dephased value in a one-element tuple.</td>
 </tr>
@@ -110,13 +114,18 @@
 <td>Contract the stored coefficients. A source susceptibility alone is insufficient.</td>
 </tr>
 <tr>
+<td>Analyze numerical cluster sums</td>
+<td>Order increments on the original grid</td>
+<td><a href="nlce.html#transform-a-saved-sequence">Transform the sequence</a> or compare orders on that grid. New temperatures or time samples require a new calculation.</td>
+</tr>
+<tr>
 <td>Change the Hamiltonian, add a missing probe or raise the order</td>
 <td>The input and any original grouping instructions</td>
 <td>Run a new expansion.</td>
 </tr>
 </tbody>
 </table></div>
-<p>A live thermal result can <a href="response.html#when-does-a-query-start-a-calculation">start another calculation</a> when a covariance is first requested. A loaded result only uses the saved measurements. Request <code>calc.add_covariances()</code> before solving to keep the full named equal-time data. Additional analysis calls return their own objects. Calling <code>r.save</code> afterwards does not append new momentum paths, fit tables or spectra to the original expansion.</p>
+<p>A live high-temperature series result can <a href="response.html#when-does-a-query-start-a-calculation">start another calculation</a> when a covariance is first requested. A loaded result only uses the saved measurements. Request <code>calc.add_covariances()</code> before solving to keep the full named equal-time data. Additional analysis calls return their own objects. Calling <code>r.save</code> afterwards does not append new momentum paths, fit tables or spectra to the original expansion.</p>
 <h2 id="save-the-physical-site-map">Save the physical site map</h2>
 <p>Run the examples on this page in sequence in an empty directory. Take a spin-half chain with antiferromagnetic intradimer exchange 1 and interdimer exchange <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.2</mn><mi>λ</mi></mrow><annotation encoding="application/x-tex">0.2\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord">0.2</span><span class="mord mathnormal">λ</span></span></span></span>. At order zero each dimer has singlet energy <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>3</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-3/4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">3/4</span></span></span></span> and a triplet gap of 1. We request equal-time and dynamical <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>S</mi><mi>z</mi></msup></mrow><annotation encoding="application/x-tex">S^z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.044em;">z</span></span></span></span></span></span></span></span></span></span></span> measurements through third order.</p>
 <pre class="python"><code><span class="kn">import</span><span class="w"> </span><span class="nn">glc</span>

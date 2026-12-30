@@ -35,7 +35,7 @@ for a, b, c, d in product((0, 1), repeat=4):
             model.add_exchange(site[x, y, z], site[tuple(r % 2 for r in end)],
                                [r//2 for r in end], -(-1)**power)
 
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=5, limits={"max_clusters": 1_000_000})
     calc.add_static_structure_factor(spins)
     result = calc.run(threads=8)

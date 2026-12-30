@@ -26,8 +26,8 @@ for name, (pair_order, *vectors) in lattices.items():
     calc.add_observable("Sx", glc.spin("x"))
     chi = calc.run(threads=8).susceptibility("Sx").coefficients
 
-    # Correlations <Sˣ_0 Sˣ_r> for every r. The paper goes to β^19.
-    # There are more than the default limit of 100,000 clusters.
+    # Correlations <Sˣ_0 Sˣ_r> for every r. The paper goes to β^19. There are over 100,000 clusters.
+    # max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=pair_order, symmetry=True,
                                 limits={"max_clusters": 4_000_000})
     calc.add_static_structure_factor({"Sx": glc.spin("x")})

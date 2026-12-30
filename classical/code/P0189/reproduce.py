@@ -12,9 +12,8 @@ cell.add_site([0, 0])
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)
 
-# The order counts two powers of K that belong to the field, so 24 gives the susceptibility
-# through K²². The authors list 2000 terms. Order 24 needs more than the default limit of
-# 100,000 graphs.
+# The order counts two powers of K that belong to the field, so 24 gives the susceptibility through K²². The
+# authors list 2000 terms. Order 24 needs more than 100,000 graphs.
 calc = ex.renormalized_high_temperature(model, order=24, arithmetic="rational",
                                         limits={"max_clusters": 6_500_000})
 calc.add_observable("σ", glc.spin("z"))

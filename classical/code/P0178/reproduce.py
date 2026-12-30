@@ -17,8 +17,8 @@ bonds = glc.neighbours(cell)
 # through K^14, the last term in the paper.
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(bonds, -1)
-# Order 18 has more graphs than the default limit of 100,000. The memory limit is divided
-# between the threads, so there are only two.
+# Order 18 has more than 100,000 graphs. The memory limit is divided between the threads, so there are only
+# two.
 calc = ex.renormalized_high_temperature(
     model, order=18, field_order=4, arithmetic="rational",
     limits={"max_clusters": 4_000_000, "max_support_workspace_bytes": 7 * 1024**3})

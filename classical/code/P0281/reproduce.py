@@ -36,8 +36,8 @@ for name, (n, others) in graphs.items():
         for i, j, sign in bonds:
             model.add_exchange(spins[i], spins[j], [0], [[0, 0, 0], [0, 0, 0], [0, 0, -4*sign]])
 
-        # Exact series in K = J/kT. <S_i S_j> starts at K or later, so K¹³ gives its square through
-        # w⁷. With bonds of both signs there are more graphs than the default limit of 100,000.
+        # Exact series in K = J/kT. <S_i S_j> starts at K or later, so K¹³ gives its square through w⁷. With
+        # bonds of both signs there are more than 100,000 graphs.
         calc = glc.high_temperature(model, order=13, algorithm="abstract_graphs",
                                     arithmetic="rational", limits={"max_clusters": 5_000_000})
         calc.add_static_structure_factor({"S": glc.spin([0, 0, 2])})  # S = 2Sᶻ

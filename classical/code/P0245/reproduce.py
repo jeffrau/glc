@@ -46,7 +46,7 @@ orders = {("sq", 3): 9, ("sq", 4): 8, ("sq", 5): 6, ("sq", 6): 6,
           ("fcc", 3): 6}
 for (lattice, q), order in orders.items():
     model, site = potts(lattice, q, range(q))
-    # Some of these need more than the default limit of 100,000 clusters.
+    # Some of these need more than 100,000 clusters.
     calc = glc.high_temperature(model, order=order, field_order=3, symmetry=True,
                                 limits={"max_clusters": 5_500_000})
     calc.add_observable("n1", glc.operator(site, "p0"))

@@ -27,7 +27,7 @@ model.add_exchange(glc.neighbours(cell), 1)
 model.add_exchange([bond for bond in glc.neighbours(cell, shell=2) if bond.a in A], alpha)
 
 axes = [[sin(theta), 0, -cos(theta)], [-sin(theta), 0, -cos(theta)], [0, 0, 1], [0, 0, 1]]
-# There are more clusters than the default limit of 100,000.
+# There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
 calc = glc.ising(model, axes=axes, order=8, algorithm="sites", symmetry=True,
                  auxiliary_field=t, limits={"max_clusters": 4_000_000})
 calc.add_excitations()

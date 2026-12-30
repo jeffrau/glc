@@ -18,7 +18,7 @@ model.add_exchange(glc.neighbours(cell), 1)
 model.add_exchange(glc.neighbours(cell, 2), 1/2)
 
 def expansion(order):
-    # At order seven there are more than the default limit of 100,000 clusters.
+    # At order seven there are more than 100,000 clusters.
     return glc.local_product(model, blocks=[plaquette], order=order, symmetry=True,
                              limits={"max_clusters": 5_000_000})
 

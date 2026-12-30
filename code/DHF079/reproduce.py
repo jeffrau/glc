@@ -38,7 +38,7 @@ for i, j, shift, same in [(r1, l2, [1, 0, 0], (r1, r2)), (r1, l2, [1, -1, 0], (l
     model.add_exchange(i, j, shift, J1p)
     model.add_exchange(*same, shift, J1)
 
-# The crystal symmetry saves clusters. There are still more than the default limit of 100,000.
+# The crystal symmetry saves clusters. There are still more than 100,000.
 calc = glc.local_product(model, blocks=[[l1, r1], [l2, r2]], order=6, symmetry=True,
                          limits={"max_clusters": 2_000_000})
 calc.add_excitations()

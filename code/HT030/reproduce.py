@@ -14,7 +14,7 @@ for r in [[0, 0], [1/2, 0], [0, 1/2]]:
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 2)
 
-# There are more than the default limit of 100,000 clusters.
+# There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
 calc = glc.high_temperature(model, order=15, symmetry=True, arithmetic="rational",
                             limits={"max_clusters": 40_000_000})
 log_Z = calc.run(threads=8).log_partition().to_numeric()

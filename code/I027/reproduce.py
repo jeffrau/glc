@@ -20,7 +20,7 @@ triangular.add_site([0, 0])
 def series(model, axes, moment, fields, order, field_order, gap_order):
     """Coefficients of xⁿ per site. `axes` are the directions of the unperturbed spins."""
     def expansion(n):
-        # The highest orders have more than the default limit of 100,000 clusters.
+        # The highest orders have more than 100,000 clusters.
         return glc.ising(model, axes=axes, order=n, algorithm="sites", symmetry=True,
                          limits={"max_clusters": 2_000_000})
 

@@ -32,8 +32,8 @@ data = {
 for mH in [0, 2, 4, 5, 6]:
     model = glc.model(cell, spin=glc.classical_heisenberg(), field=[0, 0, mH])
     model.add_exchange(glc.neighbours(cell), -1)
-    # Order 7 gives Γ through v⁷ at h = 0. Order 6 gives the h² term through v⁴.
-    # The paper goes to v¹⁰ and v⁸. There are more than the default limit of 100,000 clusters.
+    # Order 7 gives Γ through v⁷ at h = 0. Order 6 gives the h² term through v⁴. The paper goes to v¹⁰ and
+    # v⁸. There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=6 if mH else 7, symmetry=True,
                                 limits={"max_clusters": 3_000_000})
     calc.add_static_structure_factor({"Sz": glc.spin("z")})

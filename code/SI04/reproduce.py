@@ -26,8 +26,8 @@ for name, vectors in [("sc", ([0, 1, 1], [1, 0, 1], [1, 1, 0])),
     for λ in (0, 1):
         model = glc.model(cell, spin=1)
         model.add_exchange(glc.neighbours(cell), [[λ, 0, 0], [0, λ, 0], [0, 0, 1]])
-        # The order counts two powers of β that belong to the field. There are more clusters
-        # than the default limit of 100,000.
+        # The order counts two powers of β that belong to the field. There are over 100,000 clusters.
+        # max_clusters adds a count limit to the workspace budget.
         calc = glc.high_temperature(model, order=9, symmetry=True, limits={"max_clusters": 2_000_000})
         calc.add_observable("M", glc.spin("z", weights=[1, -1]))
         chi = calc.run(threads=8).susceptibility("M")

@@ -151,8 +151,8 @@
 <span class="c1"># through K^14, the last term in the paper.</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">classical_ising</span><span class="p">())</span>
 <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
-<span class="c1"># Order 18 has more graphs than the default limit of 100,000. The memory limit is divided</span>
-<span class="c1"># between the threads, so there are only two.</span>
+<span class="c1"># Order 18 has more than 100,000 graphs. The memory limit is divided between the threads, so there are only</span>
+<span class="c1"># two.</span>
 <span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renormalized_high_temperature</span><span class="p">(</span>
     <span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span> <span class="n">field_order</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">,</span>
     <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">4_000_000</span><span class="p">,</span> <span class="s2">"max_support_workspace_bytes"</span><span class="p">:</span> <span class="mi">7</span> <span class="o">*</span> <span class="mi">1024</span><span class="o">**</span><span class="mi">3</span><span class="p">})</span>

@@ -33,7 +33,7 @@ for order, couplings in runs:
     for J, group in zip(couplings, bonds):
         if J:
             model.add_exchange(group, 2*J)
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=order, field_order=4, symmetry=True,
                                 arithmetic="rational", limits={"max_clusters": 8_000_000})
     calc.add_observable("Sz", glc.spin("z"))

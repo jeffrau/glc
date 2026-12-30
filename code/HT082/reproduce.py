@@ -25,7 +25,7 @@ for J2, J1 in couplings:
         model.add_exchange(spin, spin, [0, 1], J2)
     if J1:
         model.add_exchange(spin, spin, [1, -1], J1)
-    # There are more than the default limit of 100,000 graphs.
+    # There are over 100,000 graphs. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=10, algorithm="abstract_graphs",
                                 limits={"max_clusters": 4_000_000})
     # H conserves the total Sᶻ, so T χ is its variance per spin.

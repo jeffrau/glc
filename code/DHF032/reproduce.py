@@ -39,7 +39,7 @@ def expansion(order, periodic=False):
         model.add_exchange(bond.a, bond.b, [0, 0] if periodic else bond.shift, 1)
     # The exchange inside a dimer is the unperturbed part. The rest is multiplied by λ.
     blocks = [[sites[r] for r in dimer] for dimer in dimers]
-    # Up to 1.6 million clusters contribute, above the default limit of 100,000.
+    # Up to 1.6 million clusters contribute.
     return glc.local_product(model, blocks=blocks, order=order, limits={"max_clusters": 5_000_000})
 
 data = {}

@@ -23,7 +23,7 @@ for J3, J2_values in [(0, [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0]), (0.3, [0.6]
         model.add_exchange(glc.neighbours(cell, shell=2), J2)
         if J3:
             model.add_exchange(glc.neighbours(cell, shell=3), J3)
-        # With third neighbours, order 8 has more clusters than the default limit of 100,000.
+        # With third neighbours, order 8 has more than 100,000 clusters.
         calc = glc.local_product(model, blocks=[[a, b]], order=8, symmetry=True,
                                  limits={"max_clusters": 2_000_000})
         data[f"J3={J3}"][J2] = calc.run(threads=8).energy.coefficients

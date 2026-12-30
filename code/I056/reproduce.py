@@ -27,7 +27,7 @@ for g in [0.05, 0.1, 0.15, 0.2, 0.25, 0.275, 0.3, 0.325, 0.35, 0.375, 0.4, 0.425
     model = glc.model(cell, spin=0.5)
     model.add_exchange(glc.neighbours(cell), 1)
     model.add_exchange(glc.neighbours(cell, 2), g)
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.ising(model, axes=[[0, 0, 1], [0, 0, -1], [0, 0, -1], [0, 0, 1]], order=7,
                      algorithm="sites", symmetry=True, limits={"max_clusters": 4_000_000})
     calc.add_static_response(F_dz)

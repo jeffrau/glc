@@ -27,7 +27,7 @@ for lattice, (dim, order) in lattices.items():
     model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
 
     def expansion(quantity, **options):
-        # Up to several million clusters, above the default limit of 100,000.
+        # Up to several million clusters.
         return glc.ising(model, axes=[[0, 0, 1]], order=order[quantity], algorithm="sites",
                          symmetry=True, limits={"max_clusters": 4_000_000}, **options)
 

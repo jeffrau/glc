@@ -181,8 +181,8 @@
     <span class="n">calc</span><span class="o">.</span><span class="n">add_observable</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">,</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">))</span>
     <span class="n">chi</span> <span class="o">=</span> <span class="n">calc</span><span class="o">.</span><span class="n">run</span><span class="p">()</span><span class="o">.</span><span class="n">susceptibility</span><span class="p">(</span><span class="s2">"spin"</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
 
-    <span class="c1"># Correlations &lt;σ_0 σ_r&gt; for every r. The paper goes to K^12.</span>
-    <span class="c1"># There are more than the default limit of 100,000 clusters.</span>
+    <span class="c1"># Correlations &lt;σ_0 σ_r&gt; for every r. The paper goes to K^12. There are over 100,000 clusters.</span>
+    <span class="c1"># max_clusters adds a count limit to the workspace budget.</span>
     <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">pair_order</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                                 <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">4_000_000</span><span class="p">})</span>
     <span class="n">calc</span><span class="o">.</span><span class="n">add_static_structure_factor</span><span class="p">({</span><span class="s2">"spin"</span><span class="p">:</span> <span class="n">glc</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="s2">"z"</span><span class="p">)})</span>

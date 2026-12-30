@@ -24,7 +24,7 @@ def series(nu2, nu3, order):
         # Each spin sits on one diagonal through the centres of the hexagons beside it.
         for site, diagonal in zip(sites, ([-1, 1], [0, -1], [-1, 0])):
             model.add_exchange(site, site, diagonal, nu3)
-    # With three exchanges there are more clusters than the default limit of 100,000.
+    # With three exchanges there are more than 100,000 clusters.
     calc = glc.high_temperature(model, order=order, symmetry=True, arithmetic="rational",
                                 limits={"max_clusters": 4_500_000})
     calc.add_observable("Sz", glc.spin("z"))

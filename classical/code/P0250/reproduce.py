@@ -35,7 +35,7 @@ for p, q in [(3, 2), (2, 1), (3, 1), (4, 1)]:
     model = glc.model(cell, sites={A: spin, B: spin})
     model.add_product(glc.neighbours(cell), "S", "S", 1)
     model.add_product(glc.neighbours(cell, shell=2), "S", "S", -1)
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=4, symmetry=True,
                                 limits={"max_clusters": 4_000_000})
     calc.add_observable("staggered", staggered)

@@ -23,7 +23,7 @@ for bond, a in [([1, 1], 2*q), ([1, 0], q), ([0, 1], q)]:  # the first is horizo
     model.add_exchange(site, site, bond, [[cos(a), 0, -sin(a)], [0, 1, 0], [sin(a), 0, cos(a)]])
 
 def expansion(order, t):
-    # Order 11 needs 2.2 million clusters, above the default limit of 100,000.
+    # Order 11 needs 2.2 million clusters.
     return glc.ising(model, axes=[[0, 0, 1]], order=order, auxiliary_field=t,
                      algorithm="sites", symmetry=True, limits={"max_clusters": 3_000_000})
 

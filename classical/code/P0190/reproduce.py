@@ -24,8 +24,7 @@ def ln_Z(J2, order, **options):
 # so seven values of J2 separate the powers of K1 and K2.
 data = {"J2": {J2: ln_Z(J2, 12) for J2 in range(7)}}
 
-# Eq. (59), with J1 = J2, goes to 30 bonds. Order 24 needs more than the default limit of
-# 100,000 graphs.
+# Eq. (59), with J1 = J2, goes to 30 bonds. Order 24 needs more than 100,000 graphs.
 data["isotropic"] = ln_Z(1, 24, limits={"max_clusters": 6_500_000})
 
 with open("result.json", "w") as f:

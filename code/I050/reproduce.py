@@ -44,7 +44,7 @@ for name, (vectors, signs, translation, J2, t_values, order) in states.items():
         model.add_exchange(glc.neighbours(cell, 2), J2)
 
     for t in t_values:
-        # The default limit of 100,000 clusters is too small at order eight.
+        # Order eight needs more than 100,000 clusters.
         calc = glc.ising(model, axes=[[0, 0, s] for s in signs], order=order, algorithm="sites",
                          symmetry=True, auxiliary_field=t, limits={"max_clusters": 12_000_000})
         data[f"{name},{t}"] = calc.run(threads=8).energy.coefficients

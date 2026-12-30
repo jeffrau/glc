@@ -49,7 +49,7 @@ for (lattice, kind), (order, gap_order, field_orders) in orders.items():
     model.add_exchange(glc.neighbours(cell), J)
 
     def expansion(n, algorithm="sites", symmetry=True):
-        # The highest orders have more than the default limit of 100,000 clusters.
+        # The highest orders have more than 100,000 clusters.
         return glc.ising(model, axes=axes, order=n, algorithm=algorithm, symmetry=symmetry,
                          limits={"max_clusters": 2_000_000})
 

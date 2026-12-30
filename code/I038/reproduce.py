@@ -24,8 +24,8 @@ def heisenberg(spin):
     model.add_exchange(glc.neighbours(cell), 1)
     return model
 
-# The tables print 12 to 16 digits, so the arithmetic is rational, or 34 digits for spin 3/2.
-# The cluster limits are above the default of 100,000.
+# The tables print 12 to 16 digits, so the arithmetic is rational, or 34 digits for spin 3/2. We set a
+# separate cluster count limit for each calculation.
 calc = glc.ising(heisenberg(1/2), axes=[[0, 0, 1], [0, 0, -1]], order=12, algorithm="sites",
                  symmetry=True, arithmetic="rational", limits={"max_clusters": 250_000})
 calc.add_observable("M", staggered)

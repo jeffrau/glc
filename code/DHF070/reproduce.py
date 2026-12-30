@@ -32,8 +32,7 @@ for phase, Jperp, sign in [("AF1", 1.2, -1), ("AF2", 0.4, 1)]:
                 # antiparallel ones, and the other way round.
                 bond = exchange(1, -1) if i == j else exchange(Jx, -sign)
                 model.add_exchange(i, j, direction, bond)
-    # Order 10, as in the paper. It has 3.3 million clusters that symmetry does not relate, and
-    # the default limit is 100,000.
+    # Order 10, as in the paper. It has 3.3 million clusters that symmetry does not relate.
     calc = glc.ising(model, axes=[[0, 0, 1]]*2, order=10, symmetry=True,
                      limits={"max_clusters": 4_000_000})
     data[phase] = calc.run(threads=8).energy.coefficients  # per spin

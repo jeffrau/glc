@@ -42,7 +42,7 @@ for x in [0.7, 0.8, 1, 2]:
 # The coefficient of βᵐ in ln Z is a polynomial of degree m in x. Eleven values of x determine
 # it through β¹⁰. The order counts two powers of β that belong to the field.
 for x in range(11):
-    # There are 498,540 clusters that differ by symmetry. The default limit is 100,000.
+    # There are 498,540 clusters that differ by symmetry.
     calc = glc.high_temperature(model(x), order=10, arithmetic="rational", symmetry=True,
                                 limits={"max_clusters": 1_000_000})
     calc.add_observable("Sz", glc.spin("z"))

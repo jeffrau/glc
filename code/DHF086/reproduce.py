@@ -15,8 +15,8 @@ model = glc.model(cell, spin=0.5, field=[-2, 0, 0])
 model.add_exchange(glc.neighbours(cell), [[0, 0, 0], [0, 0, 0], [0, 0, -1]])
 up = [[0, 0, 1]]
 
-# 1. Expand in connected clusters of sites, 325,737 of them up to symmetry. The default limit
-# is 100,000. Clusters that give the same answer are solved once, which needs about 0.7 GB.
+# 1. Expand in connected clusters of sites, 325,737 of them up to symmetry. Clusters that give the same
+# answer are solved once, which needs about 0.7 GB.
 calc = glc.ising(model, axes=up, order=24, algorithm="sites", symmetry=True,
                  limits={"max_clusters": 3_000_000, "kernel_cache_bytes": 2 * 1024**3})
 calc.add_excitations()

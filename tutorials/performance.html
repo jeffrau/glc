@@ -357,7 +357,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
 </tr>
 <tr>
 <td><code>max_clusters</code></td>
-<td>Optional positive integer cap on the inventory counted by the algorithm. Omit it or use Python <code>None</code> (JSON <code>null</code>) for no count cap. Check <code>cluster_limit_counts</code>.</td>
+<td>Optional positive integer cap on the inventory counted by the algorithm. Omit it or use Python <code>None</code> (JSON <code>null</code>) for no count cap. When present, <code>r["cluster_limit_counts"]</code> names the counting unit.</td>
 </tr>
 <tr>
 <td><code>max_support_workspace_bytes</code></td>
@@ -381,7 +381,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
 </tr>
 </tbody>
 </table></div>
-<p>For example, <code>limits={"max_clusters": 100_000}</code> restores the earlier count limit. To budget a shared inventory by memory alone, use <code>limits={"max_support_workspace_bytes": 2 &lt;&lt; 30}</code> for 2 GiB. A large explicit count never overrides a byte limit. A small cluster can still be expensive to solve, so use a count limit when bounding the number of jobs also matters.</p>
+<p>Use <code>limits={"max_clusters": 100_000}</code> to stop if the inventory would exceed 100,000 entries. For a memory budget alone, use <code>limits={"max_support_workspace_bytes": 2 &lt;&lt; 30}</code> for 2 GiB. A large explicit count never overrides a byte limit. The inventory and solve counts can differ. Several clusters can share a solve. For numerical cluster sums, inspect <a href="nlce.html#inspect-the-calculation">the NLCE plan</a> to compare the two counts.</p>
 <p>On routes using the shared enumerator, <code>r["enumeration"]["inventory_peak_bytes"]</code> estimates the largest inventory during growth when reported. Later storage for linked weights and measurement data can require more space.</p>
 <p>A support can hit an integer indexing limit even with no state cap. The solver checks estimates for specific allocations. The process can also hold other tables, temporary objects, the input and the Python runtime. Leave headroom and measure the peak before increasing worker count. See <a href="#how-workspace-estimates-work">how workspace estimates work</a> for details of the estimates.</p>
 <h3 id="a-reference-failure-needs-a-physical-decision">A reference failure needs a physical decision</h3>

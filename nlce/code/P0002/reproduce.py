@@ -22,8 +22,8 @@ model.add_exchange(glc.neighbours(cell), 1)
 with open("reference.csv") as f:
     T = sorted({float(row["temperature"]) for row in csv.DictReader(f)})
 
-# Double precision is enough here, and faster for the many clusters of 13 spins. There are
-# more of them than the default limit of 100,000.
+# Double precision is enough here, and faster for the many clusters of 13 spins. There are more of them than
+# 100,000.
 calc = glc.nlce(model, expansion=glc.sites(), order=13, temperatures=T,
                 arithmetic="double", limits={"max_clusters": 4_000_000})
 calc.add_observable("Sz", glc.spin("z"))

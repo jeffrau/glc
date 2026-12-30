@@ -20,8 +20,7 @@ for kappa in [0.1, 0.5, 0.9]:
         for shift in [[1, 1], [1, -1]]:
             model.add_exchange(spin, spin, shift, kappa)
 
-    # The rungs are the unperturbed blocks. The rest is multiplied by J1.
-    # There are about 630,000 clusters, more than the default limit of 100,000.
+    # The rungs are the unperturbed blocks. The rest is multiplied by J1. There are about 630,000 clusters.
     calc = glc.local_product(model, blocks=[layers], order=7, symmetry=True,
                              limits={"max_clusters": 3_000_000})
     calc.add_excitations()

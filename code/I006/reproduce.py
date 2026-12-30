@@ -21,7 +21,7 @@ def antiferromagnet(dim):
     return model
 
 def expansion(model, order):
-    # Up to several million clusters, above the default limit of 100,000.
+    # Up to several million clusters.
     return glc.ising(model, axes=[[0, 0, 1]], order=order, algorithm="sites",
                      symmetry=True, limits={"max_clusters": 25_000_000})
 

@@ -27,7 +27,7 @@ for name, sites in lattices.items():
     model = glc.model(cell, spin=0.5, field=[0, 0, 1])
     model.add_exchange(glc.neighbours(cell), exchange)
 
-    # On both lattices more than 100,000 clusters, the default limit, differ by symmetry.
+    # On both lattices more than 100,000 clusters differ by symmetry.
     calc = glc.high_field(model, order=orders[name], symmetry=True,
                           limits={"max_clusters": 4_000_000})
     calc.add_excitations()

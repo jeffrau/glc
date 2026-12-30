@@ -24,9 +24,9 @@ for lattice, order, weights in [("square", 12, [1, -1]), ("cubic", 10, [-1, -1, 
     exchange = [4*np.diag(np.eye(3)[a]) for a in range(d)]
     E = [model.add_exchange(bond, J.tolist()) for bond, J in zip(bonds, exchange)]
 
-    # log Z per site, and χ_xx = ∂<E_x>/∂s per site for H - s E_x. Limits: the cubic lattice has
-    # more than the default 100,000 clusters. Order 12 on the square lattice needs 3 GiB for each
-    # of six threads. The default total is 8 GiB.
+    # log Z per site, and χ_xx = ∂<E_x>/∂s per site for H - s E_x. The cubic lattice has more than 100,000
+    # clusters. Order 12 on the square lattice needs 3 GiB for each of six threads. The default total is 8
+    # GiB.
     calc = glc.high_temperature(model, order=order, symmetry=True,
                                 limits={"max_clusters": 500_000,
                                         "max_local_workspace_bytes": 18 * 2**30})
@@ -36,8 +36,8 @@ for lattice, order, weights in [("square", 12, [1, -1]), ("cubic", 10, [-1, -1, 
     data[lattice] = {"logZ": result.log_partition().coefficients,
                      "chi_x": result.susceptibility("x").coefficients}
 
-    # <D²> - <D>² per site. This is a separate calculation because D does not commute with H.
-    # The cubic lattice again needs more than the default number of clusters.
+    # <D²> - <D>² per site. This is a separate calculation because D does not commute with H. For the cubic
+    # lattice we again allow for more than 100,000 clusters.
     D = glc.bond_operator(bonds, tensors=[(w*J).tolist() for w, J in zip(weights, exchange)])
     if lattice == "square":
         # A quarter turn interchanges the two bond energies and reverses D.

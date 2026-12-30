@@ -30,7 +30,7 @@ for lattice, (z, cell) in lattices.items():
             model.add_exchange(glc.neighbours(cell), [[x, 0, 0], [0, -x, 0], [0, 0, -1]])
             calc = glc.high_field(model, reference_fields=[[0, 0, z*S]], order=7,
                                   algorithm="abstract_graphs",
-                                  limits={"max_clusters": 2_000_000})  # default 100,000
+                                  limits={"max_clusters": 2_000_000})  # explicit count cap
             energies.append(calc.run(threads=8).energy.coefficients)
         data[f"{lattice}_{S}"] = energies
 

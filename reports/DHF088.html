@@ -634,8 +634,7 @@
         <span class="k">for</span> <span class="n">shift</span> <span class="ow">in</span> <span class="p">[[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]:</span>
             <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">spin</span><span class="p">,</span> <span class="n">spin</span><span class="p">,</span> <span class="n">shift</span><span class="p">,</span> <span class="n">kappa</span><span class="p">)</span>
 
-    <span class="c1"># The rungs are the unperturbed blocks. The rest is multiplied by J1.</span>
-    <span class="c1"># There are about 630,000 clusters, more than the default limit of 100,000.</span>
+    <span class="c1"># The rungs are the unperturbed blocks. The rest is multiplied by J1. There are about 630,000 clusters.</span>
     <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">local_product</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">blocks</span><span class="o">=</span><span class="p">[</span><span class="n">layers</span><span class="p">],</span> <span class="n">order</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">symmetry</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                              <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">3_000_000</span><span class="p">})</span>
     <span class="n">calc</span><span class="o">.</span><span class="n">add_excitations</span><span class="p">()</span>

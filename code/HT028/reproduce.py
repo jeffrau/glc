@@ -17,7 +17,7 @@ def derivatives(J1, h, operator, highest, order):
     """Derivatives of ln Z with respect to s at s = 0, for H - s·operator. Each is a series in β."""
     model = glc.model(cell, spin=0.5, field=[0, 0, h])
     model.add_exchange(bonds, J1)
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=order, field_order=highest, symmetry=True,
                                 arithmetic="rational", limits={"max_clusters": 12_000_000})
     calc.add_observable("operator", operator)

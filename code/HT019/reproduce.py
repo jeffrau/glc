@@ -10,7 +10,7 @@ import glc
 
 def series(model, order, arithmetic=None):
     """C through βᴺ and χ through βᴺ⁻¹, for order N."""
-    # The largest lattices have far more than the default limit of 100,000 clusters.
+    # The largest lattices have far more than 100,000 clusters.
     calc = glc.high_temperature(model, order=order, symmetry=True, arithmetic=arithmetic,
                                 limits={"max_clusters": 90_000_000})
     calc.add_observable("Sz", glc.spin("z"))

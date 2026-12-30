@@ -19,8 +19,8 @@ calc = ex.renormalized_high_temperature(model, order=17, arithmetic="rational")
 calc.add_observable("Sx", glc.spin("x"))
 thermal = calc.run(threads=8)
 
-# Correlations <Sˣ_0 Sˣ_r> for every r, through β¹⁰. The table goes to β¹⁵.
-# There are more than the default limit of 100,000 clusters.
+# Correlations <Sˣ_0 Sˣ_r> for every r, through β¹⁰. The table goes to β¹⁵. There are over 100,000 clusters.
+# max_clusters adds a count limit to the workspace budget.
 calc = glc.high_temperature(model, order=10, symmetry=True, limits={"max_clusters": 4_000_000})
 calc.add_static_structure_factor({"Sx": glc.spin("x")})
 pairs = calc.run(threads=8).connected_correlations("Sx", "Sx")

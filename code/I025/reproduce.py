@@ -24,7 +24,7 @@ for name, spin, order in [("square_half", 1/2, 14), ("square_one", 1, 12)]:
     model.add_exchange(glc.neighbours(cell), [[1, 0, 0], [0, -1, 0], [0, 0, -1]])
 
     def expansion(n):
-        # The highest orders have more than the default limit of 100,000 clusters.
+        # The highest orders have more than 100,000 clusters.
         return glc.ising(model, axes=[[0, 0, 1]], order=n, algorithm="sites", symmetry=True,
                          limits={"max_clusters": 2_000_000})
 

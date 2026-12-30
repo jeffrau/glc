@@ -39,7 +39,7 @@ for name, (signs, shift) in patterns.items():
         model.add_exchange(b, to, [1, (j + shift)//rows], hopping(2*signs[j]))
         to, _ = dimers[(j + 1) % rows]
         model.add_exchange(b, to, [0, (j + 1)//rows], hopping(2))
-    # Four dimers in the cell need more than the default 100,000 clusters.
+    # Four dimers in the cell need more than 100,000 clusters.
     calc = glc.local_product(model, blocks=dimers, strong=strong, order=10,
                              limits={"max_clusters": 1_000_000})
     calc.add_excitations()

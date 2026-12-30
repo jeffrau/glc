@@ -26,7 +26,7 @@ for S, order in orders.items():
             model.add_exchange(glc.neighbours(cell), J1)
         if J2:
             model.add_exchange(glc.neighbours(cell, shell=2), J2)
-        # Both shells at order 8 have 3.5 million clusters. The default limit is 100,000.
+        # Both shells at order 8 have 3.5 million clusters.
         calc = glc.high_temperature(model, order=n, symmetry=True,
                                     arithmetic="rational" if S == 0.5 else None,
                                     limits={"max_clusters": 5_000_000})

@@ -30,8 +30,8 @@ for i, y in enumerate([0.5, 1, 1.5, 2.5]):
     model.add_exchange(B1, B2, [0, 0], y)
     axes = [[0, 0, s] for s in neel]
 
-    # Counting clusters by their sites gives far fewer than by their bonds, the default here.
-    # Both calculations still need more than the default limit of 100,000 clusters.
+    # Counting clusters by their sites gives far fewer than by their bonds, the default here. Both
+    # calculations still need more than 100,000 clusters.
     calc = glc.ising(model, order=10, axes=axes, algorithm="sites", symmetry=True,
                      limits={"max_clusters": 8_000_000})
     calc.add_observable("M", glc.spin("z", weights=neel))
@@ -67,8 +67,8 @@ def bilayer(J1):
     model.add_exchange(top, bottom, [0, 0], 1)
     return model
 
-# Table I. The exchange between dimers is multiplied by 1/y.
-# There are more than the default limit of 100,000 clusters.
+# Table I. The exchange between dimers is multiplied by 1/y. There are over 100,000 clusters. max_clusters
+# adds a count limit to the workspace budget.
 calc = glc.local_product(bilayer(1), blocks=[[top, bottom]], order=11,
                          limits={"max_clusters": 5_000_000})
 calc.add_excitations()
@@ -87,7 +87,7 @@ data["dimer_bilayer_1"] = {"energy": result.energy.coefficients,
 # and needs ten of them. Its order counts two powers of β for the field, which makes 11.
 data["grid_layer"] = []
 for J1 in [0, 1, -1, 0.5, -0.5, 0.875, -0.875, 0.25, -0.25, 0.75, -0.75]:
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(bilayer(J1), order=10 if J1 == -0.75 else 11, symmetry=True,
                                 limits={"max_clusters": 1_500_000})
     calc.add_observable("Sz", glc.spin("z"))

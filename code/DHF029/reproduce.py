@@ -19,8 +19,7 @@ for lam in data["lambda"]:
         for shift in ([1, 0], [0, 1]):
             model.add_exchange(layer, layer, shift, lam)
 
-    # Rational arithmetic, since the tables hold exact integers. There are 765,617 clusters
-    # at this order, above the default limit of 100,000.
+    # Rational arithmetic, since the tables hold exact integers. There are 765,617 clusters at this order.
     calc = glc.high_temperature(model, order=11, arithmetic="rational", symmetry=True,
                                 limits={"max_clusters": 1_000_000})
     calc.add_observable("Sz", glc.spin("z"))

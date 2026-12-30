@@ -27,7 +27,7 @@ for alpha, order in [(0.30, 14), (0.35, 14), (0.38, 8)]:
         exchange[gamma, gamma] += 2*K
         model.add_exchange(A, B, shift, exchange.tolist())
 
-    # Order 14 has 275,341 clusters, above the default limit of 100,000.
+    # Order 14 has 275,341 clusters.
     calc = glc.ising(model, axes=[[0, 0, 1], [0, 0, -1]], order=order, algorithm="sites",
                      symmetry=True, limits={"max_clusters": 300_000})
     data[alpha] = calc.run(threads=8).energy.coefficients

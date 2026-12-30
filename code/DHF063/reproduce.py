@@ -20,8 +20,7 @@ model = glc.model(cell, spin=0.5)
 model.add_exchange(r, r, [1, 0], [[0, 0, 0], [0, 0, 0], [0, 0, -4]])
 model.add_exchange(r, r, [0, 1], [[-4, 0, 0], [0, 0, 0], [0, 0, 0]])
 
-# Exact fractions, as in the paper, need algorithm="sites". Tenth order has more than the default
-# limit of 100,000 clusters.
+# Exact fractions, as in the paper, need algorithm="sites". Tenth order has more than 100,000 clusters.
 calc = glc.ising(model, axes=[[0, 0, 1]], order=10, algorithm="sites", arithmetic="rational",
                  limits={"max_clusters": 400_000})
 energy = calc.run(threads=8).energy

@@ -32,7 +32,7 @@ def stack(planes, periodic=False):
         model.add_exchange(spins[-1], spins[0], [0, 0], along_stack)
     return model, spins
 
-# There are more clusters than the default limit of 100,000.
+# There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
 limits = {"max_clusters": 7_000_000}
 data = {}
 

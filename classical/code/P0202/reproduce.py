@@ -27,9 +27,8 @@ for name, (vectors, sites, order) in lattices.items():
     model = glc.model(cell, spin=glc.classical_ising())
     model.add_exchange(glc.neighbours(cell), -1)
 
-    # Only even powers of the field occur.
-    # The square, simple cubic and triangular lattices have more clusters than the
-    # default limit of 100,000.
+    # Only even powers of the field occur. The square, simple cubic and triangular lattices have more than
+    # 100,000 clusters.
     calc = ex.renormalized_high_temperature(model, order=order, field_order=order - order % 2,
                                             arithmetic="rational",
                                             limits={"max_clusters": 9_000_000})

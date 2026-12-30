@@ -23,8 +23,8 @@ for J_up, J_down in [(1, 1), (1, 0), (2, 1), (3, 1), (3, 2), (4, 1), (4, 3)]:
         J = J_down if any(bond.shift) else J_up
         if J:
             model.add_exchange(bond, J)
-    # order counts β from the field too, so the term in h² has J through the power 10.
-    # There are more than the default limit of 100,000 graphs.
+    # order counts β from the field too, so the term in h² has J through the power 10. There are over
+    # 100,000 graphs. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=12, field_order=4, arithmetic="rational",
                                 algorithm="abstract_graphs", limits={"max_clusters": 5_000_000})
     calc.add_observable("Sz", glc.spin("z"))

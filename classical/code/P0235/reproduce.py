@@ -27,8 +27,8 @@ for (lattice, N), power in last.items():
     bonds = glc.neighbours(cell)
     component = "z" if N == 1 else "x"  # GLC calls the only component of v for N = 1 "z".
 
-    # Uniform susceptibility. The order counts two powers of β that belong to the field.
-    # The highest orders have more clusters than the default limit of 100,000.
+    # Uniform susceptibility. The order counts two powers of β that belong to the field. The highest orders
+    # have more than 100,000 clusters.
     model = glc.model(cell, spin=glc.classical_spin(N))
     model.add_exchange(bonds, -1)
     calc = ex.renormalized_high_temperature(model, order=power + 2, arithmetic="rational",

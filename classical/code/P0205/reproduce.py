@@ -12,9 +12,8 @@ import glc.experimental as ex
 def ln_Z(model, order):
     """Series in βJ for ∂ᵐ(ln Z)/∂(βmH)ᵐ in zero field, with m = 0, 2, 4, ...
     The order is the highest total power of βJ and βmH."""
-    # Only even powers of the field occur.
-    # The square, simple cubic and triangular lattices have more clusters than the
-    # default limit of 100,000.
+    # Only even powers of the field occur. The square, simple cubic and triangular lattices have more than
+    # 100,000 clusters.
     calc = ex.renormalized_high_temperature(model, order=order, field_order=order - order % 2,
                                             arithmetic="rational",
                                             limits={"max_clusters": 9_000_000})

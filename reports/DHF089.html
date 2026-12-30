@@ -521,7 +521,7 @@
 
 <span class="k">def</span><span class="w"> </span><span class="nf">pair</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Hopping amplitudes of a pair, which is horizontal (h) or vertical (v)."""</span>
-    <span class="c1"># The XXZ model needs more clusters than the default limit of 100,000.</span>
+    <span class="c1"># The XXZ model needs more than 100,000 clusters.</span>
     <span class="n">calc</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">ising</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="n">up</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">order</span><span class="p">,</span> <span class="n">limits</span><span class="o">=</span><span class="p">{</span><span class="s2">"max_clusters"</span><span class="p">:</span> <span class="mi">500_000</span><span class="p">})</span>
     <span class="c1"># Two neighbouring flips break six bonds. Separate ones break eight.</span>
     <span class="n">calc</span><span class="o">.</span><span class="n">add_isolated_pair</span><span class="p">(</span><span class="n">bare_energy</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">momenta</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]])</span>

@@ -75,7 +75,7 @@ for name, (x_links, y_links) in strings.items():
         next_cell, k = divmod(j + 1, 4)
         model.add_exchange(b, dimers[i, k][0], [0, next_cell],
                            hopping(-2 if (i, j) in y_links else 2))
-    # Sixteen dimers in the cell need more than the default 100,000 clusters.
+    # Sixteen dimers in the cell need more than 100,000 clusters.
     calc = glc.local_product(model, blocks=list(dimers.values()), strong=strong, order=8,
                              limits={"max_clusters": 250_000})
     calc.add_excitations()

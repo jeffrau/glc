@@ -75,7 +75,7 @@ hopping = [("chain", "disordered", 1, 8, "rational"),
            ("sc_ordered", "ordered", 3, 16, None)]
 data["hopping"] = {}
 for name, phase, dimension, order, arithmetic in hopping:
-    # sc_long has more than 200,000 clusters, above the default limit of 100,000.
+    # sc_long has more than 200,000 clusters.
     calc = glc.ising(lattice(phase, dimension), axes=[up], order=order, algorithm="sites",
                      symmetry=True, arithmetic=arithmetic, limits={"max_clusters": 500_000})
     calc.add_excitations()

@@ -13,9 +13,8 @@ cell.add_site([0, 0, 0])
 model = glc.model(cell, spin=glc.classical_ising())
 model.add_exchange(glc.neighbours(cell), -1)
 
-# The order counts two powers of 1/T that belong to the field, so 17 gives
-# the susceptibility through K^15, the last term in the paper.
-# There are 106,952 graphs, just over the default limit of 100,000.
+# The order counts two powers of 1/T that belong to the field, so 17 gives the susceptibility through K^15,
+# the last term in the paper. There are 106,952 graphs.
 calc = ex.renormalized_high_temperature(model, order=17, arithmetic="rational",
                                         limits={"max_clusters": 2_000_000})
 calc.add_observable("spin", glc.spin("z"))

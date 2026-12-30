@@ -32,8 +32,8 @@ for (legs, y), (order_M, order_parallel, order_perp) in orders.items():
     signs = [(-1)**i * (-y)**l for i in range(2) for l in range(legs)]
 
     def expansion(order):
-        # Counting clusters by their sites gives far fewer than by their bonds, the default here.
-        # The highest orders of χ∥ still have more than the default limit of 100,000 clusters.
+        # Counting clusters by their sites gives far fewer than by their bonds, the default here. The
+        # highest orders of χ∥ still have more than 100,000 clusters.
         return glc.ising(model, axes=[[0, 0, s] for s in signs], order=order,
                          algorithm="sites", limits={"max_clusters": 1_500_000})
 
@@ -76,7 +76,7 @@ data["Two legs · strong rungs"] = {"energy": result.energy.coefficients, "hoppi
 # The paper has χ to β¹⁵ and C to β¹⁴.
 for legs, order in [(2, 14), (3, 13)]:
     model, _ = ladder(legs)
-    # There are more than the default limit of 100,000 clusters.
+    # There are over 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=order, symmetry=True, limits={"max_clusters": 7_000_000})
     calc.add_observable("Sz", glc.spin("z"))
     result = calc.run(threads=8)

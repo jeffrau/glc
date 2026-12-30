@@ -19,8 +19,8 @@ spins = glc.high_temperature(m, order=8, algorithm="abstract_graphs", arithmetic
 spins.add_static_structure_factor({"x": glc.spin([2, 0, 0])})
 r = spins.run(threads=4)
 
-# j_ij = σˣᵢσʸⱼ − σʸᵢσˣⱼ. Both edges 3→2 and 4→1 run along [1, 0].
-# The expansion with two marked bonds needs a larger cluster limit.
+# j_ij = σˣᵢσʸⱼ − σʸᵢσˣⱼ. Both edges 3→2 and 4→1 run along [1, 0]. For two marked bonds we allow up to 100
+# million clusters within the 8 GiB support budget.
 bond = cell.bond(a, a, [1, 0])
 j = glc.bond_operator([bond], [[0, 4, 0], [-4, 0, 0], [0, 0, 0]])
 pairs = glc.high_temperature(m, order=8, symmetry={"enabled": True, "action": "spin_space"},

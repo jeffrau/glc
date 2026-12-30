@@ -322,8 +322,8 @@
     <span class="n">bonds</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
     <span class="n">component</span> <span class="o">=</span> <span class="s2">"z"</span> <span class="k">if</span> <span class="n">N</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"x"</span>  <span class="c1"># GLC calls the only component of v for N = 1 "z".</span>
 
-    <span class="c1"># Uniform susceptibility. The order counts two powers of β that belong to the field.</span>
-    <span class="c1"># The highest orders have more clusters than the default limit of 100,000.</span>
+    <span class="c1"># Uniform susceptibility. The order counts two powers of β that belong to the field. The highest orders</span>
+    <span class="c1"># have more than 100,000 clusters.</span>
     <span class="n">model</span> <span class="o">=</span> <span class="n">glc</span><span class="o">.</span><span class="n">model</span><span class="p">(</span><span class="n">cell</span><span class="p">,</span> <span class="n">spin</span><span class="o">=</span><span class="n">glc</span><span class="o">.</span><span class="n">classical_spin</span><span class="p">(</span><span class="n">N</span><span class="p">))</span>
     <span class="n">model</span><span class="o">.</span><span class="n">add_exchange</span><span class="p">(</span><span class="n">bonds</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">calc</span> <span class="o">=</span> <span class="n">ex</span><span class="o">.</span><span class="n">renormalized_high_temperature</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="n">power</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="n">arithmetic</span><span class="o">=</span><span class="s2">"rational"</span><span class="p">,</span>

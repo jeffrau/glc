@@ -29,7 +29,7 @@ for name, (vectors, shells, order) in lattices.items():
     for shell in range(1, shells+1):
         model.add_exchange(glc.neighbours(cell, shell=shell), -1)
 
-    # Only cub 1 has more clusters than the default limit of 100,000.
+    # Only cub 1 has more than 100,000 clusters.
     calc = ex.renormalized_high_temperature(model, order=order, field_order=order,
                                             arithmetic="rational",
                                             limits={"max_clusters": 3_000_000})

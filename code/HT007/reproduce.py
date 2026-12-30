@@ -29,7 +29,7 @@ for (lattice, twice_S), (uniform, staggered) in orders.items():
                                  ("staggered", -1, [1, -1], staggered)]:
         model = glc.model(cell, spin=twice_S/2)
         model.add_exchange(glc.neighbours(cell), -J)
-        # The largest runs exceed the default limits of 100,000 clusters and 8 GiB.
+        # The largest runs need over 100,000 clusters and over 8 GiB of local workspace.
         limits = {"max_clusters": 12_000_000, "max_local_workspace_bytes": 16 * 2**30}
         calc = glc.high_temperature(model, order=order, symmetry=True, limits=limits)
         calc.add_observable("Sz", glc.spin("z", weights=eta))

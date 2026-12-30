@@ -18,8 +18,8 @@ data = {}
 for S, order in orders.items():
     model = glc.model(cell, spin=S)
     model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, -1, 0], [0, 0, 0]])
-    # Order 10 has more than twenty million clusters. The default limit is 100,000.
-    # The four threads share 12 GiB. For spin 3 each of them needs about 2.5 GiB.
+    # Order 10 has more than twenty million clusters. The four threads share 12 GiB. For spin 3 each of them
+    # needs about 2.5 GiB.
     calc = glc.high_temperature(model, order=order, symmetry=True,
                                 limits={"max_clusters": 25_000_000,
                                         "max_local_workspace_bytes": 12*1024**3})

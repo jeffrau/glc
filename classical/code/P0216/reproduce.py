@@ -28,8 +28,8 @@ for N, axis, pair_order, sum_order in [(1, "z", 10, 12), (2, "x", 10, 13), (3, "
     calc.add_observable("s", glc.spin(axis))
     total = calc.run(threads=8).susceptibility("s").coefficients[1:]
 
-    # Correlations of a site of the first kind (a) with the sites of both kinds (a and b).
-    # There are more than the default limit of 100,000 clusters.
+    # Correlations of a site of the first kind (a) with the sites of both kinds (a and b). There are over
+    # 100,000 clusters. max_clusters adds a count limit to the workspace budget.
     calc = glc.high_temperature(model, order=pair_order, symmetry=True,
                                 limits={"max_clusters": 4_000_000})
     calc.add_static_structure_factor({"a": glc.spin(axis, weights=[1, 0]),

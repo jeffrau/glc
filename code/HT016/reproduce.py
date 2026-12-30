@@ -33,7 +33,7 @@ def pyrochlore(Jzz, Jzpm):
             [-2*Jzpm*c, -2*Jzpm*s, Jzz]])
     return model
 
-# The highest orders need more than the default limit of 100,000 clusters and take most of the time.
+# The highest orders need more than 100,000 clusters and take most of the time.
 limits = {"max_clusters": 100_000_000}
 
 # Tables I and II, log Z with two and with all four couplings.

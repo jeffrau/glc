@@ -19,8 +19,8 @@ for position in [
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
 
-# The order counts two powers of β that belong to the field, so 13 gives T χ through β¹¹.
-# There are millions of clusters, above the default limit of 100,000.
+# The order counts two powers of β that belong to the field, so 13 gives T χ through β¹¹. There are millions
+# of clusters.
 calc = glc.high_temperature(model, order=13, symmetry=True, arithmetic="rational",
                             limits={"max_clusters": 9_000_000})
 calc.add_observable("Sz", glc.spin("z"))

@@ -24,7 +24,7 @@ for J in [1.25, 1.4]:  # J' = 1
 
     # In the Néel state a and b are up, c and d down. The two spins on a J bond are parallel.
     neel = [1, 1, -1, -1]
-    # There are 119,151 clusters that differ by symmetry. The default limit is 100,000.
+    # There are 119,151 clusters that differ by symmetry.
     calc = glc.ising(model, axes=[[0, 0, s] for s in neel], order=10, algorithm="sites",
                      symmetry=True, limits={"max_clusters": 1_000_000})
     calc.add_observable("M", glc.spin("z", weights=neel))
