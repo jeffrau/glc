@@ -72,9 +72,18 @@ requests. Resource limits and numerical errors always stop the calculation.
 Python accepts `"ordinary"` as an alias for `"clusters"`. Native requests
 use `expansion.algorithm`. Omitting the key selects automatic behavior,
 including when rerunning an older request. Specify `"clusters"` to reproduce
-the old ordinary calculation. The earlier `glc.experimental.renormalized_high_temperature`
-wrapper and `"experimental_renormalized"` requests retain their original
-result labels. Loading a saved result preserves its series.
+the old ordinary calculation. Loading a saved result preserves its series.
+
+The compatibility wrapper remains available with
+`import glc.experimental as ex`.
+
+```text
+ex.renormalized_high_temperature(m, *, order, field_order=2, arithmetic=None, symmetry=None, limits=None)
+```
+
+It retains the `"experimental_renormalized"` request and result labels.
+For new work, use `glc.high_temperature` with `algorithm="renormalized"`
+to select the same method.
 
 ## Vertex-renormalized series
 
