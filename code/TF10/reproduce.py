@@ -23,9 +23,9 @@ def ising_model(J):
     model.add_exchange(glc.neighbours(cell), [[-4*J, 0, 0], [0, 0, 0], [0, 0, 0]])
     return model
 
-# Zero temperature, about the state with every spin along the field. GLC expands in the
-# exchange, so J is set to one. The paper also stops at order 7.
-# There are more clusters than the default limit of 100,000.
+# Zero temperature, about the state with every spin along the field. GLC expands in the exchange, so J is
+# set to one. The paper also stops at order 7. There are over 100,000 clusters. max_clusters adds a count
+# limit to the workspace budget.
 calc = glc.ising(ising_model(1), axes=[[0, 0, 1]], order=7, algorithm="sites", symmetry=True,
                  limits={"max_clusters": 2_000_000})
 calc.add_static_response(glc.spin([2, 0, 0]))  # σˣ
@@ -41,6 +41,17 @@ for J in couplings:
     calc.add_observable("σx", glc.spin([2, 0, 0]))
     chi.append(calc.run(threads=8).susceptibility("σx").at_order(6))
 
+# For powers six and seven use two grids, retaining the increments separately.
+grids = []
+for width in (.026, .020):
+    Jgrid = width*np.cos(np.pi*(np.arange(21) + 1/2)/21)
+    terms = []
+    for J in Jgrid:
+        calc = glc.nlce(ising_model(J), order=8, betas=betas)
+        calc.add_observable("σx", glc.spin([2, 0, 0]))
+        terms.append(calc.run(threads=1).susceptibility("σx").increments)
+    grids.append({"J": Jgrid.tolist(), "increments": np.real(terms).tolist()})
+
 with open("result.json", "w") as f:
     json.dump({"ground state": ground_state, "beta": betas, "J": couplings.tolist(),
-               "chi": np.real(chi).tolist()}, f)
+               "chi": np.real(chi).tolist(), "grids": grids}, f)

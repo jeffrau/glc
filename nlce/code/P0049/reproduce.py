@@ -39,13 +39,16 @@ for setting in dict.fromkeys(row["setting"] for row in reference):
         model.add_exchange(a, a, direction, (-np.outer(sz, sz)).tolist())
     # Diagonalize the clusters completely. For ten sites an iteration for the lowest state does not
     # always converge.
-    calc = glc.nlce(model, expansion=scheme, order=order, ground_state=True, solver="ed")
+    # Use double precision for the larger susceptibility clusters, through nine and ten bonds.
+    upper = figure.startswith("f1b") and order > 8
+    calc = glc.nlce(model, expansion=scheme, order=order, ground_state=True, solver="ed",
+                    arithmetic="double" if upper else "floating")
     calc.add_expectation("M", glc.spin(sz))
     if figure.startswith("f5a"):
         values = calc.run(threads=8).expectation("M")
     elif figure.startswith("f1b"):
         calc.add_susceptibility("M")
-        values = calc.run(threads=8).susceptibility("M")
+        values = calc.run(threads=1 if upper else 8).susceptibility("M")
     else:
         calc.add_covariances(momenta=[[0, 0]])
         values = calc.run(threads=8).variance("M", momentum=[0, 0])
