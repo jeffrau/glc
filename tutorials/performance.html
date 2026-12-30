@@ -357,11 +357,11 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
 </tr>
 <tr>
 <td><code>max_clusters</code></td>
-<td>Bound on the inventory counted by the algorithm. Check <code>cluster_limit_counts</code>. The default is 100,000. More memory per worker does not change this limit.</td>
+<td>Optional positive integer cap on the inventory counted by the algorithm. Omit it or use Python <code>None</code> (JSON <code>null</code>) for no count cap. Check <code>cluster_limit_counts</code>.</td>
 </tr>
 <tr>
 <td><code>max_support_workspace_bytes</code></td>
-<td>Budget for support discovery, product indices and selected sparse allocations. The default is 8 GiB divided by requested workers on numerical routes. Try fewer workers before raising it.</td>
+<td>Default 8 GiB. Shared inventories use the aggregate budget. Concurrent local index and sparse workspaces use per-worker shares where applicable.</td>
 </tr>
 <tr>
 <td><code>max_local_workspace_bytes</code></td>
@@ -381,6 +381,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
 </tr>
 </tbody>
 </table></div>
+<p>For example, <code>limits={"max_clusters": 100_000}</code> restores the earlier count limit. To budget a shared inventory by memory alone, use <code>limits={"max_support_workspace_bytes": 2 &lt;&lt; 30}</code> for 2 GiB. A large explicit count never overrides a byte limit. A small cluster can still be expensive to solve, so use a count limit when bounding the number of jobs also matters.</p>
+<p>On routes using the shared enumerator, <code>r["enumeration"]["inventory_peak_bytes"]</code> estimates the largest inventory during growth when reported. Later storage for linked weights and measurement data can require more space.</p>
 <p>A support can hit an integer indexing limit even with no state cap. The solver checks estimates for specific allocations. The process can also hold other tables, temporary objects, the input and the Python runtime. Leave headroom and measure the peak before increasing worker count. See <a href="#how-workspace-estimates-work">how workspace estimates work</a> for details of the estimates.</p>
 <h3 id="a-reference-failure-needs-a-physical-decision">A reference failure needs a physical decision</h3>
 <p>An isolated spin without a field has a degenerate ground state. A high-field expansion based on its physical onsite term has no unique vacuum. A larger budget cannot change that.</p>
@@ -398,7 +400,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â
 <p>The independent reference field selects one vacuum at zero coupling. The perturbation removes that field at <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Î»</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal">Î»</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>. The gap then vanishes as required for the free spin. Introducing a reference field has changed the interpolation, so check its convergence separately. For a <a href="pairs.html#which-calculation-do-i-need">resonance between particle sectors</a>, first check which bare states have equal energy and whether the requested sector can be continued at all.</p>
 <h2 id="how-workspace-estimates-work">How workspace estimates work</h2>
 <p>An explicit <code>max_states</code> must be a positive integer no greater than <code>INT_MAX</code>. To remove the limit, delete the key. Compact local and pair solvers count discovered states before final filtering. With a product index, every basis configuration can require an address even if only a handful of amplitudes are nonzero. A compact tuple map can still work if the smaller row indices fit.</p>
-<p>The support and dense spin budgets are each divided by the requested worker count. At 16 workers the default is 512 MiB per worker for each, even when some workers are idle. Compact local discovery uses at most one eighth of the worker's support budget and at most 128 MiB for an optional direct lookup. Larger products use a tuple map. Discovery checks each new row. Sparse matrices must also fit their storage index type.</p>
+<p>For shared cluster growth, the full support budget is available to the inventory, including temporary worker storage. For independent finite spin kernels the support and dense budgets are each divided by the requested worker count. At 16 workers the default is 512 MiB per worker for each, even when some workers are idle. Compact local discovery uses at most one eighth of the worker's support budget and at most 128 MiB for an optional direct lookup. Larger products use a tuple map. Discovery checks each new row. Sparse matrices must also fit their storage index type.</p>
 <p>The dense spin estimate depends on the solver.</p>
 <ul>
 <li>Thermal traces count the required powers of each invariant sector after symmetry reduction. The full-matrix comparison checks assembly first. Named sources count the active derivatives in each block.</li>
