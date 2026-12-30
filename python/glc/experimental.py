@@ -1,4 +1,4 @@
-"""Experimental thermal and ground-state calculations. APIs may change."""
+"""Experimental calculations and compatibility imports for earlier GLC releases."""
 
 # Compatibility imports for calculations written before GLC 0.29.
 from . import (NLCEPlan, NLCEResult, nlce, sites, bonds, cells, rectangles,
@@ -24,10 +24,11 @@ from ._nlce_states import (_cut_planes, renyi_entropy as _nlce_entropy, NLCEEnta
 
 def renormalized_high_temperature(m, *, order, field_order=2, arithmetic=None,
                                   symmetry=None, limits=None):
-    """Experimental vertex-renormalized series for classical signs and vectors.
+    """Compatibility wrapper for classical vertex-renormalized series.
 
-    Add thermal sources and run as for glc.high_temperature. The native
-    algorithm is experimental_renormalized. Spatial insertions are unsupported.
+    Prefer glc.high_temperature(m, order=..., algorithm="renormalized").
+    This wrapper retains the original experimental_renormalized request and
+    result labels for replay. Spatial insertions remain unsupported.
     """
     from .calculations import high_temperature
     calc = high_temperature(m, order=order, field_order=field_order, arithmetic=arithmetic,

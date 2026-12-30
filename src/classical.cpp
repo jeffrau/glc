@@ -181,7 +181,8 @@ json renormalized(const json &input, const Settings &cfg, PreparedSpins<T> &mode
     auto sum = engine.solve();
     phases["dressing"] = seconds(tick);
     auto &info = model.info;
-    info["experimental"] = true;
+    if (cfg.legacy_renormalized)
+        info["experimental"] = true;
     info["bipartite"] = bipartite;
     info["placement"] = geo.uniform() ? "walks" : "weighted";
     info["walk_product_dimension"] = walks.dimension;
@@ -202,7 +203,7 @@ json renormalized(const json &input, const Settings &cfg, PreparedSpins<T> &mode
     info["support_bytes_estimate"] = support.peak;
     info["local_bytes_estimate"] = shared.peak;
     json out = {{"backend", "high_temperature"},
-                {"algorithm", "experimental_renormalized"},
+                {"algorithm", cfg.legacy_renormalized ? "experimental_renormalized" : "renormalized"},
                 {"software_version", GLC_VERSION},
                 {"input", input},
                 {"model", input.at("model").value("name", "classical")},
@@ -231,7 +232,7 @@ json run(const json &input, const Settings &cfg, Progress progress, bool inspect
     const auto start = Clock::now();
     SeriesRing<T> ring(cfg.order, int(cfg.probes.size()), cfg.degree, shared, cfg.selected);
     PreparedSpins<T> model(input.at("model"), cfg, shared);
-    const bool currents = !cfg.reference && cfg.xy_currents && xy_eligible(model);
+    const bool currents = !cfg.renormalized && !cfg.reference && cfg.xy_currents && xy_eligible(model);
     if (cfg.renormalized) {
         model.info["kernel"] = model.signs == int(model.sites.size())
                                    ? "renormalized_scalar" : "renormalized_vector";

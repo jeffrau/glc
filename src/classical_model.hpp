@@ -287,7 +287,7 @@ template <class T> void clean(Channels<T> &channels) {
 struct Settings {
     int order, degree;
     Limits limits;
-    bool reference = false, xy_currents = true, renormalized = false;
+    bool reference = false, xy_currents = true, renormalized = false, legacy_renormalized = false;
     json symmetry;
     ThermalPairs selected;
     std::vector<json> probes;
@@ -296,21 +296,46 @@ struct Settings {
                      "susceptibilities", "static_structure", "spatial_susceptibilities"});
         auto &e = input.at("expansion");
         keys(e, {"kind", "order", "field_order", "algorithm", "arithmetic"});
-        renormalized = e.value("algorithm", "clusters") == "experimental_renormalized";
-        require(e.at("kind") == "high_temperature" &&
-                    (renormalized || e.value("algorithm", "clusters") == "clusters"),
-                "only high_temperature clusters are available");
-        if (renormalized) {
-            require(!input.contains("static_structure") &&
-                        !input.contains("spatial_susceptibilities"),
-                    "renormalized scalar diagrams do not support static_structure or spatial "
-                    "susceptibilities");
-            // Share exactly the production thermodynamic source validation.
+        require(e.at("kind") == "high_temperature", "classical spins require high_temperature");
+        const auto algorithm = e.value("algorithm", "auto");
+        legacy_renormalized = algorithm == "experimental_renormalized";
+        const bool explicit_blocks = algorithm == "renormalized" || legacy_renormalized;
+        require(algorithm == "auto" || algorithm == "clusters" || algorithm == "ordinary" ||
+                    explicit_blocks,
+                "classical algorithm must be auto, clusters or renormalized");
+
+        // Decide once, after all measurements have been attached. The presence of
+        // a cluster-specific setting (even false) requests its actual semantics.
+        // A budget failure or numerical error never causes a change of algorithm.
+        auto l = input.value("limits", json::object());
+        keys(l, {"threads", "max_clusters", "kernel_cache_bytes", "max_local_workspace_bytes",
+                 "max_support_workspace_bytes", "selection_rules", "thermal_graphs",
+                 "parallel_enumeration", "thermal_orbits", "thermal_parallel_prepare",
+                 "classical_reference", "xy_currents"});
+        const bool spatial = input.contains("static_structure") ||
+                             input.contains("spatial_susceptibilities");
+        require(!explicit_blocks || !spatial,
+                "renormalized diagrams do not support static_structure or spatial "
+                "susceptibilities; use algorithm=clusters");
+        renormalized = explicit_blocks || (algorithm == "auto" && !spatial);
+        for (const auto &[key, value] : l.items()) {
+            if (key == "threads" || key == "max_clusters" || key == "max_local_workspace_bytes" ||
+                key == "max_support_workspace_bytes")
+                continue;
+            require(!explicit_blocks, "renormalized diagrams do not support limits." + key +
+                                          "; use algorithm=clusters");
+            renormalized = false;
+        }
+
+        // Common thermal source validation expects the cluster spelling. Keep
+        // the original request intact for replay and for the result's input.
+        if (!e.contains("algorithm") || algorithm == "clusters")
+            check_thermal_request(input);
+        else {
             auto request = input;
             request["expansion"]["algorithm"] = "clusters";
             check_thermal_request(request);
-        } else
-            check_thermal_request(input);
+        }
         selected = thermal_pairs(input);
         order = override_order >= 0 ? override_order : int(natural(e.at("order"), 32, "order"));
         degree = int(natural(e.value("field_order", json(2)), 32, "field_order"));
@@ -327,18 +352,10 @@ struct Settings {
         }
         symmetry = input.value("symmetry", json::object());
         require(symmetry.is_object(), "symmetry must be an object");
-        auto l = input.value("limits", json::object());
-        keys(l, {"threads", "max_clusters", "kernel_cache_bytes", "max_local_workspace_bytes",
-                 "max_support_workspace_bytes", "selection_rules", "thermal_graphs",
-                 "parallel_enumeration", "thermal_orbits", "thermal_parallel_prepare",
-                 "classical_reference", "xy_currents"});
         auto set = [&](auto &v, const char *k) {
             if (l.contains(k))
                 v = natural(l.at(k), std::numeric_limits<std::decay_t<decltype(v)>>::max(), k);
         };
-        if (renormalized)
-            keys(l, {"threads", "max_clusters", "max_local_workspace_bytes",
-                     "max_support_workspace_bytes"});
         set(limits.threads, "threads");
         set(limits.max_clusters, "max_clusters");
         set(limits.kernel_cache_bytes, "kernel_cache_bytes");

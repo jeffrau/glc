@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.32.2 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.32.3 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -238,6 +238,16 @@ if(BUILD_TESTING)
   endif()
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(GLC_BUILD_PYTHON AND Python3_Interpreter_FOUND)
+    # External reference only on request. Default builds and CTest need no Julia.
+    function(add_lincege_check target)
+      add_custom_target(${target}
+        COMMAND ${CMAKE_COMMAND} -E env "PYTHONPATH=${CMAKE_BINARY_DIR}/python"
+          "OMP_NUM_THREADS=1" "OPENBLAS_NUM_THREADS=1"
+          ${Python3_EXECUTABLE} -B ${CMAKE_CURRENT_SOURCE_DIR}/tests/lincege/check.py ${ARGN}
+        DEPENDS _native USES_TERMINAL VERBATIM)
+    endfunction()
+    add_lincege_check(check_lincege)
+    add_lincege_check(check_lincege_extended --extended)
     execute_process(COMMAND ${Python3_EXECUTABLE} -c "import pytest"
       RESULT_VARIABLE GLC_PYTEST_AVAILABLE OUTPUT_QUIET ERROR_QUIET)
     if(GLC_PYTEST_AVAILABLE EQUAL 0)

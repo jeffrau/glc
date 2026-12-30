@@ -160,7 +160,7 @@ def test_growth_and_graph_reuse_are_independent(mode, n):
     m.set_field(i, axis)
 
     def run(symmetry=True, **limits):
-        calc = glc.high_temperature(m, order=5, field_order=4, arithmetic=mode,
+        calc = glc.high_temperature(m, algorithm="clusters", order=5, field_order=4, arithmetic=mode,
                                     symmetry=symmetry, limits=limits)
         calc.add_observable("u", glc.spin(axis))
         return calc.run(threads=1)
@@ -184,7 +184,7 @@ def test_stabilizers_repeated_children_and_cluster_guard():
     m, _ = square(glc.classical_ising(), -1, -1)
 
     def run(**limits):
-        calc = glc.high_temperature(m, order=6, symmetry=True, limits=limits)
+        calc = glc.high_temperature(m, algorithm="clusters", order=6, symmetry=True, limits=limits)
         calc.add_observable("s", glc.spin([0,0,1]))
         return calc.run(threads=1)
 
@@ -282,7 +282,7 @@ def test_static_orbits_preserve_all_placements(graphs):
 def test_tight_grouping_workspace_keeps_serial_result():
     m, _ = square(glc.classical_ising(), -1, -1)
     def run(**limits):
-        c = glc.high_temperature(m, order=7, limits=limits)
+        c = glc.high_temperature(m, algorithm="clusters", order=7, limits=limits)
         c.add_observable("m", glc.spin([0,0,1]))
         return c.run(threads=3)
     serial = run(thermal_parallel_prepare=False)

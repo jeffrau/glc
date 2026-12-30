@@ -45,6 +45,9 @@ A site can carry an Ising sign along a local axis, a vector in a local plane,
 a Heisenberg spin or a unit vector with any positive number of components.
 Different sites may use different subspaces of a common spin space. Onsite
 anisotropies are polynomials in the physical spin components.
+By default, classical thermodynamics and uniform responses use vertex
+renormalization. Spatial correlations use ordinary clusters. You can
+[select either algorithm explicitly](docs/python/classical.md#choosing-a-classical-solver).
 
 ## Choosing an expansion
 
@@ -358,6 +361,13 @@ building and running the tests.
 ```sh
 -DGLC_BUILD_PYTHON=ON -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
 ```
+
+With the Python interface enabled, run the optional
+[Lincege.jl graph cross-check](tests/lincege/README.md) with
+`cmake --build build --target check_lincege`. Choose `check_lincege_extended`
+for higher orders on all eight cases. Both targets require Julia 1.11 or
+newer and download their Julia dependencies on first use. The default
+build and CTest skip both targets.
 
 ## Benchmarks
 

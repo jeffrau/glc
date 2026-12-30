@@ -112,6 +112,10 @@ For a first calculation, follow the [square antiferromagnet example](getting-sta
 
 For classical spins leave `backend` unset. The model selects sign sums
 when every spin has one local component and sphere moments otherwise.
+The [classical algorithm](classical.md#choosing-a-classical-solver) defaults
+to vertex renormalization for uniform measurements. Spatial measurements
+and controls specific to ordinary clusters select ordinary clusters.
+Use `algorithm="renormalized"` or `algorithm="clusters"` to choose explicitly.
 
 For ordinary quantum spin exchange, `backend=None` selects the spin implementation.
 Use `backend="local"` for an independent calculation on the same spins.

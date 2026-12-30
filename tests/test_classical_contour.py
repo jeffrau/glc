@@ -99,6 +99,7 @@ def verify(model, sites, signs, rows, operator, other, q, order, *, symmetry=Non
             assert info["verified_operations"] == 2
             assert info["clusters_reused"] > 0
         assert r["classical"]["cache_hits"] == 0
+    assert r["algorithm"] == "clusters"
     actual = dict(log_z=r.log_partition(), energy=r.energy, moment=r.expectation("M"),
                   variance=r.variance("A"), susceptibility=r.susceptibility("M"),
                   fourth=r.field_derivative("M", 4), covariance=r.covariance("A", "B", momentum=[q]))
@@ -109,10 +110,11 @@ def verify(model, sites, signs, rows, operator, other, q, order, *, symmetry=Non
             assert value == pytest.approx(expected[key, k], rel=2e-13, abs=2e-13), (key, k)
     # Independently test the thermodynamic part of the block expansion
     # against the same finite quadrature and Cauchy coefficients.
-    calc = glc.experimental.renormalized_high_temperature(
+    calc = glc.high_temperature(
         model, order=order, field_order=4, symmetry=symmetry)
     calc.add_observable("M", operator)
     r = calc.run(threads=1)
+    assert r["algorithm"] == "renormalized"
     block = dict(log_z=r.log_partition(), energy=r.energy, moment=r.expectation("M"),
                  susceptibility=r.susceptibility("M"), fourth=r.field_derivative("M", 4))
     for key, series in block.items():

@@ -1,6 +1,7 @@
 """Free embeddings, vertex dressing and scalar thermal sources."""
 from collections import Counter
 from fractions import Fraction as F
+from functools import partial
 from itertools import product
 import json
 import math
@@ -12,7 +13,7 @@ import pytest
 
 import glc
 
-blocks = glc.experimental.renormalized_high_temperature
+blocks = partial(glc.high_temperature, algorithm="renormalized")
 sign = glc.classical_ising
 x, y, z = glc.spin_components()
 Z = [0, 0, 1]
@@ -23,14 +24,15 @@ threads = 3 if glc.has_openmp else 1
 
 def compare(m, p, mode, probes=None, *, field_order=2, symmetry=False, direct=False):
     results = []
-    for factory in (glc.high_temperature, blocks):
-        limits = {"classical_reference": True} if direct and factory is glc.high_temperature else {}
-        c = factory(m, order=p, arithmetic=mode, field_order=field_order,
-                    limits=limits, symmetry=symmetry)
+    for algorithm in ("clusters", "renormalized"):
+        limits = {"classical_reference": True} if direct and algorithm == "clusters" else {}
+        c = glc.high_temperature(m, algorithm=algorithm, order=p, arithmetic=mode,
+                                 field_order=field_order, limits=limits, symmetry=symmetry)
         if probes:
             c.add_observable(probes)
         results.append(c.run(threads=threads))
     old, new = results
+    assert old["algorithm"] == "clusters" and new["algorithm"] == "renormalized"
     assert new["classical"]["kernel"] == "renormalized_scalar"
     assert old["classical"]["kernel"] in {"scalar_ising", "reference"}
     assert set(old.series_names) == set(new.series_names)
@@ -251,15 +253,17 @@ def test_replay_and_cli(mode, tmp_path):
     if "GLC_TEST_BINARY" in os.environ:
         path.write_text(json.dumps(r.to_dict()["input"]))
         other = json.loads(subprocess.check_output([os.environ["GLC_TEST_BINARY"],"run",path]))
-        assert other["algorithm"] == "experimental_renormalized"
+        assert other["algorithm"] == "renormalized"
         assert other["series"] == r.to_dict()["series"]
 
 
 def test_restrictions_and_budgets():
     m = glc.model()
     m.add_spin(0.5)
-    with pytest.raises(ValueError, match="classical"):
+    with pytest.raises(ValueError, match="unknown expansion algorithm"):
         blocks(m, order=4)
+    with pytest.raises(ValueError, match="classical"):
+        glc.experimental.renormalized_high_temperature(m, order=4)
     m = lattice("square")
     calc = blocks(m, order=5)
     calc.add_static_structure_factor({"m":glc.spin(Z)},momenta=[[0,0]])

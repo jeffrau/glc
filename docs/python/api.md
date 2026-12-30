@@ -272,7 +272,7 @@ lists the corresponding readers.
 | Function | Input and result |
 |---|---|
 | [`strong_coupling`](strong-coupling.md) | Choose `temperatures` or `betas` and a block partition. Add one source for a mean and static susceptibility. On `StrongCouplingResult`, `r.energy().series(index=i)` selects one temperature and `r.energy().evaluate(1)` sums the series at every temperature. The default is per cell. |
-| [`renormalized_high_temperature`](classical.md#experimental-vertex-renormalized-series) | Build a classical thermal calculation with vertex renormalization. Use ordinary thermal result methods. |
+| [`renormalized_high_temperature`](classical.md#choosing-a-classical-solver) | Compatibility wrapper for classical vertex renormalization. Prefer `glc.high_temperature` with `algorithm="renormalized"`. |
 | [`frequency_moments`](ground-moments.md) | Pass a ground-state calculation, probes and `powers`. Read `frequency_moment` or `frequency_moment_at` on `GroundMomentsResult`. |
 | [`renyi_entropy`](renyi.md) | Pass a ground-state series calculation and cut planes. Read `RenyiResult.series(index)` for an integer index of at least two. |
 | [`renyi_mutual_information`](renyi.md#thermal-mutual-information) | Pass a high-temperature calculation and cut planes. Read `ThermalRenyiResult.series(index)`. |

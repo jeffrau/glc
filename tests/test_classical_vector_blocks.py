@@ -1,5 +1,6 @@
 """Vector block expansion checked against conventional cluster series."""
 from fractions import Fraction as F
+from functools import partial
 import json
 import math
 import os
@@ -10,7 +11,7 @@ import pytest
 
 import glc
 
-blocks = glc.experimental.renormalized_high_temperature
+blocks = partial(glc.high_temperature, algorithm="renormalized")
 modes = ["floating"] + (["rational"] if glc.has_exact else []) + (["quad"] if glc.has_quad else [])
 exact = pytest.mark.skipif(not glc.has_exact, reason="requires GMP")
 workers = 3 if glc.has_openmp else 1
@@ -33,20 +34,21 @@ def same(left, right):
 
 def check(m, p, mode, probe=None, degree=2, *, symmetry=False, reference=False):
     results = []
-    for factory in (glc.high_temperature, blocks):
+    for algorithm in ("clusters", "renormalized"):
         kwargs = {}
-        if factory is glc.high_temperature and reference:
+        if algorithm == "clusters" and reference:
             kwargs["limits"] = dict(classical_reference=True, selection_rules=False,
                                     thermal_graphs=False)
-        c = factory(m, order=p, arithmetic=mode, field_order=degree, symmetry=symmetry, **kwargs)
+        c = glc.high_temperature(m, algorithm=algorithm, order=p, arithmetic=mode,
+                                 field_order=degree, symmetry=symmetry, **kwargs)
         if isinstance(probe, dict):
             c.add_observable(probe)
         elif probe is not None:
             c.add_observable("s", probe)
         results.append(c.run(threads=workers))
     old, new = results
+    assert old["algorithm"] == "clusters" and new["algorithm"] == "renormalized"
     assert new["classical"]["kernel"] == "renormalized_vector"
-    assert new["algorithm"] == "experimental_renormalized"
     same(old, new)
     return new
 

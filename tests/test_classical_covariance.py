@@ -287,10 +287,20 @@ def test_lazy_eager_and_archived_real_space(tmp_path, monkeypatch):
         live.variance("wrong")
     assert "static_structure" not in live
     before = live["series"].copy()
+    assert live["algorithm"] == "renormalized"
     live.variance("s", momentum=[.25])
+    assert live["algorithm"] == "renormalized"
+    assert live["static_calculation"]["classical"]["kernel"] == "scalar_ising"
+    forced = glc.high_temperature(m, order=4, algorithm="renormalized")
+    forced.add_observable("s", glc.spin(Z))
+    result = forced.run()
+    with pytest.raises(ValueError, match="static_structure"):
+        result.variance("s")
+    assert "static_structure" not in result["input"]
     assert all(live["series"][k] == v for k, v in before.items())
     c.add_covariances(momenta=[[.25]], pairs=[dict(a=0, b=0, delta=[2])])
     eager = c.run()
+    assert eager["algorithm"] == "clusters"
     direct = glc.run(c.request())
     native = glc.native_input(c.request())
     config = tmp_path/"model.json"

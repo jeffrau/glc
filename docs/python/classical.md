@@ -35,16 +35,50 @@ $\chi/\beta=1+4\beta+12\beta^2+104\beta^3/3+\cdots$.
 The susceptibility array starts at power zero with a zero. At order eight
 it ends at $\beta^7$, giving $\chi/\beta$ through $\beta^6$.
 
-## Experimental vertex-renormalized series
+## Choosing a classical solver
 
-```text
-ex.renormalized_high_temperature(m, *, order, field_order=2, arithmetic=None, symmetry=None, limits=None)
+For classical spins, `glc.high_temperature` chooses the algorithm after
+you specify the measurements. Omit `algorithm` or use `algorithm="auto"`.
+The first example uses the vertex-renormalized solver.
+
+| Request | Automatic choice |
+|---|---|
+| Thermodynamics, uniform sources and field derivatives | `renormalized` |
+| Real-space or momentum-resolved susceptibility, covariance or static structure factor, even at zero momentum | `clusters` |
+| Any control specific to ordinary clusters | `clusters` |
+
+To reproduce a calculation with a particular solver, select it explicitly.
+
+```python
+ordinary = glc.high_temperature(m, order=6, algorithm="clusters")
+vertex = glc.high_temperature(m, order=6, algorithm="renormalized")
+print(ordinary.describe(), vertex.describe())
+print(r["algorithm"], r["classical"]["kernel"])
 ```
 
-Try `glc.experimental.renormalized_high_temperature` when the number of
-embedded clusters limits the order. It accepts the same classical models
-as the ordinary thermal calculation. Signs, planar spins, Heisenberg spins
-and general unit vectors can share a cell.
+`r["algorithm"]` gives the choice for the thermodynamic series. For example,
+the Ising model above reports `renormalized` and `renormalized_scalar`.
+The equal-time pass reports its own kernel under
+`r["static_calculation"]["classical"]["kernel"]` when it evaluates marked clusters.
+
+The controls `threads`, `max_clusters`, `max_local_workspace_bytes` and
+`max_support_workspace_bytes` work with either algorithm. Supplying
+`classical_reference`, `xy_currents`, `selection_rules`, `thermal_graphs`,
+`thermal_orbits`, `thermal_parallel_prepare`, `parallel_enumeration` or
+`kernel_cache_bytes` selects ordinary clusters in automatic mode, even
+if the value is `False` or zero. A forced solver rejects incompatible
+requests. Resource limits and numerical errors always stop the calculation.
+
+Python accepts `"ordinary"` as an alias for `"clusters"`. Native requests
+use `expansion.algorithm`. Omitting the key selects automatic behavior,
+including when rerunning an older request. Specify `"clusters"` to reproduce
+the old ordinary calculation. The earlier `glc.experimental.renormalized_high_temperature`
+wrapper and `"experimental_renormalized"` requests retain their original
+result labels. Loading a saved result preserves its series.
+
+## Vertex-renormalized series
+
+Signs, planar spins, Heisenberg spins and general unit vectors can share a cell.
 
 For example, consider a square lattice with different exchange tensors
 on the two bond directions. Each spin has three components. The first
@@ -52,7 +86,6 @@ matrix includes an antisymmetric exchange in the $xy$ plane.
 
 ```python
 import glc
-import glc.experimental as ex
 
 square = glc.unit_cell([1, 0], [0, 1])
 site = square.add_site([0, 0])
@@ -60,7 +93,7 @@ vector_model = glc.model(square, spin=glc.classical_heisenberg())
 vector_model.add_exchange(site, site, [1, 0], [[-1, 1, 0], [-1, -1, 0], [0, 0, -1]])
 vector_model.add_exchange(site, site, [0, 1], [[-1, 0, 0], [0, -1, 1], [0, -1, -1]])
 
-vector_calc = ex.renormalized_high_temperature(vector_model, order=6)
+vector_calc = glc.high_temperature(vector_model, order=6, algorithm="renormalized")
 vector_calc.add_observable("m", glc.spin("x"))
 vector_result = vector_calc.run(threads=1)
 print(vector_result.susceptibility("m").coefficients)
@@ -71,9 +104,7 @@ As in the ordinary expansion, order six gives $\log Z$ through power six,
 $\chi$ through power five and $\chi/\beta$ through power four.
 The projected model, source convention, physical units and result accessors
 are shared. For exact arithmetic pass `arithmetic="rational"` on a build
-with GMP. Native requests opt in with
-`expansion.algorithm="experimental_renormalized"`. Calls to
-`glc.high_temperature` continue to use the ordinary solver.
+with GMP.
 
 - `renormalized_scalar` handles two-valued signs. A model containing any
   continuous spins uses `renormalized_vector`. Both accept finite-range
@@ -83,8 +114,6 @@ with GMP. Native requests opt in with
   without sources. Use the usual spin, moment, on-site or bond probes.
   The ordinary rules for multiple sources, selected responses and
   higher single-source field derivatives apply.
-- Use the ordinary route for real-space correlations and static structure
-  factors. The experimental route rejects spatial insertions.
 - The solver builds graphs of local cumulants and sums their placements.
   Distinct cumulants can occupy the same site. A block is a graph with
   no articulation vertex, including the single bond. Attaching blocks
@@ -346,7 +375,9 @@ operators without factors of $\beta$, giving $C_{AB}(q)$ through
 $\beta^p$ at any momentum. It requires floating arithmetic.
 
 The first equal-time query on a live floating result with named
-observables can start this extra calculation. Save the result after the
+observables can start this extra calculation. In automatic mode it uses
+ordinary clusters and keeps the original thermodynamic series. An explicit
+`algorithm="renormalized"` rejects this query. Save the result after the
 query if you need the correlations later. Loading a result never starts
 a solve. See [when a query starts a calculation](response.md#when-does-a-query-start-a-calculation).
 
@@ -368,7 +399,7 @@ if glc.has_spglib:
     cell.add_site([0, 0])
     lattice = glc.model(cell, spin=glc.classical_ising())
     lattice.add_exchange(glc.neighbours(cell), -1)
-    calc = glc.high_temperature(lattice, order=6, symmetry=True)
+    calc = glc.high_temperature(lattice, order=6, symmetry=True, algorithm="clusters")
     calc.add_observable("z", glc.spin("z"))
     print(glc.symmetry(calc.request())["verified_operations"])
     uniform = calc.run()
@@ -391,6 +422,10 @@ reduce reuse. Positions and Fourier phases are evaluated in the original
 cell. Exact series require exact agreement of projected coefficients.
 Automatic spin rotations in rational calculations use signed permutation
 matrices. Other rational orthogonal matrices can be supplied explicitly.
+
+The following spatial reduction applies to ordinary clusters. The
+vertex solver checks requested symmetries and uses the graph symmetries
+described above for its block sums.
 
 When the verified operations form a closed group of distinct maps on
 the interactions, GLC grows one representative per spatial orbit. It checks
@@ -417,14 +452,15 @@ This also speeds up graph classification when symmetry is off. Set
 
 ## Check cost and scope
 
-The solver integrates monomials using independent unit-sphere moments,
+The ordinary solver (`algorithm="clusters"`) integrates monomials using
+independent unit-sphere moments,
 including the onsite potential and sources before contracting bonds.
 All-Ising models automatically use scalar sign parity, including in fields
 or with site-dependent axes. Translations and exact equivalence of
 colored graphs reduce the number of evaluations. You can also request
 verified point-group reduction as described above.
 
-For planar spins GLC uses `xy_currents` for thermodynamics and uniform
+For planar spins the ordinary solver uses `xy_currents` for thermodynamics and uniform
 source derivatives when every projected exchange is a scalar times the
 two-dimensional identity. Strengths and signs can vary from bond to bond.
 Local fields, linear spin and moment probes, additive constants and scalar
@@ -450,7 +486,7 @@ time by phase. `r["classical"]["worker_seconds"]` sums work across threads.
 Inspect the reduction for the example above.
 
 ```python
-result = uniform if glc.has_spglib else r
+result = uniform if glc.has_spglib else spatial
 info = result["classical"]
 print(result["cluster_count"], info["stored_supports"], info["evaluated_weights"])
 print(info["orbit_enumeration"], info["grouping_workers"])
@@ -495,9 +531,10 @@ outside the classical interface.
 
 For a first run use order six. Compare successive orders on the same
 model and inspect the times above before committing to a large run.
-On a square lattice with unit nearest-neighbour ferromagnetic exchange,
-zero field and a single uniform spin source, these were elapsed times
-in seconds on a 16-core Ryzen 9 9950X with 16 requested workers.
+The following timings and precision checks used `algorithm="clusters"`.
+The timings are in seconds for a square lattice with unit nearest-neighbour
+ferromagnetic exchange, zero field and a single uniform spin source on a
+16-core Ryzen 9 9950X with 16 requested workers.
 
 | Thermal order $p$ | Last power of $\chi/\beta$ | Ising | Planar | Heisenberg |
 |---:|---:|---:|---:|---:|

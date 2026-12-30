@@ -74,7 +74,7 @@ def square(n, j=-1):
     (2, 5, [0, 0, F(1, 2), 0, F(3, 32), 0], [1, 2, 3, F(17, 4)]),
     (3, 5, [0, 0, F(1, 3), 0, F(7, 270), 0], [1, F(4, 3), F(4, 3), F(56, 45)])])
 def test_square_controls(mode, n, p, log_z, reduced):
-    calc = glc.high_temperature(square(n), order=p, arithmetic=mode)
+    calc = glc.high_temperature(square(n), algorithm="clusters", order=p, arithmetic=mode)
     calc.add_observable("m", glc.spin(Z if n == 1 else X))
     r = calc.run(threads=1)
     log_z = list(log_z)
@@ -130,7 +130,7 @@ def test_sixfold_planar_and_uniaxial_potentials(mode):
 def test_odd_ising_anisotropy_and_projection(mode):
     m = isolated(glc.classical_ising(axis=[3, 4, 0]), onsite=3*(x*x+y*y)**2 + 2*x,
                  field=[2, 0, 0])
-    c = glc.high_temperature(m, order=6, arithmetic=mode, field_order=4)
+    c = glc.high_temperature(m, algorithm="clusters", order=6, arithmetic=mode, field_order=4)
     c.add_observable("M", glc.spin([3, 4, 0]))
     r = c.run()
     assert r["classical"]["kernel"] == "scalar_ising"
@@ -237,7 +237,7 @@ def test_periodic_sign_chain_against_full_finite_sum(seed):
     b = m.add_spin(glc.classical_ising(axis=Y), field=[0, g, 0])
     links = [m.add_exchange(a, b, [0], [[0, j, 0], [2, 0, 0], [0, 0, 0]]),
              m.add_exchange(b, a, [1], [[0, 3, 0], [k, 0, 0], [0, 0, 0]])]
-    calc = glc.high_temperature(m, order=6)
+    calc = glc.high_temperature(m, algorithm="clusters", order=6)
     calc.add_observable({"M": glc.moment([1, -1, 0]), "B": glc.bond_energy(links),
                          "onsite": glc.onsite([x*x, y])})
     r = calc.run(threads=1)
@@ -316,7 +316,7 @@ def test_direct_power_reference(mode, kind):
     a = m.add_spin(glc.classical_spin(kind), onsite=s**2/5 - s/7)
     m.add_exchange(a, a, [1], -1)
     def run(**limits):
-        c = glc.high_temperature(m, order=4, arithmetic=mode, limits=limits)
+        c = glc.high_temperature(m, algorithm="clusters", order=4, arithmetic=mode, limits=limits)
         c.add_observable("q", glc.onsite([s**2+s]))
         return c.run()
     same(run(), run(classical_reference=True, thermal_graphs=False, selection_rules=False))
@@ -327,7 +327,7 @@ def test_direct_power_reference(mode, kind):
 def test_reuse_pruning_and_parallelism(mode, n):
     m = square(n)
     def run(workers=1, **limits):
-        c = glc.high_temperature(m, order=4, arithmetic=mode, limits=limits)
+        c = glc.high_temperature(m, algorithm="clusters", order=4, arithmetic=mode, limits=limits)
         c.add_observable("q", glc.spin([1, 2, 3]))
         return c.run(threads=workers)
     r = run()
@@ -345,7 +345,7 @@ def test_reuse_pruning_and_parallelism(mode, n):
 def test_parallel_enumeration_and_stable_prefixes():
     m = square(1)
     def run(p, workers):
-        c = glc.high_temperature(m, order=p)
+        c = glc.high_temperature(m, algorithm="clusters", order=p)
         c.add_observable("m", glc.spin(Z))
         return c.run(threads=workers)
     a, b = run(8, 1), run(8, 3)
@@ -380,7 +380,7 @@ def test_conversion_preserves_physical_model_and_handles(spin):
     target = glc.as_classical_ising(q)
     assert target.get_onsite(a)(Z) == F(-19, 100)
     assert target.get_onsite(a)(X) == F(1, 20)
-    c = glc.high_temperature(target, order=3)
+    c = glc.high_temperature(target, algorithm="clusters", order=3)
     c.add_observable("bond", glc.bond_energy(link))
     assert c.site_map()["sites"][1]["spin_index"] == 1
     assert "scalar_ising" in c.describe()
@@ -405,12 +405,13 @@ def test_descriptors_and_conversion_maps():
     q = glc.model(cell, spin={a: .5, b: 1})
     q.add_exchange(a, b, [0], 3)
     ising = glc.as_classical_ising(q, axis={a: [1, 1, 1], b: [1, -1, -1]})
-    r = glc.high_temperature(ising, order=3).run()
+    r = glc.high_temperature(ising, algorithm="clusters", order=3).run()
     assert r["classical"]["links"][0]["J"][0][0] == pytest.approx(-1)
     assert r["classical"]["kernel"] == "scalar_ising"
     for make in (glc.as_classical, glc.as_classical_heisenberg,
                  lambda m: glc.as_classical_planar(m, normal={a: Z, b: X})):
-        assert glc.high_temperature(make(q), order=3).run()["classical"]["kernel"] == "sphere_moments"
+        r = glc.high_temperature(make(q), algorithm="clusters", order=3).run()
+        assert r["classical"]["kernel"] == "sphere_moments"
     descriptors = {a: glc.classical_ising(), b: glc.classical_planar(normal=Y)}
     mixed = glc.as_classical(q, spin=descriptors)
     for kw in ("sites", "spin"):
@@ -574,7 +575,7 @@ def test_unsupported_routes_fail(fun):
                                  "max_clusters"])
 def test_early_limit_errors(key):
     with pytest.raises(RuntimeError):
-        glc.high_temperature(square(1), order=5, limits={key: 1}).run()
+        glc.high_temperature(square(1), order=5, algorithm="clusters", limits={key: 1}).run()
 
 
 @pytest.mark.parametrize("key", ["max_states", "typo", "thermal_half_powers"])
@@ -610,6 +611,7 @@ def test_square_ising_matches_independent_quantum_engine(mode):
     order = 10 if mode == "rational" else 8
     def run(model, scale, arithmetic=mode):
         c = glc.high_temperature(model, order=order, arithmetic=arithmetic,
+                                 algorithm=None if model is q else "clusters",
                                  limits=dict(max_clusters=750000))
         c.add_observable("M", glc.spin([0, 0, scale]))
         return c.run(threads=1)
@@ -740,7 +742,7 @@ def test_permutation_of_sources_and_physical_scale():
 
 
 def test_graph_and_workspace_diagnostics():
-    r = glc.high_temperature(square(1), order=6).run()
+    r = glc.high_temperature(square(1), algorithm="clusters", order=6).run()
     d = r["classical"]
     assert d["max_prepared_table_rows"] == 2
     assert d["max_worker_table_rows"] >= 1
@@ -751,7 +753,8 @@ def test_graph_and_workspace_diagnostics():
     # enough workspace is available for every projected site and link.
     budget = d["shared_bytes_estimate"] + d["worker_bytes_estimate"] // 2
     with pytest.raises(RuntimeError, match="graph"):
-        glc.high_temperature(square(1), order=6, limits=dict(max_local_workspace_bytes=budget)).run()
+        glc.high_temperature(square(1), algorithm="clusters", order=6,
+                             limits=dict(max_local_workspace_bytes=budget)).run()
 
 
 @pytest.mark.skipif(glc.has_exact, reason="exercise standalone build without GMP")
@@ -774,7 +777,7 @@ def test_xy_currents_triangle(mode, source):
     model.add_exchange(a, c, [0], -1)
 
     def run(p=5, **limits):
-        calc = glc.high_temperature(model, order=p, arithmetic=mode,
+        calc = glc.high_temperature(model, algorithm="clusters", order=p, arithmetic=mode,
                                     field_order=2 if source == "no_source" else 4,
                                     limits=limits)
         if source == "field":
@@ -848,7 +851,7 @@ def test_xy_chain_exact_transfer_integral():
     m = isolated(glc.classical_spin(2))
     i, = m.cell.sites
     m.add_exchange(i, i, [1], -1)
-    calc = glc.high_temperature(m, order=n, arithmetic="rational")
+    calc = glc.high_temperature(m, algorithm="clusters", order=n, arithmetic="rational")
     calc.add_observable("s", glc.spin(Y))
     r = calc.run(threads=1)
     z = [F(1, 4**(k//2)*math.factorial(k//2)**2) if k%2 == 0 else F(0)
@@ -868,7 +871,7 @@ def test_xy_currents_zero_exchange_and_static_control(mode):
     m = glc.model()
     a = m.add_spin(glc.classical_planar())
     link = m.add_exchange(a, a, [1], 0)
-    calc = glc.high_temperature(m, order=4, arithmetic=mode)
+    calc = glc.high_temperature(m, algorithm="clusters", order=4, arithmetic=mode)
     calc.add_observable("b", glc.bond_operator(link.bond, 1))
     if mode == "floating":
         calc.add_static_structure_factor({"s": glc.spin(X)})
@@ -894,9 +897,171 @@ def test_xy_currents_exact_inequivalent_sites(seed):
     source = glc.onsite([weight()*x + weight()*y for _ in sites])
 
     def run(**limits):
-        c = glc.high_temperature(m, order=5, arithmetic="rational", limits=limits)
+        c = glc.high_temperature(m, algorithm="clusters", order=5, arithmetic="rational", limits=limits)
         c.add_observable("s", source)
         return c.run(threads=1)
     fast = run()
     assert fast["classical"]["kernel"] == "xy_currents"
     same(fast, run(xy_currents=False, thermal_graphs=False, selection_rules=False))
+
+
+@pytest.mark.parametrize("mode", arithmetic + (["quad"] if glc.has_quad else []))
+@pytest.mark.parametrize("n", [1, 2, 3, 4])
+def test_classical_algorithm_roundtrip(n, mode, tmp_path):
+    m = square(n)
+    probe = glc.spin(Z if n == 1 else [1] + [0]*(max(n, 3)-1))
+
+    def calculate(algorithm=None):
+        c = glc.high_temperature(m, order=4, algorithm=algorithm, arithmetic=mode,
+                                 symmetry=glc.has_spglib, field_order=4)
+        c.add_observable("m", probe)
+        request = c.request()
+        expected = "clusters" if algorithm == "ordinary" else algorithm
+        assert request["expansion"].get("algorithm") == expected
+        result = c.run(threads=1)
+        assert result["input"]["expansion"].get("algorithm") == expected
+        assert result["classical"]["kernel"] in c.describe()
+        return result
+
+    default = calculate()
+    assert default["algorithm"] == "renormalized"
+    assert default["classical"]["kernel"] == ("renormalized_scalar" if n == 1 else "renormalized_vector")
+    assert "experimental" not in default["classical"]
+    for choice in ("auto", "renormalized"):
+        r = calculate(choice)
+        assert r["algorithm"] == default["algorithm"]
+        assert r["series"] == default["series"]
+    for choice in ("clusters", "ordinary"):
+        r = calculate(choice)
+        assert r["algorithm"] == "clusters"
+        assert "supports_by_size" in r["classical"]
+        same(r, default)
+    path = tmp_path / "auto.json"
+    default.save(path)
+    loaded = type(default).load(path)
+    assert loaded["algorithm"] == "renormalized"
+    same(loaded, default)
+
+
+@pytest.mark.parametrize("n", [1, 3])
+def test_legacy_vertex_requests_and_cli(n, tmp_path):
+    m = square(n)
+    legacy = glc.experimental.renormalized_high_temperature(m, order=4)
+    request = legacy.request()
+    assert request["expansion"]["algorithm"] == "experimental_renormalized"
+    saved = glc.run(request)
+    assert saved["classical"]["experimental"]
+    assert saved["algorithm"] == "experimental_renormalized"
+    assert saved["series"] == glc.high_temperature(m, order=4).run()["series"]
+    for code, resolved in [(None, "renormalized"), ("auto", "renormalized"),
+                           ("ordinary", "clusters"), ("clusters", "clusters"),
+                           ("renormalized", "renormalized"),
+                           ("experimental_renormalized", "experimental_renormalized")]:
+        exp = request["expansion"]
+        if code is None:
+            exp.pop("algorithm")
+        else:
+            exp["algorithm"] = code
+        result = glc.run(request)
+        assert result["algorithm"] == resolved
+        assert result["input"]["expansion"] == exp
+        same(result, saved)
+        if "GLC_TEST_BINARY" in os.environ:
+            path = tmp_path / "cluster.json"
+            path.write_text(json.dumps(request))
+            cli = json.loads(subprocess.check_output([os.environ["GLC_TEST_BINARY"], "run", path]))
+            assert cli["algorithm"] == resolved
+            assert cli["classical"]["kernel"] == result["classical"]["kernel"]
+            assert cli["series"] == result.to_dict()["series"]
+
+
+@pytest.mark.parametrize("mode", ["floating"] + (["quad"] if glc.has_quad else []))
+@pytest.mark.parametrize("spatial", ["static", "kubo", "both"])
+def test_classical_auto_decides_after_measurements(mode, spatial):
+    def calc(algorithm):
+        c = glc.high_temperature(square(2), order=4, algorithm=algorithm, arithmetic=mode)
+        c.add_expectation("a", glc.spin(X))
+        if algorithm != "clusters":
+            assert "renormalized_vector" in c.describe()
+        if spatial in ("static", "both"):
+            c.add_covariances(momenta=[[.125, .375]])
+        if spatial in ("kubo", "both"):
+            c.add_susceptibility("a", spatial=True)
+        return c
+
+    forced = calc("clusters").run()
+    for choice in (None, "auto"):
+        auto = calc(choice)
+        assert "xy_currents" in auto.describe()
+        r = auto.run()
+        assert r["algorithm"] == "clusters"
+        assert r["classical"]["kernel"] == "xy_currents"
+        assert r["series"] == forced["series"]
+        if spatial in ("static", "both"):
+            assert r["static_calculation"]["classical"]["kernel"] == "sphere_moments"
+            assert r["static_structure"] == forced["static_structure"]
+        if spatial in ("kubo", "both"):
+            q = [.125, .375]
+            assert r.susceptibility("a", momentum=q).coefficients == forced.susceptibility(
+                "a", momentum=q).coefficients
+    explicit = calc("renormalized")
+    for call in (explicit.describe, explicit.run, lambda: glc.run(explicit.request())):
+        with pytest.raises((ValueError, RuntimeError), match="static_structure|spatial"):
+            call()
+
+
+@pytest.mark.parametrize("key,value", [
+    ("classical_reference", False), ("classical_reference", True),
+    ("xy_currents", True), ("xy_currents", False), ("kernel_cache_bytes", 0),
+    ("thermal_graphs", False), ("thermal_orbits", True), ("selection_rules", False),
+    ("parallel_enumeration", False), ("thermal_parallel_prepare", True)])
+def test_classical_cluster_controls_are_respected(key, value):
+    m = square(2)
+    limits = {key: value}
+
+    def calc(method):
+        return glc.high_temperature(m, order=4, algorithm=method, limits=limits)
+
+    r = calc(None).run()
+    assert r["algorithm"] == "clusters"
+    assert r["series"] == calc("clusters").run()["series"]
+    for call in (calc("renormalized").describe, calc("renormalized").run):
+        with pytest.raises(ValueError, match=key):
+            call()
+
+
+def test_classical_selection_is_strict_and_quantum_is_unchanged():
+    m = square(1)
+    with pytest.raises(ValueError, match="algorithm"):
+        glc.high_temperature(m, order=4, algorithm="renormalised")
+    with pytest.raises(ValueError, match="algorithm"):
+        glc.high_temperature(m, order=4, algorithm="sites")
+    req = glc.high_temperature(m, order=4).request()
+    req["expansion"]["algorithm"] = "typo"
+    with pytest.raises(ValueError, match="algorithm"):
+        glc.run(req)
+    q = glc.model()
+    q.add_spin(.5)
+    for method in ("ordinary", "renormalized", "auto"):
+        with pytest.raises(ValueError, match="algorithm"):
+            glc.high_temperature(q, order=3, algorithm=method)
+    assert "algorithm" not in glc.high_temperature(q, order=3).request()["expansion"]
+    # A common resource limit is enforced by the selected solver, never retried.
+    for method in (None, "auto", "renormalized"):
+        with pytest.raises((RuntimeError, ValueError), match="renormalized blocks exceed max_clusters"):
+            glc.high_temperature(m, order=6, algorithm=method, limits={"max_clusters": 1}).run()
+    c = glc.high_temperature(m, order=6, algorithm="clusters", limits={"max_clusters": 5})
+    with pytest.raises((RuntimeError, ValueError), match="max_clusters"):
+        c.run()
+
+
+def test_default_heisenberg_order_twelve_pressure():
+    calc = glc.high_temperature(square(3), order=12, symmetry=glc.has_spglib)
+    calc.add_observable("m", glc.spin("x"))
+    r = calc.run(threads=1)
+    assert r["classical"]["kernel"] == "renormalized_vector"
+    last = F(-479360606, 27152760009375)
+    for series, exact in [(r.log_partition(), last), (r.energy, -12*last),
+                          (r.entropy(), -11*last), (r.heat_capacity(), 132*last),
+                          (r.susceptibility("m"), F(1159405664, 19892131875))]:
+        assert series.coefficients[-1] == float(exact)

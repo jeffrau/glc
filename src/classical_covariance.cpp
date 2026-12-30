@@ -242,7 +242,8 @@ StaticResult evaluate(const json &model, const Settings &cfg, Progress progress,
     out.clusters = m.info["evaluated_weights"].get<std::size_t>();
     out.graph_hits = m.info["cache_hits"].get<std::size_t>();
     out.max_workspace = m.info["worker_bytes_estimate"].get<std::size_t>();
-    diagnostics = {{"marked_supports", stats.clusters},
+    diagnostics = {{"kernel", m.info.at("kernel")},
+                   {"marked_supports", stats.clusters},
                    {"stored_supports", m.info["stored_supports"]},
                    {"orbit_enumeration", m.info["orbit_enumeration"]},
                    {"grouping_workers", m.info["grouping_workers"]},

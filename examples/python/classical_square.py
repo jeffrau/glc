@@ -14,6 +14,7 @@ result = calc.run(threads=1)
 
 # Remove the leading beta and divide by the Curie constant 1/N.
 chi = result.susceptibility("s")
+print(result["algorithm"], result["classical"]["kernel"])
 print("log Z per site", result.log_partition().coefficients)
 print("N chi/beta through power", chi.order - 1,
       tuple(components * c for c in chi.coefficients[1:]))

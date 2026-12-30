@@ -51,14 +51,19 @@ class _calculation:
             raise ValueError("virtual requires high_field")
         if algorithm == "inverse_response" and (kind != "local_product" or arithmetic not in (None, "floating")):
             raise ValueError("inverse_response requires floating local_product")
-        if algorithm not in (None, "clusters", "sites", "rectangles", "virtual", "inverse_response", "abstract_graphs"):
-            raise ValueError("unknown expansion algorithm")
         if backend not in (None, "spin", "local"):
             raise ValueError("backend must be spin or local")
         m = m._snapshot()
         self.classical = next(iter(m._spaces.values()))["kind"] == "classical"
         if self.classical and (not self.thermal or backend is not None or blocks is not None):
             raise ValueError("classical spins require high_temperature with automatic backend")
+        if self.classical:
+            if algorithm == "ordinary":
+                algorithm = "clusters"
+            if algorithm not in (None, "auto", "clusters", "renormalized"):
+                raise ValueError("classical algorithm must be auto, clusters or renormalized")
+        elif algorithm not in (None, "clusters", "sites", "rectangles", "virtual", "inverse_response", "abstract_graphs"):
+            raise ValueError("unknown expansion algorithm")
         ordinary = not m._products and all(s["kind"] == "spin" for s in m._spaces.values())
         local = not self.classical and (kind == "local_product" or not ordinary or backend == "local")
         if local and (kind in ("ising", "high_field") or backend == "spin"):
@@ -67,7 +72,7 @@ class _calculation:
                 self.classical or (self.thermal and (not ordinary or local or arithmetic == "quad"))
                 or (not self.thermal and arithmetic not in (None, "floating"))):
             raise ValueError("abstract_graphs requires floating ground states or floating or rational thermal spins")
-        if (self.thermal or local) and algorithm not in (
+        if not self.classical and (self.thermal or local) and algorithm not in (
                 None, "clusters", "inverse_response", "abstract_graphs"):
             raise ValueError("this expansion requires clusters")
         self._exact_graphs = self.thermal and self.exact and algorithm == "abstract_graphs"
@@ -183,7 +188,7 @@ class _calculation:
             raise ValueError("duplicate susceptibility pair")
         if spatial:
             if (self.kind != "high_temperature" or (self.exact and not self._exact_graphs) or
-                    self.exp.get("algorithm", "clusters") not in ("clusters", "abstract_graphs") or
+                    (not self.classical and self.exp.get("algorithm", "clusters") not in ("clusters", "abstract_graphs")) or
                     self.exp.get("field_order", 2) != 2 or self.exp["order"] < 2):
                 raise ValueError("spatial susceptibility requires floating high_temperature "
                                  "clusters, order >= 2 and field_order=2")
@@ -557,6 +562,11 @@ def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None
     For one observable Q, field_order=k also gives derivatives of log Z
     through degree k in H-sQ at s=0, with the physical field held fixed.
     Read these with result.field_derivative(name, k).
+    For classical spins, omit algorithm or use "auto" to select the
+    vertex-renormalized solver for uniform measurements and clusters for
+    spatial probes or cluster-specific limits. Force either algorithm with
+    "renormalized" or "clusters" ("ordinary" also selects clusters).
+    describe() and result["classical"]["kernel"] show the kernel used.
     Call run() to compute the series. Matrix sites and blocks select the
     local backend. Classical descriptors use the unit-spin
     thermal backend with floating equal-time data. The default quantum rational
