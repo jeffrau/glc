@@ -37,8 +37,19 @@ def test_classical_energy(d, kernel, mode):
     a = m.add_spin(glc.classical_ising() if d == 1 else glc.classical_spin(d))
     m.add_exchange(a, a, [1], 1)
     blocks = kernel.startswith("renormalized")
-    factory = glc.experimental.renormalized_high_temperature if blocks else glc.high_temperature
-    r = factory(m, order=4, arithmetic=mode).run()
+    # Force both ordinary and vertex kernels even when the default changes.
+    algorithm = "renormalized" if blocks else "clusters"
+    r = glc.high_temperature(m, order=4, arithmetic=mode, algorithm=algorithm).run()
+    assert r["algorithm"] == algorithm
+    if blocks:
+        automatic = glc.high_temperature(m, order=4, arithmetic=mode).run()
+        legacy = glc.experimental.renormalized_high_temperature(m, order=4, arithmetic=mode).run()
+        assert automatic["algorithm"] == algorithm
+        assert legacy["algorithm"] == "experimental_renormalized"
+        for other in (automatic, legacy):
+            assert other["classical"]["kernel"] == kernel
+            arithmetic(other, mode)
+            assert other["series"] == r["series"]
     assert r["classical"]["kernel"] == kernel
     arithmetic(r, mode)
     # Independent zero-field angular moments on a chain.
