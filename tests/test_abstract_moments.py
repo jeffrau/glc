@@ -209,7 +209,7 @@ def test_cache_keys_order_and_resource_limits():
             moments(m, 3, [2], limits=limits)
     for spin, power in [(F(1, 2), 15), (1, 11)]:
         with pytest.raises(ValueError, match="order .* power"):
-            moments(chain(spin), 2, [power])
+            moments(chain(spin), 2, [power], limits={"thermal_graph_kernel": "integer"})
     with pytest.raises(OverflowError, match="128-bit"):
         moments(chain(j=diagonal(999999, 1, 1)), 2, [6])
 
@@ -511,7 +511,7 @@ def test_dispatch_exclusions_and_guards():
     with pytest.raises((RuntimeError, ValueError), match="max_local_workspace_bytes"):
         moments(m, 2, [2], limits=dict(max_local_workspace_bytes=1))
     with pytest.raises(ValueError, match="order .* power"):
-        moments(m, 2, [11])
+        moments(m, 2, [11], limits={"thermal_graph_kernel": "integer"})
 
 
 @EXACT

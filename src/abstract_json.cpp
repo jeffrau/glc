@@ -167,13 +167,67 @@ Real integer_units(const Model &m, abstract_ht::Request &p) {
     }
     return unit;
 }
+const json &structure_probes(const json &input) {
+    const auto &spec = input.at("static_structure");
+    if (!spec.is_object() || !spec.contains("probes") || !spec.at("probes").is_array() ||
+        spec.at("probes").empty())
+        throw std::invalid_argument("abstract_graphs static_structure requires probes");
+    return spec.at("probes");
+}
+
+bool magnetic_probe(const json &q) {
+    const auto kind = q.value("kind", "spin");
+    return kind == "spin" || kind == "moment";
+}
+
+Magnetic magnetic_source(const Model &m, const json &q) {
+    if (!magnetic_probe(q))
+        throw std::invalid_argument(
+            "Integer abstract_graphs supports spin and moment probes only. "
+            "Try limits={\"thermal_graph_kernel\": \"general\"} for this measurement.");
+    const int sites = int(m.atoms.size());
+    const auto kind = q.value("kind", "spin");
+    auto s = parse_spin_probe(q, sites);
+    Magnetic a{q.value("name", kind), {}};
+    for (int i = 0; i < sites; ++i) {
+        Vec3 d = s.direction;
+        if (kind == "moment")
+            d = m.mu_b * m.atoms[i].g.transpose() * d;
+        if (!s.weights.empty())
+            d *= s.weights[i];
+        a.axes.push_back(d);
+    }
+    return a;
+}
+
+bool commutes(const Magnetic &q, const abstract_ht::Request &p) {
+    if (!q.uniform())
+        return false;
+    for (int a = 0; a < 3; ++a)
+        if (q.axes.front()[a])
+            for (const auto &c : p.exchange)
+                if (c[(a + 1) % 3] != c[(a + 2) % 3])
+                    return false;
+    return true;
+}
+
+bool tensor_mean(const json &q, std::size_t idx, const ThermalPairs &selected,
+                 const ThermalPairs &spatial) {
+    auto references = [&](const ThermalPairs &pairs) {
+        return pairs && std::any_of(pairs->begin(), pairs->end(),
+                                    [&](auto ij) { return ij.first == idx || ij.second == idx; });
+    };
+    return q.value("kind", "spin") == "bond" && !q.contains("matrices") && selected &&
+           !references(selected) && !references(spatial);
+}
 } // namespace
 
-// Classify the model before dispatch. A failed solve (including overflow
-// or workspace refusal) never triggers a change of algorithm.
-bool integer_thermal_model(const Model &m) {
-    for (auto &a : m.atoms)
-        if (a.twice_spin != m.atoms.front().twice_spin)
+// Check the complete request before any graph work. Arithmetic overflow and
+// resource errors in a selected solver never change the kernel.
+bool integer_thermal_request(const json &input, const Model &m, int n) {
+    const int spin = m.atoms.front().twice_spin;
+    for (const auto &a : m.atoms)
+        if (a.twice_spin != spin || spin > 100)
             return false;
     abstract_ht::Request p;
     try {
@@ -181,33 +235,53 @@ bool integer_thermal_model(const Model &m) {
     } catch (const std::invalid_argument &) {
         return false;
     }
-    return std::set<abstract_ht::Exchange>(p.exchange.begin(), p.exchange.end()).size() <= 32;
+    std::set<abstract_ht::Exchange> colors(p.exchange.begin(), p.exchange.end());
+    colors.erase(abstract_ht::Exchange{});
+    if (colors.size() > 32)
+        return false;
+    // No other graph trace supports cumulants. Keep their detailed guards.
+    if (input.contains("thermal_cumulants"))
+        return true;
+
+    const bool higher = input.at("expansion").value("field_order", 2) > 2;
+    auto magnetic = [&](const json &q) {
+        return magnetic_probe(q) && (!higher || commutes(magnetic_source(m, q), p));
+    };
+    if (input.contains("observable") && !magnetic(input.at("observable")))
+        return false;
+    bool equal = input.contains("static_structure");
+    if (input.contains("observables")) {
+        const auto selected = thermal_pairs(input);
+        const auto spatial = thermal_pairs(input, "spatial_susceptibilities");
+        std::size_t i = 0;
+        for (const auto &q : input.at("observables")) {
+            if (tensor_mean(q, i++, selected, spatial))
+                equal = true;
+            else if (!magnetic(q))
+                return false;
+        }
+    }
+    bool supported = true;
+    auto check = [&](const json &q) { supported &= magnetic_probe(q); };
+    if (input.contains("static_structure"))
+        for (const auto &q : structure_probes(input))
+            check(q);
+    fisher_request(input, check);
+    const auto powers = frequency_request(input, n, check);
+    equal |= powers.contains(0);
+    const int cap = abstract_ht::integer_order_limit(spin);
+    return supported && n <= cap - (equal ? 2 : 0) &&
+           (powers.empty() || n <= cap - *powers.rbegin());
 }
 
 void abstract_json(json &out, const json &input, const Model &m, int n, Limits limits,
                    Progress progress) {
     using namespace abstract_ht;
     const int sites = int(m.atoms.size());
-    const bool half = m.atoms.front().twice_spin == 1;
+    const int cap = integer_order_limit(m.atoms.front().twice_spin);
     const Units units(m.atoms.front().twice_spin);
     const Real z = units.single;
-    auto parse = [&](const json &q) {
-        auto kind = q.value("kind", "spin");
-        if (kind != "spin" && kind != "moment")
-            throw std::invalid_argument("Integer abstract_graphs supports spin and moment probes only. "
-                "Try limits={\"thermal_graph_kernel\": \"general\"} for this measurement.");
-        auto s = parse_spin_probe(q, sites);
-        Magnetic a{q.value("name", kind), {}};
-        for (int i = 0; i < sites; ++i) {
-            Vec3 d = s.direction;
-            if (kind == "moment")
-                d = m.mu_b * m.atoms[i].g.transpose() * d;
-            if (!s.weights.empty())
-                d *= s.weights[i];
-            a.axes.push_back(d);
-        }
-        return a;
-    };
+    auto parse = [&](const json &q) { return magnetic_source(m, q); };
     const bool multi = input.contains("observables");
     const auto selected = thermal_pairs(input);
     // Only translated bilinear means can use the equal-time pair table.
@@ -224,13 +298,7 @@ void abstract_json(json &out, const json &input, const Model &m, int n, Limits l
         if (q.value("kind", "spin") != "bond")
             return parse(q);
         std::size_t idx = sources.size();
-        auto references = [&](const ThermalPairs &pairs) {
-            return pairs && std::any_of(pairs->begin(), pairs->end(), [&](auto ij) {
-                       return ij.first == idx || ij.second == idx;
-                   });
-        };
-        if (!selected || references(selected) || references(spatial_pairs) ||
-            q.contains("matrices"))
+        if (!tensor_mean(q, idx, selected, spatial_pairs))
             throw std::invalid_argument(
                 "Integer abstract_graphs supports bond tensors only as add_expectation means. "
                 "Try limits={\"thermal_graph_kernel\": \"general\"} for this measurement.");
@@ -272,12 +340,6 @@ void abstract_json(json &out, const json &input, const Model &m, int n, Limits l
         return true;
     };
     auto conserved = [&](int a) { return same((a + 1) % 3, (a + 2) % 3); };
-    auto commutes = [&](const Magnetic &q) {
-        for (int a = 0; a < 3; ++a)
-            if (q.axes.front()[a] && !conserved(a))
-                return false;
-        return q.uniform();
-    };
     std::vector<Magnetic> cumulants;
     std::vector<int> orders;
     int degree = 0, axis = -1;
@@ -285,7 +347,7 @@ void abstract_json(json &out, const json &input, const Model &m, int n, Limits l
         const auto &spec = input.at("thermal_cumulants");
         orders = spec.at("orders").get<std::vector<int>>();
         for (auto k : orders) {
-            if (n > (half ? 16 : 12) - k)
+            if (n > cap - k)
                 throw std::invalid_argument(
                     "abstract_graphs cumulants require thermal order plus cumulant order <=16 for "
                     "spin half or <=12 for higher spins");
@@ -294,7 +356,7 @@ void abstract_json(json &out, const json &input, const Model &m, int n, Limits l
         }
         for (auto &q : spec.at("probes")) {
             auto &op = cumulants.emplace_back(parse(q));
-            if (!commutes(op))
+            if (!commutes(op, p))
                 throw std::invalid_argument(
                     "abstract_graphs cumulants require conserved uniform spin or moment probes");
             for (int i = 0; i < 3; ++i)
@@ -302,7 +364,8 @@ void abstract_json(json &out, const json &input, const Model &m, int n, Limits l
                     axis = i;
         }
     }
-    if (response && !std::all_of(sources.begin(), sources.end(), commutes)) {
+    if (response && !std::all_of(sources.begin(), sources.end(),
+                                 [&](const Magnetic &q) { return commutes(q, p); })) {
         if (field > 2)
             throw std::invalid_argument(
                 "Integer abstract_graphs requires a conserved uniform source for higher derivatives. "
@@ -323,14 +386,9 @@ void abstract_json(json &out, const json &input, const Model &m, int n, Limits l
                 if (v[a])
                     active |= 1 << a;
     };
-    if (p.equal) {
-        auto &spec = input.at("static_structure");
-        if (!spec.is_object() || !spec.contains("probes") || !spec.at("probes").is_array() ||
-            spec.at("probes").empty())
-            throw std::invalid_argument("abstract_graphs static_structure requires probes");
-        for (auto &q : spec.at("probes"))
+    if (p.equal)
+        for (const auto &q : structure_probes(input))
             collect(parse(q));
-    }
     // A global pi rotation about a coordinate axis makes all off-diagonal
     // spin products odd. Only diagonal entries require a trace pass.
     for (auto &b : bonds)

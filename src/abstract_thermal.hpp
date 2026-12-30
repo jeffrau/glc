@@ -20,6 +20,9 @@ struct Units {
                                    : 2 * (twice_spin + 1)),
           pair(exchange) {}
 };
+inline int integer_order_limit(int twice_spin) {
+    return twice_spin == 1 ? 16 : 12;
+}
 struct Request {
     int order = 0, field = 0;
     bool equal = false, kubo = false, coincident = false, qfi = false;

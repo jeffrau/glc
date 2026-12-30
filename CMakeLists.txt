@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.32.4 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.32.5 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -278,6 +278,7 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ising_reference.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_abstract_inputs.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_abstract_moments.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_automatic_selection.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_backend_matrix.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_cumulants.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_thermal_renyi.py

@@ -11,6 +11,9 @@ def cases():
                        ('neel_square',4)]:
         cfg=json.loads((ROOT/'examples/native'/f'{name}.json').read_text())
         cfg['expansion']['order']=order
+        # Check the serial interaction fallback explicitly.
+        if name=='neel_square':
+            cfg['expansion']['algorithm']='clusters'
         yield name,cfg,name!='neel_square'
     original=json.loads((ROOT/'examples/native/anisotropic_chain.json').read_text())
     for spin in (1,2,3):

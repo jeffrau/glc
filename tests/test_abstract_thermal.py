@@ -276,7 +276,8 @@ def test_checked_integer_bounds_and_no_fallback():
     with pytest.raises((OverflowError,RuntimeError),match="128-bit"):
         glc.high_temperature(m, order=8, algorithm=GRAPH).run()
     with pytest.raises(ValueError,match="order"):
-        glc.high_temperature(m, order=17, algorithm=GRAPH).run()
+        glc.high_temperature(m, order=17, algorithm=GRAPH,
+                             limits={"thermal_graph_kernel": "integer"}).run()
     assert "kernel_batching" in glc.high_temperature(m, order=2).run()
 
 

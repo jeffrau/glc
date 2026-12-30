@@ -14,24 +14,30 @@ the standard solver. An incompatible explicit selection raises an error.
 For floating thermal graphs, the default `limits={"thermal_graph_kernel": "auto"}`
 selects a trace kernel once. Inspect `result["kernel"]` to see the choice.
 
-1. Compatible equal-spin exchange models use `integer_marked_graph`
-   except for the positive frequency moments described below.
-2. Among the other models, those with at least one spin $S\geq 1$
+1. Use `integer_marked_graph` when the Hamiltonian, **all measurements**
+   and their orders fit the integer kernel, subject to the positive
+   frequency moment crossover below. A tensor bond mean can use an
+   equal-time trace. A bond susceptibility needs two insertions and
+   selects matrices. For derivatives above second order the integer
+   kernel needs a conserved uniform source after applying site weights
+   and magnetic tensors.
+2. Among the remaining requests, those with at least one spin $S\geq 1$
    use [local spin products](#connected-local-spin-products)
    (`local_product_graph`) for orders through 12 if there are no bond
    probes, Fisher measurements or equal-time cumulants. Each requested
    frequency power plus the thermal order must also fit within 12.
    Small finite components follow the matrix rule below.
-3. The remaining models use `matrix_site_graph`. Both floating site-graph
+3. The remaining requests use `matrix_site_graph`. Both floating site-graph
    kernels accept mixed spins, fields, onsite interactions and arbitrary
    real directed exchange tensors, including antisymmetric exchange.
 
 Set `thermal_graph_kernel` to `"integer"`, `"products"` or `"general"`
 to require integer, local-product or matrix traces respectively.
-For example, choose `"general"` for an onsite matrix probe on an
-integer-compatible Heisenberg model. Automatic selection does not
-retry a rejected observable, arithmetic overflow or workspace failure
-with a different kernel. Rational graph calculations always use the
+For example, an onsite matrix probe on a Heisenberg chain selects
+matrices at spin ½ and usually local products at spin 1. Forcing
+`"integer"` rejects this probe. Automatic selection checks eligibility
+before building the graphs. Arithmetic overflow and workspace failures
+still stop the calculation. Rational graph calculations always use the
 integer kernel and omit this option.
 All three kernels require distinct physical links. The standard calculation
 without `algorithm="abstract_graphs"` is unchanged.

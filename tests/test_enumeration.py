@@ -94,6 +94,7 @@ def test_exact_source_flags():
 @pytest.mark.parametrize("name,order", [("neel_square_sites", 8), ("neel_square", 4)])
 def test_ising_inventories(name,order):
     cfg = glc.load_example(name)
+    cfg["expansion"]["algorithm"] = "clusters" if name == "neel_square" else "sites"
     cfg["expansion"]["order"] = order
     cfg["symmetry"] = dict(enabled=False)
     cfg.setdefault("limits", {}).update(max_clusters=150000, max_states=1024)

@@ -5,6 +5,6 @@
 namespace glc {
 void combine_graph_work(abstract_ht::Summary &, const abstract_ht::Summary &);
 void graph_stats(Json &, const abstract_ht::Summary &);
-bool integer_thermal_model(const Model &);
+bool integer_thermal_request(const Json &, const Model &, int);
 void abstract_json(Json &, const Json &, const Model &, int, Limits, Progress);
 } // namespace glc

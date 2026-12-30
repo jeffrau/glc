@@ -1749,9 +1749,12 @@ static void new_backends() {
     ordered.axes = {Vec3::UnitX()};
     auto cq = spin_observable(compass, Vec3::UnitX());
     Limits full;
+    full.automatic_ising_sites = false;
     full.parity_bloch = false;
     auto direct = zero_temperature(compass, cq, ordered, 4, full, true);
-    auto fast = zero_temperature(compass, cq, ordered, 4, {}, true);
+    full.parity_bloch = true;
+    auto fast = zero_temperature(compass, cq, ordered, 4, full, true);
+    compare_ground(fast, zero_temperature(compass, cq, ordered, 4, {}, true));
     compare_ground(direct, fast);
     Limits sites;
     sites.site_clusters = true;

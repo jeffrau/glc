@@ -39,13 +39,14 @@ def test_mixed_endpoint_order_and_compact_graphs(spins):
     assert energy(control) == pytest.approx(energy(answer), abs=1e-13, rel=1e-12)
 
 
-def test_off_diagonal_probe_keeps_interaction_default():
+def test_off_diagonal_probe_defaults_to_sites():
     cfg = chain((1, .5))
     cfg["observable"] = dict(kind="spin", direction=[.7, .4, .1])
+    actual = glc.run(cfg)
+    assert actual["algorithm"] == "sites"
+    cfg["expansion"]["algorithm"] = "clusters"
     control = glc.run(cfg)
     assert control["algorithm"] == "clusters"
-    cfg["expansion"]["algorithm"] = "sites"
-    actual = glc.run(cfg)
     assert actual.series("observable_per_site").coefficients == pytest.approx(
         control.series("observable_per_site").coefficients, abs=1e-13, rel=1e-12)
 
@@ -141,10 +142,11 @@ def test_mixed_site_hopping():
     cfg = chain((.5,.5))
     cfg["model"]["field"] = [.2,.03,2.]
     cfg["expansion"].update(excitations=True, order=3)
+    site = glc.run(cfg)
+    assert site["algorithm"] == "sites"
+    cfg["expansion"]["algorithm"] = "clusters"
     bond = glc.run(cfg)
     assert bond["algorithm"] == "clusters"
-    cfg["expansion"]["algorithm"] = "sites"
-    site = glc.run(cfg)
     assert energy(site) == pytest.approx(energy(bond))
     for q in ([[0]], [[.23]], [[.5]]):
         assert site.spectrum(q)[0]["energies"] == pytest.approx(bond.spectrum(q)[0]["energies"])
@@ -219,6 +221,12 @@ def test_bounded_ising_large(kind, arithmetic, tmp_path):
         cfg["expansion"]["reference_axes"][1] = [0,0,1]
         cfg["model"]["bonds"][1]["J"][2][2] = -.7
     fast = glc.run(cfg)
+    # Automatic must select sites before allocating full physical probe matrices.
+    implicit = dict(cfg, expansion={k: v for k, v in cfg["expansion"].items() if k != "algorithm"})
+    auto = glc.run(implicit)
+    assert auto["algorithm"] == "sites"
+    assert auto["site_level_bound"] == fast["site_level_bound"]
+    close_measured(auto, fast)
     assert fast["site_level_bound"]["physical_twice_spin"] == [200,101]
     assert fast["site_level_bound"]["max_indexed_level"] == [2,2]
     assert fast["largest_cluster_states"] <= 3**4

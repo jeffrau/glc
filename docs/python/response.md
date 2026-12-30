@@ -490,6 +490,19 @@ $H_0$ usually has power zero. A derivative of an exchange multiplied by
 $\lambda$ has power one. The solver includes two linear insertions for
 the second derivative and one insertion of the contact term.
 
+For floating or quad Ising calculations, omitting `algorithm` lets the
+static pass choose its own supports. Read
+`result["static_calculation"]["algorithm"]` to see which it used.
+Induced sites work for a cell-periodic field that changes at most one
+endpoint of each bond in the local spin basis. Opposite weights on two
+sites of the same cell qualify. A sign alternating **between** cells, a
+linear source that changes both endpoints, or several equal-time channels
+require interaction clusters. Disabling site graphs or requiring a strict
+site certificate also excludes the static site calculation. An explicit
+`algorithm="sites"` or `"clusters"` applies to both passes, including on a
+request that also computes hopping. Unsupported forced choices raise an
+error.
+
 With `algorithm="abstract_graphs"` and a linear source, `method="auto"`
 uses the [inverse moment](abstract-graphs.md#zero-temperature-expansions)
 for the curvature. Set `method="direct"` to differentiate the ground

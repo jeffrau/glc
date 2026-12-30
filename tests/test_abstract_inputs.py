@@ -126,15 +126,23 @@ def test_selected_bonds_and_spin_sources(spin):
 
 
 @pytest.mark.parametrize("spatial", [False, True])
-def test_forbid_bond_susceptibility(spatial):
+def test_bond_susceptibility_selects_matrices(spatial):
     m = glc.model()
     a = m.add_spin(.5)
     link = m.add_exchange(a, a, [1], 1)
     c = glc.high_temperature(m, order=4, algorithm=GRAPH)
     c.add_expectation("B", glc.bond_operator(link.bond, 1))
     c.add_susceptibility("B", spatial=spatial)
+    auto = c.run()
+    assert auto["kernel"] == "matrix_site_graph"
+    req = c.request()
     with pytest.raises(ValueError, match="bond"):
-        c.run()
+        glc.run(dict(req, limits={"thermal_graph_kernel": "integer"}))
+    req["expansion"]["algorithm"] = "clusters"
+    ref = glc.run(req)
+    kwargs = {"momentum": [.217]} if spatial else {}
+    assert auto.susceptibility("B", **kwargs).coefficients == pytest.approx(
+        ref.susceptibility("B", **kwargs).coefficients, abs=1e-13)
 
 
 def test_cumulant_limit_and_mask():

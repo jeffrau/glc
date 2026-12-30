@@ -350,14 +350,15 @@ Summary solve(const Model &m, const Request &request, Progress progress) {
         p.coincident |= spin >= 2 && (x != y || y != z);
     }
     auto &limits = p.limits;
-    if (p.order < 2 || p.order > 16 || (p.equal && p.order > 14) || p.field > p.order ||
+    const int cap = integer_order_limit(spin);
+    if (p.order < 2 || (spin == 1 && p.order > cap - 2 * p.equal) || p.field > p.order ||
         p.field < 0)
         throw std::invalid_argument(
             "abstract_graphs requires thermal order 2..16 and equal-time order <=14");
-    if (spin >= 2 && (p.order > 12 || (p.equal && p.order > 10)))
+    if (spin >= 2 && p.order > cap - 2 * p.equal)
         throw std::invalid_argument(
             "spin >= 1 abstract_graphs requires order <=12 and equal-time order <=10");
-    if (p.total() > (spin == 1 ? 16 : 12))
+    if (p.total() > cap)
         throw std::invalid_argument("abstract_graphs frequency moments require order + power <=16 "
                                     "for spin half or <=12 for higher spins");
     if (limits.threads < 1 || limits.threads > 256)

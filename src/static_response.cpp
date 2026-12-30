@@ -336,7 +336,7 @@ struct Driver {
     std::vector<Vec3> derivative_centers;
     StaticResult out;
     template <class T>
-    Driver(const StaticRequest<T> &req, std::size_t n)
+    Driver(const StaticRequest<T> &req, std::size_t n, bool induced = false)
         : limits(req.limits), budget(req.workspace_bytes), workspace(req.workspace_bytes),
           N(int(n)), a_power(req.a_power), b_power(req.b_power) {
         if (req.method != "auto" && req.method != "direct" && req.method != "inverse_moment")
@@ -345,7 +345,8 @@ struct Driver {
             throw std::invalid_argument("inverse_moment requires abstract_graphs and a linear source");
         // Two derivative roots can add two interaction terms. An induced
         // site graph needs at most one extra vertex (23 through order 22).
-        const std::size_t cap = limits.site_clusters ? 22 : (req.A || req.B ? 18 : 20);
+        const std::size_t cap =
+            (induced || limits.site_clusters) ? max_induced_sites - 1 : (req.A || req.B ? 18 : 20);
         if (n > cap)
             throw std::invalid_argument("static order exceeds " + std::to_string(cap) +
                                         " for the requested solver and sources");
@@ -1184,15 +1185,53 @@ std::vector<Matrix> finite_onsite_covariance(const Prepared &p, const Basis &bas
 }
 
 namespace {
-StaticResult site_static(const Model &m, const Reference &ref, std::size_t N,
-                         const StaticRequest<Observable> &req, const Progress &progress) {
+// A failed eligibility test can select interactions before enumeration.
+// Once work starts, never reinterpret a numerical, reference or budget error.
+bool select_static_sites(const Model &m, const Reference &ref, const StaticRequest<Observable> &req,
+                         std::optional<Prepared> &linear) {
+    const bool forced = req.limits.site_clusters;
+    if (req.limits.abstract_graphs ||
+        (!forced && (!req.limits.automatic_ising_sites || ref.kind != Reference::Kind::Ising)))
+        return false;
+    auto unavailable = [forced](const char *reason) {
+        if (forced)
+            throw std::invalid_argument(reason);
+        return false;
+    };
+    if (req.parity != Cell{})
+        return unavailable("use interaction clusters for spatially modulated Ising fields");
     if (!req.limits.site_graphs || req.limits.require_site_certificate)
-        throw std::invalid_argument(
+        return unavailable(
             "static site measurements require site_graphs and ordinary reference screening");
     if (req.correlations.size() > 1)
-        throw std::invalid_argument("site static_structure supports one onsite channel, "
-                                    "use interaction clusters for more");
+        return unavailable("site static_structure supports one onsite channel, "
+                           "use interaction clusters for more");
+    if (req.A) {
+        if (!req.A->enabled)
+            throw std::invalid_argument("missing site observable");
+        linear = prepare_zero_temperature(m, *req.A, ref);
+        // A single insertion can supply at most one endpoint. The two field
+        // insertions together can save two visits, so N+1 active sites suffice.
+        for (int j = 0; j < int(m.bonds.size()); ++j) {
+            int da = m.atoms[m.bonds[j].a].twice_spin + 1;
+            const Matrix &a = linear->q_bonds[j];
+            for (int i = 0; i < a.rows(); ++i)
+                for (int k = 0; k < a.cols(); ++k)
+                    if (i % da != k % da && i / da != k / da && a(i, k) != Complex{})
+                        return unavailable("site response requires A to change at most one "
+                                           "endpoint, use interaction clusters");
+        }
+    }
+    return true;
+}
+
+StaticResult site_static(const Model &m, const Reference &ref, std::size_t N,
+                         const StaticRequest<Observable> &req, const Progress &progress,
+                         std::optional<Prepared> linear) {
+    auto limits = req.limits;
+    limits.site_clusters = true;
     StaticResult out;
+    out.used_sites = true;
     out.periodic_dimensions = m.dimension;
     out.derivative = Series(N);
     out.second_derivative = Series(N);
@@ -1215,13 +1254,13 @@ StaticResult site_static(const Model &m, const Reference &ref, std::size_t N,
         SiteMeasurements measurement;
         measurement.curvature = curvature;
         measurement.workspace_bytes = req.workspace_bytes;
-        if (symmetry_detail::enabled(req.limits) && req.limits.symmetry->inspect_only) {
-            symmetry_detail::spin_plan(p, req.limits,
-                                       curvature ? "site_curvature" : "site_covariance", false);
+        if (symmetry_detail::enabled(limits) && limits.symmetry->inspect_only) {
+            symmetry_detail::spin_plan(p, limits, curvature ? "site_curvature" : "site_covariance",
+                                       false);
             return;
         }
         auto inventory = site_inventory(p);
-        auto g = induced_site_graphs(p, inventory, N, req.limits, false, curvature || off_diagonal,
+        auto g = induced_site_graphs(p, inventory, N, limits, false, curvature || off_diagonal,
                                      progress, &measurement);
         track(g);
         out.max_workspace = std::max(out.max_workspace, measurement.largest_workspace);
@@ -1235,31 +1274,19 @@ StaticResult site_static(const Model &m, const Reference &ref, std::size_t N,
         } else {
             out.covariance = std::move(measurement.covariance);
             out.means = std::move(measurement.means);
-            if (req.limits.compact_states)
+            if (limits.compact_states)
                 out.compact_solves += g.batched_kernels;
         }
     };
-    if (req.A) {
-        auto p = checked(*req.A);
-        // A single insertion can supply at most one endpoint. The two field
-        // insertions together can save two visits, so N+1 active sites suffice.
-        for (int j = 0; j < int(m.bonds.size()); ++j) {
-            int da = m.atoms[m.bonds[j].a].twice_spin + 1;
-            const Matrix &a = p.q_bonds[j];
-            for (int i = 0; i < a.rows(); ++i)
-                for (int k = 0; k < a.cols(); ++k)
-                    if (i % da != k % da && i / da != k / da && a(i, k) != Complex{})
-                        throw std::invalid_argument("site response requires A to change at most "
-                                                    "one endpoint, use interaction clusters");
-        }
-        perform(p, true);
-    }
+    if (linear)
+        perform(std::move(*linear), true);
     if (req.B) {
-        checked(*req.B);
-        if (symmetry_detail::enabled(req.limits) && req.limits.symmetry->inspect_only)
-            symmetry_detail::spin_plan(checked(*req.B), req.limits, "site_contact", false);
+        if (!req.B->enabled)
+            throw std::invalid_argument("missing site observable");
+        if (symmetry_detail::enabled(limits) && limits.symmetry->inspect_only)
+            symmetry_detail::spin_plan(checked(*req.B), limits, "site_contact", false);
         else {
-            auto contact = zero_temperature(m, *req.B, ref, N, req.limits, false, progress);
+            auto contact = zero_temperature(m, *req.B, ref, N, limits, false, progress);
             track(contact);
             for (int n = req.b_power; n <= int(N); ++n)
                 out.second_derivative.c[n] += contact.expectation.c[n - req.b_power];
@@ -1314,12 +1341,12 @@ StaticResult static_response(const Model &m, const Reference &ref, std::size_t N
                              const StaticRequest<Observable> &req, Progress progress) {
     if (ref.has_auxiliary_field())
         throw std::invalid_argument("auxiliary_field does not support static response");
-    Driver d(req, N);
-    if (!req.limits.abstract_graphs && req.limits.site_clusters && req.parity != Cell{})
-        throw std::invalid_argument(
-            "use interaction clusters for spatially modulated Ising fields");
-    if (!req.limits.abstract_graphs && req.limits.site_clusters)
-        return site_static(m, ref, N, req, progress);
+    std::optional<Prepared> linear;
+    const bool sites = select_static_sites(m, ref, req, linear);
+    Driver d(req, N, sites);
+    if (sites)
+        return site_static(m, ref, N, req, progress, std::move(linear));
+    linear.reset();
     d.graph = prepare_zero_temperature(m, {}, ref);
     if (req.limits.abstract_graphs)
         center_site_perturbation(d.graph);

@@ -572,7 +572,10 @@ def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None
     thermal backend with floating equal-time data. The default quantum rational
     solver requires supported spin-half inputs.
     For quantum spins, algorithm="abstract_graphs" normally uses integer
-    traces for compatible equal-spin XYZ models. For floating positive
+    traces for compatible equal-spin XYZ models. Floating selection
+    checks the probes, field derivatives and orders before choosing a
+    kernel. A general onsite matrix or a bond susceptibility can select
+    matrix or product traces on the same model. For floating positive
     frequency moments on extended lattices with spin >= 3/2, auto can
     select local products based on order, power, exchange and probe count.
     Check result["kernel"]. Other floating spin Hamiltonians use induced
@@ -652,9 +655,12 @@ def ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=No
     and the results may belong to a metastable phase.
     Select algorithm="abstract_graphs" to reuse induced graphs in floating
     calculations without auxiliary fields. See docs/python/abstract-graphs.md.
-    Numerical energy-only calculations default to induced sites, including
-    mixed longitudinal/transverse exchanges. Use algorithm="clusters" for
-    interaction clusters. With algorithm="sites", energy and one diagonal
+    Floating and quad calculations prefer induced sites for energy,
+    expectations and ordinary level-one hopping. The separate static pass
+    checks the source and its modulation independently. Read result["algorithm"]
+    and result["static_calculation"]["algorithm"] when both are present.
+    Force either "sites" or "clusters" for both passes with algorithm=.
+    With induced sites, energy and one diagonal
     expectation can share the finite-order level bound. Check the result's
     site_level_bound entry or require it with site_level_bound=True and
     require_site_certificate=True in limits. Use limits={"site_level_bound":

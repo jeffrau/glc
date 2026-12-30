@@ -70,24 +70,58 @@ static bool energy_sites(const json &input) {
     return plain_spin_sites(input) && !input.at("expansion").value("excitations", false);
 }
 
-// Only one static insertion, with the site algorithm explicitly selected
-// (or implied by an auxiliary field). Do not redirect interaction clusters.
-static bool measured_sites(const json &input, bool auxiliary) {
+// Decide before allocating a full physical observable. Use the same policy
+// for execution, CLI order overrides and symmetry-only inspection. Static
+// insertions have their own support proof and run in a separate pass.
+static std::string spin_algorithm(const json &input, bool auxiliary, std::size_t order) {
     const auto &e = input.at("expansion");
-    return e.at("kind") == "ising" && input.contains("observable") &&
-           ordinary_spin_sectors(input) && !e.value("excitations", false) &&
-           !input.contains("ground_frequency_moments") && !input.contains("renyi_entropy") &&
-           e.value("algorithm", auxiliary ? "sites" : "clusters") == "sites";
+    if (e.contains("algorithm"))
+        return e.at("algorithm").get<std::string>();
+    if (auxiliary || energy_sites(input))
+        return "sites";
+    if (e.at("kind") != "ising" || e.value("two_particle", false) || e.contains("isolated_pair") ||
+        input.contains("dynamics"))
+        return "clusters";
+    bool ordinary = true;
+    if (e.contains("excitation_levels")) {
+        const auto &levels = e.at("excitation_levels");
+        const auto &atoms = input.at("model").at("sites");
+        ordinary = levels == "all"
+                       ? std::all_of(atoms.begin(), atoms.end(),
+                                     [](const auto &a) { return a.value("twice_spin", 1) == 1; })
+                       : levels.is_array() &&
+                             std::all_of(levels.begin(), levels.end(),
+                                         [](const auto &v) { return v == json::array({1}); });
+    }
+    return prefer_ising_sites(order, false, ordinary) ? "sites" : "clusters";
 }
 
-static bool compact_spin_input(const json &input) {
+// A forced algorithm covers both passes. When omitted, let the static
+// solver decide from the actual rotated operators, even for a mixed job.
+static Limits static_limits(const json &e, Limits limits) {
+    if (e.at("kind") == "ising" && !e.contains("algorithm")) {
+        limits.site_clusters = false;
+        limits.automatic_ising_sites = true;
+    } else
+        limits.automatic_ising_sites = false;
+    return limits;
+}
+
+static bool measured_sites(const json &input, const std::string &algorithm) {
+    const auto &e = input.at("expansion");
+    return algorithm == "sites" && e.at("kind") == "ising" && input.contains("observable") &&
+           ordinary_spin_sectors(input) && !e.value("excitations", false) &&
+           !input.contains("ground_frequency_moments") && !input.contains("renyi_entropy");
+}
+
+static bool compact_spin_input(const json &input, const std::string &algorithm) {
     if (!plain_spin_sites(input) || input.contains("ground_frequency_moments") ||
         input.contains("renyi_entropy"))
         return false;
     const auto &e = input.at("expansion");
     const bool energy = !e.value("excitations", false);
     return input.value("limits", json::object()).value("site_level_bound", energy) &&
-           e.value("algorithm", energy ? "sites" : "clusters") == "sites";
+           algorithm == "sites";
 }
 
 static void check_spin_keys(const json &object, const std::string &where,
@@ -1085,10 +1119,15 @@ static json calculate(const json &input, int override_order, Progress progress,
     if (mode != "floating")
         throw std::invalid_argument("unknown expansion.arithmetic: " + mode);
     const bool level_bound = input.value("limits", json::object()).value("site_level_bound", false);
-    const bool measured = measured_sites(input, !auxiliary.empty());
+    int requested = override_order >= 0 ? override_order : request.value("order", 4);
+    if (requested < 0)
+        throw std::invalid_argument("order must be nonnegative");
+    std::size_t order = requested;
+    const auto algorithm = spin_algorithm(input, !auxiliary.empty(), order);
+    const bool measured = measured_sites(input, algorithm);
     if (level_bound && ((input.contains("observable") && !measured) || input.contains("dynamics")))
         throw std::invalid_argument("site_level_bound supports only single diagonal Ising site insertions");
-    Model m = parse_model(input.at("model"), measured || compact_spin_input(input));
+    Model m = parse_model(input.at("model"), measured || compact_spin_input(input, algorithm));
     const auto &expansion = input.at("expansion");
     std::string kind = expansion.at("kind");
     Limits limits;
@@ -1110,10 +1149,6 @@ static json calculate(const json &input, int override_order, Progress progress,
         if (probes.empty())
             throw std::invalid_argument("dynamics.probes must contain at least one probe");
     }
-    int requested = override_order >= 0 ? override_order : expansion.value("order", 4);
-    if (requested < 0)
-        throw std::invalid_argument("order must be nonnegative");
-    std::size_t order = requested;
     if (l.contains("max_states")) {
         const auto &v = l.at("max_states");
         if (!v.is_number_integer() || v <= 0 || v > std::numeric_limits<int>::max())
@@ -1207,7 +1242,7 @@ static json calculate(const json &input, int override_order, Progress progress,
         const bool graphs = expansion.value("algorithm", "") == "abstract_graphs";
         const auto kernel = l.value("thermal_graph_kernel", "auto");
         const bool automatic = graphs && kernel == "auto";
-        const bool integer = automatic && integer_thermal_model(m);
+        const bool integer = automatic && integer_thermal_request(input, m, requested);
         limits.thermal_products = graphs && (kernel == "products" ||
             (automatic && prefer_thermal_products(input, m, limits, order, field_order, integer)));
         limits.abstract_graphs = limits.thermal_products || (graphs && kernel == "general") ||
@@ -1481,8 +1516,6 @@ static json calculate(const json &input, int override_order, Progress progress,
         }
         bool excitations = pairs || expansion.value("excitations", false) || !probes.empty() ||
                            expansion.contains("excitation_levels");
-        std::string algorithm = expansion.value(
-            "algorithm", energy_sites(input) || !auxiliary.empty() ? "sites" : "clusters");
         if (algorithm != "clusters" && algorithm != "rectangles" && algorithm != "sites" &&
             algorithm != "virtual" && algorithm != "abstract_graphs")
             throw std::invalid_argument("unknown zero-temperature algorithm");
@@ -1494,7 +1527,7 @@ static json calculate(const json &input, int override_order, Progress progress,
         limits.abstract_graphs = algorithm == "abstract_graphs";
         limits.site_clusters = algorithm == "sites" || limits.abstract_graphs;
         run_static_json<Observable>(
-            out, input, limits, int(m.atoms.size()),
+            out, input, static_limits(expansion, limits), int(m.atoms.size()),
             [&](const json &part) {
                 auto probe = parse_probe(part, m);
                 probe.name = part.value("name", probe.name);
@@ -2215,15 +2248,17 @@ json symmetry_json(const json &input) {
         throw std::invalid_argument("use run for exact symmetry verification");
     if (input.at("expansion").at("kind") == "local_product" || is_local_model(input.at("model")))
         return run_local_json(input, -1, {}, GLC_VERSION, true);
-    const bool measured = measured_sites(input, !auxiliary.empty());
-    Model m = parse_model(input.at("model"), measured || compact_spin_input(input));
     const auto &expansion = input.at("expansion");
+    const int n = expansion.value("order", 4);
+    if (n < 0)
+        throw std::invalid_argument("order must be nonnegative");
+    const auto algorithm = spin_algorithm(input, !auxiliary.empty(), n);
+    const bool sites = algorithm == "sites";
+    const bool measured = measured_sites(input, algorithm);
+    Model m = parse_model(input.at("model"), measured || compact_spin_input(input, algorithm));
     std::string kind = expansion.at("kind");
     const auto options = input.value("limits", json::object());
-    const bool sites = expansion.value(
-        "algorithm", energy_sites(input) || !auxiliary.empty() ? "sites" : "clusters") == "sites";
     const auto ref = parse_reference(expansion, m, auxiliary);
-    const int n = expansion.value("order", 4);
     std::optional<SiteProbe> diagonal;
     Observable q;
     Limits l;
@@ -2231,8 +2266,6 @@ json symmetry_json(const json &input) {
     if (l.site_level_bound && input.contains("observable") && !measured)
         throw std::invalid_argument("site_level_bound requires a single diagonal Ising site observable");
     if (measured) {
-        if (n < 0)
-            throw std::invalid_argument("order must be nonnegative");
         diagonal = plan_site_probe(input, m, ref, n, l);
         if (!diagonal)
             q = full_site_probe(input, m, l);
@@ -2309,7 +2342,7 @@ json symmetry_json(const json &input) {
             throw std::invalid_argument("thermal symmetry cannot use excitation sectors");
         auto limits = input.value("limits", json::object());
         l.site_clusters = sites;
-        l.site_graphs = limits.value("site_graphs", true);
+        read_site_limits(l, limits);
         l.reuse_response = limits.value("reuse_response", true);
         bool multiple = std::any_of(space.levels.begin(), space.levels.end(),
                                     [](const auto &s) { return s != std::vector<int>{1}; });
@@ -2345,7 +2378,7 @@ json symmetry_json(const json &input) {
                                        excited, probes, space);
         json scratch;
         run_static_json<Observable>(
-            scratch, input, l, int(m.atoms.size()),
+            scratch, input, static_limits(expansion, l), int(m.atoms.size()),
             [&](const json &part) {
                 auto op = parse_probe(part, m);
                 op.name = part.value("name", op.name);

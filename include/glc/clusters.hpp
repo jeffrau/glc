@@ -59,8 +59,9 @@ struct Limits {
     bool abstract_graphs = false;
     // Evaluate connected local products on thermal site graphs (onsite sources only).
     bool thermal_products = false;
-    // Select induced sites for a plain Ising vacuum. Set false to force
-    // interaction clusters when site_clusters is false.
+    // Prefer induced sites for ordinary Ising energy, means, level-one
+    // hopping and eligible static passes. To force interactions, set both
+    // automatic_ising_sites and site_clusters to false.
     bool automatic_ising_sites = true;
     // Energy only, with explicit Reference::fields. Ordinary high field
     // continues to use interaction clusters.

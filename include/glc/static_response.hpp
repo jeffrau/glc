@@ -41,6 +41,7 @@ struct StaticResult {
     // Cell totals. Normalize the tensor by the requested number of physical spins.
     std::vector<Matrix> tensor(Vec3 momentum) const;
     std::string method = "direct";
+    bool used_sites = false; // ordinary induced-site pass, independent of hopping
 };
 StaticResult static_response(const Model &, const Reference &, std::size_t,
                              const StaticRequest<Observable> &, Progress = {});

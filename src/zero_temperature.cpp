@@ -783,8 +783,9 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
     const bool ising = reference.kind == Reference::Kind::Ising;
     const bool vacuum = !excitations && !multiple_levels && probes.empty() && !q.enabled &&
                         q.onsite.empty() && q.bonds.empty();
-    if (vacuum && (ising ? limits.automatic_ising_sites
-                         : !reference.fields.empty() && limits.automatic_reference_field_sites))
+    if (ising ? limits.automatic_ising_sites &&
+                    prefer_ising_sites(order, vacuum, !multiple_levels && probes.empty())
+              : vacuum && !reference.fields.empty() && limits.automatic_reference_field_sites)
         limits.site_clusters = true;
     // Reject impossible orders before allocating series or forming n + 1.
     // Even an onsite perturbation needs floor(n/2) sites in the vacuum bound.

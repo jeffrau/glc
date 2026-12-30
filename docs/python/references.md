@@ -427,7 +427,7 @@ for shared and per-worker allowances.
 | Setting | Where it applies |
 |---|---|
 | `algorithm="clusters"` | Interaction clusters. The standard floating route for thermal, local-product and physical high-field calculations. Use it explicitly to cross-check an induced-site run. |
-| `algorithm="sites"` | Induced sites. Automatic for plain floating Ising energy and energy alone with independent reference fields. Ising also supports selected measurements here. Adding measurements can change the default. Inspect `result["algorithm"]` on zero-temperature runs. |
+| `algorithm="sites"` | Induced sites. Automatic for numerical Ising energies, ordinary expectations and level-one hopping, and for high-field energy alone with independent reference fields. Inspect `result["algorithm"]` and the separate [static pass](response.md#ground-state-derivatives) when present. |
 | `algorithm="abstract_graphs"` | [Reuse equivalent graphs](abstract-graphs.md) for quantum thermal or ground-state calculations. The thermal solver supports floating and selected rational inputs. |
 | `algorithm="rectangles"` | Restricted spin-half Ising ground-state route with one site per cell, one or two dimensions, Cartesian nearest-neighbour diagonal bonds and onsite perturbations. No excitation sectors or combined symmetry reduction. |
 | `internal_symmetry="auto"` | Check for conserved quantities that [protect a degenerate excitation](sectors.md#when-a-symmetry-protects-a-pair). Local products try commuting charges and then total spin. [Force `"su2"`](sectors.md#distinguishing-two-singlets-from-a-triplet), disable with `"off"` or supply generators. |

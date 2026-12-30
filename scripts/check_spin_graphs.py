@@ -57,7 +57,9 @@ def cases(extended):
         return
     # On an Ising reference all internal H0 bonds count, even if a
     # perturbation never acts on them. Include the external spectators.
-    yield "Neel, frozen neighbours", example("neel_square", 3), "excitation"
+    c = example("neel_square", 3)
+    c["expansion"]["algorithm"] = "clusters"
+    yield "Neel, frozen neighbours", c, "excitation"
     c = example("tfim_square_ordered", 4)
     c["expansion"].update(algorithm="clusters", excitations=True, momenta=[[.17, .28]])
     c["dynamics"] = dict(probes=[Z, y])

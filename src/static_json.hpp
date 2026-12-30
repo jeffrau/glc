@@ -140,6 +140,10 @@ void run_static_json(json &out, const json &j, Limits limits, std::optional<int>
             {"seconds",
              std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()}};
     encode_probe_reuse(data, result);
+    if (j.at("expansion").at("kind") == "ising")
+        data["algorithm"] = limits.abstract_graphs ? "abstract_graphs"
+                            : result.used_sites    ? "sites"
+                                                   : "clusters";
     if (limits.abstract_graphs) {
         data["enumeration_reduction"] = out.contains("inverse_response")
                                             ? "spanning bond subsets of induced graphs"
