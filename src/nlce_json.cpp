@@ -1,3 +1,4 @@
+#include "json_values.hpp"
 #include "nlce_json.hpp"
 #include "glc/symmetry.hpp"
 #include "local_json.hpp"
@@ -271,6 +272,17 @@ json encode(const NLCERequest &r, const NLCEResult &result) {
                 }
             } else {
                 j["label_responses"] = row.label_responses;
+                if (!r.time_pairs.empty()) {
+                    j["time_direct_sums"] = row.time_direct_sums;
+                    j["time_recurrence_sums"] = row.time_recurrence_sums;
+                    j["time_moment_sums"] = row.time_moment_sums;
+                }
+                if (nlce_detail::response_count(r) && !r.charge_sweep) {
+                    j["kubo_direct_sums"] = row.kubo_direct_sums;
+                    j["kubo_regrouped_sums"] = row.kubo_regrouped_sums;
+                    j["kubo_direct_terms"] = row.kubo_direct_terms;
+                    j["kubo_regrouped_terms"] = row.kubo_regrouped_terms;
+                }
                 j["batched_solves"] = row.batched_solves;
                 j["batch_columns"] = row.batch_columns;
                 j["streamed_solves"] = row.streamed_solves;
@@ -352,6 +364,8 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                 "nlce_automorphisms",
                 "nlce_pair_sectors",
                 "nlce_batch_columns",
+                "nlce_time_sum",
+                "nlce_kubo_sum",
                 "nlce_measurement_basis",
                 "nlce_sector_streaming",
                 "nlce_permutations",
@@ -377,7 +391,23 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
         r.measurement_basis = l.at("nlce_measurement_basis").get<bool>();
     }
     r.batch_columns = bound("nlce_batch_columns", 0);
-    limits.max_clusters = bound("max_clusters", limits.max_clusters);
+    const auto time_sum = l.value("nlce_time_sum", json("auto"));
+    const auto kubo_sum = l.value("nlce_kubo_sum", json("auto"));
+    if (time_sum == "direct")
+        r.time_sum = time_summation::direct;
+    else if (time_sum == "recurrence")
+        r.time_sum = time_summation::recurrence;
+    else if (time_sum == "moments")
+        r.time_sum = time_summation::moments;
+    else
+        check(time_sum == "auto", "expected nlce_time_sum auto, direct, recurrence or moments");
+    if (kubo_sum == "direct")
+        r.kubo_sum = kubo_summation::direct;
+    else if (kubo_sum == "regrouped")
+        r.kubo_sum = kubo_summation::regrouped;
+    else
+        check(kubo_sum == "auto", "expected nlce_kubo_sum auto, direct or regrouped");
+    limits.max_clusters = cluster_limit_from_json(l);
     if (l.contains("max_states"))
         limits.max_states = bound("max_states", 0);
     limits.max_dense_workspace_bytes =
@@ -599,6 +629,10 @@ json nlce_json(const json &input, int override_order, Progress progress, const c
                                          {"betas_per_shift", r.betas.size()},
                                          {"method", "conserved_labels"}};
     out["plan"]["dense_solver_request"] = dense;
+    if (!r.time_pairs.empty())
+        out["plan"]["time_sum_request"] = time_sum;
+    if (!state && !r.ground_state && nlce_detail::response_count(r) && !r.charge_sweep)
+        out["plan"]["kubo_sum_request"] = kubo_sum;
     out["plan"]["cuda_built"] = has_nlce_cuda();
     out["plan"]["cuda_min_dimension"] = nlce_detail::cuda_threshold(r, false);
     out["plan"]["cuda_vector_min_dimension"] = nlce_detail::cuda_threshold(r, true);

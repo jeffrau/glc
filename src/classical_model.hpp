@@ -1,4 +1,5 @@
 #pragma once
+#include "json_values.hpp"
 #include "classical.hpp"
 #include "glc/symmetry.hpp"
 #include "classical_series.hpp"
@@ -357,7 +358,7 @@ struct Settings {
                 v = natural(l.at(k), std::numeric_limits<std::decay_t<decltype(v)>>::max(), k);
         };
         set(limits.threads, "threads");
-        set(limits.max_clusters, "max_clusters");
+        limits.max_clusters = cluster_limit_from_json(l);
         set(limits.kernel_cache_bytes, "kernel_cache_bytes");
         set(limits.max_dense_workspace_bytes, "max_local_workspace_bytes");
         set(limits.max_support_workspace_bytes, "max_support_workspace_bytes");

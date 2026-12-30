@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "glc/local_clusters.hpp"
 #include "abstract_pairs.hpp"
 #include "coupled.hpp"
@@ -911,6 +912,8 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
         return unit;
     };
     std::map<Cluster, Weight> previous;
+    glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+    storage.clusters(clusters);
     Hops correction;
     auto reduce = [&](const Cluster &c, Weight w) {
         const auto before = clean_thermal ? w.scalar.c : std::vector<Real>{};
@@ -1093,6 +1096,17 @@ LocalResult local_expansion(OperatorModel input, std::size_t n, const LocalReque
         if (!c.empty() && c.size() < out.support_limit) {
             if (limits.high_field_graphs)
                 w.pack_hopping();
+            storage.key(previous, c);
+            storage.payload(w.scalar);
+            storage.payload(w.expectation);
+            storage.payload(w.hopping);
+            storage.payload(w.interaction);
+            storage.payload(w.marked);
+            storage.take(1, w.marked_pairs.bytes());
+            storage.payload(w.coupled.single);
+            storage.payload(w.coupled.conversion);
+            storage.payload(w.singles);
+            storage.payload(w.pairs);
             previous.emplace(c, std::move(w));
         }
     };

@@ -639,6 +639,8 @@ Result solve(OperatorModel input, const Request &r, Progress progress) {
     charge((n + 1) * nt * sizeof(Jet) * 3);
     for (auto &c : clusters) {
         auto sites = cluster_sites(graph, c);
+        if (jobs.size() >= std::size_t(std::numeric_limits<int>::max()))
+            throw std::length_error("strong coupling job index exceeds addressable range");
         int index = jobs.size();
         auto key = keys.end();
         if (limits.high_field_graphs) {

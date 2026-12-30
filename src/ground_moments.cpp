@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "ground_moments.hpp"
 #include "compensated_sum.hpp"
 #include "ground_clusters.hpp"
@@ -528,6 +529,8 @@ struct Driver : GroundClusters {
         if (marked)
             std::erase_if(clusters, [&](auto &c) { return !markers(c); });
         std::map<Cluster, Weight> previous;
+        glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+        storage.clusters(clusters);
         auto publish = [&](const Weight &w) {
             out.solves += w.states != 0;
             out.compact += w.compact;
@@ -581,8 +584,12 @@ struct Driver : GroundClusters {
                 out.workers = std::max(out.workers, workers);
                 reduce(c, w);
                 publish(w);
-                if (c.size() < clusters.back().size())
+                if (c.size() < clusters.back().size()) {
+                    storage.key(previous, c);
+                    storage.payload(w.means);
+                    storage.payload(w.pairs);
                     previous.emplace(c, std::move(w));
+                }
             });
         out.workspace = workspace.peak();
         return std::move(out);

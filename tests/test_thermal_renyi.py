@@ -132,7 +132,8 @@ def test_connected_three_site_cell_with_fields(arithmetic):
 @pytest.mark.parametrize("arithmetic", MODES)
 @pytest.mark.parametrize("planes", [[X], [X, Y], [([1, 1], .5), ([1, -1], .5)]])
 def test_rectangles_vs_all_interaction_supports(arithmetic, planes):
-    c = glc.high_temperature(square(reverse=True), order=4, arithmetic=arithmetic)
+    c = glc.high_temperature(square(reverse=True), order=4, arithmetic=arithmetic,
+                             limits={"max_clusters": None})
     r = mi(c, planes=planes, indices=[4, 2, 3])
     s = mi(c, planes=planes, indices=r.indices, method="clusters",
            threads=2 if glc.has_openmp else 1)

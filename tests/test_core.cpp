@@ -823,6 +823,8 @@ static void shared_enumeration() {
     auto serial = enumerate_clusters(p, 7, baseline, [&](auto n, auto k) {
         reference.emplace_back(n, k);
     }, false, false, nullptr, {}, {.stats = &original});
+    near(!baseline.max_clusters && original.inventory_peak_bytes > 0, 1, 0,
+         "count optional and measured inventory");
     for (bool defer : {false, true}) {
         Limits l;
 #ifdef GLC_HAVE_OPENMP
@@ -841,7 +843,19 @@ static void shared_enumeration() {
 #ifdef GLC_HAVE_OPENMP
         near(data.workers > 1, 1, 0, "parallel frontier reached");
 #endif
-        --l.max_clusters;
+        auto by_memory = l;
+        by_memory.max_clusters.reset();
+        by_memory.max_support_workspace_bytes = data.inventory_peak_bytes;
+        near(enumerate_clusters(p, 7, by_memory) == serial, 1, 0, "inclusive inventory budget");
+        --by_memory.max_support_workspace_bytes;
+        bool exhausted = false;
+        try {
+            enumerate_clusters(p, 7, by_memory);
+        } catch (const std::length_error &e) {
+            exhausted = std::string(e.what()).find("max_support_workspace_bytes") != std::string::npos;
+        }
+        near(exhausted, 1, 0, "shared byte limit before publication");
+        l.max_clusters = serial.size() - 1;
         bool capped = false;
         try {
             enumerate_clusters(p, 7, l);

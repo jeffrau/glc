@@ -170,7 +170,7 @@ json renormalized(const json &input, const Settings &cfg, PreparedSpins<T> &mode
     bool bipartite = geo.bipartite();
     blocks::Factorials factorial;
     blocks::Catalogue graphs(model.links.empty() ? 0 : cfg.order, bipartite,
-                             cfg.limits.max_clusters, support, progress, cfg.limits.threads);
+                             cfg.limits.cluster_limit(), support, progress, cfg.limits.threads);
     json phases = {{"generation", seconds(tick)}};
     tick = Clock::now();
     blocks::Walks walks(geo, cfg.order, support);

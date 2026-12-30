@@ -171,8 +171,8 @@ with GMP.
   `max_support_workspace_bytes` and `max_local_workspace_bytes`.
   The first memory estimate covers topology, placements and polynomials,
   the second covers series arithmetic. Allow extra memory for allocator
-  overhead and variable-length numbers. The default block limit is
-  100,000. Raise it explicitly for large calculations. The input order
+  overhead and variable-length numbers. Omit `max_clusters` for
+  automatic memory checks alone, or set a positive block count. The input order
   limit of 32 does not predict a practical order. Checked 64-bit graph
   and walk counts can also limit the run.
 - For floating and quad inputs the vertex recurrence uses 192 binary
@@ -529,9 +529,8 @@ The equal-time calculation counts placements of the two operators as
 well as interaction graphs. Inspect `r["static_calculation"]["classical"]`
 for their counts, workspace estimates and phase timings. The order-eight
 square Ising example with one equal-time spin component needs 125,752
-marked supports, exceeding the default cluster limit. For that run pass
-`limits={"max_clusters": 350000}` to `glc.high_temperature`. This limit
-also covers intermediate graphs during enumeration.
+marked supports. No count override is necessary. If you set
+`max_clusters`, allow for intermediate graphs during enumeration too.
 
 Frequency moments, dynamics and zero-temperature calculations remain
 outside the classical interface.

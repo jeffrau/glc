@@ -1,4 +1,5 @@
 #include "thermal_cumulants.hpp"
+#include "inventory_budget.hpp"
 #include "colored_graph.hpp"
 #include "compensated_sum.hpp"
 #include "cumulant_tree.hpp"
@@ -376,9 +377,7 @@ Cumulants thermal_cumulants(const Model &m, int N, const std::vector<Observable>
     gen.site_clusters = true;
     gen.selection_rules = false;
     std::size_t cap = limits.max_support_workspace_bytes - storage;
-    gen.max_clusters = std::min(gen.max_clusters, cap / (160 + (N + 1) * sizeof(Instance)));
-    if (!gen.max_clusters)
-        throw std::length_error("cumulant inventory exceeds max_support_workspace_bytes");
+    gen.max_support_workspace_bytes = cap;
     auto clusters = enumerate_clusters(inventory, N + 1, gen, progress, true);
     Cumulants result;
     result.clusters = clusters.size();
@@ -388,7 +387,10 @@ Cumulants thermal_cumulants(const Model &m, int N, const std::vector<Observable>
     GraphMap ids;
     const std::size_t width = 1 + ops.size() * orders.size();
     std::vector<int> begin{0};
-    std::size_t pos = 0, charged = clusters.size() * (64 + (N + 1) * sizeof(Instance));
+    std::size_t pos = 0;
+    detail::inventory_budget budget{cap};
+    budget.clusters(clusters);
+    const auto packed = cap - budget.remaining;
     for (int n = 1; n <= N + 1; n++) {
         std::size_t first = pos;
         while (pos < clusters.size() && int(clusters[pos].size()) == n)
@@ -405,11 +407,10 @@ Cumulants thermal_cumulants(const Model &m, int N, const std::vector<Observable>
             for (std::size_t j = 0; j < keys.size(); ++j) {
                 auto [it, fresh] = ids.try_emplace(std::move(keys[j]), jobs.size());
                 if (fresh) {
-                    charged +=
-                        512 + 48 * n + 12 * n * n + (sizeof(Row) + (N + 1) * sizeof(Real)) * width;
-                    if (charged > cap)
-                        throw std::length_error(
-                            "cumulant graphs exceed max_support_workspace_bytes");
+                    if (jobs.size() >= std::size_t(std::numeric_limits<int>::max()))
+                        throw std::length_error("cumulant graph index exceeds addressable range");
+                    budget.take(1, 512 + 48 * n + 12 * n * n);
+                    budget.take(width, sizeof(Row) + (N + 1) * sizeof(Real));
                     jobs.emplace_back().graph = colors.graph(clusters[i + j]);
                     if (!limits.thermal_graphs)
                         jobs.back().placement = clusters[i + j];
@@ -421,8 +422,8 @@ Cumulants thermal_cumulants(const Model &m, int N, const std::vector<Observable>
         begin.push_back(jobs.size());
     }
     result.graphs = jobs.size();
-    clusters.clear();
-    clusters.shrink_to_fit();
+    std::vector<Cluster>().swap(clusters);
+    budget.remaining += packed;
     result.enumeration_seconds = seconds_since(start);
     start = Clock::now();
     Table sum(width, Row(N + 1)), error = sum;
@@ -458,7 +459,7 @@ Cumulants thermal_cumulants(const Model &m, int N, const std::vector<Observable>
         }
     }
     if (trees && begin[N] < int(jobs.size())) {
-        cumulant_detail::Trees top(N, K, colors.tensors, cap - charged,
+        cumulant_detail::Trees top(N, K, colors.tensors, budget.remaining,
                                    limits.dense_bytes_per_worker());
         for (int i = begin[N]; i < int(jobs.size()); ++i)
             top.insert(jobs[i].graph, jobs[i].multiplicity);

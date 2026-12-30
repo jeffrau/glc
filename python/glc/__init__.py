@@ -151,7 +151,9 @@ def _exact_mapping(value):
         if not value.is_finite():
             raise ValueError("exact input requires finite decimals")
         return str(value)
-    if isinstance(value, Integral) and abs(int(value)) >= 2**63:
+    # JSON uses signed and unsigned 64-bit integers. Keep representable
+    # counts numeric, including a full-width unsigned resource limit.
+    if isinstance(value, Integral) and not -(2**63) <= int(value) < 2**64:
         return str(Decimal(int(value)))
     if hasattr(value, "tolist"):
         item = value.tolist()

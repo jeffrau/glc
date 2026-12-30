@@ -865,7 +865,9 @@ struct Planner {
         Box b{1, 1, 1};
         auto visit = [&](auto &&self, int k) -> void {
             if (k == m.dim) {
-                check(list.size() < r.limits.max_clusters, "boxes exceed max_clusters");
+                check(list.size() < r.limits.cluster_limit(), "boxes exceed max_clusters");
+                // Account for the sorted list, its growth and the lookup map.
+                reserve(3 * sizeof(decltype(list)::value_type) + 64 + sizeof(Box));
                 list.emplace_back(int(grade(b)), b);
                 return;
             }
@@ -916,6 +918,7 @@ struct Planner {
                 image);
             index[x] = id;
         }
+        retained -= list.size() * (3 * sizeof(decltype(list)::value_type) + 64 + sizeof(Box));
         if (progress)
             for (auto &row : out.orders)
                 if (row.translated)
@@ -960,9 +963,21 @@ struct Planner {
             auto orbits = sym.operations.size() > 1 ? &sym : nullptr;
             EnumerationStats stats;
             std::vector<Cluster> clusters;
-            if (r.order && !g.terms.empty())
-                clusters =
-                    enumerate_connected_supports(g, r.order, r.limits, progress, stats, orbits);
+            if (r.order && !g.terms.empty()) {
+                Limits growth = r.limits;
+                growth.max_support_workspace_bytes -= retained;
+                clusters = enumerate_connected_supports(g, r.order, growth, progress, stats, orbits);
+            }
+            // Both the packed supports and any expanded image keys coexist
+            // with the plan until all proper subclusters have been located.
+            Size transient = 0;
+            auto temporary = [&](Size bytes) {
+                reserve(bytes);
+                transient += bytes;
+            };
+            temporary(product(clusters.capacity(), sizeof(Cluster)));
+            for (auto &c : clusters)
+                temporary(plus(16, product(c.capacity(), sizeof(Instance))));
             std::map<Cluster, Size> index;
             for (auto &c : clusters) {
                 std::map<Cluster, Image> images;
@@ -1012,9 +1027,11 @@ struct Planner {
                             }
                         },
                         mapping);
+                    temporary(plus(96, product(image.size(), sizeof(Instance))));
                     index.emplace(image, id);
                 }
             }
+            retained -= transient;
         }
         weights.clear();
         out.factored_operators = m.factored;
@@ -1129,6 +1146,13 @@ struct Planner {
                 s.projected += job.projected;
                 s.label_solves += job.labels;
                 s.label_responses += job.label_responses;
+                s.time_direct_sums += job.time_direct_sums;
+                s.time_recurrence_sums += job.time_recurrence_sums;
+                s.time_moment_sums += job.time_moment_sums;
+                s.kubo_direct_sums += job.kubo_direct_sums;
+                s.kubo_regrouped_sums += job.kubo_regrouped_sums;
+                s.kubo_direct_terms += job.kubo_direct_terms;
+                s.kubo_regrouped_terms += job.kubo_regrouped_terms;
                 s.batched_solves += job.batch_columns && job.batch_columns < job.h.size;
                 s.batch_columns = std::max(s.batch_columns, job.batch_columns);
                 s.streamed_solves += job.stream_block != 0;
@@ -1172,6 +1196,11 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
                             Progress progress) {
     check(!state || (!r.spatial && !r.weight_reuse && !response_count(r) && r.correlations.empty()),
           "state measurements require translated placements and no thermal responses");
+    check(r.time_sum == time_summation::automatic || !r.time_pairs.empty(),
+          "nlce_time_sum requires equilibrium time correlations");
+    check(r.kubo_sum == kubo_summation::automatic ||
+              (!state && !r.ground_state && response_count(r) && !r.charge_sweep),
+          "nlce_kubo_sum requires thermal susceptibilities without a charge sweep");
     if (!r.times.empty() || !r.time_probes.empty() || !r.time_pairs.empty()) {
         check(!state && !r.ground_state && r.betas.size() == 1,
               "time correlations require one equilibrium inverse temperature");
@@ -1200,7 +1229,7 @@ NLCEResult nlce_detail::run(const OperatorModel &model, const NLCERequest &r, St
                       (kind == Kind::rectangles && r.scheme.ordering == Order::arithmetic);
     check(r.order >= (zero ? 0 : 1) && r.order <= int(std::numeric_limits<int>::max() / 1024) &&
               product(Size(r.order) + 1, sizeof(NLCEOrder)) <= r.limits.max_support_workspace_bytes,
-          "invalid or unaffordable order");
+          "invalid order or order table exceeds max_support_workspace_bytes");
     check(kind == Kind::units ? !r.scheme.units.empty()
                               : (r.scheme.units.empty() && !r.scheme.remaining_bonds),
           "invalid scheme units");

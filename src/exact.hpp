@@ -26,7 +26,7 @@ struct Plan {
     Limits limits;
     bool excitations = false, thermal = false, source = false, transverse = false, direct = false,
          force_gmp = false;
-    size_t order = 0, workspace_bytes = size_t(2) << 30, retained_bytes = size_t(8) << 30;
+    size_t order = 0, workspace_bytes = size_t(2) << 30, retained_bytes = Limits::default_workspace_bytes;
     size_t field_order = 2;
     Q energy, probe;
     std::vector<XYZ> momenta;

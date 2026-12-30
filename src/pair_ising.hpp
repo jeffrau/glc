@@ -2,6 +2,7 @@
 #include "coupled.hpp"
 #include "glc/pairs.hpp"
 #include "glc/timing.hpp"
+#include "inventory_budget.hpp"
 #include "ising_boundary_cache.hpp"
 #include "pair_jobs.hpp"
 #include "pair_target.hpp"
@@ -349,7 +350,8 @@ class IsingWeights {
     }
 
     void reduce(const Cluster &cluster, const std::vector<Site> &sites, const FinitePair &base,
-                Hops h, Interactions w, std::optional<CoupledKernels> joint) {
+                Hops h, Interactions w, std::optional<CoupledKernels> joint,
+                glc::detail::inventory_budget &storage) {
         {
             ScopedTiming timing(out.ground.phase_seconds, "ising_frozen_boundary");
             boundary(cluster, sites, base, h, w, joint ? &*joint : nullptr);
@@ -430,9 +432,18 @@ class IsingWeights {
         out.ground.energy = out.ground.energy + vacuum;
         merge(out.ground.hopping, h, 1, cluster.size());
         merge(out.pairs.coefficients, w, 1, cluster.size());
-        if (cluster.size() < order)
+        if (cluster.size() < order) {
+            storage.key(previous, cluster);
+            storage.payload(vacuum);
+            storage.payload(h);
+            storage.payload(w);
+            if (joint) {
+                storage.payload(joint->single);
+                storage.payload(joint->conversion);
+            }
             previous.emplace(
                 cluster, Weight{std::move(vacuum), std::move(h), std::move(w), std::move(joint)});
+        }
     }
 };
 } // namespace glc::pair_detail

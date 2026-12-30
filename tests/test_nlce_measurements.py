@@ -806,6 +806,13 @@ def test_spin_space_images(anti, scheme, n, mode):
     group = dict(action="spin_space", antiunitary=anti, require_reduction=True)
     r = calc(group).run(threads=2 if glc.has_openmp else 1)
     if mode != "energy":
+        if mode in ("time", "thermal"):
+            options = ({"nlce_time_sum": "moments"} if mode == "time" else
+                       {"nlce_kubo_sum": "regrouped"})
+            fast = calc(group, nlce_measurement_basis=True, **options).run(threads=1)
+            count = "time_moment_sums" if mode == "time" else "kubo_regrouped_terms"
+            assert any(row[count] for row in fast.plan.orders)
+            same_increments(fast, ref)
         forced = calc(group, nlce_measurement_basis=True).run()
         assert any(row.get("measurement_basis_solves") for row in forced.plan.orders)
         same_increments(forced, ref)

@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "renyi.hpp"
 #include "compensated_sum.hpp"
 #include "ground_clusters.hpp"
@@ -339,6 +340,8 @@ struct RenyiDriver : GroundClusters {
             result.pruned_bridges = local_detail::prune_bridges(clusters, graph, n, false);
         result.clusters = clusters.size();
         std::map<Cluster, std::vector<Series>> previous;
+        glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+        storage.clusters(clusters);
         auto reduce = [&](const Cluster &c, Weight &w, int workers) {
             result.workers = std::max(result.workers, workers);
             if (!w.masks)
@@ -372,8 +375,11 @@ struct RenyiDriver : GroundClusters {
                         detail::add_compensated(result.values[j].c[k], error[j].c[k], x);
                 }
             }
-            if (c.size() < clusters.back().size())
+            if (c.size() < clusters.back().size()) {
+                storage.key(previous, c);
+                storage.payload(w.value);
                 previous.emplace(c, std::move(w.value));
+            }
         };
         if (!spin && limits.selection_rules)
             grouped(clusters, reduce);

@@ -369,10 +369,6 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
     // The live support includes the sorted cluster, reverse lookup and the
     // level queue. Account independently for the graph cache and weights.
     Space support{limits.max_support_workspace_bytes};
-    const auto bytes = 384 + 3 * sizeof(Instance) * depth;
-    auto cap = support.limit / bytes;
-    bool budget = cap < limits.max_clusters;
-    limits.max_clusters = std::min(limits.max_clusters, cap);
     EnumerationStats stats;
     auto allowed = [&](const Cluster &c) {
         if (!markers.legs)
@@ -395,14 +391,18 @@ LinkedStats linked(const Settings &cfg, PreparedSpins<T> &m, const SeriesRing<T>
     try {
         clusters = enumerate_supports(m.geo, depth, limits, progress, allowed, stats,
                                       markers.legs != 0, orbits);
-        if (markers.legs)
-            std::erase_if(clusters, [&](const Cluster &c) { return c.back().term < marker_start; });
-    } catch (const std::runtime_error &e) {
-        if (budget && std::string(e.what()).find("max_clusters") != std::string::npos)
-            throw std::runtime_error("classical enumeration exceeds max_support_workspace_bytes");
-        throw;
+    } catch (const std::length_error &e) {
+        // Keep the classical workspace error type for Python callers.
+        throw std::runtime_error(e.what());
     }
-    support.keep(clusters.size(), bytes, "support inventory");
+    if (markers.legs)
+        std::erase_if(clusters, [&](const Cluster &c) { return c.back().term < marker_start; });
+    // The packed vector can retain slots removed by the marker filter.
+    // Reverse lookup keys use the actual support lengths at each level.
+    support.keep(clusters.capacity(), sizeof(Cluster), "support inventory");
+    support.keep(clusters.size(), 384 - sizeof(Cluster), "support inventory");
+    for (const auto &c : clusters)
+        support.keep(c.size(), 3 * sizeof(Instance), "support inventory");
     auto enumeration = seconds(start);
     start = Clock::now();
     const Groups groups(clusters, depth, colors, limits, support, markers.legs != 0, orbits);

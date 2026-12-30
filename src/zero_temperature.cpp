@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "affine_observable.hpp"
 #include "bloch_operator.hpp"
 #include "compensated_sum.hpp"
@@ -1289,6 +1290,20 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
         orbits && std::none_of(p.diagonal_links.begin(), p.diagonal_links.end(),
                                [](bool link) { return link; });
     std::map<Cluster, const StoredWeight> weights;
+    glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+    storage.clusters(clusters);
+    auto retain = [&](const Cluster &c, StoredWeight w) {
+        storage.key(weights, c);
+        if (auto *owner = std::get_if<GroundWeight>(&w)) {
+            storage.payload(owner->energy);
+            storage.payload(owner->observable);
+            storage.payload(owner->hopping);
+            storage.payload(owner->sites);
+            storage.payload(owner->transitions);
+        } else
+            storage.payload(std::get<GroundImage>(w).sites);
+        weights.emplace(c, std::move(w));
+    };
     for (std::size_t cluster_index = 0; cluster_index < clusters.size(); ++cluster_index) {
         if (parallel_ground && cluster_index == ground_batch_end)
             prepare_ground_batch(cluster_index);
@@ -1300,7 +1315,7 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                 result.clusters_pruned += count;
                 ++result.cluster_orbits_pruned;
             } else {
-                weights.emplace(c, GroundWeight{Series(order), Series(order), {}, {}, {}});
+                retain(c, GroundWeight{Series(order), Series(order), {}, {}, {}});
                 ++result.clusters_pruned;
             }
             continue;
@@ -1323,10 +1338,10 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                 if (!original.hopping.empty() &&
                     same_response(original.hopping, w.hopping, mapping) &&
                     same_response(original.transitions, w.transitions, mapping)) {
-                    weights.emplace(c, GroundImage{original, std::move(transformed)});
+                    retain(c, GroundImage{original, std::move(transformed)});
                     ++result.shared_response_weights;
                 } else {
-                    weights.emplace(c, std::move(w));
+                    retain(c, std::move(w));
                 }
                 ++result.symmetry.clusters_reused;
                 continue;
@@ -1580,7 +1595,7 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
         } else {
             accumulate({w, w.sites});
         }
-        weights.emplace(c, std::move(w));
+        retain(c, std::move(w));
     }
     result.cache = ground_cache.stats + excitation_cache.stats;
     symmetry_detail::reused(limits, "ground", result.symmetry.clusters_reused);

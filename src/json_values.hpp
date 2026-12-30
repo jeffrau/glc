@@ -12,11 +12,24 @@ inline void override_site_field(Atom &a, const Vec3 &field, const Vec3 &uniform,
         a.onsite -= h[k] * axes[k];
 }
 using json = Json;
+inline std::optional<std::size_t> cluster_limit_from_json(const Json &limits) {
+    auto it = limits.find("max_clusters");
+    if (it == limits.end() || it->is_null())
+        return std::nullopt;
+    if (!it->is_number_integer() || (!it->is_number_unsigned() && it->get<std::int64_t>() < 0) ||
+        !it->get<std::uint64_t>() ||
+        it->get<std::uint64_t>() > std::numeric_limits<std::size_t>::max())
+        throw std::invalid_argument("max_clusters must be a positive integer or null");
+    return it->get<std::size_t>();
+}
 inline json encode_enumeration(const EnumerationStats &s) {
-    return {{"worker_threads", s.workers},
-            {"candidate_extensions", s.candidates},
-            {"accepted_extensions", s.accepted},
-            {"deferred_onsite_sources", s.deferred_sources}};
+    json out = {{"worker_threads", s.workers},
+                {"candidate_extensions", s.candidates},
+                {"accepted_extensions", s.accepted},
+                {"deferred_onsite_sources", s.deferred_sources}};
+    if (s.inventory_peak_bytes)
+        out["inventory_peak_bytes"] = s.inventory_peak_bytes;
+    return out;
 }
 inline Vec3 vec(const json &j) {
     if (!j.is_array() || j.empty() || j.size() > 3)

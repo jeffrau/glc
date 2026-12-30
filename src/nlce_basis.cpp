@@ -264,6 +264,8 @@ Size prepare(Job &job, const NLCERequest &r, const FiniteSolver &solver, NLCEOrd
     u.limits = r.limits;
     u.betas = r.betas;
     u.times = r.times;
+    u.time_sum = r.time_sum;
+    u.kubo_sum = r.kubo_sum;
     u.ground_state = r.ground_state;
     u.automorphisms = r.automorphisms;
     u.pair_sectors = r.pair_sectors;

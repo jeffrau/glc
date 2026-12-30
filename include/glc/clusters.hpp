@@ -23,7 +23,12 @@ struct SymmetryRequest;
 struct Limits {
     // A basis count is distinct from the cost of a dense block.
     std::optional<std::size_t> max_states;
-    std::size_t max_clusters = 100000;
+    // An optional work limit, independent of inventory memory. The
+    // effective count is for comparisons only, never an allocation size.
+    std::optional<std::size_t> max_clusters;
+    std::size_t cluster_limit() const {
+        return max_clusters.value_or(std::numeric_limits<std::size_t>::max());
+    }
     std::size_t kernel_cache_bytes = 64 * 1024 * 1024;
     bool selection_rules = true;
     bool sector_blocks = true;
@@ -97,7 +102,9 @@ struct Limits {
     bool thermal_connected_subsets = true;
     // Aggregate spin thermal / unitary workspace estimate. The JSON option
     // max_local_workspace_bytes also controls local and static requests.
-    static constexpr std::size_t default_workspace_bytes = std::size_t(8) << 30;
+    // Saturate on narrow targets instead of wrapping the default to zero.
+    static constexpr std::size_t default_workspace_bytes =
+        std::min<unsigned long long>(8ULL << 30, std::numeric_limits<std::size_t>::max());
     std::size_t max_dense_workspace_bytes = default_workspace_bytes;
     // State discovery, direct indices and sparse assembly have distinct
     // lifetimes and costs from dense powers and wave histories.
@@ -124,6 +131,7 @@ struct EnumerationStats {
     std::size_t candidates = 0, accepted = 0;
     int workers = 1;
     bool deferred_sources = false;
+    std::size_t inventory_peak_bytes = 0;
 };
 struct EnumerationOptions {
     // A user filter is serial unless the caller certifies concurrent invocations.

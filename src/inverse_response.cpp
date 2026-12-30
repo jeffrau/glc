@@ -337,7 +337,7 @@ std::vector<Support> supports(const CompiledModel &m, const Channel &channel, in
         auto key = describe(c, nullptr);
         auto [it, fresh] = index.try_emplace(key, jobs.size());
         if (fresh) {
-            if (jobs.size() >= limits.max_clusters)
+            if (jobs.size() >= limits.cluster_limit())
                 throw std::length_error("inverse_response exceeds max_clusters");
             debit(512 + key.size() * sizeof(int) + c.size() * 96);
             auto &job = jobs.emplace_back();
@@ -691,7 +691,7 @@ InverseResult inverse_response(const CompiledModel &m, int n, const StaticReques
     auto jobs = supports(m, channel, n, req, progress, r);
     std::map<int, Basis> bases;
     std::int64_t singleton = 1;
-    stats.workers = std::max(1, std::min(int(jobs.size()), limits.threads));
+    stats.workers = std::max(1, int(std::min<std::size_t>(jobs.size(), limits.threads)));
     // The pole is solved order by order on the whole lattice. All histories
     // coexist, with one shared product index per size. Charge the aggregate.
     for (auto &job : jobs) {

@@ -366,12 +366,24 @@ print(diagnose({}))
 | Limit | Meaning and first check |
 |---|---|
 | `max_states` | Optional cap on each support. Here 32 excludes a needed 64-state basis. Omit the key for no count cap. Zero is invalid. |
-| `max_clusters` | Bound on the inventory counted by the algorithm. Check `cluster_limit_counts`. The default is 100,000. More memory per worker does not change this limit. |
-| `max_support_workspace_bytes` | Budget for support discovery, product indices and selected sparse allocations. The default is 8 GiB divided by requested workers on numerical routes. Try fewer workers before raising it. |
+| `max_clusters` | Optional positive integer cap on the inventory counted by the algorithm. Omit it or use Python `None` (JSON `null`) for no count cap. Check `cluster_limit_counts`. |
+| `max_support_workspace_bytes` | Default 8 GiB. Shared inventories use the aggregate budget. Concurrent local index and sparse workspaces use per-worker shares where applicable. |
 | `max_local_workspace_bytes` | Default 8 GiB. Dense thermal measurements divide this total once across the requested workers. At 32 workers each gets 256 MiB for spatial susceptibility, frequency moments or Fisher information. Local-product wave histories share a batch allowance. |
 | `max_local_dimension` | Dimension of one input block. The local default is 4096. Check the grouping before raising it. |
 | `max_pair_workspace_bytes` | Pair batch target. The automatic target is 8 GiB and can schedule a larger job alone. An explicit limit also constrains a single job. |
 | `exact_workspace_bytes` and `exact_retained_bytes` | Separate rational budgets for concurrent work and required retained data. Defaults are 2 GiB and 8 GiB respectively. |
+
+For example, `limits={"max_clusters": 100_000}` restores the earlier
+count limit. To budget a shared inventory by memory alone, use
+`limits={"max_support_workspace_bytes": 2 << 30}` for 2 GiB. A large
+explicit count never overrides a byte limit. A small cluster can still
+be expensive to solve, so use a count limit when bounding the number of
+jobs also matters.
+
+On routes using the shared enumerator,
+`r["enumeration"]["inventory_peak_bytes"]` estimates the largest
+inventory during growth when reported. Later storage for linked
+weights and measurement data can require more space.
 
 A support can hit an integer indexing limit even with no state cap.
 The solver checks estimates for specific allocations. The process
@@ -417,9 +429,11 @@ product index, every basis configuration can require an address even
 if only a handful of amplitudes are nonzero. A compact tuple map can
 still work if the smaller row indices fit.
 
-The support and dense spin budgets are each divided by the requested
-worker count. At 16 workers the default is 512 MiB per worker for
-each, even when some workers are idle. Compact local discovery uses
+For shared cluster growth, the full support budget is available to
+the inventory, including temporary worker storage. For independent
+finite spin kernels the support and dense budgets are each divided by
+the requested worker count. At 16 workers the default is 512 MiB per
+worker for each, even when some workers are idle. Compact local discovery uses
 at most one eighth of the worker's support budget and at most 128 MiB
 for an optional direct lookup. Larger products use a tuple map.
 Discovery checks each new row. Sparse matrices must also fit their

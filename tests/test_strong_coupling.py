@@ -437,6 +437,14 @@ def test_grid_and_round_trip(tmp_path):
         glc.Result.load(path)
 
 
+def test_optional_cluster_count():
+    m, blocks = dimers(False)
+    opts = dict(order=3, betas=[.25, 2.], blocks=blocks)
+    reference = strong(m, **opts).run()
+    for cap in (None, 1000):
+        same(strong(m, limits={"max_clusters": cap}, **opts).run(), reference)
+
+
 def test_refusals():
     m, blocks = dimers(False)
     for options in [{}, {"betas": []}, {"betas": [-1]}, {"temperatures": [0]},

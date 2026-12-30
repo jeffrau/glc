@@ -216,3 +216,63 @@ def test_local_vacuum_budget_and_middle_edge():
         r = glc.local_product(m, order=3, limits=dict(matrix_free_vacuum=enabled)).run()
         assert bool(r["matrix_free_vacuum_solves"]) is enabled
         assert r.energy_per_cell.coefficients == pytest.approx(ref)
+
+
+def _inventory(route, limits):
+    if route in ("rational", "exact_graphs") and not glc.has_exact:
+        pytest.skip("requires exact arithmetic")
+    if route == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+    m = glc.model()
+    classical = route in ("classical", "renormalized")
+    a = m.add_spin(glc.classical_spin(3) if classical else .5)
+    m.add_exchange(a, a, [1], 1)
+    if route == "nlce":
+        return glc.nlce(m, order=3, betas=[0, 1], limits=limits).run(threads=1)["increments"]
+    kw = {"graphs": dict(algorithm="abstract_graphs"),
+          "exact_graphs": dict(algorithm="abstract_graphs", arithmetic="rational"),
+          "local": dict(backend="local"), "rational": dict(arithmetic="rational"),
+          "classical": dict(algorithm="clusters"), "renormalized": dict(algorithm="renormalized"),
+          "quad": dict(arithmetic="quad")}.get(route, {})
+    c = glc.high_temperature(m, order=4, limits=limits, **kw)
+    return c.run(threads=1)["series"]
+
+
+@pytest.mark.parametrize("route", ["spin", "graphs", "exact_graphs", "local", "classical",
+                                  "renormalized", "nlce", "quad", "rational"])
+def test_cluster_count_independent_of_memory(route):
+    baseline = _inventory(route, {})
+    assert _inventory(route, {"max_clusters": None}) == baseline
+    largest = (1 << (8 * ctypes.sizeof(ctypes.c_size_t))) - 1
+    assert _inventory(route, {"max_clusters": largest}) == baseline
+    with pytest.raises(ValueError, match="max_clusters"):
+        _inventory(route, {"max_clusters": largest + 1})
+    with pytest.raises((ValueError, RuntimeError), match="max_clusters"):
+        _inventory(route, {"max_clusters": 1})
+    with pytest.raises((ValueError, RuntimeError), match="max_support_workspace_bytes|workspace budget"):
+        _inventory(route, {"max_clusters": 10**9, "max_support_workspace_bytes": 1})
+
+
+@pytest.mark.parametrize("bad", [True, False, 0, -1, 1.5, "500000"])
+def test_invalid_cluster_limit(bad):
+    with pytest.raises(ValueError, match="max_clusters"):
+        _inventory("spin", {"max_clusters": bad})
+
+
+def test_default_inventory_past_old_cutoff():
+    # Use translations only, so the count is independent of spglib.
+    identity = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+    request = dict(model=dict(dimension=2, sites=[dict(twice_spin=1)],
+                              bonds=[dict(a=0, b=0, delta=d, J=identity)
+                                     for d in ([1, 0], [0, 1], [1, -1])]),
+                   expansion=dict(kind="high_temperature", order=8),
+                   observable=dict(kind="spin", direction=[0, 0, 1], weights=[1]),
+                   symmetry=dict(enabled=False))
+    r = glc.run(dict(request, limits=dict(threads=1)))
+    assert r["cluster_count"] == 130252
+    assert 0 < r["enumeration"]["inventory_peak_bytes"] < 64 << 20
+    assert "max_clusters" not in r["input"]["limits"]
+    with pytest.raises(RuntimeError, match="max_clusters"):
+        glc.run(dict(request, limits=dict(max_clusters=100000, threads=1)))
+    limits = dict(threads=4 if glc.has_openmp else 1, max_clusters=r["cluster_count"])
+    assert glc.run(dict(request, limits=limits))["series"] == r["series"]

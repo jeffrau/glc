@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "glc/static_response.hpp"
 #include "compensated_sum.hpp"
 #include "ground_moments.hpp"
@@ -888,6 +889,8 @@ struct Driver {
         if (symmetry.operations.size() > 1)
             symmetry_detail::collate_orbits(graph, symmetry, clusters, limits.symmetry->max_bytes);
         std::map<Cluster, Weight> previous;
+        glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+        storage.clusters(clusters);
         std::optional<LocalGraphs> graphs;
         if (joint && limits.high_field_graphs && limits.kernel_cache_bytes)
             graphs.emplace(*local);
@@ -1008,8 +1011,14 @@ struct Driver {
                     out.compact_solves -= w.compact;
                     out.removed_source_rows -= w.removed;
                 }
-                if (c.size() < clusters.back().size())
+                if (c.size() < clusters.back().size()) {
+                    storage.key(previous, c);
+                    storage.payload(w.first);
+                    storage.payload(w.second);
+                    storage.payload(w.covariance);
+                    storage.payload(w.means);
                     previous.emplace(c, std::move(w));
+                }
             }
             i += b;
         }

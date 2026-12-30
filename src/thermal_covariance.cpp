@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "exact_zero.hpp"
 #include "glc/static_response.hpp"
 #include "local_space.hpp"
@@ -811,6 +812,8 @@ struct ThermalInsertions {
             for (int i = 0; i < first; ++i)
                 energy.push_back(p.terms[i].h.cwiseAbs().maxCoeff());
         std::map<Cluster, Weight> previous;
+        glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+        storage.clusters(clusters);
         const auto cap = limits.worker_batch_size ? limits.worker_batch_size : 8 * limits.threads;
         out.placements = clusters.size();
         const std::string pass = kubo    ? "spatial_kubo"
@@ -953,8 +956,13 @@ struct ThermalInsertions {
             for (std::size_t k = jobs.size(); k-- > 0;) {
                 auto &job = jobs[k];
                 const auto &c = clusters[begin + k];
-                if (c.size() - markers(c) < total && c.size() < clusters.back().size())
+                if (c.size() - markers(c) < total && c.size() < clusters.back().size()) {
+                    const auto &w = job.hit ? *job.hit : job.value;
+                    storage.key(previous, c);
+                    storage.payload(w.means);
+                    storage.payload(w.pairs);
                     previous.emplace(c, job.hit ? *job.hit : std::move(job.value));
+                }
             }
             begin = end;
         }

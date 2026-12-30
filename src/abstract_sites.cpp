@@ -190,7 +190,7 @@ Catalogue::Catalogue(Lattice l, int limit, const Limits &limits, Progress progre
             if (!filter(support))
                 return;
         }
-        if (nodes.size() >= limits.max_clusters)
+        if (nodes.size() >= limits.cluster_limit())
             throw std::length_error("abstract_graphs exceeds max_clusters");
         auto v = g.vertices.size();
         charge(512 + v * (128 + 16 * v));

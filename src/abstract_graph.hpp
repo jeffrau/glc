@@ -187,14 +187,19 @@ struct Catalogue {
                     return id;
         return -1;
     }
-    int insert(const Shape &x, std::size_t limit) {
+    static constexpr std::size_t record_bytes = 2 * sizeof(Graph) + 256;
+    int insert(const Shape &x, std::size_t limit, std::size_t bytes) {
         Label l(x);
         Map p;
         int h = locate(x, l, p);
         if (h >= 0)
             return h;
-        if (graphs.size() >= limit || graphs.size() >= std::size_t(INT_MAX))
+        if (graphs.size() >= std::size_t(INT_MAX))
+            throw std::length_error("abstract graph index exceeds addressable range");
+        if (graphs.size() >= limit)
             throw std::length_error("abstract_graphs exceeds max_clusters");
+        if (graphs.size() >= bytes / record_bytes)
+            throw std::length_error("abstract graph catalogue exceeds max_support_workspace_bytes");
         int id = graphs.size();
         bins[l.tag].push_back(id);
         graphs.emplace_back(x);
@@ -202,9 +207,7 @@ struct Catalogue {
     }
     void grow(int order, int marks, bool bipartite, const std::vector<int> &degree,
               std::size_t limit, std::size_t bytes, Progress progress) {
-        if (bytes < sizeof(Graph) * 2 + 256)
-            throw std::length_error("abstract graph catalogue exceeds max_support_workspace_bytes");
-        insert(Shape{}, limit);
+        insert(Shape{}, limit, bytes);
         int level = 0;
         for (std::size_t id = 0; id < graphs.size(); ++id) {
             Shape s = graphs[id].g;
@@ -234,10 +237,7 @@ struct Catalogue {
                             // A future bond can remove at most two exposed tips.
                             if (t.e > 1 && t.leaves() > marks + 2 * (order - t.e))
                                 continue;
-                            if (graphs.size() >= bytes / (sizeof(Graph) * 2 + 192))
-                                throw std::length_error(
-                                    "abstract graph catalogue exceeds max_support_workspace_bytes");
-                            insert(t, limit);
+                            insert(t, limit, bytes);
                         }
             }
         }

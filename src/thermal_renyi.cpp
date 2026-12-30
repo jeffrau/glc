@@ -1,3 +1,5 @@
+#include "inventory_budget.hpp"
+#include "json_values.hpp"
 #include "thermal_renyi.hpp"
 #include "compensated_sum.hpp"
 #include "local_subsets.hpp"
@@ -88,11 +90,16 @@ bool cartesian(const Prepared &p) {
 
 std::vector<Support> supports(const Prepared &p, const Options &o, Progress progress) {
     std::vector<Support> jobs;
+    glc::detail::inventory_budget inventory{o.limits.max_support_workspace_bytes};
     if (!o.boxes) {
         // No transfer of ordinary trace shortcuts to a replicated trace.
         auto limits = o.limits;
         limits.selection_rules = false;
-        for (auto &c : enumerate_clusters(p, o.order, limits, progress))
+        auto clusters = enumerate_clusters(p, o.order, limits, progress);
+        inventory.clusters(clusters);
+        inventory.take(clusters.size(), sizeof(Support));
+        jobs.reserve(clusters.size());
+        for (auto &c : clusters)
             jobs.push_back({std::move(c)});
         return jobs;
     }
@@ -101,16 +108,19 @@ std::vector<Support> supports(const Prepared &p, const Options &o, Progress prog
             int y = span - x;
             if (p.model->dimension == 1 && y)
                 continue;
-            if (jobs.size() >= o.limits.max_clusters)
+            if (jobs.size() >= o.limits.cluster_limit())
                 throw std::length_error("thermal rectangles exceed max_clusters");
+            inventory.take(1, 3 * sizeof(Support) + 16);
             Support job{{}, x + 1, y + 1};
             for (int i = 0; i <= x; ++i)
                 for (int j = 0; j <= y; ++j)
                     for (int t = 0; t < int(p.terms.size()); ++t) {
                         const auto delta = p.terms[t].sites[1].cell;
                         if (i + delta[0] >= 0 && i + delta[0] <= x && j + delta[1] >= 0 &&
-                            j + delta[1] <= y)
+                            j + delta[1] <= y) {
+                            inventory.take(1, 3 * sizeof(Instance));
                             job.terms.push_back({t, {i, j, 0}});
+                        }
                     }
             jobs.push_back(std::move(job));
         }
@@ -261,6 +271,25 @@ json calculate(const Prepared &p, const Options &o, Progress progress, Backend b
     auto jobs = supports(p, o, progress);
     const auto &indices = o.request.indices;
     const int n = o.order;
+    // The same catalogue and linked tables are needed by a planned solve.
+    // Exact coefficients may also allocate variable-length GMP limbs.
+    glc::detail::inventory_budget storage{o.limits.max_support_workspace_bytes};
+    storage.take(jobs.capacity(), sizeof(Support));
+    for (const auto &job : jobs) {
+        storage.take(1, 2 * sizeof(void *));
+        storage.take(job.terms.capacity(), sizeof(Instance));
+        if (job.grade() < jobs.back().grade()) {
+            storage.take(1, sizeof(Table<R>) + 8 * sizeof(void *));
+            if (o.boxes)
+                storage.take(1, sizeof(std::pair<int, int>));
+            else {
+                storage.take(1, sizeof(Cluster));
+                storage.take(job.terms.size(), sizeof(Instance));
+            }
+            storage.take(indices.size(), sizeof(Polynomial<R>) + 2 * sizeof(void *) +
+                                             (n + 1) * sizeof(R));
+        }
+    }
     auto zero = Table<R>(indices.size(), Polynomial<R>(n + 1));
     auto total = zero, error = zero;
     std::map<Cluster, Table<R>> previous;
@@ -342,7 +371,7 @@ json calculate(const Prepared &p, const Options &o, Progress progress, Backend b
     };
     // A bounded batch of independent traces, followed by deterministic
     // subtraction in increasing support order, also for repeated embeddings.
-    const int workers = std::max(1, std::min<int>(o.limits.threads, jobs.size()));
+    const int workers = std::max(1, int(std::min<std::size_t>(o.limits.threads, jobs.size())));
     for (std::size_t first = 0; first < jobs.size(); first += workers) {
         const int batch = std::min<std::size_t>(workers, jobs.size() - first);
         std::vector<Weight<R>> results(batch);
@@ -448,8 +477,7 @@ Json thermal_renyi_json(const Json &input, int override_order, Progress progress
 #endif
     if (l.contains("max_states"))
         limits.max_states = positive(l.at("max_states"), "max_states", INT_MAX);
-    if (l.contains("max_clusters"))
-        limits.max_clusters = positive(l.at("max_clusters"), "max_clusters", INT_MAX);
+    limits.max_clusters = cluster_limit_from_json(l);
     if (l.contains("max_support_workspace_bytes"))
         limits.max_support_workspace_bytes =
             positive(l.at("max_support_workspace_bytes"), "max_support_workspace_bytes");

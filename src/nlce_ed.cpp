@@ -1,7 +1,7 @@
 #include "exact_dyadic.hpp"
 #include "nlce_sectors.hpp"
 #include "nlce_cuda.hpp"
-#include "nlce_negativity.hpp"
+#include "nlce_sums.hpp"
 #include <Eigen/Eigenvalues>
 #include <bit>
 #include <functional>
@@ -479,24 +479,6 @@ std::vector<FiniteProbe> probes(const Problem &h, const Measurement &m, const NL
     return q;
 }
 
-// Accumulate one trace across all eigenvector batches. Normalization and
-// disconnected terms use the complete ensemble, never a single batch.
-struct Trace {
-    std::vector<Complex> value, correction;
-    explicit Trace(Size points) : value(points), correction(points) {}
-    void add(Size k, Complex z) {
-        detail::add_compensated(value[k], correction[k], z);
-    }
-    void scale(Size k, Real factor) {
-        value[k] *= factor;
-        correction[k] *= factor;
-    }
-    void finish() {
-        for (Size i = 0; i < value.size(); ++i)
-            value[i] += correction[i];
-    }
-};
-
 // The first rows span the input component. Append every reachable target
 // exactly once for all probes so their inner products include cross-sector
 // transitions, including interference on a common target.
@@ -527,7 +509,7 @@ struct ImageRows {
 struct Measured {
     Matrix op;
     std::vector<Complex> diagonal;
-    Trace mean;
+    trace_sum mean;
     explicit Measured(Size points) : mean(points) {}
 
     // The retained columns are O U_I for equal-time products and
@@ -584,10 +566,10 @@ Size pair_count(const NLCERequest &r, Size correlations) {
 struct ProductTrace {
     Size a, b;
     bool kubo, scalar;
-    Trace sum;
+    trace_sum sum;
 
     void contract(const Spectrum &ed, const std::vector<Ensemble> &thermal,
-                  const std::vector<Measured> &q, int first, int count) {
+                  const std::vector<Measured> &q, int first, int count, spectral_sums &sums, Size pair) {
         const auto &x = q[a], &y = q[b];
         for (int c = 0; c < count; ++c) {
             int i = first + c;
@@ -606,14 +588,7 @@ struct ProductTrace {
                 const Complex xy = std::conj(x.op(j, c)) * y.op(j, c);
                 if (xy == Complex{})
                     continue;
-                Real gap = std::abs(ed.energy[i] - ed.energy[j]);
-                for (Size k = 0; k < thermal.size(); ++k) {
-                    const auto &p = thermal[k].weights;
-                    Real beta = thermal[k].beta;
-                    Real f = gap == 0 ? beta * p[i]
-                                      : std::max(p[i], p[j]) * (-std::expm1(-beta * gap) / gap);
-                    sum.add(k, f * xy);
-                }
+                sums.add_kubo(pair, i, j, ed.energy[j] - ed.energy[i], xy, sum);
             }
         }
     }
@@ -625,10 +600,10 @@ struct ProductTrace {
 struct TimeTrace {
     Size a, b;
     bool scalar, reverse_time;
-    Trace sum;
+    trace_sum sum;
 
     void contract(const Spectrum &ed, const Ensemble &thermal, const std::vector<Measured> &q,
-                  const std::vector<Real> &times, int first, int count) {
+                  int first, int count, spectral_sums &sums, Size pair) {
         const auto &x = q[a], &y = q[b];
         for (int c = 0; c < count; ++c) {
             const int i = first + c;
@@ -644,12 +619,7 @@ struct TimeTrace {
                 if (xy == Complex{})
                     continue;
                 const Real gap = ed.energy[j] - ed.energy[i];
-                for (Size k = 0; k < times.size(); ++k) {
-                    const Real phase = (reverse_time ? gap : -gap) * times[k];
-                    if (!std::isfinite(phase))
-                        throw std::overflow_error("NLCE: nonfinite correlation phase");
-                    sum.add(k, phase == 0 ? xy : xy * std::polar(Real(1), phase));
-                }
+                sums.add_time(pair, reverse_time ? gap : -gap, xy, sum);
             }
         }
     }
@@ -678,7 +648,7 @@ struct ThermalTrace {
             const bool scalar = plan.at(ia).label || plan.at(ib).label;
             if (kubo && scalar)
                 ++job.label_responses;
-            pairs.push_back({ia, ib, kubo, scalar, Trace(r.points())});
+            pairs.push_back({ia, ib, kubo, scalar, trace_sum(r.points())});
         };
         if (r.susceptibilities) {
             for (auto [i, j] : *r.susceptibilities)
@@ -693,7 +663,7 @@ struct ThermalTrace {
         timed.reserve(r.time_pairs.size());
         for (auto [a, b] : r.time_pairs) {
             bool scalar = plan[n + a].label || plan[n + b].label;
-            timed.push_back({n + a, n + b, scalar, m.anti, Trace(scalar ? 1 : times.size())});
+            timed.push_back({n + a, n + b, scalar, m.anti, trace_sum(scalar ? 1 : times.size())});
         }
     }
     void scale(Size k, Real factor) {
@@ -708,9 +678,16 @@ struct ThermalTrace {
         }
     }
     void add(const Space &s, const Spectrum &ed, const std::vector<Ensemble> &thermal,
-             const Job &job, const ImageRows *rows = nullptr, CudaBlock *gpu = nullptr) {
+             Job &job, const NLCERequest &r, const ImageRows *rows = nullptr, CudaBlock *gpu = nullptr) {
         if (q.empty())
             return;
+        Size nt = 0, nk = 0;
+        for (const auto &p : timed)
+            nt += !p.scalar;
+        for (const auto &p : pairs)
+            nk += p.kubo && !p.scalar;
+        check(!rows || (!nt && !nk), "incomplete transition spectrum");
+        spectral_sums sums(job, r, ed.energy, thermal, nt, nk);
         int size = rows ? int(ed.basis.cols()) : s.d;
         check(job.batch_columns > 0, "missing measurement workspace");
         for (int first = 0; first < size;) {
@@ -721,12 +698,24 @@ struct ThermalTrace {
                     for (int c = 0; c < count; ++c)
                         q[a].mean.add(k, thermal[k].weights[first + c] * q[a].diagonal[c]);
             }
-            for (auto &p : pairs)
-                p.contract(ed, thermal, q, first, count);
-            for (auto &p : timed)
-                p.contract(ed, thermal.front(), q, times, first, count);
+            Size kk = 0, tt = 0;
+            for (auto &p : pairs) {
+                p.contract(ed, thermal, q, first, count, sums, kk);
+                kk += p.kubo && !p.scalar;
+            }
+            for (auto &p : timed) {
+                p.contract(ed, thermal.front(), q, first, count, sums, tt);
+                tt += !p.scalar;
+            }
             first += count;
         }
+        Size kk = 0, tt = 0;
+        for (auto &p : pairs)
+            if (p.kubo && !p.scalar)
+                sums.finish_kubo(kk++, p.sum);
+        for (auto &p : timed)
+            if (!p.scalar)
+                sums.finish_time(tt++, p.sum);
         // Release storage before the next signature or diagonalization.
         if (rows)
             for (auto &v : q) {
@@ -743,10 +732,15 @@ struct ThermalTrace {
         for (auto &op : q)
             op.mean.finish();
         for (auto &p : pairs) {
+            // Keep the small transition contribution through the connected
+            // subtraction. At low temperature the diagonal product and the
+            // disconnected term can be many orders larger. Multiply the
+            // two means before beta, just as for a fully occupied level.
+            for (Size k = 0; k < thermal.size(); ++k) {
+                const Complex product = std::conj(q[p.a].mean.value[k]) * q[p.b].mean.value[k];
+                p.sum.add(k, p.kubo ? -thermal[k].beta * product : -product);
+            }
             p.sum.finish();
-            for (Size k = 0; k < thermal.size(); ++k)
-                p.sum.value[k] -= (p.kubo ? thermal[k].beta : Real(1)) *
-                                  std::conj(q[p.a].mean.value[k]) * q[p.b].mean.value[k];
             Channel key{p.kubo ? Quantity::susceptibility : Quantity::covariance,
                         int(p.kubo ? p.a : p.a - uniform),
                         int(p.kubo ? p.b : p.b - uniform),
@@ -804,7 +798,7 @@ struct ThermalStream {
             result.push_back({(-b * (levels.array() - minimum)).exp().matrix(), b, 0});
         return result;
     }
-    void add(const Space &s, const Job &job, const NLCERequest &r, const Spectrum &ed, int start,
+    void add(const Space &s, Job &job, const NLCERequest &r, const Spectrum &ed, int start,
              const std::vector<int> &input) {
         const auto levels = ed.energy.segment(start, input.size());
         check(levels.size() == ed.basis.cols(), "incomplete streamed eigenbasis");
@@ -812,7 +806,7 @@ struct ThermalStream {
         const auto batch = weights(r, levels);
         for (auto &[key, trace] : traces) {
             rows.select(s, input, trace.plan);
-            trace.add(s, ed, batch, job, &rows);
+            trace.add(s, ed, batch, job, r, &rows);
         }
     }
 };
@@ -1036,7 +1030,7 @@ Spectrum sector_ed(const Space &s, Job &job, const NLCERequest &r, bool vectors,
                                                          .segment(first, count)
                                                          .template cast<Complex>();
                         });
-                    trace.add(s, part, stream.weights(r, part.energy), job, &stream.rows);
+                    trace.add(s, part, stream.weights(r, part.energy), job, r, &stream.rows);
                     first += count;
                 }
             }
@@ -1372,7 +1366,9 @@ template <bool iterative> Size estimate(Job &job, const NLCERequest &r) {
             return bound;
         }
     }
-    const Size measure_bytes = column && !r.ground_state ? serial_measurement() : 0;
+    Size measure_bytes = column && !r.ground_state ? serial_measurement() : 0;
+    if (transition_basis && !r.ground_state)
+        measure_bytes = reserve_sums(job, r, measure_bytes);
     if (diagonal)
         return std::max(bytes, measure_bytes);
     if constexpr (iterative) {
@@ -1521,7 +1517,7 @@ void solve(Job &job, const NLCERequest &r) {
                         transitions.prepare(r, job, ed.basis);
                         prepared = true;
                     }
-                    trace.add(space, ed, thermal, job, nullptr, &transitions);
+                    trace.add(space, ed, thermal, job, r, nullptr, &transitions);
                     it->second = trace.finish(thermal, false);
                 }
             }

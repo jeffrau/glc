@@ -461,10 +461,9 @@ Json strong_coupling_json(const Json &input, int override_order, Progress progre
              "thermal_scalar_sources", "thermal_bridge_responses", "thermal_two_cuts",
              "thermal_dense_supports", "thermal_time_reversal", "thermal_compact_corrections"});
     auto &limits = r.limits;
-    int d = option(l, "max_local_dimension", 4096),
-        count = option(l, "max_clusters", int(limits.max_clusters));
-    need(d > 0 && count > 0, "expected positive local dimension and cluster limits");
-    limits.max_clusters = count;
+    int d = option(l, "max_local_dimension", 4096);
+    need(d > 0, "expected positive local dimension");
+    limits.max_clusters = cluster_limit_from_json(l);
     if (l.contains("max_states")) {
         int m = integer(l.at("max_states"));
         need(m > 0, "expected positive max_states");
@@ -854,10 +853,9 @@ json run_local_json(const json &input, int override_order, Progress progress,
         need(states > 0, "max_states must be a positive integer");
         limits.max_states = states;
     }
-    int clusters = option(l, "max_clusters", int(limits.max_clusters)),
-        batch = option(l, "worker_batch_size", 0);
-    need(clusters > 0 && batch >= 0, "invalid local cluster or batch limit");
-    limits.max_clusters = clusters;
+    int batch = option(l, "worker_batch_size", 0);
+    need(batch >= 0, "invalid local batch limit");
+    limits.max_clusters = cluster_limit_from_json(l);
     limits.worker_batch_size = batch;
     limits.selection_rules = l.value("selection_rules", true);
     limits.parallel_enumeration = l.value("parallel_enumeration", true);

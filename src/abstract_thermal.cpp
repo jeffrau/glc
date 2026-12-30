@@ -378,7 +378,7 @@ Summary solve(const Model &m, const Request &request, Progress progress) {
     };
     Catalogue cat;
     cat.grow(p.total(), p.equal || !p.powers.empty() ? 2 : 0, grid.bipartite, grid.degree,
-             limits.max_clusters, limits.max_support_workspace_bytes, progress);
+             limits.cluster_limit(), limits.max_support_workspace_bytes, progress);
     r.graphs = cat.graphs.size();
     r.levels.resize(p.total() + 1);
     r.solved.resize(p.total() + 1);
@@ -395,7 +395,7 @@ Summary solve(const Model &m, const Request &request, Progress progress) {
         active.push_back(id);
     }
     r.active = active.size();
-    std::atomic<std::size_t> used = r.graphs * (sizeof(Graph) * 2 + 256);
+    std::atomic<std::size_t> used = r.graphs * Catalogue::record_bytes;
     bool scalar = p.powers.empty() && !p.kubo && !p.equal && !p.qfi &&
                   grid.neighbours.size() == 1 && grid.degree.size() == 1;
     parallel(limits.threads, active, [&](int id) {

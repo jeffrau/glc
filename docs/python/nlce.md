@@ -553,6 +553,32 @@ NLCE saves only the connected pairs.
 real values. As in ordinary GLC, a non-real diagonal beyond roundoff raises
 `ValueError`. Use `covariance` to inspect complex values.
 
+### Summing static responses across temperatures
+
+For a long temperature grid, GLC can sum the transition coefficients
+once per energy level. With $p_i=e^{-\beta E_i}/Z$, a transition in the
+Kubo integral carries the factor
+
+$$
+\frac{p_i-p_j}{E_j-E_i}.
+$$
+
+For well-separated levels, GLC adds opposite coefficients to levels
+$i$ and $j$ and applies their probabilities afterwards. For small
+$\beta |E_j-E_i|$ it evaluates the difference directly with `expm1`.
+At exact degeneracy the factor is $\beta p_i$. This avoids subtracting
+nearly equal probabilities. Up to twelve groups of similar positive
+inverse temperatures share coefficients. Hotter points can still use
+the direct expression for a transition that is safe to regroup at lower
+temperature. The input order and repeated temperatures are preserved.
+
+Pass `limits={"nlce_kubo_sum": "direct"}` to `glc.nlce` for a reference
+calculation. The default `"auto"` considers regrouping from eight
+temperatures onwards. `"regrouped"` requests it even on shorter grids
+and retains the same small-gap safeguards. A conserved source can use
+the existing scalar response path at any setting. The option applies to
+thermal susceptibilities outside a conserved-charge sweep.
+
 ## Equilibrium time correlations
 
 Use `calc.add_time_correlations(probes, times=..., pairs=...)` for ordered
@@ -625,12 +651,50 @@ $C_{AB}(t)^*=C_{BA}(-t)$. The real part and the magnitude can differ.
   order convergence separately at each time.
 
 In general, a $D$-state trace requires the full eigenbasis, with operator
-columns processed in batches. The phase sum costs up to $D^2$ terms per
+columns processed in batches. The direct phase sum costs up to $D^2$ terms per
 time and ordered pair. A probe certified constant on each Hamiltonian
 component makes the pair time independent. The planner can then use the
 diagonal of the other probe. Use `trace.plan()` before increasing the order.
 This interface provides time samples only. It performs no frequency
 broadening, continuation or transport extrapolation.
+
+### Summing a time grid
+
+Use `limits={"nlce_time_sum": "direct"}` to evaluate every transition
+phase individually. The default `"auto"` selects a method for each
+finite spectrum. This changes the measurement after diagonalization.
+It leaves the eigenstates, connected subtraction and expansion order intact.
+
+- **Moments** (`"moments"`) work for arbitrary time grids. Put
+  $T=\max |t|$ and split each signed frequency into
+  $\omega T=2b+x$ with integer $b$ and $|x|\leq 1$. For each bin
+  accumulate the complex transition weights times $x^k$, $k=0,\ldots,23$.
+  The phase at $u=t/T$ is $e^{2ibu}e^{ixu}$. Only the second factor
+  needs a Taylor expansion. Its absolute truncation error is at most
+  $1/24!$ per unit absolute weight, before roundoff and linked subtraction.
+  An all-zero time grid uses the zeroth moment alone. This replaces
+  repeated sums over transitions by sums over occupied bins.
+- **Recurrence** (`"recurrence"`) advances the phase on a regular grid.
+  It restarts every 32 samples and corrects for rounding in the supplied
+  time coordinates. Decreasing grids work too.
+- **Automatic selection** keeps direct evaluation below eight samples.
+  From 32 samples it first considers moments when the bins fit in the
+  workspace and are few compared with $D^2$. Otherwise it tries recurrence
+  on regular grids and uses direct summation when neither method fits.
+  If the spectral width times $T$ exceeds 8192 it uses direct summation.
+
+Both sweep options share the measurement workspace limit. Automatic
+selection can fall back when space is tight. A forced method raises an
+error if its required scratch space or phase range exceeds the limit,
+or if a forced recurrence cannot represent the grid.
+
+After `run()`, inspect `result.plan.orders` for `time_moment_sums`,
+`time_recurrence_sums`, `time_direct_sums`, `kubo_regrouped_sums` and
+`kubo_direct_sums` for the requested quantities. These count non-scalar
+pairs per distinct measurement, before any symmetry reconstruction.
+`kubo_regrouped_terms` counts ordered transitions regrouped at one or
+more temperatures. `kubo_direct_terms` counts those kept direct throughout.
+Planning alone has no spectrum and cannot predict these counts.
 
 ## Inspect the calculation
 
@@ -1010,7 +1074,7 @@ Supply an ordinary `limits` dictionary to the constructor.
 | `nlce_plan_sectors=True` | Inspect eligible symmetry blocks in `plan()` and report their workspace estimates. |
 | `nlce_pair_sectors=False` | Solve equivalent components independently while retaining parity projections. |
 | `thermal_real_arithmetic=False` | Force complex arithmetic in the eigensolver. |
-| `max_clusters`, `max_support_workspace_bytes` | Bound enumeration and estimated storage for cluster records and optional column tables. |
+| `max_clusters`, `max_support_workspace_bytes` | Optional count cap and memory budget for cluster records and optional column tables. |
 | `kernel_cache_bytes` | Cap the shared factored operator column cache. The default is 64 MiB. Set zero to disable it. |
 | `max_states` | Optional explicit cap on the full product dimension for a solve. |
 | `nlce_max_iterations` | Positive bound per XDiag start (default 500). Requires iterative ground-state selection. |

@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "abstract_sites.hpp"
 #include "finite_kernels.hpp"
 #include "glc/timing.hpp"
@@ -572,6 +573,8 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
     result.cluster_orbits = use_orbits ? clusters.size() : 0;
     result.phase_seconds["enumeration"] = seconds_since(started);
     std::map<Cluster, Embedded> weights;
+    glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+    storage.clusters(clusters);
     std::unordered_map<GraphKey, std::shared_ptr<const Weight>, GraphHash> cache;
     if (excitations)
         for (std::size_t a = 0; a < p.model->atoms.size(); ++a) {
@@ -968,6 +971,16 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         for (const auto &job : jobs) {
             if (job.error)
                 std::rethrow_exception(job.error);
+            // Each computed weight is shared by all its embeddings.
+            const auto &value = *job.weight;
+            storage.take(1, sizeof(Weight) + 4 * sizeof(void *));
+            storage.payload(value.energy);
+            storage.payload(value.observable);
+            if (value.curvature)
+                storage.payload(*value.curvature);
+            storage.take(value.means.size(), sizeof(Complex));
+            storage.payload(value.matrix);
+            storage.payload(value.amplitudes);
             for (const auto &[phase, seconds] : job.seconds)
                 result.phase_seconds[phase] += seconds;
             result.worker_threads = std::max(result.worker_threads, job.workers);
@@ -1047,6 +1060,8 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                                 coeff[n] += value;
                             }
             }
+            storage.key(weights, c);
+            storage.payload(permutation);
             weights.emplace(c, Embedded{std::move(saved), std::move(permutation)});
         }
         begin = end;

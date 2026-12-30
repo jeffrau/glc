@@ -138,6 +138,10 @@ struct Job {
     std::map<Size, Size> cuda_blocks;
     std::map<std::string, Size> cuda_routines, cuda_fallbacks;
     Size cuda_workspace = 0;
+    Size sum_workspace = 0;
+    Size time_direct_sums = 0, time_recurrence_sums = 0, time_moment_sums = 0;
+    Size kubo_direct_sums = 0, kubo_regrouped_sums = 0;
+    Size kubo_direct_terms = 0, kubo_regrouped_terms = 0;
     Size iterative_min = 0, retry_limit = 0, max_iterations = 0, dense_retries = 0, restarts = 0;
     Real max_relative_residual = 0, uncertainty = 0;
     Real dense_epsilon = std::numeric_limits<Real>::epsilon();

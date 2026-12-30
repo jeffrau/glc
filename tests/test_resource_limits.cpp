@@ -1,4 +1,5 @@
 #include "glc/clusters.hpp"
+#include "inventory_budget.hpp"
 #include "local_space.hpp"
 #include "pair_jobs.hpp"
 #include <stdexcept>
@@ -23,7 +24,15 @@ template <class E, class F> void fails(F f, const char *why) {
 
 int main() {
     Limits l;
-    require(!l.max_states);
+    require(!l.max_states && !l.max_clusters);
+    static_assert(Limits::default_workspace_bytes > 0);
+    detail::inventory_budget budget{96};
+    budget.take(2, 48);
+    require(budget.remaining == 0);
+    fails<std::length_error>([&] { budget.take(1, 1); }, "max_support_workspace_bytes");
+    budget.remaining = SIZE_MAX;
+    fails<std::length_error>([&] { budget.take(SIZE_MAX, 2); }, "max_support_workspace_bytes");
+    require(budget.remaining == SIZE_MAX);
     Model spin;
     spin.atoms.emplace_back();
     std::vector<Site> sites;

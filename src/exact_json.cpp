@@ -199,6 +199,7 @@ void parse(json &input, int override_order, Plan &p, bool graphs = false) {
              "worker_batch_size",
              "max_states",
              "max_clusters",
+             "max_support_workspace_bytes",
              "kernel_cache_bytes",
              "selection_rules",
              "parallel_enumeration",
@@ -236,7 +237,12 @@ void parse(json &input, int override_order, Plan &p, bool graphs = false) {
         l.max_states = count(a.at("max_states"), "limits.max_states", INT_MAX);
         require(*l.max_states > 0, "limits.max_states", "requires a positive integer");
     }
-    option(l.max_clusters, "max_clusters");
+    l.max_clusters = cluster_limit_from_json(a);
+    if (a.contains("max_support_workspace_bytes")) {
+        option(l.max_support_workspace_bytes, "max_support_workspace_bytes");
+        require(l.max_support_workspace_bytes > 0, "limits.max_support_workspace_bytes",
+                "requires a positive integer");
+    }
     option(l.kernel_cache_bytes, "kernel_cache_bytes");
     option(l.worker_batch_size, "worker_batch_size", 65536);
     option(p.workspace_bytes, "exact_workspace_bytes");
@@ -702,7 +708,8 @@ static Weight graph_weight(const Plan &p, json &input, abstract_ht::Summary &sta
             req.powers.push_back(k);
     req.limits = p.limits;
     req.limits.max_dense_workspace_bytes = p.workspace_bytes;
-    req.limits.max_support_workspace_bytes = p.retained_bytes;
+    req.limits.max_support_workspace_bytes =
+        std::min(p.limits.max_support_workspace_bytes, p.retained_bytes);
     Z den = 1, divisor = 0;
     for (auto &e : p.edges)
         for (auto &v : e.h)

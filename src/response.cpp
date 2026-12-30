@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "finite_kernels.hpp"
 #include "glc/pairs.hpp"
 #include "glc/timing.hpp"
@@ -28,7 +29,8 @@ std::vector<Site> rooted_support(const Prepared &p, const Cluster &cluster,
     return sites;
 }
 
-std::set<Instance> extensions(const Prepared &p, const std::vector<Site> &support) {
+std::set<Instance> extensions(const Prepared &p, const std::vector<Site> &support,
+                              detail::inventory_budget scratch) {
     std::set<Site> adjacent(support.begin(), support.end());
     for (auto site : support)
         for (std::size_t b = 0; b < p.model->bonds.size(); ++b)
@@ -39,12 +41,14 @@ std::set<Instance> extensions(const Prepared &p, const std::vector<Site> &suppor
                 if (site.basis == bond.b)
                     adjacent.insert({site.cell - bond.displacement, bond.a});
             }
+    scratch.take(adjacent.size(), sizeof(Site) + 6 * sizeof(void *));
     std::set<Instance> candidates;
     for (auto site : adjacent)
         for (std::size_t t = 0; t < p.terms.size(); ++t)
             for (auto anchor : p.terms[t].sites)
-                if (site.basis == anchor.basis)
-                    candidates.insert({int(t), site.cell - anchor.cell});
+                if (site.basis == anchor.basis &&
+                    candidates.insert({int(t), site.cell - anchor.cell}).second)
+                    scratch.take(1, sizeof(Instance) + 6 * sizeof(void *));
     return candidates;
 }
 // The fixed root is always in cell zero. Only the Hamiltonian solve is shared.
@@ -56,6 +60,7 @@ struct Root {
     std::vector<Matrix> local;
     bool hopping;
     int static_column;
+    detail::inventory_budget &inventory;
     std::map<Cluster, RootWeight> weights;
     std::set<Cluster> current{Cluster{}};
 };
@@ -193,8 +198,20 @@ void accumulate(Root &probe, Cluster cluster, RootWeight &weight,
                 }
             }
     }
-    if (size < order)
+    if (size < order) {
+        auto &inventory = probe.inventory;
+        inventory.take(1, sizeof(RootWeight) + sizeof(Cluster) + 64);
+        inventory.take(cluster.capacity(), sizeof(Instance));
+        inventory.take(weight.rows.capacity(), sizeof(RetainedState));
+        inventory.take(weight.pair_rows.capacity(), sizeof(std::pair<Site, Site>));
+        inventory.take(weight.expectation.c.capacity(), sizeof(Real));
+        for (auto rows : {&weight.amplitudes, &weight.hopping, &weight.pair_amplitudes}) {
+            inventory.take(rows->capacity(), sizeof(Matrix));
+            for (auto &matrix : *rows)
+                inventory.take(matrix.size(), sizeof(Complex));
+        }
         probe.weights.emplace(std::move(cluster), std::move(weight));
+    }
 }
 
 void project_batch(const SolveKey &key, const Batch &batch, FiniteResponse &finite,
@@ -511,6 +528,8 @@ void rooted_probe_response(const Prepared &p, const std::vector<Prepared> &probe
         result.transitions.push_back({name, {}, positions});
     for (std::size_t i = 0; i < extras.size(); ++i)
         result.transitions.push_back({"", {}, positions});
+    detail::inventory_budget inventory{limits.max_support_workspace_bytes};
+    auto node_bytes = [](std::size_t n) { return sizeof(Cluster) + 64 + n * sizeof(Instance); };
     std::vector<Root> roots;
     // Each local probe component is fixed in cell zero. Connected perturbation
     // sets grow from that root, so their translations must not be identified.
@@ -542,12 +561,14 @@ void rooted_probe_response(const Prepared &p, const std::vector<Prepared> &probe
             for (int j = 0; j < int(channels.size()); ++j)
                 if (channels[j] + 1 == probes.size())
                     static_column = j;
+        inventory.take(1, node_bytes(0));
         roots.push_back({int(component),
                          std::move(root),
                          std::move(channels),
                          std::move(local),
                          root_hopping,
                          static_column,
+                         inventory,
                          {}});
     }
     std::optional<pair_detail::Jobs> jobs;
@@ -585,10 +606,27 @@ void rooted_probe_response(const Prepared &p, const std::vector<Prepared> &probe
     for (std::size_t size = 0; size <= order; ++size) {
         ScopedTiming generation(result.phase_seconds, "response_enumeration");
         std::map<SolveKey, Batch> batches;
+        std::size_t temporary = 0;
+        auto batch_for = [&](SolveKey key) -> Batch & {
+            auto [it, fresh] = batches.try_emplace(std::move(key));
+            if (fresh) {
+                const auto before = inventory.remaining;
+                inventory.take(1, sizeof(SolveKey) + sizeof(Batch) + 144);
+                inventory.take(it->first.terms.capacity(), sizeof(Instance));
+                inventory.take(it->first.sites.capacity(), sizeof(Site));
+                temporary += before - inventory.remaining;
+            }
+            return it->second;
+        };
+        auto place = [&](Batch &batch, Placement placement) {
+            inventory.take(1, 3 * sizeof(Placement));
+            temporary += 3 * sizeof(Placement);
+            batch.placements.push_back(placement);
+        };
         if (joint) {
             while (h < joint->clusters.size() && joint->clusters[h].size() == size) {
                 const auto &cluster = joint->clusters[h++];
-                batches[{cluster, cluster_sites(p, cluster)}].hamiltonian = true;
+                batch_for({cluster, cluster_sites(p, cluster)}).hamiltonian = true;
             }
         }
         if (attach && size > 0 && !roots.empty())
@@ -599,34 +637,42 @@ void rooted_probe_response(const Prepared &p, const std::vector<Prepared> &probe
                 for (Site site : key.sites)
                     for (auto &probe : roots)
                         if (probe.component == site.basis) {
-                            if (result.response_clusters >= limits.max_clusters)
+                            if (result.response_clusters >= limits.cluster_limit())
                                 throw std::runtime_error(
                                     "rooted response count exceeds max_clusters");
                             ++result.response_clusters;
-                            batch.placements.push_back({&probe, Cell{} - site.cell});
+                            place(batch, {&probe, Cell{} - site.cell});
                         }
             }
         std::size_t pending = 0;
         for (auto &probe : roots) {
             std::set<Cluster> next;
             for (const auto &cluster : probe.current) {
-                if (result.response_clusters >= limits.max_clusters)
+                if (result.response_clusters >= limits.cluster_limit())
                     throw std::runtime_error("rooted response count exceeds max_clusters");
                 ++result.response_clusters;
                 auto sites = rooted_support(p, cluster, probe.sites);
                 if (size < order && !attach) {
-                    for (auto candidate : extensions(p, sites)) {
+                    auto candidates = extensions(p, sites, inventory);
+                    const auto bytes = candidates.size() * (sizeof(Instance) + 6 * sizeof(void *));
+                    inventory.take(1, bytes);
+                    for (auto candidate : candidates) {
                         if (std::binary_search(cluster.begin(), cluster.end(), candidate))
                             continue;
-                        auto extended = cluster;
+                        Cluster extended;
+                        extended.reserve(cluster.size() + 1);
+                        extended.insert(extended.end(), cluster.begin(), cluster.end());
                         extended.insert(
                             std::lower_bound(extended.begin(), extended.end(), candidate),
                             candidate);
-                        if (next.insert(std::move(extended)).second)
+                        if (next.insert(std::move(extended)).second) {
+                            inventory.take(1, node_bytes(size + 1));
                             ++pending;
-                        if (pending > limits.max_clusters - result.response_clusters)
+                        }
+                        if (pending > limits.cluster_limit() - result.response_clusters)
                             throw std::runtime_error("rooted response count exceeds max_clusters");
                     }
+                    inventory.remaining += bytes;
                 }
                 // The canonical translation of a nonempty perturbation depends
                 // only on its bond instances. Include every spectator in the key.
@@ -637,9 +683,10 @@ void rooted_probe_response(const Prepared &p, const std::vector<Prepared> &probe
                 for (auto &site : sites)
                     site.cell = site.cell - canonical.shift;
                 auto serial = limits.reuse_response ? 0 : result.response_clusters;
-                auto &batch = batches[{std::move(canonical.terms), std::move(sites), serial}];
-                batch.placements.push_back({&probe, canonical.shift});
+                auto &batch = batch_for({std::move(canonical.terms), std::move(sites), serial});
+                place(batch, {&probe, canonical.shift});
             }
+            inventory.remaining += probe.current.size() * node_bytes(size);
             probe.current = std::move(next);
         }
         generation.stop();
@@ -697,6 +744,7 @@ void rooted_probe_response(const Prepared &p, const std::vector<Prepared> &probe
         }
         if (jobs)
             jobs->flush();
+        inventory.remaining += temporary;
     }
     result.transitions.resize(names.size());
     if (pairs)

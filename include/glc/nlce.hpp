@@ -25,6 +25,8 @@ struct ChargeSweep {
     std::size_t source;
     std::vector<Real> shifts;
 };
+enum class time_summation { automatic, direct, recurrence, moments };
+enum class kubo_summation { automatic, direct, regrouped };
 struct NLCERequest {
     int order = 1;
     Scheme scheme;
@@ -64,6 +66,8 @@ struct NLCERequest {
     // Automatic sharing, or explicitly use the original per-image contractions.
     std::optional<bool> measurement_basis;
     std::optional<ChargeSweep> charge_sweep; // shift-major, beta varying fastest
+    time_summation time_sum = time_summation::automatic;
+    kubo_summation kubo_sum = kubo_summation::automatic;
     std::size_t uniform_count() const {
         return means.size() + time_probes.size();
     }
@@ -116,6 +120,10 @@ struct NLCEOrder {
     std::map<std::size_t, std::size_t> cuda_blocks;
     std::map<std::string, std::size_t> cuda_routines, cuda_fallbacks;
     std::size_t cuda_workspace = 0;
+    // Actual non-scalar traces, counted once per measurement signature and pair.
+    std::size_t time_direct_sums = 0, time_recurrence_sums = 0, time_moment_sums = 0;
+    std::size_t kubo_direct_sums = 0, kubo_regrouped_sums = 0;
+    std::size_t kubo_direct_terms = 0, kubo_regrouped_terms = 0;
 };
 struct NLCEResult {
     std::optional<int> physical_spins;
@@ -140,6 +148,8 @@ using experimental::has_nlce_cuda;
 using experimental::nlce_cuda_available;
 using experimental::NLCEDenseSolver;
 using experimental::nlce;
+using experimental::time_summation;
+using experimental::kubo_summation;
 using experimental::NLCEOrder;
 using experimental::NLCERequest;
 using experimental::NLCEResult;

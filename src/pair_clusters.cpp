@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "abstract_pairs.hpp"
 #include "affine_observable.hpp"
 #include "coupled.hpp"
@@ -458,6 +459,8 @@ PairResult pair_detail::expand(const Model &model, const Observable &q, const Re
     if (insertion && order > 12)
         throw std::invalid_argument("rooted pair static observables support order <=12");
     std::map<Cluster, Weight> previous;
+    glc::detail::inventory_budget storage{limits.max_support_workspace_bytes};
+    storage.clusters(clusters);
     auto reduce = [&](const Cluster &cluster, const std::vector<Site> &sites, FinitePair &w) {
         if (w.stage == FinitePair::Stage::linked_last) {
             if (frozen || !coupled || cluster.size() != order)
@@ -475,7 +478,8 @@ PairResult pair_detail::expand(const Model &model, const Observable &q, const Re
             embed_pair(sites, w, 1, active);
             ScopedTiming timing(out.ground.phase_seconds, "ising_pair_boundary_and_subtraction");
             frozen->reduce(cluster, sites, w, std::move(active.ground.hopping),
-                           std::move(active.pairs.coefficients), std::move(active.pairs.coupled));
+                           std::move(active.pairs.coefficients), std::move(active.pairs.coupled),
+                           storage);
             return;
         }
         for (std::size_t i = 0; i < sites.size(); ++i) {
@@ -535,6 +539,14 @@ PairResult pair_detail::expand(const Model &model, const Observable &q, const Re
                 if (!w.pairs.empty())
                     child.interaction[n] = w.interaction[n].sparseView(0, 0);
             }
+            storage.key(previous, cluster);
+            storage.payload(child.sites);
+            storage.payload(child.pairs);
+            storage.payload(child.vacuum);
+            storage.payload(child.hopping);
+            storage.payload(child.interaction);
+            storage.payload(child.single_block);
+            storage.payload(child.conversion);
             previous.emplace(cluster, std::move(child));
         }
     };

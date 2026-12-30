@@ -1,4 +1,5 @@
 #include "glc/json_api.hpp"
+#include <charconv>
 #include "affine_observable.hpp"
 #include "classical.hpp"
 #include "glc/band_series.hpp"
@@ -952,7 +953,19 @@ static json read_request(std::string_view text, const json &overrides) {
                    std::string_view("-+0123456789.eE").find(text[i]) != std::string_view::npos)
                 ++i;
             auto token = text.substr(begin, i - begin);
-            if (token.size() > 18 || token.find_first_of("eE.") != std::string_view::npos) {
+            bool preserve = token.find_first_of("eE.") != std::string_view::npos;
+            if (!preserve && token.size() > 18) {
+                // Resource limits can use the entire unsigned JSON range.
+                // Keep integers numeric if they round-trip without conversion
+                // to floating point, even when they have 19 or 20 digits.
+                const auto *end = token.data() + token.size();
+                auto fits = [&](auto value) {
+                    const auto [ptr, ec] = std::from_chars(token.data(), end, value);
+                    return ec == std::errc{} && ptr == end;
+                };
+                preserve = !(token.front() == '-' ? fits(std::int64_t{}) : fits(std::uint64_t{}));
+            }
+            if (preserve) {
                 preserved += '"';
                 preserved += token;
                 preserved += '"';
@@ -1113,7 +1126,7 @@ static json calculate(const json &input, int override_order, Progress progress,
             throw std::invalid_argument("max_support_workspace_bytes must be a positive integer");
         limits.max_support_workspace_bytes = v.get<std::size_t>();
     }
-    limits.max_clusters = l.value("max_clusters", limits.max_clusters);
+    limits.max_clusters = cluster_limit_from_json(l);
     limits.kernel_cache_bytes = l.value("kernel_cache_bytes", std::size_t{64 * 1024 * 1024});
     limits.selection_rules = l.value("selection_rules", true);
     limits.parallel_enumeration = l.value("parallel_enumeration", true);
@@ -2065,8 +2078,13 @@ json run_json(const json &input, int override_order, Progress progress) {
             else
                 check_spin_keys(l, "abstract_graphs limits",
                                 {"threads", "max_states", "max_clusters", "kernel_cache_bytes",
-                                 "exact_workspace_bytes", "exact_retained_bytes"});
+                                 "max_support_workspace_bytes", "exact_workspace_bytes",
+                                 "exact_retained_bytes"});
             for (auto &[key, v] : l.items()) {
+                if (key == "max_clusters") {
+                    cluster_limit_from_json(l);
+                    continue;
+                }
                 if (key == "thermal_graph_kernel") {
                     if (v != "auto" && v != "general" && v != "integer" && v != "products")
                         throw std::invalid_argument("thermal_graph_kernel must be auto, integer, general or products");

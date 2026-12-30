@@ -1,3 +1,4 @@
+#include "inventory_budget.hpp"
 #include "exact_zero.hpp"
 #include "glc/expansions.hpp"
 #include "local_subsets.hpp"
@@ -670,6 +671,8 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
     std::size_t worker_batches = 0, largest_worker_batch = 0, batched_kernels = 0,
                 cluster_batch_limit = 0;
     std::map<Cluster, ThermalWeight> weights;
+    detail::inventory_budget inventory{limits.max_support_workspace_bytes};
+    inventory.clusters(clusters);
     // Missing subcluster entries already contribute zero during subtraction.
     // The legacy translation/symmetry reuse path expects explicit representatives,
     // so retain its complete map. No tolerance is used to omit a weight.
@@ -686,8 +689,15 @@ ThermalResult thermal_detail::expand(const Prepared &p, const Batch *batch, std:
                           });
         if (zero)
             ++omitted_zero_weights;
-        else
+        else {
+            // Only retained weights own a second key and coefficient arrays.
+            inventory.key(weights, c);
+            inventory.payload(w.l0);
+            inventory.payload(w.l1);
+            inventory.payload(w.l2);
+            inventory.payload(w.derivatives);
             weights.emplace(c, w);
+        }
     };
     std::size_t bridge_kernels = 0;
     std::size_t traces = 0, largest_states = 0, max_components = 0, peak = 0, batch_peak = 0;
