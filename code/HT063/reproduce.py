@@ -1,35 +1,19 @@
-"""Elstner, Singh and Young, Phys. Rev. Lett. 71, 1629 (1993). Triangular-lattice antiferromagnet.
-
-    H = Σ_<ij> S_i·S_j,  spin 1/2, Eq. (1).
-High-temperature series in β = 1/T, per site. At the ordering wave vector Q, the corner of the
-Brillouin zone, through β⁷:
-    S(Q) = Σ_j <Sᶻ_i Sᶻ_j> exp[iQ·(R_i - R_j)],
-    ξ² = Σ_j (R_i - R_j)² <Sᶻ_i Sᶻ_j> exp[iQ·(R_i - R_j)] / (4 S(Q)).
-Through β¹⁰: the uniform susceptibility χ = β Σ_j <Sᶻ_i Sᶻ_j> and the energy E.
-"""
+"""Elstner, Singh and Young (1993), Table I. Triangular antiferromagnet, J = 1."""
+import glc
 import json
 from math import sqrt
-import glc
 
 cell = glc.unit_cell([1, 0], [1/2, sqrt(3)/2])
 cell.add_site([0, 0])
 model = glc.model(cell, spin=0.5)
 model.add_exchange(glc.neighbours(cell), 1)
-Q = [2/3, 1/3]  # in reciprocal lattice vectors
+calc = glc.high_temperature(model, order=13, algorithm="abstract_graphs", arithmetic="rational")
+calc.add_static_structure_factor({"s": glc.spin("z")})
+result = calc.run(threads=10)
+pairs = result.connected_correlations("s", "s")
 
-calc = glc.high_temperature(model, order=7, algorithm="abstract_graphs")
-calc.add_static_structure_factor({"Sz": glc.spin("z")}, momenta=[Q])
-result = calc.run()
-data = {"S(Q)": result.static_structure_factor("Sz", momentum=Q).coefficients,
-        "xi^2": result.correlation_length_squared("Sz", momentum=Q).coefficients}
-
-# χ and E through βⁿ take order n + 1: ln Z contains βχh²/2, and E = -∂ln Z/∂β.
-# The integers at β¹⁰ need exact fractions.
-calc = glc.high_temperature(model, order=11, algorithm="abstract_graphs", arithmetic="rational")
-calc.add_observable("Sz", glc.spin("z"))
-result = calc.run()
-data["chi"] = result.susceptibility("Sz").coefficients_text
-data["E"] = result.energy.coefficients_text
-
+# Conservation of total spin along z gives χ = β S(0), one extra power of β.
 with open("result.json", "w") as f:
-    json.dump(data, f)
+    json.dump({"pairs": [[d, list(map(str, row))] for d, row in pairs.items()],
+               "chi": ["0", *result.variance("s").coefficients_text],
+               "energy": result.energy.coefficients_text}, f)

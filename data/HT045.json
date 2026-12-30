@@ -2,89 +2,155 @@
   {
     "calculation": "base",
     "role": "paired",
-    "rows": 32,
-    "outside": 7,
-    "location": "Eq. [1.6], Sec. 5 and Appendix Tables A1–A2",
-    "scope": "Second and fourth spatial moments of transverse correlations on square and triangular lattices",
-    "finding": "Several moments differ, including 7776.2875 versus 7776.31875 at fifth order in the triangular fourth moment.",
-    "evidence": "The printed indices start at zero after division by K. Ellipses allow one last displayed unit plus numerical precision. The seven disagreements are at most 7 parts in 10⁶. The paper marks rounded coefficients with dots and says that the triangular fourth moment is known to only six figures, which may explain six of them. The coefficient 7776.31875 is printed as exact and differs by 1/32. Its cause is not known.",
+    "rows": 82,
+    "outside": 13,
+    "location": "Eqs. [1.4]–[1.6] and Tables A1 and A2, p. 1730",
+    "scope": "Appendix Tables A1 and A2, all four columns on both lattices",
+    "finding": "Three discrepancies in the fourth fluctuation $Y_2$ come from the four-spin term $Q$ in Rogiers et al., Can. J. Phys. 56, 409 (1978). Their Eq. [8.3], $Y_2=4Y-3-Q$, with Tables 4a and 5a reproduces all 20 entries in the two $Y_2$ columns to the stated precision. GLC agrees with the 1979 tables for $Y$ through order twelve on both lattices at the printed precision. In the 1978 Table 4a, both lattices agree exactly through order nine, which is all that enters $Y_2$ here. The triangular twelfth derivative in that earlier table is 412656405539 with uncertain last digits, against 412656405543 from GLC. The differences in $Q$ occur at square order nine and triangular orders eight and nine. For example, the triangular ninth-order coefficient obtained from the earlier tables is 208412.968308, printed here as 208412.96830. The direct GLC fourth cumulant gives 208407.342576. The earlier table accounts for the discrepancy. Why those three four-spin terms differ remains open.",
+    "evidence": "Tables A1 and A2 use the transverse Pauli sum with $Y=\\kappa_2$ and $Y_2=-\\kappa_4/2$ for cumulants per spin. Both series start at one, as required by $\\mu_0=Y$ and the right sides of Eqs. [1.4] and [1.5]. Inserting the factor $g\\mu_B/2$ in Eq. [1.2] into the printed left sides gives $1/4$ and $1/16$ instead. The constant terms fix the normalization, which cannot explain isolated high-order differences. The ten other discrepancies concern two-spin correlations weighted by $r^2$ or $r^4$. The four-spin term does not enter either sum. The fourth spatial moment differs at powers 8–9 on the square lattice and 5–9 on the triangular lattice. The triangular second moment differs at 7–9. Printed index $n$ denotes power $n+1$. The leading coefficients 2 and 3 count half the neighbours, so the unit leading factor in Eq. [1.6] cannot apply to the tables. Dots allow one last unit. The authors warn of limited precision, especially for the triangular fourth spatial moment. Its fifth coefficient, however, is printed without dots as 7776.31875. Exact traces give 7776.2875, lower by $1/32$. Neither final rounding nor a common distance scale explains this. The individual displacement coefficients would locate the source of the error.",
     "discrepancies": [
       {
+        "model": "square",
         "observable": "r4",
         "power": "8",
         "x": "",
-        "model": "square",
         "role": "paired",
         "source": "5815.3756",
-        "actual": "5815.374603174603",
-        "residual": "-0.0009968253971237573",
-        "tolerance": "0.00010058153756"
+        "actual": "1831843/315",
+        "residual": "-157/157500",
+        "tolerance": "0.0001"
       },
       {
+        "model": "square",
+        "observable": "r4",
+        "power": "9",
+        "x": "",
+        "role": "paired",
+        "source": "9073.2170",
+        "actual": "3292489049/362880",
+        "residual": "1601/9072000",
+        "tolerance": "0.0001"
+      },
+      {
+        "model": "triangle",
         "observable": "r2",
         "power": "7",
         "x": "",
-        "model": "triangle",
         "role": "paired",
         "source": "3059.8419",
-        "actual": "3059.842113095238",
-        "residual": "0.0002130952379957307",
-        "tolerance": "0.00010030598419"
+        "actual": "20562139/6720",
+        "residual": "179/840000",
+        "tolerance": "0.0001"
       },
       {
+        "model": "triangle",
         "observable": "r2",
         "power": "8",
         "x": "",
-        "model": "triangle",
         "role": "paired",
         "source": "6432.1197",
-        "actual": "6432.120386904762",
-        "residual": "0.0006869047620057245",
-        "tolerance": "0.00010064321197"
+        "actual": "43223849/6720",
+        "residual": "577/840000",
+        "tolerance": "0.0001"
       },
       {
+        "model": "triangle",
+        "observable": "r2",
+        "power": "9",
+        "x": "",
+        "role": "paired",
+        "source": "12916.683",
+        "actual": "3124804313/241920",
+        "residual": "9041/6048000",
+        "tolerance": "0.001"
+      },
+      {
+        "model": "triangle",
         "observable": "r4",
         "power": "5",
         "x": "",
-        "model": "triangle",
         "role": "paired",
         "source": "7776.31875",
-        "actual": "7776.2875",
-        "residual": "-0.03125",
-        "tolerance": "7.776318750000001e-07"
+        "actual": "622103/80",
+        "residual": "-1/32",
+        "tolerance": "0"
       },
       {
+        "model": "triangle",
         "observable": "r4",
         "power": "6",
         "x": "",
-        "model": "triangle",
         "role": "paired",
         "source": "26369.5",
-        "actual": "26369.325",
-        "residual": "-0.1749999999992724",
-        "tolerance": "0.10000263695"
+        "actual": "1054773/40",
+        "residual": "-7/40",
+        "tolerance": "0.1"
       },
       {
+        "model": "triangle",
         "observable": "r4",
         "power": "7",
         "x": "",
-        "model": "triangle",
         "role": "paired",
         "source": "79645.4",
-        "actual": "79644.95282738096",
-        "residual": "-0.4471726190386107",
-        "tolerance": "0.10000796454000001"
+        "actual": "535214083/6720",
+        "residual": "-601/1344",
+        "tolerance": "0.1"
       },
       {
+        "model": "triangle",
         "observable": "r4",
         "power": "8",
         "x": "",
-        "model": "triangle",
         "role": "paired",
         "source": "219956",
-        "actual": "219954.7882440476",
-        "residual": "-1.2117559523903765",
-        "tolerance": "1.0000219956"
+        "actual": "1478096177/6720",
+        "residual": "-8143/6720",
+        "tolerance": "1"
+      },
+      {
+        "model": "triangle",
+        "observable": "r4",
+        "power": "9",
+        "x": "",
+        "role": "paired",
+        "source": "565565",
+        "actual": "136821160157/241920",
+        "residual": "-324643/241920",
+        "tolerance": "1"
+      },
+      {
+        "model": "square",
+        "observable": "d",
+        "power": "9",
+        "x": "",
+        "role": "paired",
+        "source": "2555.4646578",
+        "actual": "2555.193253968254",
+        "residual": "-0.2714038317462837",
+        "tolerance": "1E-7"
+      },
+      {
+        "model": "triangle",
+        "observable": "d",
+        "power": "8",
+        "x": "",
+        "role": "paired",
+        "source": "88295.27016",
+        "actual": "88295.10944940476",
+        "residual": "-0.1607105952425627",
+        "tolerance": "0.00001"
+      },
+      {
+        "model": "triangle",
+        "observable": "d",
+        "power": "9",
+        "x": "",
+        "role": "paired",
+        "source": "208412.96830",
+        "actual": "208407.3425760582",
+        "residual": "-5.625723941804608",
+        "tolerance": "0.00001"
       }
     ]
   }

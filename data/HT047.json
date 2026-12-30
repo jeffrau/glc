@@ -2,45 +2,45 @@
   {
     "calculation": "base",
     "role": "paired",
-    "rows": 42,
+    "rows": 54,
     "outside": 3,
-    "location": "Sec. 2, Eqs. [2.1]–[2.5] and Table 1",
-    "scope": "Neighbor correlations and second and fourth spatial moments on simple and body-centered cubic lattices through ninth order",
-    "finding": "Three values differ. Fourth moments at power five differ by 200 and about 36. The ninth-order body-centred nearest-neighbour value differs by about 0.00000937.",
-    "evidence": "Real-space correlations give the moments. The energy per spin gives the nearest-neighbour correlation. The large differences resemble digit errors. The calculation gives 6797.0875 and 17459.128125 for the two fifth-order fourth moments and 260327/4320 for the ninth-order nearest-neighbour coefficient. The log partition function in Table I of Physica A 81, 72 (1975) leads to the same nearest-neighbour coefficient.",
+    "location": "Eqs. [2.1]–[2.6] and Table 1, pp. 1652–1653",
+    "scope": "All printed nearest and second-neighbour coefficients and both spatial moments",
+    "finding": "The additional second-neighbour and moment coefficients agree through the last printed terms. Three differences remain. For the fifth power in the fourth moment, simple cubic gives 6797.0875 versus 6997.0875 and body-centred cubic gives 17459.128125 versus 17495.128. A changed digit and a transposition, respectively, explain these entries at the precision shown. The cause is unconfirmed.",
+    "evidence": "The unit of distance is the cubic cell edge. The calculation sums the full set of spin separations through order nine. The body-centred nearest-neighbour coefficient at power nine is $260327/4320$, or 60.26087963, against 60.260889 in Eq. [2.4]. The energy gives the same fraction independently from $-E/(4J)$, as does the log partition series in Physica A 81, 72 (1975), Table I. The isolated last digits suggest a transcription error. The paper omits individual correlations beyond the first two shells. Its critical exponent fits are not coefficient tests.",
     "discrepancies": [
       {
+        "model": "sc",
         "observable": "r4",
         "power": "5",
         "x": "",
-        "model": "sc",
         "role": "paired",
         "source": "6997.0875",
-        "actual": "6797.0875",
-        "residual": "-200.0",
-        "tolerance": "5.000000002e-05"
+        "actual": "543767/80",
+        "residual": "-200",
+        "tolerance": "0.00005"
       },
       {
+        "model": "bcc",
         "observable": "r4",
         "power": "5",
         "x": "",
-        "model": "bcc",
         "role": "paired",
         "source": "17495.128",
-        "actual": "17459.128125",
-        "residual": "-35.99987500000134",
-        "tolerance": "0.00050000000002"
+        "actual": "5586921/320",
+        "residual": "-287999/8000",
+        "tolerance": "0.0005"
       },
       {
+        "model": "bcc",
         "observable": "first",
         "power": "9",
         "x": "",
-        "model": "bcc",
         "role": "paired",
         "source": "60.260889",
-        "actual": "60.26087962962963",
-        "residual": "-9.37037037118671e-06",
-        "tolerance": "5.000000199999999e-07"
+        "actual": "260327/4320",
+        "residual": "-253/27000000",
+        "tolerance": "5E-7"
       }
     ]
   }

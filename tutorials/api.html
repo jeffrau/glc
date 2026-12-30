@@ -730,8 +730,8 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 <td>Choose <code>temperatures</code> or <code>betas</code> and a block partition. Add one source for a mean and static susceptibility. On <code>StrongCouplingResult</code>, <code>r.energy().series(index=i)</code> selects one temperature and <code>r.energy().evaluate(1)</code> sums the series at every temperature. The default is per cell.</td>
 </tr>
 <tr>
-<td><a href="classical.html#experimental-vertex-renormalized-series"><code>renormalized_high_temperature</code></a></td>
-<td>Build a classical thermal calculation with vertex renormalization. Use ordinary thermal result methods.</td>
+<td><a href="classical.html#choosing-a-classical-solver"><code>renormalized_high_temperature</code></a></td>
+<td>Compatibility wrapper for classical vertex renormalization. Prefer <code>glc.high_temperature</code> with <code>algorithm="renormalized"</code>.</td>
 </tr>
 <tr>
 <td><a href="ground-moments.html"><code>frequency_moments</code></a></td>
