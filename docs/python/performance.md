@@ -366,19 +366,20 @@ print(diagnose({}))
 | Limit | Meaning and first check |
 |---|---|
 | `max_states` | Optional cap on each support. Here 32 excludes a needed 64-state basis. Omit the key for no count cap. Zero is invalid. |
-| `max_clusters` | Optional positive integer cap on the inventory counted by the algorithm. Omit it or use Python `None` (JSON `null`) for no count cap. Check `cluster_limit_counts`. |
+| `max_clusters` | Optional positive integer cap on the inventory counted by the algorithm. Omit it or use Python `None` (JSON `null`) for no count cap. When present, `r["cluster_limit_counts"]` names the counting unit. |
 | `max_support_workspace_bytes` | Default 8 GiB. Shared inventories use the aggregate budget. Concurrent local index and sparse workspaces use per-worker shares where applicable. |
 | `max_local_workspace_bytes` | Default 8 GiB. Dense thermal measurements divide this total once across the requested workers. At 32 workers each gets 256 MiB for spatial susceptibility, frequency moments or Fisher information. Local-product wave histories share a batch allowance. |
 | `max_local_dimension` | Dimension of one input block. The local default is 4096. Check the grouping before raising it. |
 | `max_pair_workspace_bytes` | Pair batch target. The automatic target is 8 GiB and can schedule a larger job alone. An explicit limit also constrains a single job. |
 | `exact_workspace_bytes` and `exact_retained_bytes` | Separate rational budgets for concurrent work and required retained data. Defaults are 2 GiB and 8 GiB respectively. |
 
-For example, `limits={"max_clusters": 100_000}` restores the earlier
-count limit. To budget a shared inventory by memory alone, use
+Use `limits={"max_clusters": 100_000}` to stop if the inventory would
+exceed 100,000 entries. For a memory budget alone, use
 `limits={"max_support_workspace_bytes": 2 << 30}` for 2 GiB. A large
-explicit count never overrides a byte limit. A small cluster can still
-be expensive to solve, so use a count limit when bounding the number of
-jobs also matters.
+explicit count never overrides a byte limit. The inventory and solve counts
+can differ. Several clusters can share a solve. For numerical
+cluster sums, inspect [the NLCE plan](nlce.md#inspect-the-calculation)
+to compare the two counts.
 
 On routes using the shared enumerator,
 `r["enumeration"]["inventory_peak_bytes"]` estimates the largest

@@ -13,11 +13,11 @@ when combining requests.
 | An argument or option | [Keyword index](#keyword-index) |
 | A geometry or model method | [Cells and links](#cells-and-links) · [Hamiltonians](#hamiltonians) |
 | A measurement to request | [Calculations](#calculations) |
-| A method on a completed calculation | [Results](#results) · [Pair results](#pair-results) · [Real-space pair data](results.md#pair-interaction-and-source-records) |
+| A method on a completed calculation | [Results](#results) · [Pair results](#pair-results) · [Real-space correlations](correlations.md#real-space-pairs) · [Two-particle records](results.md#pair-interaction-and-source-records) |
 | A numerical cluster sum | [NLCE calculations and results](#numerical-cluster-sums) |
 | An experimental solver | [Experimental calculations](#experimental-calculations) |
 | A mathematical operation | [Coefficient types](#coefficient-types) · [Fit objects](#fit-objects) |
-| A direct builder or a CLI command | [Direct builders](migration.md#translating-individual-calls) · [CLI equivalents](migration.md#cli-coverage-in-python) |
+| A direct builder or a CLI command | [Direct builders](migration.md#translating-individual-calls) · [Run the CLI](migration.md#run-a-calculation-from-the-command-line) · [Python equivalents](migration.md#cli-coverage-in-python) |
 
 In signatures, arguments after a bare `*` must be passed by name.
 The names `cell`, `m`, `calc`, `r` and `s` below are ordinary Python
@@ -259,6 +259,7 @@ state. By default order counts sites. Use `expansion=` to choose
 | [Measure a mean or response](nlce.md#measurements) | `calc.add_observable(name, op)` requests both. Read `r.expectation(name)` and `r.susceptibility(name)`. Use `calc.add_expectation(name, op)` for a mean alone. |
 | Connected correlations | Request `calc.add_static_structure_factor(probes)`. Read `r.connected_correlation(a, b, delta)`, `r.variance(a, momentum=q)` or `r.covariance(a, b, momentum=q)`. |
 | [Equilibrium dynamics](nlce.md#equilibrium-time-correlations) | At one temperature use `calc.add_time_correlations(probes, times=times, pairs=pairs)`. The columns of `r.time_correlation(a, b)` follow the time grid at zero momentum. |
+| [Control resource use](nlce.md#limits-and-solver-options) | Pass `limits` to `glc.nlce`. Use `max_support_workspace_bytes` for the inventory and `max_local_workspace_bytes` for diagonalization and measurements. |
 | [Transform a sequence](nlce.md#transform-a-saved-sequence) | Use `r.energy.wynn(cycles=1)`, `r.energy.euler(start=4)` or `r.energy.pade(2, 2)`. Read `.at_order(n)` on the transformed grid. |
 | [Time evolution and dephasing](nlce-states.md) | Start with `glc.quench_nlce` or `glc.diagonal_ensemble_nlce` and a product state. Add expectations before running. |
 | [Spatial cuts](nlce-states.md#ground-state-cuts) | Pass a calculation without measurements to `glc.renyi_entropy` for a ground state or `glc.log_negativity` for a thermal grid. |
@@ -401,8 +402,9 @@ is a separate diagnostic.
 This index groups keyword-only arguments by the choice they control.
 It includes positional arguments where the same name is often used
 as a keyword. Follow the linked entries for defaults, restrictions
-and worked examples. Options passed inside `limits` and `symmetry`
-have their own references.
+and worked examples. Pass [memory and count limits](performance.md#diagnose-a-stopped-calculation)
+and [NLCE options](nlce.md#limits-and-solver-options) inside `limits`,
+for example `limits={"max_clusters": 100_000}`.
 
 ### Model and geometry
 
@@ -424,6 +426,7 @@ have their own references.
 | `temperatures`, `betas`, `ground_state` | Choose [positive temperatures or inverse temperatures](nlce.md#a-first-calculation), or the [unique ground state](nlce.md#zero-temperature) of every cluster. |
 | `dense_solver` | [Thermal NLCE eigensolvers](nlce.md#optional-onemkl-eigensolvers) with `"auto"`, `"cpu"`, `"eigen"`, `"mkl"` or [`"cuda"`](nlce.md#optional-cuda-eigensolvers-and-measurements). |
 | `solver` | [Ground-state selection](nlce.md#optional-xdiag-solver) with `"auto"`, `"ed"` or `"xdiag"`. [Quenches](nlce-states.md#matrix-free-propagation) support `"ed"` and `"krylov"`. |
+| `nlce_kubo_sum`, `nlce_time_sum` | Inside `limits`, select how to sum [static susceptibilities](nlce.md#summing-static-responses-across-temperatures) or [time traces](nlce.md#summing-a-time-grid). Both default to `"auto"`. |
 | `expansion`, `ordering` | Specify [which clusters enter each order](nlce.md#choose-what-grows). The default is `glc.sites()`. |
 | `bonds`, `links`, `remaining` | Select the [network or template](nlce.md#triangles-tetrahedra-and-custom-groups) and how to treat uncovered bonds. |
 
@@ -443,9 +446,10 @@ have their own references.
 | `internal_symmetry`, `internal` | [Verify charges, total spin or joint generators](sectors.md#when-a-symmetry-protects-a-pair) in a local-product calculation or inspect the available actions. |
 | `reference_exchanges` | [Split the exchange on one bond](references.md#split-the-exchange-on-one-bond) between the block reference and its perturbation. |
 | `blocks`, `strong`, `block_origins` | [Periodic partition](references.md#dimers-across-a-cell-boundary), internal exchanges in the reference and origins in cell coordinates. |
-| `order` | Highest requested power, or a smaller [analysis order](excitations.md#formal-series-or-evaluated-energies). Check individual known orders after derivatives. |
+| `order` | Highest requested power in a series or the [cluster size measure](nlce.md#choose-what-grows) in NLCE. Check individual known orders after derivatives. You can select a smaller [analysis order](excitations.md#formal-series-or-evaluated-energies). |
 | `symmetry` | Enable reduction or [choose an action](performance.md#check-the-symmetry-action) on the constructor. The `glc.run` override takes a Boolean. |
-| `limits`, `wave_storage` | [Workspace budgets](performance.md#diagnose-a-stopped-calculation) and [local wave storage](performance.md#local-state-spaces-and-wave-storage). |
+| `limits` | [Workspace budgets and count caps](performance.md#diagnose-a-stopped-calculation). Inside this mapping, `max_clusters` is an optional count cap. Omit it or use `None` for memory limits alone. |
+| `wave_storage` | [Local wave storage](performance.md#local-state-spaces-and-wave-storage). |
 | `threads`, `progress` | [Requested workers and callback](performance.md#establish-a-control-calculation) on `run`. |
 | `site`, `weights`, `prefix`, `direction` | [Select one spin or give all spin weights](observables.md#spin-and-magnetic-moment). Use a Cartesian axis or a vector. A spin projection retains its magnitude. |
 | `tensor`, `tensors` | [One shared or several ordered bond tensors](observables.md#bond-order-and-exchange-energy). Supply exactly one form. |
@@ -461,7 +465,8 @@ have their own references.
 |---|---|
 | `delta` | [Translation of the second probe](ground-moments.md#calling-conventions) in unit cells. |
 | `planes`, `indices`, `plan_only` | [Perturbative Rényi series](renyi.md#calling-conventions) or [numerical ground-state entanglement](nlce-states.md#ground-state-cuts) including the von Neumann entropy and optional planning. |
-| `initial`, `times`, `krylov_dimension`, `max_steps`, `tolerance` | [Quench preparation and propagation](nlce-states.md#quench-from-a-product-state). |
+| `times` | Sample [equilibrium correlations](nlce.md#equilibrium-time-correlations) at one temperature or follow [a quench](nlce-states.md#quench-from-a-product-state). |
+| `initial`, `krylov_dimension`, `max_steps`, `tolerance` | [Quench preparation and propagation](nlce-states.md#quench-from-a-product-state). |
 | `energy_tolerance` | [Diagonal ensemble](nlce-states.md#diagonal-ensemble) resolution in energy units. |
 | `powers` | [Experimental zero-temperature frequency powers](ground-moments.md#calling-conventions) independent of the expansion order. |
 | `per`, `connected` | [Physical spin or cell normalization](observables.md#normalization-and-known-order) and [subtraction of disconnected products](correlations.md#real-space-pairs). |

@@ -53,8 +53,9 @@ print(from_path.susceptibility("z").coefficients)
 print(from_mapping.heat_capacity().coefficients == from_path.heat_capacity().coefficients)
 ```
 
-The input file can also be used with `glc run square-input.json`.
-Both calls give $\chi=\beta/4-\beta^2/4+\beta^3/8$ through third order. Heat capacity is known through fourth order.
+Both calls give $\chi=\beta/4-\beta^2/4+\beta^3/8$ through third order.
+Heat capacity is known through fourth order. You can also pass
+`square-input.json` to the [command-line executable](#run-a-calculation-from-the-command-line).
 
 ```text
 glc.example_names()
@@ -84,8 +85,10 @@ apply when a spectrum calculation reads the input from a saved result.
 
 GLC also checks the top level of a spin request and the fields in
 `limits` and `symmetry`, even when symmetry is disabled. This includes
-options passed to the Python calculation builders. For example, replace
-`max_clutsers` with `max_clusters` in `limits`. In handwritten requests,
+options passed to the Python calculation builders. To cap the number of
+clusters in native JSON, use `"limits": {"max_clusters": 100000}`.
+Omit the key or use `null` to rely on the [support memory budget](performance.md#diagnose-a-stopped-calculation).
+In handwritten requests,
 put `field` and `mu_b` in `model` and `order` in `expansion`. The optional
 top-level `conventions` field can hold descriptive notes.
 
@@ -94,12 +97,14 @@ top-level `conventions` field can hold descriptive notes.
 | Model | `name`, `dimension`, `mu_b`, `field`, `lattice`, `sites`, `bonds` |
 | Site | `twice_spin`, `position`, `g`, `onsite`, `field` |
 | Bond | `a`, `b`, `delta`, `J` |
-| Expansion | `kind`, `order`, `arithmetic`, `field_order`, `algorithm`, `excitations`, `excitation_levels`, `momenta`, `evaluate_at`, `reference_axes`, `reference_fields`, `auxiliary_field`, `two_particle`, `particle_grading`, `isolated_pair` |
+| Expansion | `kind`, `order`, `arithmetic`, `field_order`, `algorithm`, `excitations`, `excitation_levels`, `momenta`, `evaluate_at`, `reference_axes`, `reference_fields`, `reference_branch`, `auxiliary_field`, `two_particle`, `particle_grading`, `isolated_pair` |
 | Spin or moment probe | `name`, `kind`, `direction`, `weights` |
 | Bond probe | `name`, `kind`, `bond_indices`, one of `tensor`, `tensors` or `matrices` |
 | Onsite probe | `name`, `kind`, `matrices` |
 
 The expansion and arithmetic determine which combinations are supported.
+For example, [following a formal Ising branch](references.md#ising-axes-and-a-longitudinal-shift)
+requires a floating energy or expectation calculation.
 To weight individual bonds or onsite operators, include the factors in
 their tensors or matrices. Only spin and moment probes accept `weights`.
 
@@ -329,11 +334,55 @@ For a reusable `glc.block`, pass the two matrices separately with
 `part="h0"` and `part="v"`. Both approaches preserve the original
 expansion about $\lambda=0$.
 
+## Run a calculation from the command line
+
+The command-line executable reads native JSON. You can use it without
+Python. Start in the root of the source checkout with the
+[build prerequisites](getting-started.md#install-the-prerequisites) installed.
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target glc
+./build/glc run examples/native/heisenberg_square.json --order 4 --no-symmetry > square.json
+```
+
+`run` writes the result as JSON to standard output and progress to standard
+error. The flags select fourth order and turn off spatial reduction, so this
+example also works without spglib. To use your own input, replace the model
+path with the path to [the exported JSON](#edit-and-export-an-input).
+
+The result contains several series. Select the heat capacity per site by its
+key and evaluate a $[2/2]$ Padé fit at $\beta J=0.2$.
+
+```sh
+./build/glc pade square.json 2 2 --series heat_capacity_over_kB_per_site --at 0.2
+```
+
+The `value` field is about 0.0161725 in units of $k_B$. Only `run` computes
+the expansion. The fit reads the coefficients in `square.json`.
+[Compare other degrees and orders](extrapolation.md#compare-degrees-and-orders)
+before drawing a physical conclusion.
+
+For a one-particle calculation, save the hopping amplitudes once. Use
+`spectrum` to evaluate the energies at a coupling and `band-series` to
+get their coefficients. Quote the momentum list so the shell passes it
+as one JSON argument.
+
+```sh
+./build/glc run examples/native/tfim_chain_dynamics.json --order 4 --no-symmetry > chain.json
+./build/glc spectrum chain.json --momenta '[[0],[0.5]]' --at 0.2
+./build/glc band-series chain.json --momenta '[[0],[0.5]]'
+```
+
+The first energy at $q=0$ is 1.6. Its series starts with $2-2\lambda$.
+Use `./build/glc --help` for all commands. In Python, open either output
+of `run` with [`glc.Result.load`](results.md#loading-a-result).
+
 ## CLI coverage in Python
 
 | CLI operation | Public Python entry point |
 |---|---|
-| `run`, `symmetry` | `glc.run(config)`, `glc.symmetry(config)` |
+| `run`, `symmetry`, `symmetry --internal` | `glc.run(config)`, `glc.symmetry(config)`, `glc.symmetry(config, internal=True)` |
 | `spectrum`, `band-series` | `result.spectrum(momenta)`, `result.band_branches(momenta)` |
 | `pair-weights` | `result.pair_weight_series(momenta)` |
 | `pair-spectrum`, `pair-bound-series` | `result.pair_spectrum(momenta, cutoff=...)`, `result.pair_bound_series(momenta)` |

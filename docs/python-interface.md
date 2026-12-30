@@ -6,7 +6,7 @@ you need. The Python package runs the native solver in the same process.
 
 **[Install and run the first example](python/getting-started.md)** ·
 [API index](python/api.md) · [Keyword index](python/api.md#keyword-index) ·
-[Example scripts](../examples/python/README.md)
+[Example scripts](../examples/python/README.md) · [Command line](python/migration.md#run-a-calculation-from-the-command-line)
 
 ## Tutorials by topic
 
@@ -28,7 +28,7 @@ you need. The Python package runs the native solver in the same process.
 
 | Numerical cluster sums | What you can do |
 |---|---|
-| [Numerical linked-cluster expansions](python/nlce.md) | Choose a cluster family and sum observables at several temperatures or in the ground state. |
+| [Numerical linked-cluster expansions](python/nlce.md) | Choose a cluster family, estimate the cost and read partial sums at each temperature or in the ground state. |
 | [Equilibrium time correlations](python/nlce.md#equilibrium-time-correlations) | Calculate ordered complex correlations at zero momentum for one temperature, including infinite temperature. |
 | [Quenches and entanglement](python/nlce-states.md) | Evolve a product state, calculate its diagonal ensemble or measure ground-state entropy and thermal logarithmic negativity. |
 
@@ -53,12 +53,15 @@ you need. The Python package runs the native solver in the same process.
 |---|---|
 | [6. Python API reference](python/api.md) | Look up a public name, object method or keyword. |
 | [Reading and reusing results](python/results.md) | Decode saved series, site maps, spectral tensors, pole weights and exact coefficients. |
-| [Requests and native input](python/migration.md) | Edit a model, translate block and probe definitions and export a native JSON input. |
+| [Requests and native input](python/migration.md) | Edit an input, translate block and probe definitions and export native JSON. |
+| [Command line](python/migration.md#run-a-calculation-from-the-command-line) | Build the executable, run a square magnet and fit the saved heat capacity. |
 
 ## Find a measurement or analyze a result
 
 | Goal | Guide |
 |---|---|
+| Choose between thermal calculations | [Taylor coefficients in inverse temperature](python/references.md#high-temperature-expansion) or [numerical sums on a temperature grid](python/nlce.md#a-first-calculation) |
+| Plan a numerical cluster sum | [What order counts](python/nlce.md#choose-what-grows), [memory and solver settings](python/nlce.md#limits-and-solver-options), [temperature sweeps](python/nlce.md#summing-static-responses-across-temperatures), [time grids](python/nlce.md#summing-a-time-grid) |
 | Measure thermodynamic quantities | [Normalization and known order](python/observables.md#normalization-and-known-order), [spin and moment](python/observables.md#spin-and-magnetic-moment), [thermal susceptibility](python/response.md#one-spin-in-a-field), [bond order](python/observables.md#bond-order-and-exchange-energy) |
 | Measure the ground state | [Ordered moment](python/observables.md#ordered-moment-in-an-ising-expansion), [general local operators](python/observables.md#operators-on-general-local-spaces), [energy derivatives](python/response.md#ground-state-derivatives) |
 | Calculate equal-time correlations | [Ordered covariances](python/response.md#ordered-products), [real space](python/correlations.md#real-space-pairs), [correlation lengths](python/correlations.md#second-moment-length), [integrated neutron weight](python/correlations.md#integrated-neutron-weight) |
@@ -123,7 +126,7 @@ Supply one nonzero vector per site in energy units. Physical fields
 and magnetic tensors still enter the physical Hamiltonian. The
 [honeycomb example](../examples/python/reference_fields.py) includes pair intensities.
 
-Energy alone with independent fields uses the induced-site expansion
+Energy alone with independent fields uses the [induced-site expansion](python/references.md#physical-and-independent-fields)
 by default. For a control use `algorithm="clusters"` or disable the
 local-level reduction with `limits={"site_level_bound": False}`. High
 field with physical onsite references, observables, responses or
@@ -144,7 +147,7 @@ explains doubled spins in native files.
 
 Spins must be positive multiples of $1/2$ with $2S+1$ representable
 as a native index. Full spin matrices require $S\leq50$. Larger spins
-can use certified compact site calculations
+can use [certified compact site calculations](python/observables.md#diagonal-expectations-at-large-spin)
 for qualifying Ising and independent-field energies and explicitly
 bounded Ising hopping. If certification fails above that range,
 the solver stops before allocating full matrices.
@@ -163,10 +166,15 @@ relative to the requested expansion order.
 
 ### State and workspace limits
 
-Omit `max_states` for no state-count cap. Memory, integer indexing
-and cluster limits still apply. See [diagnosing a stopped calculation](python/performance.md#diagnose-a-stopped-calculation)
+By default, GLC limits the memory used to store clusters. There is no
+fixed cluster count. Set `limits={"max_clusters": 100_000}` for an
+explicit cap or `limits={"max_support_workspace_bytes": 2 << 30}` for
+a 2 GiB support budget. If you set both, both apply.
+
+`max_states` separately limits the basis size of a finite problem.
+Even without a state cap, the basis must fit the available workspace
+and the solver's integer indices. See [diagnosing a stopped calculation](python/performance.md#diagnose-a-stopped-calculation)
 and [how workspace estimates work](python/performance.md#how-workspace-estimates-work).
-A smaller worker team can leave more memory for an individual solve.
 
 ## Spin and magnetic moment observables
 
@@ -216,14 +224,14 @@ and a [resolved pair spectrum](python/sectors.md#resolved-neutron-intensity).
 
 ## Local systems
 
-For local-product resonance checks GLC
+For [local-product resonance checks](python/sectors.md#when-a-symmetry-protects-a-pair) GLC
 automatically tries commuting charges and, on eligible isotropic
 blocks, total spin. See the [four-spin tube](python/sectors.md#when-a-symmetry-protects-a-pair)
 and [singlet plaquette](python/sectors.md#distinguishing-two-singlets-from-a-triplet) examples.
 
 Group physical spins into [translated dimers](python/references.md#dimers-across-a-cell-boundary)
 or [reusable blocks](python/references.md#a-reusable-block-template).
-Local selection rules
+[Local selection rules](python/performance.md#check-the-symmetry-action)
 act independently of lattice symmetry. Compare with
 `limits={"selection_rules": False}` to turn off the associated pruning.
 

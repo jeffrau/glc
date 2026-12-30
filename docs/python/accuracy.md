@@ -101,7 +101,8 @@ if glc.has_quad:
 Use the same keyword on `glc.high_field`, `glc.ising`,
 `glc.local_product`, `glc.frequency_moments` or `glc.run`. A request
 for an unavailable backend raises an error. The CLI accepts
-`glc run model.json --arithmetic quad`. Native JSON uses
+`./build/glc run model.json --arithmetic quad` when you [build the executable](migration.md#run-a-calculation-from-the-command-line)
+with `-DGLC_WITH_QUAD=ON`. Native JSON uses
 `expansion.arithmetic`. In C++ link `glc_json`, check `glc::has_quad()`
 and pass the request text to `glc::run_json_string`. The existing
 DOM-returning API uses double for floating JSON numbers. Use

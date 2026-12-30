@@ -50,8 +50,8 @@ cd glc
 
 Choose **one** build below. The installer creates or reuses `.venv` in the
 checkout, builds the Python package and checks the result.
-You can also [download the installer](../../install) and run it with
-`sh install` from the `glc` directory.
+The [installer](../../install) builds the Python package from the checkout.
+For the separate `glc` executable, follow the [command-line instructions](migration.md#run-a-calculation-from-the-command-line).
 
 ### Standard build
 
@@ -101,6 +101,7 @@ import glc
 print("OpenMP", glc.has_openmp, "spglib", glc.has_spglib, "GMP", glc.has_exact)
 print("Quadruple precision", glc.has_quad)
 print("XDiag", glc.has_xdiag, "thermal oneMKL", glc.has_nlce_mkl)
+print("CUDA build", glc.has_nlce_cuda, "device available", glc.nlce_cuda_available())
 ```
 
 OpenMP enables parallel workers and spglib enables automatic spatial
@@ -108,6 +109,11 @@ symmetry detection. Select [quadruple precision](accuracy.md#quadruple-precision
 with `arithmetic="quad"` or [exact rational arithmetic](accuracy.md#check-the-coefficients-exactly)
 with `arithmetic="rational"` in a supported calculation. The default
 arithmetic stays the same in every build.
+
+`--full` adds quad and GMP. [XDiag](nlce.md#optional-xdiag-solver),
+[oneMKL](nlce.md#optional-onemkl-eigensolvers) and [CUDA](nlce.md#optional-cuda-eigensolvers-and-measurements)
+have separate build options. A CUDA build can run on a machine without
+a visible GPU. Neither example below needs any of these options.
 
 ## A square antiferromagnet at high temperature
 
@@ -149,6 +155,10 @@ For the staggered susceptibility on the same **one-site cell**, request
 [spatial response](response.md#static-susceptibility-at-any-momentum)
 before running. You can then read both the uniform and staggered response
 from one calculation.
+
+For values at specific temperatures, the [first NLCE calculation](nlce.md#a-first-calculation)
+uses this same model and probe. There, order counts sites in the largest
+cluster. Here it counts powers of $\beta$ in $\ln Z$.
 
 ### Read the coefficients
 

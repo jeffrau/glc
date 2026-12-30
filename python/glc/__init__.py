@@ -216,6 +216,9 @@ def run(configuration, *, order=None, threads=None, symmetry=None, progress=None
     For a finite family selected by its unperturbed energy set
     expansion.isolated_pair = {"bare_energy": E} and supply expansion.momenta.
     Use result.isolated_pair_series() to read its grouped poles and weights.
+    In the request's ``limits`` mapping, omit max_clusters or use None for
+    memory-based inventory limits. A positive integer also caps the cluster
+    count. The support budget is max_support_workspace_bytes.
     Overrides are saved in the result's ``input`` so a
     calculation remains reproducible. ``progress(size, count)`` is optional;
     counts describe enumerated cluster classes (Hilbert states for rectangles).

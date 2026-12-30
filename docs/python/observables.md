@@ -26,7 +26,7 @@ For NLCE, use `.at_order(n)` on the selected quantity to read a partial sum.
 | Physical quantity | Before running | Read from the result |
 |---|---|---|
 | Energy per spin or per cell | Automatic | `r.energy` or `r.energy_per_cell` |
-| Thermal $\ln Z$, entropy, heat capacity | `glc.high_temperature` | `r.log_partition()`, `r.entropy()`, `r.heat_capacity()` |
+| Thermal $\ln Z$, entropy, heat capacity | `glc.high_temperature` for a series or [thermal NLCE](nlce.md#a-first-calculation) for a grid | `r.log_partition()`, `r.entropy()`, `r.heat_capacity()` |
 | Thermal mean only | `calc.add_expectation(name, op)` | `r.expectation(name)` |
 | Magnetization, bond order, local expectation | `calc.add_observable(name, op)` | `r.expectation(name)` |
 | [Thermal frequency moments](frequency-moments.md#thermal-series) | `calc.add_frequency_moments(probes, powers=[k])` | `r.frequency_moment(name, k, momentum=q)` |
@@ -41,7 +41,7 @@ For NLCE, use `.at_order(n)` on the selected quantity to read a partial sum.
 | [Experimental ground-state frequency moments](ground-moments.md) | `r = glc.experimental.frequency_moments(calc, mapping, powers=[4])` | `r.frequency_moment(a, 4, momentum=q)`, `r.frequency_moment_at(a, 4, delta=d)` |
 | [Thermal susceptibility](response.md#one-spin-in-a-field) | `calc.add_observable(mapping)` | `r.susceptibility(a, b)` or `r.susceptibility_tensor()` |
 | [Higher field derivatives](response.md#higher-field-derivatives) | `glc.high_temperature(m, order=n, field_order=k)` and one `calc.add_observable(name, op)` | `r.field_derivative(name, k)` |
-| [Thermal susceptibility at arbitrary momentum](response.md#static-susceptibility-at-any-momentum) | Register the sources, then `calc.add_susceptibility(a, b, spatial=True)` | `r.susceptibility(a, b, momentum=q)` |
+| [High-temperature susceptibility at arbitrary momentum](response.md#static-susceptibility-at-any-momentum) | Register the sources, then `calc.add_susceptibility(a, b, spatial=True)` | `r.susceptibility(a, b, momentum=q)` |
 | [Ground-state susceptibility](response.md#ground-state-derivatives) | `calc.add_static_response(op)` | `r.static_response().susceptibility` |
 | Energy derivatives or twist stiffness | `calc.add_static_response(op, kind=..., contact=...)` | Read `energy_derivative`, `energy_second_derivative` or `stiffness` on `r.static_response()` |
 | [Variance and ordered covariance](response.md#ordered-products) of all named thermal sources | `calc.add_covariances()` | `r.variance(a)`, `r.covariance(a, b)` or `r.covariance_tensor()` |
@@ -72,10 +72,16 @@ before adding probes or evaluating a new spectrum.
 For [numerical cluster sums](nlce.md#measurements), `glc.nlce` supports
 energy, means, connected correlations and static susceptibility for
 quantum models. Thermal runs also give entropy and heat capacity.
-At zero temperature, request `solver="ed"` for static susceptibility.
+NLCE susceptibility is a uniform source derivative. The [equal-time covariance](nlce.md#measurements)
+can also be evaluated at nonzero momentum. To compute the **static response**
+at a chosen momentum, use [a high-temperature series](response.md#static-susceptibility-at-any-momentum).
+At zero temperature, NLCE automatically uses dense diagonalization for
+static susceptibility. Setting `solver="xdiag"` rules out this measurement.
+
 For [strong coupling at fixed temperature](strong-coupling.md), use
 `r.energy()` or `r.susceptibility(name)` and select a temperature with
-`.series(index=i)`. These grids default to **per cell**.
+`.series(index=i)`. Strong-coupling grids default to **per cell**.
+Equilibrium NLCE gives **per spin** by default.
 
 For [classical spins](classical.md#read-thermodynamics-and-responses), use
 `glc.high_temperature` with spin, moment, onsite polynomial or bond probes.

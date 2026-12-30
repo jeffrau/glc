@@ -303,6 +303,7 @@ system where possible.
 
 The C++ entry points in [frequency_moments.hpp](../../include/glc/frequency_moments.hpp)
 accept a spin model or a local model compiled with `thermal=true`. For the
-CLI, save `glc.native_input(calc.request())` as JSON and use `glc run`. The
+[CLI](migration.md#run-a-calculation-from-the-command-line), save `glc.native_input(calc.request())`
+as JSON and pass the file to `./build/glc run`. The
 `frequency_moments` result contains the connected real-space rows and
 the component means used to recover the full zeroth moment.

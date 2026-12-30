@@ -9,7 +9,15 @@ cluster supplies the entire grid. Each order adds clusters of a given size.
 The [expansion scheme](#choose-what-grows) specifies how to count that size.
 
 The result contains numerical increments and partial sums. For Taylor
-coefficients in inverse temperature, use `glc.high_temperature` instead.
+coefficients in inverse temperature, use [the same magnet with `glc.high_temperature`](getting-started.md#a-square-antiferromagnet-at-high-temperature).
+
+| Task | Start here |
+|---|---|
+| Choose the clusters and check their size | [What order counts](#choose-what-grows) and [how to inspect a plan](#inspect-the-calculation) |
+| Measure a response | [Static susceptibility and covariance](#measurements) or [equilibrium time correlations](#equilibrium-time-correlations) |
+| Use a long grid | [Kubo susceptibility across temperatures](#summing-static-responses-across-temperatures) or [time samples at one temperature](#summing-a-time-grid) |
+| Control cost | [Memory limits](#limits-and-solver-options), [dense precision](#dense-diagonalization-precision) and [ground-state solvers](#optional-xdiag-solver) |
+| Assess convergence | [Transform a saved sequence](#transform-a-saved-sequence) and [compare successive orders](#interpreting-a-result) |
 
 ```text
 glc.nlce(model, *, order, temperatures=None, betas=None, expansion=None, symmetry=None, limits=None, backend=None, solver='auto', ground_state=False, arithmetic=None, dense_solver='auto')
@@ -40,7 +48,7 @@ print(r.plan)
 
 print(r.orders)
 print(r.energy.at_order(6))
-print(r.susceptibility("z").values[-1])
+print(r.susceptibility("z").at_order(6))
 print(r.heat_capacity().increments[-1])
 ```
 
@@ -219,12 +227,12 @@ It can still run CPU calculations without those libraries or a GPU.
 print(glc.has_nlce_cuda)          # compiled support
 print(glc.nlce_cuda_available())  # libraries and a visible device
 
-c = glc.nlce(m, order=4, betas=[0, .5], arithmetic="double",
-             dense_solver="auto",
-             limits={"max_device_workspace_bytes": 4 << 30,
-                     "nlce_plan_sectors": True})
-c.add_static_structure_factor({"x": glc.spin("x"), "y": glc.spin("y")})
-device_result = c.run(threads=1)
+device_calc = glc.nlce(m, order=4, betas=[0, .5], arithmetic="double",
+                       dense_solver="auto",
+                       limits={"max_device_workspace_bytes": 4 << 30,
+                               "nlce_plan_sectors": True})
+device_calc.add_static_structure_factor({"x": glc.spin("x"), "y": glc.spin("y")})
+device_result = device_calc.run(threads=1)
 for row in device_result.plan.orders:
     print(row["cuda_blocks"], row.get("cuda_routines", {}),
           row.get("cuda_fallbacks", {}))
@@ -251,7 +259,7 @@ device work within the process. CPU workers can continue on other graphs.
   Counts in `cuda_routines` distinguish real and complex spectra
   (`dsyevd_N`, `zheevd_N`) and solves returning eigenvectors
   (`dsyevd_V`, `zheevd_V`).
-* `verified_reorders` counts blocks where cuSOLVER returned nearly
+* `cuda_routines["verified_reorders"]` counts blocks where cuSOLVER returned nearly
   degenerate eigenvalues out of order. GLC sorts the eigenvalues and
   corresponding eigenvector columns together on the host and device.
   The largest change at any sorted position must be at most 10⁻¹²
@@ -555,6 +563,23 @@ real values. As in ordinary GLC, a non-real diagonal beyond roundoff raises
 
 ### Summing static responses across temperatures
 
+The uniform $z$ spin in the square magnet above is conserved. To see
+why GLC sometimes has to sum transitions, take [one spin in a field](response.md#one-spin-in-a-field)
+with $H=-2S^z$ and measure its **transverse** response. The operator
+$S^x$ connects the two levels. A single site gives the exact answer
+$\chi_{xx}=\tanh(\beta)/4$ at every temperature.
+
+```python
+spin = glc.model(field=[0, 0, 2])
+spin.add_spin(.5)
+betas = [i/8 for i in range(9)]
+transverse = glc.nlce(spin, order=1, betas=betas)
+transverse.add_observable("x", glc.spin("x"))
+kubo = transverse.run(threads=1)
+print(kubo.susceptibility("x").at_order(1)[-1])  # 0.19039854 at beta = 1
+print(kubo.plan.orders[0]["kubo_regrouped_sums"])
+```
+
 For a long temperature grid, GLC can sum the transition coefficients
 once per energy level. With $p_i=e^{-\beta E_i}/Z$, a transition in the
 Kubo integral carries the factor
@@ -683,15 +708,22 @@ It leaves the eigenstates, connected subtraction and expansion order intact.
   on regular grids and uses direct summation when neither method fits.
   If the spectral width times $T$ exceeds 8192 it uses direct summation.
 
-Both sweep options share the measurement workspace limit. Automatic
+The time and Kubo sums share the measurement workspace limit. Automatic
 selection can fall back when space is tight. A forced method raises an
 error if its required scratch space or phase range exceeds the limit,
 or if a forced recurrence cannot represent the grid.
 
-After `run()`, inspect `result.plan.orders` for `time_moment_sums`,
-`time_recurrence_sums`, `time_direct_sums`, `kubo_regrouped_sums` and
-`kubo_direct_sums` for the requested quantities. These count non-scalar
-pairs per distinct measurement, before any symmetry reconstruction.
+The five samples in the spin-current example use direct summation. Inspect the
+recorded plan after `run()` to see how many sums used each method.
+
+```python
+for row in equilibrium.plan.orders:
+    print(row["time_direct_sums"], row["time_recurrence_sums"], row["time_moment_sums"])
+```
+
+These counters and the corresponding `kubo_regrouped_sums` and
+`kubo_direct_sums` count non-scalar pairs per distinct measurement,
+before symmetry reconstruction.
 `kubo_regrouped_terms` counts ordered transitions regrouped at one or
 more temperatures. `kubo_direct_terms` counts those kept direct throughout.
 Planning alone has no spectrum and cannot predict these counts.
@@ -716,10 +748,12 @@ assert loaded.energy == r.energy
 print(loaded.plan.orders[-1])
 ```
 
-`glc.run(calc.request())` gives the same calculation. The native JSON
-request has `expansion.kind="nlce"`, a tagged `scheme`, an integer
-`order` and one of `betas`, `temperatures` or `ground_state=true`. The CLI accepts this via
-`glc run request.json` after serialization with `glc.native_input`.
+To run the first calculation again, pass `c.request()` to `glc.run`.
+For the [command line](migration.md#run-a-calculation-from-the-command-line),
+save `glc.native_input(c.request())` as JSON. In the `expansion` object,
+`kind` is `"nlce"`. Supply `scheme`, an integer `order` and one of
+`betas`, `temperatures` or `"ground_state": true`.
+
 In C++, include `glc/nlce.hpp` and pass a physical `glc::OperatorModel`
 and a `glc::NLCERequest` to `glc::nlce`. For example, given a model `m`,
 compute thermal increments per cell on site clusters with
@@ -1060,10 +1094,21 @@ whose measurements used more than one batch. `batch_columns` gives the
 largest width used at that order. It is zero if no operator columns
 were needed, including for the block Gibbs matrix calculation.
 
-Supply an ordinary `limits` dictionary to the constructor.
+## Limits and solver options
+
+Pass `limits` to `glc.nlce`. The default support memory budget is 8 GiB.
+Omitting `max_clusters` or setting it to `None` leaves the cluster count
+uncapped. Set `limits={"max_clusters": 100_000}` to stop at that count
+even when more clusters would fit. An explicit count leaves the memory
+checks in place. See [workspace estimates](performance.md#how-workspace-estimates-work).
+
+The constructor arguments `solver`, `dense_solver` and `arithmetic` select
+how to solve each cluster. The following keys belong inside `limits`.
 
 | Key | Effect |
 |---|---|
+| `nlce_kubo_sum` | [Static response](#summing-static-responses-across-temperatures) across temperatures. Use `"auto"` (default), `"direct"` or `"regrouped"`. |
+| `nlce_time_sum` | [Equilibrium time grid](#summing-a-time-grid). Use `"auto"` (default), `"direct"` or `"moments"`. A regular grid also allows `"recurrence"`. |
 | `nlce_graphs=False` | Disable graph reuse for finite solves and weights. Spatial reduction remains independent. |
 | `nlce_measurement_basis` | Omit for automatic sharing. Use `False` to measure each distinct assignment directly or `True` to try a common basis even when the estimated work increases. Unstable relations or insufficient support space retain direct measurements. |
 | `nlce_weight_reuse=False` | Keep the original subtraction for each placement, including every spatial image for measured operators. This leaves spectral graph reuse available. |
@@ -1075,6 +1120,7 @@ Supply an ordinary `limits` dictionary to the constructor.
 | `nlce_pair_sectors=False` | Solve equivalent components independently while retaining parity projections. |
 | `thermal_real_arithmetic=False` | Force complex arithmetic in the eigensolver. |
 | `max_clusters`, `max_support_workspace_bytes` | Optional count cap and memory budget for cluster records and optional column tables. |
+| `max_device_workspace_bytes`, `nlce_cuda_min_dimension` | [CUDA memory budget and threshold](#optional-cuda-eigensolvers-and-measurements) for automatic device selection. |
 | `kernel_cache_bytes` | Cap the shared factored operator column cache. The default is 64 MiB. Set zero to disable it. |
 | `max_states` | Optional explicit cap on the full product dimension for a solve. |
 | `nlce_max_iterations` | Positive bound per XDiag start (default 500). Requires iterative ground-state selection. |

@@ -69,6 +69,9 @@ The first two lines agree through the common order. The susceptibility
 has no information about the fifth and sixth powers of the variance.
 Use `variance` or `covariance` directly for a structure factor.
 
+For numerical values on a temperature grid, [measure the same transverse
+response with NLCE](nlce.md#summing-static-responses-across-temperatures).
+
 ## Selecting means and responses
 
 `add_observable` on a thermal calculation requests every named mean and all
@@ -368,7 +371,8 @@ For ordinary thermal spin and local calculations, enable `symmetry=` when
 constructing `glc.high_temperature`. GLC checks how each operator
 transforms before sharing a finite trace. It still enumerates the
 translated placements needed for real-space rows. The same
-`max_clusters` limit applies to them.
+optional `max_clusters` cap applies to them. With no count cap, the
+[support memory budget](performance.md#diagnose-a-stopped-calculation) still applies.
 
 Inspect `r["static_calculation"]`, `r["spatial_susceptibilities"]`,
 `r["quantum_fisher_information"]` or, for example,
@@ -383,7 +387,8 @@ weights, so the three main counts need not sum to `placements`.
 Use `limits={"thermal_orbits": False}` to keep graph matching while
 disabling spatial reuse by symmetry. This also disables thermodynamic
 orbits. Use `limits={"kernel_cache_bytes": 0}` to disable both forms of
-reuse for the spatial pass. See symmetry checks and fallback.
+reuse for the spatial pass. [Check the symmetry action](performance.md#check-the-symmetry-action)
+before comparing solve counts.
 
 ## When does a query start a calculation?
 
@@ -400,7 +405,7 @@ reuse for the spatial pass. See symmetry checks and fallback.
   equal-time channels. Names used only for source derivatives do not
   extend that set.
 
-On a **live floating thermal result** with named sources and no equal-time
+On a **live floating high-temperature series result** with named sources and no equal-time
 data, the first valid named covariance query can solve clusters again.
 This also applies to measurements built from the same correlations, such
 as a variance, a real-space pair or a second moment. The additional pass

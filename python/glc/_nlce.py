@@ -403,6 +403,15 @@ def nlce(model, *, order, temperatures=None, betas=None, expansion=None,
     connected equilibrium traces at zero momentum.
     Use set_charge_sweep(name, shifts) to reuse each spectrum for H - shift * Q
     when the named charge and all other observables are conserved diagonal sums.
+    For thermal susceptibility and equilibrium time correlations, the default
+    summation is "auto". To check a grid against direct summation, pass
+    limits={"nlce_kubo_sum": "direct"} or limits={"nlce_time_sum": "direct"}.
+    Kubo also accepts "regrouped". Time traces accept "moments" on arbitrary
+    grids and "recurrence" on regular grids. Inspect result.plan.orders for
+    the methods used after diagonalization.
+
+    The support memory budget applies even with no cluster count cap.
+    To add a cap, set limits={"max_clusters": 100_000}.
     Call plan() for cluster counts and memory estimates before diagonalization.
     Call run() to compute an NLCEResult. For example, result.energy.at_order(n)
     gives the partial sums through n in the input temperature order.

@@ -17,7 +17,7 @@ subtract the contributions of each cluster’s subclusters and sum the resulting
 weights over lattice embeddings. You can save the results and compare
 extrapolations without repeating the calculation.
 
-[Python](#python) · [C++](#c-library) · [Command line](#command-line) · [Benchmarks](#benchmarks)
+[Installation](#installation) · [Python](#python) · [C++](#c-library) · [Command line](#command-line) · [Benchmarks](#benchmarks)
 
 ## Models
 
@@ -315,9 +315,12 @@ cmake --build build --target glc
 ./build/glc run examples/native/heisenberg_square.json --order 4 --no-symmetry > square.json
 ```
 
-The result contains the coefficients, their normalization and the known
-order of each series. The [input examples](examples/) include anisotropic
-magnets, frustrated lattices and multi-sublattice reference states.
+`run` sends progress to standard error. The file `square.json` contains
+the coefficients, their normalization and the known order of each series.
+Follow the [command-line tutorial](docs/python/migration.md#run-a-calculation-from-the-command-line)
+to fit the heat capacity from this file and evaluate a saved spectrum.
+The [native inputs](examples/native/) include anisotropic magnets,
+frustrated lattices and multi-sublattice reference states.
 
 ## Scope and limitations
 
@@ -334,6 +337,10 @@ magnets, frustrated lattices and multi-sublattice reference states.
 - Perturbative spectra describe the selected one- and two-particle channels.
   A broadened continuum depends on the relative-coordinate cutoff, momentum
   mesh and broadening. Check convergence in each of these parameters.
+- GLC budgets memory for cluster storage. There is no default count cap.
+  To stop at a chosen count, pass `limits={"max_clusters": 100_000}` in
+  Python or `"limits": {"max_clusters": 100000}` in JSON. The
+  [memory limits](docs/python/performance.md#diagnose-a-stopped-calculation) still apply.
 - Floating point is the default. [Exact rational arithmetic](docs/python/accuracy.md#when-to-request-rational-arithmetic)
   supports selected spin-½ Ising and thermal series. The quantum thermal
   [graph solver](docs/python/abstract-graphs.md#integer-exchange-graphs)
@@ -346,7 +353,8 @@ magnets, frustrated lattices and multi-sublattice reference states.
 
 ## Tests
 
-Build the command-line tool and the native tests, then run the test suite.
+From the repository root, build the command-line tool and the native
+tests, then run the test suite.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
@@ -354,12 +362,16 @@ cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure
 ```
 
-To test Python as well, install pybind11, pytest and NumPy in your Python
-environment. Add these options to the CMake configuration command before
-building and running the tests.
+To include the Python tests, choose a Python environment with pybind11,
+pytest and NumPy installed. Use this sequence in place of the one above.
 
 ```sh
--DGLC_BUILD_PYTHON=ON -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+    -DGLC_BUILD_PYTHON=ON \
+    -DPython3_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" \
+    -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
+cmake --build build --parallel 4
+ctest --test-dir build --output-on-failure
 ```
 
 With the Python interface enabled, run the optional

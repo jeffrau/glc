@@ -36,11 +36,6 @@ Most scripts build a Hamiltonian directly. Others use `glc.load_example` to read
 editable request from the installed package. The [input guide](../../docs/python/migration.md#edit-and-export-an-input)
 shows how to modify that request and export it for the CLI.
 
-The [numerical linked-cluster example](nlce.py) prints the energy, heat
-capacity and susceptibility of the square antiferromagnet through four
-sites. See the [NLCE guide](../../docs/python/nlce.md) for kagome
-triangles, other cluster families, planning and ground states.
-
 The [coupled example](coupled.py) uses
 [`glc.experimental.coupled`](../../docs/python/experimental.md) to evaluate
 a joint one- and two-particle Hamiltonian through order eight.
@@ -48,6 +43,14 @@ The [Kitaev field scan](coupled_kitaev_111.py) uses the same experimental
 solver for the [honeycomb comparison](../../docs/python/coupled-kitaev.md).
 
 ## Choosing a calculation
+
+For the same spin-half square antiferromagnet, compare
+[heisenberg_square.py](heisenberg_square.py) with [nlce.py](nlce.py).
+The first prints coefficients of powers of $\beta$. The second prints
+partial sums at $T/J=1,2,4$ as the largest cluster grows from one to
+four sites. Read `result.susceptibility("mz").coefficients` in the first
+and `chi.at_order(4)` in the second. See the [NLCE guide](../../docs/python/nlce.md)
+for other cluster families, planning and ground states.
 
 | Question | Script |
 |---|---|
@@ -134,8 +137,8 @@ for the tests that precede reuse of a cluster.
 
 ## Composite sites and operator products
 
-These examples construct their own models in Python. See the
-local-system guide for conventions and limits.
+For a composite site, start with [grouping physical spins](../../docs/python/references.md#local-product-expansion).
+For a site defined by its operators, see [finite matrix spaces](../../docs/python/hamiltonians.md#finite-matrix-spaces).
 
 | Script | Calculation | Order |
 |---|---|---|

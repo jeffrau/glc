@@ -12,6 +12,7 @@ result never starts a solver.
 |---|---|
 | Standard series | `r.describe()` summarizes the measurements and sectors. `r.series_names` lists the keys accepted by `r.series(name)`. |
 | [Equilibrium NLCE](nlce.md#inspect-the-calculation) | `r.orders` labels the rows of `r.energy.values` (partial sums) and `r.energy.increments` (individual orders). `r.plan` gives the recorded plan. |
+| [Equilibrium time correlations](nlce.md#equilibrium-time-correlations) | `r.time_correlation(a, b).at_order(n)` gives one complex value per time in `r.times` at a single temperature. |
 | [Quench or diagonal ensemble](nlce-states.md) | `r.expectation(name).at_order(n)` returns the time series or a single dephased value in a one-element tuple. |
 | [Spatial cuts](nlce-states.md#ground-state-cuts) | Use `r.entropy(index=2).at_order(n)` for ground-state entropy or `r.negativity.at_order(n)` for thermal logarithmic negativity. |
 | [Strong coupling](strong-coupling.md) | `r.energy().series(index=i)` gives the series in the weak coupling at temperature index `i`. |
@@ -32,9 +33,10 @@ and `ex.RenyiResult.load(path)` for [ground-state Rényi series](renyi.md).
 | Combine polarizations | Complex transition amplitudes and source positions | Combine amplitudes before squaring. Individual intensities lose the interference terms. |
 | Resolve a scattering continuum | Full pair interaction and hopping, plus pair amplitudes for weights | Solve the relative motion for the new path, radius and frequency grid. |
 | Recover equal-time correlations | Saved static data for the required probes and pairs | Contract the stored coefficients. A source susceptibility alone is insufficient. |
+| Analyze numerical cluster sums | Order increments on the original grid | [Transform the sequence](nlce.md#transform-a-saved-sequence) or compare orders on that grid. New temperatures or time samples require a new calculation. |
 | Change the Hamiltonian, add a missing probe or raise the order | The input and any original grouping instructions | Run a new expansion. |
 
-A live thermal result can [start another calculation](response.md#when-does-a-query-start-a-calculation)
+A live high-temperature series result can [start another calculation](response.md#when-does-a-query-start-a-calculation)
 when a covariance is first requested. A loaded result only uses the
 saved measurements. Request `calc.add_covariances()` before solving to
 keep the full named equal-time data. Additional analysis calls return
