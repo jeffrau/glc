@@ -144,6 +144,29 @@ class model:
         for s in self._spaces.values():
             self._check_space(s)
 
+    @classmethod
+    def from_swim(cls, model, *, spin):
+        """Copy a Swim bilinear Hamiltonian with uniform physical spin S.
+
+        Sum repeated directed terms and check transposed reverses before
+        taking their half-sum. Copy moment frames as g and laboratory field
+        energies as site fields with mu_b=1. Order and scattering metadata
+        stay in Swim. Single-ion terms are unsupported.
+        """
+        from ._spin_interchange import from_swim
+        return from_swim(cls, model, spin)
+
+    def spin_model_data(self):
+        """Return independent binary64 data for a uniform bilinear spin model.
+
+        vectors and sites are Cartesian rows. frames are the g matrices and
+        fields include mu_b, before applying the frames. spin is physical S.
+        exchanges lists (i, j, shift, J) once per physical bond, zero-based.
+        Exact coefficients can round. Unsupported terms raise ValueError.
+        """
+        from ._spin_interchange import spin_model_data
+        return spin_model_data(self)
+
     def _check_space(self, data):
         if self._spaces:
             first = next(iter(self._spaces.values()))

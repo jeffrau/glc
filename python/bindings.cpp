@@ -6,6 +6,7 @@
 #include "glc/spin_tensors.hpp"
 #include "glc/pade.hpp"
 #include "glc/entropy.hpp"
+#include <crystal_geometry/geometry.hpp>
 #include <cmath>
 #include <memory>
 #include <sstream>
@@ -49,6 +50,15 @@ PYBIND11_MODULE(_native, m) {
     m.attr("has_nlce_cuda") = glc::has_nlce_cuda();
     m.def("nlce_cuda_available", &glc::nlce_cuda_available);
     m.attr("has_nlce_mkl") = glc::has_nlce_mkl();
+    m.def("neighbours",
+          [](const std::vector<crystal_geometry::point> &vectors,
+             const std::vector<crystal_geometry::point> &sites, int shell, double tolerance) {
+              const crystal_geometry::cell cell(vectors, sites);
+              py::list links;
+              for (const auto &b : crystal_geometry::neighbours(cell, shell, tolerance))
+                  links.append(py::make_tuple(b.i, b.j, b.shift));
+              return links;
+          });
     m.def("spatial_operations", [](int dimension, const std::array<std::array<Real, 3>, 3> &rows,
                                     const std::vector<std::array<Real, 3>> &positions,
                                     const std::vector<int> &types, Real tolerance) {

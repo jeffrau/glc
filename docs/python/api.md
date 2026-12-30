@@ -144,6 +144,7 @@ print(s.coefficients)                 # (1.0, 0.0, 0.0)
 ```text
 cell.add_site(position, *, label=None)
 cell.bond(a, b, shift)
+cell.neighbours(shell=1, *, tolerance=1e-08)
 cell.fractional(position)
 cell.cartesian(fractional)
 cell.reciprocal_vector(momentum)
@@ -170,9 +171,11 @@ are always integers.
 
 ## Hamiltonians
 
-[Spin models](hamiltonians.md#spins-fields-and-anisotropy) · [Matrix sites](hamiltonians.md#finite-matrix-spaces) · [Block templates](references.md#a-reusable-block-template)
+[Spin models](hamiltonians.md#spins-fields-and-anisotropy) · [Swim](hamiltonians.md#exchange-models-with-swim) · [Matrix sites](hamiltonians.md#finite-matrix-spaces) · [Block templates](references.md#a-reusable-block-template)
 
 ```text
+glc.model.from_swim(model, *, spin)
+m.spin_model_data()
 m.add_site(spec, position=(0,))
 m.add_spin(spin, position=(0,), *, g=None, onsite=None, field=None)
 m.add_local(h0, operators, position=(0,), *, v=None, offsets=None, physical_spins=None)

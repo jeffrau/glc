@@ -2,9 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import ceil, floor, hypot, isfinite, sqrt, tau
+from math import hypot, isfinite, tau
 from numbers import Integral
-from itertools import combinations_with_replacement
 
 from . import _native
 
@@ -165,41 +164,9 @@ class unit_cell:
             raise ValueError("use an onsite term for a zero-shift self interaction")
         return _bond(a, b, d)
 
-
-def _within(cell, radius):
-    # QR of the active translations. At each level the remaining radius
-    # bounds one integer independently of all unvisited coordinates.
-    rows = cell.lattice[:cell.dimension]
-    axes = []
-    for row in rows:
-        v = row
-        for axis in axes:
-            v = _sub(v, tuple(_dot(row, axis)*x for x in axis))
-        axes.append(_unit(v))
-    proj = [[_dot(row, axis) for row in rows] for axis in axes]
-    shift = [0, 0, 0]
-
-    def visit(k, budget):
-        if k < 0:
-            d = tuple(shift)
-            if a != b or d < _neg(d):
-                bond = _bond(a, b, d)
-                length = bond.length
-                if 0 < length <= radius:
-                    yield length, bond
-            return
-        row = proj[k]
-        bias = offset[k]+sum(row[j]*shift[j] for j in range(k+1, len(rows)))
-        span = sqrt(max(0, budget))
-        for n in range(ceil((-span-bias)/row[k]), floor((span-bias)/row[k])+1):
-            shift[k] = n
-            yield from visit(k-1, budget-(bias+row[k]*n)**2)
-
-    for a, b in combinations_with_replacement(cell.sites, 2):
-        diff = cell.cartesian(_sub(b.position, a.position))
-        offset = [_dot(diff, t) for t in axes]
-        # Dropping the nonperiodic residual only enlarges the search.
-        yield from visit(len(rows)-1, radius**2)
+    def neighbours(self, shell=1, *, tolerance=1.e-8):
+        """Return one bond per physical link in the requested distance shell."""
+        return neighbours(self, shell, tolerance=tolerance)
 
 
 def neighbours(cell, shell=1, *, tolerance=1.e-8):
@@ -210,17 +177,10 @@ def neighbours(cell, shell=1, *, tolerance=1.e-8):
     radius = min(hypot(*r) for r in cell.lattice[:cell.dimension])
     if tolerance >= radius/2:
         raise ValueError("distance tolerance too large for this lattice")
-    while True:
-        groups = []
-        for length, bond in sorted(_within(cell, radius+2*tolerance), key=lambda p: p[0]):
-            if length <= tolerance:
-                continue
-            if not groups or length-groups[-1][0] > tolerance:
-                groups.append((length, []))
-            groups[-1][1].append(bond)
-        if len(groups) >= shell and groups[shell-1][0] <= radius+tolerance/2:
-            return tuple(sorted(groups[shell-1][1], key=lambda link: link.key))
-        radius *= 2
+    sites = cell.sites
+    links = _native.neighbours(cell.lattice[:cell.dimension],
+                               [cell.cartesian(a.position) for a in sites], shell, tolerance)
+    return tuple(cell.bond(sites[i], sites[j], shift) for i, j, shift in links)
 
 
 @dataclass(frozen=True)

@@ -56,7 +56,7 @@ site to its own translated image.
 ```python
 inside = cell.bond(a, b, [0])
 outside = cell.bond(b, a, [1])
-links = glc.neighbours(cell)
+links = cell.neighbours()
 for link in links:
     print(link.a.index, link.b.index, link.shift, link.vector, link.length)
 
@@ -70,16 +70,29 @@ of `outside`. Their Cartesian vectors along the chain are $+1$ and $-1$
 when both start at $A$. A bond and `bond.reversed()` have the same `key`.
 Reversal swaps the endpoints and negates the shift.
 
-- `glc.neighbours(cell, shell=1, tolerance=1e-8)` returns a tuple with
+- `cell.neighbours(shell=1, tolerance=1e-8)` and the equivalent
+  `glc.neighbours(cell, shell=1, tolerance=1e-8)` return a tuple with
   one orientation of every link per cell at the requested nonzero distance.
   Shells are numbered from 1. The tolerance is an absolute distance in
-  the units of the lattice vectors. Only periodic directions are translated.
+  the units of the lattice vectors. Crystal Geometry searches the periodic
+  directions, counting height differences in every distance. It skips links
+  no longer than the tolerance and groups distances within that tolerance
+  of the shortest member of each shell.
 - `glc.neighbour_classes(cell, shell=1, tolerance=1e-8, symmetry_tolerance=1e-6)`
   uses spglib to split that shell into spatial orbits. Each orbit has a
   `representative` bond, a `length` and a tuple of `members`. A spatial
   operation can relate two links even if their exchange tensors, applied
   fields or chosen reference break it. GLC checks the actual calculation
   separately when [reducing clusters by symmetry](performance.md#check-the-symmetry-action).
+
+A near neighbour can have a large integer shift. For example, $-a_1+7a_2$
+is a unit step to the left on this square lattice.
+
+```python
+square = glc.unit_cell([1, 7], [0, 1])
+origin = square.add_site([0, 0])
+print([link.shift for link in square.neighbours()])  # [(-1, 7, 0), (0, -1, 0)]
+```
 
 ## Spins, fields and anisotropy
 
@@ -271,6 +284,78 @@ print(components[2][2])                    # 1, within rounding
 
 A single component with $q\ne0$ need not be Hermitian. Combine components
 into a Hermitian onsite operator before passing it to `set_onsite`.
+
+## Exchange models with Swim
+
+For bilinear exchange with one spin length, build the Hamiltonian in
+either package. This spin-$3/2$ chain has one ferromagnetic bond per
+cell. The field energy is $\mu_B B=0.25$ and $g=2$, so the coefficient
+of $-S^z$ is $0.5$.
+
+```python
+magnet = glc.model(glc.unit_cell([1]), field=[0, 0, 1], mu_b=0.25)
+atom = magnet.add_spin(1.5, g=2)
+magnet.add_exchange(atom, atom, [1], -1)
+```
+
+With Swim installed, copy the chain and give it a polarized spin
+configuration. The energy per cell is $-S^2-0.5S=-3$.
+
+```pycon
+>>> import swim as sw
+>>> chain = sw.spin_model.from_glc(magnet, order=[[0, 0, 1]])
+>>> chain.spin, chain.energy()
+(1.5, -3.0)
+>>> restored = glc.model.from_swim(chain, spin=chain.spin)
+```
+
+Swim takes the imported spin as its default. In the other direction,
+supply physical `spin` explicitly because a Swim calculation can change
+the spin length. The frame becomes `g`. GLC exports each laboratory
+field multiplied by `mu_b` once and imports it as a site override with
+`mu_b=1`. To sweep the field after importing, change the site fields.
+A uniform field alone has no effect on sites with overrides.
+
+### Check the direction of an exchange
+
+A bond can point in opposite directions in the two packages. For this
+Dzyaloshinskii–Moriya interaction, the sign of the antisymmetric part
+determines which momentum has the higher energy.
+
+```python
+dm = glc.model(field=[0, 0, 2])
+spin = dm.add_spin(0.5)
+dm.add_exchange(spin, spin, [1], [[-1, 0.25, 0], [-0.25, -1, 0], [0, 0, -1]])
+calc = glc.high_field(dm, order=3)
+calc.add_excitations()
+dm_result = calc.run(threads=1)
+for k in (0.25, -0.25):
+    print(k, dm_result.band_series([k]).evaluate(1))  # 3.25, then 2.75
+```
+
+Reversal negates the shift and transposes the matrix. The converters
+copy the supplied links directly, even if the shell tolerances differ.
+Swim stores both directions. GLC sums contributions to each direction,
+checks the transposed reverse at the opposite shift to relative tolerance
+$10^{-11}$ in Frobenius norm, and takes the half-sum in one orientation.
+A missing or inconsistent reverse raises an error.
+
+### Inspect the model data
+
+Use `magnet.spin_model_data()` to inspect the copy without installing
+Swim. It returns a dictionary with Cartesian `vectors` and `sites`,
+moment `frames`, laboratory `fields` in energy units, physical `spin`
+and `exchanges`. Each exchange is `(i, j, shift, J)`, with zero-based
+indices and one entry per physical bond. Values use binary64, so exact
+coefficients can round. A nonfinite coefficient or a nonzero value that
+rounds to zero raises an error.
+
+Choose the order or expansion reference separately. Species labels,
+scattering coordinates and length metadata do not transfer. Swim requires
+the periodic vectors along $x$ in 1D and in the $xy$ plane in 2D.
+Sites can still have heights. Mixed spins, classical sites, blocks,
+matrix spaces, operator products and single-ion terms are outside the
+conversion. An exchange with a translated image of the same site is valid.
 
 ## Finite matrix spaces
 

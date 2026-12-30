@@ -1,0 +1,12 @@
+# Include from a read-only snapshot. Enabled only by explicit inclusion.
+set(CRYSTAL_GEOMETRY_SOURCE_DIR "" CACHE PATH "Local crystal-geometry source override")
+if(NOT TARGET crystal_geometry::core)
+  if(CRYSTAL_GEOMETRY_SOURCE_DIR)
+    set(_cg_source "${CRYSTAL_GEOMETRY_SOURCE_DIR}")
+  else()
+    get_filename_component(_cg_source "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+  endif()
+  message(STATUS "Using crystal-geometry from ${_cg_source}")
+  add_subdirectory("${_cg_source}" "${CMAKE_CURRENT_BINARY_DIR}/crystal-geometry" EXCLUDE_FROM_ALL)
+  unset(_cg_source)
+endif()

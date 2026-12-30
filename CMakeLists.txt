@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.32.1 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.32.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -141,9 +141,10 @@ if(GLC_BUILD_PYTHON)
   find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module)
   set(PYBIND11_FINDPYTHON ON)
   find_package(pybind11 CONFIG REQUIRED)
+  include(vendor/crystal-geometry/cmake/use.cmake)
   set_target_properties(glc_core glc_json PROPERTIES POSITION_INDEPENDENT_CODE ON)
   pybind11_add_module(_native NO_EXTRAS python/bindings.cpp python/pade_bindings.cpp)
-  target_link_libraries(_native PRIVATE glc_json)
+  target_link_libraries(_native PRIVATE glc_json crystal_geometry::core)
   target_compile_definitions(_native PRIVATE GLC_VERSION="${PROJECT_VERSION}")
   set_target_properties(_native PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/python/glc")
   # Track file contents as well as additions so an incremental native build
@@ -295,6 +296,7 @@ if(BUILD_TESTING)
         "PYTHONPATH=${CMAKE_BINARY_DIR}/python" "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1"
         "GLC_TEST_BINARY=$<TARGET_FILE:glc>"
         ${Python3_EXECUTABLE} -m pytest -q ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spin_api.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spin_interchange.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spin_polynomial.py)
       # The optional verifier is a separate NumPy package in development checkouts.
       set(glc_nlce_paths "${CMAKE_BINARY_DIR}/python")
