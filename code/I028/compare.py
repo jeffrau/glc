@@ -21,7 +21,12 @@ with open("reference.csv") as f:
 
 for row in reference:
     calculated = result[row["model"]][row["observable"]][int(row["power"])]
-    residual = calculated - float(Fraction(row["source"]))
+    source = Fraction(row["source"])
+    # Preserve the 113-bit coefficients until after subtraction of the printed value.
+    if isinstance(calculated, str):
+        residual = float(Fraction(calculated) - source)
+    else:
+        residual = calculated - float(source)
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
 
