@@ -423,12 +423,24 @@ requested sector can be continued at all.
 
 ## How workspace estimates work
 
-An explicit `max_states` must be a positive integer no greater than
-`INT_MAX`. To remove the limit, delete the key. Compact local and
-pair solvers count discovered states before final filtering. With a
-product index, every basis configuration can require an address even
-if only a handful of amplitudes are nonzero. A compact tuple map can
-still work if the smaller row indices fit.
+Omit `max_states` to leave the count uncapped. An explicit value must be
+a positive integer. Its meaning depends on how the solver represents states.
+
+- For spin site graphs, the limit applies to the product of the indexed local
+  dimensions. With a certified compact basis, product labels can span up to
+  $2^{63}-1$ configurations. For example, nine sites with 16 levels each
+  have $16^9$ possible labels. A calculation that visits only a few thousand
+  configurations only needs matrix rows for those configurations.
+  `largest_cluster_states` reports the largest number of rows actually used.
+- Compact local and pair solvers count discovered states before final filtering.
+  A tuple map can still work when the full product exceeds the rank range.
+
+The usual explicit limit is `INT_MAX`. Compact numerical spin site requests
+can supply a larger product cap up to the smaller of `INT64_MAX` and
+`SIZE_MAX`. The same applies to the corresponding abstract site graphs.
+An inconclusive reference check can require a full scan, which still needs
+an indexable full basis. Sparse row and nonzero counts retain their own
+32-bit limits. Raising a count cap never increases the workspace budget.
 
 For shared cluster growth, the full support budget is available to
 the inventory, including temporary worker storage. For independent

@@ -80,9 +80,12 @@ struct GroundClusters {
         auto opts = limits;
         opts.selection_rules = false;
         std::optional<ReferenceDiagonal> diagonal;
-        std::optional<Basis> basis;
+        std::optional<product_layout> basis;
         if (spin && spin->ising) {
-            basis.emplace(*spin->model, sites, std::nullopt);
+            // The local solver applies max_states to discovered rows.
+            auto addresses = opts;
+            addresses.max_states.reset();
+            basis.emplace(*spin->model, sites, addresses);
             diagonal.emplace(*spin, *basis);
             if (opts.compact_states && !diagonal->certified &&
                 !diagonal->certifies_sites(*basis, false))
@@ -93,10 +96,10 @@ struct GroundClusters {
             if (s.ranked())
                 s.energies = diagonal->values(*basis, s.ranks);
             else {
-                std::vector<int> ranks;
+                std::vector<product_id> ranks;
                 for (auto state : s.tuples)
                     ranks.push_back(std::inner_product(state->begin(), state->end(),
-                                                       basis->strides.begin(), 0));
+                                                       basis->strides.begin(), product_id{0}));
                 s.energies = diagonal->values(*basis, ranks);
             }
         }

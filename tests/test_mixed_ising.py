@@ -1,5 +1,6 @@
 """Independent interaction and induced-site expansions for general Ising vacua."""
 import math
+import sys
 
 import pytest
 
@@ -422,3 +423,124 @@ def test_signed_spin_space_with_staggered_insertion(spin):
     if spin <= 2:
         full = dict(reference_certificate=False, site_level_bound=False)
         close_measured(r, glc.run(dict(cfg, limits=full)))
+
+
+def wide_chain(algorithm="sites", order=8, arithmetic="floating", **options):
+    # The last site has stride 16**8 = 2**32. A truncated label collides
+    # with the vacuum. Keep all 16 physical levels in the address.
+    m = glc.model(field=[0, 0, 2])
+    a = m.add_spin(7.5)
+    m.add_exchange(a, a, [1], [[1/7.5, 0, 0], [0, 0, 0], [0, 0, 0]])
+    limits = dict(site_level_bound=False, require_site_certificate=True)
+    limits.update(options)
+    c = glc.ising(m, axes=[[0, 0, 1]], order=order, algorithm=algorithm,
+                  arithmetic=arithmetic, limits=limits)
+    c.add_excitations()
+    return c.run(threads=1)
+
+
+@pytest.mark.parametrize("algorithm", ["sites", "abstract_graphs"])
+def test_wide_chain_hopping(algorithm):
+    options = {} if algorithm == "sites" else dict(max_states=16**9)
+    r = wide_chain(algorithm, **options)
+    assert r["algorithm"] == algorithm
+    assert r["reference_screening"]["full_diagonal_clusters"] == 0
+    assert r["largest_cluster_states"] < 10000
+    # At order d the hop by d cells uses every link exactly once. Each
+    # interior spin rises and falls once, so only levels 0 and 1 occur.
+    # With Jxx=1/S the resulting two-level chain has dispersion
+    # 2 sqrt((1 + x exp(ik)/2)(1 + x exp(-ik)/2)).
+    leading = 2.
+    for d in range(9):
+        if d:
+            leading *= (1.5 - d) / (2*d)
+        for sign in (-1, 1):
+            c = r.hopping[0, 0, (sign*d, 0, 0)]
+            assert c[:d] == pytest.approx([0]*d, abs=1e-15)
+            assert c[d] == pytest.approx(leading, abs=1e-15, rel=1e-13)
+
+
+def test_wide_chain_limits():
+    # Preserve the caller's product cap even if very few rows are visited.
+    with pytest.raises(RuntimeError, match="max_states"):
+        wide_chain(max_states=16**9 - 1)
+    for invalid in (2**63, 2**64-1, -1, False, 1.5):
+        with pytest.raises(ValueError, match="max_states"):
+            wide_chain(order=2, max_states=invalid)
+    for options in (dict(compact_states=False), dict(reference_certificate=False),
+                    dict(site_graphs=False), dict(algorithm="clusters")):
+        with pytest.raises(ValueError, match="max_states"):
+            wide_chain(order=2, require_site_certificate=False, max_states=16**9, **options)
+    with pytest.raises((ValueError, RuntimeError), match="max_support_workspace_bytes"):
+        wide_chain(max_support_workspace_bytes=1 << 20)
+
+
+def test_wide_chain_transverse_covariance():
+    # Flip-flop exchange annihilates the saturated vacuum. A contact term
+    # still needs the full local square, even though only one row is reached.
+    cfg = dict(model=dict(sites=[dict(spin=7.5)], field=[0, 0, 2],
+                          bonds=[dict(a=0, b=0, delta=[1],
+                                      J=[[1, 0, 0], [0, 1, 0], [0, 0, -.1]])]),
+               expansion=dict(kind="ising", order=8, algorithm="sites", reference_axes=[[0, 0, 1]]),
+               limits=dict(max_local_workspace_bytes=64 << 20, max_support_workspace_bytes=64 << 20),
+               static_structure=dict(probes=[dict(kind="spin", direction=[1, 0, 0])],
+                                     momenta=[[.3]]))
+    r = glc.run(cfg, threads=1)
+    info = r["static_calculation"]
+    assert info["algorithm"] == "sites"
+    assert info["compact_solves"] == 9 and info["max_states"] == 1
+    assert r.correlation(0, 0) == pytest.approx([3.75]+[0]*8)
+    assert r.correlation(0, 0, [8]) == pytest.approx([0]*9)
+
+
+def test_compact_hopping_near_product_limit():
+    # A flip-flop conserves the number of deviations from saturation.
+    # 18 sites at S=9/2 have 10**18 labels but only 19 retained rows.
+    m = glc.model(field=[0, 0, 2])
+    a = m.add_spin(4.5)
+    m.add_exchange(a, a, [1], [[.25, 0, 0], [0, .25, 0], [0, 0, 0]])
+
+    def solve(n, **options):
+        limits = dict(site_level_bound=False, require_site_certificate=True,
+                      max_support_workspace_bytes=64 << 20, **options)
+        c = glc.ising(m, axes=[[0, 0, 1]], order=n, algorithm="sites", limits=limits)
+        c.add_excitations()
+        return c.run(threads=1)
+
+    r = solve(17)
+    assert r["largest_cluster_states"] == 19
+    assert r["reference_screening"]["full_diagonal_clusters"] == 0
+    assert r.hopping[0, 0, (0, 0, 0)] == pytest.approx([2]+[0]*17)
+    for sign in (-1, 1):
+        assert r.hopping[0, 0, (sign, 0, 0)] == pytest.approx([0, 4.5*.25]+[0]*16)
+    if sys.maxsize >= 10**18:
+        # Adjacent integer caps must remain distinguishable above 2**53.
+        assert solve(17, max_states=10**18).hopping == r.hopping
+        with pytest.raises(RuntimeError, match="max_states"):
+            solve(17, max_states=10**18-1)
+    with pytest.raises(OverflowError, match="product-state index range"):
+        solve(18)
+
+
+def test_wide_mixed_radices_and_complex_bonds():
+    # Alternating dimensions 8 and 32 still put the ninth site's first
+    # excitation at 2**32. Rotate just the second sublattice by 90 degrees.
+    a, b = 3.5, 15.5
+    m = glc.model(field=[0, 0, 2])
+    i, j = m.add_spin(a), m.add_spin(b, [.5])
+    scale = 1 / math.sqrt(a*b)
+    for step in (0, -1):
+        m.add_exchange(i, j, [step], [[0, scale, 0], [0, 0, 0], [0, 0, 0]])
+    c = glc.ising(m, axes=[[0, 0, 1]]*2, order=8,
+                  limits=dict(require_site_certificate=True, site_level_bound=False))
+    c.add_excitations()
+    r = c.run(threads=2 if glc.has_openmp else 1)
+    assert r["algorithm"] == "sites"
+    assert r["reference_screening"]["full_diagonal_clusters"] == 0
+    assert len(r.hopping) == 34
+    for (left, right, (x, _, _)), coeff in r.hopping.items():
+        d = abs(2*x + right - left)
+        leading = 2.
+        for step in range(1, d+1):
+            leading *= (1.5 - step) / (2*step)
+        assert coeff[d] == pytest.approx(leading * 1j**(left-right), abs=1e-15, rel=1e-13)

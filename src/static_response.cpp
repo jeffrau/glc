@@ -1047,8 +1047,8 @@ void finite_curvature(const std::vector<Real> &gap, const Sparse &v, const Spars
 // For a diagonal probe all moments follow from one probability series per
 // configuration. Subtract the vacuum value at each vertex before contracting
 // to keep unoccupied spectators exactly zero.
-std::vector<Matrix> finite_diagonal_covariance(const Prepared &p, const Basis &basis,
-                                               const std::vector<int> &states,
+std::vector<Matrix> finite_diagonal_covariance(const Prepared &p, const product_layout &basis,
+                                               const site_rows &states,
                                                const std::vector<Real> &gap, const Sparse &v,
                                                std::size_t N, std::vector<Vector> &mean) {
     int d = int(basis.sites.size());
@@ -1057,7 +1057,7 @@ std::vector<Matrix> finite_diagonal_covariance(const Prepared &p, const Basis &b
     mean.assign(N + 1, Vector::Zero(d));
     std::vector<std::pair<int, Real>> entries;
     for (int i = 1; i < int(gap.size()); ++i) {
-        int state = states.empty() ? i : states[i];
+        const product_id state = states.label(i);
         entries.clear();
         for (int a = 0; a < d; ++a) {
             const Matrix &q = p.q_onsite[basis.sites[a].basis];
@@ -1089,8 +1089,8 @@ std::vector<Matrix> finite_diagonal_covariance(const Prepared &p, const Basis &b
 // Q_a or one product-space matrix per measured separation. For a=b form
 // the local square before projecting. Its intermediate level may be outside
 // the reachable vacuum sector.
-std::vector<Matrix> finite_onsite_covariance(const Prepared &p, const Basis &basis,
-                                             const std::vector<int> &states,
+std::vector<Matrix> finite_onsite_covariance(const Prepared &p, const product_layout &basis,
+                                             const site_rows &states,
                                              const std::vector<Real> &gap, const Sparse &v,
                                              std::size_t N, std::vector<Vector> &mean) {
     const int d = int(basis.sites.size()), rows = int(gap.size()), last = int(N);
@@ -1100,7 +1100,7 @@ std::vector<Matrix> finite_onsite_covariance(const Prepared &p, const Basis &bas
     // Use D=Q-<0|Q|0>. The caller restores the bare mean and variance
     // exactly once per basis site. Distinct-site products have zero bare part.
     struct Step {
-        int offset;
+        product_id offset;
         Complex value;
     };
     using Moves = std::vector<std::vector<Step>>;
@@ -1122,12 +1122,7 @@ std::vector<Matrix> finite_onsite_covariance(const Prepared &p, const Basis &bas
         h2.diagonal().array() -= variance;
         prepare(square[a], h2);
     }
-    std::vector<int> index, first(rows, last + 1);
-    if (!states.empty()) {
-        index.assign(basis.size, -1);
-        for (int i = 0; i < rows; ++i)
-            index[states[i]] = i;
-    }
+    std::vector<int> first(rows, last + 1);
     for (int i = 0; i < rows; ++i)
         for (int n = 0; n <= last; ++n)
             if (psi[n][i] != Complex{}) {
@@ -1138,13 +1133,13 @@ std::vector<Matrix> finite_onsite_covariance(const Prepared &p, const Basis &bas
     for (int i = 0; i < rows; ++i) {
         if (2 * first[i] > last)
             continue;
-        int state = states.empty() ? i : states[i];
+        const product_id state = states.label(i);
         for (int a = 0; a < d; ++a)
             digit[a] = basis.digit(state, a);
         // Each product is Hermitian. Count the conjugate pair once, using
         // the earliest nonzero power to choose its source and bound the sum.
-        auto add = [&](int a, int b, int offset, Complex element) {
-            const int j = states.empty() ? state + offset : index[state + offset];
+        auto add = [&](int a, int b, product_id offset, Complex element) {
+            const int j = states.find(state + offset);
             if (j < 0 || first[j] + first[i] > last || first[j] < first[i] ||
                 (first[j] == first[i] && j < i))
                 return;

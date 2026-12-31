@@ -358,10 +358,11 @@ HoppingMethod hopping_method(const Prepared &p, const Limits &limits) {
     return HoppingMethod::parity_bloch;
 }
 
-static std::vector<Matrix> effective_hopping(const Basis &basis, const std::vector<Real> &energy,
+template <class Layout>
+static std::vector<Matrix> effective_hopping(const Layout &basis, const std::vector<Real> &energy,
                                              const Sparse &v, const Series &ground_energy,
                                              std::size_t order, const Limits &limits, HoppingMethod method,
-                                             const std::vector<int> *states = nullptr) {
+                                             const std::vector<product_id> *states = nullptr) {
     if (method == HoppingMethod::none)
         throw std::logic_error("missing one-particle hopping method");
     const bool bloch = method != HoppingMethod::unitary;
@@ -377,7 +378,7 @@ static std::vector<Matrix> effective_hopping(const Basis &basis, const std::vect
     };
     std::vector<int> single(sites, -1);
     for (int i = 0; i < d; ++i) {
-        const int state = states ? (*states)[i] : i;
+        const product_id state = states ? (*states)[i] : i;
         for (int site = 0; site < sites; ++site) {
             number[i] += basis.digit(state, site);
             if (state == basis.strides[site])
@@ -463,7 +464,8 @@ std::vector<Matrix> finite_hopping(const Basis &basis, const std::vector<Real> &
                                    const Limits &limits, HoppingMethod method) {
     return effective_hopping(basis, diagonal, v, energy, order, limits, method);
 }
-std::vector<Matrix> finite_hopping_restricted(const Basis &basis, const std::vector<int> &states,
+std::vector<Matrix> finite_hopping_restricted(const product_layout &basis,
+                                              const std::vector<product_id> &states,
                                               const std::vector<Real> &diagonal, const Sparse &v,
                                               const Series &energy, std::size_t order,
                                               const Limits &limits, HoppingMethod method) {

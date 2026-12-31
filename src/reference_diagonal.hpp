@@ -1,5 +1,5 @@
 #pragma once
-#include "glc/model.hpp"
+#include "product_layout.hpp"
 
 namespace glc {
 // Costs for the complete frozen-boundary H0. The rectangle certificate is
@@ -12,11 +12,14 @@ struct ReferenceDiagonal {
     std::vector<Term> terms;
     bool certified = false;
     Real lower_bound = 0, upper_bound = 0;
-    ReferenceDiagonal(const Prepared &, const Basis &);
-    std::vector<Real> values(const Basis &, const std::vector<int> &states) const;
+    template <class Layout>
+    ReferenceDiagonal(const Prepared &, const Layout &);
+    template <class Layout, class Id>
+    std::vector<Real> values(const Layout &, const std::vector<Id> &states) const;
     // For independent spin fields or sign-certified Ising references with
     // omitted levels, the largest physical 2S bounds the full multiplet.
-    bool certifies_sites(const Basis &, bool excitations, int full_twice_spin = 0) const;
+    template <class Layout>
+    bool certifies_sites(const Layout &, bool excitations, int full_twice_spin = 0) const;
 };
 // Sorted active sites, without constructing product indices. A repeated
 // frozen site denotes a double occupation. Costs are relative to the

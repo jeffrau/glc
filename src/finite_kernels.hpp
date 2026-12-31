@@ -1,5 +1,6 @@
 #pragma once
 #include "glc/expansions.hpp"
+#include "product_layout.hpp"
 #include <functional>
 namespace glc {
 namespace pair_detail { struct Target; }
@@ -72,7 +73,7 @@ std::pair<Series, Series> finite_ground(const std::vector<Real> &, const Sparse 
 HoppingMethod hopping_method(const Prepared &, const Limits &);
 std::vector<Matrix> finite_hopping(const Basis &, const std::vector<Real> &, const Sparse &,
                                    const Series &, std::size_t, const Limits &, HoppingMethod);
-std::vector<Matrix> finite_hopping_restricted(const Basis &, const std::vector<int> &,
+std::vector<Matrix> finite_hopping_restricted(const product_layout &, const std::vector<product_id> &,
                                               const std::vector<Real> &, const Sparse &,
                                               const Series &, std::size_t, const Limits &,
                                               HoppingMethod);

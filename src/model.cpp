@@ -441,31 +441,50 @@ void check_ising_reference(const Model &m, const Reference &r) {
         },
         1e-12L * scale);
 }
+namespace {
+template <class Layout>
+void fill_layout(Layout &basis, const Model &m, std::optional<std::size_t> max_states) {
+    auto &sites = basis.sites;
+    std::sort(sites.begin(), sites.end());
+    sites.erase(std::unique(sites.begin(), sites.end()), sites.end());
+    for (const auto &site : sites) {
+        const int twice = m.atoms.at(site.basis).twice_spin;
+        if (twice < 0 || twice == std::numeric_limits<int>::max())
+            throw std::overflow_error("local dimension outside the state index range");
+        const int d = twice + 1;
+        // Compare before multiplying. In particular size_t can be narrower
+        // than the address type on wasm32.
+        if (max_states && std::uint64_t(basis.size) > *max_states / std::size_t(d))
+            throw std::runtime_error("cluster Hilbert space exceeds max_states; lower order or "
+                                     "increase the explicit limit");
+        if (basis.size > std::numeric_limits<decltype(basis.size)>::max() / d)
+            throw std::overflow_error("cluster Hilbert space exceeds the product-state index range");
+        basis.strides.push_back(basis.size);
+        basis.dims.push_back(d);
+        basis.binary = basis.binary && d == 2;
+        basis.size *= d;
+    }
+}
+int site_index(const std::vector<Site> &sites, Site s) {
+    auto i = std::lower_bound(sites.begin(), sites.end(), s);
+    return i == sites.end() || *i != s ? -1 : int(i - sites.begin());
+}
+} // namespace
 Basis::Basis(const Model &m, std::vector<Site> s, const Limits &limits)
     : Basis(m, std::move(s), limits.max_states) {
     support_bytes = limits.support_bytes_per_worker();
 }
 Basis::Basis(const Model &m, std::vector<Site> s, std::optional<std::size_t> max_states)
     : sites(std::move(s)) {
-    std::sort(sites.begin(), sites.end());
-    sites.erase(std::unique(sites.begin(), sites.end()), sites.end());
-    for (const auto &site : sites) {
-        int d = m.atoms[site.basis].twice_spin + 1;
-        strides.push_back(size);
-        dims.push_back(d);
-        binary = binary && d == 2;
-        if (max_states && std::size_t(size) > *max_states / std::size_t(d))
-            throw std::runtime_error("cluster Hilbert space exceeds max_states; lower order or "
-                                     "increase the explicit limit");
-        if (size > std::numeric_limits<int>::max() / d)
-            throw std::overflow_error("cluster Hilbert space exceeds the product-state index range");
-        size *= d;
-    }
+    fill_layout(*this, m, max_states);
 }
-int Basis::index(Site s) const {
-    auto i = std::lower_bound(sites.begin(), sites.end(), s);
-    return i == sites.end() || *i != s ? -1 : int(i - sites.begin());
+int Basis::index(Site s) const { return site_index(sites, s); }
+
+product_layout::product_layout(const Model &m, std::vector<Site> s, const Limits &limits)
+    : sites(std::move(s)), support_bytes(limits.support_bytes_per_worker()) {
+    fill_layout(*this, m, limits.max_states);
 }
+int product_layout::index(Site s) const { return site_index(sites, s); }
 template <class Add>
 static void embedded_entries(const Basis &basis, const std::vector<Site> &sites, const Matrix &op,
                              Add add) {
@@ -707,7 +726,8 @@ std::vector<ReferenceDiagonal::Term> reference_terms(const Prepared &p,
     return terms;
 }
 
-ReferenceDiagonal::ReferenceDiagonal(const Prepared &p, const Basis &basis)
+template <class Layout>
+ReferenceDiagonal::ReferenceDiagonal(const Prepared &p, const Layout &basis)
     : terms(reference_terms(p, basis.sites)) {
     Real smallest = std::numeric_limits<Real>::infinity();
     for (const auto &term : terms) {
@@ -762,12 +782,13 @@ ReferenceDiagonal::ReferenceDiagonal(const Prepared &p, const Basis &basis)
     lower_bound = smallest;
     certified = true;
 }
-std::vector<Real> ReferenceDiagonal::values(const Basis &basis,
-                                            const std::vector<int> &states) const {
+template <class Layout, class Id>
+std::vector<Real> ReferenceDiagonal::values(const Layout &basis,
+                                            const std::vector<Id> &states) const {
     std::vector<Real> out(states.size());
     if (basis.binary) {
         std::vector<Real> local(basis.sites.size());
-        std::vector<std::vector<std::pair<unsigned, Real>>> links(basis.sites.size());
+        std::vector<std::vector<std::pair<std::uint64_t, Real>>> links(basis.sites.size());
         for (const auto &term : terms) {
             if (term.b < 0)
                 local[term.a] += term.cost[1];
@@ -776,12 +797,12 @@ std::vector<Real> ReferenceDiagonal::values(const Basis &basis,
                 local[term.b] += term.cost[2];
                 const Real interaction = term.cost[3] - (term.cost[1] + term.cost[2]);
                 if (interaction != 0)
-                    links[std::min(term.a, term.b)].emplace_back(1U << std::max(term.a, term.b),
-                                                                 interaction);
+                    links[std::min(term.a, term.b)].emplace_back(
+                        std::uint64_t{1} << std::max(term.a, term.b), interaction);
             }
         }
         for (std::size_t i = 0; i < states.size(); ++i) {
-            unsigned remaining = states[i];
+            std::uint64_t remaining = states[i];
             Real energy = 0;
             while (remaining) {
                 const int site = std::countr_zero(remaining);
@@ -803,7 +824,8 @@ std::vector<Real> ReferenceDiagonal::values(const Basis &basis,
     return out;
 }
 
-bool ReferenceDiagonal::certifies_sites(const Basis &basis, bool excitations,
+template <class Layout>
+bool ReferenceDiagonal::certifies_sites(const Layout &basis, bool excitations,
                                          int full_twice_spin) const {
     // Fix only the set of occupied sites. Minimizing each local term separately
     // can underestimate its energy (the minimizers can disagree), never raise it.
@@ -854,7 +876,7 @@ bool ReferenceDiagonal::certifies_sites(const Basis &basis, bool excitations,
 
     // A single occupied site can itself be a higher excitation. Evaluate every
     // such level exactly, including the frozen neighbors of a boundary site.
-    std::vector<int> singles;
+    std::vector<decltype(basis.size)> singles;
     for (std::size_t i = 0; i < basis.dims.size(); ++i)
         for (int level = 1; level < basis.dims[i]; ++level)
             singles.push_back(basis.strides[i] * level);
@@ -892,4 +914,15 @@ bool ReferenceDiagonal::certifies_sites(const Basis &basis, bool excitations,
     }
     return true;
 }
+
+template ReferenceDiagonal::ReferenceDiagonal(const Prepared &, const Basis &);
+template ReferenceDiagonal::ReferenceDiagonal(const Prepared &, const product_layout &);
+template bool ReferenceDiagonal::certifies_sites(const Basis &, bool, int) const;
+template bool ReferenceDiagonal::certifies_sites(const product_layout &, bool, int) const;
+template std::vector<Real> ReferenceDiagonal::values(const Basis &, const std::vector<int> &) const;
+template std::vector<Real> ReferenceDiagonal::values(const product_layout &,
+                                                     const std::vector<int> &) const;
+template std::vector<Real> ReferenceDiagonal::values(const product_layout &,
+                                                     const std::vector<product_id> &) const;
+
 } // namespace glc

@@ -1151,7 +1151,19 @@ static json calculate(const json &input, int override_order, Progress progress,
     }
     if (l.contains("max_states")) {
         const auto &v = l.at("max_states");
-        if (!v.is_number_integer() || v <= 0 || v > std::numeric_limits<int>::max())
+        // This cap is on product addresses for compact spin sites. Actual
+        // rows and nonzeros still have their own storage-index checks.
+        const bool wide = (kind == "ising" || kind == "high_field") &&
+                          (algorithm == "sites" || algorithm == "abstract_graphs") &&
+                          limits.site_graphs && limits.compact_states && limits.reference_certificate &&
+                          probes.empty() && !expansion.value("two_particle", false);
+        constexpr auto address_limit = std::min<std::uint64_t>(
+            std::numeric_limits<std::int64_t>::max(), std::numeric_limits<std::size_t>::max());
+        const auto cap = wide ? address_limit : std::numeric_limits<int>::max();
+        // Test signed values before conversion. Very large unsigned JSON
+        // integers must never be compared after narrowing to a signed type.
+        if (!v.is_number_integer() || (!v.is_number_unsigned() && v.get<std::int64_t>() <= 0) ||
+            v.get<std::uint64_t>() == 0 || v.get<std::uint64_t>() > cap)
             throw std::invalid_argument("max_states must be a positive integer in the state index range");
         limits.max_states = v.get<std::size_t>();
     }

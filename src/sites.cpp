@@ -148,18 +148,24 @@ class GraphModel {
 // off-diagonal covariance each of the two vacuum legs can use N steps.
 // Construct the reachable set before assembling the finite matrices.
 struct RestrictedOperators {
-    std::vector<int> states;
+    site_rows rows;
     std::vector<Real> diagonal;
     Sparse perturbation, observable;
     bool certified = false, corner = false;
 };
 RestrictedOperators restricted_operators(const Prepared &p, const Cluster &active,
-                                         const Basis &basis, std::size_t order, bool excitations,
+                                         const product_layout &basis, std::size_t order, bool excitations,
                                          const Limits &limits, bool covariance, bool off_diagonal,
                                          const detail::IsingCorners *corners) {
     struct Local {
-        int a, b, da, db, sa, sb;
-        std::vector<std::vector<std::pair<int, Complex>>> transitions;
+        int da, db;
+        product_id sa, sb;
+        std::vector<std::vector<std::pair<product_id, Complex>>> transitions;
+
+        int column(product_id state) const {
+            // Only the two local digits index the finite operator.
+            return int((state / sa) % da) + da * int((state / sb) % db);
+        }
     };
     std::vector<Local> terms;
     for (auto instance : active) {
@@ -170,8 +176,13 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
         right.cell = right.cell + instance.origin;
         const int a = basis.index(left), b = basis.index(right);
         // An onsite transition has a single dummy spectator level.
-        Local local{a, b, basis.dims[a], onsite ? 1 : basis.dims[b],
+        // Each term replaces at most two digits. Its signed displacement,
+        // every partial displacement and the final address are bounded by
+        // the checked product minus one. Multiply in the address type.
+        Local local{basis.dims[a], onsite ? 1 : basis.dims[b],
                     basis.strides[a], basis.strides[b], {}};
+        if (local.da > std::numeric_limits<int>::max() / local.db)
+            throw std::overflow_error("site operator exceeds the local index range");
         local.transitions.resize(term.h.cols());
         for (int col = 0; col < term.h.cols(); ++col)
             for (int row = 0; row < term.h.rows(); ++row)
@@ -205,20 +216,32 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
 
     // The index is a visited set during breadth-first traversal and becomes
     // the compact row map after sorting. No product-sized arrays on success.
-    std::vector<int> dense;
-    std::unordered_map<int, int> sparse;
+    RestrictedOperators out;
+    auto &[queue, sparse, dense] = out.rows;
+    std::optional<Basis> full;
     if (!costs) {
-        detail::check_support(basis.size, sizeof(int) + sizeof(Real), basis.support_bytes);
-        dense.assign(basis.size, -1);
+        if (basis.size > std::numeric_limits<int>::max())
+            throw std::length_error("full reference screening exceeds the product-state index "
+                                    "range without a site certificate");
+        full.emplace(*p.model, basis.sites, limits);
+        detail::check_support(full->size, sizeof(int) + sizeof(Real), basis.support_bytes);
+        dense.assign(full->size, -1);
     }
-    auto lookup = [&](int state) {
-        if (!costs)
-            return dense[state];
-        auto it = sparse.find(state);
-        return it == sparse.end() ? -1 : it->second;
-    };
-    std::vector<int> queue;
-    auto visit = [&](int state) {
+    // Budget the queue's geometric growth, diagonal, hash node and buckets
+    // together. The exhaustive path additionally keeps the full screen.
+    const auto bytes = sizeof(Real) + 2 * sizeof(product_id) +
+                       (costs ? sizeof(product_id) + sizeof(int) + 5 * sizeof(void *) : 0);
+    const auto reserved = dense.size() * (sizeof(int) + sizeof(Real));
+    const auto remaining = basis.support_bytes - reserved; // checked before dense.assign
+    const auto cap = std::min<std::size_t>(std::numeric_limits<int>::max(), remaining / bytes);
+    auto visit = [&](product_id state) {
+        // At the limit repeat visits are legal. Check before another insertion
+        // could grow the hash table or allocate a new block of labels.
+        if (queue.size() == cap) {
+            if (costs ? sparse.contains(state) : dense[state] >= 0)
+                return;
+            detail::check_sparse_size(queue.size() + 1, bytes, remaining);
+        }
         if (costs) {
             if (!sparse.try_emplace(state, 0).second)
                 return;
@@ -227,15 +250,11 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
                 return;
             dense[state] = 0;
         }
-        // Charge only visited rows when the reference proof avoided the
-        // product-sized index. The map includes a node and a bucket per key.
-        detail::check_support(queue.size() + 1, sizeof(Real) + 2 * sizeof(int) +
-                              (costs ? 5 * sizeof(void *) : 0), basis.support_bytes);
         queue.push_back(state);
     };
     visit(0);
     if (excitations)
-        for (int state : basis.strides)
+        for (auto state : basis.strides)
             visit(state);
     std::size_t head = 0;
     // A transverse pair can close the path by changing two local states.
@@ -244,17 +263,14 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
     for (std::size_t depth = 0; depth < distance && head < queue.size(); ++depth) {
         const std::size_t end = queue.size();
         for (; head < end; ++head) {
-            const int state = queue[head];
+            const auto state = queue[head];
             for (const auto &term : terms) {
-                const int col =
-                    (state / term.sa) % term.da + term.da * ((state / term.sb) % term.db);
-                for (const auto &transition : term.transitions[col])
+                for (const auto &transition : term.transitions[term.column(state)])
                     visit(state + transition.first);
             }
         }
     }
     std::sort(queue.begin(), queue.end());
-    RestrictedOperators out;
     out.certified = costs.has_value();
     out.corner = out.certified && corner;
     if (costs) {
@@ -262,41 +278,41 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
     } else {
         // Inconclusive bounds must preserve the exhaustive reference screen.
         // A hidden resonance requires restoring the entire finite problem.
-        const auto full_diagonal = reference_energies(p, basis);
+        const auto full_diagonal = reference_energies(p, *full);
         Real scale = 0;
         for (Real energy : full_diagonal)
             scale = std::max(scale, std::abs(energy));
         bool restore_full = false;
-        for (int state = 1; state < basis.size && !restore_full; ++state) {
+        for (int state = 1; state < full->size && !restore_full; ++state) {
             if (dense[state] >= 0)
                 continue;
             const Real energy = full_diagonal[state];
             if (energy <= 1e-14L * scale)
                 restore_full = true;
             if (excitations)
-                for (int retained : basis.strides)
+                for (int retained : full->strides)
                     if (std::abs(energy - full_diagonal[retained]) <=
                         1e-13L * std::max(std::abs(energy), std::abs(full_diagonal[retained])))
                         restore_full = true;
         }
         if (restore_full) {
-            queue.resize(basis.size);
-            std::iota(queue.begin(), queue.end(), 0);
+            detail::check_sparse_size(full->size, bytes, remaining);
+            queue.resize(full->size);
+            std::iota(queue.begin(), queue.end(), product_id{0});
         }
         out.diagonal.reserve(queue.size());
-        for (int state : queue)
+        for (auto state : queue)
             out.diagonal.push_back(full_diagonal[state]);
     }
     for (std::size_t i = 0; i < queue.size(); ++i) {
         if (costs)
-            sparse.at(queue[i]) = i;
+            sparse.at(queue[i]) = int(i);
         else
-            dense[queue[i]] = i;
+            dense[queue[i]] = int(i);
     }
-    out.states = std::move(queue);
     std::vector<Real> source;
     if (p.has_observable && !covariance) {
-        source.resize(out.states.size());
+        source.resize(queue.size());
         for (std::size_t site = 0; site < basis.sites.size(); ++site) {
             const auto &h = p.onsite[basis.sites[site].basis];
             std::vector<Real> probe(h.rows());
@@ -304,8 +320,8 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
                 probe[level] = checked_real(p.q_onsite[basis.sites[site].basis](level, level),
                                             "restricted onsite observable");
             }
-            for (std::size_t i = 0; i < out.states.size(); ++i) {
-                const int level = basis.digit(out.states[i], site);
+            for (std::size_t i = 0; i < queue.size(); ++i) {
+                const int level = basis.digit(queue[i], site);
                 source[i] += probe[level];
             }
         }
@@ -329,38 +345,43 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
                 probe[local] =
                     checked_real(p.q_bonds[b](local, local), "restricted bond observable");
             }
-            for (std::size_t i = 0; i < out.states.size(); ++i) {
-                const int left = a < 0 ? 0 : basis.digit(out.states[i], a);
-                const int right = c < 0 ? 0 : basis.digit(out.states[i], c);
+            for (std::size_t i = 0; i < queue.size(); ++i) {
+                const int left = a < 0 ? 0 : basis.digit(queue[i], a);
+                const int right = c < 0 ? 0 : basis.digit(queue[i], c);
                 const int local = left + da * right;
                 source[i] += probe[local];
             }
         }
     }
     std::vector<Eigen::Triplet<Complex>> entries;
-    for (std::size_t i = 0; i < out.states.size(); ++i) {
-        const int state = out.states[i];
+    for (std::size_t i = 0; i < queue.size(); ++i) {
+        const auto state = queue[i];
         for (const auto &term : terms) {
-            const int col = (state / term.sa) % term.da + term.da * ((state / term.sb) % term.db);
-            for (auto [delta, value] : term.transitions[col]) {
-                const int row = lookup(state + delta);
+            for (auto [delta, value] : term.transitions[term.column(state)]) {
+                const int row = out.rows.find(state + delta);
                 if (row >= 0) {
                     detail::check_triplet_growth(entries, basis.support_bytes);
-                    entries.emplace_back(row, i, value);
+                    entries.emplace_back(row, int(i), value);
                 }
             }
         }
     }
-    out.perturbation.resize(out.states.size(), out.states.size());
+    out.perturbation.resize(queue.size(), queue.size());
     out.perturbation.setFromTriplets(entries.begin(), entries.end());
     out.perturbation.prune(Complex{}, 0);
     if (p.has_observable && !covariance) {
         std::vector<Eigen::Triplet<Complex>> diagonal_source;
         for (std::size_t i = 0; i < source.size(); ++i)
-            if (source[i] != 0)
-                diagonal_source.emplace_back(i, i, source[i]);
+            if (source[i] != 0) {
+                detail::check_triplet_growth(diagonal_source, basis.support_bytes);
+                diagonal_source.emplace_back(int(i), int(i), source[i]);
+            }
         out.observable.resize(source.size(), source.size());
         out.observable.setFromTriplets(diagonal_source.begin(), diagonal_source.end());
+    }
+    if (!off_diagonal) {
+        std::unordered_map<product_id, int>().swap(sparse);
+        std::vector<int>().swap(dense);
     }
     return out;
 }
@@ -599,9 +620,12 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         const auto &permutation = job.permutation;
         int size = sites.size();
         ScopedTiming construction(job.seconds, "matrix_construction");
-        Basis basis(*p.model, sites, limits);
+        product_layout layout(*p.model, sites, limits);
+        std::optional<Basis> full;
+        if (!restrict_states)
+            full.emplace(*p.model, sites, limits);
         std::vector<Real> diagonal;
-        std::vector<int> restricted_states;
+        site_rows restricted_states;
         Cluster active;
         for (std::size_t t = 0; t < p.terms.size(); ++t) {
             const auto &term = p.terms[t];
@@ -611,7 +635,7 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                     bool internal = true;
                     for (auto endpoint : term.sites) {
                         endpoint.cell = endpoint.cell + origin;
-                        if (basis.index(endpoint) < 0)
+                        if (layout.index(endpoint) < 0)
                             internal = false;
                     }
                     if (internal)
@@ -620,16 +644,17 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         }
         Sparse v, q;
         if (restrict_states) {
-            auto operators = restricted_operators(p, active, basis, order, excitations, limits,
+            auto operators = restricted_operators(p, active, layout, order, excitations, limits,
                                                   covariance, off_diagonal,
                                                   corners ? &*corners : nullptr);
             job.certified = operators.certified;
             job.corner = operators.corner;
-            restricted_states = std::move(operators.states);
+            restricted_states = std::move(operators.rows);
             diagonal = std::move(operators.diagonal);
             v = std::move(operators.perturbation);
             q = std::move(operators.observable);
         } else {
+            const Basis &basis = *full;
             diagonal = reference_energies(p, basis);
             v = sparse_cluster_operator(p, active, basis);
             if (p.has_observable && !covariance)
@@ -637,8 +662,7 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         }
         if (measurement) {
             const long double bytes =
-                (off_diagonal ? sizeof(int) * (diagonal.size() + (restrict_states ? basis.size : 0))
-                              : 0) +
+                (off_diagonal ? sizeof(int) * static_cast<long double>(diagonal.size()) : 0) +
                 sizeof(Complex) * (order + 1.L) *
                     (diagonal.size() * 6.L + (covariance ? 3.L * size * size + 2.L * size : 0.L));
             if (bytes > measurement->workspace_bytes)
@@ -660,12 +684,13 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             ScopedTiming ground_time(job.seconds, "ground_kernels");
             auto ground =
                 finite_ground(diagonal, v, q, order, p.has_observable, limits.sector_blocks,
-                              basis.support_bytes);
+                              layout.support_bytes);
             w->energy = std::move(ground.first);
             w->observable = std::move(ground.second);
         }
         std::vector<Matrix> matrix, amplitudes;
         if (!probes.empty()) {
+            const Basis &basis = *full;
             ScopedTiming excitation_time(job.seconds, "excitation_kernels");
             std::vector<Sparse> ops;
             for (auto col : columns)
@@ -695,16 +720,16 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             w->amplitudes.resize(order + 1);
         } else if (excitations) {
             ScopedTiming excitation_time(job.seconds, "excitation_kernels");
-            matrix = restricted_states.empty()
-                         ? finite_hopping(basis, diagonal, v, w->energy, order, limits,
+            matrix = full
+                         ? finite_hopping(*full, diagonal, v, w->energy, order, limits,
                                           result.hopping_method)
-                         : finite_hopping_restricted(basis, restricted_states, diagonal, v,
+                         : finite_hopping_restricted(layout, restricted_states.labels, diagonal, v,
                                                      w->energy, order, limits, result.hopping_method);
         }
         std::vector<Vector> means;
         if (covariance) {
             auto solve = off_diagonal ? finite_onsite_covariance : finite_diagonal_covariance;
-            matrix = solve(p, basis, restricted_states, diagonal, v, order, means);
+            matrix = solve(p, layout, restricted_states, diagonal, v, order, means);
             w->means = Matrix::Zero(order + 1, size);
         }
         ScopedTiming subtraction(job.seconds, "subcluster_subtraction");

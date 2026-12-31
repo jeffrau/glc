@@ -6,6 +6,7 @@
 #include "glc/pade.hpp"
 #include "reference_diagonal.hpp"
 #include "site_corners.hpp"
+#include "site_measurements.hpp"
 #include "thermal_leaf_bound.hpp"
 #include "thermal_product.hpp"
 #include "thermal_response.hpp"
@@ -1447,6 +1448,107 @@ static void reference_field_site_energy() {
     m.atoms.front().field.reset();
     compare_ground(energy, zero_temperature(m, {}, ref, 4, interactions, false));
 }
+static void wide_product_addresses() {
+    auto m = heisenberg(1);
+    m.field[2] = 2;
+    m.bonds[0].exchange(2, 2) = -1;
+    Reference ref;
+    ref.kind = Reference::Kind::Ising;
+    ref.axes = {Vec3::UnitZ()};
+    auto p = prepare_zero_temperature(m, {}, ref);
+    std::vector<Site> line;
+    for (int i = 0; i < 62; ++i)
+        line.push_back({{i, 0, 0}, 0});
+    product_layout binary(m, line, {});
+    near(binary.size == (product_id{1} << 62), true, 0, "last binary product");
+    const auto high = binary.strides.back();
+    auto cost = ReferenceDiagonal(p, binary).values(
+        binary, std::vector<product_id>{0, 1, high, high + 1, high + high / 2});
+    near(cost[0], 0, 0, "binary vacuum");
+    near(cost[1], 3, 0, "binary single");
+    near(cost[2], 3, 0, "high binary single");
+    near(cost[3], 6, 0, "high binary spectators");
+    near(cost[4], 5, 0, "high binary neighbours");
+    bool refused = false;
+    try {
+        Basis dense(m, line, Limits{});
+    } catch (const std::overflow_error &) {
+        refused = true;
+    }
+    near(refused, true, 0, "full basis retains its row limit");
+    line.push_back({{62, 0, 0}, 0});
+    refused = false;
+    try {
+        product_layout too_large(m, line, {});
+    } catch (const std::overflow_error &) {
+        refused = true;
+    }
+    near(refused, true, 0, "product size must fit signed 64 bits");
+
+    // Unequal radices. At the last site even the first step exceeds 32 bits.
+    line.resize(18);
+    m.atoms[0].twice_spin = 3;
+    m.atoms.push_back(m.atoms[0]);
+    m.atoms[1].twice_spin = 5;
+    for (int i = 1; i < 18; i += 2)
+        line[i].basis = 1;
+    product_layout mixed(m, line, {});
+    product_id addr = 0;
+    for (int i = 0; i < 18; ++i)
+        addr += (mixed.dims[i] - 1) * mixed.strides[i];
+    near(addr == mixed.size - 1, true, 0, "last mixed-radix address");
+    const auto drop = -5 * mixed.strides.back() - 3 * mixed.strides[0];
+    near(drop < -(product_id{1} << 32), true, 0, "wide negative offset");
+    for (int i = 0; i < 18; ++i)
+        near(mixed.digit(addr + drop, i), i == 0 || i == 17 ? 0 : mixed.dims[i] - 1,
+             0, "mixed-radix two-site update");
+
+    // Only the final site has a resonance, at a level which is not visited.
+    // Its first flip has the same low 32 bits as the vacuum.
+    m.atoms[0].twice_spin = 15;
+    line.resize(9);
+    for (auto &site : line)
+        site.basis = 0;
+    line.back().basis = 1;
+    product_layout layout(m, line, {});
+    Prepared diag;
+    for (int d : {16, 6}) {
+        Matrix h = Matrix::Zero(d, d);
+        for (int k = 0; k < d; ++k)
+            h(k,k) = k;
+        diag.onsite.push_back(h);
+    }
+    near(ReferenceDiagonal(diag, layout).certifies_sites(layout, true), 1, 0,
+         "separated wide singles");
+    diag.onsite.back()(5,5) = 1;
+    auto resonant = ReferenceDiagonal(diag, layout);
+    near(resonant.certifies_sites(layout, false), 1, 0, "resonance above stable vacuum");
+    near(resonant.certifies_sites(layout, true), 0, 0, "hidden high-address resonance");
+    diag.onsite.back()(5,5) = -1;
+    near(ReferenceDiagonal(diag, layout).certifies_sites(layout, false), 0, 0,
+         "hidden high-address instability");
+
+    // A two-row wavefunction on non-adjacent product addresses. Q_0 Q_8
+    // joins the vacuum and the pair, whereas each single flip leaves the
+    // retained set. With gap two and coupling one the linear term is -1.
+    site_rows rows;
+    rows.labels = {0, layout.strides.back() + 1};
+    rows.sparse = {{0, 0}, {rows.labels.back(), 1}};
+    for (int d : {16, 6}) {
+        Matrix q = Matrix::Zero(d, d);
+        q(0, 1) = q(1, 0) = 1;
+        diag.q_onsite.push_back(q);
+    }
+    Sparse pair(2, 2);
+    pair.insert(0, 1) = 1;
+    pair.insert(1, 0) = 1;
+    pair.makeCompressed();
+    std::vector<Vector> means;
+    auto cov = finite_onsite_covariance(diag, layout, rows, {0, 2}, pair, 2, means);
+    near(cov[1](0, 8).real(), -1, 1e-16L, "wide shifted covariance");
+    near(cov[1](0, 1).real(), 0, 0, "distinct low-address covariance");
+}
+
 static void site_reference_certificate() {
     Reference z;
     z.kind = Reference::Kind::Ising;
@@ -2846,6 +2948,7 @@ int main() {
               Test{"reference diagonal certificate", reference_diagonal_certificate},
               Test{"signed Ising corners", ising_corner_certificate},
               Test{"reference-field site energy", reference_field_site_energy},
+              Test{"wide product addresses", wide_product_addresses},
               Test{"site reference certificate", site_reference_certificate},
               Test{"reference observable identity", reference_observable_identity},
               Test{"entropy continuation", entropy_continuation},
