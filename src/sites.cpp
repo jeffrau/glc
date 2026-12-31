@@ -9,9 +9,12 @@
 #include "site_order.hpp"
 #include "site_pruning.hpp"
 #include "support_workspace.hpp"
+#include "transition_components.hpp"
 #include "symmetry_internal.hpp"
 #include <algorithm>
 #include <bit>
+#include <climits>
+#include <map>
 #include <exception>
 #include <memory>
 #include <numeric>
@@ -144,6 +147,47 @@ class GraphModel {
         return induced_graph(*p_.model,sites,vertices_,forward_,reverse_);
     }
 };
+// Called only after pair_creation_filter proved that every nonzero step
+// changes exactly one level on each colour in the same direction. Thus the
+// level difference is conserved and hopping endpoints have the same colour.
+// Every vertex on the opposite colour needs two visits in a linked term:
+// deleting a vertex frozen in its reference state changes no denominator.
+// The vacuum shift and the subtractions are still needed on the other colour.
+unsigned excluded_endpoints(const product_layout &layout, const Prepared &p, const Cluster &active,
+                            std::size_t order) {
+    const auto n = layout.sites.size();
+    if (n <= order / 2 || n > 23)
+        return 0;
+    unsigned links[23]{};
+    for (auto &instance : active) {
+        auto &ends = p.terms[instance.term].sites;
+        auto endpoint = [&](Site s) {
+            s.cell = s.cell + instance.origin;
+            return layout.index(s);
+        };
+        int a = endpoint(ends[0]), b = endpoint(ends[1]);
+        links[a] |= 1u << b;
+        links[b] |= 1u << a;
+    }
+    unsigned sides[2]{};
+    unsigned all = (1u << n) - 1;
+    while ((sides[0] | sides[1]) != all) {
+        unsigned next = 1u << std::countr_zero(all ^ (sides[0] | sides[1]));
+        for (int color = 0; next; color ^= 1) {
+            sides[color] |= next;
+            unsigned adjacent = 0;
+            for (; next; next &= next - 1)
+                adjacent |= links[std::countr_zero(next)];
+            if (adjacent & sides[color])
+                return 0;
+            next = adjacent & ~sides[1 - color];
+        }
+    }
+    for (int i : {0, 1})
+        if (std::size_t(std::popcount(sides[i])) > order / 2)
+            return sides[1 - i];
+    return 0;
+}
 // Returning paths use floor(N/2) steps from the retained sector. With
 // off-diagonal covariance each of the two vacuum legs can use N steps.
 // Construct the reachable set before assembling the finite matrices.
@@ -151,19 +195,23 @@ struct RestrictedOperators {
     site_rows rows;
     std::vector<Real> diagonal;
     Sparse perturbation, observable;
-    bool certified = false, corner = false;
+    bool certified = false, corner = false, compact_operator = false;
 };
 RestrictedOperators restricted_operators(const Prepared &p, const Cluster &active,
-                                         const product_layout &basis, std::size_t order, bool excitations,
-                                         const Limits &limits, bool covariance, bool off_diagonal,
-                                         const detail::IsingCorners *corners) {
+                                         const product_layout &basis, std::size_t order,
+                                         bool excitations, const Limits &limits, bool covariance,
+                                         bool off_diagonal, const detail::IsingCorners *corners,
+                                         site_steps &steps) {
+    const unsigned exclude = steps.exclude;
     struct Local {
         int da, db;
         product_id sa, sb;
         std::vector<std::vector<std::pair<product_id, Complex>>> transitions;
 
+        int shift_a = -1, shift_b = -1;
         int column(product_id state) const {
-            // Only the two local digits index the finite operator.
+            if (shift_a >= 0)
+                return ((state >> shift_a) & (da - 1)) + da * ((state >> shift_b) & (db - 1));
             return int((state / sa) % da) + da * int((state / sb) % db);
         }
     };
@@ -183,6 +231,12 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
                     basis.strides[a], basis.strides[b], {}};
         if (local.da > std::numeric_limits<int>::max() / local.db)
             throw std::overflow_error("site operator exceeds the local index range");
+        if (limits.induced_optimizations && std::has_single_bit(std::uint64_t(local.sa)) &&
+            std::has_single_bit(std::uint64_t(local.sb)) &&
+            std::has_single_bit(unsigned(local.da)) && std::has_single_bit(unsigned(local.db))) {
+            local.shift_a = std::countr_zero(std::uint64_t(local.sa));
+            local.shift_b = std::countr_zero(std::uint64_t(local.sb));
+        }
         local.transitions.resize(term.h.cols());
         for (int col = 0; col < term.h.cols(); ++col)
             for (int row = 0; row < term.h.rows(); ++row)
@@ -234,23 +288,48 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
     const auto reserved = dense.size() * (sizeof(int) + sizeof(Real));
     const auto remaining = basis.support_bytes - reserved; // checked before dense.assign
     const auto cap = std::min<std::size_t>(std::numeric_limits<int>::max(), remaining / bytes);
-    auto visit = [&](product_id state) {
-        // At the limit repeat visits are legal. Check before another insertion
-        // could grow the hash table or allocate a new block of labels.
+    auto visit = [&](product_id state) -> int {
         if (queue.size() == cap) {
-            if (costs ? sparse.contains(state) : dense[state] >= 0)
-                return;
+            // A previously visited state is legal even at the cap.
+            const int row = queue.empty() ? -1 : out.rows.find(state);
+            if (row >= 0)
+                return row;
             detail::check_sparse_size(queue.size() + 1, bytes, remaining);
         }
+        const int row = int(queue.size());
         if (costs) {
-            if (!sparse.try_emplace(state, 0).second)
-                return;
+            const auto [it, fresh] = sparse.try_emplace(state, row);
+            if (!fresh)
+                return it->second;
         } else {
             if (dense[state] >= 0)
-                return;
-            dense[state] = 0;
+                return dense[state];
+            dense[state] = row;
         }
         queue.push_back(state);
+        return row;
+    };
+    // During discovery retain each directed transition once. Values live
+    // in the immutable term tables. The final shell needs its own scan:
+    // same-layer and diagonal transitions can contribute at odd order.
+    struct arc {
+        int row;
+        const Complex *value;
+    };
+    std::vector<arc> arcs;
+    std::vector<int> start;
+    bool collect = limits.induced_optimizations && !off_diagonal;
+    auto arc_limit = std::min<std::size_t>(basis.support_bytes / detail::triplet_bytes,
+                                           std::numeric_limits<int>::max());
+    auto remember = [&](int row, const Complex &value) {
+        if (!collect)
+            return;
+        if (arcs.size() >= arc_limit) {
+            collect = false;
+            std::vector<arc>().swap(arcs);
+            return;
+        }
+        arcs.push_back({row, &value});
     };
     visit(0);
     if (excitations)
@@ -264,13 +343,60 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
         const std::size_t end = queue.size();
         for (; head < end; ++head) {
             const auto state = queue[head];
+            if (collect)
+                start.push_back(int(arcs.size()));
+            // Keep the bare rows. Prune only returns to a proven absent
+            // colour. The full omitted-state screen below still runs.
+            if (exclude && !depth && head && (exclude & (1u << (head - 1))))
+                continue;
             for (const auto &term : terms) {
-                for (const auto &transition : term.transitions[term.column(state)])
-                    visit(state + transition.first);
+                for (const auto &[delta, value] : term.transitions[term.column(state)]) {
+                    const int row = visit(state + delta);
+                    remember(row, value);
+                }
             }
         }
     }
-    std::sort(queue.begin(), queue.end());
+    // Complete the final shell without discovering any further states.
+    // This gives a single allocation bound for the compressed operator,
+    // including same-shell and diagonal transitions at odd order.
+    if (collect && head) {
+        for (std::size_t col = head; collect && col < queue.size(); ++col) {
+            start.push_back(int(arcs.size()));
+            const auto state = queue[col];
+            for (const auto &term : terms)
+                for (const auto &[delta, value] : term.transitions[term.column(state)]) {
+                    int row = out.rows.find(state + delta);
+                    if (row >= 0)
+                        remember(row, value);
+                }
+        }
+        start.push_back(int(arcs.size()));
+    }
+    // Retain the product order of observable contractions. Their compensated
+    // block sums can be sensitive to the exact row grouping at high orders.
+    std::vector<int> original;
+    const bool sorted = !collect || !head || covariance || p.has_observable;
+    if (sorted) {
+        std::sort(queue.begin(), queue.end());
+        if (collect && head) {
+            // A relabeling needs both directions only while remapping arcs.
+            if (queue.size() > remaining / (bytes + 3 * sizeof(int))) {
+                collect = false;
+                std::vector<arc>().swap(arcs);
+            } else {
+                original.reserve(queue.size());
+                std::vector<int> remap(queue.size());
+                for (auto state : queue) {
+                    int old = out.rows.find(state);
+                    remap[old] = int(original.size());
+                    original.push_back(old);
+                }
+                for (auto &a : arcs)
+                    a.row = remap[a.row];
+            }
+        }
+    }
     out.certified = costs.has_value();
     out.corner = out.certified && corner;
     if (costs) {
@@ -282,6 +408,11 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
         Real scale = 0;
         for (Real energy : full_diagonal)
             scale = std::max(scale, std::abs(energy));
+        std::vector<Real> bare;
+        if (excitations)
+            for (int retained : full->strides)
+                if (std::find(bare.begin(), bare.end(), full_diagonal[retained]) == bare.end())
+                    bare.push_back(full_diagonal[retained]);
         bool restore_full = false;
         for (int state = 1; state < full->size && !restore_full; ++state) {
             if (dense[state] >= 0)
@@ -289,13 +420,12 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
             const Real energy = full_diagonal[state];
             if (energy <= 1e-14L * scale)
                 restore_full = true;
-            if (excitations)
-                for (int retained : full->strides)
-                    if (std::abs(energy - full_diagonal[retained]) <=
-                        1e-13L * std::max(std::abs(energy), std::abs(full_diagonal[retained])))
-                        restore_full = true;
+            for (Real e : bare)
+                if (std::abs(energy - e) <= 1e-13L * std::max(std::abs(energy), std::abs(e)))
+                    restore_full = true;
         }
         if (restore_full) {
+            collect = false;
             detail::check_sparse_size(full->size, bytes, remaining);
             queue.resize(full->size);
             std::iota(queue.begin(), queue.end(), product_id{0});
@@ -304,12 +434,13 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
         for (auto state : queue)
             out.diagonal.push_back(full_diagonal[state]);
     }
-    for (std::size_t i = 0; i < queue.size(); ++i) {
-        if (costs)
-            sparse.at(queue[i]) = int(i);
-        else
-            dense[queue[i]] = int(i);
-    }
+    if (sorted || !collect)
+        for (std::size_t i = 0; i < queue.size(); ++i) {
+            if (costs)
+                sparse.at(queue[i]) = int(i);
+            else
+                dense[queue[i]] = int(i);
+        }
     std::vector<Real> source;
     if (p.has_observable && !covariance) {
         source.resize(queue.size());
@@ -353,22 +484,75 @@ RestrictedOperators restricted_operators(const Prepared &p, const Cluster &activ
             }
         }
     }
-    std::vector<Eigen::Triplet<Complex>> entries;
-    for (std::size_t i = 0; i < queue.size(); ++i) {
-        const auto state = queue[i];
-        for (const auto &term : terms) {
-            for (auto [delta, value] : term.transitions[term.column(state)]) {
-                const int row = out.rows.find(state + delta);
-                if (row >= 0) {
-                    detail::check_triplet_growth(entries, basis.support_bytes);
-                    entries.emplace_back(row, int(i), value);
+    if (collect && head) {
+        // Sort compact row IDs and pointers, not full complex coefficients.
+        // Stable order is required when several terms share an entry.
+        auto &v = out.perturbation;
+        v.resize(queue.size(), queue.size());
+        v.reserve(int(arcs.size()));
+        steps.indexed = true;
+        // Move the component pass here only if its parents fit alongside
+        // the live support. Otherwise the existing scan runs after assembly.
+        if (excitations && limits.sector_blocks &&
+            queue.size() <= remaining / (bytes + 3 * sizeof(int)) &&
+            arcs.size() <=
+                (remaining - queue.size() * (bytes + 3 * sizeof(int))) / detail::triplet_bytes) {
+            steps.components.resize(queue.size());
+            std::iota(steps.components.begin(), steps.components.end(), 0);
+        }
+        for (int col = 0; col < int(queue.size()); ++col) {
+            const int k = original.empty() ? col : original[col];
+            auto first = arcs.begin() + start[k], end = arcs.begin() + start[k + 1];
+            if (end - first > 32)
+                std::stable_sort(first, end,
+                                 [](const arc &a, const arc &b) { return a.row < b.row; });
+            else
+                for (auto it = first; it != end; ++it) {
+                    auto item = *it;
+                    auto pos = it;
+                    while (pos != first && item.row < (pos - 1)->row) {
+                        *pos = *(pos - 1);
+                        --pos;
+                    }
+                    *pos = item;
+                }
+            v.startVec(col);
+            while (first != end) {
+                const int row = first->row;
+                Complex value = *first->value;
+                ++first;
+                while (first != end && row == first->row) {
+                    value += *first->value;
+                    ++first;
+                }
+                if (value == Complex{})
+                    continue;
+                v.insertBack(row, col) = value;
+                if (!steps.components.empty())
+                    detail::join_transition(steps.components, row, col);
+            }
+        }
+        v.finalize();
+        out.compact_operator = true;
+    } else {
+        std::vector<arc>().swap(arcs);
+        std::vector<Eigen::Triplet<Complex>> entries;
+        for (std::size_t i = 0; i < queue.size(); ++i) {
+            const auto state = queue[i];
+            for (const auto &term : terms) {
+                for (auto [delta, value] : term.transitions[term.column(state)]) {
+                    const int row = out.rows.find(state + delta);
+                    if (row >= 0) {
+                        detail::check_triplet_growth(entries, basis.support_bytes);
+                        entries.emplace_back(row, int(i), value);
+                    }
                 }
             }
         }
+        out.perturbation.resize(queue.size(), queue.size());
+        out.perturbation.setFromTriplets(entries.begin(), entries.end());
+        out.perturbation.prune(Complex{}, 0);
     }
-    out.perturbation.resize(queue.size(), queue.size());
-    out.perturbation.setFromTriplets(entries.begin(), entries.end());
-    out.perturbation.prune(Complex{}, 0);
     if (p.has_observable && !covariance) {
         std::vector<Eigen::Triplet<Complex>> diagonal_source;
         for (std::size_t i = 0; i < source.size(); ++i)
@@ -395,6 +579,16 @@ struct Embedded {
     std::shared_ptr<const Weight> weight;
     std::vector<int> permutation;
 };
+struct displacement_hash {
+    std::size_t operator()(const HoppingKey &key) const {
+        std::size_t h = key.a;
+        h = h * 131 + key.b;
+        for (int x : key.displacement)
+            h = h * 131 + x;
+        return h;
+    }
+};
+using placement_counts = std::unordered_map<HoppingKey, std::vector<unsigned>, displacement_hash>;
 struct Job {
     std::vector<Site> sites;
     Graph graph;
@@ -404,11 +598,26 @@ struct Job {
     std::size_t largest = 0;
     Real residual = 0;
     std::exception_ptr error;
-    bool certified = false, corner = false;
+    bool certified = false, corner = false, compact_operator = false;
     std::size_t workspace = 0;
     int workers = 1;
     std::size_t id = 0, children = 0;
     std::vector<int> inverse{};
+    bool composed = false;
+    site_steps steps{};
+    std::size_t placements = 0, restored = 0;
+    placement_counts counts{};
+
+    void record_kernels(GroundResult &result) const {
+        result.packed_sectors += steps.packed;
+        result.omitted_sectors += steps.omitted;
+        result.metric_orders_saved += steps.metric_saved;
+        result.compact_operators += compact_operator;
+        result.tiled_sectors += steps.tiled;
+        result.gathered_sectors += steps.gathered;
+        result.indexed_operators += steps.indexed;
+        result.reused_components += steps.reused;
+    }
 };
 struct Pending {
     const Cluster *cluster;
@@ -438,7 +647,13 @@ topology::Lattice topology::spin_lattice(const Prepared &p) {
 GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, std::size_t order,
                                  const Limits &limits, bool excitations, bool observable_extra,
                                  Progress progress, SiteMeasurements *measurement,
-                                 const std::vector<Prepared> &probes) {
+                                 const std::vector<Prepared> &probes, bool automatic) {
+    if (limits.threads < 1 || limits.threads > 256)
+        throw std::invalid_argument("threads must be in [1,256]");
+#ifndef GLC_HAVE_OPENMP
+    if (limits.threads > 1)
+        throw std::invalid_argument("this build has no OpenMP support");
+#endif
     const bool curvature = measurement && measurement->curvature;
     const bool covariance = measurement && !curvature;
     const bool matrix_weights = excitations || covariance;
@@ -541,10 +756,46 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             throw std::invalid_argument("signed site_level_bound requires a certified Ising vacuum");
     }
     GraphModel graph_model(p, corners ? &*corners : nullptr);
+    auto schedule = limits;
+    if (limits.induced_optimizations && !limits.worker_batch_size)
+        schedule.worker_batch_size = std::size_t(16 * limits.threads);
     std::optional<topology::Catalogue> catalogue;
     std::vector<std::shared_ptr<const Weight>> reduced;
-    if (limits.abstract_graphs) {
-        if (!limits.site_graphs || limits.use_symmetry || measurement)
+    // Predict reuse from repeated outgoing edge and endpoint colours
+    // (including all measured operators), not coordination number alone.
+    // A chain has many repeated colours but no branching. Fully coloured
+    // branches have many embeddings but little graph reuse.
+    auto prefer_graphs = [&] {
+#ifdef GLC_QUAD
+        return false;
+#else
+        if (!automatic || p.terms.empty() || !limits.induced_optimizations || order < 6 ||
+            order >= max_induced_sites || limits.max_support_workspace_bytes < (64u << 20))
+            return false;
+        bool periodic = false;
+        for (auto &b : p.model->bonds)
+            for (int x : b.displacement) {
+                if (x > INT_MAX / 64 || x < -INT_MAX / 64)
+                    return false;
+                periodic |= x != 0;
+            }
+        if (!periodic)
+            return false;
+        auto l = graph_model.lattice({});
+        for (const auto &links : l.links) {
+            if (links.size() < 3)
+                continue;
+            const int reuse = order >= 8 ? 2 : 3;
+            std::map<std::pair<int, int>, int> counts;
+            for (const auto &e : links)
+                if (++counts[{e.color, l.colors[e.step.basis]}] >= reuse)
+                    return true;
+        }
+        return false;
+#endif
+    };
+    if (limits.abstract_graphs || prefer_graphs()) {
+        if (!limits.site_graphs || measurement || (limits.use_symmetry && !probes.empty()))
             throw std::invalid_argument("abstract_graphs requires site graphs, dedicated static "
                                         "measurements and no symmetry override");
         auto lattice = graph_model.lattice(probes);
@@ -554,16 +805,18 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                 lattice.mark({{{}, b.a}, {b.displacement, b.b}});
             }
         catalogue.emplace(std::move(lattice), std::max<std::size_t>(1, bound.limit), limits,
-                          progress, std::move(filter));
+                          progress, std::move(filter), use_orbits ? &symmetry : nullptr);
         result.enumeration.candidates = catalogue->candidates;
         result.enumeration.accepted = catalogue->nodes.size();
-        reduced.resize(catalogue->nodes.size());
-        for (auto &node : catalogue->nodes) {
-            auto size = node.sites.size();
-            catalogue->charge(weight_budget(size, order, matrix_weights) * (1 + columns.size()) +
-                              (order + 1) *
-                                  (sizeof(Real) + (covariance ? size * sizeof(Complex) : 0)));
+        const auto window = catalogue->weights(schedule);
+        // The estimate is uniform within a size. Keep the full topology
+        // charge and all lower weights, plus the largest live final batch.
+        for (std::size_t i = 0; i < window.retained + window.final_batch; ++i) {
+            const auto size = catalogue->nodes[i].sites.size();
+            catalogue->charge(weight_budget(size, order, matrix_weights), 1 + columns.size());
+            catalogue->charge(sizeof(Real) + (covariance ? size * sizeof(Complex) : 0), order + 1);
         }
+        reduced.resize(window.retained);
         for (auto &probe : probes) {
             auto &t = result.transitions.emplace_back();
             if (links) {
@@ -604,12 +857,6 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             coeff.resize(order + 1);
             coeff[0] = reference_energies(p, one)[1];
         }
-    if (limits.threads < 1 || limits.threads > 256)
-        throw std::invalid_argument("threads must be in [1,256]");
-#ifndef GLC_HAVE_OPENMP
-    if (limits.threads > 1)
-        throw std::invalid_argument("this build has no OpenMP support");
-#endif
     result.worker_threads = 1;
     auto evaluate = [&](Job &job) {
 #ifdef GLC_HAVE_OPENMP
@@ -644,15 +891,40 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         }
         Sparse v, q;
         if (restrict_states) {
-            auto operators = restricted_operators(p, active, layout, order, excitations, limits,
-                                                  covariance, off_diagonal,
-                                                  corners ? &*corners : nullptr);
+            if (excitations && limits.induced_optimizations) {
+                // Every reverse entry is assembled in the same term order.
+                // Approximate Hermiticity does not certify a metric cutoff.
+                job.steps.exact_adjoint = std::all_of(active.begin(), active.end(), [&](auto i) {
+                    const auto &h = p.terms[i.term].h;
+                    return h == h.adjoint();
+                });
+            }
+            if (excitations && limits.induced_optimizations && result.site_pair_creation_bound &&
+                limits.sector_blocks && result.hopping_method != HoppingMethod::unitary)
+                job.steps.exclude = excluded_endpoints(layout, p, active, order);
+            auto operators =
+                restricted_operators(p, active, layout, order, excitations, limits, covariance,
+                                     off_diagonal, corners ? &*corners : nullptr, job.steps);
             job.certified = operators.certified;
             job.corner = operators.corner;
+            job.compact_operator = operators.compact_operator;
             restricted_states = std::move(operators.rows);
             diagonal = std::move(operators.diagonal);
             v = std::move(operators.perturbation);
             q = std::move(operators.observable);
+            if (excitations && limits.induced_optimizations) {
+                // The optional gather shares the state support budget. Reserve
+                // space for the operator, labels, diagonal and component maps.
+                auto &spare = job.steps.scratch_bytes;
+                spare = layout.support_bytes;
+                auto charge = [&](std::size_t count, std::size_t bytes) {
+                    spare = count > spare / bytes ? 0 : spare - count * bytes;
+                };
+                charge(v.data().allocatedSize(), sizeof(int) + sizeof(Complex));
+                charge(q.data().allocatedSize(), sizeof(int) + sizeof(Complex));
+                charge(restricted_states.labels.capacity(), sizeof(product_id));
+                charge(diagonal.size(), 2 * sizeof(Real) + 16 * sizeof(int));
+            }
         } else {
             const Basis &basis = *full;
             diagonal = reference_energies(p, basis);
@@ -682,9 +954,9 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             w->observable = Series(order);
         } else {
             ScopedTiming ground_time(job.seconds, "ground_kernels");
-            auto ground =
-                finite_ground(diagonal, v, q, order, p.has_observable, limits.sector_blocks,
-                              layout.support_bytes);
+            auto ground = finite_ground(diagonal, v, q, order, p.has_observable,
+                                        limits.sector_blocks, layout.support_bytes,
+                                        restrict_states && limits.induced_optimizations);
             w->energy = std::move(ground.first);
             w->observable = std::move(ground.second);
         }
@@ -720,11 +992,12 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             w->amplitudes.resize(order + 1);
         } else if (excitations) {
             ScopedTiming excitation_time(job.seconds, "excitation_kernels");
-            matrix = full
-                         ? finite_hopping(*full, diagonal, v, w->energy, order, limits,
-                                          result.hopping_method)
-                         : finite_hopping_restricted(layout, restricted_states.labels, diagonal, v,
-                                                     w->energy, order, limits, result.hopping_method);
+            matrix = full ? finite_hopping(*full, diagonal, v, w->energy, order, limits,
+                                           result.hopping_method)
+                          : finite_hopping_restricted(
+                                layout, restricted_states.labels, diagonal, v, w->energy, order,
+                                limits, result.hopping_method,
+                                limits.induced_optimizations ? &job.steps : nullptr);
         }
         std::vector<Vector> means;
         if (covariance) {
@@ -735,11 +1008,13 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
         ScopedTiming subtraction(job.seconds, "subcluster_subtraction");
         if (catalogue) {
             const auto &cat = *catalogue;
-            cat.children(cat.nodes[job.id], [&](const topology::Child &c) {
+            job.composed = cat.children(cat.nodes[job.id], [&](const topology::Child &c) {
                 ++job.children;
                 auto &sw = *reduced.at(c.index);
-                w->energy = w->energy - sw.energy;
-                w->observable = w->observable - sw.observable;
+                for (std::size_t n = 0; n <= order; ++n) {
+                    w->energy.c[n] -= sw.energy.c[n];
+                    w->observable.c[n] -= sw.observable.c[n];
+                }
                 auto map = [&](int i) { return job.inverse.at(c.into.at(i)); };
                 if (matrix_weights)
                     for (std::size_t n = links ? 0 : 1; n <= order; ++n) {
@@ -766,8 +1041,10 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                     return;
                 const auto &embedded = it->second;
                 const auto &sw = *embedded.weight;
-                w->energy = w->energy - sw.energy;
-                w->observable = w->observable - sw.observable;
+                for (std::size_t n = 0; n <= order; ++n) {
+                    w->energy.c[n] -= sw.energy.c[n];
+                    w->observable.c[n] -= sw.observable.c[n];
+                }
                 if (curvature)
                     *w->curvature = *w->curvature - *sw.curvature;
                 if (matrix_weights) {
@@ -801,6 +1078,18 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
                                                : entry.value();
                 }
             });
+        // Omitted entries have no raw answer. Discard their entire linked
+        // difference, including the scalar shift and all child contributions.
+        if (job.steps.omitted)
+            for (auto &h : matrix) {
+                if (!h.allFinite())
+                    throw std::runtime_error("nonfinite hopping during site subtraction");
+                for (unsigned mask = job.steps.exclude; mask; mask &= mask - 1) {
+                    int i = std::countr_zero(mask);
+                    h.row(i).setZero();
+                    h.col(i).setZero();
+                }
+            }
         subtraction.stop();
         const Real tolerance = 1e-9L * (1 + v.norm());
         auto forbid = [&](Real magnitude) {
@@ -874,6 +1163,59 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             j.weight = std::make_shared<Weight>();
             return j;
         };
+        const auto buffer = std::min<std::size_t>(
+            4 << 20, catalogue->available() / topology::batch_capacity(schedule) / 2);
+        auto solve = [&](Job &job) {
+            evaluate(job);
+            if (!limits.induced_optimizations)
+                return;
+            // Each graph owns its integer histogram, so the final reduction
+            // has the same order for one or many threads. Every ordered pair
+            // has a separate count at each signed displacement. A bond probe
+            // is carried by its marked initial vertex exactly as in visit().
+            ScopedTiming timer(job.seconds, "placement_counts");
+            const auto &node = catalogue->nodes[job.id];
+            int n = node.sites.size();
+            const auto capacity = buffer / (192 + sizeof(unsigned) * n * n);
+            if (excitations && capacity < 1)
+                return;
+            std::vector<unsigned> used(n);
+            auto include = [&](const std::vector<Sparse> &matrices) {
+                for (const auto &m : matrices)
+                    for (int j = 0; j < m.outerSize(); ++j)
+                        for (Sparse::InnerIterator e(m, j); e; ++e)
+                            used[j % n] |= 1u << e.row();
+            };
+            include(job.weight->matrix);
+            include(job.weight->amplitudes);
+            struct stream_instead {};
+            try {
+                catalogue->visit(
+                    node,
+                    [&](const topology::Sites &s) {
+                        ++job.placements;
+                        for (int j = 0; j < n; ++j)
+                            for (unsigned b = used[j]; b; b &= b - 1) {
+                                int i = std::countr_zero(b);
+                                HoppingKey key{s[i].basis, s[j].basis, s[j].cell - s[i].cell};
+                                auto it = job.counts.find(key);
+                                if (it == job.counts.end()) {
+                                    if (job.counts.size() >= capacity)
+                                        throw stream_instead{};
+                                    it = job.counts.try_emplace(key, n * n).first;
+                                }
+                                auto &copies = it->second[i + j * n];
+                                if (copies == std::numeric_limits<unsigned>::max())
+                                    throw stream_instead{};
+                                ++copies;
+                            }
+                    },
+                    false, &job.restored);
+            } catch (const stream_instead &) {
+                job.placements = 0;
+                placement_counts{}.swap(job.counts);
+            }
+        };
         auto emit = [&](Job &job, std::size_t id) {
             auto &node = catalogue->nodes[id];
             auto &w = *job.weight;
@@ -884,6 +1226,8 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             else
                 ++result.full_reference_screens;
             result.corner_reference_clusters += job.corner;
+            job.record_kernels(result);
+            result.composed_parents += job.composed;
             result.abstract_subtractions += job.children;
             result.worker_threads = std::max(result.worker_threads, job.workers);
             result.largest_cluster_states = std::max(result.largest_cluster_states, job.largest);
@@ -892,45 +1236,59 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             for (auto &[phase, t] : job.seconds)
                 result.phase_seconds[phase] += t;
             ScopedTiming embedding(result.phase_seconds, "embeddings");
-            std::size_t count = 0;
-            catalogue->visit(node, [&](const topology::Sites &s) {
-                ++count;
-                if (!excitations)
-                    return;
-                auto insert = [&](auto &table, int i, int j, int n, Complex x) {
-                    auto &row = table[{s[i].basis, s[j].basis, s[j].cell - s[i].cell}];
-                    if (row.empty())
-                        row.resize(order + 1);
-                    row[n] += x;
-                };
-                for (std::size_t n = links ? 0 : std::max<std::size_t>(1, s.size() - 1); n <= order;
-                     ++n) {
+            std::size_t count = job.placements;
+            auto accumulate = [&](auto destinations) {
+                const int size = node.sites.size();
+                for (std::size_t n = links ? 0 : std::max(1, size - 1); n <= order; ++n) {
                     for (int j = 0; n && j < w.matrix[n].outerSize(); ++j)
                         for (Sparse::InnerIterator e(w.matrix[n], j); e; ++e)
-                            insert(result.hopping, e.row(), j, n, e.value());
+                            destinations(e.row(), j, [&](HoppingKey key, unsigned copies) {
+                                result.hopping.try_emplace(key, order + 1).first->second[n] +=
+                                    Real(copies) * e.value();
+                            });
                     if (!probes.empty())
                         for (int j = 0; j < w.amplitudes[n].outerSize(); ++j)
-                            for (Sparse::InnerIterator e(w.amplitudes[n], j); e; ++e) {
-                                auto col = columns[j / s.size()];
-                                auto a = s[e.row()], b = s[j % s.size()];
-                                int component =
-                                    col.bond < 0 ? b.basis : int(p.model->atoms.size()) + col.bond;
-                                auto &t = result.transitions[col.channel].amplitudes;
-                                t.try_emplace(HoppingKey{a.basis, component, b.cell - a.cell},
-                                              order + 1)
-                                    .first->second[n] += e.value();
-                            }
+                            for (Sparse::InnerIterator e(w.amplitudes[n], j); e; ++e)
+                                destinations(
+                                    e.row(), j % size, [&](HoppingKey key, unsigned copies) {
+                                        auto col = columns[j / size];
+                                        if (col.bond >= 0)
+                                            key.b = int(p.model->atoms.size()) + col.bond;
+                                        auto &t = result.transitions[col.channel].amplitudes;
+                                        t.try_emplace(key, order + 1).first->second[n] +=
+                                            Real(copies) * e.value();
+                                    });
                 }
-            });
+            };
+            if (count) {
+                result.symmetry.clusters_reused += job.restored;
+                result.parallel_placements += job.workers > 1 ? count : 0;
+                if (excitations)
+                    accumulate([&](int i, int j, auto add) {
+                        for (auto &[key, copies] : job.counts)
+                            if (unsigned m = copies[i + j * node.sites.size()])
+                                add(key, m);
+                    });
+            } else {
+                catalogue->visit(node, [&](const topology::Sites &s) {
+                    ++count;
+                    if (excitations)
+                        accumulate([&](int i, int j, auto add) {
+                            add({s[i].basis, s[j].basis, s[j].cell - s[i].cell}, 1);
+                        });
+                });
+            }
             if (!count)
                 throw std::logic_error("missing graph embedding");
             result.abstract_embeddings += count;
             result.energy = result.energy + Real(count) * w.energy;
             result.expectation = result.expectation + Real(count) * w.observable;
-            if (node.sites.size() < bound.limit)
+            if (id < reduced.size())
                 reduced[id] = std::move(job.weight);
         };
-        topology::execute<Job>(*catalogue, limits, make, evaluate, emit);
+        topology::execute<Job>(*catalogue, schedule, make, solve, emit);
+        result.deletion_maps = catalogue->deletion_maps;
+        result.parallel_parents = catalogue->parallel_parents;
         result.cluster_batch_limit = catalogue->batch_limit;
         result.worker_batches = catalogue->batches;
         result.largest_worker_batch = catalogue->largest_batch;
@@ -1014,6 +1372,8 @@ GroundResult induced_site_graphs(const Prepared &p, const Prepared &inventory, s
             else
                 ++result.full_reference_screens;
             result.corner_reference_clusters += job.corner;
+            job.record_kernels(result);
+            result.composed_parents += job.composed;
             if (measurement)
                 measurement->largest_workspace=std::max(measurement->largest_workspace,job.workspace);
             result.largest_cluster_states = std::max(result.largest_cluster_states, job.largest);

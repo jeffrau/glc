@@ -6,8 +6,7 @@ Use `algorithm="abstract_graphs"` when the same finite Hamiltonian
 occurs in many places. This page covers `glc.high_temperature` and
 [zero-temperature expansions](#zero-temperature-expansions) with
 `glc.high_field`, `glc.ising` and `glc.local_product`. The
-usual calculation and result methods apply. Omitting the algorithm keeps
-the standard solver. An incompatible explicit selection raises an error.
+usual calculation and result methods apply. Omitting the algorithm lets GLC choose a route. An incompatible explicit selection raises an error.
 
 ## High-temperature Hamiltonians
 
@@ -478,7 +477,7 @@ this algorithm and do not require a crystal symmetry search.
 
 ## Zero-temperature expansions
 
-Select `algorithm="abstract_graphs"` explicitly on a floating calculation.
+Use `algorithm="abstract_graphs"` to force graph enumeration on a floating calculation.
 These expansions can use directed, anisotropic and mixed-spin interactions
 and local reference Hamiltonians. The diagonal exchange and equal-spin
 conditions apply only to the integer thermal kernel.
@@ -488,6 +487,39 @@ conditions apply only to the integer thermal kernel.
 | `glc.high_field` | First local excitation and full spin pairs, including double occupancy when allowed |
 | `glc.ising` | Spin excitations and pairs with the frozen exterior and diagonal interactions in the reference |
 | `glc.local_product` | Selected single-block levels and pairs on different blocks |
+
+### Automatic Ising selection
+
+For floating Ising energy or ordinary level-one hopping, with an optional
+mean alongside hopping, orders 8 through 22 can select `abstract_graphs`
+automatically. GLC looks for a periodic network with a site that has at
+least three neighbours and two matching outgoing edge and destination
+colours. At orders six and seven the threshold is three matching links.
+Colours include the rotated interactions, reference energies and
+any measured operator. This is a cost estimate. A chain or a network of
+distinct links can have little reuse. The selector requires site graphs and
+at least 64 MiB of support workspace. The usual resource limits still apply.
+
+Auxiliary fields, standalone means, explicitly selected levels, responses,
+dynamical probes, pair sectors and other arithmetic keep their existing
+dispatch. To compare algorithms use `algorithm="sites"` or
+`algorithm="abstract_graphs"`. Read `result["algorithm"]` for the path used.
+For the reference traversal set `limits={"induced_optimizations": False}`.
+With an explicit graph algorithm this retains graph enumeration and switches
+off the new deletion, placement and compact spin kernels.
+
+Both `sites` and `abstract_graphs` select compact numerical kernels
+within each eligible spin calculation. No extra option is required. In
+`result["induced_kernels"]`, `indexed_operators` counts matrices built
+with row numbers from state discovery. `reused_components` counts solves
+that took component labels from matrix assembly. For real hopping,
+`tiled_sectors` counts components using the small folded or overlap
+products and `gathered_sectors` counts components that collected incoming
+transitions at least once. These counts can overlap. The
+selection conditions
+depend on the actual matrix, precision, active rows and available memory.
+
+### Measurements
 
 All three routes compute ground energies, means, one-particle hopping and
 weights. Onsite operators and oriented bonds work in `add_observable`,
@@ -643,7 +675,10 @@ pairs = calc.run()
 
 For pair weights, isolated-pair projectors, coupled sectors, auxiliary
 fields, entropy, quad or rational arithmetic use an appropriate existing
-solver. Leave crystal symmetry disabled and graph reduction enabled.
+solver. Keep graph reduction enabled. For ordinary Ising energy or hopping, spatial
+symmetry can reduce the placement work when the operation preserves every
+directed colour exactly. All signed displacements are restored. Leave
+crystal symmetry disabled on the other explicit graph routes.
 Unsupported explicit requests raise an error.
 
 ### Ordered square antiferromagnet
@@ -735,6 +770,34 @@ below the support minimum cancel before removing roundoff. A failed
 cancellation stops the calculation. Hopping endpoints, transitions
 and both vertices of a correlation stay labelled through that step.
 Their displacements are read from each embedding during assembly.
+
+The shared induced catalogue can cache maps for connected single-site
+deletions. Composing those maps reaches every connected subset. A subset
+counts once for each placement in the parent, however many deletion
+sequences reach it. With insufficient scratch space GLC labels each subset
+directly. Placement histograms similarly fall back to streaming the images.
+
+For spin site calculations `result["induced_kernels"]` records direct
+`deletion_maps`, parents using the cache (`composed_parents`), parallel
+parents and placements, compact operator builds, parity-packed sectors,
+sectors omitted by the linked bound and metric orders saved across blocks.
+See the normalization proof.
+
+For the numerical spin site kernel on abstract graphs,
+`max_support_workspace_bytes` covers the whole catalogue and the graph
+weights needed at the same time. Smaller graphs supply weights for later
+subtractions. At the largest size actually generated, no larger graph
+can use those weights, so only one batch counts. Direct static response
+uses the same rule and counts the peak across successive source and
+contact passes. Each pass releases its weights before the next begins.
+
+Set `limits={"worker_batch_size": 1}` to minimize the final batch at the
+cost of parallelism. By default the optimized spin kernel schedules up to
+16 graphs per worker in each batch. The reference traversal and direct
+static response use two per worker. Smaller batches cannot reduce the
+storage for the catalogue, the earlier weights or a single finite solve.
+The budget is an estimate for these data structures. Process memory also
+depends on solver workspaces, caches and the requested output.
 
 Integer thermal graphs use bond subsets, where an additional interaction between
 two chosen sites can be absent. The isolated pole also needs bond subsets.

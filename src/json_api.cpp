@@ -121,7 +121,7 @@ static bool compact_spin_input(const json &input, const std::string &algorithm) 
     const auto &e = input.at("expansion");
     const bool energy = !e.value("excitations", false);
     return input.value("limits", json::object()).value("site_level_bound", energy) &&
-           algorithm == "sites";
+           (algorithm == "sites" || algorithm == "abstract_graphs");
 }
 
 static void check_spin_keys(const json &object, const std::string &where,
@@ -658,7 +658,7 @@ static std::vector<Real> check_expansion_request(const json &input, bool coupled
                              "parity_bloch", "projective_bloch",
                              "ising_boundary_reuse", "rectangle_real_arithmetic",
                              "rectangle_order_cone", "site_graphs", "site_orbits", "site_level_bound",
-                             "site_charge_pruning", "site_independent_set_pruning",
+                             "site_charge_pruning", "site_independent_set_pruning", "induced_optimizations",
                              "require_site_certificate", "thermal_graphs", "thermal_orbits",
                              "thermal_defer_sources", "thermal_profile", "thermal_parallel_prepare",
                              "thermal_connected_subsets", "thermal_scalar_sources",
@@ -1123,7 +1123,7 @@ static json calculate(const json &input, int override_order, Progress progress,
     if (requested < 0)
         throw std::invalid_argument("order must be nonnegative");
     std::size_t order = requested;
-    const auto algorithm = spin_algorithm(input, !auxiliary.empty(), order);
+    auto algorithm = spin_algorithm(input, !auxiliary.empty(), order);
     const bool measured = measured_sites(input, algorithm);
     if (level_bound && ((input.contains("observable") && !measured) || input.contains("dynamics")))
         throw std::invalid_argument("site_level_bound supports only single diagonal Ising site insertions");
@@ -1221,6 +1221,7 @@ static json calculate(const json &input, int override_order, Progress progress,
     limits.automatic_reference_field_sites = false;
     limits.reference_observable_identity = l.value("reference_observable_identity", true);
     limits.site_orbits = l.value("site_orbits", true);
+    limits.induced_optimizations = l.value("induced_optimizations", true);
     limits.site_charge_pruning = l.value("site_charge_pruning", true);
     limits.site_independent_set_pruning = l.value("site_independent_set_pruning", true);
     limits.threads = l.value("threads", 1);
@@ -1659,9 +1660,27 @@ static json calculate(const json &input, int override_order, Progress progress,
                     q = full_site_probe(input, m, limits);
                 }
             }
-            if (!diagonal)
+            if (!diagonal) {
+                // Native and JSON callers use the same coloured-support test.
+                // Leave independent passes, bounded insertions and every
+                // explicit algorithm on their requested paths.
+                if (algorithm == "sites" && !expansion.contains("algorithm") &&
+                    kind == "ising" && ordinary_spin_sectors(input) && auxiliary.empty() &&
+                    !measured && !input.contains("ground_frequency_moments") &&
+                    !input.contains("renyi_entropy")) {
+                    limits.automatic_ising_sites = true;
+                    limits.site_clusters = false;
+                }
                 r = zero_temperature(m, q, ref, order, limits, excitations, progress, probes,
                                      excitation_space);
+                if (r.used_sites) {
+                    limits.site_clusters = true;
+                    if (r.abstract_embeddings) {
+                        limits.abstract_graphs = true;
+                        algorithm = "abstract_graphs";
+                    }
+                }
+            }
         }
         out["algorithm"] = algorithm;
         if (!r.indexed_levels.empty()) {
@@ -1715,6 +1734,16 @@ static json calculate(const json &input, int override_order, Progress progress,
                                       {"subtractions", r.abstract_subtractions}};
             out["enumeration_reduction"] = "induced site graphs";
         }
+        if (r.used_sites)
+            out["induced_kernels"] = {
+                {"deletion_maps", r.deletion_maps}, {"composed_parents", r.composed_parents},
+                {"compact_operators", r.compact_operators}, {"packed_sectors", r.packed_sectors},
+                {"omitted_sectors", r.omitted_sectors},
+                {"metric_orders_saved", r.metric_orders_saved},
+                {"tiled_sectors", r.tiled_sectors}, {"gathered_sectors", r.gathered_sectors},
+                {"indexed_operators", r.indexed_operators}, {"reused_components", r.reused_components},
+                {"parallel_parents", r.parallel_parents},
+                {"parallel_placements", r.parallel_placements}};
         out["cluster_kind"] = limits.abstract_graphs      ? "induced site graphs"
                               : algorithm == "virtual"    ? "no cluster enumeration"
                               : algorithm == "rectangles" ? "finite rectangles"
@@ -2093,10 +2122,13 @@ json run_json(const json &input, int override_order, Progress progress) {
             e.value("arithmetic", "floating") != "floating" || e.contains("auxiliary_field") ||
             e.contains("isolated_pair") || input.contains("renyi_entropy") ||
             input.at("model").contains("classical_schema") ||
-            input.value("symmetry", json::object()).value("enabled", false))
+            (input.value("symmetry", json::object()).value("enabled", false) &&
+             (kind != "ising" || !ordinary_spin_sectors(input) ||
+              (!e.value("excitations", false) && input.contains("observable")) ||
+              input.contains("ground_frequency_moments"))))
             throw std::invalid_argument("abstract_graphs needs floating product or Ising "
                                         "expansions without isolated pairs, "
-                                        "auxiliary field, entropy or spatial symmetry");
+                                        "auxiliary field or entropy. Spatial symmetry requires ordinary Ising energy or hopping");
     } else if (input.contains("expansion") && input.at("expansion").is_object() &&
                input.at("expansion").value("algorithm", "") == "abstract_graphs") {
         const auto &e = input.at("expansion");
@@ -2265,7 +2297,7 @@ json symmetry_json(const json &input) {
     if (n < 0)
         throw std::invalid_argument("order must be nonnegative");
     const auto algorithm = spin_algorithm(input, !auxiliary.empty(), n);
-    const bool sites = algorithm == "sites";
+    const bool sites = algorithm == "sites" || algorithm == "abstract_graphs";
     const bool measured = measured_sites(input, algorithm);
     Model m = parse_model(input.at("model"), measured || compact_spin_input(input, algorithm));
     std::string kind = expansion.at("kind");

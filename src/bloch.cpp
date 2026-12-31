@@ -1,4 +1,4 @@
-#include "bloch_operator.hpp"
+#include "bloch_products.hpp"
 #include "finite_kernels.hpp"
 #include "ground_moments.hpp"
 #include <algorithm>
@@ -16,6 +16,47 @@ static constexpr bool assemble_transitions = true;
 static constexpr bool assemble_transitions = false;
 #endif
 
+// For compact hopping only, B is the Bloch matrix and H = S B S^-1,
+// where S = sqrt(G) = I + O(t^2). If G is truncated before degree m >= 2,
+// R = S_truncated S^-1 = I + D with D = O(t^m), D - D^dagger = O(t^(m+2)).
+// For H = e I + O(t^2), the first error in R H R^-1 is [D,H]. Its
+// Hermitian part starts at m+4, and quadratic errors start no earlier.
+// Thus G through N-4 suffices, provided the final two potentially skew
+// orders are projected. Earlier orders must still pass the original check.
+// This argument concerns H only. It does not recover S or rotated probes.
+struct metric_window {
+    std::size_t through, project_from;
+};
+template <class Dense>
+static metric_window hopping_metric(const std::vector<Dense> &effective, const Operator &v) {
+    const auto order = effective.size() - 1;
+    metric_window window{order, order + 1};
+    if (!order || !v.steps || assemble_transitions)
+        return window;
+    const auto &bare = effective.front();
+    for (int i = 1; i < bare.rows(); ++i)
+        if (bare(i, i) != bare(0, 0))
+            return window;
+    // The scalar constant commutes with every metric coefficient.
+    --window.through;
+    if ((effective[1].array() == typename Dense::Scalar{}).all()) {
+        if (v.steps->exact_adjoint) {
+            window.through = order > 4 ? order - 4 : 0;
+            window.project_from = std::max<std::size_t>(2, window.through + 1) + 2;
+        } else if (window.through)
+            --window.through;
+    }
+    v.steps->metric_saved += order - window.through;
+    return window;
+}
+
+static void finish_hopping(Matrix &h, bool project, const char *message) {
+    if (project)
+        h = (Real(.5) * h + Real(.5) * h.adjoint()).eval();
+    if (!h.allFinite() || (!project && (h - h.adjoint()).norm() > 1e-9L * (1 + h.norm())))
+        throw std::runtime_error(message);
+}
+
 // Canonically normalized Bloch wave operator in an invariant odd-parity block.
 // With parity conserved on each disconnected support, vacuum factors cancel in
 // the overlap metric, making this one-particle Hamiltonian cluster additive.
@@ -23,7 +64,8 @@ template <class Scalar>
 static std::vector<Matrix>
 normalize_bloch(const std::vector<Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>> &effective,
                 const std::vector<Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>> &x,
-                std::vector<Matrix> *inverse_root = nullptr) {
+                std::vector<Matrix> *inverse_root = nullptr,
+                std::size_t project_from = std::numeric_limits<std::size_t>::max()) {
     using Dense = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
     const std::size_t order = effective.size() - 1;
     const int count = effective[0].rows();
@@ -63,20 +105,19 @@ normalize_bloch(const std::vector<Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::D
     shifted[0] -= offset * Dense::Identity(count, count);
     auto hermitian = product(product(sqrt, shifted), invsqrt);
     hermitian[0] += offset * Dense::Identity(count, count);
-    for (const auto &coefficient : hermitian)
-        if ((coefficient - coefficient.adjoint()).norm() > 1e-9L * (1 + coefficient.norm()))
-            throw std::runtime_error("Bloch effective Hamiltonian lost Hermiticity");
-    // Return only retained matrix elements; the caller knows the retained order.
     std::vector<Matrix> result;
-    for (const auto &coefficient : hermitian)
+    for (const auto &coefficient : hermitian) {
         result.push_back(coefficient.template cast<Complex>());
+        finish_hopping(result.back(), result.size() - 1 >= project_from,
+                       "Bloch effective Hamiltonian lost Hermiticity");
+    }
     return result;
 }
 template <class Scalar>
 static std::vector<Matrix> normalize_graded_bloch(
     const std::vector<Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>> &effective,
     const std::vector<Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>> &metric,
-    const std::array<std::vector<int>, 2> &columns) {
+    const std::array<std::vector<int>, 2> &columns, std::size_t project_from) {
     using Dense = Eigen::Matrix<Scalar, Eigen::Dynamic, Eigen::Dynamic>;
     using Polynomial = std::vector<std::array<Dense, 2>>;
     const std::size_t order = effective.size() - 1;
@@ -145,8 +186,8 @@ static std::vector<Matrix> normalize_graded_bloch(
         }
         if (n == 0)
             out[n] += Complex(offset) * Matrix::Identity(count, count);
-        if ((out[n] - out[n].adjoint()).norm() > 1e-9L * (1 + out[n].norm()))
-            throw std::runtime_error("graded Bloch effective Hamiltonian lost Hermiticity");
+        finish_hopping(out[n], n >= project_from,
+                       "graded Bloch effective Hamiltonian lost Hermiticity");
     }
     return out;
 }
@@ -215,40 +256,74 @@ bipartite_bloch(const std::vector<Real> &energy, const Operator &v,
                 result(i, j) = matrix(columns[row_group][i], columns[col_group][j]);
         return result;
     };
+    // A common bare energy allows one inverse per non-retained row.
+    // Compact mode already excluded all resonances. Fall back to division
+    // for a non-representable reciprocal or inequivalent retained levels.
+    bool shared_energy = v.steps && !assemble_transitions &&
+                         std::all_of(retained.begin(), retained.end(),
+                                     [&](int a) { return energy[a] == energy[retained.front()]; });
+    std::vector<Real> inverse;
+    if (shared_energy) {
+        inverse.resize(d);
+        for (int i = 0; i < d; ++i)
+            if (distance[i]) {
+                inverse[i] = Real(1) / (energy[retained.front()] - energy[i]);
+                if (!std::isfinite(inverse[i]) || inverse[i] == 0) {
+                    inverse.clear();
+                    break;
+                }
+            }
+    }
+    const bool inplace = v.steps && !assemble_transitions;
+    bloch_detail::wave_products<Scalar> products(v, inplace, d, count, order);
+    if (inplace)
+        ++v.steps->packed;
     for (std::size_t n = 1; n <= order; ++n)
         for (int g = 0; g < 2; ++g) {
             if (columns[g].empty())
                 continue;
             int out = (g + n) % 2, in = 1 - out;
-            auto rhs = bloch_detail::apply_wave<assemble_transitions>(
-                v, states[in], index, rows[n][out], omega[n - 1][g]);
+            Wave<Scalar> temporary;
+            auto &rhs = inplace ? omega[n][g] : temporary;
+            if (inplace) {
+                if (!products.try_gather(v, states[out], index, omega[n - 1][g], rhs))
+                    bloch_detail::scatter(v, states[in], index, omega[n - 1][g], rhs);
+            } else
+                rhs = bloch_detail::apply_wave<assemble_transitions>(v, states[in], index,
+                                                                     rows[n][out], omega[n - 1][g]);
             for (std::size_t i = 0; i < columns[out].size(); ++i)
                 for (std::size_t j = 0; j < columns[g].size(); ++j)
                     effective[n](columns[out][i], columns[g][j]) = rhs(i, j);
             for (std::size_t k = 1; k < n; ++k) {
                 int h = (g + k) % 2;
+                if (columns[h].empty())
+                    continue;
                 auto a = block(effective[k], h, g);
                 if (a.squaredNorm() == 0)
                     continue;
-                int shared = std::min<Eigen::Index>(rhs.rows(), omega[n - k][h].rows());
-                rhs.topRows(shared).noalias() -= omega[n - k][h].topRows(shared) * a;
+                products.fold(rhs, omega[n - k][h], a, columns[out].size());
             }
-            for (int i = columns[out].size(); i < rows[n][out]; ++i)
-                for (std::size_t a = 0; a < columns[g].size(); ++a)
-                    omega[n][g](i, a) =
-                        rhs(i, a) / (energy[retained[columns[g][a]]] - energy[states[out][i]]);
+            if (inplace)
+                rhs.topRows(columns[out].size()).setZero();
+            for (int i = columns[out].size(); i < rows[n][out]; ++i) {
+                if (!inverse.empty())
+                    rhs.row(i) *= inverse[states[out][i]];
+                else
+                    for (std::size_t a = 0; a < columns[g].size(); ++a)
+                        omega[n][g](i, a) =
+                            rhs(i, a) / (energy[retained[columns[g][a]]] - energy[states[out][i]]);
+            }
         }
+    const auto window = hopping_metric(effective, v);
     std::vector<Dense> x(order + 1, Dense::Zero(count, count));
-    for (std::size_t n = 2; n <= order; ++n)
+    for (std::size_t n = 2; n <= window.through; ++n)
         for (std::size_t k = 1; 2 * k <= n; ++k) {
             Dense gram = Dense::Zero(count, count);
             for (int g = 0; g < 2; ++g) {
                 int h = (g + n) % 2;
                 if (columns[g].empty() || columns[h].empty())
                     continue;
-                int shared = std::min(omega[k][h].rows(), omega[n - k][g].rows());
-                Dense product =
-                    omega[k][h].topRows(shared).adjoint() * omega[n - k][g].topRows(shared);
+                Dense product = products.template gram<Dense>(omega[k][h], omega[n - k][g]);
                 for (std::size_t i = 0; i < columns[h].size(); ++i)
                     for (std::size_t j = 0; j < columns[g].size(); ++j)
                         gram(columns[h][i], columns[g][j]) = product(i, j);
@@ -257,7 +332,7 @@ bipartite_bloch(const std::vector<Real> &energy, const Operator &v,
             if (2 * k != n)
                 x[n] += gram.adjoint();
         }
-    return normalize_graded_bloch<Scalar>(effective, x, columns);
+    return normalize_graded_bloch<Scalar>(effective, x, columns, window.project_from);
 }
 
 template <class Scalar>
@@ -421,11 +496,13 @@ static Real bloch_coefficients(const std::vector<Real> &energy, const Operator &
                                const std::vector<int> &inverse, const std::vector<int> &rows,
                                std::vector<Wave<typename Dense::Scalar>> &omega,
                                std::vector<Dense> &effective, std::vector<Dense> &x,
-                               Real protected_norm = -1) {
+                               Real protected_norm = -1, metric_window *window = nullptr) {
     Real peak = 0;
     const int count = retained.size();
     const std::size_t order = rows.size() - 1;
     using Scalar = typename Dense::Scalar;
+    const bool inplace = window && v.steps && !assemble_transitions;
+    bloch_detail::wave_products<Scalar> products(v, inplace, ordered.size(), count, order);
     omega.reserve(order + 1);
     for (int r : rows)
         omega.push_back(Wave<Scalar>::Zero(r, count));
@@ -434,13 +511,20 @@ static Real bloch_coefficients(const std::vector<Real> &energy, const Operator &
     for (int a = 0; a < count; ++a)
         effective[0](a, a) = energy[retained[a]];
     for (std::size_t n = 1; n <= order; ++n) {
-        auto rhs = bloch_detail::apply_wave<assemble_transitions>(v, ordered, inverse, rows[n],
-                                                                  omega[n - 1]);
+        Wave<Scalar> rhs;
+        if (inplace) {
+            rhs.resize(rows[n], count);
+            if (!products.try_gather(v, ordered, inverse, omega[n - 1], rhs)) {
+                rhs.setZero();
+                bloch_detail::scatter(v, ordered, inverse, omega[n - 1], rhs);
+            }
+        } else
+            rhs = bloch_detail::apply_wave<assemble_transitions>(v, ordered, inverse, rows[n],
+                                                                 omega[n - 1]);
         effective[n] = rhs.topRows(count);
         for (std::size_t k = 1; k < n; ++k) {
-            int shared = std::min(rows[n], rows[n - k]);
             if (effective[k].squaredNorm() != 0)
-                rhs.topRows(shared).noalias() -= omega[n - k].topRows(shared) * effective[k];
+                products.fold(rhs, omega[n - k], effective[k], count);
         }
         Real rhs_norm = rhs.norm();
         Real leakage = 0;
@@ -475,10 +559,12 @@ static Real bloch_coefficients(const std::vector<Real> &energy, const Operator &
             }
     }
     x.assign(order + 1, Dense::Zero(count, count));
-    for (std::size_t n = 2; n <= order; ++n)
+    if (window)
+        *window = hopping_metric(effective, v);
+    const auto through = window ? window->through : order;
+    for (std::size_t n = 2; n <= through; ++n)
         for (std::size_t k = 1; 2 * k <= n; ++k) {
-            int shared = std::min(rows[k], rows[n - k]);
-            Dense gram = omega[k].topRows(shared).adjoint() * omega[n - k].topRows(shared);
+            Dense gram = products.template gram<Dense>(omega[k], omega[n - k]);
             x[n] += gram;
             if (2 * k != n)
                 x[n] += gram.adjoint();
@@ -786,11 +872,13 @@ static std::vector<Matrix> bloch_recursion(const std::vector<Real> &energy, cons
         }
     std::vector<Wave<Scalar>> omega;
     std::vector<Dense> effective, x;
-    bloch_coefficients(energy, v, retained, ordered, inverse, rows, omega, effective, x);
+    metric_window window{order, order + 1};
+    bloch_coefficients(energy, v, retained, ordered, inverse, rows, omega, effective, x, -1,
+                       compact && !probes && !amplitudes ? &window : nullptr);
     if (projective)
         return projective_normalize<Scalar>(energy, v, number, retained, inverse, omega, effective,
                                             x, probes, amplitudes);
-    return normalize_bloch<Scalar>(effective, x);
+    return normalize_bloch<Scalar>(effective, x, nullptr, window.project_from);
 }
 
 std::vector<Matrix> finite_bloch_block(const std::vector<Real> &energy, const Operator &v,

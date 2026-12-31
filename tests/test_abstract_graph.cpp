@@ -1,3 +1,4 @@
+#include "abstract_sites.hpp"
 #include "abstract_words.hpp"
 #include <iostream>
 #include <set>
@@ -17,7 +18,7 @@ void embeddings() {
     for (int sign : {-1, 1})
         triangle[0].push_back({{{sign, -sign, 0}, 0}, 0});
     auto verify = [](Shape s, Count aut, const Neighbours &table, Count total) {
-        require(Graph(s).automorphisms() == aut);
+        require(abstract_ht::Graph(s).automorphisms() == aut);
         require(placements(s, table, [](auto &) {}) == total * aut);
     };
     Shape path;
@@ -42,13 +43,124 @@ void embeddings() {
     painted.add(1, 2, 1);
     painted.add(2, 3, 0);
     painted.add(0, 3, 1);
-    Graph plain(path);
+    abstract_ht::Graph plain(path);
     auto collision = plain.label;
     Map map{};
     require(!plain.maps(painted, collision, map));
-    require(Graph(painted).automorphisms() == 4);
+    require(abstract_ht::Graph(painted).automorphisms() == 4);
 }
+// Distinct vertex colours, directed edges, twins, a loop and a marked link.
+// Different transporters are allowed only if every directed colour survives.
+void deletion_maps() {
+    topology::Lattice lattice({1, 1, 2});
+    lattice.link(0, 1, {}, 1, 1);
+    lattice.link(0, 1, {1, 0, 0}, 1, 1);
+    lattice.link(0, 2, {}, 2, 3);
+    lattice.link(1, 2, {}, 2, 3);
+    lattice.link(2, 2, {0, 1, 0}, 4, 4);
+    lattice.mark({{{}, 1}, {{}, 2}});
+    Limits limits;
+#ifdef GLC_HAVE_OPENMP
+    limits.threads = 3;
+#endif
+    topology::Catalogue cat(lattice, 6, limits, {});
+    using rows = std::vector<std::pair<unsigned, std::size_t>>;
+    auto scan = [&](const topology::Node &node, bool cached) {
+        rows result;
+        bool used = cat.children(node, [&](const topology::Child &child) {
+            const auto &g = cat.nodes.at(child.index).graph;
+            require(g.vertices.size() == child.into.size());
+            unsigned mask = 0;
+            for (int i = 0; i < int(child.into.size()); ++i) {
+                const int a = child.into[i];
+                require(g.vertices[i] == node.graph.vertices.at(a));
+                require(!(mask & (1u << a)));
+                mask |= 1u << a;
+                for (int j = 0; j < int(child.into.size()); ++j)
+                    require(g.edges[i][j] == node.graph.edges[a][child.into[j]]);
+            }
+            require(result.empty() || result.back().first < mask);
+            result.emplace_back(mask, child.index);
+        });
+        require(used == (cached && node.sites.size() > 1));
+        return result;
+    };
+    std::vector<rows> reference;
+    std::size_t total = 0;
+    for (auto &node : cat.nodes) {
+        reference.push_back(scan(node, false));
+        total += reference.back().size();
+    }
+    cat.prepare_deletions(limits);
+    require(cat.deletion_maps && cat.deletion_maps < total);
+    for (bool budget : {true, false}) {
+        if (!budget)
+            cat.charge(cat.available());
+        for (std::size_t i = 0; i < cat.nodes.size(); ++i)
+            require(scan(cat.nodes[i], budget) == reference[i]);
+    }
+}
+
+void weight_lifetime() {
+    // Five disconnected coloured dimers stop at size two, even when the
+    // requested bound is larger. Every single vertex is a possible child.
+    topology::Lattice lattice({1, 2, 3, 4, 5, 6, 7, 8, 9, 10});
+    for (int i = 0; i < 10; i += 2)
+        lattice.link(i, i + 1, {}, 1, 1);
+    Limits limits;
+    topology::Catalogue cat(lattice, 6, limits, {});
+    require(cat.nodes.size() == 15);
+    for (unsigned cap : {0, 1, 2, 3, 5, 10, 65536}) {
+        limits.worker_batch_size = cap;
+        const auto plan = cat.weights(limits);
+        require(plan.retained == 10);
+        require(plan.final_batch == std::min(5u, cap ? cap : 2u));
+        struct task {
+            std::exception_ptr error;
+        };
+        std::size_t live = 0, peak = 0;
+        topology::execute<task>(
+            cat, limits,
+            [&](std::size_t) {
+                peak = std::max(peak, ++live);
+                return task{};
+            },
+            [](task &) {},
+            [&](task &, std::size_t i) {
+                if (cat.nodes[i].sites.size() == 2)
+                    --live;
+            });
+        require(live == plan.retained && peak == plan.retained + plan.final_batch);
+    }
+    limits.worker_batch_size = 65537;
+    try {
+        cat.weights(limits);
+        require(false);
+    } catch (const std::invalid_argument &) {
+    }
+    limits.worker_batch_size = 1;
+    topology::Catalogue single(lattice, 1, limits, {});
+    require(single.weights(limits).retained == 0 && single.weights(limits).final_batch == 1);
+    topology::Catalogue empty(lattice, 3, limits, {}, [](const Cluster &) { return false; });
+    require(empty.weights(limits).retained == 0 && empty.weights(limits).final_batch == 0);
+    const auto left = cat.available();
+    try {
+        cat.charge(2, std::numeric_limits<std::size_t>::max() / 2 + 1);
+        require(false);
+    } catch (const std::length_error &) {
+    }
+    require(cat.available() == left);
+    cat.charge(left);
+    try {
+        cat.charge(1);
+        require(false);
+    } catch (const std::length_error &) {
+    }
+}
+
 int main() {
+    weight_lifetime();
+    deletion_maps();
     embeddings();
     for (int kind : {0, 1, 2})
         for (int spin : {1, 2, 3, 4}) {

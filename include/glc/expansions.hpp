@@ -98,6 +98,11 @@ struct GroundResult {
     std::size_t shared_pair_cache_hits = 0; // joint batches restored without a solve
     std::size_t cluster_orbits = 0, cluster_orbits_pruned = 0;
     bool site_pair_creation_bound = false;
+    std::size_t deletion_maps = 0, composed_parents = 0, compact_operators = 0;
+    std::size_t packed_sectors = 0, omitted_sectors = 0, metric_orders_saved = 0;
+    std::size_t tiled_sectors = 0, gathered_sectors = 0;
+    std::size_t indexed_operators = 0, reused_components = 0;
+    std::size_t parallel_placements = 0, parallel_parents = 0;
     bool used_sites = false;
     bool compact_site_ground = false; // Ground-state basis used in the induced-site solve.
     std::vector<int> indexed_levels;

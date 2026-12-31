@@ -164,6 +164,8 @@ def test_no_substitution(case):
         kw["limits"]=dict(local_graphs=False)
     with pytest.raises((ValueError,RuntimeError),match="abstract_graphs|unsupported|incompatible|max_clusters|max_support|level|pair|site|symmetry|graphs"):
         c=make(m,**kw,order=3,algorithm=GRAPH)
+        if case=="symmetry":
+            c.add_dynamical_structure_factor({"x": glc.spin("x")})
         if case=="pair":
             c.add_two_particle()
             c.add_dynamical_structure_factor({"x": glc.spin("x")})
@@ -865,3 +867,207 @@ def test_occupation_ordinary_full_basis(pairs, arithmetic):
         assert r["algorithm"] == "clusters" and r["occupation_bound"]["applied"] == mode
         assert r["full_solves"] and r["compact_solves"] == 0
         check(graph, r)
+
+
+def _branches(spin=.5, *, distinct=False, cycle=False, broken=False):
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, 0, 3])
+    a = m.add_spin(.5, [0, 0])
+    b = m.add_spin(spin, [.31, .27])
+    for i, d in enumerate(([0, 0], [1, 0], [0, 1])):
+        k = .125 * (1 + i if distinct else 1)
+        m.add_exchange(a, b, d, [[.5, k, 0], [k, -.5, 0], [0, 0, -.5]])
+    if cycle or broken:
+        m.add_exchange(a, a, [1, 0], [[.5, 0, 0], [0, .5 if broken else -.5, 0], [0, 0, -.5]])
+    return m
+
+
+def _induced(m, algorithm=None, *, order=8, threads=1, symmetry=False, mean=False,
+             energy=False, **limits):
+    c = glc.ising(m, axes=[[0, 0, 1]] * len(m.cell.sites), order=order, algorithm=algorithm,
+                  symmetry=symmetry, limits=limits)
+    if mean:
+        c.add_observable("staggered", glc.spin("z", weights=[1, -.25]))
+    if not energy:
+        c.add_excitations()
+    return c.run(threads=threads)
+
+
+@pytest.mark.parametrize("spin,mean,energy", [(.5, False, False), (1, True, False),
+                                             (1.5, False, True)])
+def test_automatic_induced_branching(spin, mean, energy):
+    m = _branches(spin)
+    options = dict(mean=mean, energy=energy)
+    a = _induced(m, **options)
+    assert "algorithm" not in a["input"]["expansion"]
+    stats = a["induced_kernels"]
+    assert stats["deletion_maps"] and stats["composed_parents"] and stats["compact_operators"]
+    if spin == .5:
+        assert stats["packed_sectors"] and stats["metric_orders_saved"] and stats["omitted_sectors"]
+    control = _induced(m, GRAPH, induced_optimizations=False, **options)
+    assert not any(control["induced_kernels"].values())
+    assert a["abstract_graphs"] == control["abstract_graphs"]
+    compare(a, control)
+    sites = _induced(m, "sites", **options)
+    assert sites["algorithm"] == "sites"
+    compare(a, sites)
+    if glc.has_openmp:
+        parallel = _induced(m, threads=3, **options)
+        assert parallel["induced_kernels"]["parallel_placements"]
+        assert parallel["induced_kernels"]["parallel_parents"]
+        assert parallel["series"] == a["series"]
+        assert parallel.hopping == a.hopping
+        compare(a, _induced(m, threads=2, worker_batch_size=1, parallel_enumeration=False, **options))
+
+
+@pytest.mark.parametrize("cycle,broken", [(True, False), (False, True)])
+def test_induced_guard_on_odd_cycle_or_mixed_steps(cycle, broken):
+    m = _branches(cycle=cycle, broken=broken)
+    a = _induced(m, GRAPH, order=6)
+    assert a["induced_kernels"]["omitted_sectors"] == 0
+    compare(a, _induced(m, GRAPH, order=6, induced_optimizations=False))
+    compare(a, _induced(m, "sites", order=6, compact_states=False))
+
+
+def test_induced_dispatch_boundaries():
+    m = _branches()
+    compare(_induced(m, order=6), _induced(m, "sites", order=6))
+    for options in [dict(order=5), dict(energy=True, mean=True), dict(induced_optimizations=False),
+                    dict(max_support_workspace_bytes=(64 << 20)-1)]:
+        assert _induced(m, **options)["algorithm"] == "sites"
+    assert _induced(_branches(distinct=True))["algorithm"] == "sites"
+    with pytest.raises((ValueError, RuntimeError), match="max_clusters"):
+        _induced(m, max_clusters=5)
+
+
+@pytest.mark.skipif(not glc.has_spglib, reason="requires spglib")
+def test_induced_transport_preserves_directed_hopping():
+    cell = glc.unit_cell([1, 0], [0, 1])
+    m = glc.model(cell)
+    a = m.add_spin(.5, [0, 0])
+    for d in ([1, 0], [0, 1]):
+        m.add_exchange(a, a, d, [[1, .25, 0], [.25, -1, 0], [0, 0, -1]])
+    r = _induced(m, symmetry=True)
+    assert r["symmetry"]["verified_operations"] > 1
+    assert r["symmetry"]["clusters_reused"] > 0
+    ref = _induced(m, GRAPH, symmetry=False, induced_optimizations=False)
+    assert r["abstract_graphs"] == ref["abstract_graphs"]
+    compare(r, ref)
+    compare(r, _induced(m, GRAPH, symmetry=True, site_orbits=False))
+    compare(_induced(m, GRAPH, symmetry=True, energy=True),
+            _induced(m, "sites", energy=True))
+
+
+@pytest.mark.parametrize("spin,mean", [(.5, False), (1., True)])
+def test_automatic_real_wave_kernels(spin, mean):
+    # Nonuniform cells exercise compact labels with and without the product
+    # reordering needed by diagonal observables.
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, 0, 3])
+    a, b = m.add_spin(.5), m.add_spin(spin, [.28, .39])
+    for delta in ([0, 0], [0, 1], [-1, 0]):
+        m.add_exchange(a, b, delta, [[.375, 0, 0], [0, -.375, 0], [0, 0, -.25]])
+    ref = _induced(m, GRAPH, mean=mean, induced_optimizations=False)
+    assert not any(ref["induced_kernels"].values())
+    for route in (None, GRAPH, "sites"):
+        r = _induced(m, route, mean=mean)
+        assert r["algorithm"] == (route or GRAPH)
+        if route is None:
+            auto = r
+        stats = r["induced_kernels"]
+        assert stats["tiled_sectors"] and stats["gathered_sectors"]
+        assert stats["indexed_operators"] and stats["reused_components"]
+        compare(ref, r)
+    if glc.has_openmp:
+        other = _induced(m, mean=mean, threads=3)
+        assert other["series"] == auto["series"]
+        assert other.hopping == auto.hopping
+
+
+def test_wave_dispatch_guards_and_complex_fallback():
+    m = _branches()
+    ref = _induced(m, GRAPH)
+    assert ref["induced_kernels"]["packed_sectors"]
+    assert not ref["induced_kernels"]["gathered_sectors"]
+    assert not ref["induced_kernels"]["tiled_sectors"]
+    for args in (dict(sector_blocks=False), dict(compact_states=False)):
+        control = _induced(m, GRAPH, **args)
+        assert not control["induced_kernels"]["reused_components"]
+        compare(ref, control)
+
+
+def test_indexed_columns_with_cancelling_sources():
+    # Two distinct terms feed individual flip edges, including exact
+    # cancellations in the interior. Keep very small nonzero variants.
+    for delta in (0., 2.**-40):
+        m = glc.model(glc.unit_cell([1]), field=[0, 0, 3])
+        a, b = m.add_spin(.5), m.add_spin(1., [.4])
+        for shift, x in ((0, .25), (1, -.25+delta)):
+            m.add_exchange(a, b, [shift], [[.125, 0, x], [0, -.125, 0], [x, 0, -.25]])
+        fast = _induced(m, GRAPH, order=5, mean=True)
+        assert fast["induced_kernels"]["reused_components"]
+        compare(fast, _induced(m, GRAPH, order=5, mean=True, induced_optimizations=False))
+        compare(fast, _induced(m, "sites", order=5, mean=True, compact_states=False))
+
+
+def _minimum_support_budget(run):
+    # Find the byte boundary independently of the ABI and scalar size.
+    lo, hi = 0, 2 << 20
+    reference = run(hi)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        try:
+            run(mid)
+        except (ValueError, RuntimeError) as exc:
+            assert "max_support_workspace_bytes" in str(exc)
+            lo = mid
+        else:
+            hi = mid
+    with pytest.raises((ValueError, RuntimeError), match="max_support_workspace_bytes"):
+        run(hi - 1)
+    result = run(hi)
+    compare(result, reference)
+    return hi, result
+
+
+def test_induced_final_weight_batch():
+    m = _branches()
+    reference = _induced(m, "sites", order=6)
+    def budget(cap, optimized=True, threads=1):
+        need, result = _minimum_support_budget(
+            lambda limit: _induced(m, GRAPH, order=6, threads=threads,
+                                   induced_optimizations=optimized, worker_batch_size=cap,
+                                   max_support_workspace_bytes=limit))
+        compare(result, reference)
+        return need
+
+    # Six largest graphs, so cap 2 and 3 add exactly one weight each.
+    one, two, three, full = (budget(cap) for cap in (1, 2, 3, 200))
+    assert one < two < three < full
+    assert two - one == three - two
+    assert budget(0) == full
+    assert budget(0, False) == two
+    if glc.has_openmp:
+        # The state-space guard also scales with thread count. Compare
+        # automatic and explicit scheduling at the same concurrency.
+        assert budget(0, False, 2) == budget(4, False, 2)
+        assert budget(0, threads=2) == budget(32, threads=2)
+
+
+def test_static_weight_passes_share_budget():
+    make, m, kw = square()
+    x = glc.spin("x", weights=[1, -1])
+    z = glc.spin("z", weights=[1, -1])
+
+    def response(limit, field, contact, algorithm=GRAPH, cap=1):
+        c = make(m, order=3, algorithm=algorithm, **kw,
+                 limits=dict(worker_batch_size=cap, max_support_workspace_bytes=limit))
+        c.add_static_response(field, contact=contact, method="direct")
+        return c.run(threads=1)
+
+    field, _ = _minimum_support_budget(lambda l: response(l, x, None))
+    contact, _ = _minimum_support_budget(lambda l: response(l, None, z))
+    both, result = _minimum_support_budget(lambda l: response(l, x, z))
+    assert both == max(field, contact)
+    larger, other = _minimum_support_budget(lambda l: response(l, x, z, cap=2))
+    assert larger > both
+    compare(result, other)
+    compare(result, response(1 << 28, x, z, "sites"))

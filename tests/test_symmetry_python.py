@@ -620,7 +620,19 @@ def test_invalid_covering_and_reference_split():
     ("heisenberg_compass_square",6),("diamond_j1j2_neel",3)])
 def test_spin_driver_variants(name,n):
     cfg=model(name)
-    a,_=check(cfg,n,reuse=name not in ("diamond_j1j2_neel",))
+    if name=="neel_square":
+        # The default shares topologies. Exercise spatial reuse independently.
+        auto,_=check(cfg,n,reuse=False)
+        assert auto["algorithm"]=="abstract_graphs"
+        graphs=auto["abstract_graphs"]
+        assert 0 < graphs["topologies"] < graphs["embeddings"]
+        sites=copy.deepcopy(cfg)
+        sites["expansion"]["algorithm"]="sites"
+        a,_=check(sites,n)
+        assert a["algorithm"]=="sites"
+        compare(auto,a)
+    else:
+        a,_=check(cfg,n,reuse=name!="diamond_j1j2_neel")
     if name=="heisenberg_compass_square":
         assert a["symmetry"]["verified_operations"]==4
     cfg.setdefault("limits",{}).update(thermal_orbits=False,site_orbits=False,

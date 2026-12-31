@@ -1,11 +1,13 @@
 #pragma once
 #include "linked_graphs.hpp"
+#include "glc/symmetry.hpp"
 #include <algorithm>
+#include <array>
 #include <unordered_map>
 
 // Induced supports. Colours describe the entire finite Hamiltonian and its
-// insertions. An edge colour determines the colour of its reverse. No spatial
-// operation, tolerance or embedding-dependent change of spin basis is used.
+// insertions. An edge colour determines the colour of its reverse. Placement orbits
+// must preserve those exact colours without a change of spin basis.
 namespace glc::topology {
 using Sites = std::vector<Site>;
 struct Arc {
@@ -21,30 +23,57 @@ struct Lattice {
     void mark(const Sites &);
     void link(int a, int b, Cell d, int forward, int reverse);
 };
+// A canonical child vertex maps to one of at most 23 parent vertices.
+struct deletion {
+    std::size_t index;
+    std::array<unsigned char, 23> into;
+    unsigned char removed;
+};
 struct Node {
     Graph graph; // in canonical order
     Sites sites; // a single representative, in canonical order
     std::vector<int> sequence;
     std::vector<unsigned> less;
+    std::vector<deletion> deletions;
 };
 struct Child {
     std::size_t index;
     // Map a canonical child vertex to the parent vertex.
     std::vector<int> into;
 };
+// The catalogue is in increasing order of support size. All smaller
+// weights can be children. The largest size only lives for one batch.
+struct weight_window {
+    std::size_t retained, final_batch;
+};
+inline std::size_t batch_capacity(const Limits &limits) {
+    const auto cap = limits.worker_batch_size ? limits.worker_batch_size
+                                              : std::max<std::size_t>(2, limits.threads * 2);
+    if (cap > 65536)
+        throw std::invalid_argument("worker_batch_size must be <=65536");
+    return cap;
+}
 class Catalogue {
     Lattice lattice;
     std::unordered_map<GraphKey, std::size_t, GraphHash> index;
     std::size_t remaining;
+    std::size_t workers_for_maps = 1;
+    std::vector<const PermutationSymmetry *> actions;
 
   public:
     std::vector<Node> nodes;
     std::size_t candidates = 0, batches = 0, largest_batch = 0, batch_limit = 0;
     int workers = 1;
-    Catalogue(Lattice, int size, const Limits &, Progress, ClusterFilter = {});
-    void visit(const Node &, const std::function<void(const Sites &)> &) const;
-    void children(const Node &, const std::function<void(const Child &)> &) const;
-    void charge(std::size_t);
+    std::size_t deletion_maps = 0, parallel_parents = 0;
+    void prepare_deletions(const Limits &);
+    Catalogue(Lattice, int size, const Limits &, Progress, ClusterFilter = {},
+              const SymmetryInfo *symmetry = nullptr);
+    void visit(const Node &, const std::function<void(const Sites &)> &, bool extending = false,
+               std::size_t *restored = nullptr) const;
+    // True when the direct-deletion cache was used.
+    bool children(const Node &, const std::function<void(const Child &)> &) const;
+    weight_window weights(const Limits &) const;
+    void charge(std::size_t bytes, std::size_t copies = 1);
     std::size_t available() const {
         return remaining;
     }
@@ -53,11 +82,10 @@ class Catalogue {
 // table is indexed by canonical vertices. Only preceding levels are visible.
 template <class Job, class Make, class Solve, class Emit>
 void execute(Catalogue &cat, const Limits &limits, Make make, Solve solve, Emit emit) {
-    auto cap = limits.worker_batch_size ? limits.worker_batch_size
-                                        : std::max<std::size_t>(2, limits.threads * 2);
-    if (cap > 65536)
-        throw std::invalid_argument("worker_batch_size must be <=65536");
+    const auto cap = batch_capacity(limits);
     cat.batch_limit = cap;
+    if (limits.induced_optimizations && !limits.thermal_products)
+        cat.prepare_deletions(limits);
     for (std::size_t i = 0; i < cat.nodes.size();) {
         std::vector<Job> jobs;
         while (jobs.size() < cap && i + jobs.size() < cat.nodes.size() &&

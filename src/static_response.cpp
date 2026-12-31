@@ -739,6 +739,8 @@ struct Driver {
             std::exception_ptr error;
             std::size_t children = 0;
         };
+        const auto window = cat.weights(limits);
+        const auto weight_space = cat.available();
         bool counted = false;
         for (int pass : {0, 1, 2}) {
             if (pass == 0   ? first_B == weak
@@ -748,7 +750,10 @@ struct Driver {
             bool field = pass != 1;
             contact = pass == 2;
             joint = field;
-            std::vector<std::optional<Weight>> reduced(cat.nodes.size());
+            // Each pass owns a fresh table. Reserve only the largest live
+            // total across passes, including the current final batch.
+            glc::detail::inventory_budget retained{weight_space}, batch{weight_space};
+            std::vector<std::optional<Weight>> reduced(window.retained);
             auto evaluate = [&](Task &t) {
                 auto &node = cat.nodes[t.id];
                 auto sites = node.sites;
@@ -824,11 +829,16 @@ struct Driver {
                 for (auto &[k, row] : w.means)
                     for (int i = std::max(0, width - extra); i <= N; ++i)
                         out.means[k / width][i] += Real(count) * row[i];
-                if (width < limit) {
-                    cat.charge(512 + (2 + w.covariance.size() + w.means.size()) *
-                                         (128 + (N + 1) * sizeof(Complex)));
+                const bool keep = id < window.retained;
+                if (!keep && (id - window.retained) % window.final_batch == 0)
+                    batch = retained;
+                auto &live = keep ? retained : batch;
+                live.take(1, 512);
+                live.take(2 + w.covariance.size() + w.means.size(), 128 + (N + 1) * sizeof(Complex));
+                if (live.remaining < cat.available())
+                    cat.charge(cat.available() - live.remaining);
+                if (keep)
                     reduced[id] = std::move(w);
-                }
             };
             topology::execute<Task>(
                 cat, limits, [&](std::size_t i) { return Task{i, Weight(N), {}}; }, evaluate, emit);

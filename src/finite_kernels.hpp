@@ -69,14 +69,24 @@ Series projected_ground_energy(const std::vector<Real> &, const Eigen::SparseMat
                                std::size_t, std::size_t);
 std::pair<Series, Series> finite_ground(const std::vector<Real> &, const Sparse &, const Sparse &,
                                         std::size_t, bool, bool sector_blocks = true,
-                                        std::size_t support_bytes = Limits::default_workspace_bytes);
+                                        std::size_t support_bytes = Limits::default_workspace_bytes,
+                                        bool compact = false);
 HoppingMethod hopping_method(const Prepared &, const Limits &);
 std::vector<Matrix> finite_hopping(const Basis &, const std::vector<Real> &, const Sparse &,
                                    const Series &, std::size_t, const Limits &, HoppingMethod);
+struct site_steps {
+    // Only linked entries whose incident vertices are proven unreachable.
+    unsigned exclude = 0;
+    bool exact_adjoint = false;
+    std::size_t packed = 0, omitted = 0, metric_saved = 0;
+    std::size_t tiled = 0, gathered = 0, scratch_bytes = 0;
+    bool indexed = false, reused = false;
+    std::vector<int> components;
+};
 std::vector<Matrix> finite_hopping_restricted(const product_layout &, const std::vector<product_id> &,
                                               const std::vector<Real> &, const Sparse &,
                                               const Series &, std::size_t, const Limits &,
-                                              HoppingMethod);
+                                              HoppingMethod, site_steps * = nullptr);
 struct PairInteraction;
 // A joint solve contributes both the Hamiltonian and every translated probe.
 // Extra supports introduced by bond probes only contribute to the response.
@@ -152,5 +162,5 @@ void rooted_probe_response(const Prepared &, const std::vector<Prepared> &,
 struct SiteMeasurements;
 GroundResult induced_site_graphs(const Prepared &, const Prepared &, std::size_t, const Limits &,
                                  bool, bool, Progress, SiteMeasurements * = nullptr,
-                                 const std::vector<Prepared> &probes = {});
+                                 const std::vector<Prepared> &probes = {}, bool automatic = false);
 } // namespace glc

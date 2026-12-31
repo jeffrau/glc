@@ -654,7 +654,10 @@ def ising(m, *, axes, order, auxiliary_field=None, algorithm=None, arithmetic=No
     for floating energy or expectations. This skips the cell stability screen
     and the results may belong to a metastable phase.
     Select algorithm="abstract_graphs" to reuse induced graphs in floating
-    calculations without auxiliary fields. See docs/python/abstract-graphs.md.
+    calculations without auxiliary fields. Floating Ising energy and ordinary
+    hopping on branching periodic networks with repeated interactions can
+    select abstract graphs automatically at orders 6 through 22. See
+    docs/python/abstract-graphs.md.
     Floating and quad calculations prefer induced sites for energy,
     expectations and ordinary level-one hopping. The separate static pass
     checks the source and its modulation independently. Read result["algorithm"]

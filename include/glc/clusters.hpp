@@ -68,6 +68,7 @@ struct Limits {
     bool automatic_reference_field_sites = true;
     bool automatic_site_levels = true;
     bool site_graphs = true;
+    bool induced_optimizations = true; // diagnostic switch for the reference traversal
     bool compact_states = true;
     bool rectangle_real_arithmetic = true;
     bool rectangle_order_cone = true;

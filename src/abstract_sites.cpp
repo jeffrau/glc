@@ -2,6 +2,7 @@
 #include <climits>
 #include <numeric>
 #include <unordered_set>
+#include <utility>
 
 namespace glc::topology {
 void Lattice::link(int a, int b, Cell d, int forward, int reverse) {
@@ -115,13 +116,33 @@ void prepare(Node &node) {
     }
 }
 } // namespace
-void Catalogue::visit(const Node &node, const std::function<void(const Sites &)> &take) const {
+void Catalogue::visit(const Node &node, const std::function<void(const Sites &)> &take,
+                      bool extending, std::size_t *restored) const {
     auto &g = node.graph;
     int n = g.vertices.size();
     Sites s(n);
+    // Partition placements by the image of the first directed edge. A
+    // transporter maps its complete set of extensions bijectively to those
+    // of another edge. Do not transport lexicographic automorphism tests.
+    bool fold = n > 1 && !actions.empty() &&
+                std::none_of(node.less.begin(), node.less.end(), [](unsigned x) { return x; });
+    std::vector<Site> covered;
+    std::vector<const PermutationSymmetry *> restore;
+    Sites image;
+    int first = node.sequence.front();
     auto descend = [&](auto &&self, int k, unsigned used) -> void {
         if (k == n) {
             take(s);
+            for (auto op : restore) {
+                image.resize(n);
+                for (int i = 0; i < n; ++i) {
+                    image[i] = transform_site(*op, s[i]);
+                    image[i].cell = image[i].cell - op->basis_shift[s[first].basis];
+                }
+                take(image);
+                if (restored)
+                    ++*restored;
+            }
             return;
         }
         int b = node.sequence[k];
@@ -149,37 +170,94 @@ void Catalogue::visit(const Node &node, const std::function<void(const Sites &)>
                 valid = contact == g.edges[b][i];
             }
             if (valid) {
+                if (fold && k == 1) {
+                    if (std::find(covered.begin(), covered.end(), v) != covered.end())
+                        continue;
+                    covered.push_back(v);
+                    restore.clear();
+                    int root = s[first].basis;
+                    for (auto op : actions) {
+                        if (op->basis_map[root] != root)
+                            continue;
+                        Site target = transform_site(*op, v);
+                        target.cell = target.cell - op->basis_shift[root];
+                        if (std::find(covered.begin(), covered.end(), target) == covered.end()) {
+                            covered.push_back(target);
+                            // All stars are already represented while augmenting.
+                            if (!extending)
+                                restore.push_back(op);
+                        }
+                    }
+                }
                 s[b] = v;
                 self(self, k + 1, used | (1u << b));
             }
         }
     };
-    int first = node.sequence.front();
     for (int a = 0; a < int(lattice.colors.size()); ++a)
         if (lattice.colors[a] == g.vertices[first]) {
+            covered.clear();
             s[first] = {{}, a};
             descend(descend, 1, 1u << first);
         }
 }
-void Catalogue::charge(std::size_t bytes) {
-    if (bytes > remaining)
+weight_window Catalogue::weights(const Limits &limits) const {
+    const auto cap = batch_capacity(limits);
+    if (nodes.empty())
+        return {};
+    // Filtering or a finite model can end the catalogue before the order bound.
+    const auto last = std::lower_bound(nodes.begin(), nodes.end(), nodes.back().sites.size(),
+                                       [](const Node &node, std::size_t size) {
+                                           return node.sites.size() < size;
+                                       });
+    const auto retained = std::size_t(last - nodes.begin());
+    return {retained, std::min(cap, nodes.size() - retained)};
+}
+void Catalogue::charge(std::size_t bytes, std::size_t copies) {
+    if (bytes && copies > remaining / bytes)
         throw std::length_error("abstract_graphs exceeds max_support_workspace_bytes");
-    remaining -= bytes;
+    remaining -= copies * bytes;
 }
 Catalogue::Catalogue(Lattice l, int limit, const Limits &limits, Progress progress,
-                     ClusterFilter filter)
+                     ClusterFilter filter, const SymmetryInfo *symmetry)
     : lattice(std::move(l)), remaining(limits.max_support_workspace_bytes) {
+    if (limits.threads < 1 || limits.threads > 256)
+        throw std::invalid_argument("threads must be in [1,256]");
     if (limit < 1 || limit > 23)
         throw std::invalid_argument("abstract_graphs requires 1 to 23 vertices");
+    // Spin-plan tolerance alone is insufficient. Verify the full directed
+    // coloured lattice including any source labels exactly before folding.
+    if (symmetry && limits.induced_optimizations && limits.site_orbits) {
+        for (const auto &op : symmetry->operations) {
+            bool exact = true;
+            for (int a = 0; a < int(lattice.colors.size()) && exact; ++a) {
+                const auto b = op.basis_map[a];
+                const auto &links = lattice.links[b];
+                exact = lattice.colors[a] == lattice.colors[b] &&
+                        lattice.links[a].size() == links.size();
+                for (auto &e : lattice.links[a]) {
+                    auto target = transform_site(op, e.step);
+                    target.cell = target.cell - op.basis_shift[a];
+                    exact &= std::any_of(links.begin(), links.end(), [&](const auto &other) {
+                        return other.step == target && e.color == other.color &&
+                               e.reverse == other.reverse;
+                    });
+                }
+            }
+            if (exact)
+                actions.push_back(&op);
+        }
+        if (actions.size() < 2)
+            actions.clear();
+    }
     std::map<int, int> reversals;
     for (auto &a : lattice.links)
         for (auto &e : a)
             if (!e.color || !e.reverse ||
                 reversals.try_emplace(e.color, e.reverse).first->second != e.reverse)
                 throw std::logic_error("inconsistent directed graph colours");
-    auto insert = [&](const Graph &g, const Sites &image) {
+    auto insert = [&](const Graph &g, const Sites &image, CanonicalGraph c) {
         ++candidates;
-        auto c = canonical_graph(g);
         if (index.contains(c.key))
             return;
         if (filter) {
@@ -201,8 +279,10 @@ Catalogue::Catalogue(Lattice l, int limit, const Limits &limits, Progress progre
             node.sites.push_back(image[i]);
         prepare(node);
     };
-    for (int a = 0; a < int(lattice.colors.size()); ++a)
-        insert(Graph{{lattice.colors[a]}, {{0}}, {0}}, Sites{{{}, a}});
+    for (int a = 0; a < int(lattice.colors.size()); ++a) {
+        Graph g{{lattice.colors[a]}, {{0}}, {0}};
+        insert(g, Sites{{{}, a}}, canonical_graph(g));
+    }
     // Augment one abstract parent at a time. Its placements constrain which
     // incident stars are realizable. Each star is tried only once on that
     // parent, including all closing edges, before embedding the next level.
@@ -214,8 +294,20 @@ Catalogue::Catalogue(Lattice l, int limit, const Limits &limits, Progress progre
             progress(k, end - begin);
         if (k == limit)
             break;
-        for (auto id = begin; id < end; ++id) {
-            const Node parent = nodes[id]; // insertion can reallocate nodes
+        // Collect candidates independently, but intern them in the original
+        // parent/star order. Only the serial commit can grow nodes or index.
+        struct candidate {
+            Graph graph;
+            Sites image;
+            CanonicalGraph canonical;
+        };
+        struct parent_job {
+            std::size_t id;
+            std::vector<candidate> generated;
+            std::exception_ptr error;
+        };
+        struct retry_serial {};
+        auto generate = [&](const Node &parent, parent_job *job, std::size_t capacity) {
             std::unordered_set<GraphKey, GraphHash> stars;
             GraphKey star(k + 1);
             auto extend = [&](const Sites &sites) {
@@ -240,6 +332,8 @@ Catalogue::Catalogue(Lattice l, int limit, const Limits &limits, Progress progre
                         }
                         if (!first || !stars.insert(star).second)
                             continue;
+                        if (job && stars.size() > capacity)
+                            throw retry_serial{};
                         if (stars.size() > remaining / (128 + 8 * k))
                             throw std::length_error(
                                 "abstract_graphs stars exceed max_support_workspace_bytes");
@@ -257,17 +351,152 @@ Catalogue::Catalogue(Lattice l, int limit, const Limits &limits, Progress progre
                         }
                         auto next = sites;
                         next.push_back(b);
-                        insert(g, next);
+                        auto canonical = canonical_graph(g);
+                        if (job)
+                            job->generated.push_back(
+                                {std::move(g), std::move(next), std::move(canonical)});
+                        else
+                            insert(g, next, std::move(canonical));
                     }
             };
-            visit(parent, extend);
+            visit(parent, extend, true);
+        };
+        for (auto id = begin; id < end;) {
+            auto serial = [&](std::size_t i) {
+                auto parent = nodes[i]; // can reallocate nodes during insertion
+                generate(parent, nullptr, 0);
+            };
+            const auto count = std::min<std::size_t>(end - id, 16 * limits.threads);
+            // Allow space for stars, canonical labelling, candidate buffers
+            // and the retained nodes even if every candidate is new.
+            const auto cost = 4096 + 512 * k + 96 * k * k;
+            auto capacity = count ? std::min<std::size_t>(remaining / count, 8 << 20) / cost : 0;
+            if (!limits.induced_optimizations || !limits.parallel_enumeration ||
+                limits.threads < 2 || count < 2 || capacity < 8) {
+                serial(id++);
+                continue;
+            }
+            std::vector<parent_job> batch;
+            for (std::size_t j = 0; j < count; ++j)
+                batch.push_back({id + j, {}, {}});
+            evaluate_jobs(batch, limits,
+                          [&](parent_job &j) { generate(nodes[j.id], &j, capacity); });
+            bool retry = false;
+            for (auto &j : batch)
+                if (j.error)
+                    try {
+                        std::rethrow_exception(j.error);
+                    } catch (const retry_serial &) {
+                        retry = true;
+                    }
+            if (retry) {
+                batch.clear();
+                for (std::size_t j = 0; j < count; ++j)
+                    serial(id++);
+                continue;
+            }
+            parallel_parents += count;
+            for (auto &j : batch)
+                for (auto &c : j.generated)
+                    insert(c.graph, c.image, std::move(c.canonical));
+            id += count;
         }
         begin = end;
     }
 }
-void Catalogue::children(const Node &node, const std::function<void(const Child &)> &take) const {
+// Each connected proper subset can be reached by single connected deletions:
+// grow a spanning tree outwards from the subset and peel the new leaves in
+// reverse order. Different deletion sequences can differ by a coloured
+// automorphism, but describe the same induced subset (including its marks).
+void Catalogue::prepare_deletions(const Limits &limits) {
+    if (nodes.empty() || nodes.back().sites.size() < 4 || deletion_maps)
+        return;
+    workers_for_maps = std::max(1, limits.threads);
+    // The node budget includes 128 bytes per vertex besides its quadratic
+    // graph and key storage. Use at most 32 of those for the deletion map.
+    static_assert(sizeof(deletion) <= 32);
+    struct task {
+        Node *node;
+        std::exception_ptr error;
+    };
+    for (std::size_t begin = 0; begin < nodes.size();) {
+        std::vector<task> jobs;
+        while (begin < nodes.size() && jobs.size() < 1024)
+            jobs.push_back({&nodes[begin++], {}});
+        evaluate_jobs(jobs, limits, [&](task &job) {
+            auto &node = *job.node;
+            auto &g = node.graph;
+            int n = g.vertices.size();
+            if (n < 2)
+                return;
+            node.deletions.reserve(n);
+            std::vector<int> v;
+            for (int drop = 0; drop < n; ++drop) {
+                unsigned keep = ((1u << n) - 1) ^ (1u << drop);
+                if (!connected(keep, g.adjacency))
+                    continue;
+                v.clear();
+                for (unsigned b = keep; b; b &= b - 1)
+                    v.push_back(std::countr_zero(b));
+                auto can = canonical_graph(restrict_graph(g, v));
+                auto it = std::as_const(index).find(can.key);
+                if (it == index.end())
+                    throw std::logic_error("abstract_graphs missing connected child");
+                deletion d{};
+                d.index = it->second;
+                d.removed = drop;
+                for (int k = 0; k < n - 1; ++k)
+                    d.into[k] = v[can.order[k]];
+                node.deletions.push_back(d);
+            }
+        });
+        for (auto &j : jobs) {
+            if (j.error)
+                std::rethrow_exception(j.error);
+            deletion_maps += j.node->deletions.size();
+        }
+    }
+}
+bool Catalogue::children(const Node &node, const std::function<void(const Child &)> &take) const {
     auto &g = node.graph;
     unsigned last = (1u << g.vertices.size()) - 1;
+    // Retain ascending subset order for numerical reproducibility. Index by
+    // parent mask, never by child type (multiple placements must survive).
+    const auto slots = std::size_t(last) + 1;
+    // Leave half the uncommitted budget for the placement buffers.
+    // A large sparse graph can have few children and millions of masks.
+    auto scratch = std::min<std::size_t>(32u << 20, available() / 2 / workers_for_maps);
+    if (!node.deletions.empty() && slots <= scratch / sizeof(deletion)) {
+        std::vector<deletion> table(slots);
+        auto descend = [&](auto &&self, const Node &parent, unsigned mask,
+                           const std::array<unsigned char, 23> &into) -> void {
+            for (const auto &d : parent.deletions) {
+                unsigned child = mask ^ (1u << into[d.removed]);
+                auto &row = table[child];
+                if (row.removed)
+                    continue;
+                row.removed = std::popcount(child); // nonzero also marks a visited subset
+                row.index = d.index;
+                for (int k = 0; k < row.removed; ++k)
+                    row.into[k] = into[d.into[k]];
+                self(self, nodes[row.index], child, row.into);
+            }
+        };
+        std::array<unsigned char, 23> identity;
+        std::iota(identity.begin(), identity.end(), 0);
+        descend(descend, node, last, identity);
+        Child child;
+        child.into.reserve(g.vertices.size());
+        for (unsigned mask = 1; mask < last; ++mask) {
+            const auto &row = table[mask];
+            if (row.removed) {
+                child.index = row.index;
+                child.into.assign(row.into.begin(), row.into.begin() + row.removed);
+                take(child);
+            }
+        }
+        return true;
+    }
     std::vector<int> v;
     for (unsigned mask = 1; mask < last; ++mask) {
         if (!connected(mask, g.adjacency))
@@ -283,5 +512,6 @@ void Catalogue::children(const Node &node, const std::function<void(const Child 
             i = v[i];
         take({it->second, std::move(can.order)});
     }
+    return false;
 }
 } // namespace glc::topology

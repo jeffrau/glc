@@ -1,6 +1,7 @@
 #include "inventory_budget.hpp"
 #include "affine_observable.hpp"
 #include "bloch_operator.hpp"
+#include "transition_components.hpp"
 #include "compensated_sum.hpp"
 #include "exact_dyadic.hpp"
 #include "finite_kernels.hpp"
@@ -222,23 +223,98 @@ Series projected_ground_energy(const std::vector<Real> &diagonal, const Eigen::S
                                std::size_t order, std::size_t support_bytes) {
     return projected_energy(diagonal, v, order, support_bytes);
 }
+// Energy alone needs only the cone of states that can still return to
+// the vacuum. Reuse its component walk directly instead of copying V to a
+// principal submatrix. Sources can have different return radii.
+template <class Scalar>
+static Series returning_energy(const std::vector<Real> &diagonal, const Sparse &v,
+                               std::size_t order, const std::vector<int> &queue,
+                               const std::vector<int> &distance) {
+    using state = Eigen::Matrix<Scalar, Eigen::Dynamic, 1>;
+    std::vector<int> local(diagonal.size(), -1);
+    for (int i = 0; i < int(queue.size()); ++i)
+        local[queue[i]] = i;
+    std::vector<state> waves;
+    waves.reserve(order + 1);
+    for (std::size_t n = 0; n <= order; ++n) {
+        auto radius = std::min(n, order - n);
+        auto end = std::upper_bound(queue.begin(), queue.end(), radius,
+                                    [&](auto r, int i) { return r < std::size_t(distance[i]); });
+        waves.push_back(state::Zero(end - queue.begin()));
+    }
+    Series energy(order);
+    std::size_t next = 0;
+    ground_orders(
+        waves, energy.c,
+        [&](const state &x) -> state & {
+            auto &y = waves[++next];
+            for (int i = 0; i < x.size(); ++i)
+                if (x[i] != Scalar{})
+                    for (Sparse::InnerIterator e(v, queue[i]); e; ++e) {
+                        int row = local[e.row()];
+                        if (row >= 0 && row < y.size())
+                            y[row] += bloch_detail::coefficient<Scalar>(e.value()) * x[i];
+                    }
+            return y;
+        },
+        [](Scalar e) { return checked_real(e, "ground-state energy"); },
+        [](state &y, Real e, const state &x) {
+            auto rows = std::min(x.size(), y.size());
+            if (e != 0)
+                y.head(rows) -= e * x.head(rows);
+        },
+        [&](std::size_t, const state &, state &y) {
+            y[0] = 0;
+            for (int i = 1; i < y.size(); ++i)
+                y[i] = -y[i] / diagonal[queue[i]];
+        });
+    return energy;
+}
+
 static std::pair<Series, Series> ground_recursion(const std::vector<Real> &diagonal,
                                                   const Sparse &v, const Sparse &q,
                                                   std::size_t order, bool observable,
                                                   bool require_ground, bool sector_blocks,
-                                                  std::size_t support_bytes) {
+                                                  std::size_t support_bytes, bool compact = false) {
     if (sector_blocks) {
         // The vacuum wavefunction has support only in its exact V component.
         // Both sides of <psi|Q|psi> lie there even when Q itself changes sectors.
-        std::vector<bool> reached(diagonal.size(), false);
+        bool cone = compact && !observable && require_ground;
+        bool real = true;
+        std::vector<int> distance(diagonal.size(), -1);
         std::vector<int> queue{0};
-        reached[0] = true;
-        for (std::size_t head = 0; head < queue.size(); ++head)
-            for (Sparse::InnerIterator entry(v, queue[head]); entry; ++entry)
-                if (entry.value() != Complex{} && !reached[entry.row()]) {
-                    reached[entry.row()] = true;
+        distance[0] = 0;
+        for (std::size_t head = 0; head < queue.size(); ++head) {
+            const int col = queue[head];
+            for (Sparse::InnerIterator entry(v, col); entry; ++entry) {
+                if (entry.value() == Complex{})
+                    continue;
+                auto &d = distance[entry.row()];
+                if (d == -1) {
+                    d = distance[col] + 1;
                     queue.push_back(entry.row());
                 }
+                // No transition can jump over a return layer.
+                cone &= d + 1 >= distance[col];
+                real &= entry.value().imag() == 0;
+            }
+        }
+        if (cone) {
+            Real scale = 0;
+            for (int i : queue)
+                scale = std::max(scale, std::abs(diagonal[i]));
+            for (int i : queue)
+                if (i && !(diagonal[i] > 1e-14L * scale))
+                    cone = false;
+            if (cone) {
+                detail::check_support(queue.size(),
+                                      (order + 2) * (real ? sizeof(Real) : sizeof(Complex)),
+                                      support_bytes);
+                return {real ? returning_energy<Real>(diagonal, v, order, queue, distance)
+                             : returning_energy<Complex>(diagonal, v, order, queue, distance),
+                        Series(order)};
+            }
+        }
         if (queue.size() < diagonal.size()) {
             std::sort(queue.begin(), queue.end());
             std::vector<int> local(diagonal.size(), -1);
@@ -359,26 +435,34 @@ HoppingMethod hopping_method(const Prepared &p, const Limits &limits) {
 }
 
 template <class Layout>
-static std::vector<Matrix> effective_hopping(const Layout &basis, const std::vector<Real> &energy,
-                                             const Sparse &v, const Series &ground_energy,
-                                             std::size_t order, const Limits &limits, HoppingMethod method,
-                                             const std::vector<product_id> *states = nullptr) {
+static std::vector<Matrix>
+effective_hopping(const Layout &basis, const std::vector<Real> &energy, const Sparse &v,
+                  const Series &ground_energy, std::size_t order, const Limits &limits,
+                  HoppingMethod method, const std::vector<product_id> *states = nullptr,
+                  site_steps *steps = nullptr) {
     if (method == HoppingMethod::none)
         throw std::logic_error("missing one-particle hopping method");
     const bool bloch = method != HoppingMethod::unitary;
     const int d = energy.size(), sites = basis.sites.size();
-    std::vector<int> number(d), parent(d);
-    std::iota(parent.begin(), parent.end(), 0);
-    auto root = [&](int i) {
-        while (parent[i] != i) {
-            parent[i] = parent[parent[i]];
-            i = parent[i];
-        }
-        return i;
-    };
+    std::vector<int> number(d), parent;
+    const bool reuse = steps && limits.sector_blocks && steps->components.size() == energy.size();
+    if (reuse) {
+        parent.swap(steps->components);
+        steps->reused = true;
+    } else {
+        parent.resize(d);
+        std::iota(parent.begin(), parent.end(), 0);
+    }
+    auto root = [&](int i) { return detail::component_root(parent, i); };
     std::vector<int> single(sites, -1);
     for (int i = 0; i < d; ++i) {
         const product_id state = states ? (*states)[i] : i;
+        if (steps && basis.binary) {
+            number[i] = std::popcount(static_cast<std::uint64_t>(state));
+            if (number[i] == 1)
+                single[std::countr_zero(static_cast<std::uint64_t>(state))] = i;
+            continue;
+        }
         for (int site = 0; site < sites; ++site) {
             number[i] += basis.digit(state, site);
             if (state == basis.strides[site])
@@ -388,15 +472,16 @@ static std::vector<Matrix> effective_hopping(const Layout &basis, const std::vec
     for (int i : single)
         if (i < 0)
             throw std::logic_error("restricted basis omitted a one-particle state");
-    if (limits.sector_blocks) {
+    if (!limits.sector_blocks) {
+        std::fill(parent.begin(), parent.end(), 0);
+    } else if (!reuse) {
         // Exact graph components of V are invariant under all BCH commutators.
         // No numerical threshold: even a tiny allowed transition joins blocks.
         for (int col = 0; col < v.outerSize(); ++col)
             for (Sparse::InnerIterator entry(v, col); entry; ++entry)
                 if (entry.value() != Complex{})
-                    parent[root(entry.row())] = root(entry.col());
-    } else
-        std::fill(parent.begin(), parent.end(), 0);
+                    detail::join_transition(parent, entry.row(), col);
+    }
     std::set<int> needed;
     for (int site = 0; site < sites; ++site)
         needed.insert(root(single[site]));
@@ -414,7 +499,29 @@ static std::vector<Matrix> effective_hopping(const Layout &basis, const std::vec
             diagonal[i] = energy[indices[i]];
             counts[i] = number[indices[i]];
         }
-        const bloch_detail::Operator perturbation{v, indices, local};
+        const bloch_detail::Operator perturbation{v, indices, local, steps};
+        if (steps && steps->exclude && bloch && limits.sector_blocks) {
+            bool skip = true;
+            for (int i = 0; i < sites; ++i) {
+                if (local[single[i]] < 0)
+                    continue;
+                if (!(steps->exclude & (1u << i))) {
+                    skip = false;
+                    break;
+                }
+                Real e = energy[single[i]];
+                for (int j : indices)
+                    if (number[j] != 1 && std::abs(e - energy[j]) <=
+                                              1e-13L * std::max(std::abs(e), std::abs(energy[j]))) {
+                        skip = false;
+                        break;
+                    }
+            }
+            if (skip) {
+                ++steps->omitted;
+                continue;
+            }
+        }
         std::vector<Matrix> h;
         if (bloch) {
             // The projective overlap correction vanishes in an odd block.
@@ -456,8 +563,10 @@ static std::vector<Matrix> effective_hopping(const Layout &basis, const std::vec
 }
 std::pair<Series, Series> finite_ground(const std::vector<Real> &diagonal, const Sparse &v,
                                         const Sparse &q, std::size_t order, bool observable,
-                                        bool sector_blocks, std::size_t support_bytes) {
-    return ground_recursion(diagonal, v, q, order, observable, true, sector_blocks, support_bytes);
+                                        bool sector_blocks, std::size_t support_bytes,
+                                        bool compact) {
+    return ground_recursion(diagonal, v, q, order, observable, true, sector_blocks, support_bytes,
+                            compact);
 }
 std::vector<Matrix> finite_hopping(const Basis &basis, const std::vector<Real> &diagonal,
                                    const Sparse &v, const Series &energy, std::size_t order,
@@ -468,8 +577,9 @@ std::vector<Matrix> finite_hopping_restricted(const product_layout &basis,
                                               const std::vector<product_id> &states,
                                               const std::vector<Real> &diagonal, const Sparse &v,
                                               const Series &energy, std::size_t order,
-                                              const Limits &limits, HoppingMethod method) {
-    return effective_hopping(basis, diagonal, v, energy, order, limits, method, &states);
+                                              const Limits &limits, HoppingMethod method,
+                                              site_steps *steps) {
+    return effective_hopping(basis, diagonal, v, energy, order, limits, method, &states, steps);
 }
 using detail::ExactDyadic;
 std::optional<Real> affine_reference_observable(const Model &m, const Observable &q,
@@ -785,6 +895,9 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
     const bool ising = reference.kind == Reference::Kind::Ising;
     const bool vacuum = !excitations && !multiple_levels && probes.empty() && !q.enabled &&
                         q.onsite.empty() && q.bonds.empty();
+    const bool automatic = ising && limits.automatic_ising_sites && !limits.site_clusters &&
+                           !multiple_levels && probes.empty() && !reference.has_auxiliary_field() &&
+                           (vacuum || excitations);
     if (ising ? limits.automatic_ising_sites &&
                     prefer_ising_sites(order, vacuum, !multiple_levels && probes.empty())
               : vacuum && !reference.fields.empty() && limits.automatic_reference_field_sites)
@@ -799,10 +912,11 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
                       (!q.enabled && (!q.onsite.empty() || !q.bonds.empty()))))
         throw std::invalid_argument("auxiliary_field requires Ising sites with energy, "
                                     "an observable or level-one excitations");
-    if (limits.abstract_graphs && (!limits.site_graphs || !limits.site_clusters ||
-                                   multiple_levels || auxiliary || limits.use_symmetry))
+    if (limits.abstract_graphs &&
+        (!limits.site_graphs || !limits.site_clusters || multiple_levels || auxiliary ||
+         (limits.use_symmetry && !probes.empty())))
         throw std::invalid_argument(
-            "abstract_graphs requires site graphs, first-level excitations and translations only");
+            "abstract_graphs requires site graphs, first-level excitations and unrotated probes");
     if (!limits.abstract_graphs && limits.site_clusters && !ising &&
         (!vacuum || reference.fields.empty()))
         throw std::invalid_argument("high-field sites require reference_fields and energy only");
@@ -991,8 +1105,9 @@ GroundResult zero_temperature(const Model &m, const Observable &q, const Referen
         enumeration_limits.selection_rules = false;
     if (sites_mode && limits.site_graphs) {
         try {
-            auto result = induced_site_graphs(p, inventory, order, limits, excitations,
-                                              observable_extra, progress, nullptr, probe_data);
+            auto result =
+                induced_site_graphs(p, inventory, order, limits, excitations, observable_extra,
+                                    progress, nullptr, probe_data, automatic);
             for (std::size_t i = 0; i < probes.size(); ++i)
                 result.transitions.at(i).name = probes[i].name;
             if (order)
