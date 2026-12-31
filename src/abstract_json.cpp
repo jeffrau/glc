@@ -224,7 +224,7 @@ bool tensor_mean(const json &q, std::size_t idx, const ThermalPairs &selected,
 
 // Check the complete request before any graph work. Arithmetic overflow and
 // resource errors in a selected solver never change the kernel.
-bool integer_thermal_request(const json &input, const Model &m, int n) {
+bool integer_thermal_request(const json &input, const Model &m, int n, const Limits *automatic) {
     const int spin = m.atoms.front().twice_spin;
     for (const auto &a : m.atoms)
         if (a.twice_spin != spin || spin > 100)
@@ -241,9 +241,12 @@ bool integer_thermal_request(const json &input, const Model &m, int n) {
         return false;
     // No other graph trace supports cumulants. Keep their detailed guards.
     if (input.contains("thermal_cumulants"))
-        return true;
+        return !automatic;
 
     const bool higher = input.at("expansion").value("field_order", 2) > 2;
+    if (automatic && higher && (input.contains("spatial_susceptibilities") ||
+                                (input.contains("observables") && input.at("observables").size() != 1)))
+        return false;
     auto magnetic = [&](const json &q) {
         return magnetic_probe(q) && (!higher || commutes(magnetic_source(m, q), p));
     };
@@ -270,8 +273,56 @@ bool integer_thermal_request(const json &input, const Model &m, int n) {
     const auto powers = frequency_request(input, n, check);
     equal |= powers.contains(0);
     const int cap = abstract_ht::integer_order_limit(spin);
-    return supported && n <= cap - (equal ? 2 : 0) &&
-           (powers.empty() || n <= cap - *powers.rbegin());
+    const int power = powers.empty() ? 0 : *powers.rbegin();
+    if (!supported || n > cap - (equal ? 2 : 0) || n > cap - power)
+        return false;
+    if (!automatic)
+        return true;
+
+    // Colourings are generated before embedding. With many distinct tensor
+    // ratios most of them may be unplaceable, even with local repetition.
+    const int total = n + power, vertices = total + 1;
+    std::size_t colourings = 1;
+    for (int i = 0; i < total; ++i) {
+        if (colors.empty() || colors.size() > 4096 / colourings)
+            return false;
+        colourings *= colors.size();
+    }
+
+    // Before switching away from interaction clusters, bound all traces
+    // without generating a catalogue. A connected graph with t edges has at
+    // most t+1 vertices. Charge every pair, every requested power, full depth
+    // and the larger of the sector and word workspaces.
+    int states = 1;
+    for (int i = 0; i < vertices; ++i) {
+        if (states > INT_MAX / (spin + 1))
+            return false;
+        states *= spin + 1;
+    }
+    if (automatic->max_states && std::size_t(states) > *automatic->max_states)
+        return false;
+    auto bytes = abstract_ht::sector_bytes(spin, states, total, total, n,
+                                            vertices * (vertices + 1) / 2, powers.size(),
+                                            input.contains(qfi_key));
+    if (std::max(bytes, abstract_ht::word_bytes(spin, n, equal)) >
+        automatic->dense_bytes_per_worker())
+        return false;
+
+    // Bound the 128-bit partial sums checked by sector_trace for every
+    // axis rotation. Per edge the diagonal costs at most |J|max and
+    // the two ladder combinations together at most 2|J|max. For higher
+    // spins allow four moves of size 2|J|max (2S)^2 plus the diagonal.
+    std::int64_t largest = 0;
+    for (const auto &edge : p.exchange)
+        for (auto j : edge)
+            largest = std::max<std::int64_t>(largest, std::abs(j));
+    const int mark = spin > 2 ? spin : 1;
+    const auto radius = total * largest * (spin > 2 ? 9 * spin * spin : 3);
+    const auto factor = std::max<std::int64_t>(radius, vertices * mark);
+    abstract_ht::Integer bound = abstract_ht::Integer(states) * mark * mark * (n + 2);
+    for (int i = 0; i < total; ++i)
+        bound *= factor;
+    return (bound << power) < (abstract_ht::Integer(1) << 126);
 }
 
 void abstract_json(json &out, const json &input, const Model &m, int n, Limits limits,

@@ -40,6 +40,7 @@ Json run(Json, int, Progress, const char *);
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <climits>
 #include <cstdint>
 #include <initializer_list>
 #include <limits>
@@ -416,6 +417,90 @@ static std::optional<FiniteComponents> finite_components(const Model &m) {
     return largest;
 }
 
+// Only consider changing the enumeration when the caller left it open.
+// A positive count cap has different units in the two enumerations. Also
+// keep requests for particular symmetry actions or solver controls intact.
+static bool automatic_graph_options(const json &input, const Limits &limits) {
+    if (input.at("expansion").contains("algorithm") || limits.use_symmetry ||
+        limits.max_clusters || limits.max_support_workspace_bytes < (64u << 20))
+        return false;
+    if (input.contains("symmetry"))
+        for (const auto &[key, value] : input.at("symmetry").items())
+            if (key != "enabled")
+                return false;
+    if (input.contains("limits"))
+        for (const auto &[key, value] : input.at("limits").items())
+            if (key != "threads" && key != "max_states" && key != "max_clusters" &&
+                key != "max_local_workspace_bytes" && key != "max_support_workspace_bytes" &&
+                key != "kernel_cache_bytes")
+                return false;
+    return true;
+}
+
+// Count identical directed exchanges at a branching vertex. This estimates
+// reuse only. The actual catalogue matches the complete decorated graph.
+// In particular, sharing a colour never identifies two physical bonds.
+static bool prefer_graph_network(const Model &m, std::size_t order, bool hopping) {
+    if (order < 4 || finite_components(m))
+        return false;
+    using tensor_key = std::array<Real, 9>;
+    // Model validation already enforces one bond per physical pair.
+    std::vector<std::size_t> degree(m.atoms.size());
+    std::vector<std::set<tensor_key>> colours(m.atoms.size());
+    for (const auto &b : m.bonds) {
+        for (int x : b.displacement)
+            if (x < -INT_MAX / 64 || x > INT_MAX / 64)
+                return false;
+        if (b.exchange.isZero(0))
+            return false;
+        tensor_key forward, reverse;
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                forward[3 * i + j] = reverse[3 * j + i] = b.exchange(i, j);
+        ++degree[b.a];
+        ++degree[b.b];
+        colours[b.a].insert(forward);
+        colours[b.b].insert(reverse);
+    }
+    bool branching = false;
+    for (std::size_t i = 0; i < degree.size(); ++i)
+        if (degree[i] >= 3) {
+            if (colours[i].size() < degree[i])
+                return true;
+            branching = true;
+        }
+    // On paths there is little geometric reuse. Compact hopping can still
+    // save matrix assembly and wave work once a full path has >=512 states.
+    if (!hopping || branching)
+        return false;
+    int dim = std::numeric_limits<int>::max();
+    for (const auto &a : m.atoms)
+        dim = std::min(dim, a.twice_spin + 1);
+    std::size_t states = 1;
+    for (std::size_t i = 0; i <= order && states < 512; ++i)
+        states *= dim;
+    return states >= 512;
+}
+
+static bool prefer_high_field_graphs(const json &input, const Model &m, const Limits &limits,
+                                     std::size_t order, const ExcitationSpace &space) {
+    const auto &e = input.at("expansion");
+    if (order >= max_induced_sites || !automatic_graph_options(input, limits) ||
+        limits.max_states || !limits.compact_states || !limits.site_graphs ||
+        !limits.induced_optimizations || !limits.reference_certificate ||
+        input.contains("dynamics") || input.contains("static_structure") ||
+        input.contains("static_response") || e.contains("auxiliary_field") ||
+        std::any_of(space.levels.begin(), space.levels.end(),
+                    [](const auto &v) { return v.size() != 1 || v.front() != 1; }))
+        return false;
+    if (input.contains("observable")) {
+        const auto kind = input.at("observable").value("kind", "spin");
+        if (kind != "spin" && kind != "moment")
+            return false;
+    }
+    return prefer_graph_network(m, order, true);
+}
+
 // The cluster basis stops growing with the order on a finite system, while
 // the orderings in local products do not. Matrices win by orders of magnitude
 // on dimers and small rings. Isolated spins are cheap either way. Leave larger
@@ -490,6 +575,27 @@ static bool prefer_thermal_products(const json &input, const Model &m, const Lim
     if (bonds(probes) || order + highest > cap)
         return false;
     return !integer || (highest > 0 && prefer_product_moments(m, order + highest, probes.size()));
+}
+
+// Choosing the enumeration is distinct from choosing the trace kernel within
+// abstract graphs. Only promote requests where the integer trace wins both.
+static std::string thermal_kernel(const json &input, const Model &m, const Limits &limits,
+                                  int order, std::size_t field_order, bool covariance_only) {
+    const bool forced = input.at("expansion").value("algorithm", "") == "abstract_graphs";
+    if (forced) {
+        const auto kernel = input.value("limits", json::object()).value("thermal_graph_kernel", "auto");
+        if (kernel != "auto")
+            return kernel;
+    } else if (covariance_only || order > abstract_ht::integer_order_limit(m.atoms.front().twice_spin) ||
+               !automatic_graph_options(input, limits) || !prefer_graph_network(m, order, false))
+        return "clusters";
+
+    const bool integer = integer_thermal_request(input, m, order, forced ? nullptr : &limits);
+    if (!forced && !integer)
+        return "clusters";
+    if (prefer_thermal_products(input, m, limits, order, field_order, integer))
+        return forced ? "products" : "clusters";
+    return integer ? "integer" : "general";
 }
 #endif
 // Zero is an exact opt-out, including for route selection and pruning.
@@ -1252,14 +1358,10 @@ static json calculate(const json &input, int override_order, Progress progress,
         if (expansion.contains("field_order") && field_order > order)
             throw std::invalid_argument("field_order exceeds thermal order");
 #ifndef GLC_QUAD
-        const bool graphs = expansion.value("algorithm", "") == "abstract_graphs";
-        const auto kernel = l.value("thermal_graph_kernel", "auto");
-        const bool automatic = graphs && kernel == "auto";
-        const bool integer = automatic && integer_thermal_request(input, m, requested);
-        limits.thermal_products = graphs && (kernel == "products" ||
-            (automatic && prefer_thermal_products(input, m, limits, order, field_order, integer)));
-        limits.abstract_graphs = limits.thermal_products || (graphs && kernel == "general") ||
-                                 (automatic && !integer);
+        const auto kernel = thermal_kernel(input, m, limits, requested, field_order, covariance_only);
+        const bool graphs = kernel != "clusters";
+        limits.thermal_products = kernel == "products";
+        limits.abstract_graphs = limits.thermal_products || kernel == "general";
         if (limits.thermal_products && input.contains(qfi_key))
             throw std::invalid_argument("thermal_graph_kernel=products does not support QFI");
         if (limits.abstract_graphs && input.contains("thermal_cumulants"))
@@ -1422,6 +1524,7 @@ static json calculate(const json &input, int override_order, Progress progress,
             }
             return out;
         }
+        out["algorithm"] = "clusters";
         out["enumeration"] = encode_enumeration(r.enumeration);
         if (r.work_seconds.empty())
             out["phase_seconds"]["enumeration"] = r.enumeration_seconds;
@@ -1529,6 +1632,11 @@ static json calculate(const json &input, int override_order, Progress progress,
         }
         bool excitations = pairs || expansion.value("excitations", false) || !probes.empty() ||
                            expansion.contains("excitation_levels");
+#ifndef GLC_QUAD
+        if (kind == "high_field" && excitations && !pairs &&
+            prefer_high_field_graphs(input, m, limits, order, excitation_space))
+            algorithm = "abstract_graphs";
+#endif
         if (algorithm != "clusters" && algorithm != "rectangles" && algorithm != "sites" &&
             algorithm != "virtual" && algorithm != "abstract_graphs")
             throw std::invalid_argument("unknown zero-temperature algorithm");

@@ -8,6 +8,39 @@ occurs in many places. This page covers `glc.high_temperature` and
 `glc.high_field`, `glc.ising` and `glc.local_product`. The
 usual calculation and result methods apply. Omitting the algorithm lets GLC choose a route. An incompatible explicit selection raises an error.
 
+## Choosing the enumeration
+
+For floating quantum spins, check `result["algorithm"]` after the run.
+The input records what you requested. Use `algorithm="clusters"` to
+require interaction clusters, or `algorithm="abstract_graphs"` to
+require graph enumeration.
+
+* **High temperature.** From order four, GLC considers integer graphs
+  on extended networks where a site has at least three neighbours and
+  two equal outgoing exchange tensors. The whole measurement must fit
+  the integer kernel below. GLC estimates the state count, per-worker
+  trace storage and integer range using the order plus the largest
+  requested frequency power. It keeps clusters if there are more than
+  4,096 possible sequences of bond colours at that depth. Thermal chains
+  and finite components usually offer little reuse and stay on clusters.
+  Matrix and local-product graph kernels still require explicit graph
+  enumeration.
+* **High-field hopping.** At orders 4 through 22, the same branching
+  test can select induced graphs for first-level excitations, optionally
+  with a spin or moment expectation. On an extended path with no branch
+  points, GLC also considers graphs when a path of order plus one sites
+  has at least 512 product states using the smallest local dimension.
+  Compact traversal can then save work even with little graph reuse.
+  This choice excludes explicit state caps, multiple excitation levels,
+  pairs, dynamical probes and static responses.
+
+Both choices require at least 64 MiB of support workspace. An explicit
+positive `max_clusters`, a symmetry search or solver-specific controls
+keep the previous route. A count limit measures different objects in
+the two enumerations. The estimates guide selection only. Every solver
+still checks its own resource limits and reports failures.
+Ising expansions have [separate selection rules](#automatic-ising-selection).
+
 ## High-temperature Hamiltonians
 
 For floating thermal graphs, the default `limits={"thermal_graph_kernel": "auto"}`
@@ -38,8 +71,7 @@ matrices at spin ½ and usually local products at spin 1. Forcing
 before building the graphs. Arithmetic overflow and workspace failures
 still stop the calculation. Rational graph calculations always use the
 integer kernel and omit this option.
-All three kernels require distinct physical links. The standard calculation
-without `algorithm="abstract_graphs"` is unchanged.
+All three kernels require distinct physical links.
 
 ### Small finite components
 

@@ -571,7 +571,10 @@ def high_temperature(m, *, order, field_order=2, algorithm=None, arithmetic=None
     local backend. Classical descriptors use the unit-spin
     thermal backend with floating equal-time data. The default quantum rational
     solver requires supported spin-half inputs.
-    For quantum spins, algorithm="abstract_graphs" normally uses integer
+    With floating quantum spins, omitting algorithm lets GLC select
+    integer graphs for extended networks with repeated exchange tensors.
+    Inspect result["algorithm"] or use algorithm="clusters" to force
+    interaction clusters. Setting algorithm="abstract_graphs" normally uses integer
     traces for compatible equal-spin XYZ models. Floating selection
     checks the probes, field derivatives and orders before choosing a
     kernel. A general onsite matrix or a bond susceptibility can select
@@ -614,8 +617,9 @@ def high_field(m, *, order, reference_fields=None, algorithm=None, arithmetic=No
     bond measurements, one-particle weights or the full pair interaction.
     See docs/python/abstract-graphs.md.
     Energy-only requests with reference_fields default to induced sites.
-    Set algorithm="clusters" for interaction clusters. Measurements and
-    excitation sectors use that algorithm by default. For an exact product
+    Ordinary first-level hopping can select compact graphs automatically
+    on branching networks or long paths. Inspect result["algorithm"].
+    Set algorithm="clusters" to require interaction clusters. For an exact product
     vacuum, algorithm="virtual" with add_excitations() computes the hopping
     series using virtual configurations modulo translations. It requires a
     certified vacuum and separated one-particle reference energies.

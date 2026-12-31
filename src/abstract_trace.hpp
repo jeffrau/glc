@@ -435,18 +435,13 @@ inline void sector_trace(const Shape &g, const Request &p, Weight &w, int spin) 
         if (x >= (Integer(1) << 126))
             throw std::overflow_error("abstract trace exceeds 128-bit bound");
     }
-    w.workspace = w.states * (160 + 64 * g.e + 16 * (depth + 1)) + 65536;
-    if (spin > 2)
-        w.workspace += w.states * (160 * g.e + 16 * (depth + 1));
-    if (!p.powers.empty()) {
-        if ((bound(p.total()) * size * mark * mark << p.powers.back()) >= (Integer(1) << 126))
-            throw std::overflow_error("abstract frequency moment exceeds 128-bit bound");
-        w.workspace += p.powers.size() * (64 + w.pairs.size() * capacity * sizeof(Wide));
-    }
-    if (p.qfi)
-        w.workspace += (n + 1) * (n + 1) * (sizeof(Wide) * w.pairs.size() + 2 * sizeof(int));
-    if (w.workspace > p.limits.dense_bytes_per_worker())
+    if (!p.powers.empty() &&
+        (bound(p.total()) * size * mark * mark << p.powers.back()) >= (Integer(1) << 126))
+        throw std::overflow_error("abstract frequency moment exceeds 128-bit bound");
+    auto bytes = sector_bytes(spin, w.states, g.e, depth, n, w.pairs.size(), p.powers.size(), p.qfi);
+    if (bytes > p.limits.dense_bytes_per_worker())
         throw std::length_error("abstract trace exceeds max_local_workspace_bytes");
+    w.workspace = bytes;
     auto run = [&]<bool Ladder>() {
         if (bound(depth) < (Integer(1) << 62))
             columns<std::int64_t, Ladder>(g, p, w, spin, n, size);

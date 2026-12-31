@@ -344,10 +344,7 @@ struct Word {
 
 inline void word_trace(const Shape &g, const Request &p, Weight &w, int spin) {
     w.words = true;
-    int max_events = p.order + (p.equal ? 1 : 0);
-    w.workspace = (std::size_t(1) << max_events) * 64 + 65536;
-    if (spin > 2)
-        w.workspace += (std::size_t(1) << max_events) * 256;
+    w.workspace = word_bytes(spin, p.order, p.equal);
     if (w.workspace > p.limits.dense_bytes_per_worker())
         throw std::length_error("abstract word trace exceeds max_local_workspace_bytes");
     auto run = [&](int i, int j, int marks, Row &row) {

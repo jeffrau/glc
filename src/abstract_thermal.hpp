@@ -1,4 +1,5 @@
 #pragma once
+#include "abstract_graph.hpp"
 #include "glc/expansions.hpp"
 #include <boost/multiprecision/cpp_int.hpp>
 namespace glc::abstract_ht {
@@ -34,6 +35,21 @@ struct Request {
     std::vector<Exchange> exchange;
     Limits limits;
 };
+// Use a wide intermediate even on wasm32. Automatic selection uses the
+// largest possible support, while the solver charges the actual trace.
+inline std::uint64_t sector_bytes(int spin, std::uint64_t states, int edges, int depth,
+                                  int order, std::uint64_t pairs, int powers, bool qfi) {
+    auto bytes = states * (160 + 64 * edges + 16 * (depth + 1)) + 65536;
+    if (spin > 2)
+        bytes += states * (160 * edges + 16 * (depth + 1));
+    bytes += powers * (64 + pairs * capacity * sizeof(__int128_t));
+    if (qfi)
+        bytes += (order + 1) * (order + 1) * (sizeof(__int128_t) * pairs + 2 * sizeof(int));
+    return bytes;
+}
+inline std::uint64_t word_bytes(int spin, int order, bool equal) {
+    return (std::uint64_t(1) << (order + equal)) * (spin > 2 ? 320 : 64) + 65536;
+}
 using Rows = std::map<HoppingKey, Row>;
 struct Summary {
     std::map<int, Rows> moments;

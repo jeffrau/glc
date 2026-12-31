@@ -275,3 +275,194 @@ def test_derivative_uses_physical_moment(weights, conserved):
     assert r["kernel"] == ("integer_marked_graph" if conserved else "matrix_site_graph")
     assert r.field_derivative("M", 4).coefficients == pytest.approx(
         ref.field_derivative("M", 4).coefficients, abs=2e-13, rel=2e-13)
+
+
+def _network(spin=.5, *, field=0, diagonal=(1, 1, 1), branch=True):
+    m = glc.model(glc.unit_cell([1, 0], [0, 1]), field=[0, 0, field])
+    a = m.add_spin(spin)
+    tensor = [[x if i == j else 0 for j in range(3)] for i, x in enumerate(diagonal)]
+    for d in ([[1, 0], [0, 1]] if branch else [[1, 0]]):
+        m.add_exchange(a, a, d, tensor)
+    return m
+
+
+@pytest.mark.parametrize("spin,diagonal", [(.5, (1, 1, 1)), (1, (1, 1, 0)), (1.5, (1, -.5, 1))])
+def test_automatic_thermal_network(spin, diagonal):
+    m = _network(spin, diagonal=diagonal)
+    c = glc.high_temperature(m, order=5, symmetry=False)
+    c.add_observable("z", glc.spin("z"))
+    cfg = c.request()
+    expected = glc.run(forced(cfg, "clusters"))
+    assert expected["algorithm"] == "clusters" and "enumeration" in expected
+    for threads in ([1, 2] if glc.has_openmp else [1]):
+        r = glc.run(cfg, threads=threads)
+        assert "algorithm" not in r["input"]["expansion"]
+        assert r["algorithm"] == "abstract_graphs" and r["kernel"] == "integer_marked_graph"
+        assert r["worker_threads"] == threads
+        assert r["abstract_graphs"]["embeddable"] == r["cluster_count"]
+        same_ground(r, expected)
+        same_ground(r, glc.run(forced(cfg, "abstract_graphs")))
+
+
+def _marked_network():
+    m = glc.model(glc.unit_cell([1, 0], [.5, 1]))
+    a, b, c = [m.add_spin(.5, pos) for pos in ([0, 0], [.5, 0], [0, .5])]
+    for x, y, d in ((a, b, [-1, 0]), (a, c, [0, -1]), (b, c, [1, -1])):
+        m.add_exchange(x, y, [0, 0], 1)
+        m.add_exchange(x, y, d, 1)
+    calc = glc.high_temperature(m, order=4, symmetry=False)
+    spin = glc.spin("z")
+    calc.add_observable("z", spin)
+    calc.add_static_structure_factor({"z": spin}, momenta=[[0, 0], [.23, -.37]])
+    return calc.request()
+
+
+def test_automatic_thermal_spatial_rows():
+    cfg = _marked_network()
+    r = glc.run(cfg)
+    assert r["kernel"] == "integer_marked_graph"
+    assert r["static_calculation"]["enumeration_reduction"].startswith("abstract graphs")
+    ref = glc.run(forced(cfg, "clusters"))
+    same_ground(r, ref)
+
+    def table(result):
+        return {(e["a"], e["b"], tuple(e["delta"])): [complex(*z) for z in e["coefficients"]]
+                for e in result["static_structure"]["covariance"]}
+
+    a, b = table(r), table(ref)
+    assert a.keys() == b.keys() and len(a) > 100
+    for key in a:
+        assert a[key] == pytest.approx(b[key], abs=2e-13)
+
+
+def test_automatic_thermal_limits():
+    cfg = _marked_network()
+    default = glc.run(dict(cfg, limits={"max_clusters": None}))
+    assert default["algorithm"] == "abstract_graphs"
+    for limit in (dict(max_states=16), dict(max_local_workspace_bytes=65536),
+                  dict(max_support_workspace_bytes=1 << 22), dict(max_clusters=10000),
+                  dict(thermal_graphs=False)):
+        r = glc.run(dict(cfg, limits=limit))
+        assert r["algorithm"] == "clusters"
+        same_ground(r, default)
+    with pytest.raises((ValueError, RuntimeError), match="max_states"):
+        glc.run(forced(dict(cfg, limits=dict(max_states=16)), "abstract_graphs"))
+    with pytest.raises((ValueError, RuntimeError), match="max_clusters"):
+        glc.run(dict(cfg, limits=dict(max_clusters=1)))
+    with pytest.raises(ValueError, match="thermal_graph_kernel"):
+        glc.run(dict(cfg, limits=dict(thermal_graph_kernel="integer")))
+
+
+@pytest.mark.parametrize("case", ["chain", "field", "overflow", "matrix", "small", "finite",
+                                   "off_diagonal", "nonconserved", "quad"])
+def test_thermal_ordinary_routes(case):
+    if case == "quad" and not glc.has_quad:
+        pytest.skip("requires quad")
+    m = _network(field=.25 if case == "field" else 0, branch=case != "chain",
+                 diagonal=(1, .5, .25) if case == "nonconserved" else (1, 1, 1))
+    if case == "finite":
+        m = glc.model()
+        a = m.add_spin(.5)
+        for j in range(3):
+            m.add_exchange(a, m.add_spin(.5, [.25*j]), [1], 1)
+    n = {"chain": 12, "small": 3, "overflow": 6}.get(case, 4)
+    c = glc.high_temperature(m, order=n, field_order=4 if case == "nonconserved" else 2)
+    c.add_observable("q", glc.onsite([[[0, 1], [1, 0]]]) if case == "matrix" else glc.spin("z"))
+    cfg = c.request()
+    if case == "off_diagonal":
+        cfg["model"]["bonds"][0]["J"][0][1] = .2
+    if case == "overflow":
+        for bond in cfg["model"]["bonds"]:
+            bond["J"][2][2] = 2.0**-19
+        with pytest.raises((ValueError, RuntimeError, OverflowError), match="128-bit"):
+            glc.run(forced(cfg, "abstract_graphs"))
+    kw = dict(arithmetic="quad") if case == "quad" else {}
+    r = glc.run(cfg, **kw)
+    assert r["algorithm"] == "clusters"
+    same_ground(r, glc.run(forced(cfg, "clusters"), **kw))
+
+
+@pytest.mark.parametrize("branch,spin,n,expected", [
+    (False, .5, 6, "clusters"), (False, .5, 8, "abstract_graphs"),
+    (False, 1, 6, "abstract_graphs"), (True, .5, 4, "abstract_graphs")])
+def test_high_field_automatic_compact(branch, spin, n, expected):
+    m = _network(spin, field=.375, diagonal=(-1, 0, 0), branch=branch)
+    c = glc.high_field(m, order=n)
+    c.add_excitations()
+    cfg = c.request()
+    r = glc.run(cfg)
+    assert "algorithm" not in r["input"]["expansion"]
+    assert r["algorithm"] == expected
+    if expected == "abstract_graphs":
+        assert r["induced_kernels"]["indexed_operators"] > 0
+    for alg in ("clusters", "abstract_graphs"):
+        ref = glc.run(forced(cfg, alg), threads=2 if glc.has_openmp else 1)
+        assert ref["algorithm"] == alg
+        same_ground(r, ref)
+
+
+def test_high_field_automatic_controls():
+    c = glc.high_field(_network(field=2, diagonal=(1, 0, 0), branch=False), order=8)
+    c.add_excitations()
+    cfg = c.request()
+    r = glc.run(cfg)
+    assert r["algorithm"] == "abstract_graphs"
+    assert glc.run(cfg, order=4)["algorithm"] == "clusters"
+    for option in ("compact_states", "site_graphs", "induced_optimizations",
+                   "reference_certificate", "excitation_graphs"):
+        ref = glc.run(dict(cfg, limits={option: False}))
+        assert ref["algorithm"] == "clusters"
+        same_ground(r, ref)
+    if glc.has_spglib:
+        assert glc.run(cfg, symmetry=True)["algorithm"] == "clusters"
+
+
+@pytest.mark.parametrize("measurement", ["spatial", "fisher", "moments"])
+def test_automatic_marked_requests(measurement):
+    c = glc.high_temperature(_network(diagonal=(1, 1, -.5)), order=4)
+    probes = dict(x=glc.spin([.6, 0, .8]))
+    if measurement == "spatial":
+        c.add_expectation(probes)
+        c.add_susceptibility("x", spatial=True)
+    elif measurement == "fisher":
+        c.add_quantum_fisher_information(probes)
+    else:
+        c.add_frequency_moments(probes, powers=[0, 1, 2])
+    cfg = c.request()
+    r = glc.run(cfg)
+    assert r["kernel"] == "integer_marked_graph"
+    q = [.32, -.43]
+
+    def rows(result):
+        if measurement == "spatial":
+            yield result.susceptibility("x", momentum=q)
+        elif measurement == "fisher":
+            yield result.qfi("x", momentum=q)
+        else:
+            for k in range(3):
+                yield result.frequency_moment("x", k, momentum=q)
+
+    for alg in ("clusters", "abstract_graphs"):
+        ref = glc.run(forced(cfg, alg))
+        same_ground(r, ref)
+        for x, y in zip(rows(r), rows(ref), strict=True):
+            assert x.coefficients == pytest.approx(y.coefficients, abs=2e-13, rel=2e-13)
+    if measurement == "moments":
+        # Four exchange insertions alone fit 32 states. Power two needs
+        # a larger upper bound, even when a particular sector is smaller.
+        with pytest.raises(RuntimeError, match="max_states"):
+            glc.run(dict(cfg, limits={"max_states": 64}))
+        assert glc.run(dict(cfg, limits={"max_states": 128}))["kernel"] == "integer_marked_graph"
+
+
+def test_thermal_colouring_includes_frequency_power():
+    # A decorated chain with five exchange values and repetition at site 0.
+    m = glc.model()
+    a, b, c, d, e, f = [m.add_spin(.5, [i / 6]) for i in range(6)]
+    for u, v, value in ((a, b, 1), (b, c, 2), (c, d, -1), (d, e, -2), (a, f, 1)):
+        m.add_exchange(u, v, [0], value)
+    m.add_exchange(e, a, [1], 3)
+    calc = glc.high_temperature(m, order=4)
+    assert calc.run()["algorithm"] == "abstract_graphs"
+    calc.add_frequency_moments(dict(z=glc.spin("z")), powers=[2])
+    assert calc.run()["algorithm"] == "clusters"

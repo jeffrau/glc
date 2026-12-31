@@ -3,6 +3,7 @@
 #include "compensated_sum.hpp"
 #include "glc/nlce.hpp"
 #include "renyi.hpp"
+#include <exception>
 #include <functional>
 
 namespace glc::experimental::nlce_detail {

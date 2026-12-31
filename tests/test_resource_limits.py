@@ -265,7 +265,7 @@ def test_default_inventory_past_old_cutoff():
     request = dict(model=dict(dimension=2, sites=[dict(twice_spin=1)],
                               bonds=[dict(a=0, b=0, delta=d, J=identity)
                                      for d in ([1, 0], [0, 1], [1, -1])]),
-                   expansion=dict(kind="high_temperature", order=8),
+                   expansion=dict(kind="high_temperature", order=8, algorithm="clusters"),
                    observable=dict(kind="spin", direction=[0, 0, 1], weights=[1]),
                    symmetry=dict(enabled=False))
     r = glc.run(dict(request, limits=dict(threads=1)))

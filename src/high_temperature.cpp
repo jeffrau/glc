@@ -214,7 +214,7 @@ static ThermalResult graph_response(const Prepared &p, const thermal_detail::Bat
     topology::execute<Job>(
         cat, limits,
         [](auto id) {
-            Job job{};
+            auto job = Job();
             job.id = id;
             return job;
         },

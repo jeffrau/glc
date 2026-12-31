@@ -130,7 +130,11 @@ def same(a, b):
     if isinstance(a, dict):
         assert a.keys() == b.keys()
         for k in a:
-            if k != "phase_seconds":
+            if k == "phases" and "axes" in a:
+                # Each integer trace pass reports its own wall times.
+                assert a[k].keys() == b[k].keys()
+                assert all(v >= 0 for times in (a[k], b[k]) for v in times.values())
+            elif k != "phase_seconds":
                 same(a[k], b[k])
     elif isinstance(a, list):
         assert len(a) == len(b)
