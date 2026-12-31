@@ -17,9 +17,9 @@ def expansion(order):
     # The part along the axis of the spins is unperturbed. The rest is multiplied by x.
     return glc.ising(model, axes=[[1, 0, 0]], order=order, algorithm="sites", symmetry=True)
 
-calc = expansion(12)  # The paper goes to 14.
+calc = glc.ising(model, axes=[[1, 0, 0]], order=14, algorithm="abstract_graphs")
 calc.add_observable("Mx", glc.spin("x"))
-result = calc.run(threads=8)
+result = calc.run(threads=6)
 data = {"energy": result.energy.coefficients, "moment": result.expectation("Mx").coefficients}
 
 # The paper goes to 14, 13 and 13.

@@ -21,16 +21,20 @@ momenta = [[0, 0], [2/3, 1/3], [1/2, 1/2]]
 # With σ = 2S, a field on σ is twice as large on S and an exchange four times. The constants 1 in H
 # do not change E(k) and are left out.
 
-# Disordered phase. The table goes to λ¹², this calculation to λ¹⁰. That takes 865,292 clusters that no
-# lattice symmetry relates.
+# Disordered phase. Both spectral weights reach order 10 of 12.
 model = glc.model(cell, spin=0.5, field=[0, 0, 2])
 model.add_exchange(bonds, [[-4, 0, 0], [0, 0, 0], [0, 0, 0]])
+# The energy expansion needs no spin probes.
+calc = glc.ising(model, axes=[[0,0,1]], order=12, algorithm="abstract_graphs", symmetry=True)
+calc.add_excitations()
+spectrum = calc.run(threads=9)
+
 calc = glc.high_field(model, order=10, symmetry=True, limits={"max_clusters": 1_000_000})
 calc.add_excitations(momenta=momenta)
 calc.add_dynamical_structure_factor({"x": glc.spin("x"), "y": glc.spin("y")})
 result = calc.run(threads=8)
 data = {"disordered": {
-    "E": [result.band_series(k).coefficients for k in momenta],
+    "E": [spectrum.band_series(k).coefficients for k in momenta],
     "Sxx": [result.one_particle_weight("x", momentum=k).coefficients for k in momenta],
     "Syy": [result.one_particle_weight("y", momentum=k).coefficients for k in momenta]}}
 

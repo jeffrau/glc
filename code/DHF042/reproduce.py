@@ -3,7 +3,7 @@
 Transverse-field Ising model on the pyrochlore lattice, Eq. (1), with Pauli matrices σ,
     H = J Σ_<ij> σᶻ_i σᶻ_j - h Σ_i σˣ_i.
 Series in x = J/2h about the state polarized by the field. Ground-state energy per site and
-excitation energies at k = 0, in units of 2h, through x⁹. The paper goes to x¹¹.
+excitation energies at k = 0, in units of 2h, through x¹¹. Fig. 2 uses the full hopping matrix at x = 0.1.
 """
 import json
 import glc
@@ -20,13 +20,12 @@ model = glc.model(cell, spin=0.5, field=[0, 0, 1])
 model.add_exchange(glc.neighbours(cell), [[4, 0, 0], [0, 0, 0], [0, 0, 0]])
 
 # At x = 0 every spin points along the field, which gives the axes of the four sites.
-# The clusters are sets of sites. Lattice symmetry reduces three million of them to 67,000.
-calc = glc.ising(model, axes=[[0, 0, 1]]*4, order=9, algorithm="sites", symmetry=True)
+calc = glc.ising(model, axes=[[0, 0, 1]]*4, order=11, symmetry=True)
 calc.add_excitations()
 result = calc.run(threads=8)
 
 bands, = result.band_branches([[0, 0, 0]])
-data = {"energy": result.energy.coefficients,
+data = {"spectrum": result.to_dict(), "energy": result.energy.coefficients,
         "excitations": [{"degeneracy": branch["multiplicity"], "energy": branch["energy"]}
                         for branch in bands["branches"]]}
 with open("result.json", "w") as f:

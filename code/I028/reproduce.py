@@ -23,12 +23,11 @@ for cell in lattices.values():
 
 # Highest order for the energy and moment, the gap, and the susceptibilities along ("parallel")
 # and across the ordered moments. For the XY model "transverse" is along y and "normal" along z.
-# The paper's series go one to four orders further, except the energy and moment for fcc.
 orders = {
-    ("sc", "half"): (10, 8, dict(parallel=10, transverse=9)),
-    ("sc", "one"): (10, 8, dict(parallel=8, transverse=9)),
-    ("bcc", "half"): (8, 8, dict(parallel=8, transverse=8)),
-    ("bcc", "one"): (8, 8, dict(parallel=8, transverse=8)),
+    ("sc", "half"): (10, 10, dict(parallel=10, transverse=9)),
+    ("sc", "one"): (10, 10, dict(parallel=8, transverse=9)),
+    ("bcc", "half"): (10, 10, dict(parallel=8, transverse=8)),
+    ("bcc", "one"): (10, 10, dict(parallel=8, transverse=8)),
     ("sc", "xy"): (10, 9, dict(parallel=8, transverse=9, normal=9)),
     ("bcc", "xy"): (8, 8, dict(parallel=8, transverse=8, normal=8)),
     ("fcc", "xy"): (9, 7, dict(parallel=7, transverse=7, normal=7)),
@@ -54,8 +53,7 @@ for (lattice, kind), (order, gap_order, field_orders) in orders.items():
                          limits={"max_clusters": 2_000_000})
 
     calc = expansion(order)
-    if lattice == "fcc":
-        # At order 9 this lattice has too many clusters of sites, but few different graphs.
+    if lattice == "fcc" or (lattice == "bcc" and kind != "xy"):
         calc = expansion(order, algorithm="abstract_graphs", symmetry=False)
     calc.add_observable("M", glc.spin(directions["parallel"]))
     result = calc.run(threads=8)
@@ -66,11 +64,18 @@ for (lattice, kind), (order, gap_order, field_orders) in orders.items():
         calc.add_static_response(glc.spin(directions[field]))
         series[field] = calc.run(threads=8).static_response().susceptibility
 
-    calc = expansion(gap_order)
+    if kind == "xy":
+        calc = expansion(gap_order)
+    elif lattice == "sc" and kind == "half":
+        calc = glc.ising(model, axes=axes, order=gap_order, algorithm="sites",
+                         symmetry=True, arithmetic="rational")
+    else:
+        calc = glc.ising(model, axes=axes, order=gap_order, symmetry=True)
+        calc.add_observable("M", glc.spin("z"))
     calc.add_excitations()
     series["gap"] = calc.run(threads=8).band_series([0, 0, 0])  # at k = 0
 
-    data[f"{lattice}_{kind}"] = {quantity: s.coefficients for quantity, s in series.items()}
+    data[f"{lattice}_{kind}"] = {quantity: [float(x) for x in s.coefficients] for quantity, s in series.items()}
 
 with open("result.json", "w") as f:
     json.dump(data, f)

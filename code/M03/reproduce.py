@@ -25,18 +25,31 @@ def ising(vectors, order, **options):
     model.add_exchange(glc.neighbours(cell), exchange)
     return glc.ising(model, axes=[[0, 0, 1]], order=order, **options)
 
-# Table 5.1. The book goes to λ¹⁶ on the square lattice and λ¹⁴ on the simple cubic one.
-lattices = {"square": ([[1, 0], [0, 1]], 14),
-            "cubic": ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 12)}
-for name, (vectors, order) in lattices.items():
-    calc = ising(vectors, order, algorithm="abstract_graphs")
-    calc.add_observable("M", glc.spin("z"))
-    result = calc.run(threads=8)
-    data[name] = {"energy": result.energy.coefficients,
-                  "moment": result.expectation("M").coefficients}
+# Table 5.1. Use fractions for the last printed digits on the square lattice.
+square = [[1, 0], [0, 1]]
+cubic = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+limits = {"max_support_workspace_bytes": 32 << 30, "exact_retained_bytes": 16 << 30,
+          "kernel_cache_bytes": 6 << 30, "exact_workspace_bytes": 8 << 30}
+calc = ising(square, 16, algorithm="sites", arithmetic="rational", symmetry=True, limits=limits)
+calc.add_observable("M", glc.spin("z"))
+result = calc.run(threads=8)
+data["square"] = {"energy": result.energy.coefficients_text,
+                  "moment": result.expectation("M").coefficients_text}
+
+calc = ising(cubic, 12, algorithm="abstract_graphs")
+calc.add_observable("M", glc.spin("z"))
+result = calc.run(threads=8)
+data["cubic"] = {"energy": result.energy.coefficients,
+                 "moment": result.expectation("M").coefficients}
+
+# Fig. 5.3(a). Keep the even powers through 14 for the square-lattice dispersion.
+calc = ising(square, 14, algorithm="sites", arithmetic="rational", symmetry=True, limits=limits)
+calc.add_excitations()
+hopping = calc.run(threads=8).hopping
+data["square"]["hopping"] = [[r, [float(t) for t in c[::2]]] for (_, _, r), c in hopping.items()]
 
 # Fig. 5.3(b): hopping amplitudes of one magnon on the simple cubic lattice, through λ¹⁰.
-calc = ising(lattices["cubic"][0], 10, algorithm="abstract_graphs")
+calc = ising(cubic, 10, algorithm="abstract_graphs")
 calc.add_excitations()
 hopping = calc.run(threads=8).hopping
 data["cubic"]["hopping"] = [[r, [c.real for c in series]] for (_, _, r), series in hopping.items()]

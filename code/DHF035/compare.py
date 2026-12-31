@@ -2,7 +2,7 @@
 
 Transverse Ising model on the triangular lattice at k = Γ = (0, 0), K = (4π/3, 0) and
 M = (π, π/√3). The rows hold the coefficients of λⁿ in E, S_1p^xx and S_1p^yy for the disordered
-phase, to n = 10, and those of xⁿ = λ⁻ⁿ in E for the ordered phase. The table has only even powers
+phase, energies to n = 12 and weights to n = 10, and those of xⁿ = λ⁻ⁿ in E for the ordered phase. The table has only even powers
 of x, because a half turn about z reverses its sign.
 
 The ordered phase differs at n = 12, 14 and 16. At Γ an earlier paper of the same authors has

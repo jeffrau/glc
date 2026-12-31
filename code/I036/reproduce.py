@@ -5,7 +5,7 @@ with J = 1, spins 1/2 (s) and 1 (S) on the two sublattices of the chain, the squ
 and the simple cubic lattice, expanded in x about the Néel state.
 
 Energy per spin and moment M1 of the spin-1/2 sites, to the paper's order. Energies of the two
-magnon branches at k = 0, for the chain to order 18 (the paper has 22). For the square
+magnon branches at k = 0, for the chain to order 22. For the square
 lattice also the hopping amplitudes, which give the whole dispersion.
 """
 import json
@@ -14,7 +14,7 @@ import glc
 # Unit cell, position of the spin 1 (spin 1/2 is at the origin), and highest order for the
 # energy and M1, and for the magnons.
 lattices = {
-    "chain": (glc.unit_cell([1]), [1/2], 22, 18),
+    "chain": (glc.unit_cell([1]), [1/2], 22, 22),
     "square": (glc.unit_cell([1, 1], [1, -1]), [1, 0], 14, 10),
     "sc": (glc.unit_cell([1, 1, 0], [1, -1, 0], [1, 0, 1]), [1, 0, 0], 12, 8),
 }
@@ -24,7 +24,7 @@ for lattice, (cell, position, order, magnon_order) in lattices.items():
     b = cell.add_site(position)
     model = glc.model(cell, spin={a: 1/2, b: 1})
     model.add_exchange(glc.neighbours(cell), 1)
-    threads = 1 if lattice == "chain" else 8  # every thread needs much memory for the long chain
+    threads = 1 if lattice == "chain" else 8
 
     def expansion(order, **limits):
         # There can be more than 100,000 clusters.
@@ -37,12 +37,26 @@ for lattice, (cell, position, order, magnon_order) in lattices.items():
     result = calc.run(threads=threads)
     row = {"energy": result.energy.coefficients, "M1": result.expectation("M1").coefficients}
 
-    # The chain needs about 42 GB here.
-    calc = expansion(magnon_order, max_support_workspace_bytes=64*1024**3)
+    # On the chain a uniform field splits unrelated total-Sz sectors.
+    # It shifts each sector by a constant, leaving its eigenvectors unchanged.
+    h = -1/8 if lattice == "chain" else 0
+    if h:
+        model = glc.model(cell, spin={a: 1/2, b: 1}, field=[0, 0, h])
+        model.add_exchange(glc.neighbours(cell), 1)
+        calc = glc.ising(model, axes=[[0,0,1], [0,0,-1]], order=magnon_order,
+                         algorithm="sites", symmetry=True, limits={
+                             "max_support_workspace_bytes": 56 << 30,
+                             "max_local_workspace_bytes": 512 << 20,
+                             "kernel_cache_bytes": 256 << 20})
+        threads = 2
+    else:
+        calc = expansion(magnon_order, max_support_workspace_bytes=64 << 30)
     calc.add_excitations()
     result = calc.run(threads=threads)
     branches = result.band_branches([[0]*len(position)])[0]["branches"]  # at k = 0
-    row["omega-"], row["omega+"] = branches[0]["energy"], branches[1]["energy"]
+    row["omega-"], row["omega+"] = [list(band["energy"]) for band in branches]
+    row["omega-"][0] += h  # ΔSz = +1
+    row["omega+"][0] -= h  # ΔSz = −1
     if lattice == "square":
         # Hopping within each sublattice, by displacement. Cell (m, n) is at (m+n, m-n).
         for name, site in [("minus", 1), ("plus", 0)]:

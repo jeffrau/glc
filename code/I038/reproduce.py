@@ -53,5 +53,16 @@ for name, spin, order in [("half", 1/2, 16), ("one", 1, 12), ("three", 3/2, 8)]:
         c = series.coefficients_decimal if spin == 3/2 else series.coefficients
         data[name][key] = [str(x) for x in c]
 
+# Fig. 3. Five steps on each leg, in conventional units of 2π/a.
+path = [[0,0,0], [0,1,0], [1/2,1,0], [3/4,3/4,0], [0,0,0],
+        [1/2,1/2,1/2], [1/4,1,1/4], [1/2,1,0], [1/2,1/2,1/2], [3/4,3/4,0]]
+points = [[a+(b-a)*i/5 for a,b in zip(u,v)] for u,v in zip(path,path[1:])
+          for i in range(5)] + [path[-1]]
+q = [[(y+z)/2, (x+z)/2, (x+y)/2] for x,y,z in points]
+calc = glc.ising(heisenberg(1/2), axes=[[0,0,1], [0,0,-1]], order=12, symmetry=True)
+calc.add_excitations()
+bands = calc.run(threads=6).band_branches(q)
+data["magnon"] = [b["branches"][0]["energy"][::2] for b in bands]
+
 with open("result.json", "w") as f:
     json.dump(data, f)

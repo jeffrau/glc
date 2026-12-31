@@ -1,4 +1,4 @@
-"""Zheng, Oitmaa and Hamer, cond-mat/0412184, Tables I and II.
+"""Zheng, Oitmaa and Hamer, Phys. Rev. B 71, 184440 (2005), Tables I and II and Fig. 2.
 
 Spin-1/2 antiferromagnet on the square and simple cubic lattices,
     H = Σ_<ij> [Sᶻ_i Sᶻ_j + λ (Sˣ_i Sˣ_j + Sʸ_i Sʸ_j)],
@@ -13,10 +13,9 @@ import json
 from math import pi
 import glc
 
-# Highest order for each quantity. The paper goes to 14, 14, 14 and 10 (square)
-# and to 10 or less (cubic).
+# Highest order for each quantity. Tables I and II end at 14 and 10, respectively.
 lattices = {
-    "square": (2, dict(dispersion=12, transverse=12, longitudinal=12, weight=10)),
+    "square": (2, dict(dispersion=14, transverse=12, longitudinal=12, weight=10)),
     "cubic": (3, dict(dispersion=10, transverse=9, longitudinal=10, weight=8)),
 }
 data = {}
@@ -27,9 +26,12 @@ for lattice, (dim, order) in lattices.items():
     model.add_exchange(glc.neighbours(cell), [[-1, 0, 0], [0, 1, 0], [0, 0, -1]])
 
     def expansion(quantity, **options):
-        # Up to several million clusters.
+        limits = {"max_clusters": 4_000_000}
+        if dim == 2 and quantity == "dispersion":
+            # Allow space for the 15-site inventory and exact hopping kernels.
+            limits = {"max_support_workspace_bytes": 16 << 30, "kernel_cache_bytes": 2 << 30}
         return glc.ising(model, axes=[[0, 0, 1]], order=order[quantity], algorithm="sites",
-                         symmetry=True, limits={"max_clusters": 4_000_000}, **options)
+                         symmetry=True, limits=limits, **options)
 
     # The tables use k = (π, π), (π, 0) and (π/2, π/2), and the same in three dimensions.
     # Momenta are in units of 2π.
@@ -39,6 +41,9 @@ for lattice, (dim, order) in lattices.items():
     calc.add_excitations()
     result = calc.run(threads=8)
     dispersion = [result.band_series(k).coefficients_text for k in k_points]
+    if dim == 2:
+        # Only even powers occur. Convert to floating point for the Fig. 2 continuation.
+        hopping = [[r, [float(t) for t in c[::2]]] for (_, _, r), c in result.hopping.items()]
     # Second derivative along kx at k = 0, with kx in radians.
     branch, = result.branches([0]*dim, direction=[1/(2*pi)] + [0]*(dim-1))
 
@@ -71,5 +76,6 @@ for lattice, (dim, order) in lattices.items():
                      "longitudinal": longitudinal, "longitudinal pairs": longitudinal_pairs,
                      "weight": weight, "weight line": weight_line}
 
+data["square"]["hopping"] = hopping
 with open("result.json", "w") as f:
     json.dump(data, f)
