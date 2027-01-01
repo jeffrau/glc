@@ -1,36 +1,36 @@
-"""Compare with Trebst, Monien, Hamer, Zheng and Singh, Phys. Rev. Lett. 85, 4373 (2000), Fig. 4.
-
-The figure shows f E_b/J against δ at K = π/2 for two singlets, S1 and S2, and two triplets,
-T1 and T2. The binding energy E_b is the distance to the bottom of the two-triplet
-continuum. The series go to order 6 for singlets and 11 for triplets.
+"""Trebst et al., Figs. 1–3 (Figs. 2–4 in the preprint).
+Figure 1 shows the ladder singlet energy. Figure 2 shows binding energies at
+δ = 0.6. Figure 3 multiplies S₂ by 10 and T₂ by 25 at K = π/2.
 """
 import csv
 import json
 
-with open("result.json") as f:
-    result = json.load(f)
-with open("reference.csv") as f:
-    reference = list(csv.DictReader(f))
-
-# Multiplicity, position among the bound states of that multiplicity, and the factor f.
-states = {"S1": (1, 0, 1), "S2": (1, 1, 10), "T1": (3, 0, 1), "T2": (3, 1, 25)}
+with open("result.json") as file:
+    spectra = {(panel, n, x): (edge, levels) for panel, n, x, edge, levels in json.load(file)}
+with open("reference.csv") as file:
+    reference = list(csv.DictReader(file))
 
 for row in reference:
-    multiplicity, position, scale = states[row["model"]]
-    delta = float(row["x"])
-    i = round(40*(1 - delta)/(1 + delta))  # λ = i/40
-    calculated = 0.0  # no coupling between dimers at δ = 1, so these four points are controls
-    if i > 0:
-        point = result[row["power"]][i-1]
-        energies = sorted(energy for m, energy in point["bound"] if m == multiplicity)
-        # The factor 1 + δ goes from units of the strong bond to units of J.
-        calculated = scale * (1 + delta) * (point["continuum"] - energies[position])
-    residual = calculated - float(row["source"])
-    row.update(actual=calculated, residual=residual,
-               status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
+    panel, branch = row["panel"], row["branch"]
+    x, n = float(row["x"]), int(row["power"])
+    if panel == "fixed" and x == 1:
+        value = 0.0  # isolated dimers
+    else:
+        edge, levels = spectra[panel, n, x]
+        mult = 1 if branch[0] == "S" else 3
+        energy = sorted(e for m, e in levels if m == mult)[int(branch[1])-1]
+        value = energy
+        if panel == "binding":
+            value = 1.6*(edge-energy)
+        if panel == "fixed":
+            value = (1+x)*(edge-energy)*{"S2": 10, "T2": 25}.get(branch, 1)
+    difference = value - float(row["source"])
+    row.update(actual=value, residual=difference,
+               status="match" if abs(difference) <= float(row["tolerance"]) else "mismatch")
 
-with open("comparison.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, reference[0])
+with open("comparison.csv", "w", newline="") as file:
+    writer = csv.DictWriter(file, reference[0])
     writer.writeheader()
     writer.writerows(reference)
-print(sum(row["status"] == "match" for row in reference), "of", len(reference), "agree")
+print(sum(r["status"] == "match" for r in reference), "of", len(reference), "agree")
+
