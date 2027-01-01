@@ -751,7 +751,11 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 </tr>
 <tr>
 <td><a href="experimental.html"><code>coupled</code></a></td>
-<td>Combine one- and two-particle sectors. <code>CoupledResult.spectrum</code> diagonalizes the joint Hamiltonian at a chosen coupling and cutoff.</td>
+<td>Combine one- and two-particle sectors. <code>CoupledResult.spectrum</code> accepts the same solver options as <code>pair_spectrum</code>.</td>
+</tr>
+<tr>
+<td><a href="pairs.html#projected-green-function"><code>pair_green</code></a></td>
+<td>Compatibility wrapper for <code>solver="green"</code> on ordinary and coupled results.</td>
 </tr>
 </tbody>
 </table></div>
@@ -863,6 +867,11 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 <td><a href="pairs.html#resolve-the-continuum"><code>pair_spectrum(momenta, cutoff=R, at=x)</code></a></td>
 <td><code>PairSpectrum</code></td>
 <td><code>point.levels</code> contains <code>PairLevel</code> groups. Each has a numerical <code>energy</code>, <code>status</code>, <code>multiplicity</code>, <code>candidates</code> and, with probes, <code>weight(name)</code>.</td>
+</tr>
+<tr>
+<td><a href="pairs.html#projected-green-function"><code>pair_spectrum(momenta, solver="green", at=x)</code></a></td>
+<td><code>projected_spectrum</code></td>
+<td>Check <code>point["mesh_converged"]</code> and <code>point.unresolved</code>. Read isolated <code>point.poles</code>, probe weights and optional <code>point.spectrum(name)</code>. Requires NumPy.</td>
 </tr>
 <tr>
 <td><a href="pairs.html#extract-the-formal-pole-series"><code>pair_bound_series(momenta)</code></a></td>
@@ -1008,7 +1017,7 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 </tr>
 <tr>
 <td><code>solver</code></td>
-<td><a href="nlce.html#optional-xdiag-solver">Ground-state selection</a> with <code>"auto"</code>, <code>"ed"</code> or <code>"xdiag"</code>. <a href="nlce-states.html#matrix-free-propagation">Quenches</a> support <code>"ed"</code> and <code>"krylov"</code>.</td>
+<td><a href="pairs.html#resolve-the-continuum">Pair spectra</a> support <code>"box"</code> (default) and <code>"green"</code>. <a href="nlce.html#optional-xdiag-solver">Ground-state selection</a> uses <code>"auto"</code>, <code>"ed"</code> or <code>"xdiag"</code>. <a href="nlce-states.html#matrix-free-propagation">Quenches</a> support <code>"ed"</code> and <code>"krylov"</code>.</td>
 </tr>
 <tr>
 <td><code>nlce_kubo_sum</code>, <code>nlce_time_sum</code></td>
@@ -1190,7 +1199,11 @@ block.add_exchange(left, right, j, *, part='h0')</code></pre>
 </tr>
 <tr>
 <td><code>cutoff</code>, <code>fixed_cutoff</code>, <code>mesh</code>, <code>max_dimension</code>, <code>tolerance</code></td>
-<td><a href="pairs.html#when-a-small-radius-misses-the-pole">Relative-coordinate radius, growth, continuum sampling, matrix size and pole checks</a>. The evaluated spectrum requires an explicit radius.</td>
+<td><a href="pairs.html#when-a-small-radius-misses-the-pole">Relative-coordinate radius, growth, continuum sampling, matrix size and pole checks</a>. The open-box spectrum requires an explicit radius.</td>
+</tr>
+<tr>
+<td><code>mesh</code>, <code>max_mesh</code>, <code>tolerance</code>, <code>find_poles</code>, <code>max_workspace_bytes</code></td>
+<td><a href="pairs.html#projected-green-function">Projected pair solver</a> grid refinement, convergence, optional pole search and numerical workspace estimate.</td>
 </tr>
 <tr>
 <td><code>relative_parity</code>, <code>relative_axis</code>, <code>flavor_exchange</code></td>
