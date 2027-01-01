@@ -46,24 +46,33 @@
 .report .pilot-block figure{margin-top:1em;margin-bottom:1.25em}
 </style>
   <p class="related-collection">Verification · 2,100 figure samples · Within tolerance</p>
-<p class="pilot-note">Fig. 4 tests the local Pauli weights I₀, I₁ and I₂ at 100 couplings for each of seven orders. Averaging over an 8 × 8 momentum grid isolates the local response. I₃ needs a three-particle observable. Only Fig. 4 contributes to the verification count.</p><figure class="paper-table" id="coverage">
+<p class="pilot-note">Fig. 7(a) at Γ is an ungraded diagnostic. The 39 large differences are outside the plotted half-stroke. None of the 200 positions counts toward verification because the hopping order is uncertain and a ranked level need not be an isolated pole. Only the 2,100 local weights in Fig. 4 count.</p><figure class="paper-table" id="coverage">
   <figcaption>Numerical coverage.</figcaption>
   <div class="table-wrap"><table aria-label="Numerical coverage">
   <thead><tr><th scope="col">Quantity</th><th scope="col">Evidence</th><th scope="col">Readings</th><th scope="col">Outside tolerance</th></tr></thead>
   <tbody>  <tr id="coverage-row-1" data-row="1"><td><a href="#figure-2">Fig. 4 · Elastic weight I₀</a></td><td>Paired</td><td><a href="#table-2">700</a></td><td>0</td></tr>
   <tr id="coverage-row-2" data-row="2"><td><a href="#figure-702">Fig. 4 · One-particle weight I₁</a></td><td>Paired</td><td><a href="#table-702">700</a></td><td>0</td></tr>
   <tr id="coverage-row-3" data-row="3"><td><a href="#figure-1402">Fig. 4 · Two-particle weight I₂</a></td><td>Paired</td><td><a href="#table-1402">700</a></td><td>0</td></tr>
+  <tr id="coverage-row-4" data-row="4"><td><a href="#figure-2102">Fig. 7(a) · Γ · Highest level · Ungraded diagnostic, excluded from verification</a></td><td>Estimate</td><td><a href="#table-2102">50</a></td><td>13</td></tr>
+  <tr id="coverage-row-5" data-row="5"><td><a href="#figure-2152">Fig. 7(a) · Γ · Second level · Ungraded diagnostic, excluded from verification</a></td><td>Estimate</td><td><a href="#table-2152">50</a></td><td>14</td></tr>
+  <tr id="coverage-row-6" data-row="6"><td><a href="#figure-2202">Fig. 7(a) · Γ · Third level · Ungraded diagnostic, excluded from verification</a></td><td>Estimate</td><td><a href="#table-2202">50</a></td><td>12</td></tr>
+  <tr id="coverage-row-7" data-row="7"><td><a href="#figure-2252">Fig. 7(a) · Γ · Free upper edge · Ungraded diagnostic, excluded from verification</a></td><td>Estimate</td><td><a href="#table-2252">50</a></td><td>0</td></tr>
 </tbody></table></div>
 </figure>
   <section class="finding">
     <h2>Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7</h2>
-    <p>The strong-coupling disagreement in Fig. 7(a) persists when the two-particle calculation is refined. At Γ and J = 47/49, the third GLC energy is 1.282683 in units of the bare spin-flip cost. Increasing the relative-coordinate cutoff from 7 to 10 changes it by less than 10⁻⁷. Doubling the momentum mesh from 128 to 256 along each axis changes it by less than 10⁻¹⁴. A short distance cutoff is unlikely to explain the difference.</p>
-<p>Figs. 6 and 7 rank finite Lanczos levels. A Green function identifies isolated poles, and a ranked level can lie in the continuum. At Γ the full list of poles does not converge. The paper gives orders 8 and 7 for the one- and two-particle Hamiltonians. GLC truncates both terms of the pair problem at 7. The order of the kinetic term within the published pair matrix needs confirmation. The two methods also use different transformations. Diagonalizing the truncated matrices can retain different higher powers. Comparing the authors’ matrices order by order would distinguish these possibilities. The origin remains open. The frequency plots additionally need the full spin probe and matched broadening.</p>    <a href="../data/DHF003-findings.json" download>Finding (JSON)</a>
+    <p>All three local Pauli weights agree at 100 couplings for each of seven truncation orders.</p>
+<p>The 8 × 8 momentum average gives the local response. The three-particle weight I₃ needs a three-particle observable. The frequency spectra require the full spin probe and matched broadening.</p>    <a href="../data/DHF003-findings.json" download>Finding (JSON)</a>
+  </section>
+  <section class="finding">
+    <h2>Fig. 7(a) · Γ · ungraded diagnostic, excluded from verification</h2>
+    <p>At strong coupling GLC gives higher energies. The first, second and third levels fall outside the plotted half-stroke at 13, 14 and 12 of 50 couplings. At J = 47/49 the third level is 1.282683 against 1.136554 in the figure, a difference of +0.146129. Even the highest level differs by +0.091495. The free upper edge stays within 0.000068 at all 50 couplings.</p>
+<p>The plots rank finite-box energies from highest to lowest at each J, as in the paper’s Lanczos calculation. GLC uses a relative-coordinate cutoff of 7 cells and a 48 × 48 mesh for the free edge. The shaded allowance and table decisions refer only to the drawing precision of ±0.01106. Section III gives order 8 for the single-particle Hamiltonian and 7 for the pair Hamiltonian. We assume order 7 for both hopping and interaction in the pair matrix and use the same hopping for the free edge. The paper does not settle the hopping order in either curve. The cause of the differences is open. Comparing the authors’ hopping and interaction matrices order by order would test the truncation and transformation conventions. A separate Green-function check seeks isolated poles. A finite-box rank can lie in the continuum. At the 39 discrepant positions the candidate energies change by less than 10⁻¹⁴ from 128 × 128 to 256 × 256, but only 25 are classified as antibound and 14 remain unresolved. No complete pole list converged at Γ. Of 147 nonzero-coupling ranks, 46 lack a candidate above the continuum and 32 have unresolved status. At J = 1 the third candidate shifts more than its distance from the edge. No pole replaces a finite-box level in the plots.</p>    <a href="../data/DHF003-findings.json" download>Finding (JSON)</a>
   </section>
   <nav class="pilot-nav" aria-label="Report sections">
     <a href="#code">Code</a>
-    <a href="#scope">Calculation scope (1)</a>
-<a href="#figures">Figures (6)</a>    <a href="#data">Download data</a>
+    <a href="#scope">Calculation scope (2)</a>
+<a href="#figures">Figures (6)</a><a href="#estimates">Numerical estimates</a>    <a href="#data">Download data</a>
   </nav>
   <section class="pilot-block" id="figures">
     <h2>Figure comparisons</h2>
@@ -771,11 +780,613 @@
   <figcaption>Fig. 4 · Two-particle weight I₂. Comparison allowance on the difference plot (±2 × 10⁻⁸).</figcaption>
 </figure>
   </section>
+  <section class="pilot-block" id="estimates">
+    <h2>Numerical estimates</h2>
+<figure class="paper-figure" id="figure-2102">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 175.846h5 M320 175.846h-5" stroke="currentColor"/>
+  <text x="51" y="180.646" class="ordinate">1.4</text>
+  <path d="M58 131.804h5 M320 131.804h-5" stroke="currentColor"/>
+  <text x="51" y="136.604" class="ordinate">1.6</text>
+  <path d="M58 87.763h5 M320 87.763h-5" stroke="currentColor"/>
+  <text x="51" y="92.563" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2102 2103 2104 2105 2106 2107 2108 2109 2110 2111 2112 2113 2114 2115 2116 2117 2118 2119 2120 2121 2122 2123 2124 2125 2126 2127 2128 2129 2130 2131 2132 2133 2134 2135 2136 2137 2138 2139 2140 2141 2142 2143 2144 2145 2146 2147 2148 2149 2150 2151" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.799 80.616,43.989 85.433,44.33 90.25,44.846 95.067,45.508 99.884,46.346 104.701,47.393 109.518,48.63 114.336,50.077 119.153,51.733 123.97,53.559 128.787,55.595 133.604,57.821 138.421,60.217 143.238,62.784 148.055,65.526 152.872,68.419 157.689,71.463 162.506,74.639 167.323,77.97 172.14,81.428 176.957,85.008 181.774,88.7 186.591,92.503 191.409,96.424 196.226,100.437 201.043,104.548 205.86,108.751 210.677,113.033 215.494,117.406 220.311,121.858 225.128,126.407 229.945,131.01 234.762,135.69 239.579,140.122 244.396,143.702 249.213,147.428 254.03,151.29 258.847,155.323 263.664,159.551 268.482,163.983 273.299,168.644 278.116,173.534 282.933,178.706 287.75,184.147 292.567,189.894 297.384,195.943 302.201,202.279 307.018,199.118 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 175.846h5 M320 175.846h-5" stroke="currentColor"/>
+  <text x="51" y="180.646" class="ordinate">1.4</text>
+  <path d="M58 131.804h5 M320 131.804h-5" stroke="currentColor"/>
+  <text x="51" y="136.604" class="ordinate">1.6</text>
+  <path d="M58 87.763h5 M320 87.763h-5" stroke="currentColor"/>
+  <text x="51" y="92.563" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2102 2103 2104 2105 2106 2107 2108 2109 2110 2111 2112 2113 2114 2115 2116 2117 2118 2119 2120 2121 2122 2123 2124 2125 2126 2127 2128 2129 2130 2131 2132 2133 2134 2135 2136 2137 2138 2139 2140 2141 2142 2143 2144 2145 2146 2147 2148 2149 2150 2151" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.826 80.616,44.06 85.433,44.432 90.25,44.954 95.067,45.636 99.884,46.488 104.701,47.521 109.518,48.743 114.336,50.16 119.153,51.778 123.97,53.597 128.787,55.613 133.604,57.821 138.421,60.212 143.238,62.778 148.055,65.509 152.872,68.398 157.689,71.437 162.506,74.616 167.323,77.929 172.14,81.367 176.957,84.921 181.774,88.584 186.591,92.347 191.409,96.201 196.226,100.137 201.043,104.146 205.86,108.217 210.677,112.341 215.494,116.507 220.311,120.702 225.128,124.915 229.945,129.13 234.762,133.334 239.579,137.509 244.396,141.637 249.213,145.125 254.03,148.559 258.847,152.399 263.664,156.705 268.482,160.771 273.299,164.091 278.116,167.156 282.933,169.916 287.75,172.319 292.567,174.302 297.384,175.795 302.201,176.713 307.018,176.959 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Energy / (2√3 h))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,115.447 75.799,115.447 80.616,115.447 85.433,115.447 90.25,115.447 95.067,115.447 99.884,115.447 104.701,115.447 109.518,115.447 114.336,115.447 119.153,115.447 123.97,115.447 128.787,115.447 133.604,115.447 138.421,115.447 143.238,115.447 148.055,115.447 152.872,115.447 157.689,115.447 162.506,115.447 167.323,115.447 172.14,115.447 176.957,115.447 181.774,115.447 186.591,115.447 191.409,115.447 196.226,115.447 201.043,115.447 205.86,115.447 210.677,115.447 215.494,115.447 220.311,115.447 225.128,115.447 229.945,115.447 234.762,115.447 239.579,115.447 244.396,115.447 249.213,115.447 254.03,115.447 258.847,115.447 263.664,115.447 268.482,115.447 273.299,115.447 278.116,115.447 282.933,115.447 287.75,115.447 292.567,115.447 297.384,115.447 302.201,115.447 307.018,115.447 307.018,130.553 302.201,130.553 297.384,130.553 292.567,130.553 287.75,130.553 282.933,130.553 278.116,130.553 273.299,130.553 268.482,130.553 263.664,130.553 258.847,130.553 254.03,130.553 249.213,130.553 244.396,130.553 239.579,130.553 234.762,130.553 229.945,130.553 225.128,130.553 220.311,130.553 215.494,130.553 210.677,130.553 205.86,130.553 201.043,130.553 196.226,130.553 191.409,130.553 186.591,130.553 181.774,130.553 176.957,130.553 172.14,130.553 167.323,130.553 162.506,130.553 157.689,130.553 152.872,130.553 148.055,130.553 143.238,130.553 138.421,130.553 133.604,130.553 128.787,130.553 123.97,130.553 119.153,130.553 114.336,130.553 109.518,130.553 104.701,130.553 99.884,130.553 95.067,130.553 90.25,130.553 85.433,130.553 80.616,130.553 75.799,130.553 70.982,130.553 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,115.447 75.799,115.447 80.616,115.447 85.433,115.447 90.25,115.447 95.067,115.447 99.884,115.447 104.701,115.447 109.518,115.447 114.336,115.447 119.153,115.447 123.97,115.447 128.787,115.447 133.604,115.447 138.421,115.447 143.238,115.447 148.055,115.447 152.872,115.447 157.689,115.447 162.506,115.447 167.323,115.447 172.14,115.447 176.957,115.447 181.774,115.447 186.591,115.447 191.409,115.447 196.226,115.447 201.043,115.447 205.86,115.447 210.677,115.447 215.494,115.447 220.311,115.447 225.128,115.447 229.945,115.447 234.762,115.447 239.579,115.447 244.396,115.447 249.213,115.447 254.03,115.447 258.847,115.447 263.664,115.447 268.482,115.447 273.299,115.447 278.116,115.447 282.933,115.447 287.75,115.447 292.567,115.447 297.384,115.447 302.201,115.447 307.018,115.447 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,130.553 75.799,130.553 80.616,130.553 85.433,130.553 90.25,130.553 95.067,130.553 99.884,130.553 104.701,130.553 109.518,130.553 114.336,130.553 119.153,130.553 123.97,130.553 128.787,130.553 133.604,130.553 138.421,130.553 143.238,130.553 148.055,130.553 152.872,130.553 157.689,130.553 162.506,130.553 167.323,130.553 172.14,130.553 176.957,130.553 181.774,130.553 186.591,130.553 191.409,130.553 196.226,130.553 201.043,130.553 205.86,130.553 210.677,130.553 215.494,130.553 220.311,130.553 225.128,130.553 229.945,130.553 234.762,130.553 239.579,130.553 244.396,130.553 249.213,130.553 254.03,130.553 258.847,130.553 263.664,130.553 268.482,130.553 273.299,130.553 278.116,130.553 282.933,130.553 287.75,130.553 292.567,130.553 297.384,130.553 302.201,130.553 307.018,130.553 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 191.286h5 M320 191.286h-5" stroke="currentColor"/>
+  <text x="51" y="196.086" class="ordinate">−0.1</text>
+  <path d="M58 157.143h5 M320 157.143h-5" stroke="currentColor"/>
+  <text x="51" y="161.943" class="ordinate">−0.05</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 88.857h5 M320 88.857h-5" stroke="currentColor"/>
+  <text x="51" y="93.657" class="ordinate">0.05</text>
+  <path d="M58 54.714h5 M320 54.714h-5" stroke="currentColor"/>
+  <text x="51" y="59.514" class="ordinate">0.1</text>
+  <text x="189" y="254" class="abscissa">J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2102 2103 2104 2105 2106 2107 2108 2109 2110 2111 2112 2113 2114 2115 2116 2117 2118 2119 2120 2121 2122 2123 2124 2125 2126 2127 2128 2129 2130 2131 2132 2133 2134 2135 2136 2137 2138 2139 2140 2141 2142 2143 2144 2145 2146 2147 2148 2149 2150 2151" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,123.0 75.799,123.085 80.616,123.221 85.433,123.319 90.25,123.336 95.067,123.396 99.884,123.441 104.701,123.396 109.518,123.348 114.336,123.259 119.153,123.141 123.97,123.117 128.787,123.056 133.604,122.999 138.421,122.983 143.238,122.981 148.055,122.949 152.872,122.937 157.689,122.919 162.506,122.931 167.323,122.873 172.14,122.81 176.957,122.731 181.774,122.641 186.591,122.514 191.409,122.307 196.226,122.068 201.043,121.752 205.86,121.344 210.677,120.857 215.494,120.212 220.311,119.417 225.128,118.373 229.945,117.172 234.762,115.693 239.579,114.896 244.396,116.598 249.213,115.859 254.03,114.531 258.847,113.934 263.664,114.175 268.482,113.041 273.299,108.883 278.116,103.222 282.933,95.743 287.75,86.325 292.567,74.653 297.384,60.522 302.201,43.721 307.018,54.284 " stroke-linejoin="round" />
+  </g>
+  <path aria-label="13 outside allowance" d="M239.579,114.896m-2,-2l4,4m-4,0l4,-4M254.03,114.531m-2,-2l4,4m-4,0l4,-4M258.847,113.934m-2,-2l4,4m-4,0l4,-4M263.664,114.175m-2,-2l4,4m-4,0l4,-4M268.482,113.041m-2,-2l4,4m-4,0l4,-4M273.299,108.883m-2,-2l4,4m-4,0l4,-4M278.116,103.222m-2,-2l4,4m-4,0l4,-4M282.933,95.743m-2,-2l4,4m-4,0l4,-4M287.75,86.325m-2,-2l4,4m-4,0l4,-4M292.567,74.653m-2,-2l4,4m-4,0l4,-4M297.384,60.522m-2,-2l4,4m-4,0l4,-4M302.201,43.721m-2,-2l4,4m-4,0l4,-4M307.018,54.284m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <figcaption>Fig. 7(a) · Γ · Highest level · Ungraded diagnostic, excluded from verification, Energy / (2√3 h). Comparison allowance on the difference plot (±0.01106). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-2152">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 173.311h5 M320 173.311h-5" stroke="currentColor"/>
+  <text x="51" y="178.111" class="ordinate">1.4</text>
+  <path d="M58 130.114h5 M320 130.114h-5" stroke="currentColor"/>
+  <text x="51" y="134.914" class="ordinate">1.6</text>
+  <path d="M58 86.917h5 M320 86.917h-5" stroke="currentColor"/>
+  <text x="51" y="91.717" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2152 2153 2154 2155 2156 2157 2158 2159 2160 2161 2162 2163 2164 2165 2166 2167 2168 2169 2170 2171 2172 2173 2174 2175 2176 2177 2178 2179 2180 2181 2182 2183 2184 2185 2186 2187 2188 2189 2190 2191 2192 2193 2194 2195 2196 2197 2198 2199 2200 2201" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.816 80.616,44.022 85.433,44.375 90.25,44.877 95.067,45.569 99.884,46.41 104.701,47.456 109.518,48.684 114.336,50.16 119.153,51.875 123.97,53.834 128.787,56.093 133.604,58.63 138.421,61.486 143.238,64.658 148.055,68.184 152.872,72.067 157.689,76.319 162.506,80.948 167.323,85.969 172.14,91.4 176.957,97.238 181.774,101.212 186.591,104.217 191.409,107.183 196.226,110.136 201.043,113.083 205.86,116.049 210.677,119.054 215.494,122.092 220.311,125.174 225.128,128.326 229.945,131.556 234.762,134.857 239.579,138.592 244.396,143.331 249.213,147.21 254.03,151.543 258.847,156.506 263.664,162.195 268.482,168.038 273.299,173.168 278.116,178.337 282.933,183.525 287.75,188.674 292.567,193.676 297.384,198.19 302.201,200.97 307.018,202.279 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 173.311h5 M320 173.311h-5" stroke="currentColor"/>
+  <text x="51" y="178.111" class="ordinate">1.4</text>
+  <path d="M58 130.114h5 M320 130.114h-5" stroke="currentColor"/>
+  <text x="51" y="134.914" class="ordinate">1.6</text>
+  <path d="M58 86.917h5 M320 86.917h-5" stroke="currentColor"/>
+  <text x="51" y="91.717" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2152 2153 2154 2155 2156 2157 2158 2159 2160 2161 2162 2163 2164 2165 2166 2167 2168 2169 2170 2171 2172 2173 2174 2175 2176 2177 2178 2179 2180 2181 2182 2183 2184 2185 2186 2187 2188 2189 2190 2191 2192 2193 2194 2195 2196 2197 2198 2199 2200 2201" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.927 80.616,44.261 85.433,44.733 90.25,45.355 95.067,46.139 99.884,47.096 104.701,48.24 109.518,49.584 114.336,51.141 119.153,52.926 123.97,54.956 128.787,57.248 133.604,59.819 138.421,62.689 143.238,65.876 148.055,69.4 152.872,73.276 157.689,77.518 162.506,82.14 167.323,87.151 172.14,92.558 176.957,98.075 181.774,101.2 186.591,104.192 191.409,107.143 196.226,110.081 201.043,113.021 205.86,115.975 210.677,118.955 215.494,121.967 220.311,125.023 225.128,128.132 229.945,131.302 234.762,134.544 239.579,137.399 244.396,140.149 249.213,143.741 254.03,147.637 258.847,151.418 263.664,155.058 268.482,159.267 273.299,164.236 278.116,168.528 282.933,172.946 287.75,177.473 292.567,182.072 297.384,186.682 302.201,191.195 307.018,195.389 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Energy / (2√3 h))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,106.677 75.799,106.677 80.616,106.677 85.433,106.677 90.25,106.677 95.067,106.677 99.884,106.677 104.701,106.677 109.518,106.677 114.336,106.677 119.153,106.677 123.97,106.677 128.787,106.677 133.604,106.677 138.421,106.677 143.238,106.677 148.055,106.677 152.872,106.677 157.689,106.677 162.506,106.677 167.323,106.677 172.14,106.677 176.957,106.677 181.774,106.677 186.591,106.677 191.409,106.677 196.226,106.677 201.043,106.677 205.86,106.677 210.677,106.677 215.494,106.677 220.311,106.677 225.128,106.677 229.945,106.677 234.762,106.677 239.579,106.677 244.396,106.677 249.213,106.677 254.03,106.677 258.847,106.677 263.664,106.677 268.482,106.677 273.299,106.677 278.116,106.677 282.933,106.677 287.75,106.677 292.567,106.677 297.384,106.677 302.201,106.677 307.018,106.677 307.018,139.323 302.201,139.323 297.384,139.323 292.567,139.323 287.75,139.323 282.933,139.323 278.116,139.323 273.299,139.323 268.482,139.323 263.664,139.323 258.847,139.323 254.03,139.323 249.213,139.323 244.396,139.323 239.579,139.323 234.762,139.323 229.945,139.323 225.128,139.323 220.311,139.323 215.494,139.323 210.677,139.323 205.86,139.323 201.043,139.323 196.226,139.323 191.409,139.323 186.591,139.323 181.774,139.323 176.957,139.323 172.14,139.323 167.323,139.323 162.506,139.323 157.689,139.323 152.872,139.323 148.055,139.323 143.238,139.323 138.421,139.323 133.604,139.323 128.787,139.323 123.97,139.323 119.153,139.323 114.336,139.323 109.518,139.323 104.701,139.323 99.884,139.323 95.067,139.323 90.25,139.323 85.433,139.323 80.616,139.323 75.799,139.323 70.982,139.323 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,106.677 75.799,106.677 80.616,106.677 85.433,106.677 90.25,106.677 95.067,106.677 99.884,106.677 104.701,106.677 109.518,106.677 114.336,106.677 119.153,106.677 123.97,106.677 128.787,106.677 133.604,106.677 138.421,106.677 143.238,106.677 148.055,106.677 152.872,106.677 157.689,106.677 162.506,106.677 167.323,106.677 172.14,106.677 176.957,106.677 181.774,106.677 186.591,106.677 191.409,106.677 196.226,106.677 201.043,106.677 205.86,106.677 210.677,106.677 215.494,106.677 220.311,106.677 225.128,106.677 229.945,106.677 234.762,106.677 239.579,106.677 244.396,106.677 249.213,106.677 254.03,106.677 258.847,106.677 263.664,106.677 268.482,106.677 273.299,106.677 278.116,106.677 282.933,106.677 287.75,106.677 292.567,106.677 297.384,106.677 302.201,106.677 307.018,106.677 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,139.323 75.799,139.323 80.616,139.323 85.433,139.323 90.25,139.323 95.067,139.323 99.884,139.323 104.701,139.323 109.518,139.323 114.336,139.323 119.153,139.323 123.97,139.323 128.787,139.323 133.604,139.323 138.421,139.323 143.238,139.323 148.055,139.323 152.872,139.323 157.689,139.323 162.506,139.323 167.323,139.323 172.14,139.323 176.957,139.323 181.774,139.323 186.591,139.323 191.409,139.323 196.226,139.323 201.043,139.323 205.86,139.323 210.677,139.323 215.494,139.323 220.311,139.323 225.128,139.323 229.945,139.323 234.762,139.323 239.579,139.323 244.396,139.323 249.213,139.323 254.03,139.323 258.847,139.323 263.664,139.323 268.482,139.323 273.299,139.323 278.116,139.323 282.933,139.323 287.75,139.323 292.567,139.323 297.384,139.323 302.201,139.323 307.018,139.323 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 196.784h5 M320 196.784h-5" stroke="currentColor"/>
+  <text x="51" y="201.584" class="ordinate">−0.05</text>
+  <path d="M58 159.892h5 M320 159.892h-5" stroke="currentColor"/>
+  <text x="51" y="164.692" class="ordinate">−0.025</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 86.108h5 M320 86.108h-5" stroke="currentColor"/>
+  <text x="51" y="90.908" class="ordinate">0.025</text>
+  <path d="M58 49.216h5 M320 49.216h-5" stroke="currentColor"/>
+  <text x="51" y="54.016" class="ordinate">0.05</text>
+  <text x="189" y="254" class="abscissa">J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2152 2153 2154 2155 2156 2157 2158 2159 2160 2161 2162 2163 2164 2165 2166 2167 2168 2169 2170 2171 2172 2173 2174 2175 2176 2177 2178 2179 2180 2181 2182 2183 2184 2185 2186 2187 2188 2189 2190 2191 2192 2193 2194 2195 2196 2197 2198 2199 2200 2201" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,123.0 75.799,123.756 80.616,124.634 85.433,125.447 90.25,126.271 95.067,126.891 99.884,127.687 104.701,128.354 109.518,129.146 114.336,129.7 119.153,130.184 123.97,130.671 128.787,130.887 133.604,131.123 138.421,131.214 143.238,131.322 148.055,131.31 152.872,131.256 157.689,131.194 162.506,131.143 167.323,131.076 172.14,130.912 176.957,128.719 181.774,122.916 186.591,122.83 191.409,122.724 196.226,122.624 201.043,122.576 205.86,122.495 210.677,122.319 215.494,122.146 220.311,121.974 225.128,121.669 229.945,121.265 234.762,120.862 239.579,114.849 244.396,101.262 249.213,99.303 254.03,96.312 258.847,88.238 263.664,74.236 268.482,63.078 273.299,61.974 278.116,55.979 282.933,50.724 287.75,46.469 292.567,43.721 297.384,44.375 302.201,56.208 307.018,75.926 " stroke-linejoin="round" />
+  </g>
+  <path aria-label="14 outside allowance" d="M244.396,101.262m-2,-2l4,4m-4,0l4,-4M249.213,99.303m-2,-2l4,4m-4,0l4,-4M254.03,96.312m-2,-2l4,4m-4,0l4,-4M258.847,88.238m-2,-2l4,4m-4,0l4,-4M263.664,74.236m-2,-2l4,4m-4,0l4,-4M268.482,63.078m-2,-2l4,4m-4,0l4,-4M273.299,61.974m-2,-2l4,4m-4,0l4,-4M278.116,55.979m-2,-2l4,4m-4,0l4,-4M282.933,50.724m-2,-2l4,4m-4,0l4,-4M287.75,46.469m-2,-2l4,4m-4,0l4,-4M292.567,43.721m-2,-2l4,4m-4,0l4,-4M297.384,44.375m-2,-2l4,4m-4,0l4,-4M302.201,56.208m-2,-2l4,4m-4,0l4,-4M307.018,75.926m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <figcaption>Fig. 7(a) · Γ · Second level · Ungraded diagnostic, excluded from verification, Energy / (2√3 h). Comparison allowance on the difference plot (±0.01106). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-2202">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 190.628h5 M320 190.628h-5" stroke="currentColor"/>
+  <text x="51" y="195.428" class="ordinate">1.2</text>
+  <path d="M58 153.901h5 M320 153.901h-5" stroke="currentColor"/>
+  <text x="51" y="158.701" class="ordinate">1.4</text>
+  <path d="M58 117.175h5 M320 117.175h-5" stroke="currentColor"/>
+  <text x="51" y="121.975" class="ordinate">1.6</text>
+  <path d="M58 80.448h5 M320 80.448h-5" stroke="currentColor"/>
+  <text x="51" y="85.248" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2202 2203 2204 2205 2206 2207 2208 2209 2210 2211 2212 2213 2214 2215 2216 2217 2218 2219 2220 2221 2222 2223 2224 2225 2226 2227 2228 2229 2230 2231 2232 2233 2234 2235 2236 2237 2238 2239 2240 2241 2242 2243 2244 2245 2246 2247 2248 2249 2250 2251" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.802 80.616,43.977 85.433,44.277 90.25,44.72 95.067,45.293 99.884,46.024 104.701,46.909 109.518,47.989 114.336,49.244 119.153,50.719 123.97,52.416 128.787,54.338 133.604,56.511 138.421,58.935 143.238,61.648 148.055,64.662 152.872,67.964 157.689,71.583 162.506,75.531 167.323,79.799 172.14,84.417 176.957,89.381 181.774,94.539 186.591,100.188 191.409,104.311 196.226,106.423 201.043,108.454 205.86,110.436 210.677,112.385 215.494,114.355 220.311,116.353 225.128,118.417 229.945,120.622 234.762,122.986 239.579,125.573 244.396,128.461 249.213,132.506 254.03,136.645 258.847,140.848 263.664,145.101 268.482,150.003 273.299,156.368 278.116,163.65 282.933,171.915 287.75,181.196 292.567,191.443 297.384,202.279 302.201,192.381 307.018,179.64 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 190.628h5 M320 190.628h-5" stroke="currentColor"/>
+  <text x="51" y="195.428" class="ordinate">1.2</text>
+  <path d="M58 153.901h5 M320 153.901h-5" stroke="currentColor"/>
+  <text x="51" y="158.701" class="ordinate">1.4</text>
+  <path d="M58 117.175h5 M320 117.175h-5" stroke="currentColor"/>
+  <text x="51" y="121.975" class="ordinate">1.6</text>
+  <path d="M58 80.448h5 M320 80.448h-5" stroke="currentColor"/>
+  <text x="51" y="85.248" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2202 2203 2204 2205 2206 2207 2208 2209 2210 2211 2212 2213 2214 2215 2216 2217 2218 2219 2220 2221 2222 2223 2224 2225 2226 2227 2228 2229 2230 2231 2232 2233 2234 2235 2236 2237 2238 2239 2240 2241 2242 2243 2244 2245 2246 2247 2248 2249 2250 2251" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.953 80.616,44.294 85.433,44.755 90.25,45.344 95.067,46.073 99.884,46.952 104.701,47.992 109.518,49.206 114.336,50.606 119.153,52.163 123.97,53.923 128.787,55.906 133.604,58.127 138.421,60.603 143.238,63.349 148.055,66.378 152.872,69.703 157.689,73.334 162.506,77.282 167.323,81.553 172.14,86.14 176.957,90.19 181.774,95.466 186.591,101.087 191.409,104.132 196.226,106.188 201.043,108.143 205.86,110.026 210.677,111.858 215.494,113.665 220.311,115.473 225.128,117.311 229.945,119.214 234.762,121.219 239.579,123.767 244.396,126.671 249.213,129.662 254.03,132.749 258.847,135.939 263.664,139.239 268.482,142.654 273.299,146.451 278.116,151.426 282.933,156.881 287.75,162.775 292.567,169.018 297.384,175.445 302.201,181.776 307.018,180.975 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Energy / (2√3 h))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,116.999 75.799,116.999 80.616,116.999 85.433,116.999 90.25,116.999 95.067,116.999 99.884,116.999 104.701,116.999 109.518,116.999 114.336,116.999 119.153,116.999 123.97,116.999 128.787,116.999 133.604,116.999 138.421,116.999 143.238,116.999 148.055,116.999 152.872,116.999 157.689,116.999 162.506,116.999 167.323,116.999 172.14,116.999 176.957,116.999 181.774,116.999 186.591,116.999 191.409,116.999 196.226,116.999 201.043,116.999 205.86,116.999 210.677,116.999 215.494,116.999 220.311,116.999 225.128,116.999 229.945,116.999 234.762,116.999 239.579,116.999 244.396,116.999 249.213,116.999 254.03,116.999 258.847,116.999 263.664,116.999 268.482,116.999 273.299,116.999 278.116,116.999 282.933,116.999 287.75,116.999 292.567,116.999 297.384,116.999 302.201,116.999 307.018,116.999 307.018,129.001 302.201,129.001 297.384,129.001 292.567,129.001 287.75,129.001 282.933,129.001 278.116,129.001 273.299,129.001 268.482,129.001 263.664,129.001 258.847,129.001 254.03,129.001 249.213,129.001 244.396,129.001 239.579,129.001 234.762,129.001 229.945,129.001 225.128,129.001 220.311,129.001 215.494,129.001 210.677,129.001 205.86,129.001 201.043,129.001 196.226,129.001 191.409,129.001 186.591,129.001 181.774,129.001 176.957,129.001 172.14,129.001 167.323,129.001 162.506,129.001 157.689,129.001 152.872,129.001 148.055,129.001 143.238,129.001 138.421,129.001 133.604,129.001 128.787,129.001 123.97,129.001 119.153,129.001 114.336,129.001 109.518,129.001 104.701,129.001 99.884,129.001 95.067,129.001 90.25,129.001 85.433,129.001 80.616,129.001 75.799,129.001 70.982,129.001 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,116.999 75.799,116.999 80.616,116.999 85.433,116.999 90.25,116.999 95.067,116.999 99.884,116.999 104.701,116.999 109.518,116.999 114.336,116.999 119.153,116.999 123.97,116.999 128.787,116.999 133.604,116.999 138.421,116.999 143.238,116.999 148.055,116.999 152.872,116.999 157.689,116.999 162.506,116.999 167.323,116.999 172.14,116.999 176.957,116.999 181.774,116.999 186.591,116.999 191.409,116.999 196.226,116.999 201.043,116.999 205.86,116.999 210.677,116.999 215.494,116.999 220.311,116.999 225.128,116.999 229.945,116.999 234.762,116.999 239.579,116.999 244.396,116.999 249.213,116.999 254.03,116.999 258.847,116.999 263.664,116.999 268.482,116.999 273.299,116.999 278.116,116.999 282.933,116.999 287.75,116.999 292.567,116.999 297.384,116.999 302.201,116.999 307.018,116.999 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,129.001 75.799,129.001 80.616,129.001 85.433,129.001 90.25,129.001 95.067,129.001 99.884,129.001 104.701,129.001 109.518,129.001 114.336,129.001 119.153,129.001 123.97,129.001 128.787,129.001 133.604,129.001 138.421,129.001 143.238,129.001 148.055,129.001 152.872,129.001 157.689,129.001 162.506,129.001 167.323,129.001 172.14,129.001 176.957,129.001 181.774,129.001 186.591,129.001 191.409,129.001 196.226,129.001 201.043,129.001 205.86,129.001 210.677,129.001 215.494,129.001 220.311,129.001 225.128,129.001 229.945,129.001 234.762,129.001 239.579,129.001 244.396,129.001 249.213,129.001 254.03,129.001 258.847,129.001 263.664,129.001 268.482,129.001 273.299,129.001 278.116,129.001 282.933,129.001 287.75,129.001 292.567,129.001 297.384,129.001 302.201,129.001 307.018,129.001 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 177.253h5 M320 177.253h-5" stroke="currentColor"/>
+  <text x="51" y="182.053" class="ordinate">−0.1</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 68.747h5 M320 68.747h-5" stroke="currentColor"/>
+  <text x="51" y="73.547" class="ordinate">0.1</text>
+  <text x="189" y="254" class="abscissa">J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2202 2203 2204 2205 2206 2207 2208 2209 2210 2211 2212 2213 2214 2215 2216 2217 2218 2219 2220 2221 2222 2223 2224 2225 2226 2227 2228 2229 2230 2231 2232 2233 2234 2235 2236 2237 2238 2239 2240 2241 2242 2243 2244 2245 2246 2247 2248 2249 2250 2251" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,123.0 75.799,123.445 80.616,123.939 85.433,124.412 90.25,124.845 95.067,125.306 99.884,125.743 104.701,126.2 109.518,126.595 114.336,127.024 119.153,127.266 123.97,127.451 128.787,127.633 133.604,127.776 138.421,127.927 143.238,128.023 148.055,128.069 152.872,128.136 157.689,128.174 162.506,128.175 167.323,128.182 172.14,128.089 176.957,125.393 181.774,125.74 186.591,125.656 191.409,122.471 196.226,122.305 201.043,122.083 205.86,121.789 210.677,121.444 215.494,120.962 220.311,120.398 225.128,119.734 229.945,118.841 234.762,117.781 239.579,117.663 244.396,117.712 249.213,114.598 254.03,111.489 258.847,108.494 263.664,105.68 268.482,101.287 273.299,93.702 278.116,86.884 282.933,78.582 287.75,68.578 292.567,56.747 297.384,43.721 302.201,91.668 307.018,126.943 " stroke-linejoin="round" />
+  </g>
+  <path aria-label="12 outside allowance" d="M249.213,114.598m-2,-2l4,4m-4,0l4,-4M254.03,111.489m-2,-2l4,4m-4,0l4,-4M258.847,108.494m-2,-2l4,4m-4,0l4,-4M263.664,105.68m-2,-2l4,4m-4,0l4,-4M268.482,101.287m-2,-2l4,4m-4,0l4,-4M273.299,93.702m-2,-2l4,4m-4,0l4,-4M278.116,86.884m-2,-2l4,4m-4,0l4,-4M282.933,78.582m-2,-2l4,4m-4,0l4,-4M287.75,68.578m-2,-2l4,4m-4,0l4,-4M292.567,56.747m-2,-2l4,4m-4,0l4,-4M297.384,43.721m-2,-2l4,4m-4,0l4,-4M302.201,91.668m-2,-2l4,4m-4,0l4,-4" fill="none" stroke="#ba1523" stroke-width="1.5"/>
+</svg>
+</div>
+  <figcaption>Fig. 7(a) · Γ · Third level · Ungraded diagnostic, excluded from verification, Energy / (2√3 h). Comparison allowance on the difference plot (±0.01106). Red crosses mark points outside the allowance.</figcaption>
+</figure>
+<figure class="paper-figure" id="figure-2252">
+  <div class="paper-panels" style="--panels:3"><svg viewBox="-20 0 354 265" role="img" aria-label="Paper against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(a) Paper</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 210.498h5 M320 210.498h-5" stroke="currentColor"/>
+  <text x="51" y="215.298" class="ordinate">1</text>
+  <path d="M58 177.142h5 M320 177.142h-5" stroke="currentColor"/>
+  <text x="51" y="181.942" class="ordinate">1.2</text>
+  <path d="M58 143.787h5 M320 143.787h-5" stroke="currentColor"/>
+  <text x="51" y="148.587" class="ordinate">1.4</text>
+  <path d="M58 110.432h5 M320 110.432h-5" stroke="currentColor"/>
+  <text x="51" y="115.232" class="ordinate">1.6</text>
+  <path d="M58 77.076h5 M320 77.076h-5" stroke="currentColor"/>
+  <text x="51" y="81.876" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2252 2253 2254 2255 2256 2257 2258 2259 2260 2261 2262 2263 2264 2265 2266 2267 2268 2269 2270 2271 2272 2273 2274 2275 2276 2277 2278 2279 2280 2281 2282 2283 2284 2285 2286 2287 2288 2289 2290 2291 2292 2293 2294 2295 2296 2297 2298 2299 2300 2301" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.78 80.616,43.924 85.433,44.182 90.25,44.558 95.067,45.063 99.884,45.709 104.701,46.502 109.518,47.468 114.336,48.605 119.153,49.932 123.97,51.445 128.787,53.19 133.604,55.148 138.421,57.354 143.238,59.803 148.055,62.526 152.872,65.521 157.689,68.808 162.506,72.382 167.323,76.27 172.14,80.464 176.957,84.96 181.774,89.789 186.591,94.931 191.409,100.364 196.226,106.097 201.043,112.12 205.86,118.387 210.677,124.902 215.494,131.6 220.311,138.461 225.128,145.422 229.945,152.423 234.762,159.398 239.579,166.27 244.396,172.914 249.213,179.251 254.03,185.131 258.847,190.435 263.664,194.987 268.482,198.616 273.299,201.125 278.116,202.279 282.933,201.844 287.75,199.539 292.567,195.075 297.384,188.1 302.201,178.288 307.018,165.219 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="GLC against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">Energy / (2√3 h)</text>
+  <text x="189" y="18" class="panel-title">(b) GLC</text>
+  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 210.498h5 M320 210.498h-5" stroke="currentColor"/>
+  <text x="51" y="215.298" class="ordinate">1</text>
+  <path d="M58 177.142h5 M320 177.142h-5" stroke="currentColor"/>
+  <text x="51" y="181.942" class="ordinate">1.2</text>
+  <path d="M58 143.787h5 M320 143.787h-5" stroke="currentColor"/>
+  <text x="51" y="148.587" class="ordinate">1.4</text>
+  <path d="M58 110.432h5 M320 110.432h-5" stroke="currentColor"/>
+  <text x="51" y="115.232" class="ordinate">1.6</text>
+  <path d="M58 77.076h5 M320 77.076h-5" stroke="currentColor"/>
+  <text x="51" y="81.876" class="ordinate">1.8</text>
+  <path d="M58 43.721h5 M320 43.721h-5" stroke="currentColor"/>
+  <text x="51" y="48.521" class="ordinate">2</text>
+  <text x="189" y="254" class="abscissa">J</text>
+  <g data-lines="2252 2253 2254 2255 2256 2257 2258 2259 2260 2261 2262 2263 2264 2265 2266 2267 2268 2269 2270 2271 2272 2273 2274 2275 2276 2277 2278 2279 2280 2281 2282 2283 2284 2285 2286 2287 2288 2289 2290 2291 2292 2293 2294 2295 2296 2297 2298 2299 2300 2301" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,43.721 75.799,43.768 80.616,43.917 85.433,44.175 90.25,44.553 95.067,45.06 99.884,45.707 104.701,46.505 109.518,47.465 114.336,48.601 119.153,49.924 123.97,51.447 128.787,53.183 133.604,55.146 138.421,57.348 143.238,59.802 148.055,62.521 152.872,65.517 157.689,68.799 162.506,72.378 167.323,76.262 172.14,80.456 176.957,84.963 181.774,89.786 186.591,94.921 191.409,100.362 196.226,106.099 201.043,112.116 205.86,118.392 210.677,124.899 215.494,131.603 220.311,138.462 225.128,145.424 229.945,152.427 234.762,159.401 239.579,166.262 244.396,172.914 249.213,179.247 254.03,185.135 258.847,190.436 263.664,194.99 268.482,198.619 273.299,201.123 278.116,202.278 282.933,201.84 287.75,199.536 292.567,195.067 297.384,188.103 302.201,178.284 307.018,165.216 " stroke-linejoin="round" />
+  </g>
+</svg>
+<svg viewBox="-20 0 354 265" role="img" aria-label="Difference against J">
+  <text transform="translate(-5,123) rotate(-90)" class="abscissa">δ(Energy / (2√3 h))</text>
+  <text x="189" y="18" class="panel-title">(c) Difference</text>
+  <polygon points="70.982,43.721 75.799,43.721 80.616,43.721 85.433,43.721 90.25,43.721 95.067,43.721 99.884,43.721 104.701,43.721 109.518,43.721 114.336,43.721 119.153,43.721 123.97,43.721 128.787,43.721 133.604,43.721 138.421,43.721 143.238,43.721 148.055,43.721 152.872,43.721 157.689,43.721 162.506,43.721 167.323,43.721 172.14,43.721 176.957,43.721 181.774,43.721 186.591,43.721 191.409,43.721 196.226,43.721 201.043,43.721 205.86,43.721 210.677,43.721 215.494,43.721 220.311,43.721 225.128,43.721 229.945,43.721 234.762,43.721 239.579,43.721 244.396,43.721 249.213,43.721 254.03,43.721 258.847,43.721 263.664,43.721 268.482,43.721 273.299,43.721 278.116,43.721 282.933,43.721 287.75,43.721 292.567,43.721 297.384,43.721 302.201,43.721 307.018,43.721 307.018,202.279 302.201,202.279 297.384,202.279 292.567,202.279 287.75,202.279 282.933,202.279 278.116,202.279 273.299,202.279 268.482,202.279 263.664,202.279 258.847,202.279 254.03,202.279 249.213,202.279 244.396,202.279 239.579,202.279 234.762,202.279 229.945,202.279 225.128,202.279 220.311,202.279 215.494,202.279 210.677,202.279 205.86,202.279 201.043,202.279 196.226,202.279 191.409,202.279 186.591,202.279 181.774,202.279 176.957,202.279 172.14,202.279 167.323,202.279 162.506,202.279 157.689,202.279 152.872,202.279 148.055,202.279 143.238,202.279 138.421,202.279 133.604,202.279 128.787,202.279 123.97,202.279 119.153,202.279 114.336,202.279 109.518,202.279 104.701,202.279 99.884,202.279 95.067,202.279 90.25,202.279 85.433,202.279 80.616,202.279 75.799,202.279 70.982,202.279 "
+    fill="#d9e3eb" fill-opacity="0.83"/>
+<path d="M70.982,43.721 75.799,43.721 80.616,43.721 85.433,43.721 90.25,43.721 95.067,43.721 99.884,43.721 104.701,43.721 109.518,43.721 114.336,43.721 119.153,43.721 123.97,43.721 128.787,43.721 133.604,43.721 138.421,43.721 143.238,43.721 148.055,43.721 152.872,43.721 157.689,43.721 162.506,43.721 167.323,43.721 172.14,43.721 176.957,43.721 181.774,43.721 186.591,43.721 191.409,43.721 196.226,43.721 201.043,43.721 205.86,43.721 210.677,43.721 215.494,43.721 220.311,43.721 225.128,43.721 229.945,43.721 234.762,43.721 239.579,43.721 244.396,43.721 249.213,43.721 254.03,43.721 258.847,43.721 263.664,43.721 268.482,43.721 273.299,43.721 278.116,43.721 282.933,43.721 287.75,43.721 292.567,43.721 297.384,43.721 302.201,43.721 307.018,43.721 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/><path d="M70.982,202.279 75.799,202.279 80.616,202.279 85.433,202.279 90.25,202.279 95.067,202.279 99.884,202.279 104.701,202.279 109.518,202.279 114.336,202.279 119.153,202.279 123.97,202.279 128.787,202.279 133.604,202.279 138.421,202.279 143.238,202.279 148.055,202.279 152.872,202.279 157.689,202.279 162.506,202.279 167.323,202.279 172.14,202.279 176.957,202.279 181.774,202.279 186.591,202.279 191.409,202.279 196.226,202.279 201.043,202.279 205.86,202.279 210.677,202.279 215.494,202.279 220.311,202.279 225.128,202.279 229.945,202.279 234.762,202.279 239.579,202.279 244.396,202.279 249.213,202.279 254.03,202.279 258.847,202.279 263.664,202.279 268.482,202.279 273.299,202.279 278.116,202.279 282.933,202.279 287.75,202.279 292.567,202.279 297.384,202.279 302.201,202.279 307.018,202.279 " fill="none"
+    stroke="#687886" stroke-width="0.85" stroke-opacity=".85"/>  <rect x="58" y="35" width="262" height="176" fill="none" stroke="currentColor"/>
+  <path d="M70.982 35v5 M70.982 211v-5" stroke="currentColor"/>
+  <text x="70.982" y="229">0</text>
+  <path d="M129.991 35v5 M129.991 211v-5" stroke="currentColor"/>
+  <text x="129.991" y="229">0.25</text>
+  <path d="M189.0 35v5 M189.0 211v-5" stroke="currentColor"/>
+  <text x="189.0" y="229">0.5</text>
+  <path d="M248.009 35v5 M248.009 211v-5" stroke="currentColor"/>
+  <text x="248.009" y="229">0.75</text>
+  <path d="M307.018 35v5 M307.018 211v-5" stroke="currentColor"/>
+  <text x="307.018" y="229">1</text>
+  <path d="M58 194.671h5 M320 194.671h-5" stroke="currentColor"/>
+  <text x="51" y="199.471" class="ordinate">−0.01</text>
+  <path d="M58 158.836h5 M320 158.836h-5" stroke="currentColor"/>
+  <text x="51" y="163.636" class="ordinate">−0.005</text>
+  <path d="M58 123.0h5 M320 123.0h-5" stroke="currentColor"/>
+  <text x="51" y="127.8" class="ordinate">0</text>
+  <path d="M58 87.164h5 M320 87.164h-5" stroke="currentColor"/>
+  <text x="51" y="91.964" class="ordinate">0.005</text>
+  <path d="M58 51.329h5 M320 51.329h-5" stroke="currentColor"/>
+  <text x="51" y="56.129" class="ordinate">0.01</text>
+  <text x="189" y="254" class="abscissa">J</text>
+<path d="M58 123H320" stroke="#777" stroke-width="0.8" stroke-dasharray="4 4"/>  <g data-lines="2252 2253 2254 2255 2256 2257 2258 2259 2260 2261 2262 2263 2264 2265 2266 2267 2268 2269 2270 2271 2272 2273 2274 2275 2276 2277 2278 2279 2280 2281 2282 2283 2284 2285 2286 2287 2288 2289 2290 2291 2292 2293 2294 2295 2296 2297 2298 2299 2300 2301" stroke="#161616" stroke-width="1.55" fill="none">
+    <polyline points="70.982,123.0 75.799,122.513 80.616,122.717 85.433,122.726 90.25,122.788 95.067,122.856 99.884,122.913 104.701,123.121 109.518,122.868 114.336,122.839 119.153,122.619 123.97,123.077 128.787,122.713 133.604,122.886 138.421,122.73 143.238,122.953 148.055,122.818 152.872,122.827 157.689,122.649 162.506,122.849 167.323,122.656 172.14,122.645 176.957,123.128 181.774,122.874 186.591,122.573 191.409,122.907 196.226,123.105 201.043,122.82 205.86,123.198 210.677,122.902 215.494,123.14 220.311,123.036 225.128,123.08 229.945,123.19 234.762,123.136 239.579,122.666 244.396,123.032 249.213,122.832 254.03,123.172 258.847,123.028 263.664,123.141 268.482,123.111 273.299,122.904 278.116,122.96 282.933,122.838 287.75,122.898 292.567,122.629 297.384,123.114 302.201,122.814 307.018,122.877 " stroke-linejoin="round" />
+  </g>
+</svg>
+</div>
+  <figcaption>Fig. 7(a) · Γ · Free upper edge · Ungraded diagnostic, excluded from verification, Energy / (2√3 h). Comparison allowance on the difference plot (±0.01106).</figcaption>
+</figure>
+<figure class="paper-table graded" id="table-2102">
+  <figcaption>Fig. 7(a) · Γ · Highest level · Ungraded diagnostic, excluded from verification. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 7(a) · Γ · Highest level · Ungraded diagnostic, excluded from verification">
+  <thead><tr><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2102-row-2102" data-row="2102"><td>0.0</td><td>2.0</td><td>2.00<span class="fine">00000000000004</span></td><td>4.4409 × 10<sup>−16</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2103" data-row="2103"><td>0.02040816326530612</td><td>1.99<span class="fine">96462</span></td><td>1.99<span class="fine">95212901466253</span></td><td>−1.2491 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2104" data-row="2104"><td>0.04081632653061224</td><td>1.99<span class="fine">87836</span></td><td>1.99<span class="fine">8459519330105</span></td><td>−3.2408 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2105" data-row="2105"><td>0.061224489795918366</td><td>1.99<span class="fine">72354</span></td><td>1.99<span class="fine">67680145629407</span></td><td>−4.6739 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2106" data-row="2106"><td>0.08163265306122448</td><td>1.99<span class="fine">48909</span></td><td>1.99<span class="fine">43987043720937</span></td><td>−4.922 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2107" data-row="2107"><td>0.10204081632653061</td><td>1.99<span class="fine">1883</span></td><td>1.99<span class="fine">13029833868046</span></td><td>−5.8002 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2108" data-row="2108"><td>0.12244897959183673</td><td>1.98<span class="fine">80787</span></td><td>1.98<span class="fine">74330299051435</span></td><td>−6.4567 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2109" data-row="2109"><td>0.14285714285714285</td><td>1.98<span class="fine">33236</span></td><td>1.98<span class="fine">27437315693794</span></td><td>−5.7987 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2110" data-row="2110"><td>0.16326530612244897</td><td>1.97<span class="fine">77056</span></td><td>1.97<span class="fine">7195354458309</span></td><td>−5.1025 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2111" data-row="2111"><td>0.1836734693877551</td><td>1.97<span class="fine">11366</span></td><td>1.97<span class="fine">07569470391304</span></td><td>−3.7965 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2112" data-row="2112"><td>0.20408163265306123</td><td>1.96<span class="fine">36168</span></td><td>1.96<span class="fine">34100917802908</span></td><td>−2.0671 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2113" data-row="2113"><td>0.22448979591836735</td><td>1.95<span class="fine">53227</span></td><td>1.95<span class="fine">51519866929985</span></td><td>−1.7071 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2114" data-row="2114"><td>0.24489795918367346</td><td>1.94<span class="fine">60776</span></td><td>1.94<span class="fine">59963200023016</span></td><td>−8.128 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2115" data-row="2115"><td>0.2653061224489796</td><td>1.93<span class="fine">59698</span></td><td>1.93<span class="fine">59708201499684</span></td><td>1.0201 × 10<sup>−6</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2116" data-row="2116"><td>0.2857142857142857</td><td>1.92<span class="fine">50879</span></td><td>1.92<span class="fine">51121059280645</span></td><td>2.4206 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2117" data-row="2117"><td>0.30612244897959184</td><td>1.91<span class="fine">34321</span></td><td>1.91<span class="fine">34602103554579</span></td><td>2.811 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2118" data-row="2118"><td>0.32653061224489793</td><td>1.90<span class="fine">09798</span></td><td>1.90<span class="fine">10549987311525</span></td><td>7.5199 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2119" data-row="2119"><td>0.3469387755102041</td><td>1.88<span class="fine">78421</span></td><td>1.88<span class="fine">79349319758296</span></td><td>9.2832 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2120" data-row="2120"><td>0.3673469387755102</td><td>1.87<span class="fine">40186</span></td><td>1.87<span class="fine">4137257277921</span></td><td>1.1866 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2121" data-row="2121"><td>0.3877551020408163</td><td>1.85<span class="fine">9598</span></td><td>1.85<span class="fine">96986115575802</span></td><td>1.0061 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2122" data-row="2122"><td>0.40816326530612246</td><td>1.84<span class="fine">44696</span></td><td>1.84<span class="fine">46555362719748</span></td><td>1.8594 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2123" data-row="2123"><td>0.42857142857142855</td><td>1.82<span class="fine">87661</span></td><td>1.82<span class="fine">90448135663493</span></td><td>2.7871 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2124" data-row="2124"><td>0.4489795918367347</td><td>1.81<span class="fine">25097</span></td><td>1.81<span class="fine">29036883115643</span></td><td>3.9399 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2125" data-row="2125"><td>0.46938775510204084</td><td>1.79<span class="fine">57446</span></td><td>1.79<span class="fine">6270050713318</span></td><td>5.2545 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2126" data-row="2126"><td>0.4897959183673469</td><td>1.77<span class="fine">84709</span></td><td>1.77<span class="fine">9182626059949</span></td><td>7.1173 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2127" data-row="2127"><td>0.5102040816326531</td><td>1.76<span class="fine">06663</span></td><td>1.76<span class="fine">1681194713403</span></td><td>0.0010149</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2128" data-row="2128"><td>0.5306122448979592</td><td>1.74<span class="fine">24415</span></td><td>1.74<span class="fine">3806853442078</span></td><td>0.0013654</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2129" data-row="2129"><td>0.5510204081632653</td><td>1.72<span class="fine">37741</span></td><td>1.72<span class="fine">56023248884933</span></td><td>0.0018282</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2130" data-row="2130"><td>0.5714285714285714</td><td>1.70<span class="fine">46868</span></td><td>1.70<span class="fine">71123213608028</span></td><td>0.0024255</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2131" data-row="2131"><td>0.5918367346938775</td><td>1.68<span class="fine">52455</span></td><td>1.68<span class="fine">83839699972698</span></td><td>0.0031385</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2132" data-row="2132"><td>0.6122448979591837</td><td>1.66<span class="fine">53839</span></td><td>1.66<span class="fine">94673077261435</span></td><td>0.0040834</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2133" data-row="2133"><td>0.6326530612244898</td><td>1.64<span class="fine">51684</span></td><td>1.65<span class="fine">04158559991766</span></td><td>0.0052475</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2134" data-row="2134"><td>0.6530612244897959</td><td>1.62<span class="fine">45107</span></td><td>1.63<span class="fine">12872869173853</span></td><td>0.0067766</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2135" data-row="2135"><td>0.673469387755102</td><td>1.60<span class="fine">36097</span></td><td>1.61<span class="fine">21441940620334</span></td><td>0.0085345</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2136" data-row="2136"><td>0.6938775510204082</td><td>1.58<span class="fine">23547</span></td><td>1.59<span class="fine">30549830718748</span></td><td>0.0107</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2137" data-row="2137"><td>0.7142857142857143</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.5<span class="differs">6</span><span class="fine">22278</span></td><td>1.5<u>7</u><span class="fine">40948987454055</span></td><td>0.011867</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2138" data-row="2138"><td>0.7346938775510204</td><td>1.54<span class="fine">59715</span></td><td>1.55<span class="fine">53472071700003</span></td><td>0.0093757</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2139" data-row="2139"><td>0.7551020408163265</td><td>1.52<span class="fine">90513</span></td><td>1.53<span class="fine">95087250463895</span></td><td>0.010457</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2102-row-2140" data-row="2140"><td>0.7755102040816326</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.5<span class="differs">1</span><span class="fine">15121</span></td><td>1.5<u>2</u><span class="fine">39142950149014</span></td><td>0.012402</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2141" data-row="2141"><td>0.7959183673469388</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">49</span><span class="fine">3199</span></td><td>1.<u>50</u><span class="fine">64753625064322</span></td><td>0.013276</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2142" data-row="2142"><td>0.8163265306122449</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">7</span><span class="fine">40009</span></td><td>1.4<u>8</u><span class="fine">69241295086264</span></td><td>0.012923</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2143" data-row="2143"><td>0.8367346938775511</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">5</span><span class="fine">38739</span></td><td>1.4<u>6</u><span class="fine">84589119259723</span></td><td>0.014585</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2144" data-row="2144"><td>0.8571428571428571</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">3</span><span class="fine">27075</span></td><td>1.4<u>5</u><span class="fine">33813282251002</span></td><td>0.020674</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2145" data-row="2145"><td>0.8775510204081632</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">1</span><span class="fine">05014</span></td><td>1.4<u>3</u><span class="fine">94657344521333</span></td><td>0.028964</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2146" data-row="2146"><td>0.8979591836734694</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">38</span><span class="fine">70126</span></td><td>1.<u>42</u><span class="fine">6928520380073</span></td><td>0.039916</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2147" data-row="2147"><td>0.9183673469387755</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">36</span><span class="fine">23073</span></td><td>1.<u>41</u><span class="fine">60161826130617</span></td><td>0.053709</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2148" data-row="2148"><td>0.9387755102040817</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">33</span><span class="fine">62086</span></td><td>1.<u>40</u><span class="fine">70102955141681</span></td><td>0.070802</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2149" data-row="2149"><td>0.9591836734693877</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">3</span>0<span class="fine">87387</span></td><td>1.<u>4</u>0<span class="fine">0234166319823</span></td><td>0.091495</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2150" data-row="2150"><td>0.9795918367346939</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">27</span><span class="fine">99639</span></td><td>1.<u>39</u><span class="fine">60632805846789</span></td><td>0.1161</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2102-row-2151" data-row="2151"><td>1.0</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">2</span>9<span class="fine">43179</span></td><td>1.<u>3</u>9<span class="fine">4947402767536</span></td><td>0.10063</td><td>0.011</td><td>✗</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table graded" id="table-2152">
+  <figcaption>Fig. 7(a) · Γ · Second level · Ungraded diagnostic, excluded from verification. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 7(a) · Γ · Second level · Ungraded diagnostic, excluded from verification">
+  <thead><tr><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2152-row-2152" data-row="2152"><td>0.0</td><td>2.0</td><td>2.00<span class="fine">00000000000004</span></td><td>4.4409 × 10<sup>−16</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2153" data-row="2153"><td>0.02040816326530612</td><td>1.99<span class="fine">95578</span></td><td>1.99<span class="fine">90455513786185</span></td><td>−5.1225 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2154" data-row="2154"><td>0.04081632653061224</td><td>1.99<span class="fine">86067</span></td><td>1.99<span class="fine">7499102993981</span></td><td>−0.0011076</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2155" data-row="2155"><td>0.061224489795918366</td><td>1.99<span class="fine">697</span></td><td>1.99<span class="fine">53115966341943</span></td><td>−0.0016584</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2156" data-row="2156"><td>0.08163265306122448</td><td>1.99<span class="fine">46476</span></td><td>1.99<span class="fine">2431213455805</span></td><td>−0.0022164</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2157" data-row="2157"><td>0.10204081632653061</td><td>1.99<span class="fine">14405</span></td><td>1.98<span class="fine">880349652575</span></td><td>−0.002637</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2158" data-row="2158"><td>0.12244897959183673</td><td>1.98<span class="fine">75479</span></td><td>1.98<span class="fine">43715117173824</span></td><td>−0.0031764</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2159" data-row="2159"><td>0.14285714285714285</td><td>1.98<span class="fine">27041</span></td><td>1.97<span class="fine">90759870823305</span></td><td>−0.0036281</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2160" data-row="2160"><td>0.16326530612244897</td><td>1.97<span class="fine">70199</span></td><td>1.97<span class="fine">2855301519864</span></td><td>−0.0041646</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2161" data-row="2161"><td>0.1836734693877551</td><td>1.97<span class="fine">01857</span></td><td>1.96<span class="fine">56451127731764</span></td><td>−0.0045406</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2162" data-row="2162"><td>0.20408163265306123</td><td>1.96<span class="fine">22455</span></td><td>1.95<span class="fine">73774150039895</span></td><td>−0.0048681</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2163" data-row="2163"><td>0.22448979591836735</td><td>1.95<span class="fine">31773</span></td><td>1.94<span class="fine">79790953452334</span></td><td>−0.0051982</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2164" data-row="2164"><td>0.24489795918367346</td><td>1.94<span class="fine">27156</span></td><td>1.93<span class="fine">73707283604782</span></td><td>−0.0053449</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2165" data-row="2165"><td>0.2653061224489796</td><td>1.93<span class="fine">09712</span></td><td>1.92<span class="fine">54669279375705</span></td><td>−0.0055043</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2166" data-row="2166"><td>0.2857142857142857</td><td>1.91<span class="fine">7745</span></td><td>1.91<span class="fine">21790453407577</span></td><td>−0.005566</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2167" data-row="2167"><td>0.30612244897959184</td><td>1.90<span class="fine">30589</span></td><td>1.89<span class="fine">74193593671669</span></td><td>−0.0056395</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2168" data-row="2168"><td>0.32653061224489793</td><td>1.88<span class="fine">67362</span></td><td>1.88<span class="fine">11049303894576</span></td><td>−0.0056313</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2169" data-row="2169"><td>0.3469387755102041</td><td>1.86<span class="fine">87546</span></td><td>1.86<span class="fine">31600550676315</span></td><td>−0.0055945</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2170" data-row="2170"><td>0.3673469387755102</td><td>1.84<span class="fine">907</span></td><td>1.84<span class="fine">35175668827835</span></td><td>−0.0055524</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2171" data-row="2171"><td>0.3877551020408163</td><td>1.82<span class="fine">76381</span></td><td>1.82<span class="fine">2119764424136</span></td><td>−0.0055183</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2172" data-row="2172"><td>0.40816326530612246</td><td>1.80<span class="fine">43926</span></td><td>1.79<span class="fine">8919606297425</span></td><td>−0.005473</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2173" data-row="2173"><td>0.42857142857142855</td><td>1.77<span class="fine">9245</span></td><td>1.77<span class="fine">38830681861772</span></td><td>−0.0053619</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2174" data-row="2174"><td>0.4489795918367347</td><td>1.75<span class="fine">22173</span></td><td>1.74<span class="fine">83420273374024</span></td><td>−0.0038753</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2175" data-row="2175"><td>0.46938775510204084</td><td>1.73<span class="fine">38156</span></td><td>1.73<span class="fine">38724073605165</span></td><td>5.6807 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2176" data-row="2176"><td>0.4897959183673469</td><td>1.71<span class="fine">99037</span></td><td>1.72<span class="fine">00189055230601</span></td><td>1.1521 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2177" data-row="2177"><td>0.5102040816326531</td><td>1.70<span class="fine">61686</span></td><td>1.70<span class="fine">6355935806245</span></td><td>1.8734 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2178" data-row="2178"><td>0.5306122448979592</td><td>1.69<span class="fine">25</span></td><td>1.69<span class="fine">27545606821044</span></td><td>2.5456 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2179" data-row="2179"><td>0.5510204081632653</td><td>1.67<span class="fine">88534</span></td><td>1.67<span class="fine">9141038163282</span></td><td>2.8764 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2180" data-row="2180"><td>0.5714285714285714</td><td>1.66<span class="fine">51185</span></td><td>1.66<span class="fine">54609592585632</span></td><td>3.4246 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2181" data-row="2181"><td>0.5918367346938775</td><td>1.65<span class="fine">12066</span></td><td>1.65<span class="fine">1667826181502</span></td><td>4.6123 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2182" data-row="2182"><td>0.6122448979591837</td><td>1.63<span class="fine">71398</span></td><td>1.63<span class="fine">77182272336577</span></td><td>5.7843 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2183" data-row="2183"><td>0.6326530612244898</td><td>1.62<span class="fine">2874</span></td><td>1.62<span class="fine">35694778033978</span></td><td>6.9548 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2184" data-row="2184"><td>0.6530612244897959</td><td>1.60<span class="fine">82765</span></td><td>1.60<span class="fine">91783956494414</span></td><td>9.019 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2185" data-row="2185"><td>0.673469387755102</td><td>1.59<span class="fine">3325</span></td><td>1.59<span class="fine">45006980750505</span></td><td>0.0011757</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2186" data-row="2186"><td>0.6938775510204082</td><td>1.57<span class="fine">80418</span></td><td>1.57<span class="fine">94908090865816</span></td><td>0.001449</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2187" data-row="2187"><td>0.7142857142857143</td><td>1.56<span class="fine">07459</span></td><td>1.56<span class="fine">62697540507609</span></td><td>0.0055239</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2152-row-2188" data-row="2188"><td>0.7346938775510204</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.5<span class="differs">3</span><span class="fine">88053</span></td><td>1.5<u>5</u><span class="fine">35358078506452</span></td><td>0.014731</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2189" data-row="2189"><td>0.7551020408163265</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.5<span class="differs">2</span><span class="fine">0846</span></td><td>1.5<u>3</u><span class="fine">69045530794967</span></td><td>0.016059</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2190" data-row="2190"><td>0.7755102040816326</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.5<span class="differs">0</span><span class="fine">07852</span></td><td>1.5<u>1</u><span class="fine">8870514358276</span></td><td>0.018085</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2191" data-row="2191"><td>0.7959183673469388</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">47</span><span class="fine">78051</span></td><td>1.<u>50</u><span class="fine">13613774991477</span></td><td>0.023556</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2192" data-row="2192"><td>0.8163265306122449</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">5</span><span class="fine">1463</span></td><td>1.4<u>8</u><span class="fine">45081602866594</span></td><td>0.033045</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2193" data-row="2193"><td>0.8367346938775511</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">2</span><span class="fine">44133</span></td><td>1.4<u>6</u><span class="fine">50198403561772</span></td><td>0.040607</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2194" data-row="2194"><td>0.8571428571428571</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">0</span><span class="fine">0659</span></td><td>1.4<u>4</u><span class="fine">20138198121828</span></td><td>0.041355</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2195" data-row="2195"><td>0.8775510204081632</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">37</span><span class="fine">6728</span></td><td>1.<u>42</u><span class="fine">21450629863812</span></td><td>0.045417</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2196" data-row="2196"><td>0.8979591836734694</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">35</span><span class="fine">27083</span></td><td>1.<u>40</u><span class="fine">16861650818468</span></td><td>0.048978</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2197" data-row="2197"><td>0.9183673469387755</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.3<span class="differs">2</span><span class="fine">88657</span></td><td>1.3<u>8</u><span class="fine">072710337207</span></td><td>0.051861</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2198" data-row="2198"><td>0.9387755102040817</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.3<span class="differs">0</span><span class="fine">57087</span></td><td>1.3<u>5</u><span class="fine">94325956081963</span></td><td>0.053724</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2199" data-row="2199"><td>0.9591836734693877</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">28</span><span class="fine">48075</span></td><td>1.<u>33</u><span class="fine">80881085548422</span></td><td>0.053281</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2200" data-row="2200"><td>0.9795918367346939</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">27</span><span class="fine">19351</span></td><td>1.<u>31</u><span class="fine">71967629518269</span></td><td>0.045262</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2152-row-2201" data-row="2201"><td>1.0</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.2<span class="differs">6</span><span class="fine">58749</span></td><td>1.2<u>9</u><span class="fine">7774657722093</span></td><td>0.0319</td><td>0.011</td><td>✗</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table graded" id="table-2202">
+  <figcaption>Fig. 7(a) · Γ · Third level · Ungraded diagnostic, excluded from verification. Red digits of the reference differ from the underlined digits of the calculated value.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 7(a) · Γ · Third level · Ungraded diagnostic, excluded from verification">
+  <thead><tr><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2202-row-2202" data-row="2202"><td>0.0</td><td>2.0</td><td>2.00<span class="fine">00000000000004</span></td><td>4.4409 × 10<sup>−16</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2203" data-row="2203"><td>0.02040816326530612</td><td>1.99<span class="fine">95578</span></td><td>1.99<span class="fine">8737411220281</span></td><td>−8.2039 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2204" data-row="2204"><td>0.04081632653061224</td><td>1.99<span class="fine">86067</span></td><td>1.99<span class="fine">6876784420207</span></td><td>−0.0017299</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2205" data-row="2205"><td>0.061224489795918366</td><td>1.99<span class="fine">697</span></td><td>1.99<span class="fine">4368015754654</span></td><td>−0.002602</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2206" data-row="2206"><td>0.08163265306122448</td><td>1.99<span class="fine">45592</span></td><td>1.99<span class="fine">11578215386516</span></td><td>−0.0034014</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2207" data-row="2207"><td>0.10204081632653061</td><td>1.99<span class="fine">14405</span></td><td>1.98<span class="fine">71897441507815</span></td><td>−0.0042508</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2208" data-row="2208"><td>0.12244897959183673</td><td>1.98<span class="fine">74594</span></td><td>1.98<span class="fine">24042123825254</span></td><td>−0.0050552</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2209" data-row="2209"><td>0.14285714285714285</td><td>1.98<span class="fine">26378</span></td><td>1.97<span class="fine">67386652346097</span></td><td>−0.0058991</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2210" data-row="2210"><td>0.16326530612244897</td><td>1.97<span class="fine">67546</span></td><td>1.97<span class="fine">01277483187007</span></td><td>−0.0066269</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2211" data-row="2211"><td>0.1836734693877551</td><td>1.96<span class="fine">99203</span></td><td>1.96<span class="fine">2503614722276</span></td><td>−0.0074167</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2212" data-row="2212"><td>0.20408163265306123</td><td>1.96<span class="fine">18917</span></td><td>1.95<span class="fine">4028870705444</span></td><td>−0.0078628</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2213" data-row="2213"><td>0.22448979591836735</td><td>1.95<span class="fine">26464</span></td><td>1.94<span class="fine">44413465365393</span></td><td>−0.0082051</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2214" data-row="2214"><td>0.24489795918367346</td><td>1.94<span class="fine">21849</span></td><td>1.93<span class="fine">36448703293172</span></td><td>−0.00854</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2215" data-row="2215"><td>0.2653061224489796</td><td>1.93<span class="fine">03519</span></td><td>1.92<span class="fine">15488582129006</span></td><td>−0.008803</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2216" data-row="2216"><td>0.2857142857142857</td><td>1.91<span class="fine">71477</span></td><td>1.90<span class="fine">80658512772697</span></td><td>−0.0090818</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2217" data-row="2217"><td>0.30612244897959184</td><td>1.90<span class="fine">23733</span></td><td>1.89<span class="fine">31142419875682</span></td><td>−0.0092591</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2218" data-row="2218"><td>0.32653061224489793</td><td>1.88<span class="fine">59621</span></td><td>1.87<span class="fine">66192956669632</span></td><td>−0.0093428</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2219" data-row="2219"><td>0.3469387755102041</td><td>1.86<span class="fine">79805</span></td><td>1.85<span class="fine">851333591382</span></td><td>−0.0094672</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2220" data-row="2220"><td>0.3673469387755102</td><td>1.84<span class="fine">82738</span></td><td>1.83<span class="fine">8736141811664</span></td><td>−0.0095377</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2221" data-row="2221"><td>0.3877551020408163</td><td>1.82<span class="fine">67756</span></td><td>1.81<span class="fine">72364892930932</span></td><td>−0.0095391</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2222" data-row="2222"><td>0.40816326530612246</td><td>1.80<span class="fine">353</span></td><td>1.79<span class="fine">39779027700686</span></td><td>−0.0095521</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2223" data-row="2223"><td>0.42857142857142855</td><td>1.77<span class="fine">83823</span></td><td>1.76<span class="fine">90015549033686</span></td><td>−0.0093807</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2224" data-row="2224"><td>0.4489795918367347</td><td>1.75<span class="fine">13548</span></td><td>1.74<span class="fine">69447686627446</span></td><td>−0.00441</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2225" data-row="2225"><td>0.46938775510204084</td><td>1.72<span class="fine">32656</span></td><td>1.71<span class="fine">82144448732697</span></td><td>−0.0050512</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2226" data-row="2226"><td>0.4897959183673469</td><td>1.69<span class="fine">25</span></td><td>1.68<span class="fine">76045751745266</span></td><td>−0.0048954</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2227" data-row="2227"><td>0.5102040816326531</td><td>1.67<span class="fine">00507</span></td><td>1.67<span class="fine">10262062763324</span></td><td>9.7551 × 10<sup>−4</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2228" data-row="2228"><td>0.5306122448979592</td><td>1.65<span class="fine">85495</span></td><td>1.65<span class="fine">98303309691769</span></td><td>0.0012808</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2229" data-row="2229"><td>0.5510204081632653</td><td>1.64<span class="fine">74908</span></td><td>1.64<span class="fine">9181192208443</span></td><td>0.0016904</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2230" data-row="2230"><td>0.5714285714285714</td><td>1.63<span class="fine">66975</span></td><td>1.63<span class="fine">8929711593475</span></td><td>0.0022322</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2231" data-row="2231"><td>0.5918367346938775</td><td>1.62<span class="fine">60811</span></td><td>1.62<span class="fine">89499320021643</span></td><td>0.0028688</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2232" data-row="2232"><td>0.6122448979591837</td><td>1.61<span class="fine">53541</span></td><td>1.61<span class="fine">91108948131228</span></td><td>0.0037568</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2233" data-row="2233"><td>0.6326530612244898</td><td>1.60<span class="fine">44723</span></td><td>1.60<span class="fine">92675199060038</span></td><td>0.0047952</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2234" data-row="2234"><td>0.6530612244897959</td><td>1.59<span class="fine">32366</span></td><td>1.59<span class="fine">92563821754826</span></td><td>0.0060198</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2235" data-row="2235"><td>0.673469387755102</td><td>1.58<span class="fine">12267</span></td><td>1.58<span class="fine">88935233198416</span></td><td>0.0076668</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2236" data-row="2236"><td>0.6938775510204082</td><td>1.56<span class="fine">83543</span></td><td>1.57<span class="fine">79735310595278</span></td><td>0.0096192</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2237" data-row="2237"><td>0.7142857142857143</td><td>1.55<span class="fine">42655</span></td><td>1.56<span class="fine">41019964706464</span></td><td>0.0098365</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2238" data-row="2238"><td>0.7346938775510204</td><td>1.53<span class="fine">85399</span></td><td>1.54<span class="fine">82868287448759</span></td><td>0.0097469</td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2202-row-2239" data-row="2239"><td>0.7551020408163265</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.5<span class="differs">1</span><span class="fine">65109</span></td><td>1.5<u>3</u><span class="fine">1997989385653</span></td><td>0.015487</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2240" data-row="2240"><td>0.7755102040816326</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">49</span><span class="fine">3973</span></td><td>1.<u>51</u><span class="fine">5189528316731</span></td><td>0.021217</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2241" data-row="2241"><td>0.7959183673469388</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">7</span><span class="fine">10814</span></td><td>1.4<u>9</u><span class="fine">78186793200878</span></td><td>0.026737</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2242" data-row="2242"><td>0.8163265306122449</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">4</span><span class="fine">79244</span></td><td>1.4<u>7</u><span class="fine">9848437317691</span></td><td>0.031924</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2243" data-row="2243"><td>0.8367346938775511</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.4<span class="differs">2</span><span class="fine">12285</span></td><td>1.4<u>6</u><span class="fine">12511860377537</span></td><td>0.040023</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2244" data-row="2244"><td>0.8571428571428571</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">38</span><span class="fine">65704</span></td><td>1.<u>44</u><span class="fine">05736184481113</span></td><td>0.054003</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2245" data-row="2245"><td>0.8775510204081632</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">34</span><span class="fine">69136</span></td><td>1.<u>41</u><span class="fine">34826352913041</span></td><td>0.066569</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2246" data-row="2246"><td>0.8979591836734694</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.3<span class="differs">0</span><span class="fine">19043</span></td><td>1.3<u>8</u><span class="fine">37762028000566</span></td><td>0.081872</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2247" data-row="2247"><td>0.9183673469387755</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">2</span>5<span class="fine">13658</span></td><td>1.<u>3</u>5<span class="fine">16769534441537</span></td><td>0.10031</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2248" data-row="2248"><td>0.9387755102040817</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">19</span><span class="fine">55632</span></td><td>1.<u>31</u><span class="fine">76823269507905</span></td><td>0.12212</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2249" data-row="2249"><td>0.9591836734693877</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">13</span><span class="fine">65537</span></td><td>1.<u>28</u><span class="fine">26826705026522</span></td><td>0.14613</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2250" data-row="2250"><td>0.9795918367346939</td><td class="outside-reference" title="Red digits differ from the underlined ones">1.<span class="differs">19</span><span class="fine">04541</span></td><td>1.<u>24</u><span class="fine">82050924161487</span></td><td>0.057751</td><td>0.011</td><td>✗</td></tr>
+  <tr id="table-2202-row-2251" data-row="2251"><td>1.0</td><td>1.25<span class="fine">98369</span></td><td>1.25<span class="fine">25688010420633</span></td><td>−0.0072681</td><td>0.011</td><td>✓</td></tr>
+</tbody></table></div>
+</figure>
+<figure class="paper-table graded" id="table-2252">
+  <figcaption>Fig. 7(a) · Γ · Free upper edge · Ungraded diagnostic, excluded from verification.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 7(a) · Γ · Free upper edge · Ungraded diagnostic, excluded from verification">
+  <thead><tr><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
+  <tbody>  <tr id="table-2252-row-2252" data-row="2252"><td>0.0</td><td>2.0</td><td>2.00<span class="fine">00000000000004</span></td><td>4.4409 × 10<sup>−16</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2253" data-row="2253"><td>0.02040816326530612</td><td>1.99<span class="fine">96462</span></td><td>1.99<span class="fine">97141998844112</span></td><td>6.8 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2254" data-row="2254"><td>0.04081632653061224</td><td>1.99<span class="fine">87836</span></td><td>1.99<span class="fine">88231085895647</span></td><td>3.9509 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2255" data-row="2255"><td>0.061224489795918366</td><td>1.99<span class="fine">72354</span></td><td>1.99<span class="fine">72735939138033</span></td><td>3.8194 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2256" data-row="2256"><td>0.08163265306122448</td><td>1.99<span class="fine">49794</span></td><td>1.99<span class="fine">50090270128302</span></td><td>2.9627 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2257" data-row="2257"><td>0.10204081632653061</td><td>1.99<span class="fine">19492</span></td><td>1.99<span class="fine">19692811407743</span></td><td>2.0081 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2258" data-row="2258"><td>0.12244897959183673</td><td>1.98<span class="fine">80787</span></td><td>1.98<span class="fine">8090790987789</span></td><td>1.2091 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2259" data-row="2259"><td>0.14285714285714285</td><td>1.98<span class="fine">33236</span></td><td>1.98<span class="fine">3306682766952</span></td><td>−1.6917 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2260" data-row="2260"><td>0.16326530612244897</td><td>1.97<span class="fine">75286</span></td><td>1.97<span class="fine">75469852032364</span></td><td>1.8385 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2261" data-row="2261"><td>0.1836734693877551</td><td>1.97<span class="fine">07164</span></td><td>1.97<span class="fine">07389315773163</span></td><td>2.2532 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2262" data-row="2262"><td>0.20408163265306123</td><td>1.96<span class="fine">27542</span></td><td>1.96<span class="fine">28073629769844</span></td><td>5.3163 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2263" data-row="2263"><td>0.22448979591836735</td><td>1.95<span class="fine">3686</span></td><td>1.95<span class="fine">36752429089423</span></td><td>−1.0757 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2264" data-row="2264"><td>0.24489795918367346</td><td>1.94<span class="fine">32243</span></td><td>1.94<span class="fine">32642934237347</span></td><td>3.9993 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2265" data-row="2265"><td>0.2653061224489796</td><td>1.93<span class="fine">14799</span></td><td>1.93<span class="fine">14957629065985</span></td><td>1.5863 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2266" data-row="2266"><td>0.2857142857142857</td><td>1.91<span class="fine">82537</span></td><td>1.91<span class="fine">82913356869913</span></td><td>3.7636 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2267" data-row="2267"><td>0.30612244897959184</td><td>1.90<span class="fine">35677</span></td><td>1.90<span class="fine">35741936195698</span></td><td>6.4936 × 10<sup>−6</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2268" data-row="2268"><td>0.32653061224489793</td><td>1.88<span class="fine">72449</span></td><td>1.88<span class="fine">72702397893886</span></td><td>2.534 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2269" data-row="2269"><td>0.3469387755102041</td><td>1.86<span class="fine">92854</span></td><td>1.86<span class="fine">93094944940831</span></td><td>2.4094 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2270" data-row="2270"><td>0.3673469387755102</td><td>1.84<span class="fine">95787</span></td><td>1.84<span class="fine">96276736558106</span></td><td>4.8974 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2271" data-row="2271"><td>0.3877551020408163</td><td>1.82<span class="fine">81469</span></td><td>1.82<span class="fine">8167959815714</span></td><td>2.106 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2272" data-row="2272"><td>0.40816326530612246</td><td>1.80<span class="fine">4835</span></td><td>1.80<span class="fine">48829758636773</span></td><td>4.7976 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2273" data-row="2273"><td>0.42857142857142855</td><td>1.77<span class="fine">96874</span></td><td>1.77<span class="fine">97369716561464</span></td><td>4.9572 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2274" data-row="2274"><td>0.4489795918367347</td><td>1.75<span class="fine">27261</span></td><td>1.75<span class="fine">27082336747741</span></td><td>−1.7866 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2275" data-row="2275"><td>0.46938775510204084</td><td>1.72<span class="fine">37741</span></td><td>1.72<span class="fine">37917278786676</span></td><td>1.7628 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2276" data-row="2276"><td>0.4897959183673469</td><td>1.69<span class="fine">29424</span></td><td>1.69<span class="fine">3001985903002</span></td><td>5.9586 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2277" data-row="2277"><td>0.5102040816326531</td><td>1.66<span class="fine">03632</span></td><td>1.66<span class="fine">03762447567676</span></td><td>1.3045 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2278" data-row="2278"><td>0.5306122448979592</td><td>1.62<span class="fine">59925</span></td><td>1.62<span class="fine">59778501724236</span></td><td>−1.465 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2279" data-row="2279"><td>0.5510204081632653</td><td>1.58<span class="fine">98748</span></td><td>1.58<span class="fine">98999337602238</span></td><td>2.5134 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2280" data-row="2280"><td>0.5714285714285714</td><td>1.55<span class="fine">2297</span></td><td>1.55<span class="fine">2269374119981</span></td><td>−2.7626 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2281" data-row="2281"><td>0.5918367346938775</td><td>1.51<span class="fine">32374</span></td><td>1.51<span class="fine">3251052063046</span></td><td>1.3652 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2282" data-row="2282"><td>0.6122448979591837</td><td>1.47<span class="fine">3072</span></td><td>1.47<span class="fine">3052410097261</span></td><td>−1.959 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2283" data-row="2283"><td>0.6326530612244898</td><td>1.43<span class="fine">19333</span></td><td>1.43<span class="fine">192832632766</span></td><td>−4.9737 × 10<sup>−6</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2284" data-row="2284"><td>0.6530612244897959</td><td>1.39<span class="fine">01975</span></td><td>1.39<span class="fine">01863129256884</span></td><td>−1.1187 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2285" data-row="2285"><td>0.673469387755102</td><td>1.34<span class="fine">82185</span></td><td>1.34<span class="fine">81920493197</span></td><td>−2.6451 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2286" data-row="2286"><td>0.6938775510204082</td><td>1.30<span class="fine">63943</span></td><td>1.30<span class="fine">6375260259515</span></td><td>−1.904 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2287" data-row="2287"><td>0.7142857142857143</td><td>1.26<span class="fine">51893</span></td><td>1.26<span class="fine">52359489077913</span></td><td>4.6649 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2288" data-row="2288"><td>0.7346938775510204</td><td>1.22<span class="fine">53555</span></td><td>1.22<span class="fine">53509951109907</span></td><td>−4.5049 × 10<sup>−6</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2289" data-row="2289"><td>0.7551020408163265</td><td>1.18<span class="fine">73577</span></td><td>1.18<span class="fine">73811290027008</span></td><td>2.3429 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2290" data-row="2290"><td>0.7755102040816326</td><td>1.15<span class="fine">21023</span></td><td>1.15<span class="fine">2078290092084</span></td><td>−2.401 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2291" data-row="2291"><td>0.7959183673469388</td><td>1.12<span class="fine">02973</span></td><td>1.12<span class="fine">02933819902245</span></td><td>−3.918 × 10<sup>−6</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2292" data-row="2292"><td>0.8163265306122449</td><td>1.09<span class="fine">30041</span></td><td>1.09<span class="fine">29844329271343</span></td><td>−1.9667 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2293" data-row="2293"><td>0.8367346938775511</td><td>1.07<span class="fine">12406</span></td><td>1.07<span class="fine">12251722121964</span></td><td>−1.5428 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2294" data-row="2294"><td>0.8571428571428571</td><td>1.05<span class="fine">62007</span></td><td>1.05<span class="fine">62140327908074</span></td><td>1.3333 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2295" data-row="2295"><td>0.8775510204081632</td><td>1.04<span class="fine">9278</span></td><td>1.04<span class="fine">9283590049988</span></td><td>5.59 × 10<sup>−6</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2296" data-row="2296"><td>0.8979591836734694</td><td>1.05<span class="fine">18878</span></td><td>1.05<span class="fine">19104470257354</span></td><td>2.2647 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2297" data-row="2297"><td>0.9183673469387755</td><td>1.06<span class="fine">57113</span></td><td>1.06<span class="fine">5725576164879</span></td><td>1.4276 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2298" data-row="2298"><td>0.9387755102040817</td><td>1.09<span class="fine">24734</span></td><td>1.09<span class="fine">25251277942136</span></td><td>5.1728 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2299" data-row="2299"><td>0.9591836734693877</td><td>1.13<span class="fine">42976</span></td><td>1.13<span class="fine">4281715449675</span></td><td>−1.5885 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2300" data-row="2300"><td>0.9795918367346939</td><td>1.19<span class="fine">31303</span></td><td>1.19<span class="fine">31561882183301</span></td><td>2.5888 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+  <tr id="table-2252-row-2301" data-row="2301"><td>1.0</td><td>1.27<span class="fine">14928</span></td><td>1.27<span class="fine">1509900245946</span></td><td>1.71 × 10<sup>−5</sup></td><td>0.011</td><td>✓</td></tr>
+</tbody></table></div>
+</figure>
+  </section>
   <section class="pilot-block" id="samples">
     <h2>Figure data</h2>
 <p>Grey digits are finer than the allowance and are not compared.</p><figure class="paper-table graded" id="table-2">
-  <figcaption>Fig. 4 · Elastic weight I₀.</figcaption>
-  <div class="table-wrap"><table aria-label="Fig. 4 · Elastic weight I₀">
+  <figcaption>Fig. 4 · Elastic weight I₀ · Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4 · Elastic weight I₀ · Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7">
   <thead><tr><th scope="col">Order</th><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
   <tbody>  <tr id="table-2-row-2" data-row="2"><td>1</td><td>0.0</td><td>0.3333333<span class="fine">383</span></td><td>0.3333333<span class="fine">333333333</span></td><td>−4.9667 × 10<sup>−9</sup></td><td>2 × 10<sup>−7</sup></td><td>✓</td></tr>
   <tr id="table-2-row-3" data-row="3"><td>1</td><td>0.010101010101010102</td><td>0.3333333<span class="fine">383</span></td><td>0.3333333<span class="fine">333333333</span></td><td>−4.9667 × 10<sup>−9</sup></td><td>2 × 10<sup>−7</sup></td><td>✓</td></tr>
@@ -1480,8 +2091,8 @@
 </tbody></table></div>
 </figure>
 <figure class="paper-table graded" id="table-702">
-  <figcaption>Fig. 4 · One-particle weight I₁.</figcaption>
-  <div class="table-wrap"><table aria-label="Fig. 4 · One-particle weight I₁">
+  <figcaption>Fig. 4 · One-particle weight I₁ · Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4 · One-particle weight I₁ · Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7">
   <thead><tr><th scope="col">Order</th><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
   <tbody>  <tr id="table-702-row-702" data-row="702"><td>1</td><td>0.0</td><td>0.6666666<span class="fine">617</span></td><td>0.6666666<span class="fine">666666664</span></td><td>4.9667 × 10<sup>−9</sup></td><td>2 × 10<sup>−7</sup></td><td>✓</td></tr>
   <tr id="table-702-row-703" data-row="703"><td>1</td><td>0.010101010101010102</td><td>0.6666666<span class="fine">617</span></td><td>0.6666666<span class="fine">666666664</span></td><td>4.9667 × 10<sup>−9</sup></td><td>2 × 10<sup>−7</sup></td><td>✓</td></tr>
@@ -2186,8 +2797,8 @@
 </tbody></table></div>
 </figure>
 <figure class="paper-table graded" id="table-1402">
-  <figcaption>Fig. 4 · Two-particle weight I₂.</figcaption>
-  <div class="table-wrap"><table aria-label="Fig. 4 · Two-particle weight I₂">
+  <figcaption>Fig. 4 · Two-particle weight I₂ · Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7.</figcaption>
+  <div class="table-wrap"><table aria-label="Fig. 4 · Two-particle weight I₂ · Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7">
   <thead><tr><th scope="col">Order</th><th scope="col">J</th><th scope="col">Reference</th><th scope="col">Calculated</th><th scope="col">Residual</th><th scope="col">Allowance</th><th scope="col">Agrees</th></tr></thead>
   <tbody>  <tr id="table-1402-row-1402" data-row="1402"><td>1</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−8</sup></td><td>✓</td></tr>
   <tr id="table-1402-row-1403" data-row="1403"><td>1</td><td>0.010101010101010102</td><td>0.0</td><td>0.0</td><td>0</td><td>2 × 10<sup>−8</sup></td><td>✓</td></tr>
@@ -2898,6 +3509,10 @@
       <summary><span class="role">Paired · </span>Local weights in the high-field expansion for the [111] field</summary>
       <p class="pub">Preprint p. 6, Fig. 4, local weights I₀, I₁ and I₂, orders 1–7</p>
     </details>
+    <details id="result-2">
+      <summary><span class="role">Estimate · </span>Three highest full-model energies and free upper edge at Γ, in units of the bare spin-flip energy 2√3 h. Preprint p. 8 and journal p. 7. The curves with selected interactions removed are excluded because they require the authors’ decomposition of the effective matrix.</summary>
+      <p class="pub">Fig. 7(a) · Γ · ungraded diagnostic, excluded from verification</p>
+    </details>
   </section>
   <section class="report-code" id="code">
     <h2>Code</h2>
@@ -2905,7 +3520,7 @@
     <div class="calculation">
     <details class="script" open>
       <summary><code>reproduce.py</code></summary>
-      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Schellenberger, Hörmann and Schmidt, Phys. Rev. B 106, 104403 (2022), Fig. 4.</span>
+      <pre class="python" data-script="reproduce.py"><code><span class="sd">"""Schellenberger, Hörmann and Schmidt, Phys. Rev. B 106, 104403 (2022), Figs. 4 and 7(a).</span>
 
 <span class="sd">Antiferromagnetic Kitaev model on the honeycomb lattice in a [111] field, Eq. (1),</span>
 <span class="sd">    H = -h Σ_i (σˣ_i + σʸ_i + σᶻ_i) + J Σ_α Σ_&lt;ij&gt;_α σᵅ_i σᵅ_j,  α = x, y, z,</span>
@@ -2948,17 +3563,31 @@
     <span class="s2">"two"</span><span class="p">:</span> <span class="p">[</span><span class="n">point</span><span class="o">.</span><span class="n">total_weight</span><span class="p">(</span><span class="s2">"sigma"</span><span class="p">)</span><span class="o">.</span><span class="n">truncate</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">coefficients</span>
             <span class="k">for</span> <span class="n">point</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">pair_weight_series</span><span class="p">(</span><span class="n">momenta</span><span class="p">)],</span>
 <span class="p">}</span>
+<span class="c1"># Fig. 7(a), Γ. Assume a common seventh-order truncation for hopping and interaction.</span>
+<span class="c1"># The three highest finite-box energies are ranks, even when no isolated pole exists.</span>
+<span class="c1"># The fourth column is the upper edge for two free particles. A spin flip costs 2√3 h.</span>
+<span class="n">data</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">):</span>
+    <span class="n">point</span><span class="p">,</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">pair_spectrum</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="n">at</span><span class="o">=</span><span class="n">i</span><span class="o">/</span><span class="mi">49</span><span class="p">,</span> <span class="n">order</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">"box"</span><span class="p">,</span> <span class="n">cutoff</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">mesh</span><span class="o">=</span><span class="mi">48</span><span class="p">)</span>
+    <span class="n">energies</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">point</span><span class="p">[</span><span class="s2">"box_energies"</span><span class="p">][:</span><span class="o">-</span><span class="mi">4</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">point</span><span class="p">[</span><span class="s2">"continuum"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]]</span>
+    <span class="n">data</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">energy</span><span class="o">/</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span> <span class="k">for</span> <span class="n">energy</span> <span class="ow">in</span> <span class="n">energies</span><span class="p">])</span>
+
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"result.json"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 </code></pre>
     </details>
     <details class="script">
       <summary><code>compare.py</code></summary>
-      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Schellenberger, Hörmann and Schmidt, Phys. Rev. B 106, 104403 (2022), Fig. 4.</span>
+      <pre class="python" data-script="compare.py"><code><span class="sd">"""Compare with Schellenberger, Hörmann and Schmidt, Phys. Rev. B 106, 104403 (2022), Figs. 4 and 7(a).</span>
 
-<span class="sd">The figure shows the weights I0, I1 and I2 of σᶻ on one site against J, with h = 1. There</span>
+<span class="sd">Fig. 4 shows the weights I0, I1 and I2 of σᶻ on one site against J, with h = 1. There</span>
 <span class="sd">is one curve for the series summed through each order from 1 to 7. In reference.csv the</span>
 <span class="sd">power is that order and x is J.</span>
+
+<span class="sd">Fig. 7(a) is an ungraded diagnostic. Compare by descending energy at each J, with no</span>
+<span class="sd">assignment to a pole. The allowance is half a plotted stroke in units of 2√3 h.</span>
+<span class="sd">The paper gives order 8 for the one-particle Hamiltonian and 7 for the pair Hamiltonian.</span>
+<span class="sd">The hopping order inside the latter and for the free upper edge is uncertain.</span>
 <span class="sd">"""</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
@@ -2976,9 +3605,14 @@
 <span class="n">weights</span><span class="p">[</span><span class="s2">"I1"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"one"</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">weights</span><span class="p">[</span><span class="s2">"I2"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"two"</span><span class="p">],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 
+<span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"level1"</span><span class="p">,</span> <span class="s2">"level2"</span><span class="p">,</span> <span class="s2">"level3"</span><span class="p">,</span> <span class="s2">"upper"</span><span class="p">]</span>
 <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">:</span>
-    <span class="n">J</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">]),</span> <span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span>
-    <span class="n">calculated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polynomial</span><span class="o">.</span><span class="n">polynomial</span><span class="o">.</span><span class="n">polyval</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">weights</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][:</span><span class="n">order</span><span class="o">+</span><span class="mi">1</span><span class="p">])</span>
+    <span class="n">J</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"x"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">row</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"7a"</span><span class="p">:</span>
+        <span class="n">calculated</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s2">"gamma"</span><span class="p">][</span><span class="nb">round</span><span class="p">(</span><span class="mi">49</span><span class="o">*</span><span class="n">J</span><span class="p">)][</span><span class="n">columns</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">])]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">series</span> <span class="o">=</span> <span class="n">weights</span><span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="s2">"observable"</span><span class="p">]][:</span><span class="nb">int</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"power"</span><span class="p">])</span><span class="o">+</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">calculated</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">polynomial</span><span class="o">.</span><span class="n">polynomial</span><span class="o">.</span><span class="n">polyval</span><span class="p">(</span><span class="n">J</span><span class="p">,</span> <span class="n">series</span><span class="p">)</span>
     <span class="n">residual</span> <span class="o">=</span> <span class="n">calculated</span> <span class="o">-</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"source"</span><span class="p">])</span>
     <span class="n">row</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">actual</span><span class="o">=</span><span class="n">calculated</span><span class="p">,</span> <span class="n">residual</span><span class="o">=</span><span class="n">residual</span><span class="p">,</span>
                <span class="n">status</span><span class="o">=</span><span class="s2">"match"</span> <span class="k">if</span> <span class="nb">abs</span><span class="p">(</span><span class="n">residual</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">float</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"tolerance"</span><span class="p">])</span> <span class="k">else</span> <span class="s2">"mismatch"</span><span class="p">)</span>
@@ -2987,7 +3621,11 @@
     <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">DictWriter</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">reference</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">writer</span><span class="o">.</span><span class="n">writeheader</span><span class="p">()</span>
     <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="nb">sum</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">reference</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+<span class="n">weights_only</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">reference</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"4"</span><span class="p">]</span>
+<span class="n">diagnostic</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">reference</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"7a"</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Fig. 4"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"match"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">weights_only</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">weights_only</span><span class="p">),</span> <span class="s2">"agree"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Fig. 7(a) diagnostic only,"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"mismatch"</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">diagnostic</span><span class="p">),</span>
+      <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">diagnostic</span><span class="p">),</span> <span class="s2">"outside the plotted half-stroke"</span><span class="p">)</span>
 </code></pre>
     </details>
     </div>

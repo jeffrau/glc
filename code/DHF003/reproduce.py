@@ -1,4 +1,4 @@
-"""Schellenberger, Hörmann and Schmidt, Phys. Rev. B 106, 104403 (2022), Fig. 4.
+"""Schellenberger, Hörmann and Schmidt, Phys. Rev. B 106, 104403 (2022), Figs. 4 and 7(a).
 
 Antiferromagnetic Kitaev model on the honeycomb lattice in a [111] field, Eq. (1),
     H = -h Σ_i (σˣ_i + σʸ_i + σᶻ_i) + J Σ_α Σ_<ij>_α σᵅ_i σᵅ_j,  α = x, y, z,
@@ -41,5 +41,14 @@ data = {
     "two": [point.total_weight("sigma").truncate(7).coefficients
             for point in result.pair_weight_series(momenta)],
 }
+# Fig. 7(a), Γ. Assume a common seventh-order truncation for hopping and interaction.
+# The three highest finite-box energies are ranks, even when no isolated pole exists.
+# The fourth column is the upper edge for two free particles. A spin flip costs 2√3 h.
+data["gamma"] = []
+for i in range(50):
+    point, = result.pair_spectrum([[0, 0]], at=i/49, order=7, solver="box", cutoff=7, mesh=48)
+    energies = [*point["box_energies"][:-4:-1], point["continuum"][-1][1]]
+    data["gamma"].append([energy/(2*sqrt(3)) for energy in energies])
+
 with open("result.json", "w") as f:
     json.dump(data, f)
