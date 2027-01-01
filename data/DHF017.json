@@ -6,7 +6,40 @@
     "role": "paired",
     "rows": 598,
     "outside": 0,
-    "finding": "All 598 vertices are within the drawing allowance. This tests two of four Fig. 1 traces.",
-    "note": "Fig. 1 gives S and 40(1 − S₁ₚ/S) at λ = 0.27. The solid and dotted paths supply 319 and 279 distinct vertices. Both series use powers 0–11 on 201 momenta before forming the ratio. The calculation is interpolated between grid points, with an even small-momentum limit below kd/π = 0.01. The two other Fig. 1 traces and Figs. 2–5 need two-particle weights and spectra."
+    "finding": "All 598 positions on these two preprint traces agree.",
+    "note": "The preprint gives weights through order 11. The journal explicitly gives order 13 for the integrated, one-triplet, two-triplet, bound-state and continuum weights. For the journal bound states and continuum we infer the order-12 matrix calculation from the authors’ companion paper, Phys. Rev. B 68, 214408, Sec. III. That paper specifies the pair Hamiltonian and creation amplitudes through order 12. The amplitudes start at first order, so their squares determine weights through order 13. The preprint gives no separate matrix order for its continuum. Only its total intensity and its weight outside the one-triplet sector contribute to the independent count."
+  },
+  {
+    "calculation": "small",
+    "role": "derived",
+    "location": "Fig. 1, preprint and journal",
+    "scope": "Weight outside the one- and two-triplet sectors. The preprint multiplies by 35,000 and the journal by 600. The plotted R₁ in the journal is also checked.",
+    "finding": "All 256 journal R₁ samples agree. For the smaller remainder, 125 of 320 preprint vertices and 130 of 319 journal vertices lie outside half the stroke. After removing the multipliers the largest difference is below 2.9 × 10⁻⁷ of the total intensity.",
+    "evidence": "Subtracting two large intensities from the total magnifies small numerical errors. The signed differences after removing the multipliers correlate at 0.982 across the editions. The errors appear to share a numerical source. Rounding each intensity to six, seven or eight significant digits does not reproduce the pattern. Its origin is unresolved. The two versions are dependent checks.",
+    "rows": 895,
+    "outside": 255,
+    "note": "The preprint gives weights through order 11. The journal explicitly gives order 13 for the integrated, one-triplet, two-triplet, bound-state and continuum weights. For the journal bound states and continuum we infer the order-12 matrix calculation from the authors’ companion paper, Phys. Rev. B 68, 214408, Sec. III. That paper specifies the pair Hamiltonian and creation amplitudes through order 12. The amplitudes start at first order, so their squares determine weights through order 13. The preprint gives no separate matrix order for its continuum. Only its total intensity and its weight outside the one-triplet sector contribute to the independent count."
+  },
+  {
+    "calculation": "continuum",
+    "role": "derived",
+    "location": "Journal Fig. 1, R₃",
+    "scope": "Relative continuum weight at λ = 0.27. All isolated triplet intensities are subtracted from the numerical two-particle sum.",
+    "finding": "All 255 continuum vertices agree. At kd/π = 0.6875 a triplet lies only 0.0000228 below the edge in strong-bond units. Missing it incorrectly assigns its intensity to the continuum.",
+    "evidence": "The 32- and 64-point grids both miss this triplet. Agreement between them alone is insufficient. Starting at 4,096 points and doubling to 8,192 resolves the state. The calculation uses finer initial grids on both sides of the thresholds.",
+    "rows": 255,
+    "outside": 0,
+    "note": "The preprint gives weights through order 11. The journal explicitly gives order 13 for the integrated, one-triplet, two-triplet, bound-state and continuum weights. For the journal bound states and continuum we infer the order-12 matrix calculation from the authors’ companion paper, Phys. Rev. B 68, 214408, Sec. III. That paper specifies the pair Hamiltonian and creation amplitudes through order 12. The amplitudes start at first order, so their squares determine weights through order 13. The preprint gives no separate matrix order for its continuum. Only its total intensity and its weight outside the one-triplet sector contribute to the independent count."
+  },
+  {
+    "calculation": "triplets",
+    "role": "derived",
+    "location": "Journal Fig. 2",
+    "scope": "Relative intensity of each isolated triplet. The T₂ vertical scale is divided by 50 to give its physical fraction.",
+    "finding": "All 97 isolated T₁ vertices and all 29 isolated T₂ vertices fit. The largest weights at the sampled vertices are 1.267% and 0.0233% of S. The two T₂ peaks straddle an interference zero.",
+    "evidence": "The numerical calculation diagonalizes the truncated interaction at λ = 0.27, as in the companion paper. Numerical diagonalization retains terms beyond the formal expansion. A direct sum of the T₁ weight series through power 13 misses 7 of 84 vertices where the series could be obtained. T₂ can detach at nonzero coupling. No comparison of the frequency bins in Fig. 3, the finite lattices in Fig. 4 or the extrapolations in Fig. 5 is included.",
+    "rows": 126,
+    "outside": 0,
+    "note": "The preprint gives weights through order 11. The journal explicitly gives order 13 for the integrated, one-triplet, two-triplet, bound-state and continuum weights. For the journal bound states and continuum we infer the order-12 matrix calculation from the authors’ companion paper, Phys. Rev. B 68, 214408, Sec. III. That paper specifies the pair Hamiltonian and creation amplitudes through order 12. The amplitudes start at first order, so their squares determine weights through order 13. The preprint gives no separate matrix order for its continuum. Only its total intensity and its weight outside the one-triplet sector contribute to the independent count."
   }
 ]

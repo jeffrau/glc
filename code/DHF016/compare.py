@@ -1,4 +1,6 @@
-"""Compare with Hamer, Zheng and Singh, Phys. Rev. B 68, 214408 (2003), Tables I-III.
+"""Compare with Hamer, Zheng and Singh, Phys. Rev. B 68, 214408 (2003), Tables I–III and Figs. 8, 9 and 11.
+The figure samples use the highest-order matrix traces. Each numerator is a triplet
+residue or the remaining two-triplet weight. The denominator is S through order 13.
 
 The paper uses S⁻⁺ = S^xx + S^yy = 2 S^zz and counts per dimer. GLC gives S^zz per spin, so
 every weight is multiplied by 4. S is the total, S1 the one-triplet part, S2 the
@@ -28,12 +30,14 @@ def ratio(a, b):
         c[:, n] = (a[:, n] - sum(c[:, n-j]*b[:, j] for j in range(1, n+1))) / b[:, 0]
     return c
 
+harmonics = []
 series, S = {}, {}
 for name in ["S", "S1", "S2"]:
     values = 4*np.array(result[name])
     S[name] = values[:60]
     series[name + "_pi"], series[name + "_2pi"] = values[60:]
     a = [(2 if n else 1) * np.cos(n*theta) @ S[name] / 60 for n in range(28)]
+    harmonics.append(np.array(a)/4)
     for n in range(28):
         series[f"{name} harmonic {n}"] = a[n]
     # cos(n kd/2) = 1 - n²k²/8 + ...
@@ -44,8 +48,23 @@ for name in ["T1", "T2"]:
     series[name + "_pi"] = 4*np.array(result[name])
 series["S2pc_pi"] = series["S2_pi"] - series["T1_pi"][:14] - series["T2_pi"][:14]
 
+levels = {(l, x): (total, poles) for l, x, total, poles in result["levels"]}
+
+def values(x, coupling, n):
+    """Finite cosine expansion through harmonic 27 on the midpoint grid."""
+    cosines = np.cos(np.arange(28) * (np.pi*x/2))
+    powers = coupling**np.arange(n+1)
+    return [cosines @ a[:, :n+1] @ powers for a in harmonics]
+
 for row in reference:
-    calculated = series[row["observable"]][int(row["power"])]
+    if row["x"]:
+        name, coupling = row["observable"].split("_")
+        lam, x = int(coupling)/100, float(row["x"])
+        total, poles = levels[lam, x]
+        weight = total - sum(poles) if name == "cont" else poles[int(name[1])-1]
+        calculated = weight/values(x, lam, 13)[0]
+    else:
+        calculated = series[row["observable"]][int(row["power"])]
     residual = calculated - float(row["source"])
     row.update(actual=calculated, residual=residual,
                status="match" if abs(residual) <= float(row["tolerance"]) else "mismatch")
