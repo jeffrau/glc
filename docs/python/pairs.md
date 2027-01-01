@@ -29,6 +29,7 @@ cluster calculation.
 | You have saved pair amplitudes and want the integrated weight series. | `r.pair_weight_series([q])` | `point.total_weight(name)` through the last known power of the full pair weight. |
 | You have a full pair calculation and want the Taylor coefficients of isolated poles. | `r.pair_bound_series([q])` | Formal energies and, with probes, exclusive weight tensors. The poles may first separate at positive order. |
 | You have those data and want the spectrum at a chosen coupling. | `r.pair_spectrum([q], cutoff=R, at=x)` | Continuum estimates, discrete levels and optional intensities. |
+| You want isolated poles or broadened intensities for spatially extended pairs. | [`r.pair_spectrum([q], solver="green", at=x)`](#projected-green-function) | Momentum-grid calculation with a convergence check. Requires NumPy. |
 | You only need one family separated in the reference Hamiltonian. | `calc.add_isolated_pair(bare_energy=e, momenta=[q])` | Direct pole series and optional weights at the requested momenta. This is a separate cluster expansion. |
 
 For full interactions without pair transition probes, the optional
@@ -289,12 +290,15 @@ and weight at $\lambda=1$ in this solvable case.
 ## Resolve the continuum
 
 ```text
-r.pair_spectrum(momenta, *, cutoff, at=1.0, order=None, mesh=32, max_dimension=2048, frequencies=None, eta=None, probes=None)
+r.pair_spectrum(momenta, *, solver='box', cutoff=None, at=1.0, order=None, mesh=None, max_dimension=None, frequencies=None, eta=None, probes=None, max_mesh=None, tolerance=None, find_poles=None, max_workspace_bytes=None)
 ```
 
 At fixed total momentum the relative coordinate lives on an infinite
-lattice. GLC truncates it at a **specified** radius `cutoff` and solves
-the resulting open problem. The underlying linked-cluster series
+lattice. The default `solver="box"` requires a radius `cutoff` and solves
+the resulting open problem. Its defaults are `mesh=32` and
+`max_dimension=2048`. For the [projected Green function](#projected-green-function),
+choose `solver="green"` and omit both `cutoff` and `max_dimension`.
+You can switch solvers on the same saved result. The underlying linked-cluster series
 describes the thermodynamic limit. A larger radius gives a denser
 set of scattering levels. It leaves the expansion order unchanged.
 
@@ -400,6 +404,97 @@ dimension $D$ and radius $R$, the box contains
 $b[b(2R+1)^D-1]/2$ rows. On the chain above each extra unit of
 radius adds one row. Doubling the radius in two dimensions roughly
 quadruples the number of rows.
+
+## Projected Green function
+
+With NumPy installed, `solver="green"` finds isolated poles and broadened
+spectra directly from `full`. This is useful when the relative
+wavefunction extends far beyond the interaction. For the chain above the
+solver uses two channels, one for the nearest-neighbor interaction and one
+to exclude coincident flips.
+
+```python
+green, = full.pair_spectrum([[0]], solver="green", at=1, order=4,
+                            frequencies=grid, eta=width)
+print(green["channels"], green["mesh"], green["mesh_converged"])
+if green["mesh_converged"]:
+    bound, = green.bound_states
+    print(bound.energy, bound.weight("D"), green.total_weight("D"))
+    projected_intensity = green.spectrum("D")
+```
+
+The line has energy 4.75 and weight 0.1875. The full probe weight is
+0.25. The broadened curve includes the line. Omit both `frequencies` and
+`eta` to request poles alone, or set `find_poles=False` to compute just the
+curve. The same `probes=` combinations as in the open-box calculation
+are available. For an [experimental coupled calculation](experimental.md),
+call `result.spectrum(momenta, solver="green")` to include single and pair
+amplitudes coherently. The total tensor then includes both sectors.
+
+Each `glc.pairs.projected_spectrum` point has
+`point["algorithm"] == "pair_green"`. It provides no list of box levels,
+integrated continuum weight or scattering-only curve. Use the default
+box solver when you need those quantities.
+
+### How it works
+
+At the chosen order and coupling, diagonalize the one-particle hopping at
+$Q/2+p$ and $Q/2-p$ on a periodic grid. Let $D$ contain their pair energy
+sums and $F$ the overlaps with normalized unordered pairs on the interaction,
+constraint and probe support. The projected free propagator is
+
+$$
+P(z)=F(z-D)^{-1}F^\dagger .
+$$
+
+Factor the interaction as $W J W^\dagger$ with both signs allowed in $J$.
+Each forbidden on-block pair adds a coordinate column to $W$ and a zero
+inverse coupling in the corresponding diagonal of $J$. This enforces
+the exclusion exactly. Allowed double occupations retain their boson
+normalization. In a gap the ordered eigenvalues of
+$K(z)=J-W^\dagger P(z)W$ increase with energy. Their zero crossings give
+the poles. The derivative of $K$ normalizes the residues, summed over
+each degenerate group. A coupled result adds the conversion columns to
+$W$ and the block $zI-H_{11}$ to $J$. The free propagation still uses
+the asymptotic hopping. The retarded response uses $z=\omega+i\eta$
+with no energy binning.
+
+### Convergence and limits
+
+* The mesh starts at `mesh=16` per axis and doubles. It must exceed twice
+  the largest absolute cell offset in the evaluated hopping and relative
+  pair support. The default `max_mesh` is 4096 in one dimension,
+  256 in two and 64 in three, raised if needed to permit one doubling.
+  An explicit limit must allow at least one doubling.
+* `green["continuum"]` gives sampled intervals. `green["enclosure"]`
+  expands them using hopping derivative bounds. A pole must be outside
+  the enclosure and stable under refinement. Check `green.poles` for
+  bound, antibound and in-gap groups and `green.unresolved` for uncertain
+  candidates. A shallow pole can be missed on a coarse grid. Mesh
+  agreement cannot rule out a state inside the continuum.
+* The default `tolerance=1e-8` compares changes in energies and tensors
+  to the tolerance times one plus the largest absolute entry of the
+  corresponding quantity. The energy shift must also be smaller than
+  a tenth of the separation from the enclosure. At the grid limit,
+  `mesh_converged=False` flags incomplete convergence. Check the
+  separate `green["response"]["mesh_converged"]` for the curve.
+  Narrower widths generally need finer meshes. Vary the expansion
+  order separately.
+* The projected evaluation uses binary64 and rejects quadruple
+  precision input. `max_workspace_bytes` defaults to 512 MiB for
+  the estimated numerical arrays per momentum. The mesh cost grows as
+  the number of grid points times the squared flavor count. Large
+  interaction supports or many probes can make the projection expensive.
+  Use `solver="box"` with a small cutoff for a direct cross-check.
+  The cluster expansion and
+  formal pole series are unchanged.
+
+Earlier examples using `import glc.experimental as ex` can still call
+the compatibility wrapper. It selects `solver="green"` on either result.
+
+```text
+ex.pair_green(result, momenta, *, at=1.0, order=None, mesh=16, max_mesh=None, tolerance=1e-08, frequencies=None, eta=None, probes=None, find_poles=True, max_workspace_bytes=536870912)
+```
 
 ## Optional independent checks
 

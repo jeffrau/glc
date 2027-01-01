@@ -1492,45 +1492,34 @@ class Result(_measure._moment_series, Mapping):
                 _order(relative_axis, "relative_axis"), exchange[flavor_exchange], fixed_cutoff))
         return [pairs.PairBoundSeries(point) for point in points]
 
-    def pair_spectrum(self, momenta, *, cutoff, at=1.0, order=None, mesh=32, max_dimension=2048,
-                      frequencies=None, eta=None, probes=None):
-        """Solve the open relative-coordinate problem for a saved pair series.
+    def pair_spectrum(self, momenta, *, solver="box", cutoff=None, at=1.0, order=None,
+                      mesh=None, max_dimension=None, frequencies=None, eta=None, probes=None,
+                      max_mesh=None, tolerance=None, find_poles=None, max_workspace_bytes=None):
+        """Evaluate a saved pair Hamiltonian at fractional reciprocal momenta.
 
-        Momenta are fractional reciprocal vectors. The cutoff is a radius in
-        unit cells. The continuum is estimated independently of the open box,
-        using an even mesh per direction. Only candidates separated from its
-        enclosure after leakage and cutoff checks are classified as isolated.
-        Results refer to the truncated Hamiltonian at the given coupling.
-        Return one glc.pairs.PairSpectrum dictionary per momentum, in input
-        order. point.levels groups degenerate energies once. point.bound_states
-        selects groups below the continuum and point.poles includes all
-        resolved isolated groups. Inspect point.unresolved separately.
+        The default solver="box" requires a cutoff radius in unit cells.
+        It returns PairSpectrum points with all discrete levels, continuum
+        weights and optional scattering-only curves. Its default continuum
+        mesh is 32 per direction and max_dimension is 2048.
 
-        With named probes, level.weight(name), point.total_weight(name) and
-        point.continuum_weight(name) give integrated weights per spin without
-        a frequency grid. The continuum excludes all poles and unresolved
-        groups. Pass frequencies and a positive Lorentzian half width eta
-        together for point.spectrum(name). Set scattering_only=True on that
-        method to broaden only the continuum groups.
+        With solver="green", omit cutoff and max_dimension. This NumPy
+        solver returns projected_spectrum points with isolated multiplets
+        and optional full broadened spectra. The mesh starts at 16 and
+        doubles. Check point["mesh_converged"] and point.unresolved.
+        Only this solver accepts max_mesh, tolerance, find_poles and
+        max_workspace_bytes. It requires standard floating input.
+
+        Both support point.poles, point.bound_states, level.weight(name)
+        and point.total_weight(name). Supply frequencies and positive eta
+        together for point.spectrum(name). See docs/python/pairs.md.
         """
         if self.two_particle is None:
             raise ValueError("pair_spectrum requires a two_particle calculation")
-        top = -1 if order is None else _order(order)
-        grid = [] if frequencies is None else list(frequencies)
-        if frequencies is not None or eta is not None:
-            if not grid or eta is None or not math.isfinite(eta) or eta <= 0:
-                raise ValueError("supply frequencies and a positive finite eta together")
-        if _quad.requested(self._data):
-            points = _quad.call("pair-spectrum", _measure.response_data(self, probes),
-                              momenta=momenta, order=top, at=at, cutoff=_order(cutoff, "cutoff"),
-                              mesh=_order(mesh, "mesh"), max_dimension=_order(max_dimension, "max_dimension"),
-                              frequencies=grid, eta=0 if eta is None else eta)
-        else:
-            points = json.loads(_native.pair_spectrum_json(
-                _dumps(_measure.response_data(self, probes)), _dumps(momenta), float(at), top,
-                _order(cutoff, "cutoff"), _order(mesh, "mesh"),
-                _order(max_dimension, "max_dimension"), grid, 0.0 if eta is None else float(eta)))
-        return [pairs.PairSpectrum(point) for point in points]
+        return pairs._spectrum(self, momenta, joint=False, solver=solver, cutoff=cutoff,
+                               at=at, order=order, mesh=mesh, max_dimension=max_dimension,
+                               frequencies=frequencies, eta=eta, probes=probes, max_mesh=max_mesh,
+                               tolerance=tolerance, find_poles=find_poles,
+                               max_workspace_bytes=max_workspace_bytes)
 
     def branches(self, momentum, *, direction=None, order=None):
         """Return all formal branches at one momentum, with multiplicity and energy Series.

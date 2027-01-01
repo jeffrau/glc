@@ -182,10 +182,14 @@ for n in (2, 3, 4):
   counts spin deviations along the supplied axes. See
   [particle sectors](sectors.md). A grouped spin model can use
   `glc.local_product(..., blocks=...)`. Dynamic probes are optional.
-- `spectrum(momenta, *, cutoff, at=1, order=None, mesh=32, max_dimension=2048,
-  frequencies=None, eta=None, probes=None)` returns one dictionary per
-  fractional reciprocal momentum. The default order uses every saved
-  power. All controls after the momentum list are keyword arguments.
+- `result.spectrum(momenta, solver="green")` evaluates the joint
+  [projected Green function](pairs.md#projected-green-function) with NumPy.
+  Omit the box cutoff and check `point["mesh_converged"]` before interpreting
+  isolated poles or broadened intensities. Both solvers take the same
+  arguments as [pair_spectrum](pairs.md#resolve-the-continuum).
+- The default `result.spectrum(momenta, cutoff=R)` uses `solver="box"` and
+  returns one dictionary per fractional reciprocal momentum. The default
+  order uses every saved power. The following box diagnostics apply to this solver.
 - `cutoff` is the open radius in relative unit cells. It must contain all
   evaluated interaction, conversion and source support. `max_dimension`
   counts the singles and all pair rows. The even `mesh` estimates the

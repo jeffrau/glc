@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(general_linked_cluster VERSION 0.32.8 LANGUAGES CXX)
+project(general_linked_cluster VERSION 0.32.9 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -271,6 +271,7 @@ if(BUILD_TESTING)
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_reference_fields.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_auxiliary_field.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_coupled.py
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pair_green.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ground_moments.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_renyi.py
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_abstract_thermal.py

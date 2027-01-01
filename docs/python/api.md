@@ -277,7 +277,8 @@ lists the corresponding readers.
 | [`frequency_moments`](ground-moments.md) | Pass a ground-state calculation, probes and `powers`. Read `frequency_moment` or `frequency_moment_at` on `GroundMomentsResult`. |
 | [`renyi_entropy`](renyi.md) | Pass a ground-state series calculation and cut planes. Read `RenyiResult.series(index)` for an integer index of at least two. |
 | [`renyi_mutual_information`](renyi.md#thermal-mutual-information) | Pass a high-temperature calculation and cut planes. Read `ThermalRenyiResult.series(index)`. |
-| [`coupled`](experimental.md) | Combine one- and two-particle sectors. `CoupledResult.spectrum` diagonalizes the joint Hamiltonian at a chosen coupling and cutoff. |
+| [`coupled`](experimental.md) | Combine one- and two-particle sectors. `CoupledResult.spectrum` accepts the same solver options as `pair_spectrum`. |
+| [`pair_green`](pairs.md#projected-green-function) | Compatibility wrapper for `solver="green"` on ordinary and coupled results. |
 
 ## Results
 
@@ -335,6 +336,7 @@ spectrum method. Weights are per spin and include the whole degenerate group onc
 | Method on `r` | Point type | What to read |
 |---|---|---|
 | [`pair_spectrum(momenta, cutoff=R, at=x)`](pairs.md#resolve-the-continuum) | `PairSpectrum` | `point.levels` contains `PairLevel` groups. Each has a numerical `energy`, `status`, `multiplicity`, `candidates` and, with probes, `weight(name)`. |
+| [`pair_spectrum(momenta, solver="green", at=x)`](pairs.md#projected-green-function) | `projected_spectrum` | Check `point["mesh_converged"]` and `point.unresolved`. Read isolated `point.poles`, probe weights and optional `point.spectrum(name)`. Requires NumPy. |
 | [`pair_bound_series(momenta)`](pairs.md#extract-the-formal-pole-series) | `PairBoundSeries` | `point.poles` contains `PairPole` multiplets. Read `pole.energy` and `pole.weight(name)` as separate `glc.Series` objects with their own `order`. |
 | [`pair_weight_series(momenta)`](pairs.md#what-glc-stores) | `PairWeightSeries` | `point.total_weight(name)` gives a `glc.Series` for the entire retained pair sector. |
 | [`isolated_pair_series()`](pairs.md#select-one-family-directly) | `IsolatedPairSeries` | At the saved momenta, `point.poles` gives the individual multiplets and `point.total_weight(name)` gives the selected family's summed series. |
@@ -425,7 +427,7 @@ for example `limits={"max_clusters": 100_000}`.
 |---|---|
 | `temperatures`, `betas`, `ground_state` | Choose [positive temperatures or inverse temperatures](nlce.md#a-first-calculation), or the [unique ground state](nlce.md#zero-temperature) of every cluster. |
 | `dense_solver` | [Thermal NLCE eigensolvers](nlce.md#optional-onemkl-eigensolvers) with `"auto"`, `"cpu"`, `"eigen"`, `"mkl"` or [`"cuda"`](nlce.md#optional-cuda-eigensolvers-and-measurements). |
-| `solver` | [Ground-state selection](nlce.md#optional-xdiag-solver) with `"auto"`, `"ed"` or `"xdiag"`. [Quenches](nlce-states.md#matrix-free-propagation) support `"ed"` and `"krylov"`. |
+| `solver` | [Pair spectra](pairs.md#resolve-the-continuum) support `"box"` (default) and `"green"`. [Ground-state selection](nlce.md#optional-xdiag-solver) uses `"auto"`, `"ed"` or `"xdiag"`. [Quenches](nlce-states.md#matrix-free-propagation) support `"ed"` and `"krylov"`. |
 | `nlce_kubo_sum`, `nlce_time_sum` | Inside `limits`, select how to sum [static susceptibilities](nlce.md#summing-static-responses-across-temperatures) or [time traces](nlce.md#summing-a-time-grid). Both default to `"auto"`. |
 | `expansion`, `ordering` | Specify [which clusters enter each order](nlce.md#choose-what-grows). The default is `glc.sites()`. |
 | `bonds`, `links`, `remaining` | Select the [network or template](nlce.md#triangles-tetrahedra-and-custom-groups) and how to treat uncovered bonds. |
@@ -475,7 +477,8 @@ for example `limits={"max_clusters": 100_000}`.
 | `direction` | [Band derivative](excitations.md#slopes-curvatures-and-crossings) in reciprocal cell coordinates, [second moment](correlations.md#second-moment-length) in Cartesian space, or [neutron projection](correlations.md#integrated-neutron-weight) at zero wavevector. |
 | `components`, `form_factor`, `sector` | [Neutron channels, form factor and spectral sector](correlations.md#integrated-neutron-weight). |
 | `probes` | [Recombine saved transition amplitudes](excitations.md#dynamical-structure-factor) or provide native probes in a [direct request](migration.md#translating-individual-calls). |
-| `cutoff`, `fixed_cutoff`, `mesh`, `max_dimension`, `tolerance` | [Relative-coordinate radius, growth, continuum sampling, matrix size and pole checks](pairs.md#when-a-small-radius-misses-the-pole). The evaluated spectrum requires an explicit radius. |
+| `cutoff`, `fixed_cutoff`, `mesh`, `max_dimension`, `tolerance` | [Relative-coordinate radius, growth, continuum sampling, matrix size and pole checks](pairs.md#when-a-small-radius-misses-the-pole). The open-box spectrum requires an explicit radius. |
+| `mesh`, `max_mesh`, `tolerance`, `find_poles`, `max_workspace_bytes` | [Projected pair solver](pairs.md#projected-green-function) grid refinement, convergence, optional pole search and numerical workspace estimate. |
 | `relative_parity`, `relative_axis`, `flavor_exchange` | [Symmetry channel](sectors.md#resolve-a-symmetry-channel) of the formal pair solve. |
 | `frequencies`, `eta` | [Frequency grid and broadening](pairs.md#from-levels-to-a-structure-factor) in energy units. |
 | `scattering_only` | On `PairSpectrum.spectrum`, broaden only the [continuum groups](pairs.md#from-levels-to-a-structure-factor). |

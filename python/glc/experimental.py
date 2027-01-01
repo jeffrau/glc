@@ -13,13 +13,28 @@ from pathlib import Path
 from types import MappingProxyType
 
 from . import (ComplexSeries, Result, Series, TwoParticle, _complex_coefficient, _dumps, _native, _order, _quad,
-               measurements, native_input)
+               measurements, native_input, pairs)
 from ._strong import StrongCouplingResult, strong_coupling
 from .calculations import _calculation, _digest, _named
 from ._nlce import _nlce
 from ._nlce_states import (_cut_planes, renyi_entropy as _nlce_entropy, NLCEEntanglement,
                            spin_product, product_state, quench_nlce, diagonal_ensemble_nlce,
                            QuenchResult, DiagonalEnsembleResult)
+
+
+def pair_green(result, momenta, *, at=1., order=None, mesh=16, max_mesh=None,
+               tolerance=1e-8, frequencies=None, eta=None, probes=None,
+               find_poles=True, max_workspace_bytes=512 * 1024**2):
+    """Compatibility wrapper for solver="green" on pair and coupled results."""
+    if isinstance(result, CoupledResult):
+        evaluate = result.spectrum
+    elif isinstance(result, Result):
+        evaluate = result.pair_spectrum
+    else:
+        raise ValueError("pair_green requires a two_particle or coupled result")
+    return evaluate(momenta, solver="green", at=at, order=order, mesh=mesh, max_mesh=max_mesh,
+                    tolerance=tolerance, frequencies=frequencies, eta=eta, probes=probes,
+                    find_poles=find_poles, max_workspace_bytes=max_workspace_bytes)
 
 
 def renormalized_high_temperature(m, *, order, field_order=2, arithmetic=None,
@@ -442,26 +457,18 @@ class CoupledResult(Mapping):
         """Read an experimental result without solving the clusters again."""
         return cls(_quad.load_result(Path(path).read_text()))
 
-    def spectrum(self, momenta, *, cutoff, at=1.0, order=None, mesh=32, max_dimension=2048,
-                 frequencies=None, eta=None, probes=None):
-        """Evaluate and diagonalize the joint Hamiltonian at each fractional momentum.
+    def spectrum(self, momenta, *, solver="box", cutoff=None, at=1.0, order=None,
+                 mesh=None, max_dimension=None, frequencies=None, eta=None, probes=None,
+                 max_mesh=None, tolerance=None, find_poles=None, max_workspace_bytes=None):
+        """Evaluate the joint Hamiltonian, keeping coherent single and pair sources.
 
-        cutoff is the open relative-coordinate radius. Vary it independently
-        of the series order. Supply frequencies and a positive Lorentzian
-        half width eta for a broadened tensor. This width is imposed externally.
-        probes can recombine the saved sources on both sectors coherently.
+        Use solver="box" with cutoff for the original open-box spectrum.
+        Use solver="green" without a cutoff for projected poles and optional
+        broadened intensities. Mesh controls and convergence checks match
+        Result.pair_spectrum. The joint expansion itself remains experimental.
         """
-        grid = [] if frequencies is None else list(frequencies)
-        if frequencies is not None or eta is not None:
-            if not grid or eta is None or not math.isfinite(eta) or eta <= 0:
-                raise ValueError("supply frequencies and a positive finite eta together")
-        data = measurements.response_data(self, probes, pair_key="coupled")
-        if _quad.requested(data):
-            return _quad.call("coupled-spectrum", data, momenta=momenta, at=at,
-                              order=-1 if order is None else _order(order),
-                              cutoff=_order(cutoff), mesh=_order(mesh), max_dimension=_order(max_dimension),
-                              frequencies=grid, eta=0 if eta is None else eta)
-        return json.loads(_native.coupled_spectrum_json(
-            _dumps(data), _dumps(momenta), float(at), -1 if order is None else _order(order),
-            _order(cutoff, "cutoff"), _order(mesh, "mesh"), _order(max_dimension, "max_dimension"),
-            grid, 0.0 if eta is None else float(eta)))
+        return pairs._spectrum(self, momenta, joint=True, solver=solver, cutoff=cutoff,
+                               at=at, order=order, mesh=mesh, max_dimension=max_dimension,
+                               frequencies=frequencies, eta=eta, probes=probes, max_mesh=max_mesh,
+                               tolerance=tolerance, find_poles=find_poles,
+                               max_workspace_bytes=max_workspace_bytes)
